@@ -5,7 +5,7 @@
   "country": "US",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "움직이는 사람들을 다루려고 지구를 육각형으로 덮은 회사",
   "business_model": "이동과 배달을 중개하고 거래액의 일부를 가져간다. 2025년 **총 예약액 1,930억 달러**, 매출 520억 달러(+18%), 잉여현금흐름 100억 달러. 월간 활성 이용자는 **2억 200만 명**이고 **하루 4,000만 건이 넘는 이동**이 일어난다. 부문별로는 모빌리티 +19%, 배달 +22%, 화물 -1%. 앞선 회사들과 다른 점은 **파는 것이 물건도 화면도 아니라 '지금 여기'라는 순간**이라는 것이다 — 수요와 공급이 둘 다 움직이고, 1분 뒤면 답이 달라진다. 그래서 이 회사의 기술은 대부분 **공간과 시간을 다룰 수 있는 단위로 쪼개는 일**에서 시작한다.",
   "revenue_total": "2025년 4분기 매출 143억 6,600만 달러 (연간은 520억 1,700만 달러이나 회사가 부문별 연간 매출을 실적 발표에 싣지 않는다)",
@@ -92,7 +92,66 @@
       ],
       "features": [
         "h3-grid"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/uber/h3-globe.png",
+          "caption": "**H3 격자** — 지구 전체를 육각 셀로 덮는다",
+          "source": {
+            "title": "H3: Uber's Hexagonal Hierarchical Spatial Index",
+            "url": "https://www.uber.com/blog/h3/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "매일 수백만 건의 이벤트를 도시 단위로 분석하려고 만든 육각 격자 인덱스. 정이십면체 노모닉 투영 위에 기본 셀 122개(오각형 12개 포함), 해상도 16단계, 인덱스는 64비트 정수. 가격 결정과 디스패치 최적화에 쓴다."
+          }
+        },
+        {
+          "src": "/reveng/img/uber/h3-city-hexes.png",
+          "caption": "**도시 위 육각 셀** — 손으로 그은 경계 대신 규칙적인 격자로 수요를 센다",
+          "source": {
+            "title": "H3: Uber's Hexagonal Hierarchical Spatial Index",
+            "url": "https://www.uber.com/blog/h3/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "매일 수백만 건의 이벤트를 도시 단위로 분석하려고 만든 육각 격자 인덱스. 정이십면체 노모닉 투영 위에 기본 셀 122개(오각형 12개 포함), 해상도 16단계, 인덱스는 64비트 정수. 가격 결정과 디스패치 최적화에 쓴다."
+          }
+        },
+        {
+          "src": "/reveng/img/uber/h3-hex-neighbors.webp",
+          "caption": "**육각형의 이웃** — 이웃 모두가 중심에서 같은 거리라 삼각 · 사각 격자보다 집계가 고르다",
+          "source": {
+            "title": "H3: Uber's Hexagonal Hierarchical Spatial Index",
+            "url": "https://www.uber.com/blog/h3/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "매일 수백만 건의 이벤트를 도시 단위로 분석하려고 만든 육각 격자 인덱스. 정이십면체 노모닉 투영 위에 기본 셀 122개(오각형 12개 포함), 해상도 16단계, 인덱스는 64비트 정수. 가격 결정과 디스패치 최적화에 쓴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "h3-py 로 위경도 → 셀 ID 변환",
+          "주문 · 기사 위치를 해상도 하나(예: 8)로 집계",
+          "셀별 수요 / 공급 비율 지도 그리기",
+          "k-ring 으로 이웃 셀 합산",
+          "해상도 바꿔 비교"
+        ],
+        "needs": [
+          "H3(h3-py · h3-js)",
+          "PostgreSQL + PostGIS 또는 DuckDB",
+          "지도 시각화(kepler.gl · deck.gl)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡이 로켓배송 배송 영역을 H3 공간 색인으로 관리하는 시스템을 공개했다(쿠팡 기술블로그).",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "해상도",
+          "셀 경계와 실제 행정동 차이를 어떻게 보여 줄지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "실시간 매칭·배차",
@@ -153,7 +212,60 @@
       ],
       "features": [
         "marketplace-rl"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/uber/rl-matching-loop.png",
+          "caption": "**강화학습 구도** — 매칭 엔진(에이전트)이 수요 · 공급 · 시장 상황(환경)에 행동하고 보상을 받는다",
+          "source": {
+            "title": "Reinforcement Learning for Modeling Marketplace Balance",
+            "url": "https://www.uber.com/us/en/blog/reinforcement-learning-for-modeling-marketplace-balance/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "date": "2025-07-02",
+            "summary": "탐욕적 매칭이 지금의 균형은 맞추지만 도시의 다른 곳에 미래의 불균형을 만든다는 문제에서 출발해, 기사 상태의 가치함수를 오프라인 RL 로 학습해 매칭 알고리즘의 순위 지표에 신호로 넣은 이야기. 400개 넘는 도시에 배포했고 스위치백 실험에서 기사 수익 +0.52%, 라이더 취소 -2.2%."
+          }
+        },
+        {
+          "src": "/reveng/img/uber/rl-driver-states.webp",
+          "caption": "**기사 상태 전이** — 한 기사가 여러 상태를 거치며 지도 위를 옮겨 간다",
+          "source": {
+            "title": "Reinforcement Learning for Modeling Marketplace Balance",
+            "url": "https://www.uber.com/us/en/blog/reinforcement-learning-for-modeling-marketplace-balance/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "date": "2025-07-02",
+            "summary": "탐욕적 매칭이 지금의 균형은 맞추지만 도시의 다른 곳에 미래의 불균형을 만든다는 문제에서 출발해, 기사 상태의 가치함수를 오프라인 RL 로 학습해 매칭 알고리즘의 순위 지표에 신호로 넣은 이야기. 400개 넘는 도시에 배포했고 스위치백 실험에서 기사 수익 +0.52%, 라이더 취소 -2.2%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "시뮬레이터 — 격자 위 요청 · 기사 생성",
+          "탐욕적 매칭(가장 가까운 기사) 기준선",
+          "셀 × 시간대별 가치표를 시간차 학습으로",
+          "매칭 점수 = 거리 비용 − 가치 차이",
+          "기준선 대비 완료율 · 대기 시간 비교"
+        ],
+        "needs": [
+          "Python",
+          "NumPy · PyTorch",
+          "H3",
+          "시뮬레이션 데이터"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "카카오모빌리티가 카카오T 택시의 AI 배차 시스템 구조를 공개했다(매일경제 보도).",
+          "examples": [
+            "카카오모빌리티"
+          ]
+        },
+        "decide": [
+          "할인율 γ",
+          "보상 정의(요금 · 완료)",
+          "가치표(셀 단위) vs 신경망"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "도착 예측",
@@ -211,7 +323,58 @@
       ],
       "features": [
         "deep-eta"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/uber/deepeta-hybrid.webp",
+          "caption": "**하이브리드 구조** — 교통 · 지도로 라우팅 엔진이 ETA 를 내고 ML 모델이 그것을 고친다",
+          "source": {
+            "title": "DeepETA: How Uber Predicts Arrival Times Using Deep Learning",
+            "url": "https://www.uber.com/blog/deepeta-how-uber-predicts-arrival-times/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "라우팅 엔진의 ETA 를 버리지 않고 그 오차(잔차)를 딥러닝으로 예측하는 하이브리드. 아키텍처 7종을 비교해 인코더-디코더+self-attention 을 골랐고, 밀리초 예산을 지키려 Linear Transformer 와 임베딩 조회를 썼다. 손실 함수는 비대칭 Huber."
+          }
+        },
+        {
+          "src": "/reveng/img/uber/deepeta-architecture.webp",
+          "caption": "**DeepETA 모델** — 연속 · 이산 피처를 임베딩해 선형 트랜스포머로 잔차를 예측한다",
+          "source": {
+            "title": "DeepETA: How Uber Predicts Arrival Times Using Deep Learning",
+            "url": "https://www.uber.com/blog/deepeta-how-uber-predicts-arrival-times/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "라우팅 엔진의 ETA 를 버리지 않고 그 오차(잔차)를 딥러닝으로 예측하는 하이브리드. 아키텍처 7종을 비교해 인코더-디코더+self-attention 을 골랐고, 밀리초 예산을 지키려 Linear Transformer 와 임베딩 조회를 썼다. 손실 함수는 비대칭 Huber."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OSRM 등 라우팅 엔진으로 기본 ETA",
+          "실제 도착 시간과의 잔차를 라벨로",
+          "시간대 · 요일 · 출발 셀 피처로 GBM 학습",
+          "기본 ETA + 예측 잔차로 최종 ETA",
+          "MAE 를 기본 ETA 와 비교"
+        ],
+        "needs": [
+          "OSRM 또는 Valhalla",
+          "LightGBM",
+          "도착 기록 데이터"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "TMAP · 카카오내비가 도착 예정 시간을 제공하지만, 라우팅 ETA 의 잔차를 ML 로 보정하는 방식을 공개한 자료는 찾지 못했다.",
+          "examples": [
+            "TMAP",
+            "카카오내비"
+          ]
+        },
+        "decide": [
+          "피처 목록",
+          "지연 예산(응답 몇 ms 안)",
+          "배달 · 이동을 한 모델로 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "서비스 메시 신뢰성",
@@ -250,7 +413,33 @@
       ],
       "features": [
         "retry-storm-ownership"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "서비스 A → B → C 사슬 데모",
+          "들어온 요청에 ID 를 붙여 context 로 전달",
+          "하위 호출 실패 기록(EgressLog)",
+          "오류를 만든 서비스만 재시도, 위쪽은 재시도 안 함",
+          "장애 주입해 총 호출 수 비교"
+        ],
+        "needs": [
+          "Go 또는 gRPC 미들웨어",
+          "OpenTelemetry",
+          "장애 주입 도구(toxiproxy)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "오류를 만든 서비스만 재시도하게 하는 서비스 메시 신뢰성 사례를 국내 회사가 공개한 것은 찾지 못했다. 서킷 브레이커 · Istio 일반 해설만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "\"오류 소유\" 를 표시할 응답 헤더 · 코드",
+          "context 가 끊길 때 기본 동작",
+          "재시도 횟수 · 백오프"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1855,6 +2044,20 @@
       "publisher": "Uber 엔지니어링 블로그",
       "date": "2026-09-15",
       "summary": "어느 하위 의존이 실패하면 호출자도 반드시 실패하는지(fail-close)를 서비스 메시 전체에서 자동으로 가려내는 이야기. 분산 추적 표본으로는 실패 10건을 모으는 데 이틀 넘게 걸려, 서비스 안의 yarpc 미들웨어가 요청마다 들어온 호출과 나간 호출을 공유 메모리로 잇고 지표로 집계하게 했다."
+    },
+    {
+      "title": "Genie: Uber's Gen AI On-Call Copilot",
+      "url": "https://www.uber.com/blog/genie-ubers-gen-ai-on-call-copilot/",
+      "publisher": "Uber Engineering Blog",
+      "date": "2026-12-23",
+      "summary": "사내 슬랙 지원 채널에 월 약 4만 5,000건의 질문이 몰린다. 미세 조정 대신 RAG 를 골랐고, 사내 위키·사내 스택 오버플로·요구 문서를 OpenAI 임베딩 모델로 벡터화해 벡터 DB 에 넣고 찾은 내용을 LLM 프롬프트로 넘긴다. 데이터 준비는 Spark 로 한다."
+    },
+    {
+      "title": "Meet Michelangelo: Uber's Machine Learning Platform",
+      "url": "https://www.uber.com/blog/michelangelo-machine-learning-platform/",
+      "publisher": "Uber Engineering Blog",
+      "date": "2026-12-23",
+      "summary": "데이터 관리·학습·평가·배포·예측·감시를 한데 묶은 사내 기계학습 플랫폼. 전통 모델·시계열·딥러닝을 지원하고 여러 데이터센터에서 가장 부하가 큰 온라인 서비스의 예측을 낸다."
     }
   ],
   "domain": "uber.com",
@@ -1953,6 +2156,246 @@
           "summary": "도착 예측이 라우팅 엔진에서 부스팅 트리를 거쳐 트랜스포머로 온 과정과, 각 세대가 무엇에 막혔는지를 적은 글."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "도착 시간 · 시장 균형 같은 핵심 예측 모델은 사내 플랫폼 Michelangelo 에서 직접 학습하고, 사내 지원 봇 Genie 는 OpenAI 임베딩으로 RAG 를 돌린다 — 핵심은 자체, 사내 도구는 빌려 쓴다",
+    "agent": {
+      "type": "예측 모델 플랫폼 + 사내 지원 RAG 코파일럿(Genie)",
+      "loop": "Genie: 슬랙 질문 → 임베딩 → 벡터 DB 검색 → 찾은 문서를 프롬프트로 LLM 호출 → 답. ETA: 라우팅 엔진 기본값 → 딥러닝이 잔차 예측",
+      "harness": "자체(Michelangelo · Spark 파이프라인)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Genie: Uber's Gen AI On-Call Copilot",
+          "url": "https://www.uber.com/blog/genie-ubers-gen-ai-on-call-copilot/",
+          "publisher": "Uber Engineering Blog",
+          "date": "2026-12-23",
+          "summary": "사내 슬랙 지원 채널에 월 약 4만 5,000건의 질문이 몰린다. 미세 조정 대신 RAG 를 골랐고, 사내 위키·사내 스택 오버플로·요구 문서를 OpenAI 임베딩 모델로 벡터화해 벡터 DB 에 넣고 찾은 내용을 LLM 프롬프트로 넘긴다. 데이터 준비는 Spark 로 한다."
+        },
+        {
+          "title": "Meet Michelangelo: Uber's Machine Learning Platform",
+          "url": "https://www.uber.com/blog/michelangelo-machine-learning-platform/",
+          "publisher": "Uber Engineering Blog",
+          "date": "2026-12-23",
+          "summary": "데이터 관리·학습·평가·배포·예측·감시를 한데 묶은 사내 기계학습 플랫폼. 전통 모델·시계열·딥러닝을 지원하고 여러 데이터센터에서 가장 부하가 큰 온라인 서비스의 예측을 낸다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "DeepETA",
+        "role": "도착 시간 잔차 예측",
+        "origin": "자체 학습(Linear Transformer 계열)",
+        "kind": "own",
+        "provider": "Uber",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DeepETA: How Uber Predicts Arrival Times Using Deep Learning",
+            "url": "https://www.uber.com/blog/deepeta-how-uber-predicts-arrival-times/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "summary": "라우팅 엔진의 ETA 를 버리지 않고 그 오차(잔차)를 딥러닝으로 예측하는 하이브리드. 아키텍처 7종을 비교해 인코더-디코더+self-attention 을 골랐고, 밀리초 예산을 지키려 Linear Transformer 와 임베딩 조회를 썼다. 손실 함수는 비대칭 Huber."
+          }
+        ]
+      },
+      {
+        "name": "시장 균형 강화학습 모델",
+        "role": "수요 · 공급 균형",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Uber",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Reinforcement Learning for Modeling Marketplace Balance",
+            "url": "https://www.uber.com/us/en/blog/reinforcement-learning-for-modeling-marketplace-balance/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "date": "2025-07-02",
+            "summary": "탐욕적 매칭이 지금의 균형은 맞추지만 도시의 다른 곳에 미래의 불균형을 만든다는 문제에서 출발해, 기사 상태의 가치함수를 오프라인 RL 로 학습해 매칭 알고리즘의 순위 지표에 신호로 넣은 이야기. 400개 넘는 도시에 배포했고 스위치백 실험에서 기사 수익 +0.52%, 라이더 취소 -2.2%."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI 임베딩 모델",
+        "role": "Genie 문서 벡터화",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Genie: Uber's Gen AI On-Call Copilot",
+            "url": "https://www.uber.com/blog/genie-ubers-gen-ai-on-call-copilot/",
+            "publisher": "Uber Engineering Blog",
+            "date": "2026-12-23",
+            "summary": "사내 슬랙 지원 채널에 월 약 4만 5,000건의 질문이 몰린다. 미세 조정 대신 RAG 를 골랐고, 사내 위키·사내 스택 오버플로·요구 문서를 OpenAI 임베딩 모델로 벡터화해 벡터 DB 에 넣고 찾은 내용을 LLM 프롬프트로 넘긴다. 데이터 준비는 Spark 로 한다."
+          }
+        ]
+      },
+      {
+        "name": "Genie 답 생성 LLM",
+        "role": "슬랙 질문 답변",
+        "origin": "이름 비공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Genie: Uber's Gen AI On-Call Copilot",
+            "url": "https://www.uber.com/blog/genie-ubers-gen-ai-on-call-copilot/",
+            "publisher": "Uber Engineering Blog",
+            "date": "2026-12-23",
+            "summary": "사내 슬랙 지원 채널에 월 약 4만 5,000건의 질문이 몰린다. 미세 조정 대신 RAG 를 골랐고, 사내 위키·사내 스택 오버플로·요구 문서를 OpenAI 임베딩 모델로 벡터화해 벡터 DB 에 넣고 찾은 내용을 LLM 프롬프트로 넘긴다. 데이터 준비는 Spark 로 한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델 학습 · 배포 · 감시를 한 플랫폼으로 묶는다",
+      "라우팅 엔진은 그대로 두고 잔차만 학습한다",
+      "사내 지원 봇은 미세 조정 대신 RAG 로 시작한다"
+    ],
+    "money": {
+      "unit": "모빌리티 · 배달 · 화물 거래 몫",
+      "price": [
+        {
+          "text": "승차 · 배달 · 화물 거래에서 몫을 받는다. 예측 모델은 따로 팔지 않는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Uber Announces Results for Fourth Quarter and Full Year 2025",
+              "url": "https://investor.uber.com/news-events/news/press-release-details/2026/Uber-Announces-Results-for-Fourth-Quarter-and-Full-Year-2025/default.aspx",
+              "publisher": "Uber IR",
+              "date": "2026-02-04",
+              "summary": "2025년 총 예약액 1,930억 달러, 매출 520억 달러(+18%), 잉여현금흐름 100억 달러. 4분기 월간 활성 이용자 2억 200만 명(+18%). 모빌리티 총예약 +19%, 배달 +22%, 화물 -1%."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 학습 · 서빙 하드웨어",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meet Michelangelo: Uber's Machine Learning Platform",
+              "url": "https://www.uber.com/blog/michelangelo-machine-learning-platform/",
+              "publisher": "Uber Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "데이터 관리·학습·평가·배포·예측·감시를 한데 묶은 사내 기계학습 플랫폼. 전통 모델·시계열·딥러닝을 지원하고 여러 데이터센터에서 가장 부하가 큰 온라인 서비스의 예측을 낸다."
+            }
+          ]
+        },
+        {
+          "text": "Genie 의 외부 임베딩 · LLM 호출",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Genie: Uber's Gen AI On-Call Copilot",
+              "url": "https://www.uber.com/blog/genie-ubers-gen-ai-on-call-copilot/",
+              "publisher": "Uber Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "사내 슬랙 지원 채널에 월 약 4만 5,000건의 질문이 몰린다. 미세 조정 대신 RAG 를 골랐고, 사내 위키·사내 스택 오버플로·요구 문서를 OpenAI 임베딩 모델로 벡터화해 벡터 DB 에 넣고 찾은 내용을 LLM 프롬프트로 넘긴다. 데이터 준비는 Spark 로 한다."
+            }
+          ]
+        }
+      ],
+      "margin": "정확한 예측이 배차 효율과 가격을 받쳐 거래 몫으로 돌려받는다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "예측 모델은 핵심 경쟁력이라 직접 만들고, 사내 도구는 빌려 쓴다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "지금 맞추면 이따가 어긋난다 — 오프라인 RL 가치함수를 매칭 순위 신호로",
+    "what": "손님 한 명에 가장 가까운 차를 붙이는 탐욕적 매칭은 몇 분 뒤 수요 · 공급의 불균형을 만든다. 기사 상태 전이 기록으로 \"이 자리 · 이 시각에 있는 기사의 미래 가치\"를 배워, 기존 매칭 시스템에 신호 하나로 끼워 넣었다. 거래 하나하나에서 수수료를 받는 회사에서 매칭 품질이 매출에 가장 가깝다.",
+    "domain": "실시간 매칭·배차",
+    "proof": [
+      {
+        "text": "400개 넘는 도시 배포, **기사 수익 +0.52% · 라이더 취소 -2.2%**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Reinforcement Learning for Modeling Marketplace Balance",
+            "url": "https://www.uber.com/us/en/blog/reinforcement-learning-for-modeling-marketplace-balance/",
+            "publisher": "Uber 엔지니어링 블로그",
+            "date": "2025-07-02",
+            "summary": "탐욕적 매칭이 지금의 균형은 맞추지만 도시의 다른 곳에 미래의 불균형을 만든다는 문제에서 출발해, 기사 상태의 가치함수를 오프라인 RL 로 학습해 매칭 알고리즘의 순위 지표에 신호로 넣은 이야기. 400개 넘는 도시에 배포했고 스위치백 실험에서 기사 수익 +0.52%, 라이더 취소 -2.2%."
+          }
+        ]
+      },
+      {
+        "text": "이것이 총 예약액 · 매출에 얼마나 더해졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "H3 격자로 공간을 쪼갠다",
+        "detail": "위치 하나가 64비트 정수 — 수요 · 공급을 같은 좌표계에서 센다",
+        "domain": "지리 인덱싱"
+      },
+      {
+        "name": "기사 상태 전이 {S1, r, ETA, ETD, S2} 를 모은다",
+        "detail": "실제로 일어난 이동에서 배운다",
+        "domain": "실시간 매칭·배차"
+      },
+      {
+        "name": "시간차 학습으로 가치함수 V(S)",
+        "detail": "V_target = γ^ETA·r + γ^ETD·DNN(S2)",
+        "domain": "실시간 매칭·배차"
+      },
+      {
+        "name": "정책 대신 순위 신호로",
+        "detail": "기존 매칭 시스템을 갈아엎지 않는다",
+        "domain": "실시간 매칭·배차"
+      },
+      {
+        "name": "ETA 는 DeepETA 잔차 예측",
+        "detail": "라우팅 엔진 ETA 위에 오차만 딥러닝으로 (Michelangelo)",
+        "domain": "도착 예측"
+      }
+    ],
+    "point": "매칭을 한 번의 선택이 아니라 **순차적 의사결정**으로 봤다 — 그런데 배포는 기존 시스템에 신호 하나를 더하는 식으로 작게 했다."
+  },
+  "money_chain": [
+    {
+      "domain": "지리 인덱싱",
+      "problem": "정확한 위치 그대로는 수요 · 공급을 집계하기 어렵고 비싸다",
+      "solution": "H3 육각 계층 격자로 도시 전역을 같은 단위로 덮는다",
+      "change": "급증 가격 · 디스패치 · 분석이 같은 좌표계 위에 선다 (수치 없음)",
+      "revenue": "가격 · 배차 품질 → 거래 ↑",
+      "stream": "모빌리티",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "실시간 매칭·배차",
+      "problem": "탐욕적 매칭이 몇 분 뒤 불균형을 만든다",
+      "solution": "오프라인 RL 가치함수를 매칭 순위 신호로",
+      "change": "기사 수익 +0.52% · 라이더 취소 -2.2% (회사 발표)",
+      "revenue": "완료 이동 ↑ → 총 예약액 ↑",
+      "stream": "모빌리티",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "도착 예측",
+      "problem": "지도에 안 담기는 실제 운전 조건 때문에 ETA 가 틀린다",
+      "solution": "라우팅 엔진 ETA 의 잔차를 딥러닝으로 배우는 DeepETA",
+      "change": "도착 약속 정확도 ↑ (수치는 이 문서에 없음)",
+      "revenue": "신뢰 · 가격 · 배차 입력 개선 → 거래 ↑",
+      "stream": "모빌리티",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "서비스 메시 신뢰성",
+      "problem": "깊은 서비스 하나의 장애가 재시도로 사슬을 타고 불어난다",
+      "solution": "오류 소유권 + 재시도 미들웨어로 재시도를 원인 바로 위로 가둔다",
+      "change": "재시도 폭주 반경 최대 25 → 3 (회사 발표)",
+      "revenue": "장애 시간 ↓ → 놓친 거래 ↓",
+      "stream": "모빌리티",
+      "confidence": "inferred"
     }
   ]
 }

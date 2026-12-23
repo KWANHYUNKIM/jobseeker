@@ -1,0 +1,2542 @@
+{
+  "slug": "black-forest-labs",
+  "name": "블랙 포레스트 랩스",
+  "name_en": "Black Forest Labs",
+  "country": "EU",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "bfl.ai",
+  "one_liner": "이미지 · 영상 생성 모델 연구소 — 고칠 그림을 토큰 줄에 이어 붙여 몇 초에 편집하는 FLUX 를 메가픽셀 단위 크레딧으로 팔고, 가중치는 비상업으로 풀어 상업 라이선스를 따로 판다",
+  "business_model": "FLUX 이미지 · 영상 모델을 직접 학습해 두 길로 판다. 하나는 크레딧(1 크레딧 = $0.01)으로 받는 비동기 API 와 Playground 이고, 다른 하나는 내려받은 가중치를 자체 서버에서 상업적으로 쓰게 하는 라이선스다. 같은 모델을 fal · Replicate · Together 같은 파트너 플랫폼에서도 판다. 앞서 본 ElevenLabs 가 음성 모델을 전부 직접 만들어 크레딧으로 받는 것과 닮았지만, BFL 은 가중치를 공개해 놓고 그 상업 사용을 따로 파는 오픈 코어라는 점이 다르다.\n\n도메인은 모델 자체(어떻게 만들고 고치는가)와 파는 길(API 와 라이선스)로 나눴다. 안전 평가는 학습 과정이지만 공개 여부와 라이선스를 정하는 관문이라 파는 길 쪽에 두었다.\n\n**요금** — 1 크레딧 = $0.01, API 와 Playground 같은 값. FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 배치는 장수만큼 곱한다. 가중치 상업 라이선스(Builder · Platform · Professional · Enterprise · Synthetic Data)는 값을 공개하지 않고 영업 문의로 받는다.",
+  "products": [
+    "FLUX 3 Image · Video · Action",
+    "FLUX.2 [max] · [pro] · [flex] · [dev] · [klein]",
+    "FLUX.1 Kontext [pro] · [max] · [dev]",
+    "BFL API · Playground",
+    "FLUX 가중치 상업 라이선스"
+  ],
+  "revenue_streams": [
+    {
+      "name": "API 크레딧(이미지 · 영상)",
+      "how": "1 크레딧 $0.01. FLUX.2 [pro] 첫 MP $0.03 + 추가 MP $0.015, [max] $0.07 + $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 + $0.001. 영상은 출력 초당.",
+      "amount": "이미지당 $0.014~$0.07 부터",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing Overview",
+          "url": "https://docs.bfl.ai/quick_start/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+        },
+        {
+          "title": "BFL Pricing",
+          "url": "https://bfl.ai/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+        }
+      ]
+    },
+    {
+      "name": "가중치 상업 라이선스",
+      "how": "Builder(월 1 만 장 · 1 도메인 · 10 명) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤, API + 가중치 묶음) · Synthetic Data(출력으로 학습할 권리). 값은 비공개.",
+      "amount": "비공개(영업 문의)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "FLUX Open Weights Licensing",
+          "url": "https://bfl.ai/open-weights",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+        }
+      ]
+    },
+    {
+      "name": "파트너 플랫폼 배포",
+      "how": "fal · Replicate · Together · Runware 등 파트너가 FLUX 를 자기 API 로 판다. FLUX 3 Max 는 fal 에서 돌고 fal 계정으로 청구된다. BFL 몫의 조건은 공개되지 않았다.",
+      "amount": "조건 비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "FLUX.2: Frontier Visual Intelligence",
+          "url": "https://bfl.ai/blog/flux-2",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+        },
+        {
+          "title": "Pricing Overview",
+          "url": "https://docs.bfl.ai/quick_start/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "FLUX 가 돈이 되는 길",
+    "question": "학습한 모델 하나가 어떤 길로 팔리나?",
+    "code": "flowchart LR\n  M[\"<b>FLUX 기본 모델</b>\"]:::accent --> API[\"<b>BFL API</b><br/>• 크레딧\"]:::list\n  M --> PT[\"<b>파트너 플랫폼</b>\"]:::quiet\n  M --> SAFE[\"<b>안전 평가</b>\"]\n  SAFE --> W[\"<b>공개 가중치</b>\"]\n  W --> LIC[\"<b>상업 라이선스</b>\"]"
+  },
+  "signature": {
+    "name": "한 모델로 만들고 몇 초에 다시 고치는 이어 붙이기 편집",
+    "what": "고칠 그림을 잠재 토큰으로 바꿔 목표 토큰 뒤에 이어 붙이는 단순한 방식으로, 생성과 편집을 한 모델이 몇 초 안에 한다. 인물 · 제품이 여러 번 고쳐도 덜 흐르기 때문에 광고 · 디자인 도구 회사가 API 로 붙이고, 그 호출이 크레딧 매출이 된다.",
+    "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델",
+    "proof": [
+      {
+        "text": "FLUX.1 Kontext [pro] 가 Adobe 부터 Meta 까지의 팀을 떠받친다고 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        ]
+      },
+      {
+        "text": "KontextBench 사람 평가에서 텍스트 편집 · 인물 보존 1 위, 1024² 3~5 초",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+            "url": "https://arxiv.org/abs/2506.15742",
+            "publisher": "Black Forest Labs",
+            "date": "2025-06-17",
+            "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+          },
+          {
+            "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+            "url": "https://bfl.ai/announcements/flux-1-kontext",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+          }
+        ]
+      },
+      {
+        "text": "Kontext · FLUX.2 의 매출 기여는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "시퀀스 이어 붙이기",
+        "detail": "문맥 토큰을 3D RoPE 시간 축 오프셋으로 구분",
+        "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델"
+      },
+      {
+        "name": "LADD 증류",
+        "detail": "적은 스텝 샘플링으로 몇 초",
+        "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델"
+      },
+      {
+        "name": "VLM + 새 VAE",
+        "detail": "FLUX.2 에서 참조 10 장 · 4MP",
+        "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델"
+      },
+      {
+        "name": "비동기 제출 · 조회 API",
+        "detail": "polling_url · 다중 클러스터",
+        "domain": "만든 모델을 파는 두 길 — 비동기 API 와 가중치 라이선스"
+      }
+    ],
+    "point": "= 편집은 품질보다 '다시 고쳐도 같은 사람인가'가 먼저 팔린다."
+  },
+  "money_chain": [
+    {
+      "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델",
+      "problem": "생성만 하는 모델은 실제 편집 작업을 못 하고, 고칠수록 인물이 흐른다",
+      "solution": "이어 붙이기 편집과 증류로 몇 초 안의 일관된 편집, FLUX.2 의 참조 10 장",
+      "change": "디자인 · 커머스 도구가 반복 편집을 API 로 붙인다",
+      "revenue": "호출마다 메가픽셀 크레딧",
+      "stream": "API 크레딧(이미지 · 영상)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+          "url": "https://arxiv.org/abs/2506.15742",
+          "publisher": "Black Forest Labs",
+          "date": "2025-06-17",
+          "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+        },
+        {
+          "title": "FLUX.2: Frontier Visual Intelligence",
+          "url": "https://bfl.ai/blog/flux-2",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+        },
+        {
+          "title": "BFL Pricing",
+          "url": "https://bfl.ai/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+        }
+      ]
+    },
+    {
+      "domain": "만든 모델을 파는 두 길 — 비동기 API 와 가중치 라이선스",
+      "problem": "공개 가중치는 퍼지지만 돈이 안 되고 위험을 통제하기 어렵다",
+      "solution": "비상업 공개 + 등급별 상업 라이선스 + 출시 전 안전 평가",
+      "change": "자체 호스팅이 필요한 기업이 라이선스를 산다",
+      "revenue": "라이선스 계약 · API 묶음",
+      "stream": "가중치 상업 라이선스",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "FLUX Open Weights Licensing",
+          "url": "https://bfl.ai/open-weights",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+        },
+        {
+          "title": "FLUX.2 [dev] model card",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델",
+      "why": "Kontext 와 FLUX.2 는 같은 흐름 매칭 계열이고, 생성과 편집을 한 체크포인트에 넣는다는 같은 문제를 세대별로 푼다. 그래서 한 경계로 둔다. 앞서 본 Mistral 은 여기서 FLUX.2 의 텍스트 이해부로 들어온다.",
+      "tech": [
+        {
+          "tech": "잠재 공간 정류 흐름 매칭",
+          "solves": "생성과 편집을 한 모델로, 적은 스텝에",
+          "limits": "증류가 인공물을 남기고 여러 번 고치면 열화된다 — 일관성 학습과 사람 평가로 늦춘다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+              "url": "https://arxiv.org/abs/2506.15742",
+              "publisher": "Black Forest Labs",
+              "date": "2025-06-17",
+              "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+            },
+            {
+              "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+              "url": "https://bfl.ai/announcements/flux-1-kontext",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+            }
+          ]
+        },
+        {
+          "tech": "VLM 결합(Mistral-3 24B)",
+          "solves": "세상 지식 · 복잡한 지시 · 여러 참조 이해",
+          "limits": "모델이 무거워진다 — [klein] 크기 증류와 원격 텍스트 인코더로 덜어 낸다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2: Frontier Visual Intelligence",
+              "url": "https://bfl.ai/blog/flux-2",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+            },
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "kontext-in-context",
+        "flux2-multi-reference"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/black-forest-labs/kontext-bench.webp",
+          "caption": "**KontextBench 결과** — 인물 보존 · 전역 · 국소 편집 · 스타일 참조 · 글자 편집 다섯 과제의 ELO 와 얼굴 유사도. 파란 막대가 Kontext",
+          "source": {
+            "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+            "url": "https://bfl.ai/announcements/flux-1-kontext",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/kontext-latency.webp",
+          "caption": "**생성 · 편집 지연 비교** — 1024² 기준 텍스트 → 이미지(왼쪽)와 편집(오른쪽)의 중앙값 초. Kontext [pro] 가 2.59 초 · 4.08 초",
+          "source": {
+            "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+            "url": "https://bfl.ai/announcements/flux-1-kontext",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/kontext-failure.webp",
+          "caption": "**여러 번 고친 뒤** — 왼쪽 원본과 여러 차례 편집한 오른쪽 결과. 회사가 실패 사례로 든 열화 예",
+          "source": {
+            "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+            "url": "https://bfl.ai/announcements/flux-1-kontext",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/flux2-editing.webp",
+          "caption": "**참조 여러 장 편집** — 계절 바꾸기, 두 생물 섞기, 사진 네 장으로 한 장면 만들기, 같은 인물을 장면마다 이어 가기",
+          "source": {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/flux2-flex-steps.webp",
+          "caption": "**스텝 수와 글자** — [flex] 로 같은 화면을 6 · 20 · 50 스텝에 그린 비교. 스텝이 늘수록 작은 글자가 또렷해진다",
+          "source": {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 FLUX.2 [klein] 4B 또는 FLUX.1 Kontext [dev] 가중치로 diffusers 파이프라인 띄우기",
+          "원본 + 지시문을 받아 편집하는 API 하나",
+          "결과를 다시 입력으로 넣는 '이어 고치기' 화면과 되돌리기",
+          "얼굴 임베딩 유사도로 편집마다 정체성 흐름을 기록",
+          "직접 학습은 빼고 LoRA 로 스타일만 더한다"
+        ],
+        "needs": [
+          "diffusers · PyTorch",
+          "24GB 이상 GPU(또는 서버리스 GPU)",
+          "얼굴 임베딩 모델(ArcFace 계열)",
+          "S3 호환 저장소"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드 옴니모달 하이퍼클로바X, 서울대 Dynin-Omni 처럼 이미지까지 다루는 국내 모델과 에이크론 같은 제작 플랫폼은 있지만, 지시문 편집에 특화된 공개 이미지 생성·편집 모델은 못 봤다.",
+          "examples": [
+            "하이퍼클로바X",
+            "에이크론"
+          ]
+        },
+        "decide": [
+          "어느 공개 모델과 라이선스를 쓸지(비상업 여부)",
+          "편집 몇 번째부터 원본으로 되돌릴지",
+          "해상도 상한과 그에 따른 값"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "만든 모델을 파는 두 길 — 비동기 API 와 가중치 라이선스",
+      "why": "API 와 가중치 라이선스는 같은 모델을 '우리가 돌려 주느냐, 손님이 돌리느냐'로 나눈 두 판매 경로다. 출시 전 안전 평가가 어느 판을 어떤 조건으로 낼지 정하므로 같은 경계에 둔다. 앞서 본 Replicate 는 FLUX 를 받아 파는 파트너 쪽이다.",
+      "tech": [
+        {
+          "tech": "비동기 제출 · 조회 + 다중 클러스터",
+          "solves": "오래 걸리는 생성을 끊김 없이, 장애 때 다른 클러스터로",
+          "limits": "손님이 조회 루프 · 저장을 구현해야 한다 — 웹훅과 통합 안내서로 덜어 준다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Image Generation with Text Prompts",
+              "url": "https://docs.bfl.ai/quick_start/generating_images",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+            },
+            {
+              "title": "FLUX API Integration Guide",
+              "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+            }
+          ]
+        },
+        {
+          "tech": "등급별 가중치 라이선스 + 안전 관문",
+          "solves": "공개 가중치에서 상업 매출과 통제를 얻는다",
+          "limits": "내려받은 가중치는 BFL 필터 밖에서 돈다 — 필터 의무 · 무작위 확인 · 신고 창구로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX Open Weights Licensing",
+              "url": "https://bfl.ai/open-weights",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+            },
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "async-polling-api",
+        "open-core-release"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/black-forest-labs/flux2-chart-a.webp",
+          "caption": "**값과 품질** — 장당 값(센트)과 ELO 를 한 평면에 놓은 그림. FLUX.2 [pro] · [flex] · [dev] 가 같은 값대에서 위쪽에 있다",
+          "source": {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/flux2-chart-b.webp",
+          "caption": "**공개 가중치끼리** — 텍스트 → 이미지 · 단일 참조 · 다중 참조에서 FLUX.2 [dev] 와 다른 공개 모델의 승률",
+          "source": {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        },
+        {
+          "src": "/reveng/img/black-forest-labs/flux2-family.webp",
+          "caption": "**FLUX.2 출시 파트너** — Adobe · NVIDIA · Mistral AI · Cloudflare · fal · Hugging Face · Replicate 등 모델을 함께 내놓은 곳들",
+          "source": {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "POST /generate 가 작업 id 와 조회 주소를 바로 돌려주는 API",
+          "작업 큐(Redis 등)와 GPU 워커, 상태 Ready · Failed",
+          "결과를 짧게 사는 서명 URL 로 건네기",
+          "손님별 활성 작업 상한과 429, 크레딧 부족 402",
+          "입력 · 출력 안전 필터를 앞뒤에 붙이기"
+        ],
+        "needs": [
+          "FastAPI",
+          "Redis 또는 SQS",
+          "S3 서명 URL",
+          "GPU 워커(서버리스 GPU 도 된다)",
+          "Stripe 선불 크레딧"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에서도 모티프 3 같은 LLM 가중치 공개가 있지만, 이미지 모델을 비동기 API 와 가중치 상용 라이선스 두 길로 파는 사례는 검색에서 못 봤다.",
+          "examples": [
+            "모티프 3"
+          ]
+        },
+        "decide": [
+          "조회 간격 권장값과 웹훅 제공 여부",
+          "결과 URL 수명",
+          "활성 작업 상한",
+          "공개 가중치를 낼지와 라이선스 경계"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "kontext-in-context",
+      "name": "Kontext — 고칠 그림을 토큰 줄 뒤에 이어 붙인다",
+      "short": "FLUX.1 Kontext",
+      "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "생성만 하는 모델은 '이 사진에서 이것만 바꿔 달라'는 실제 작업을 못 한다. 같은 인물 · 제품을 여러 장면에 일관되게 유지하고 몇 초 안에 다시 고칠 수 있어야 광고 · 커머스 · 디자인 도구 회사가 API 로 붙이고, 그 호출마다 크레딧이 나간다.",
+        "metrics": [
+          {
+            "label": "1024×1024 생성 · 편집 시간",
+            "value": "3~5 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "label": "KontextBench",
+            "value": "1,026 쌍 · 기본 이미지 108 장 · 5 개 과제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "label": "속도",
+            "value": "선도 모델(GPT-Image 등)보다 최대 8 배 빠름",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+                "url": "https://bfl.ai/announcements/flux-1-kontext",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+              }
+            ]
+          },
+          {
+            "label": "[dev] 크기",
+            "value": "12B 확산 트랜스포머",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              },
+              {
+                "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+                "url": "https://bfl.ai/announcements/flux-1-kontext",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기존 편집 모델을 써 봤을 때",
+          "thought": "합성 쌍으로 학습한 편집기는 그 쌍을 만든 생성기의 한계를 물려받고, 두세 번 고치면 얼굴이 조금씩 다른 사람이 된다. 고칠 때마다 정체성이 흐르는 것을 줄이는 것이 속도만큼 중요한 목표가 됐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "선호도 평가표를 봤을 때",
+          "thought": "'어느 그림이 좋은가'만 물으면 채도 높고 배경 흐린 AI 특유의 그림이 이긴다. 그래서 프롬프트 충실도 · 사실감 · 글자 · 속도를 따로 재기로 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "목표 이미지 토큰 x",
+            "what": "만들어야 할 그림의 잠재 토큰. 3D RoPE 위치 (0, h, w)."
+          },
+          {
+            "name": "문맥 이미지 토큰 y",
+            "what": "고칠 원본 · 참조 그림의 잠재 토큰. 위치 (i, h, w) 로 가상 시간 축에 밀어 둔다."
+          },
+          {
+            "name": "지시문 c",
+            "what": "무엇을 바꿀지 적은 텍스트."
+          }
+        ],
+        "invariants": [
+          "문맥 이미지가 없으면 같은 네트워크가 순수 텍스트 → 이미지로 동작한다.",
+          "문맥 토큰과 목표 토큰은 시간 축 오프셋으로만 구분되고 안쪽 공간 구조는 그대로다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "원본 이미지를 고정된 FLUX 오토인코더로 잠재 토큰으로 바꾼다",
+            "why": "픽셀이 아니라 압축된 잠재 공간에서 학습 · 생성한다."
+          },
+          {
+            "step": "문맥 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 시간 축에 오프셋을 준다",
+            "why": "해상도 · 비율이 달라도, 여러 장이어도 한 줄로 넣는다."
+          },
+          {
+            "step": "텍스트 · 이미지 토큰을 이중 스트림 블록 뒤 38 개 단일 스트림 블록에 통과시킨다",
+            "why": "FLUX.1 구조를 그대로 써 T2I 체크포인트에서 이어 학습한다."
+          },
+          {
+            "step": "정류 흐름 손실로 속도(velocity)를 예측하고, LADD 로 적은 스텝에 샘플링한다",
+            "why": "50~250 번 계산하던 샘플링을 줄여 몇 초 안에 낸다."
+          },
+          {
+            "step": "결과를 다시 문맥으로 넣어 다음 편집을 잇는다",
+            "why": "여러 번 고치는 작업 흐름."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "문맥 이미지를 어떻게 넣을까",
+            "chosen": "시퀀스 뒤에 이어 붙이기",
+            "alternatives": [
+              "채널 방향 결합(초기 실험에서 더 나빴다)",
+              "IP-Adapter 같은 별도 어댑터"
+            ],
+            "tradeoff": "토큰 수가 늘어 계산이 커진다. 대신 해상도 · 비율이 달라도 되고 여러 장으로 넓히기 쉽다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "question": "문맥과 목표를 어떻게 구분할까",
+            "chosen": "3D RoPE 의 시간 축에 상수 오프셋(가상 시간 스텝)",
+            "alternatives": [
+              "별도 임베딩 토큰"
+            ],
+            "tradeoff": "이미지가 몇 장인지가 위치 인코딩에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "question": "처음부터 학습할까",
+            "chosen": "FLUX.1 텍스트 → 이미지 체크포인트에서 수백만 관계쌍으로 이어 학습",
+            "alternatives": [
+              "편집 전용 모델을 새로"
+            ],
+            "tradeoff": "관계쌍을 모으고 다듬는 비용이 크다. 생성 능력은 텍스트만 있는 쌍을 섞어 지킨다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "question": "느린 샘플링을 어떻게 줄일까",
+            "chosen": "[pro] 는 잠재 적대 확산 증류(LADD)",
+            "alternatives": [
+              "50 스텝 이상 그대로",
+              "지침 증류만"
+            ],
+            "tradeoff": "증류가 그림에 인공물을 남길 수 있다고 한계에 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              },
+              {
+                "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+                "url": "https://bfl.ai/announcements/flux-1-kontext",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+              }
+            ]
+          },
+          {
+            "question": "공개판은 무엇을 남길까",
+            "chosen": "[dev] 는 12B 로 지침 증류하고 이미지 → 이미지 학습에만 집중",
+            "alternatives": [
+              "[pro] 와 같은 범위로 공개"
+            ],
+            "tradeoff": "[dev] 는 순수 텍스트 → 이미지 학습을 뺐다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 평가할까",
+            "chosen": "실사용에서 모은 KontextBench 와 사람 평가 ELO, 얼굴 일관성은 AuraFace 유사도",
+            "alternatives": [
+              "InstructPix2Pix · MagicBrush 같은 기존 벤치마크"
+            ],
+            "tradeoff": "사람 평가 비용과 시간이 든다. 1,026 쌍으로 규모를 맞췄다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "question": "안전은 어디서 막을까",
+            "chosen": "분류기 기반 데이터 필터와 적대적 학습으로 NCII · CSAM 생성을 막는다",
+            "alternatives": [
+              "출력 필터만"
+            ],
+            "tradeoff": "학습 단계에서 일부 개념 생성 능력을 억누른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "정류 흐름 트랜스포머(FLUX.1)",
+            "role": "이중 · 단일 스트림 블록, 3D RoPE",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "tech": "16 채널 오토인코더",
+            "role": "잠재 공간(처음부터 적대 목적으로 학습)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "tech": "LADD",
+            "role": "적은 스텝 샘플링",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          },
+          {
+            "tech": "FSDP2 · Flash Attention 3 · 선택적 활성 체크포인트",
+            "role": "학습 처리량과 메모리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "flux2-multi-reference",
+          "via": "다음 세대 모델",
+          "contract": "이어 붙이기 방식을 참조 10 장으로 넓힌 것이 FLUX.2 다. 문서도 새 프로젝트는 FLUX.2 를 권한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "async-polling-api",
+          "via": "/v1/flux-kontext-pro · /v1/flux-kontext-max",
+          "contract": "API 로 제출하면 polling_url 을 돌려받는다. [max] 는 용량 때문에 활성 작업 6 개.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis",
+            "authors": "Patrick Esser 외",
+            "year": "2024",
+            "venue": "arXiv 2403.03206",
+            "url": "https://arxiv.org/abs/2403.03206",
+            "takeaway": "Kontext 의 정류 흐름 목적과 로짓 정규 시간 분포, 해상도별 이동(shift)을 이 연구에서 가져와 문맥 이미지 조건으로 넓혔다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "여러 번 고쳐도 인물 · 사물이 흐르지 않게 하는 것",
+            "why_hard": "편집마다 결과를 다시 잠재 공간에 넣으니 작은 오차가 누적된다. 어떤 정보를 지켜야 하는지가 지시문마다 달라 정답 데이터를 만들기 어렵다.",
+            "current_best": "일관성 높은 모델로 열화를 늦춘다 — Kontext 도 여섯 번쯤 고치면 눈에 보이는 인공물이 생긴다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+                "url": "https://arxiv.org/abs/2506.15742",
+                "publisher": "Black Forest Labs",
+                "date": "2025-06-17",
+                "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+              },
+              {
+                "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+                "url": "https://bfl.ai/announcements/flux-1-kontext",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "문맥을 이어 붙인 한 번의 편집",
+          "question": "원본 그림은 모델 안 어디로 들어가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  IMG[\"<b>원본 이미지</b>\"] --> AE[\"<b>FLUX 오토인코더</b>\"]\n  AE --> Y[\"<b>문맥 토큰 y</b><br/>• 위치 (1,h,w)\"]:::list\n  N[\"<b>잡음 목표 토큰 x</b><br/>• 위치 (0,h,w)\"]:::list --> CAT[\"<b>이어 붙이기</b>\"]:::accent\n  Y --> CAT\n  T[\"<b>지시문</b>\"] --> DIT[\"<b>정류 흐름 트랜스포머</b>\"]\n  CAT --> DIT\n  DIT --> OUT[\"<b>편집된 이미지</b>\"]\n  OUT -->|\"다음 편집\"| AE"
+        },
+        {
+          "title": "한 장이 여러 번 고쳐지는 상태",
+          "question": "편집 흐름에서 그림은 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 원본\n  원본 --> 편집1: 지시문\n  편집1 --> 편집N: 결과를 문맥으로\n  편집N --> 열화: 여섯 번 안팎\n  열화 --> 원본: 처음 그림에서 다시\n  편집N --> [*]: 채택"
+        },
+        {
+          "title": "편집이 빗나갈 때",
+          "question": "정상 결과가 안 나오면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  E[\"<b>편집 요청</b>\"] --> R{\"결과\"}\n  R -->|\"지시 무시\"| P[\"<b>지시문 다시 쓰기</b>\"]\n  R -->|\"이동 대신 장면 변경\"| P\n  R -->|\"정체성 손실 · 인공물\"| BACK[\"<b>앞선 결과나 원본으로 되돌아가기</b>\"]:::accent\n  P -->|\"재시도\"| E\n  BACK -->|\"재시도\"| E"
+        }
+      ],
+      "sources": [
+        {
+          "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+          "url": "https://arxiv.org/abs/2506.15742",
+          "publisher": "Black Forest Labs",
+          "date": "2025-06-17",
+          "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+        },
+        {
+          "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+          "url": "https://bfl.ai/announcements/flux-1-kontext",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+        }
+      ]
+    },
+    {
+      "key": "flux2-multi-reference",
+      "name": "FLUX.2 — 언어 모델의 눈과 새 잠재 공간으로 참조 10 장",
+      "short": "FLUX.2",
+      "domain": "글과 그림을 한 줄로 — FLUX 생성 · 편집 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "제품 사진 · 브랜드 캐릭터 · 로고를 여러 장 주고 한 장면에 맞춰 달라는 일이 실제 제작 작업이다. 참조를 여러 장 받고 글자 · 색 · 배치를 지키면서 값이 싸야 대량 생산 도구에 들어간다.",
+        "metrics": [
+          {
+            "label": "참조 이미지",
+            "value": "최대 10 장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "label": "해상도",
+            "value": "최대 4MP 생성 · 편집",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "label": "[dev] 크기",
+            "value": "32B",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              },
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "label": "[pro] 값",
+            "value": "첫 MP $0.03, 추가 MP $0.015",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BFL Pricing",
+                "url": "https://bfl.ai/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "잠재 공간을 다시 볼 때",
+          "thought": "압축을 세게 하면 학습은 쉬워지지만 화질이 떨어지고, 화질을 지키면 학습이 어려워진다. 학습성 · 품질 · 압축의 셋을 함께 올리려고 VAE 를 처음부터 다시 학습했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "모델 줄을 세울 때",
+          "thought": "한 모델로 모든 손님을 맞출 수 없다. 최고 품질, 빠른 기본값, 스텝을 고르는 개발자용, 내려받는 공개판을 나눠 값과 권리를 다르게 붙였다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "VLM 인코더",
+            "what": "Mistral-3 24B 비전-언어 모델. 지시문과 참조 그림의 뜻 · 세상 지식을 담당."
+          },
+          {
+            "name": "흐름 트랜스포머",
+            "what": "공간 관계 · 재질 · 구도를 그리는 정류 흐름 백본."
+          },
+          {
+            "name": "FLUX.2 VAE",
+            "what": "모든 FLUX.2 백본이 쓰는 새 잠재 공간(Apache 2.0)."
+          },
+          {
+            "name": "변형",
+            "what": "[max] · [pro] · [flex] · [dev] · [klein]."
+          }
+        ],
+        "invariants": [
+          "생성과 편집은 같은 체크포인트가 한다.",
+          "해상도는 메가픽셀 단위로 올려 과금한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "지시문과 참조 그림을 VLM 이 읽는다",
+            "why": "세상 지식과 문맥 이해를 언어 모델에서 빌린다."
+          },
+          {
+            "step": "참조 그림을 새 VAE 로 잠재 토큰으로 바꿔 흐름 트랜스포머에 함께 넣는다",
+            "why": "참조 10 장까지 한 번에 받는다."
+          },
+          {
+            "step": "변형마다 정해진 스텝으로 샘플링 — [flex] 는 스텝 · 가이던스를 사용자가 고른다",
+            "why": "글자 정확도와 지연을 손님이 맞바꾸게 한다."
+          },
+          {
+            "step": "[dev] 는 지침 증류로 가볍게 해 가중치로, [klein] 은 크기 증류로 작게",
+            "why": "내려받는 모델은 돌리는 비용이 중요하다."
+          },
+          {
+            "step": "최신 개선은 preview 엔드포인트에 먼저, 고정 스냅샷은 재현용으로 남긴다",
+            "why": "바뀌는 모델과 재현성 요구를 둘 다 받는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "텍스트 이해를 무엇에 맡길까",
+            "chosen": "Mistral-3 24B VLM 을 흐름 트랜스포머와 결합",
+            "alternatives": [
+              "T5 같은 텍스트 인코더(FLUX.1 세대)",
+              "자체 언어 모델"
+            ],
+            "tradeoff": "남의 24B 모델을 안고 가 추론이 무거워진다 — 공개판 예시는 텍스트 인코더를 원격으로 떼어 돌린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              },
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "question": "잠재 공간을 그대로 쓸까",
+            "chosen": "VAE 를 처음부터 다시 학습",
+            "alternatives": [
+              "FLUX.1 의 16 채널 오토인코더 재사용"
+            ],
+            "tradeoff": "이전 세대 LoRA · 도구와 잠재 공간이 달라진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "question": "참조를 몇 장 받을까",
+            "chosen": "최대 10 장",
+            "alternatives": [
+              "한 장(Kontext)"
+            ],
+            "tradeoff": "참조가 늘수록 토큰과 값이 는다 — 참조 메가픽셀에도 과금한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              },
+              {
+                "title": "BFL Pricing",
+                "url": "https://bfl.ai/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+              }
+            ]
+          },
+          {
+            "question": "스텝 수를 누가 정할까",
+            "chosen": "[flex] 는 사용자가 스텝 · 가이던스를 고른다(6 · 20 · 50 비교)",
+            "alternatives": [
+              "회사가 고정"
+            ],
+            "tradeoff": "설정을 잘못 고르면 품질이 떨어진다. 값도 MP 당 $0.05 로 [pro] 보다 비싸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              },
+              {
+                "title": "BFL Pricing",
+                "url": "https://bfl.ai/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+              }
+            ]
+          },
+          {
+            "question": "값을 장당으로 받을까",
+            "chosen": "메가픽셀 기준(첫 MP 정액 + 추가 MP · 참조 MP)",
+            "alternatives": [
+              "장당 고정가(FLUX.1 세대)"
+            ],
+            "tradeoff": "손님이 미리 값을 계산하기 어려워져 계산기를 따로 둔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BFL Pricing",
+                "url": "https://bfl.ai/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+              },
+              {
+                "title": "Pricing Overview",
+                "url": "https://docs.bfl.ai/quick_start/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+              }
+            ]
+          },
+          {
+            "question": "모델이 바뀌면 손님은",
+            "chosen": "preview 엔드포인트와 고정 스냅샷을 나란히",
+            "alternatives": [
+              "한 주소에서 계속 갱신"
+            ],
+            "tradeoff": "엔드포인트 수가 늘고 손님이 둘 중 하나를 골라야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Mistral Small 3.2(24B VLM)",
+            "role": "지시문 · 참조 이해",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "tech": "정류 흐름 트랜스포머",
+            "role": "이미지 생성 · 편집 백본",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "tech": "FLUX.2 VAE",
+            "role": "새 잠재 공간",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "kontext-in-context",
+          "via": "앞 세대",
+          "contract": "이어 붙이기 편집을 참조 여러 장 · 4MP 로 넓혔다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "open-core-release",
+          "via": "[dev] · [klein] 가중치",
+          "contract": "같은 기본 모델에서 증류한 공개판을 라이선스와 함께 낸다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "async-polling-api",
+          "via": "/v1/flux-2-pro 등",
+          "contract": "메가픽셀 단위 과금, preview · 고정 스냅샷 엔드포인트.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "FLUX.2 한 번의 생성",
+          "question": "무엇이 뜻을 읽고 무엇이 그림을 그리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>지시문</b>\"] --> V[\"<b>Mistral-3 24B VLM</b>\"]\n  REF[\"<b>참조 최대 10 장</b>\"] --> V\n  REF --> E[\"<b>FLUX.2 VAE</b>\"]\n  V --> T[\"<b>정류 흐름 트랜스포머</b>\"]:::accent\n  E --> T\n  T --> D[\"<b>VAE 디코더</b>\"]\n  D --> O[\"<b>최대 4MP</b>\"]"
+        },
+        {
+          "title": "변형 줄 세우기",
+          "question": "같은 기본 모델에서 무엇이 갈라져 나오나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  BASE[\"<b>FLUX.2 기본 모델</b>\"]:::accent --> MAX[\"<b>[max]</b><br/>• 최고 품질\"]:::list\n  BASE --> PRO[\"<b>[pro]</b><br/>• 기본 API\"]:::list\n  BASE --> FLEX[\"<b>[flex]</b><br/>• 스텝 선택\"]:::list\n  BASE --> DEV[\"<b>[dev] 32B</b><br/>• 지침 증류<br/>• 비상업 가중치\"]:::list\n  BASE --> KL[\"<b>[klein]</b><br/>• 크기 증류<br/>• Apache 2.0\"]:::list"
+        },
+        {
+          "title": "값과 품질이 안 맞을 때",
+          "question": "손님이 고른 변형이 맞지 않으면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> Q{\"결과\"}\n  Q -->|\"글자 깨짐\"| FL[\"<b>[flex] 스텝 늘리기</b>\"]\n  Q -->|\"참조 일관성 부족\"| MX[\"<b>[max] 로 올리기</b>\"]:::accent\n  Q -->|\"값이 비쌈\"| KL[\"<b>[klein] 으로 내리기</b>\"]\n  Q -->|\"재현이 깨짐\"| SN[\"<b>고정 스냅샷 엔드포인트</b>\"]\n  FL -->|\"재시도\"| R\n  MX -->|\"재시도\"| R"
+        }
+      ],
+      "sources": [
+        {
+          "title": "FLUX.2: Frontier Visual Intelligence",
+          "url": "https://bfl.ai/blog/flux-2",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+        },
+        {
+          "title": "FLUX.2 [dev] model card",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+        },
+        {
+          "title": "BFL Pricing",
+          "url": "https://bfl.ai/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+        },
+        {
+          "title": "Image Generation with Text Prompts",
+          "url": "https://docs.bfl.ai/quick_start/generating_images",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+        }
+      ]
+    },
+    {
+      "key": "async-polling-api",
+      "name": "생성 API — 받자마자 id 를 돌려주고 기다리게 한다",
+      "short": "비동기 생성 API",
+      "domain": "만든 모델을 파는 두 길 — 비동기 API 와 가중치 라이선스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "이미지 한 장도 몇 초, 영상은 그보다 오래 걸린다. 연결을 붙잡고 기다리게 하면 GPU 클러스터가 바쁠 때 손님 쪽 연결이 끊기고, 여러 클러스터로 나눠 보낼 수도 없다. 제출과 결과를 떼어야 크레딧을 받는 호출이 안정적으로 끝난다.",
+        "metrics": [
+          {
+            "label": "동시 활성 작업",
+            "value": "24 개(Kontext [max] 는 6 개)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "label": "결과 URL 유효 시간",
+            "value": "10 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "label": "권장 조회 간격",
+            "value": "0.5 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              }
+            ]
+          },
+          {
+            "label": "크레딧",
+            "value": "1 크레딧 = $0.01",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing Overview",
+                "url": "https://docs.bfl.ai/quick_start/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "클러스터를 여러 개로 늘렸을 때",
+          "thought": "한 주소가 여러 클러스터로 나눠 보내기 시작하면, 손님이 결과를 어디에 물어야 하는지 모른다. 그래서 조회 주소 자체를 응답에 실어 보내고 그것만 쓰라고 못 박았다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "결과 파일을 어떻게 건넬지 정할 때",
+          "thought": "우리 저장소가 손님 서비스의 CDN 이 되면 저장 · 전송 비용과 책임이 끝없이 커진다. 10 분만 살아 있는 서명 URL 로 주고 손님이 받아 가게 했다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "작업(task)",
+            "what": "id 와 polling_url 을 가진 생성 요청."
+          },
+          {
+            "name": "상태",
+            "what": "대기 · 진행 → Ready 또는 Error · Failed."
+          },
+          {
+            "name": "결과 URL",
+            "what": "delivery.*.bfl.ai 의 10 분짜리 서명 URL."
+          }
+        ],
+        "invariants": [
+          "전역 · 지역 엔드포인트에서는 응답의 polling_url 로만 조회한다.",
+          "결과 URL 은 10 분 뒤 사라진다.",
+          "활성 작업이 상한을 넘으면 새 제출은 429 다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "POST /v1/<모델> 로 프롬프트 · 크기를 보낸다(x-key 헤더)",
+            "why": "모델마다 엔드포인트가 따로 있다."
+          },
+          {
+            "step": "전역 엔드포인트가 클러스터를 골라 받고 id · polling_url 을 바로 돌려준다",
+            "why": "연결을 붙잡지 않는다."
+          },
+          {
+            "step": "손님이 polling_url 을 0.5 초 간격으로 조회하거나 웹훅으로 받는다",
+            "why": "끝난 시점을 손님이 확인한다."
+          },
+          {
+            "step": "Ready 면 result.sample 의 서명 URL 에서 10 분 안에 받는다",
+            "why": "결과 전달을 짧게 끝낸다."
+          },
+          {
+            "step": "손님은 받은 이미지를 자기 저장소 · CDN 에서 다시 서빙한다",
+            "why": "CORS 가 없고 URL 이 만료된다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "동기 응답으로 줄까",
+            "chosen": "제출 → id · polling_url → 조회(또는 웹훅)",
+            "alternatives": [
+              "요청을 붙잡고 이미지를 바로 반환"
+            ],
+            "tradeoff": "손님이 조회 루프나 웹훅을 구현해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "question": "어느 클러스터가 받을까",
+            "chosen": "전역 api.bfl.ai 가 여러 클러스터로 나누고 장애 때 넘긴다, EU · US 지역 엔드포인트는 따로",
+            "alternatives": [
+              "클러스터마다 고정 주소"
+            ],
+            "tradeoff": "조회 주소를 손님이 추측할 수 없어 반드시 polling_url 을 써야 한다. FLUX 3.1 은 아직 EU 에 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "question": "결과를 어떻게 건넬까",
+            "chosen": "10 분 서명 URL, CORS 없음 — 받아서 다시 서빙하라고 안내",
+            "alternatives": [
+              "영구 저장 · CDN 제공"
+            ],
+            "tradeoff": "손님이 저장 · 서빙 인프라를 따로 갖춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "question": "과부하를 어떻게 막을까",
+            "chosen": "손님별 활성 작업 24 개, 용량이 빠듯한 Kontext [max] 는 6 개, 넘으면 429",
+            "alternatives": [
+              "무제한 대기열"
+            ],
+            "tradeoff": "대량 손님은 별도 계약을 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "question": "돈이 떨어지면",
+            "chosen": "402 를 돌려주고 크레딧 충전을 요구",
+            "alternatives": [
+              "후불 청구"
+            ],
+            "tradeoff": "선불이라 잔액이 바닥나면 손님 서비스가 멈춘다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              },
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "question": "배치는 어떻게 값을 매길까",
+            "chosen": "장수만큼 기본 값을 곱한다",
+            "alternatives": [
+              "배치 할인"
+            ],
+            "tradeoff": "한 번에 여러 장 만들어도 싸지지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing Overview",
+                "url": "https://docs.bfl.ai/quick_start/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "api.bfl.ai · api.eu.bfl.ai · api.us.bfl.ai",
+            "role": "전역 · 지역 다중 클러스터 라우팅",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Image Generation with Text Prompts",
+                "url": "https://docs.bfl.ai/quick_start/generating_images",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+              }
+            ]
+          },
+          {
+            "tech": "delivery.*.bfl.ai",
+            "role": "결과 서명 URL",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX API Integration Guide",
+                "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+              }
+            ]
+          },
+          {
+            "tech": "크레딧 원장",
+            "role": "1 크레딧 $0.01, 응답에 요청 비용 표시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing Overview",
+                "url": "https://docs.bfl.ai/quick_start/pricing",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "flux2-multi-reference",
+          "via": "/v1/flux-2-*",
+          "contract": "메가픽셀 과금으로 크레딧을 뺀다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "open-core-release",
+          "via": "API 필터 · C2PA",
+          "contract": "API 출력에는 입력 · 출력 필터와 서명 메타데이터가 붙는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "fal · Replicate · Together",
+          "via": "파트너 배포",
+          "contract": "같은 모델을 파트너 플랫폼에서도 판다. FLUX 3 Max 는 fal 에서 돌고 fal 계정으로 청구된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "제출과 조회",
+          "question": "요청은 어디서 받고 결과는 어디서 가져가나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 손님 서버\n  participant G as <b>api.bfl.ai</b>\n  participant K as GPU 클러스터\n  participant D as delivery.*.bfl.ai\n  C->>G: POST /v1/flux-2-pro\n  G->>K: 클러스터 배정\n  G-->>C: id · polling_url\n  loop 0.5 초마다\n    C->>G: GET polling_url\n  end\n  G-->>C: Ready · 서명 URL\n  C->>D: 10 분 안에 다운로드"
+        },
+        {
+          "title": "작업 상태",
+          "question": "작업은 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 접수: POST\n  접수 --> 진행\n  진행 --> Ready\n  진행 --> Error\n  진행 --> Failed\n  Ready --> 만료: 10 분 지남\n  Ready --> [*]: 손님이 받아 감"
+        },
+        {
+          "title": "제출 · 조회가 깨질 때",
+          "question": "정상 경로가 깨지면 손님은 무엇을 하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>POST 제출</b>\"] --> S{\"응답 코드\"}\n  S -->|\"429 활성 작업 초과\"| BO[\"<b>지수 백오프 후 재시도</b>\"]:::accent\n  BO -->|\"재시도\"| P\n  S -->|\"402 크레딧 부족\"| TOP[\"<b>크레딧 충전</b>\"]\n  S -->|\"200\"| POLL[\"<b>polling_url 조회</b>\"]\n  POLL -->|\"Error · Failed\"| LOG[\"<b>실패 기록 · 재제출</b>\"]\n  POLL -->|\"Ready\"| DL{\"10 분 안에 받았나?\"}\n  DL -->|\"아니오\"| LOG\n  LOG -->|\"재제출\"| P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Image Generation with Text Prompts",
+          "url": "https://docs.bfl.ai/quick_start/generating_images",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+        },
+        {
+          "title": "FLUX API Integration Guide",
+          "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+        },
+        {
+          "title": "Pricing Overview",
+          "url": "https://docs.bfl.ai/quick_start/pricing",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+        }
+      ]
+    },
+    {
+      "key": "open-core-release",
+      "name": "오픈 코어 — 가중치는 풀되 상업 사용과 안전은 잠근다",
+      "short": "가중치 공개와 라이선스",
+      "domain": "만든 모델을 파는 두 길 — 비동기 API 와 가중치 라이선스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "공개 가중치는 연구자 · 개발자를 끌어들이고 FLUX 를 가장 많이 쓰이는 공개 이미지 모델로 만들었다. 그러나 가중치를 그냥 풀면 돈이 안 된다. 비상업 라이선스로 풀고 상업 사용 · 자체 호스팅은 유료 라이선스로, 위험한 생성은 출시 전 평가로 막아야 같은 가중치가 매출과 평판을 함께 지킨다.",
+        "metrics": [
+          {
+            "label": "라이선스 등급",
+            "value": "Builder(월 1 만 장) · Platform · Professional(월 10 만 장) · Enterprise · Synthetic Data",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX Open Weights Licensing",
+                "url": "https://bfl.ai/open-weights",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+              }
+            ]
+          },
+          {
+            "label": "출시 전 최종 외부 평가",
+            "value": "프롬프트 약 2,800 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "label": "FLUX.1 [dev]",
+            "value": "Hub 에서 가장 인기 있는 공개 이미지 모델(회사 주장)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "회사를 세울 때",
+          "thought": "공개 모델을 만들어 온 사람들이 세운 회사라, 공개를 계속하면서 그 공개가 지속되도록 돈을 버는 방식을 찾아야 했다. 그 답이 공개판과 상용 엔드포인트를 나란히 두는 오픈 코어였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "가중치를 내려받게 할 때",
+          "thought": "내려받은 가중치는 우리 필터 밖에서 돈다. 그래서 출시 전에 모델 자체에서 위험한 생성을 억누르고, 쓰는 쪽에 필터를 의무로 지우는 수밖에 없다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "공개 가중치",
+            "what": "[dev](비상업) · [klein](Apache 2.0) · VAE(Apache 2.0)."
+          },
+          {
+            "name": "상업 라이선스",
+            "what": "등급별 월 이미지 수 · 도메인 · 사용자 수 · 미세조정 권리."
+          },
+          {
+            "name": "안전 장치",
+            "what": "데이터 필터 · 안전 미세조정 · 외부 평가 · 추론 필터 · C2PA · 감시."
+          }
+        ],
+        "invariants": [
+          "비상업 가중치로 돈을 받는 제품을 만들면 상업 라이선스가 필요하다.",
+          "표준 라이선스로는 모델을 외부 API 로 그대로 노출할 수 없다.",
+          "가중치를 쓰는 쪽은 필터나 사람 검토를 둬야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사전학습 데이터에서 NSFW 와 알려진 CSAM 을 거른다(IWF 협력)",
+            "why": "모델이 처음부터 그런 것을 배우지 않게."
+          },
+          {
+            "step": "여러 차례 표적 안전 미세조정 — 텍스트 · 이미지 공격 모두",
+            "why": "특정 개념을 억눌러 우회를 막는다."
+          },
+          {
+            "step": "내부 · 외부 적대 평가 뒤 최종 체크포인트를 제3자가 다시 평가하고 출시를 결정한다",
+            "why": "공개하면 되돌릴 수 없다."
+          },
+          {
+            "step": "[pro] 는 API 로(입력 · 출력 필터, C2PA 서명), [dev] 는 비상업 가중치와 필터 코드로 낸다",
+            "why": "한 기본 모델을 두 길로 판다."
+          },
+          {
+            "step": "상업 사용은 등급별 라이선스, 출시 뒤에는 위반 감시 · 삭제 요청 · 계정 차단",
+            "why": "공개 뒤에도 남는 위험을 줄인다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "가중치를 공개할까",
+            "chosen": "오픈 코어 — 공개 가중치와 상용 엔드포인트를 나란히",
+            "alternatives": [
+              "API 만(닫힌 모델)",
+              "전부 Apache 공개"
+            ],
+            "tradeoff": "공개판이 유료 API 와 경쟁할 수 있다. 공개판은 증류해 가볍게 하고 비상업으로 묶는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "question": "공개 가중치의 상업 사용은",
+            "chosen": "[dev] 는 비상업, 상업은 등급별 유료 라이선스",
+            "alternatives": [
+              "공개판도 상업 허용"
+            ],
+            "tradeoff": "영업 · 계약 관리가 필요하다. 기존 고객은 한 달 안에 새 등급으로 옮겨야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX Open Weights Licensing",
+                "url": "https://bfl.ai/open-weights",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+              },
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "question": "작은 모델은",
+            "chosen": "[klein] 과 VAE 는 Apache 2.0",
+            "alternatives": [
+              "모두 비상업"
+            ],
+            "tradeoff": "작은 모델로는 라이선스 매출을 받지 않는다. 대신 개발자가 쉽게 들어온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2: Frontier Visual Intelligence",
+                "url": "https://bfl.ai/blog/flux-2",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+              }
+            ]
+          },
+          {
+            "question": "라이선스를 무엇으로 나눌까",
+            "chosen": "월 이미지 수 · 도메인 수 · 사용자 수 · 포함 모델",
+            "alternatives": [
+              "좌석만",
+              "매출 비율"
+            ],
+            "tradeoff": "손님이 자기 사용량을 세고 신고해야 한다(사용량 보고 엔드포인트).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX Open Weights Licensing",
+                "url": "https://bfl.ai/open-weights",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+              }
+            ]
+          },
+          {
+            "question": "위험한 생성은 어디서 막을까",
+            "chosen": "데이터 필터 + 안전 미세조정 + 출시 전 제3자 평가 + 추론 필터",
+            "alternatives": [
+              "출력 필터만"
+            ],
+            "tradeoff": "일부 개념을 억누르는 미세조정이 모델 능력에 영향을 줄 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "question": "필터는 누가 만드나",
+            "chosen": "자체 필터에 Hive · Microsoft 필터를 함께, 고어 같은 범주는 개발자가 조절",
+            "alternatives": [
+              "자체 필터만"
+            ],
+            "tradeoff": "외부 필터 비용과 의존이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "question": "AI 생성물을 어떻게 표시할까",
+            "chosen": "API 출력에 암호 서명 C2PA 메타데이터, 공개판 코드엔 픽셀 워터마크 예시",
+            "alternatives": [
+              "표시 없음"
+            ],
+            "tradeoff": "메타데이터는 다른 도구에서 지워질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "FLUX Non-Commercial License · 상업 라이선스",
+            "role": "가중치 사용 권리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              },
+              {
+                "title": "FLUX Open Weights Licensing",
+                "url": "https://bfl.ai/open-weights",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+              }
+            ]
+          },
+          {
+            "tech": "Hive · Microsoft 필터",
+            "role": "API 입력 · 출력 CSAM · NCII 차단",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          },
+          {
+            "tech": "C2PA",
+            "role": "출력 출처 표시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FLUX.2 [dev] model card",
+                "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+                "publisher": "Black Forest Labs",
+                "date": "",
+                "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "flux2-multi-reference",
+          "via": "같은 기본 모델의 증류판",
+          "contract": "[dev] 는 기본 모델에서, [klein] 은 크기 증류로.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "async-polling-api",
+          "via": "API 와 라이선스 묶음",
+          "contract": "Enterprise 는 API + 가중치 묶음 가격.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Hugging Face Hub",
+          "via": "가중치 배포",
+          "contract": "동의 화면에서 비상업 라이선스와 사용 정책에 동의해야 내려받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "출시까지의 관문",
+          "question": "공개 가중치는 어떤 관문을 지나 나가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>데이터 필터</b><br/>• NSFW<br/>• CSAM(IWF)\"]:::list --> T[\"<b>학습</b>\"]\n  T --> SF[\"<b>안전 미세조정</b>\"]\n  SF --> EV[\"<b>외부 적대 평가</b>\"]\n  EV -->|\"약점 발견\"| SF\n  EV --> FIN[\"<b>최종 제3자 평가</b><br/>• 약 2,800 프롬프트\"]:::accent\n  FIN --> API[\"<b>[pro] API</b><br/>• 필터 · C2PA\"]:::list\n  FIN --> W[\"<b>[dev] 가중치</b><br/>• 비상업\"]:::list"
+        },
+        {
+          "title": "가중치를 쓰는 권리",
+          "question": "누가 어떤 길로 FLUX 를 쓰나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  U[\"<b>사용자</b>\"] --> Q{\"돈을 받는 제품인가?\"}\n  Q -->|\"아니오\"| NC[\"<b>비상업 라이선스</b>\"]\n  Q -->|\"예, 자체 호스팅\"| L[\"<b>상업 라이선스</b><br/>• Builder · Platform<br/>• Professional · Enterprise\"]:::list\n  Q -->|\"예, 호출만\"| A[\"<b>BFL API · 파트너</b>\"]:::accent"
+        },
+        {
+          "title": "출시 뒤 위반이 보일 때",
+          "question": "공개 뒤 남은 위험은 어디서 걸리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  M[\"<b>위반 사용 감시</b>\"] --> F{\"어디서?\"}\n  F -->|\"API\"| BAN[\"<b>계정 차단</b>\"]:::accent\n  F -->|\"외부 사이트 · 서비스\"| TD[\"<b>삭제 요청 · 상향</b>\"]\n  F -->|\"가중치 배포처\"| AUD[\"<b>필터 · 검토 여부 무작위 확인</b>\"]\n  R[\"<b>safety@ 신고</b>\"]:::quiet --> M\n  TD --> NG[\"<b>IWF · NCMEC 공유</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "FLUX.2 [dev] model card",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+        },
+        {
+          "title": "FLUX Open Weights Licensing",
+          "url": "https://bfl.ai/open-weights",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+        },
+        {
+          "title": "FLUX.2: Frontier Visual Intelligence",
+          "url": "https://bfl.ai/blog/flux-2",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "회사 전체 매출 · API 와 라이선스의 비중은 공식 자료에서 찾지 못했다.",
+    "가중치 상업 라이선스 등급별 값은 공개되지 않았다.",
+    "파트너 플랫폼(fal · Replicate 등) 판매분에서 BFL 이 받는 몫은 공개되지 않았다.",
+    "FLUX.2 학습 데이터 규모 · 학습 GPU 수는 이번 출처에 없다.",
+    "Mistral VLM 을 결합하면서 따로 학습했는지는 확인하지 못했다.",
+    "FLUX 3 가족의 구조와 학습 방식은 이번에 열어 본 자료에 없다."
+  ],
+  "sources": [
+    {
+      "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+      "url": "https://arxiv.org/abs/2506.15742",
+      "publisher": "Black Forest Labs",
+      "date": "2025-06-17",
+      "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+    },
+    {
+      "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+      "url": "https://bfl.ai/announcements/flux-1-kontext",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+    },
+    {
+      "title": "FLUX.2: Frontier Visual Intelligence",
+      "url": "https://bfl.ai/blog/flux-2",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+    },
+    {
+      "title": "FLUX.2 [dev] model card",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+    },
+    {
+      "title": "Image Generation with Text Prompts",
+      "url": "https://docs.bfl.ai/quick_start/generating_images",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+    },
+    {
+      "title": "FLUX API Integration Guide",
+      "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+    },
+    {
+      "title": "Pricing Overview",
+      "url": "https://docs.bfl.ai/quick_start/pricing",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+    },
+    {
+      "title": "BFL Pricing",
+      "url": "https://bfl.ai/pricing",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+    },
+    {
+      "title": "FLUX Open Weights Licensing",
+      "url": "https://bfl.ai/open-weights",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+    },
+    {
+      "title": "The frontier of visual intelligence (BFL docs)",
+      "url": "https://docs.bfl.ai/quick_start/introduction",
+      "publisher": "Black Forest Labs",
+      "date": "",
+      "summary": "FLUX 모델은 이미지 · 영상 생성 · 편집, 동기 오디오, 로보틱스까지 — 최신 FLUX 3 가족을 한 API 로. FLUX.2 와 FLUX.1 Kontext 는 계속 지원."
+    }
+  ],
+  "ai_build": {
+    "summary": "이미지 · 영상 모델은 전부 직접 학습(FLUX), 텍스트 이해부에만 Mistral 의 공개 VLM 을 붙였고 안전 필터 일부는 외부 것을 쓴다 — 자체형.",
+    "agent": {
+      "type": "에이전트 제품이 아니라 비동기 생성 API(제출 → polling_url → 결과 URL)",
+      "loop": "POST /v1/<모델> → id · polling_url → 0.5 초 간격 조회(또는 웹훅) → Ready 면 10 분짜리 서명 URL → 손님이 받아 다시 서빙",
+      "harness": "자체 API(다중 클러스터 라우팅 · 크레딧 원장)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Image Generation with Text Prompts",
+          "url": "https://docs.bfl.ai/quick_start/generating_images",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+        },
+        {
+          "title": "FLUX API Integration Guide",
+          "url": "https://docs.bfl.ai/api_integration/integration_guidelines",
+          "publisher": "Black Forest Labs",
+          "date": "",
+          "summary": "전역 · 지역 엔드포인트에서는 반드시 응답의 polling_url 로 조회, 웹훅 사용자는 무관. delivery.*.bfl.ai 결과 URL 은 CORS 없음 · 10 분 만료라 받아서 자기 저장소에서 다시 서빙. 429 는 지수 백오프."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "FLUX.2 [max] · [pro] · [flex]",
+        "role": "API 이미지 생성 · 편집(참조 10 장 · 4MP)",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Black Forest Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        ]
+      },
+      {
+        "name": "FLUX.2 [dev] 32B · [klein] · FLUX.2 VAE",
+        "role": "공개 가중치(비상업 · Apache 2.0)",
+        "origin": "자체 기본 모델에서 지침 · 크기 증류",
+        "kind": "own",
+        "provider": "Black Forest Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          },
+          {
+            "title": "FLUX.2 [dev] model card",
+            "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+          }
+        ]
+      },
+      {
+        "name": "FLUX.1 Kontext [pro] · [max] · [dev] 12B",
+        "role": "이어 붙이기 편집 · 생성",
+        "origin": "FLUX.1 텍스트 → 이미지 체크포인트에서 이어 학습, LADD · 지침 증류",
+        "kind": "own",
+        "provider": "Black Forest Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+            "url": "https://arxiv.org/abs/2506.15742",
+            "publisher": "Black Forest Labs",
+            "date": "2025-06-17",
+            "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+          }
+        ]
+      },
+      {
+        "name": "FLUX 3 Image · Video · Action",
+        "role": "최신 이미지 · 영상(동기 오디오) · 로봇 행동",
+        "origin": "자체(구조는 이번 출처에 없음)",
+        "kind": "own",
+        "provider": "Black Forest Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The frontier of visual intelligence (BFL docs)",
+            "url": "https://docs.bfl.ai/quick_start/introduction",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "FLUX 모델은 이미지 · 영상 생성 · 편집, 동기 오디오, 로보틱스까지 — 최신 FLUX 3 가족을 한 API 로. FLUX.2 와 FLUX.1 Kontext 는 계속 지원."
+          }
+        ]
+      },
+      {
+        "name": "Mistral Small 3.2(24B VLM)",
+        "role": "FLUX.2 의 지시문 · 참조 이해",
+        "origin": "Mistral 의 공개 모델을 흐름 트랜스포머와 결합(추가 학습 여부는 공개 안 됨)",
+        "kind": "external",
+        "provider": "Mistral AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.2: Frontier Visual Intelligence",
+            "url": "https://bfl.ai/blog/flux-2",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+          }
+        ]
+      },
+      {
+        "name": "Hive · Microsoft 안전 필터",
+        "role": "API 입력 · 출력의 CSAM · NCII 차단",
+        "origin": "외부 필터를 자체 필터와 함께",
+        "kind": "external",
+        "provider": "Hive · Microsoft",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FLUX.2 [dev] model card",
+            "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+            "publisher": "Black Forest Labs",
+            "date": "",
+            "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "처음엔 공개 가중치([klein] · Kontext [dev])로 편집 API 를 만들고 라이선스 범위를 먼저 확인한다",
+      "제출 · 조회 비동기 API 와 작업 큐를 먼저 세운다",
+      "편집 일관성을 얼굴 · 제품 임베딩 유사도로 재며 개선한다",
+      "값은 메가픽셀 단위로 받아 큰 그림이 손해가 되지 않게 한다",
+      "입력 · 출력 필터와 출처 메타데이터를 처음부터 붙인다"
+    ],
+    "process": {
+      "summary": "데이터를 거르고 → 흐름 매칭으로 학습해 관계쌍으로 이어 학습하고 → 증류로 스텝을 줄이고 → 안전 미세조정과 외부 적대 평가를 되풀이한 뒤 → 최종 제3자 평가로 출시를 정하고 → API(필터 · C2PA)와 비상업 가중치로 내고 → preview 엔드포인트로 개선을 먼저 내보내며 출시 뒤 위반을 감시한다.",
+      "kind": "모델 연구소(이미지 · 영상)",
+      "steps": [
+        {
+          "name": "데이터 거르기",
+          "what": "사전학습 데이터에서 NSFW 와 알려진 CSAM 제거(IWF 협력)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        },
+        {
+          "name": "학습",
+          "what": "잠재 공간 정류 흐름 매칭. Kontext 는 T2I 체크포인트에서 수백만 관계쌍으로 이어 학습(FSDP2 · Flash Attention 3)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+              "url": "https://arxiv.org/abs/2506.15742",
+              "publisher": "Black Forest Labs",
+              "date": "2025-06-17",
+              "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+            }
+          ]
+        },
+        {
+          "name": "증류",
+          "what": "[pro] 는 LADD 로 스텝 축소, 공개판은 지침 증류([dev]) · 크기 증류([klein])",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+              "url": "https://arxiv.org/abs/2506.15742",
+              "publisher": "Black Forest Labs",
+              "date": "2025-06-17",
+              "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+            },
+            {
+              "title": "FLUX.2: Frontier Visual Intelligence",
+              "url": "https://bfl.ai/blog/flux-2",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "오픈 코어 — [pro] · [flex] 는 API, [dev] 32B 는 비상업 가중치, [klein] 은 Apache 2.0 예정, VAE 는 Apache 2.0. Mistral-3 24B VLM 과 정류 흐름 트랜스포머를 결합, 참조 10 장 · 4MP, 잠재 공간을 처음부터 다시 학습. [flex] 는 스텝 수를 직접 고른다."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "실사용에서 모은 KontextBench 1,026 쌍과 사람 평가 ELO, 품질은 프롬프트 충실 · 미감 · 사실감 · 글자로 나눠 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+              "url": "https://arxiv.org/abs/2506.15742",
+              "publisher": "Black Forest Labs",
+              "date": "2025-06-17",
+              "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+            }
+          ]
+        },
+        {
+          "name": "안전 미세조정 · 외부 평가",
+          "what": "텍스트 · 이미지 공격에 대한 표적 미세조정을 여러 차례, 외부 기관이 적대 평가",
+          "gate": "외부 평가에서 약점이 나오면 다시 미세조정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        },
+        {
+          "name": "출시 결정",
+          "what": "최종 체크포인트를 제3자가 약 2,800 프롬프트로 다시 평가, 다른 공개 모델과 비교",
+          "gate": "위반 입력에 대한 높은 저항이 확인돼야 API · 가중치 출시 승인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        },
+        {
+          "name": "단계 배포",
+          "what": "Kontext [dev] 는 연구 · 안전 시험용 비공개 베타부터, API 는 최신 개선을 preview 엔드포인트에 먼저 싣고 고정 스냅샷을 따로 둔다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing FLUX.1 Kontext and the BFL Playground",
+              "url": "https://bfl.ai/announcements/flux-1-kontext",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "Kontext [pro] · [max] 를 API 와 파트너(Krea · Freepik · fal · Replicate 등)로, [dev] 는 연구 · 안전 시험용 비공개 베타. 선도 모델보다 최대 8 배 빠르다. 실패 사례(여러 번 편집 뒤 열화)와 Playground 공개."
+            },
+            {
+              "title": "Image Generation with Text Prompts",
+              "url": "https://docs.bfl.ai/quick_start/generating_images",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+            }
+          ]
+        },
+        {
+          "name": "출시 뒤 감시",
+          "what": "위반 사용 감시 · 삭제 요청 · API 계정 차단, 가중치 배포처의 필터 여부 무작위 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        }
+      ],
+      "people": "연구자가 학습 · 증류를 맡고, 사람 평가자가 ELO 를 매기며, 외부 기관이 안전 판정에 참여한다. 선호 데이터 수집은 OpenArt · Krea 같은 파트너가 도왔다.",
+      "cadence": "최신 개선은 preview 엔드포인트에 먼저, 재현이 필요하면 고정 스냅샷"
+    },
+    "money": {
+      "unit": "크레딧(1 = $0.01) — 이미지는 메가픽셀, 영상은 출력 초",
+      "price": [
+        {
+          "text": "FLUX.2 [pro] 첫 MP $0.03 · 추가 MP $0.015 · 참조 MP $0.015",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            }
+          ]
+        },
+        {
+          "text": "FLUX.2 [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            }
+          ]
+        },
+        {
+          "text": "가중치 상업 라이선스는 등급별 영업 문의(값 비공개)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX Open Weights Licensing",
+              "url": "https://bfl.ai/open-weights",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "가중치 상업 라이선스 — Builder(월 1 만 장 · 1 도메인) · Platform(10 만 장, 최종 사용자용 기능) · Professional(10 만 장 · 3 도메인, 대행사) · Enterprise(맞춤) · Synthetic Data(출력으로 학습할 권리). 자체 호스팅 · 미세조정 · LoRA 허용, 외부 API 로 모델을 직접 노출하는 것은 표준 약관 밖."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자기 모델의 GPU 추론 — 용량이 빠듯해 Kontext [max] 는 활성 작업 6 개로 묶었다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Image Generation with Text Prompts",
+              "url": "https://docs.bfl.ai/quick_start/generating_images",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "비동기 API — POST 로 id 와 polling_url 을 받고 0.5 초 간격으로 조회, Ready 면 10 분짜리 서명 URL. 전역 api.bfl.ai 는 클러스터 간 자동 전환, EU · US 지역 엔드포인트. 활성 작업 24 개(Kontext max 6 개), 429 · 402. preview 엔드포인트에 최신 개선이 먼저, 고정 스냅샷은 재현용."
+            }
+          ]
+        },
+        {
+          "text": "학습 GPU(FSDP2 · Flash Attention 3) — 규모는 공개 안 됨",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space",
+              "url": "https://arxiv.org/abs/2506.15742",
+              "publisher": "Black Forest Labs",
+              "date": "2025-06-17",
+              "summary": "생성과 편집을 한 흐름 매칭 모델로 — 문맥 이미지 토큰을 목표 토큰 뒤에 이어 붙이고 3D RoPE 의 시간 축 오프셋으로 구분. T2I 체크포인트에서 수백만 관계쌍으로 미세조정, [pro] 는 LADD 증류, [dev] 12B 는 지침 증류. 1024² 에 3~5 초. KontextBench 1,026 쌍, 여러 번 고치면 열화가 남는 한계."
+            }
+          ]
+        },
+        {
+          "text": "외부 안전 필터(Hive · Microsoft)와 외부 평가 기관",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FLUX.2 [dev] model card",
+              "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "32B 정류 흐름 트랜스포머, 지침 증류. 출시 전 사전학습 데이터 NSFW · CSAM 필터(IWF 협력), 여러 차례 안전 미세조정, 외부 적대 평가, 최종 체크포인트 제3자 평가(n≈2,800) 뒤 출시 결정. API 는 Hive · Microsoft 필터와 C2PA 서명 메타데이터, 가중치는 FLUX 비상업 라이선스."
+            }
+          ]
+        }
+      ],
+      "margin": "모델이 전부 자기 것이라 크레딧 값에서 GPU 원가만 빠지는 구조로 보인다. 증류로 스텝을 줄이는 것이 곧 원가를 줄이는 일이고, 결과 파일은 10 분 뒤 지워 저장 · 전송 원가를 손님에게 넘긴다. 라이선스는 손님이 GPU 를 대므로 원가가 거의 들지 않는 매출로 추정된다.",
+      "calc": [
+        {
+          "text": "FLUX.2 [pro] 1024×1024 한 장 = $0.03(3 크레딧), 2MP 한 장 = $0.03 + $0.015 = $0.045",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            },
+            {
+              "title": "Pricing Overview",
+              "url": "https://docs.bfl.ai/quick_start/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "1MP 참조 한 장으로 1MP 편집 = $0.03 + $0.015 = $0.045",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            }
+          ]
+        },
+        {
+          "text": "1MP 기준 [max] $0.07 는 [klein] 4B $0.014 의 5 배",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            }
+          ]
+        },
+        {
+          "text": "[pro] 4 장 배치 1MP = 4 × $0.03 = $0.12",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "BFL Pricing",
+              "url": "https://bfl.ai/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "FLUX.2 [pro] 첫 메가픽셀 $0.03 · 추가 MP $0.015 · 참조 MP 당 $0.015, [max] $0.07 · $0.03, [flex] MP 당 $0.05, [klein] 4B $0.014 · $0.001, [klein] 9B $0.015 · $0.002. 해상도는 다음 메가픽셀로 올려 센다. 가중치 라이선스 Builder · Platform · Professional · Enterprise · Synthetic Data."
+            },
+            {
+              "title": "Pricing Overview",
+              "url": "https://docs.bfl.ai/quick_start/pricing",
+              "publisher": "Black Forest Labs",
+              "date": "",
+              "summary": "1 크레딧 = $0.01, API 와 Playground 같은 값. 이미지는 장당 또는 메가픽셀, 영상은 초당. 배치는 장수만큼 곱한다. 미세조정 엔드포인트는 베타 동안 기본 엔드포인트 값. 영상은 실패 · 검열된 요청에 과금하지 않는다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "공개 가중치로 서비스한다면 라이선스(비상업 여부)를 먼저 확인하고 메가픽셀 단위로 받는다",
+        "작은 모델로 싸게, 큰 모델로 비싸게 두 가격대를 둔다",
+        "결과 저장은 짧게 두고 손님이 받아 가게 해 저장 원가를 줄인다"
+      ]
+    }
+  }
+}

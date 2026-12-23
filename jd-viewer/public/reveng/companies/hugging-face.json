@@ -1,0 +1,2329 @@
+{
+  "slug": "hugging-face",
+  "name": "허깅페이스",
+  "name_en": "Hugging Face",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "huggingface.co",
+  "one_liner": "모델 저장소 — 큰 가중치를 64KB 조각으로 중복 제거해 TB 당 $8~18 에 팔고, 추론은 남의 GPU 로 웃돈 없이 길만 내며, 데모 GPU 는 함수 단위로 쪼개 빌려 준다",
+  "business_model": "모델 · 데이터셋 · 데모(Spaces)를 올리고 버전 관리하는 Hub 를 무료로 열어 두고, 그 위에서 구독(PRO · Team · Enterprise), 계산 사용료(Spaces 하드웨어 · Inference Endpoints · Jobs · ZeroGPU 초과분), 저장 용량을 판다. 추론 회사들을 한 입구로 묶은 Inference Providers 는 공급사 요금을 그대로 넘겨 라우팅 자체로는 남기지 않는다. 앞서 본 GitHub 가 코드 저장소 위에 협업 기능을 얹어 좌석을 판다면, Hugging Face 는 같은 모양을 GB 단위 가중치에 옮겼고 그래서 저장 원가와 GPU 가 사업의 중심에 선다.\n\n도메인은 두 갈래로 잡았다. 저장과 전송(Xet · CAS)은 바이트를 얼마나 적게 옮기고 저장하느냐의 문제이고, 추론과 데모 GPU 는 남의 것이든 내 것이든 GPU 시간을 어떻게 나눠 주느냐의 문제라 경계가 갈린다. 직접 학습한 SmolLM3 같은 모델은 공개 연구 결과로 내놓는 것이고 매출 경로에는 보이지 않아 따로 도메인으로 세우지 않았다.\n\n**요금** — PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터(맞춤 계약). 저장은 TB 당 월 공개 $12 · 비공개 $18(대량 할인 시 $8~), Spaces 하드웨어 시간당 $0.03(CPU Upgrade)~$23.50(8x L40S), Inference Endpoints 시간당 $0.033~$40(8x H200), ZeroGPU 초과 GPU 10 분 $1, Inference Providers 는 공급사 요금 그대로(PRO · 좌석당 매달 $2 크레딧 포함).",
+  "products": [
+    "Hugging Face Hub(모델 · 데이터셋 · Spaces)",
+    "Xet 저장소(hf_xet)",
+    "Inference Providers",
+    "Inference Endpoints",
+    "Spaces · ZeroGPU",
+    "PRO · Team · Enterprise",
+    "SmolLM3 등 공개 모델"
+  ],
+  "revenue_streams": [
+    {
+      "name": "구독(PRO · Team · Enterprise)",
+      "how": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터(맞춤 계약). 좌석에 저장 용량 · ZeroGPU 할당량 · 매달 $2 계산 크레딧이 딸려 온다.",
+      "amount": "월 $9 · 1 인당 $20 · $500~",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Hugging Face Pricing",
+          "url": "https://huggingface.co/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+        },
+        {
+          "title": "Hugging Face Team & Enterprise",
+          "url": "https://huggingface.co/enterprise",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "Free · Team(1 인당 월 $20) · Enterprise(맞춤). 좌석당 비공개 저장 1TB, 공개 저장 Team 12TB · Enterprise 200TB + 좌석당 1TB, ZeroGPU 하루 5 · 40 · 60 분, 초과 비공개 저장은 TB 당 월 $18."
+        },
+        {
+          "title": "Subscribe to Hugging Face PRO",
+          "url": "https://huggingface.co/subscribe/pro",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 혜택 — 비공개 저장 10 배(최대 1TB), 공개 2 배, 매달 $2 추론 크레딧, ZeroGPU 8 배 할당량과 최우선 대기열, 자기 ZeroGPU Space 호스팅, Dev Mode."
+        }
+      ]
+    },
+    {
+      "name": "계산 사용료(Spaces · Inference Endpoints · Jobs)",
+      "how": "Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints CPU 시간당 $0.033 ~ 8x H200 $40, ZeroGPU 할당량을 넘기면 GPU 10 분에 $1.",
+      "amount": "시간당 $0.03~$40",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Hugging Face Pricing",
+          "url": "https://huggingface.co/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+        },
+        {
+          "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+          "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+        }
+      ]
+    },
+    {
+      "name": "저장 용량",
+      "how": "TB 당 월 공개 $12 · 비공개 $18(50TB 넘으면 20% · 200TB 25% · 500TB 33% 할인), 이그레스 · CDN 포함. 구독 좌석마다 비공개 1TB 가 들어 있다.",
+      "amount": "TB 당 월 $8~$18",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Hugging Face Pricing",
+          "url": "https://huggingface.co/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+        },
+        {
+          "title": "Hugging Face Team & Enterprise",
+          "url": "https://huggingface.co/enterprise",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "Free · Team(1 인당 월 $20) · Enterprise(맞춤). 좌석당 비공개 저장 1TB, 공개 저장 Team 12TB · Enterprise 200TB + 좌석당 1TB, ZeroGPU 하루 5 · 40 · 60 분, 초과 비공개 저장은 TB 당 월 $18."
+        }
+      ]
+    },
+    {
+      "name": "Inference Providers 사용료",
+      "how": "HF 토큰으로 부르면 HF 가 공급사(Together · fal · Replicate 등)로 라우팅하고 공급사 요금을 웃돈 없이 그대로 청구한다. 남는 것은 구독 · 크레딧 사용으로 사람을 HF 계정에 붙잡는 효과다.",
+      "amount": "공급사 요금 그대로",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Welcome Inference Providers on the Hub",
+          "url": "https://huggingface.co/blog/inference-providers",
+          "publisher": "Hugging Face",
+          "date": "2025-01-28",
+          "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+        },
+        {
+          "title": "Inference Providers — Pricing and Billing",
+          "url": "https://huggingface.co/docs/inference-providers/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "Hub 의 바이트와 GPU",
+    "question": "사용자가 올린 가중치가 어떻게 저장되고, 어떻게 돌려져 돈이 되나?",
+    "code": "flowchart LR\n  UP[\"<b>업로드</b>\"] --> X[\"<b>Xet 청킹 · CAS</b>\"]:::accent\n  X --> S3[\"<b>S3 · CloudFront</b>\"]\n  S3 --> SP[\"<b>Spaces · ZeroGPU</b>\"]\n  S3 --> PV[\"<b>추론 공급사</b>\"]:::quiet\n  R[\"<b>Inference Providers 라우터</b>\"] --> PV\n  SP --> M[\"<b>구독 · 크레딧</b>\"]\n  R --> M"
+  },
+  "signature": {
+    "name": "바뀐 64KB 만 옮기는 Xet 저장소",
+    "what": "모델 · 데이터셋 파일을 내용 정의 청킹으로 잘라 이미 있는 조각은 다시 저장하지도 보내지도 않는다. 같은 바이트를 두 번 사지 않으니 저장 원가가 줄고, Hub 는 TB 당 가격을 S3 의 절반 아래로 매기면서 이그레스까지 포함한다.",
+    "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송",
+    "proof": [
+      {
+        "text": "gpt2 safetensors 두 버전에서 저장량 53% 감소, 미세조정 · 체크포인트는 30~85% 중복",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+            "url": "https://huggingface.co/blog/from-files-to-chunks",
+            "publisher": "Hugging Face",
+            "date": "2024-11",
+            "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+          }
+        ]
+      },
+      {
+        "text": "요금 페이지가 TB 당 S3 $23 · Backblaze $15 · HF Hub $8~12 를 나란히 보인다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Hugging Face Pricing",
+            "url": "https://huggingface.co/pricing",
+            "publisher": "Hugging Face",
+            "date": "",
+            "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+          }
+        ]
+      },
+      {
+        "text": "중복 제거가 저장 매출이나 원가에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "내용 정의 청킹",
+        "detail": "롤링 해시 경계, 약 64KB 청크 · 64MB 블록",
+        "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송"
+      },
+      {
+        "name": "쓰기만 똑똑한 CAS",
+        "detail": "업로드 검증 · 중복 판정, 읽기는 S3 + CloudFront",
+        "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송"
+      },
+      {
+        "name": "리전 3 곳 거점",
+        "detail": "업로드 상위 7 개국이 80% 라는 분석",
+        "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송"
+      },
+      {
+        "name": "점진 이전과 되돌리기",
+        "detail": "LFS Bridge 로 옛 클라이언트 호환",
+        "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송"
+      }
+    ],
+    "point": "= 같은 바이트를 두 번 사지 않는 것이 저장 사업의 마진이다."
+  },
+  "money_chain": [
+    {
+      "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송",
+      "problem": "한 줄만 고쳐도 GB 파일을 통째로 올리고 두 벌을 저장한다",
+      "solution": "청크 단위 중복 제거와 CAS 경유 업로드",
+      "change": "업로드 · 다운로드가 빨라지고 저장 바이트가 준다",
+      "revenue": "TB 당 저장 가격을 낮게 유지, 대량 저장 고객 유치",
+      "stream": "저장 용량",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+          "url": "https://huggingface.co/blog/from-files-to-chunks",
+          "publisher": "Hugging Face",
+          "date": "2024-11",
+          "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+        },
+        {
+          "title": "Hugging Face Pricing",
+          "url": "https://huggingface.co/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+        }
+      ]
+    },
+    {
+      "domain": "남의 GPU 와 나눠 쓰는 GPU — Inference Providers 와 ZeroGPU",
+      "problem": "Hub 의 모델을 바로 돌려 볼 GPU 가 없고, 데모마다 GPU 를 붙이면 놀리는 원가가 크다",
+      "solution": "추론은 외부 공급사로 라우팅, 데모는 함수 단위로 GPU 를 나눠 준다",
+      "change": "무료로 써 보고, 넘치면 PRO · 크레딧으로 넘어간다",
+      "revenue": "PRO 구독 · 계산 크레딧 · 하드웨어 시간",
+      "stream": "계산 사용료(Spaces · Inference Endpoints · Jobs)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+          "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+        },
+        {
+          "title": "Inference Providers — Pricing and Billing",
+          "url": "https://huggingface.co/docs/inference-providers/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송",
+      "why": "청킹 규칙(클라이언트)과 CAS · 전송 경로(서버)는 따로 떼면 어느 쪽도 혼자 돌지 않는다. 회사도 세 편의 글을 한 시리즈로 냈기에 한 경계로 둔다. 앞서 본 Dropbox 가 파일 동기화에서 블록 단위 중복을 다룬다면, Xet 은 그 대상을 수십 GB 가중치와 저장소 전체로 넓혔다.",
+      "tech": [
+        {
+          "tech": "내용 정의 청킹(CDC) + CAS",
+          "solves": "버전 사이 · 저장소 사이 중복 바이트를 한 번만 저장",
+          "limits": "클라이언트를 깔아야 전송 절약이 난다 — 옛 클라이언트는 LFS Bridge 로 받되 절약은 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+              "url": "https://huggingface.co/blog/from-files-to-chunks",
+              "publisher": "Hugging Face",
+              "date": "2024-11",
+              "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+            },
+            {
+              "title": "Xet is on the Hub",
+              "url": "https://huggingface.co/blog/xet-on-the-hub",
+              "publisher": "Hugging Face",
+              "date": "2025-03",
+              "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+            }
+          ]
+        },
+        {
+          "tech": "S3 + CloudFront",
+          "solves": "검증된 원본 저장과 전 세계 다운로드",
+          "limits": "CDN 의 50GB 파일 한도와 범위 요청의 과다 읽기 — 청크 길이 메타데이터로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rearchitecting Hugging Face Uploads and Downloads",
+              "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+              "publisher": "Hugging Face",
+              "date": "2024-11",
+              "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+            },
+            {
+              "title": "Xet is on the Hub",
+              "url": "https://huggingface.co/blog/xet-on-the-hub",
+              "publisher": "Hugging Face",
+              "date": "2025-03",
+              "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "xet-cdc-dedup",
+        "cas-transfer-path"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/hugging-face/lfs-growth.webp",
+          "caption": "**쌓이는 저장량** — 2022 년부터 2024 년 가을까지 모델 · 데이터셋 · Space 저장량 누적 그래프. 모델이 17PB 가까이 치솟는다",
+          "source": {
+            "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+            "url": "https://huggingface.co/blog/from-files-to-chunks",
+            "publisher": "Hugging Face",
+            "date": "2024-11",
+            "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+          }
+        },
+        {
+          "src": "/reveng/img/hugging-face/cas-write-path.webp",
+          "caption": "**새 쓰기 경로** — 클라이언트가 CAS 에 청크를 묻고, 없는 것만 보내면 CAS 가 검증해 S3 에 올리는 순서도",
+          "source": {
+            "title": "Rearchitecting Hugging Face Uploads and Downloads",
+            "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+            "publisher": "Hugging Face",
+            "date": "2024-11",
+            "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+          }
+        },
+        {
+          "src": "/reveng/img/hugging-face/cas-regions.webp",
+          "caption": "**CAS 거점 세 곳** — 나라를 세 AWS 리전에 나눈 지도와 업로드 비중(eu-west-3 40.3%, us-east-1 38.1%, ap-southeast-1 21.6%)",
+          "source": {
+            "title": "Rearchitecting Hugging Face Uploads and Downloads",
+            "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+            "publisher": "Hugging Face",
+            "date": "2024-11",
+            "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+          }
+        },
+        {
+          "src": "/reveng/img/hugging-face/block-overread.webp",
+          "caption": "**블록 앞부터 읽던 문제** — 10MB 를 돌려주려고 블록 앞부분을 계속 더 읽어, 마지막엔 60MB 를 읽고 10MB 를 내준다",
+          "source": {
+            "title": "Xet is on the Hub",
+            "url": "https://huggingface.co/blog/xet-on-the-hub",
+            "publisher": "Hugging Face",
+            "date": "2025-03",
+            "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "FastCDC 같은 롤링 해시로 파일을 약 64KB 청크로 자르는 CLI",
+          "청크 해시 → 객체 위치를 적는 작은 CAS(SQLite + S3 호환 저장소)",
+          "업로드 전에 서버에 해시 목록을 묻고 없는 청크만 보내기",
+          "파일 = 청크 목록(샤드)로 다운로드 재구성",
+          "같은 체크포인트 두 버전을 올려 절약률 측정"
+        ],
+        "needs": [
+          "Rust 또는 Go(청킹 성능)",
+          "S3 호환 저장소(MinIO · R2)",
+          "SQLite 또는 Postgres",
+          "huggingface/dedupe_estimator(비교용)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "청크 단위 중복 제거로 대용량 모델 파일을 올리고 받는 국내 저장소는 질의를 바꿔도 보이지 않았다(나온 것은 백업·압축 기사뿐).",
+          "examples": []
+        },
+        "decide": [
+          "청크 평균 크기와 최소 · 최대 경계",
+          "블록으로 묶는 크기와 블록 안 색인 형식",
+          "옛 Git LFS 클라이언트를 받을지",
+          "가비지 컬렉션(아무도 안 쓰는 청크 지우기) 주기"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "남의 GPU 와 나눠 쓰는 GPU — Inference Providers 와 ZeroGPU",
+      "why": "외부 공급사로 보내는 추론과 자체 GPU 를 쪼개 주는 ZeroGPU 는 GPU 가 남의 것이냐 내 것이냐만 다르고, 같은 계산 크레딧과 할당량으로 돈이 오간다. 그래서 한 경계로 묶었다. 앞서 본 Replicate 가 GPU 를 직접 돌려 초 단위로 받는다면, Hugging Face 는 그 Replicate 를 공급사 중 하나로 줄 세운다.",
+      "tech": [
+        {
+          "tech": "공급사 라우팅 프록시",
+          "solves": "한 토큰 · 한 주소로 여러 추론 회사 사용, 한 장의 청구서",
+          "limits": "속도와 가용 모델이 공급사에 달린다 — 사용자 선호 순서와 조직의 공급사 끄기로 고르게 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Welcome Inference Providers on the Hub",
+              "url": "https://huggingface.co/blog/inference-providers",
+              "publisher": "Hugging Face",
+              "date": "2025-01-28",
+              "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+            },
+            {
+              "title": "Inference Providers — Pricing and Billing",
+              "url": "https://huggingface.co/docs/inference-providers/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+            }
+          ]
+        },
+        {
+          "tech": "함수 단위 동적 GPU 할당",
+          "solves": "가끔 불리는 데모가 GPU 를 놀리지 않게",
+          "limits": "Gradio 전용이고 torch.compile 을 못 쓴다 — AOT 컴파일과 CUDA 에뮬레이션으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+              "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "inference-providers-router",
+        "zerogpu-sharing"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/hugging-face/providers-explainer.webp",
+          "caption": "**두 라우팅 모드** — 자기 키면 공급사 API 로 바로 가고, 아니면 HF 인프라를 거쳐 HF 계정에 청구된다는 설명 꼬리표",
+          "source": {
+            "title": "Welcome Inference Providers on the Hub",
+            "url": "https://huggingface.co/blog/inference-providers",
+            "publisher": "Hugging Face",
+            "date": "2025-01-28",
+            "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+          }
+        },
+        {
+          "src": "/reveng/img/hugging-face/providers-widget.webp",
+          "caption": "**모델 페이지의 공급사 고르기** — 텍스트 → 이미지 위젯에서 Together AI · fal · HF Inference API 중 하나를 고르는 화면",
+          "source": {
+            "title": "Welcome Inference Providers on the Hub",
+            "url": "https://huggingface.co/blog/inference-providers",
+            "publisher": "Hugging Face",
+            "date": "2025-01-28",
+            "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+          }
+        },
+        {
+          "src": "/reveng/img/hugging-face/providers-org.webp",
+          "caption": "**조직 설정** — 월 지출 한도와 공급사별 켜기 · 끄기, 라우팅 모드를 정하는 Enterprise 화면",
+          "source": {
+            "title": "Inference Providers — Pricing and Billing",
+            "url": "https://huggingface.co/docs/inference-providers/pricing",
+            "publisher": "Hugging Face",
+            "date": "",
+            "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAI 호환 /v1/chat/completions 를 받는 프록시 하나",
+          "모델 이름 → 공급사 목록 표와 사용자별 선호 순서",
+          "사용자 키가 있으면 그대로 넘기고, 없으면 자기 키로 호출해 사용량 기록",
+          "요청당 비용을 공급사 단가로 계산해 크레딧에서 차감",
+          "GPU 데모는 Modal 같은 서버리스 GPU 로 함수 단위 실행(ZeroGPU 의 축소판)"
+        ],
+        "needs": [
+          "FastAPI 또는 Hono",
+          "Together · fal · Replicate API 키",
+          "Postgres(사용량 원장)",
+          "Stripe(선불 크레딧)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "사이오닉에이아이 오픈게이트웨이(출시 첫 달 5조 토큰), 위베어소프트 APINEX AI Gateway 가 여러 모델 호출을 묶지만, 남의 GPU 공급사로 라우팅하고 GPU 를 나눠 쓰는 ZeroGPU 같은 형태는 못 봤다.",
+          "examples": [
+            "사이오닉에이아이",
+            "위베어소프트"
+          ]
+        },
+        "decide": [
+          "라우팅에 수수료를 붙일지(HF 는 0)",
+          "공급사 장애 때 자동 전환할지",
+          "무료 할당량 크기와 초과 단가",
+          "스트리밍 응답의 비용 집계 시점"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "xet-cdc-dedup",
+      "name": "Xet 청크 — 한 줄 고쳐도 통째로 올리던 파일을 바뀐 조각만",
+      "short": "Xet 청크 중복 제거",
+      "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Hub 는 모델 · 데이터셋 저장이 본업이고, 파일이 GB 단위로 커질수록 Git LFS 는 작은 수정에도 파일 전체를 다시 올리고 두 벌을 저장한다. 바뀐 조각만 저장하지 못하면 저장 원가와 사용자의 기다림이 파일 크기만큼 늘어나, TB 당 가격을 S3 보다 싸게 매길 수 없다.",
+        "metrics": [
+          {
+            "label": "Hub 의 LFS 저장량",
+            "value": "30PB 이상(2024 년)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+                "url": "https://huggingface.co/blog/from-files-to-chunks",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+              }
+            ]
+          },
+          {
+            "label": "gpt2 safetensors 두 버전 저장량",
+            "value": "LFS 1.2GB → Xet 645MB(53% 감소)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+                "url": "https://huggingface.co/blog/from-files-to-chunks",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+              }
+            ]
+          },
+          {
+            "label": "미세조정 모델 · 체크포인트의 중복 비율",
+            "value": "30~85%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+                "url": "https://huggingface.co/blog/from-files-to-chunks",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+              }
+            ]
+          },
+          {
+            "label": "청크 · 블록 크기",
+            "value": "청크 약 64KB, 블록 약 64MB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "LFS 저장량 그래프를 그렸을 때",
+          "thought": "모델 저장량이 2년 사이 거의 0 에서 17PB 로 늘었는데, 그중 상당수는 체크포인트처럼 앞 버전과 거의 같은 파일이다. 같은 바이트를 또 사는 셈이라 파일이 아니라 바이트 수준에서 같음을 찾아야 한다는 생각이 들었을 것이다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "청크 크기를 정할 때",
+          "thought": "청크를 잘게 자르면 중복을 더 찾지만 청크마다 메타데이터와 요청이 붙는다. 64KB 로 자르고 64MB 블록으로 묶은 것은 두 비용 사이의 절충으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "청크(chunk)",
+            "what": "롤링 해시가 정한 경계로 자른 약 64KB 바이트 조각. 내용의 해시가 이름이다."
+          },
+          {
+            "name": "블록(block)",
+            "what": "새 청크를 약 64MB 로 묶어 S3 에 올리는 단위."
+          },
+          {
+            "name": "샤드(shard)",
+            "what": "파일을 어떤 청크들로 다시 조립하는지 적은 재구성 메타데이터."
+          },
+          {
+            "name": "CAS",
+            "what": "청크 해시 → 바이트 위치를 아는 내용 주소 저장소."
+          }
+        ],
+        "invariants": [
+          "같은 내용의 청크는 CAS 에 한 번만 저장된다.",
+          "파일 중간에 바이트를 끼워 넣어도 그 앞뒤 청크 경계는 바뀌지 않는다(내용이 경계를 정하므로).",
+          "파일은 언제나 샤드의 청크 목록만으로 원래 바이트 그대로 재구성된다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "클라이언트(hf_xet)가 파일을 롤링 해시로 훑어 약 64KB 청크로 자른다",
+            "why": "고정 크기로 자르면 앞에 1 바이트만 끼워도 뒤 청크가 전부 밀려 중복을 잃는다."
+          },
+          {
+            "step": "청크마다 해시를 내고 로컬에서 같은 청크를 먼저 걸러 낸다",
+            "why": "서버에 묻기 전에 파일 안 중복을 없앤다."
+          },
+          {
+            "step": "CAS 에 해시 목록을 보내 이미 있는 청크를 알아낸다",
+            "why": "다른 버전 · 다른 저장소에 이미 있는 조각은 보내지 않는다."
+          },
+          {
+            "step": "새 청크만 약 64MB 블록으로 묶어 올리고, 재구성 정보는 샤드로 남긴다",
+            "why": "작은 객체를 수백만 개 만들지 않으려고 묶는다."
+          },
+          {
+            "step": "옛 Git LFS 클라이언트는 LFS Bridge 가 받아 같은 저장소로 넣는다",
+            "why": "사용자 도구를 바꾸지 않고 이전한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "파일을 무엇으로 자를까",
+            "chosen": "내용 정의 청킹(CDC) — 롤링 해시가 조건을 만족하는 곳이 경계",
+            "alternatives": [
+              "파일 단위로 두는 Git LFS",
+              "고정 크기 청크"
+            ],
+            "tradeoff": "경계를 찾느라 업로드 쪽 CPU 를 쓰고, 추적할 청크 메타데이터가 파일 수보다 훨씬 많아진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+                "url": "https://huggingface.co/blog/from-files-to-chunks",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+              }
+            ]
+          },
+          {
+            "question": "청크를 얼마나 크게 자를까",
+            "chosen": "약 64KB 청크",
+            "alternatives": [
+              "더 잘게(중복을 더 찾는다)",
+              "MB 단위(메타데이터가 적다)"
+            ],
+            "tradeoff": "64KB 보다 작은 변경도 64KB 를 다시 올린다. 대신 청크 수가 감당할 만해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "S3 에 무엇을 한 객체로 올릴까",
+            "chosen": "새 청크를 약 64MB 블록으로 묶는다",
+            "alternatives": [
+              "청크 하나를 객체 하나로"
+            ],
+            "tradeoff": "부분 다운로드 때 블록 안 원하는 위치로 건너뛰려면 청크 길이 메타데이터가 따로 필요해졌다(이전 뒤 실제로 터졌다).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "중복 검사를 어디서 할까",
+            "chosen": "클라이언트가 자르고 로컬 중복을 먼저 거른 뒤 CAS 에 묻는다",
+            "alternatives": [
+              "서버가 받은 뒤 중복 제거"
+            ],
+            "tradeoff": "클라이언트(hf_xet)를 깔아야 효과가 난다. 옛 클라이언트는 LFS Bridge 로 받지만 전송 절약은 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              },
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "question": "기존 저장소를 어떻게 옮길까",
+            "chosen": "되돌리기 도구를 먼저 만들고 일부 저장소부터 옮긴다(첫날 4.5TB, 다운로드 트래픽의 약 6%)",
+            "alternatives": [
+              "한 번에 전체 이전",
+              "새 저장소에만 적용"
+            ],
+            "tradeoff": "두 저장 체계를 오래 같이 운영한다. 대신 실제 트래픽에서만 드러나는 문제를 작게 겪는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "파일 형식별 최적화를 할까",
+            "chosen": "바이트 수준에서 다루니 형식별로 따로 다듬는다(Parquet 중복 개선, safetensors 압축 검토)",
+            "alternatives": [
+              "모든 파일을 같은 규칙으로"
+            ],
+            "tradeoff": "형식마다 연구 · 유지 비용이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "롤링 해시 기반 CDC",
+            "role": "청크 경계 결정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+                "url": "https://huggingface.co/blog/from-files-to-chunks",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+              }
+            ]
+          },
+          {
+            "tech": "hf_xet(huggingface_hub 연동)",
+            "role": "클라이언트 쪽 청킹 · 로컬 중복 제거 · 블록 업로드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "tech": "CAS + LFS Bridge",
+            "role": "청크 중복 판정, 옛 LFS 클라이언트 호환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "tech": "Amazon S3",
+            "role": "블록 · 샤드의 최종 저장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cas-transfer-path",
+          "via": "CAS 업로드 · 재구성 API",
+          "contract": "클라이언트가 청크 해시 목록을 보내면 CAS 가 없는 것만 달라고 답하고, 다운로드 때는 재구성 정보를 준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "zerogpu-sharing",
+          "via": "Space 가 모델 가중치를 Hub 에서 받는다",
+          "contract": "Space 가 뜰 때 모델 파일을 내려받는다 — 큰 가중치일수록 전송 속도가 Space 시작 시간을 정한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "청크로 올리는 한 번의 업로드",
+          "question": "무엇이 실제로 네트워크를 타나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  F[\"<b>바뀐 파일</b>\"] --> C[\"<b>hf_xet 청킹</b><br/>• 롤링 해시<br/>• 약 64KB\"]:::list\n  C --> L[\"<b>로컬 중복 제거</b>\"]\n  L --> Q{\"CAS 에 있나?\"}\n  Q -->|\"있다\"| SKIP[\"<b>보내지 않음</b>\"]:::quiet\n  Q -->|\"없다\"| B[\"<b>64MB 블록으로 묶기</b>\"]:::accent\n  B --> S3[\"<b>S3</b><br/>• 블록<br/>• 샤드\"]:::list"
+        },
+        {
+          "title": "한 줄 끼워 넣었을 때 청크",
+          "question": "왜 고정 크기가 아니라 내용으로 자르나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  A[\"<b>원본</b><br/>• transformers ×3\"]:::list --> B[\"<b>청크 3개, 저장은 1개</b>\"]\n  A --> C[\"<b>'super' 삽입</b>\"]\n  C --> D[\"<b>앞 두 청크 그대로</b>\"]\n  C --> E[\"<b>새 청크 1개만 저장</b>\"]:::accent"
+        },
+        {
+          "title": "이전이 꼬였을 때",
+          "question": "옮긴 저장소에서 문제가 나면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  M[\"<b>LFS → Xet 이전</b>\"] --> W{\"지표 정상?\"}\n  W -->|\"예\"| N[\"<b>다음 묶음 이전</b>\"]\n  W -->|\"아니오\"| R[\"<b>저장소를 LFS 로 되돌림</b>\"]:::accent\n  R --> FIX[\"<b>원인 수정</b>\"]\n  FIX -->|\"다시 시도\"| M\n  OLD[\"<b>옛 Git LFS 클라이언트</b>\"]:::quiet --> BR[\"<b>LFS Bridge</b><br/>• 전송 절약 없음\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+          "url": "https://huggingface.co/blog/from-files-to-chunks",
+          "publisher": "Hugging Face",
+          "date": "2024-11",
+          "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+        },
+        {
+          "title": "Xet is on the Hub",
+          "url": "https://huggingface.co/blog/xet-on-the-hub",
+          "publisher": "Hugging Face",
+          "date": "2025-03",
+          "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+        },
+        {
+          "title": "Rearchitecting Hugging Face Uploads and Downloads",
+          "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+          "publisher": "Hugging Face",
+          "date": "2024-11",
+          "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+        }
+      ]
+    },
+    {
+      "key": "cas-transfer-path",
+      "name": "CAS 경로 — 쓰기는 똑똑하게, 읽기는 단순하게",
+      "short": "CAS 전송 경로",
+      "domain": "큰 파일을 조각으로 — Xet 저장소의 중복 제거와 전송",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "청크 중복 제거는 업로드 · 다운로드 경로 한가운데 CAS 가 서야 돌아간다. CAS 가 느리거나 한쪽에 몰리면 모든 사용자의 다운로드가 느려지므로, 어디에 몇 대를 두고 무엇을 읽게 할지가 Hub 의 체감 속도를 정한다.",
+        "metrics": [
+          {
+            "label": "하루 업로드(2024-10-11)",
+            "value": "88 개국 · 820 만 요청 · 130.8TB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "label": "업로드 바이트 집중도",
+            "value": "상위 7 개국 80%, 상위 20 개국 95%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "label": "블록 형식 수정 뒤 GET 지연",
+            "value": "약 35% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "label": "CloudFront 파일 크기 한도",
+            "value": "50GB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "CAS 거점 수를 고를 때",
+          "thought": "AWS 리전 34 곳에 다 두면 지연은 줄지만 비용이 불어난다. 업로드가 몇 나라에 몰려 있다는 것을 숫자로 확인하고 나서야 세 곳으로 줄일 근거가 생겼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "이전 다음 날 그래프를 봤을 때",
+          "thought": "CAS 가 받은 양이 내보낸 양의 네 배였다. hf_transfer 의 10MB 범위 요청이 블록 경계와 맞지 않는다는 것은 실제 트래픽 전에는 상상하기 어려운 종류의 문제였다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "CAS 노드",
+            "what": "업로드 검증 · 중복 판정과 다운로드 재구성 정보를 내주는 서버. 리전별로 둔다."
+          },
+          {
+            "name": "재구성 정보",
+            "what": "파일을 이루는 청크가 어느 블록의 어느 범위에 있는지 알려 주는 답."
+          },
+          {
+            "name": "범위 요청",
+            "what": "파일 일부만 달라는 다운로드 요청(hf_transfer 가 10MB 씩 쓴다)."
+          }
+        ],
+        "invariants": [
+          "업로드된 청크는 CAS 가 검증한 뒤에만 S3 에 들어간다.",
+          "읽기 경로의 바이트는 S3 와 CloudFront 가 나르고 CAS 는 위치만 알려 준다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "읽기: 클라이언트가 CAS 에 파일 재구성 정보를 묻는다",
+            "why": "CAS 는 위치만 알려 주고 바이트 전달은 하지 않는다."
+          },
+          {
+            "step": "읽기: 바이트는 S3(us-east-1)를 원본으로 CloudFront CDN 이 나른다",
+            "why": "읽기는 단순하게 — 검증된 CDN 을 그대로 쓴다."
+          },
+          {
+            "step": "쓰기: 클라이언트가 가까운 CAS 거점에 청크 목록을 보낸다",
+            "why": "쓰기는 똑똑하게 — 이미 있는 청크를 서버가 알려 준다."
+          },
+          {
+            "step": "쓰기: 새 청크만 받아 CAS 가 검증한 뒤 S3 에 올리고 매핑을 갱신한다",
+            "why": "악성 · 잘못된 데이터가 저장소에 들어오지 못하게 관문을 둔다."
+          },
+          {
+            "step": "한 파드에 업로드가 몰리면 동시 업로드 상한에서 거절해 다른 파드로 넘긴다",
+            "why": "디스크 버퍼가 쌓여 느려지는 악순환을 끊는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "CAS 를 어디에 둘까",
+            "chosen": "AWS 리전 세 곳(us-east-1 · eu-west-3 · ap-southeast-1)에 노드 4 · 4 · 2 대",
+            "alternatives": [
+              "Lambda@Edge 로 전 세계 엣지",
+              "34 개 리전 전부"
+            ],
+            "tradeoff": "일부 사용자는 첫 홉이 멀어져 전체 업로드 대역이 약 12% 줄어든다고 추정했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "question": "읽기 경로에 CAS 가 얼마나 끼어들까",
+            "chosen": "재구성 정보만 주고 바이트는 S3 + CloudFront 가 나른다",
+            "alternatives": [
+              "CAS 가 바이트까지 중계"
+            ],
+            "tradeoff": "CDN 의 50GB 한도 같은 제약을 그대로 안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "question": "업로드를 바로 S3 로 보낼까",
+            "chosen": "CAS 를 거쳐 검증 후 저장",
+            "alternatives": [
+              "예전처럼 클라이언트 → S3 직접"
+            ],
+            "tradeoff": "쓰기 경로에 서버 한 단계와 운영 부담이 늘어난다. 대신 감사 기록 · 원격 측정을 얻는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "question": "범위 다운로드의 과다 읽기를 어떻게 고칠까",
+            "chosen": "블록 형식에 청크 길이 메타데이터를 넣고 2^16+1 개 블록을 무중단으로 다시 썼다",
+            "alternatives": [
+              "블록을 작게 다시 자르기",
+              "범위 요청을 막기"
+            ],
+            "tradeoff": "CAS API · 메타데이터 형식 · 저장된 블록을 한꺼번에 바꾸는 이전 작업을 치렀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "파드 쏠림을 무엇으로 막을까",
+            "chosen": "파드별 동시 업로드 상한 — 넘으면 거절해 다른 파드로",
+            "alternatives": [
+              "로드밸런서 알고리즘 변경(라운드로빈 → 최소 대기 요청)",
+              "노드 추가"
+            ],
+            "tradeoff": "상한에 닿으면 요청이 거절돼 재시도가 생긴다. 근본 원인(fsync 없는 디스크 버퍼)은 남겨 두었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "옛 LFS 경로의 로드밸런서는",
+            "chosen": "ALB 에서 NLB 로 옮긴다",
+            "alternatives": [
+              "ALB 유지"
+            ],
+            "tradeoff": "L7 기능을 잃는다. 대신 순간 트래픽에 더 잘 버틴다(AWS 권고).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "CAS 서버(리전 3 곳)",
+            "role": "청크 중복 판정 · 업로드 검증 · 재구성 정보",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "tech": "Amazon S3 + CloudFront",
+            "role": "블록 저장과 다운로드 CDN",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rearchitecting Hugging Face Uploads and Downloads",
+                "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+                "publisher": "Hugging Face",
+                "date": "2024-11",
+                "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+              }
+            ]
+          },
+          {
+            "tech": "Grafana · Kibana",
+            "role": "이전 중 요청 · 처리량 관찰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          },
+          {
+            "tech": "AWS NLB",
+            "role": "LFS Bridge 앞단",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Xet is on the Hub",
+                "url": "https://huggingface.co/blog/xet-on-the-hub",
+                "publisher": "Hugging Face",
+                "date": "2025-03",
+                "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "xet-cdc-dedup",
+          "via": "청크 해시 목록",
+          "contract": "클라이언트가 자른 청크 해시를 받아 없는 것만 요청한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "inference-providers-router",
+          "via": "Hub 모델 저장소",
+          "contract": "공급사가 Hub 의 가중치를 받아 서빙한다(Replicate 는 Hub 를 가중치 저장소로 쓴다고 밝혔다).",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "새 쓰기 경로",
+          "question": "업로드는 어디를 거쳐 저장되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 클라이언트\n  participant CAS as <b>CAS</b>\n  participant S3 as S3\n  C->>CAS: 청크 업로드 요청\n  CAS-->>C: 이미 있는 청크 목록\n  C->>CAS: 새 청크만 전송\n  CAS->>S3: 검증 후 업로드\n  S3-->>CAS: 성공\n  CAS->>CAS: 매핑 갱신"
+        },
+        {
+          "title": "업로드 지역과 CAS 거점",
+          "question": "왜 거점이 세 곳인가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  AM[\"<b>미주</b>\"] --> U[\"<b>us-east-1</b><br/>• 4 노드\"]:::list\n  EU[\"<b>유럽 · 중동 · 아프리카</b>\"] --> E[\"<b>eu-west-3</b><br/>• 4 노드\"]:::list\n  AS[\"<b>아시아 · 오세아니아</b>\"] --> A[\"<b>ap-southeast-1</b><br/>• 2 노드\"]:::list\n  U --> S3[\"<b>S3 원본</b>\"]:::accent\n  E --> S3\n  A --> S3"
+        },
+        {
+          "title": "이전 뒤 드러난 두 병목",
+          "question": "실제 트래픽에서 무엇이 깨졌고 무엇으로 막았나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>10MB 범위 요청</b>\"] --> B[\"<b>블록 앞부터 스트리밍</b><br/>• 받은 양 4 배\"]:::list\n  B --> FIX1[\"<b>청크 길이 메타데이터</b><br/>• GET 지연 35% ↓\"]:::list\n  U[\"<b>업로드 폭주</b>\"] --> P[\"<b>페이지 캐시 압박</b>\"]\n  P --> T[\"<b>EBS 스로틀 → 적체</b>\"]\n  T -->|\"악순환\"| P\n  T --> CAP[\"<b>파드별 동시 업로드 상한</b>\"]:::accent\n  CAP --> AS[\"<b>다른 파드 · 오토스케일</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Rearchitecting Hugging Face Uploads and Downloads",
+          "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+          "publisher": "Hugging Face",
+          "date": "2024-11",
+          "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+        },
+        {
+          "title": "Xet is on the Hub",
+          "url": "https://huggingface.co/blog/xet-on-the-hub",
+          "publisher": "Hugging Face",
+          "date": "2025-03",
+          "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+        }
+      ]
+    },
+    {
+      "key": "inference-providers-router",
+      "name": "Inference Providers — 웃돈 없이 남의 추론을 한 주소로",
+      "short": "Inference Providers",
+      "domain": "남의 GPU 와 나눠 쓰는 GPU — Inference Providers 와 ZeroGPU",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Hub 는 모델이 모이는 곳이지만 그 모델을 바로 써 보려면 어딘가에서 돌려야 한다. 자체 서버리스 추론을 키우는 대신 추론 회사들을 한 입구로 묶어, 모델 페이지에서 바로 쓰게 하면서 GPU 원가는 지지 않는다.",
+        "metrics": [
+          {
+            "label": "첫 연동 공급사",
+            "value": "fal · Replicate · SambaNova · Together AI(2025-01)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              }
+            ]
+          },
+          {
+            "label": "HF 웃돈",
+            "value": "없음 — 공급사 요금 그대로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              },
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          },
+          {
+            "label": "포함 크레딧",
+            "value": "PRO · Team/Enterprise 좌석당 매달 $2",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "서버리스 추론을 다시 볼 때",
+          "thought": "2020 년부터 직접 돌린 서버리스 API 는 시제품용으로 좋았지만, 그사이 추론만 하는 회사들이 더 빨라졌다. 우리가 잘하는 것은 저장 · 버전 · 배포라는 판단이 '직접 돌리기'를 접고 '길만 내기'로 이어졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "요금을 정할 때",
+          "thought": "라우팅에 웃돈을 붙이면 사용자는 공급사 키를 직접 쓰면 된다. 웃돈을 0 으로 두어야 HF 토큰 하나로 쓰는 편의가 이긴다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "공급사(provider)",
+            "what": "실제로 모델을 돌리는 회사. Together · fal · Replicate · SambaNova 등."
+          },
+          {
+            "name": "라우팅 모드",
+            "what": "자기 키(공급사로 직접, 공급사가 청구) 또는 HF 라우팅(HF 계정에 청구)."
+          },
+          {
+            "name": "청구 대상",
+            "what": "개인 또는 X-HF-Bill-To 로 지정한 조직 · 리소스 그룹."
+          }
+        ],
+        "invariants": [
+          "HF 라우팅 요청은 공급사 요금 그대로 청구된다.",
+          "조직에 청구되는 요청은 조직이 끈 공급사로 가지 않는다.",
+          "포함 크레딧이 종량 과금보다 먼저 쓰인다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 모델 페이지 · SDK · router.huggingface.co 로 요청한다",
+            "why": "입구가 셋이어도 같은 라우터를 지난다."
+          },
+          {
+            "step": "설정의 공급사 선호 순서와 조직 정책으로 공급사를 고른다",
+            "why": "같은 모델을 여러 곳이 돌린다."
+          },
+          {
+            "step": "자기 키가 있으면 공급사로 직접 보내고, 없으면 HF 가 대신 호출한다",
+            "why": "이미 공급사 계정이 있는 사람도 붙잡는다."
+          },
+          {
+            "step": "HF 라우팅이면 크레딧 → 선불 크레딧 순으로 차감하고 사용 내역을 모델 · 공급사별로 쌓는다",
+            "why": "한 계정에서 여러 공급사 비용을 본다."
+          },
+          {
+            "step": "조직은 지출 한도 · 공급사 끄기 · 사용량 API 로 통제한다",
+            "why": "기업이 여러 공급사를 쓰려면 한 장의 청구서와 통제가 필요하다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "서버리스 추론을 직접 키울까",
+            "chosen": "외부 추론 공급사를 모델 페이지에 붙인다",
+            "alternatives": [
+              "2020 년부터 운영한 자체 서버리스 API 를 확장"
+            ],
+            "tradeoff": "속도 · 가용 모델이 공급사 사정에 달린다. 자체 hf-inference 는 CPU 위주 소형 모델로 줄였다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              },
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          },
+          {
+            "question": "라우팅에 수수료를 붙일까",
+            "chosen": "웃돈 없이 공급사 요금 그대로",
+            "alternatives": [
+              "라우팅 마진"
+            ],
+            "tradeoff": "라우터 자체로는 돈을 벌지 않는다. 장래 수익 공유는 가능성으로만 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              }
+            ]
+          },
+          {
+            "question": "공급사 계정이 있는 사람은",
+            "chosen": "자기 키를 넣으면 공급사로 직접 보낸다",
+            "alternatives": [
+              "모두 HF 를 거치게"
+            ],
+            "tradeoff": "그 요청은 HF 청구 · 사용 내역 밖으로 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              }
+            ]
+          },
+          {
+            "question": "API 모양은",
+            "chosen": "OpenAI 호환 주소(router.huggingface.co/v1) + 공급사 이름만 바꾸는 SDK",
+            "alternatives": [
+              "공급사별 고유 API 를 그대로"
+            ],
+            "tradeoff": "OpenAI 형식에 없는 공급사 고유 기능은 감춰진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              },
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          },
+          {
+            "question": "기업 청구를 어떻게 나눌까",
+            "chosen": "개인 토큰은 그대로, X-HF-Bill-To 헤더로 조직 · 리소스 그룹에 청구",
+            "alternatives": [
+              "조직 전용 토큰"
+            ],
+            "tradeoff": "요청마다 헤더를 붙여야 하고, 빠뜨리면 개인에게 청구된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          },
+          {
+            "question": "포함 크레딧을 어디까지 쓰게 할까",
+            "chosen": "$2 를 Inference Providers · Endpoints · Spaces · Jobs 공용 계산 크레딧으로",
+            "alternatives": [
+              "추론 전용 크레딧"
+            ],
+            "tradeoff": "크레딧 소진 경로를 추적하기가 복잡해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "router.huggingface.co",
+            "role": "공급사 라우팅 프록시(OpenAI 호환)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              }
+            ]
+          },
+          {
+            "tech": "huggingface_hub · @huggingface/inference InferenceClient",
+            "role": "provider 인자로 공급사 선택, bill_to",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Welcome Inference Providers on the Hub",
+                "url": "https://huggingface.co/blog/inference-providers",
+                "publisher": "Hugging Face",
+                "date": "2025-01-28",
+                "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+              },
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          },
+          {
+            "tech": "조직 사용량 API",
+            "role": "회원 · 모델 · 공급사별 일별 요청 수 · 비용 · 토큰(Enterprise)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inference Providers — Pricing and Billing",
+                "url": "https://huggingface.co/docs/inference-providers/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "zerogpu-sharing",
+          "via": "공용 계산 크레딧",
+          "contract": "같은 $2 크레딧과 선불 크레딧이 ZeroGPU 초과분에도 쓰인다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Together · fal · Replicate · SambaNova",
+          "via": "공급사 API",
+          "contract": "HF 가 사용자 대신 호출하고 공급사 요금을 받아 넘긴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 하나가 공급사까지",
+          "question": "누가 호출하고 누가 청구하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>요청</b><br/>• 모델 페이지<br/>• SDK<br/>• OpenAI 호환\"]:::list --> R[\"<b>HF 라우터</b>\"]:::accent\n  R --> K{\"자기 키?\"}\n  K -->|\"예\"| P1[\"<b>공급사 직접</b><br/>• 공급사가 청구\"]:::list\n  K -->|\"아니오\"| P2[\"<b>HF 가 호출</b><br/>• HF 계정 청구\"]:::list\n  P2 --> PV[\"<b>Together · fal · Replicate …</b>\"]"
+        },
+        {
+          "title": "크레딧이 줄어드는 순서",
+          "question": "돈은 어떤 순서로 빠지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 포함크레딧\n  포함크레딧 --> 선불크레딧: $2 소진\n  선불크레딧 --> 거절: 잔액 0 또는 조직 한도\n  거절 --> 선불크레딧: 충전\n  포함크레딧 --> [*]: 다음 달 재지급"
+        },
+        {
+          "title": "조직 정책에 걸릴 때",
+          "question": "요청이 막히는 곳은 어디인가?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>X-HF-Bill-To: 조직</b>\"] --> D{\"조직이 끈 공급사?\"}\n  D -->|\"명시 지정\"| E[\"<b>오류 반환</b>\"]:::accent\n  D -->|\"자동 선택\"| N[\"<b>다른 공급사로</b>\"]\n  N --> L{\"지출 한도 초과?\"}\n  L -->|\"예\"| E\n  L -->|\"아니오\"| OK[\"<b>호출</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Welcome Inference Providers on the Hub",
+          "url": "https://huggingface.co/blog/inference-providers",
+          "publisher": "Hugging Face",
+          "date": "2025-01-28",
+          "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+        },
+        {
+          "title": "Inference Providers — Pricing and Billing",
+          "url": "https://huggingface.co/docs/inference-providers/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+        }
+      ]
+    },
+    {
+      "key": "zerogpu-sharing",
+      "name": "ZeroGPU — 함수가 도는 동안만 빌려 주는 GPU",
+      "short": "ZeroGPU",
+      "domain": "남의 GPU 와 나눠 쓰는 GPU — Inference Providers 와 ZeroGPU",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Hub 의 데모(Spaces)는 대부분 가끔 불린다. 데모마다 GPU 를 한 장씩 붙이면 놀리는 시간이 원가가 되고, 무료로는 줄 수 없다. 함수 단위로 GPU 를 빌려 주면 무료 데모를 열어 두면서 PRO 구독과 초과 크레딧으로 돈을 받는다.",
+        "metrics": [
+          {
+            "label": "하드웨어",
+            "value": "RTX Pro 6000 Blackwell — 기본 반 장 48GB, xlarge 한 장 96GB(2 배 차감)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "label": "하루 할당량",
+            "value": "익명 2 분 · 무료 5 분 · PRO/Team 40 분 · Enterprise 60 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "label": "초과 요금",
+            "value": "GPU 10 분에 $1",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "label": "호스팅 한도",
+            "value": "무료 2 개 · PRO 10 개 · 조직 50 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "할당량을 설계할 때",
+          "thought": "남은 할당량이 대기열 우선순위를 정하게 하면, 한 사람이 GPU 를 독차지하지 못하고 짧게 쓰겠다고 밝힌 함수가 먼저 돈다. 공정성과 처리량을 한 장치로 묶은 셈이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "@spaces.GPU 함수",
+            "what": "GPU 가 필요한 구간. 호출될 때 GPU 를 잡고 끝나면 놓는다."
+          },
+          {
+            "name": "할당량",
+            "what": "계정 등급별 하루 GPU 시간. 첫 사용 24 시간 뒤 초기화."
+          },
+          {
+            "name": "duration",
+            "what": "함수가 쓸 최대 시간(기본 60 초). 짧을수록 대기열에서 앞선다."
+          }
+        ],
+        "invariants": [
+          "실제 GPU 는 @spaces.GPU 함수 안에서만 있다.",
+          "xlarge 는 같은 시간에 할당량을 두 배 쓴다.",
+          "남은 할당량이 많을수록 대기열 우선순위가 높다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Space 시작 시 모델을 모듈 최상단에서 cuda 로 올린다(이때는 CUDA 에뮬레이션)",
+            "why": "시작 때 배치가 전송에 최적화돼 있어, 함수 안에서 늦게 올리는 것보다 빠르다."
+          },
+          {
+            "step": "방문자가 호출하면 @spaces.GPU 함수가 대기열에 GPU 를 요청한다",
+            "why": "놀리는 GPU 를 없앤다."
+          },
+          {
+            "step": "GPU 를 받으면 진짜 CUDA 로 실행, duration 을 넘기면 끊는다",
+            "why": "한 요청이 GPU 를 오래 잡지 못하게 한다."
+          },
+          {
+            "step": "끝나면 GPU 를 놓고 쓴 시간을 방문자의 할당량에서 뺀다",
+            "why": "Space 주인이 아니라 쓰는 사람이 할당량을 낸다."
+          },
+          {
+            "step": "할당량을 넘긴 PRO · Team · Enterprise 는 선불 크레딧에서 10 분 $1 로 이어 쓴다",
+            "why": "무료 데모가 유료 사용으로 이어지는 문."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "GPU 를 Space 에 붙일까 함수에 붙일까",
+            "chosen": "함수 호출 동안만 동적으로 할당",
+            "alternatives": [
+              "Space 마다 GPU 상시 할당(유료 하드웨어 Spaces)"
+            ],
+            "tradeoff": "Gradio SDK 전용이고, 일부 코드와 호환되지 않으며 예기치 않은 문제가 날 수 있다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "question": "함수 밖 CUDA 코드는 어떻게 하나",
+            "chosen": "GPU 없이도 cuda 배치가 되게 PyTorch CUDA 에뮬레이션을 켠다",
+            "alternatives": [
+              "함수 안에서 모델을 GPU 로 옮기게"
+            ],
+            "tradeoff": "에뮬레이션과 실제 동작 차이를 지원 PyTorch 버전마다 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "question": "GPU 한 장을 어떻게 쪼갤까",
+            "chosen": "기본은 반 장(48GB), 필요하면 한 장(96GB)을 2 배 할당량으로",
+            "alternatives": [
+              "항상 한 장"
+            ],
+            "tradeoff": "xlarge 는 대기가 길고 할당량이 두 배로 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "question": "누가 GPU 시간을 내나",
+            "chosen": "방문자 계정의 하루 할당량",
+            "alternatives": [
+              "Space 주인이 전부 부담"
+            ],
+            "tradeoff": "익명 방문자는 2 분밖에 못 써 데모가 금방 막힌다 — 가입 · PRO 로 가는 압력이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "question": "대기열 순서를 무엇으로 정할까",
+            "chosen": "계정 등급 · 남은 할당량 · 짧은 duration",
+            "alternatives": [
+              "도착 순서만"
+            ],
+            "tradeoff": "duration 을 넉넉히 잡은 함수는 뒤로 밀린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "question": "torch.compile 은",
+            "chosen": "지원하지 않고 사전(AOT) 컴파일을 권한다",
+            "alternatives": [
+              "매 호출 JIT 컴파일 허용"
+            ],
+            "tradeoff": "개발자가 AOT 컴파일 단계를 따로 밟아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "spaces 패키지 @spaces.GPU",
+            "role": "GPU 구간 표시, duration · size",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA RTX Pro 6000 Blackwell",
+            "role": "공유 GPU 풀",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              },
+              {
+                "title": "Hugging Face Pricing",
+                "url": "https://huggingface.co/pricing",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+              }
+            ]
+          },
+          {
+            "tech": "Gradio 4+ · PyTorch 2.8+",
+            "role": "지원 런타임",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+                "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+                "publisher": "Hugging Face",
+                "date": "",
+                "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "inference-providers-router",
+          "via": "공용 계산 크레딧",
+          "contract": "PRO 의 $2 와 선불 크레딧이 ZeroGPU 초과분을 같이 덮는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "xet-cdc-dedup",
+          "via": "Hub 모델 다운로드",
+          "contract": "Space 시작 시 가중치를 Hub 에서 받는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "호출 하나에 GPU 를 빌리는 흐름",
+          "question": "GPU 는 언제 잡히고 언제 놓이나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant V as 방문자\n  participant S as Space(Gradio)\n  participant Q as <b>ZeroGPU 대기열</b>\n  participant G as RTX Pro 6000\n  V->>S: 생성 요청\n  S->>Q: @spaces.GPU 호출(duration)\n  Q->>G: 반 장 할당\n  G-->>S: 결과\n  S->>Q: GPU 반납\n  Q->>Q: 방문자 할당량 차감"
+        },
+        {
+          "title": "할당량 상태",
+          "question": "방문자의 GPU 시간은 어떻게 흘러가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 할당량남음\n  할당량남음 --> 할당량소진: 하루 몫 사용\n  할당량소진 --> 크레딧사용: PRO 이상 · 선불 크레딧\n  할당량소진 --> 대기: 무료 · 익명\n  대기 --> 할당량남음: 첫 사용 24 시간 뒤\n  크레딧사용 --> 할당량남음: 초기화"
+        },
+        {
+          "title": "GPU 를 못 받거나 시간이 넘칠 때",
+          "question": "정상 경로가 깨지면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  C[\"<b>@spaces.GPU 호출</b>\"] --> Q{\"할당량 · 대기열\"}\n  Q -->|\"소진 · 무료\"| W[\"<b>거절 또는 대기</b>\"]:::accent\n  Q -->|\"할당\"| R[\"<b>실행</b>\"]\n  R --> T{\"duration 초과?\"}\n  T -->|\"예\"| K[\"<b>중단</b>\"]\n  K -->|\"duration 늘려 재배포\"| C\n  T -->|\"아니오\"| OK[\"<b>반납 · 차감</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+          "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+        },
+        {
+          "title": "Hugging Face Pricing",
+          "url": "https://huggingface.co/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Xet 이전이 저장 원가 · 저장 매출에 준 숫자는 공개되지 않았다.",
+    "Inference Endpoints · Spaces 하드웨어를 어느 클라우드에서 얼마에 빌리는지는 이번 출처에 없다.",
+    "Inference Providers 공급사와의 수익 공유가 실제로 생겼는지는 확인하지 못했다(2025-01 글은 가능성만 적었다).",
+    "회사 전체 매출 · 부문별 비중은 공식 자료에서 찾지 못했다.",
+    "ZeroGPU 대기열이 할당량 · duration 을 어떤 식으로 섞어 순서를 매기는지 공식은 공개되지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Hugging Face Pricing",
+      "url": "https://huggingface.co/pricing",
+      "publisher": "Hugging Face",
+      "date": "",
+      "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+    },
+    {
+      "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+      "url": "https://huggingface.co/blog/from-files-to-chunks",
+      "publisher": "Hugging Face",
+      "date": "2024-11",
+      "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+    },
+    {
+      "title": "Rearchitecting Hugging Face Uploads and Downloads",
+      "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+      "publisher": "Hugging Face",
+      "date": "2024-11",
+      "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+    },
+    {
+      "title": "Xet is on the Hub",
+      "url": "https://huggingface.co/blog/xet-on-the-hub",
+      "publisher": "Hugging Face",
+      "date": "2025-03",
+      "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+    },
+    {
+      "title": "Welcome Inference Providers on the Hub",
+      "url": "https://huggingface.co/blog/inference-providers",
+      "publisher": "Hugging Face",
+      "date": "2025-01-28",
+      "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+    },
+    {
+      "title": "Inference Providers — Pricing and Billing",
+      "url": "https://huggingface.co/docs/inference-providers/pricing",
+      "publisher": "Hugging Face",
+      "date": "",
+      "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+    },
+    {
+      "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+      "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+      "publisher": "Hugging Face",
+      "date": "",
+      "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+    },
+    {
+      "title": "SmolLM3: smol, multilingual, long-context reasoner",
+      "url": "https://huggingface.co/blog/smollm3",
+      "publisher": "Hugging Face",
+      "date": "2025-07-08",
+      "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+    },
+    {
+      "title": "Hugging Face Team & Enterprise",
+      "url": "https://huggingface.co/enterprise",
+      "publisher": "Hugging Face",
+      "date": "",
+      "summary": "Free · Team(1 인당 월 $20) · Enterprise(맞춤). 좌석당 비공개 저장 1TB, 공개 저장 Team 12TB · Enterprise 200TB + 좌석당 1TB, ZeroGPU 하루 5 · 40 · 60 분, 초과 비공개 저장은 TB 당 월 $18."
+    }
+  ],
+  "ai_build": {
+    "summary": "직접 만든 모델(SmolLM3)은 레시피까지 공개하는 연구 결과이고, 돈이 오가는 추론은 남의 모델을 남의 GPU 에서 돌려 주는 라우터다 — 모델보다 길과 저장소를 파는 플랫폼형.",
+    "agent": {
+      "type": "에이전트 제품이 아니라 추론 라우터(Inference Providers) — 모델 페이지 · SDK · OpenAI 호환 주소가 한 입구",
+      "loop": "요청(HF 토큰) → router.huggingface.co → 사용자 선호 · 조직 정책으로 공급사 선택 → 공급사 API → 응답, 비용은 HF 계정 크레딧에서",
+      "harness": "자체(huggingface_hub · huggingface.js InferenceClient, 라우팅 프록시)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Welcome Inference Providers on the Hub",
+          "url": "https://huggingface.co/blog/inference-providers",
+          "publisher": "Hugging Face",
+          "date": "2025-01-28",
+          "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+        },
+        {
+          "title": "Inference Providers — Pricing and Billing",
+          "url": "https://huggingface.co/docs/inference-providers/pricing",
+          "publisher": "Hugging Face",
+          "date": "",
+          "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "SmolLM3-3B",
+        "role": "공개 소형 추론 모델(think/no_think, 128k 문맥, 6 개 언어)",
+        "origin": "자체 사전학습 · 후학습, 레시피 공개",
+        "kind": "own",
+        "provider": "Hugging Face",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "SmolLM3: smol, multilingual, long-context reasoner",
+            "url": "https://huggingface.co/blog/smollm3",
+            "publisher": "Hugging Face",
+            "date": "2025-07-08",
+            "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-32B · Qwen3-0.6B",
+        "role": "SmolLM3 의 합성 추론 SFT 데이터와 선호쌍(chosen · rejected) 생성",
+        "origin": "외부 공개 모델을 데이터 생성에 사용",
+        "kind": "external",
+        "provider": "Alibaba Qwen",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "SmolLM3: smol, multilingual, long-context reasoner",
+            "url": "https://huggingface.co/blog/smollm3",
+            "publisher": "Hugging Face",
+            "date": "2025-07-08",
+            "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek-R1 · Llama-3.3-70B · FLUX.1-dev 등 Hub 공개 모델",
+        "role": "Inference Providers 가 라우팅해 돌려 주는 대상",
+        "origin": "각 제작사의 공개 가중치를 외부 공급사가 서빙",
+        "kind": "external",
+        "provider": "모델은 각 제작사, 서빙은 Together · fal · Replicate · SambaNova 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Welcome Inference Providers on the Hub",
+            "url": "https://huggingface.co/blog/inference-providers",
+            "publisher": "Hugging Face",
+            "date": "2025-01-28",
+            "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델은 직접 학습하지 말고 공개 가중치를 쓰고, 돌리는 곳은 추론 공급사 API 로 시작한다",
+      "OpenAI 호환 프록시 하나로 공급사를 갈아 끼울 수 있게 한다",
+      "요청마다 공급사 · 모델 · 비용을 원장에 남겨 크레딧을 차감한다",
+      "데모용 GPU 는 함수 단위 서버리스 GPU 로 놀리는 시간을 없앤다",
+      "모델을 직접 만든다면 SmolLM3 처럼 작은 규모 절제 실험으로 선택을 하나씩 검증한 뒤 키운다"
+    ],
+    "process": {
+      "summary": "작은 절제 실험으로 설계 선택을 검증하고 → 3 단계 사전학습 → 장문 · 추론 미드트레이닝 → 합성 데이터 SFT · APO 정렬 → 모델 병합으로 잃은 장문 점수를 되찾고 → lighteval 로 평가해 가중치 · 레시피 · 데이터를 함께 공개한다. 인프라는 되돌리기 도구를 먼저 만들고 일부부터 옮긴다.",
+      "kind": "오픈 모델 연구팀을 둔 플랫폼",
+      "steps": [
+        {
+          "name": "절제 실험",
+          "what": "3B 모델을 FineWeb-Edu 100B 토큰으로 학습해 GQA · NoPE · 문서 내 마스킹 · 임베딩 weight decay 제거를 하나씩 검증",
+          "gate": "성능이 오르거나 유지되면서 다른 이득이 있어야 채택",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "3 단계 사전학습",
+          "what": "11.2T 토큰, 웹 · 코드 · 수학 비율을 단계마다 바꿈(384 H100 · 24 일, nanotron · datatrove)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "미드트레이닝",
+          "what": "문맥 4k → 32k → 64k(각 50B 토큰), 이어서 일반 추론 140B 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "SFT · APO 정렬",
+          "what": "추론 흔적이 모자란 분야는 Qwen3-32B 로 합성, 선호쌍은 Qwen3-32B(채택) · 0.6B(거절)로 APO",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "모델 병합",
+          "what": "APO 체크포인트 묶음 0.9 + 미드트레이닝 체크포인트 0.1 선형 병합(MergeKit)",
+          "gate": "128k 까지 RULER 점수를 기본 모델 수준으로 되찾아야 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "평가와 공개",
+          "what": "lighteval 로 12 개 벤치마크 승률 · 추론 모드별 평가, 가중치와 학습 설정 · 데이터 혼합 · 스크립트를 함께 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        },
+        {
+          "name": "인프라 점진 이전",
+          "what": "Xet 저장소는 되돌리기 도구를 먼저 만들고 일부 저장소부터 옮긴 뒤 실제 트래픽 문제를 고쳐 가며 넓힘",
+          "gate": "LFS 로 되돌릴 수 있어야 이전",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Xet is on the Hub",
+              "url": "https://huggingface.co/blog/xet-on-the-hub",
+              "publisher": "Hugging Face",
+              "date": "2025-03",
+              "summary": "LFS 에서 Xet 으로 첫 이전 — 약 64KB 청크를 약 64MB 블록으로 묶어 올리고, 옛 클라이언트는 LFS Bridge 로. 이전 뒤 블록 앞부터 읽어 4 배를 더 받던 문제를 청크 길이 메타데이터로 고쳐 GET 지연 약 35% 감소, 디스크 버퍼로 한 파드에 업로드가 몰리던 문제는 동시 업로드 상한으로 막았다."
+            }
+          ]
+        }
+      ],
+      "people": "사람이 절제 실험으로 설계를 하나씩 확인하고, 모자란 학습 데이터는 더 큰 공개 모델이 만든다. 결과는 레시피까지 공개해 바깥 연구자가 다음 단계를 잇게 한다.",
+      "cadence": "SmolLM3 사전학습 384 H100 으로 24 일"
+    },
+    "money": {
+      "unit": "구독 월액 · 계산 시간 · TB 당 저장 · 추론 크레딧(공급사 요금 그대로)",
+      "price": [
+        {
+          "text": "PRO 월 $9 · Team 1 인당 월 $20 · Enterprise 1 인당 월 $500 부터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            }
+          ]
+        },
+        {
+          "text": "저장 TB 당 월 공개 $12 · 비공개 $18(대량 할인 시 $8~)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            }
+          ]
+        },
+        {
+          "text": "ZeroGPU 초과 10 분 $1, Spaces 1x RTX PRO 6000 시간당 $2.75, Inference Endpoints 1x H200 시간당 $5",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+              "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+            },
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            }
+          ]
+        },
+        {
+          "text": "Inference Providers 는 공급사 요금 그대로, PRO · 좌석당 매달 $2 크레딧 포함",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inference Providers — Pricing and Billing",
+              "url": "https://huggingface.co/docs/inference-providers/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "저장 · 전송 — S3(us-east-1)와 CloudFront 위에 CAS 노드",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rearchitecting Hugging Face Uploads and Downloads",
+              "url": "https://huggingface.co/blog/rearchitecting-uploads-and-downloads",
+              "publisher": "Hugging Face",
+              "date": "2024-11",
+              "summary": "하루 820 만 업로드 · 130.8TB 분석 — '읽기는 단순하게, 쓰기는 똑똑하게' 원칙으로 CAS 를 첫 관문에 두고, 업로드 상위 7 개국이 바이트 80% 라는 분석으로 CAS 거점을 us-east-1 · eu-west-3 · ap-southeast-1 세 곳에 둔다. CloudFront 는 50GB 파일 한도."
+            }
+          ]
+        },
+        {
+          "text": "ZeroGPU 공유 풀의 RTX Pro 6000 Blackwell",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+              "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+            }
+          ]
+        },
+        {
+          "text": "Inference Providers 는 공급사가 GPU 를 대고 HF 는 받은 요금을 그대로 넘긴다 — HF 의 GPU 원가는 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Welcome Inference Providers on the Hub",
+              "url": "https://huggingface.co/blog/inference-providers",
+              "publisher": "Hugging Face",
+              "date": "2025-01-28",
+              "summary": "fal · Replicate · SambaNova · Together AI 를 모델 페이지와 SDK 에 붙였다 — 자기 키면 공급사로 직접, HF 토큰이면 HF 가 라우팅하고 HF 계정에 공급사 요금 그대로(웃돈 없음) 청구. router.huggingface.co/{provider} 로 OpenAI 호환 호출. PRO 는 매달 $2 크레딧."
+            },
+            {
+              "title": "Inference Providers — Pricing and Billing",
+              "url": "https://huggingface.co/docs/inference-providers/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+            }
+          ]
+        },
+        {
+          "text": "SmolLM3 학습 — H100 384 장 · 24 일",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SmolLM3: smol, multilingual, long-context reasoner",
+              "url": "https://huggingface.co/blog/smollm3",
+              "publisher": "Hugging Face",
+              "date": "2025-07-08",
+              "summary": "3B 완전 공개 모델 — 100B 토큰 절제 실험으로 GQA · NoPE · 문서 내 마스킹 검증, 11.2T 토큰 3 단계 사전학습(384 H100 · 24 일, nanotron), 장문 · 추론 미드트레이닝, Qwen3-32B 로 만든 합성 데이터 SFT, APO 정렬, 모델 병합으로 장문 점수 회복, lighteval 평가와 레시피 전체 공개."
+            }
+          ]
+        }
+      ],
+      "margin": "저장은 중복 제거로 실제 바이트를 줄여 S3 보다 싼 TB 당 가격 아래 원가를 맞추는 구조로 보인다. 추론 라우팅은 마진이 0 이라 남는 것은 사용자를 HF 계정과 구독에 묶어 두는 효과이고, ZeroGPU 는 무료 할당량으로 들여서 PRO 구독과 초과 크레딧으로 거둔다.",
+      "calc": [
+        {
+          "text": "저장: HF 공개 TB 당 $12 는 HF 가 비교한 S3 $23 의 약 52%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            }
+          ]
+        },
+        {
+          "text": "ZeroGPU 초과 요금 $1/10 분 = 시간당 $6 — 기본 크기는 GPU 반 장이므로, 같은 GPU 를 전용으로 빌리는 1x RTX PRO 6000 Space 시간당 $2.75 보다 GPU 1 장 기준 약 4.4 배($12 ÷ $2.75)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Spaces ZeroGPU: Dynamic GPU Allocation for Spaces",
+              "url": "https://huggingface.co/docs/hub/spaces-zerogpu",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "@spaces.GPU 함수가 도는 동안만 RTX Pro 6000 Blackwell(반 장 48GB 기본, 한 장 96GB 는 2 배 차감)을 잡았다 놓는다. 함수 밖은 CUDA 에뮬레이션, 기본 60 초, 하루 할당량(익명 2 분 · 무료 5 분 · PRO 40 분 · Enterprise 60 분), 초과는 10 분 $1. Gradio 전용."
+            },
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            }
+          ]
+        },
+        {
+          "text": "PRO $9 중 $2(약 22%)가 매달 계산 크레딧으로 돌아온다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Hugging Face Pricing",
+              "url": "https://huggingface.co/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO 월 $9, Team 1 인당 월 $20, Enterprise 1 인당 월 $500 부터. 저장은 TB 당 공개 $12 · 비공개 $18(대량 할인, 이그레스 · CDN 포함), Spaces 하드웨어 CPU Upgrade 시간당 $0.03 ~ 8x L40S $23.50, Inference Endpoints 시간당 $0.033 ~ 8x H200 $40."
+            },
+            {
+              "title": "Inference Providers — Pricing and Billing",
+              "url": "https://huggingface.co/docs/inference-providers/pricing",
+              "publisher": "Hugging Face",
+              "date": "",
+              "summary": "PRO · Team/Enterprise 좌석당 매달 $2 계산 크레딧(Inference Providers · Endpoints · Spaces · Jobs 공용), 넘으면 선불 크레딧. HF 는 공급사 요금 그대로 받는다. X-HF-Bill-To 헤더로 조직 청구, 조직이 끈 공급사로는 라우팅하지 않는다. hf-inference 는 계산 시간 × 하드웨어 단가."
+            }
+          ]
+        },
+        {
+          "text": "gpt2 예에서 저장량 53% 감소 — 같은 파일 버전을 두 번 올리는 고객이면 같은 TB 가격에 실제 원가는 절반 가까이로 준다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "From Files to Chunks: Improving Hugging Face Storage Efficiency",
+              "url": "https://huggingface.co/blog/from-files-to-chunks",
+              "publisher": "Hugging Face",
+              "date": "2024-11",
+              "summary": "Git LFS 는 파일 단위라 한 줄만 고쳐도 통째로 올린다 — 롤링 해시로 경계를 정하는 내용 정의 청킹(CDC)과 CAS 로 바뀐 조각만 저장. gpt2 safetensors 두 버전 저장량 53% 감소, 미세조정 · 체크포인트 30~85% 중복."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "추론을 남의 API 로 넘긴다면 HF 처럼 웃돈 없이 길만 내고, 돈은 구독 · 저장 · 협업 기능에서 받는다",
+        "데모 GPU 는 무료 할당량을 작게 주고 초과분을 시간 단위 선불 크레딧으로",
+        "저장을 판다면 중복 제거로 원가를 먼저 낮춘 뒤 TB 당 가격을 S3 보다 낮게 잡는다"
+      ]
+    }
+  }
+}

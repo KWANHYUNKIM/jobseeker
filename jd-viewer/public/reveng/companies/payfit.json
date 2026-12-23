@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "backstage.payfit.com",
   "one_liner": "유럽 중소기업의 급여를 대신 계산해 주는 프랑스 SaaS — 나라마다 다른 노동법을 로우코드로 코드로 만든다",
   "business_model": "유럽 중소기업의 급여와 인사를 클라우드로 판다. 2015년 프랑스에서 창업자 셋이 시작했고, **나라마다 다른 노동법을 코드로 옮긴 것이 이 회사의 기반이다.** 회사는 그 로우코드 플랫폼을 JetLang 이라 부르고 노동법을 코드로 추상화하는 로우코드 플랫폼이라고 한 줄로 설명한다.\n\n회사 기술 블로그가 2024년 1월에 밝힌 수는 고객 1만 곳과 서비스 대상 종업원 20만 명, 그리고 프랑스와 스페인과 영국 세 나라다. 회사 발표로 2억 5,400만 유로를 조달했고 기업가치가 18억 2,000만 유로다. 개선 수치도 있다. 2023년에 앱 성능이 30% 좋아졌고 종업원 생성과 오프보딩과 회계 같은 필수 경험의 속도가 2022년 대비 70% 올랐다.\n\n**그런데 이 회사의 기반은 강점이자 짐이다**(재구성). 2024년 아키텍처 비전 글이 사내 로우코드 시스템과 더 일반적인 풀코드 시스템이 한집에 사는 것이 어렵다고 적는다. 책임이 불명확해지고 진실의 원천이 여러 개가 됐으며, JetLang 안에 화면과 사업 로직과 데이터 모델링이 섞여 있다. 나라마다 다른 노동법을 담으려고 만든 로우코드가 제품이 커지자 경계를 흐리는 자리가 됐다.\n\n이 엔진의 freee 나 SmartHR 과 같은 급여·인사 SaaS 이고 셋 다 제품이 늘면서 경계가 무너진 문제를 겪었는데 답이 다르다. **freee 는 떼어냈고 SmartHR 은 규칙으로 긋다 안 되어 프로세스로 나눴는데, PayFit 은 이름부터 다시 정했다**(뒤쪽은 재구성).",
@@ -136,7 +136,83 @@
       ],
       "features": [
         "name-it-before-you-cut"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/payfit/ddd-domain-model.webp",
+          "caption": "**전: Pay Period 한 단어에 뜻이 여럿** — 시작일 · 끝나는 날 · 열림/계산/닫힘 같은 성질을 늘어놓아 모델로 정리한 그림",
+          "source": {
+            "title": "PayFit on the Domain-Driven Design Journey",
+            "url": "https://backstage.payfit.com/payfit-on-the-domain-driven-design-journey-ddd/",
+            "publisher": "Backstage by PayFit",
+            "date": "2023-06-02",
+            "summary": "급여 도메인의 경계를 다시 그은 2년의 이야기다. 저자는 Christina Hirth(스태프 아키텍트)와 Damian Bursztyn(엔지니어링 디렉터).\n\n증상 — 조율과 협업이 지나치게 많이 필요했고, 제품 개발이 느렸고, 일이 비효율적이었다. 팀이 비즈니스 도메인이 아니라 기술 층으로 짜여 있었다. 그리고 말이 어긋났다 — Pay Period 라는 용어를 팀마다 다르게 써서 서로 어긋났다.\n\n한 것 — 격주 북클럽에서 시작해 이벤트스토밍과 빅 픽처 디스커버리 워크숍(신고 도메인은 2회), 이틀짜리 급여 심층 워크숍을 돌렸다. 산출물은 바운디드 컨텍스트 캔버스, 도메인 메시지 흐름도(급여 기간 유스케이스용 4장), Payroll Vision RFC, 그리고 도메인 모델과 이벤트스토밍 결과를 담은 미로 보드다.\n\n가른 경계 — Payroll Registry · Payslips(급여 명부와 다른 것으로 새로 인식했다) · Payroll Period(전에는 Pay Period 안에 묻혀 있던 개념을 갈라냈다) · Declaration · 셀프서브 경험 도메인들. 그 결과를 이렇게 적는다 — *\"Before the 'computes' and payslip generation were the same, but now they are different and it has an impact on the UX.\"*\n\n조직도 바꿨다 — 팀을 *\"aligned to the business outcomes and the domain over technological layers\"* 로 다시 짜고 Product Builders 를 포함한 혼성 팀을 만들었다.\n\n🔴 대가와 어려움 — 새 아키텍처를 옛것에서 천천히 옮기며 굴려야 했다: *\"We knew the company couldn't afford to sit still while we rewrote the whole system\"*. 급여 데이터는 매우 민감해 데이터 거버넌스가 복잡하다. 그리고 가장 어려운 것이 문화였다 — *\"Leaving the usual comfort zones...is hard—the hardest part for everyone\"*.\n\n이름에 대한 문장이 이 글의 핵심이다 — *\"Naming is hard and it is a key driver for all kinds of decisions, both business and technological.\"*\n\n수치 — 2021년 시작(2023년 6월 기준 2년) · 격주 북클럽 · 이틀 심층 워크숍 · 흐름도 4장 · 신고 도메인 워크숍 2회. 성과 수치가 하나도 없다 — 팀 규모·배포 빈도·사고 수·개선 폭 어느 것도 없다.\n\n버린 대안이 없다 — 다른 접근을 재고 버린 대목이 나오지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/payfit/ddd-boundaries.webp",
+          "caption": "**이벤트스토밍 보드** — 스페인 · 프랑스 팀이 신고 업무의 사건을 포스트잇으로 이어 도메인 경계를 찾는다",
+          "source": {
+            "title": "PayFit on the Domain-Driven Design Journey",
+            "url": "https://backstage.payfit.com/payfit-on-the-domain-driven-design-journey-ddd/",
+            "publisher": "Backstage by PayFit",
+            "date": "2023-06-02",
+            "summary": "급여 도메인의 경계를 다시 그은 2년의 이야기다. 저자는 Christina Hirth(스태프 아키텍트)와 Damian Bursztyn(엔지니어링 디렉터).\n\n증상 — 조율과 협업이 지나치게 많이 필요했고, 제품 개발이 느렸고, 일이 비효율적이었다. 팀이 비즈니스 도메인이 아니라 기술 층으로 짜여 있었다. 그리고 말이 어긋났다 — Pay Period 라는 용어를 팀마다 다르게 써서 서로 어긋났다.\n\n한 것 — 격주 북클럽에서 시작해 이벤트스토밍과 빅 픽처 디스커버리 워크숍(신고 도메인은 2회), 이틀짜리 급여 심층 워크숍을 돌렸다. 산출물은 바운디드 컨텍스트 캔버스, 도메인 메시지 흐름도(급여 기간 유스케이스용 4장), Payroll Vision RFC, 그리고 도메인 모델과 이벤트스토밍 결과를 담은 미로 보드다.\n\n가른 경계 — Payroll Registry · Payslips(급여 명부와 다른 것으로 새로 인식했다) · Payroll Period(전에는 Pay Period 안에 묻혀 있던 개념을 갈라냈다) · Declaration · 셀프서브 경험 도메인들. 그 결과를 이렇게 적는다 — *\"Before the 'computes' and payslip generation were the same, but now they are different and it has an impact on the UX.\"*\n\n조직도 바꿨다 — 팀을 *\"aligned to the business outcomes and the domain over technological layers\"* 로 다시 짜고 Product Builders 를 포함한 혼성 팀을 만들었다.\n\n🔴 대가와 어려움 — 새 아키텍처를 옛것에서 천천히 옮기며 굴려야 했다: *\"We knew the company couldn't afford to sit still while we rewrote the whole system\"*. 급여 데이터는 매우 민감해 데이터 거버넌스가 복잡하다. 그리고 가장 어려운 것이 문화였다 — *\"Leaving the usual comfort zones...is hard—the hardest part for everyone\"*.\n\n이름에 대한 문장이 이 글의 핵심이다 — *\"Naming is hard and it is a key driver for all kinds of decisions, both business and technological.\"*\n\n수치 — 2021년 시작(2023년 6월 기준 2년) · 격주 북클럽 · 이틀 심층 워크숍 · 흐름도 4장 · 신고 도메인 워크숍 2회. 성과 수치가 하나도 없다 — 팀 규모·배포 빈도·사고 수·개선 폭 어느 것도 없다.\n\n버린 대안이 없다 — 다른 접근을 재고 버린 대목이 나오지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/payfit/vision-2.webp",
+          "caption": "**전: 층으로 나뉜 한 덩어리 → 후: 도메인별 세로 분할** — 도메인마다 프론트 · 백 · 저장소를 따로 갖는다",
+          "source": {
+            "title": "Exploring our tech architecture vision",
+            "url": "https://backstage.payfit.com/exploring-our-tech-architecture-vision/",
+            "publisher": "Backstage by PayFit",
+            "date": "2024-01-24",
+            "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
+          }
+        },
+        {
+          "src": "/reveng/img/payfit/vision-3.webp",
+          "caption": "**도메인과 이벤트 레이어** — 직원 관리 도메인의 플러그인이 화면을 채우고, \"주소 변경\" 같은 사건은 이벤트 레이어로 다른 도메인에 알린다",
+          "source": {
+            "title": "Exploring our tech architecture vision",
+            "url": "https://backstage.payfit.com/exploring-our-tech-architecture-vision/",
+            "publisher": "Backstage by PayFit",
+            "date": "2024-01-24",
+            "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한국 근로기준법 기준 월급 계산 하나 (기본급 · 연장수당 · 4대보험 · 간이세액표)",
+          "계산 규칙을 버전이 붙은 규칙 파일로 코드에서 떼기",
+          "급여 기간과 급여 명세를 다른 모듈 · 테이블로 나누기",
+          "급여 명세서 PDF 발행",
+          "월 마감 때 기간을 닫고, 고칠 때는 정정 명세로"
+        ],
+        "needs": [
+          "TypeScript 또는 Python",
+          "PostgreSQL",
+          "PDF 생성 라이브러리",
+          "국세청 간이세액표 데이터"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "flex 가 국내 근로기준법 · 4대보험 기준 급여 계산 · 명세서를 HR SaaS 로 제공하고, 페이위즈(paywiz365) 같은 급여 솔루션도 있다.",
+          "examples": [
+            "flex",
+            "페이위즈"
+          ]
+        },
+        "decide": [
+          "4대보험 요율 · 세율 갱신을 누가 언제 반영할지",
+          "규칙을 DSL 로 만들지 그냥 코드로 둘지",
+          "노무 전문가 검토 절차"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -183,6 +259,26 @@
       "publisher": "Backstage by PayFit",
       "date": "2024-01-24",
       "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
+    },
+    {
+      "title": "Payfit — UK payroll experts, Payfit AI, one platform",
+      "url": "https://payfit.com/",
+      "publisher": "Payfit",
+      "summary": "영국 페이지. 급여 전문가 · Payfit AI · 하나로 이어진 플랫폼을 '세 박자'로 내세운다. 전문가 지원과 Payfit AI 로 급여를 대신 돌리고, 마지막 순간의 휴가 승인이나 신규 입사자 추가 같은 질문을 Payfit AI 에 바로 물을 수 있으며 24시간 쓸 수 있다고 적는다. 모델 이름은 없다.",
+      "date": "2026"
+    },
+    {
+      "title": "Payfit — Paie et RH",
+      "url": "https://payfit.com/fr/",
+      "publisher": "Payfit",
+      "summary": "프랑스 페이지. 전문가 200명 · AI 어시스턴트 · 급여 · 인사 플랫폼 하나를 내세운다. 일요일 밤 급여 승인이나 마지막 순간 상여 추가 같은 지시를 Payfit AI 에 주면 처리한다고 적는다. 연 600회 법규 갱신과 법적 책임을 회사가 진다. 요금은 인원과 지원 수준에 따라 달라지고 페이지에 금액은 없다.",
+      "date": "2026"
+    },
+    {
+      "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+      "url": "https://payfit.com/fr/payfit-ai/",
+      "publisher": "Payfit",
+      "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
     }
   ],
   "features": [
@@ -754,6 +850,251 @@
           "publisher": "PayFit Backstage",
           "date": "2023-06-02",
           "summary": "2021년에 시작한 DDD 여정 — 왜 시작했고 무엇을 했으며 무엇을 감수했는지."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "Payfit AI 는 자사 급여 데이터와 지식 베이스를 맥락으로 쓰는 에이전트이고 사람 전문가가 이어 받는다 — 어떤 언어 모델을 쓰는지는 여전히 밝히지 않았다",
+    "agent": {
+      "type": "급여 · 인사 업무 AI 에이전트(대화형 에이전트 포함 여러 자동화 에이전트)",
+      "loop": "관리자 · 직원의 질문 · 지시 → Payfit AI 가 지식 베이스 · 계정 급여 데이터 · 올린 문서를 맥락으로 읽음 → 답 또는 동작 제안(휴가 · 상여 · 보고서) → 사용자가 승인 → 급여 플랫폼 반영. 필요하면 급여 전문가가 대화에 들어온다",
+      "harness": "자체(급여 엔진 + 전문가 팀)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Payfit — UK payroll experts, Payfit AI, one platform",
+          "url": "https://payfit.com/",
+          "publisher": "Payfit",
+          "summary": "영국 페이지. 급여 전문가 · Payfit AI · 하나로 이어진 플랫폼을 '세 박자'로 내세운다. 전문가 지원과 Payfit AI 로 급여를 대신 돌리고, 마지막 순간의 휴가 승인이나 신규 입사자 추가 같은 질문을 Payfit AI 에 바로 물을 수 있으며 24시간 쓸 수 있다고 적는다. 모델 이름은 없다.",
+          "date": "2026"
+        },
+        {
+          "title": "Payfit — Paie et RH",
+          "url": "https://payfit.com/fr/",
+          "publisher": "Payfit",
+          "summary": "프랑스 페이지. 전문가 200명 · AI 어시스턴트 · 급여 · 인사 플랫폼 하나를 내세운다. 일요일 밤 급여 승인이나 마지막 순간 상여 추가 같은 지시를 Payfit AI 에 주면 처리한다고 적는다. 연 600회 법규 갱신과 법적 책임을 회사가 진다. 요금은 인원과 지원 수준에 따라 달라지고 페이지에 금액은 없다.",
+          "date": "2026"
+        },
+        {
+          "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+          "url": "https://payfit.com/fr/payfit-ai/",
+          "publisher": "Payfit",
+          "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 언어 모델",
+        "role": "Payfit AI 에이전트(답 · 보고서 · 동작 제안)",
+        "origin": "모델 이름 · 제공사는 공개되지 않았다. 고객 데이터는 모델 학습에 쓰지 않는다고만 밝혔다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+            "url": "https://payfit.com/fr/payfit-ai/",
+            "publisher": "Payfit",
+            "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "어시스턴트가 직접 계산하지 말고 기존 급여 엔진에 지시를 넘긴다",
+      "AI 가 못 푸는 건 전문가가 이어 받는 사람 칸을 같이 판다"
+    ],
+    "money": {
+      "unit": "인원 · 지원 수준별 구독 (가격 비공개)",
+      "price": [
+        {
+          "text": "요금은 인원과 지원 수준에 따라 달라지고 금액은 공개되지 않았다. AI 어시스턴트는 서비스에 묶여 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit — Paie et RH",
+              "url": "https://payfit.com/fr/",
+              "publisher": "Payfit",
+              "summary": "프랑스 페이지. 전문가 200명 · AI 어시스턴트 · 급여 · 인사 플랫폼 하나를 내세운다. 일요일 밤 급여 승인이나 마지막 순간 상여 추가 같은 지시를 Payfit AI 에 주면 처리한다고 적는다. 연 600회 법규 갱신과 법적 책임을 회사가 진다. 요금은 인원과 지원 수준에 따라 달라지고 페이지에 금액은 없다.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "text": "Payfit AI 는 모든 요금제에 추가 비용 없이 들어 있고 고객 전용이다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+              "url": "https://payfit.com/fr/payfit-ai/",
+              "publisher": "Payfit",
+              "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "어시스턴트 모델 호출",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "급여 전문가 200명",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit — Paie et RH",
+              "url": "https://payfit.com/fr/",
+              "publisher": "Payfit",
+              "summary": "프랑스 페이지. 전문가 200명 · AI 어시스턴트 · 급여 · 인사 플랫폼 하나를 내세운다. 일요일 밤 급여 승인이나 마지막 순간 상여 추가 같은 지시를 Payfit AI 에 주면 처리한다고 적는다. 연 600회 법규 갱신과 법적 책임을 회사가 진다. 요금은 인원과 지원 수준에 따라 달라지고 페이지에 금액은 없다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "margin": "AI 가 전문가가 받던 질문을 덜어 주는 만큼 같은 인원으로 더 많은 고객을 맡는다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "질문 · 지시 → 회사 맥락 조회 → 답 · 동작 제안 → 사용자 승인 → 반영(어려우면 전문가 합류)",
+      "kind": "앱 회사(급여 SaaS)",
+      "steps": [
+        {
+          "name": "맥락 조회",
+          "what": "Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 · 계정 급여 데이터 · 관리자가 올린 문서를 읽는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+              "url": "https://payfit.com/fr/payfit-ai/",
+              "publisher": "Payfit",
+              "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+            }
+          ]
+        },
+        {
+          "name": "제안",
+          "what": "답을 쓰거나 휴가 처리 · 보고서 생성 같은 동작을 제안한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+              "url": "https://payfit.com/fr/payfit-ai/",
+              "publisher": "Payfit",
+              "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+            }
+          ]
+        },
+        {
+          "name": "승인",
+          "what": "사용자가 제안된 동작을 확인하고 승인해야 실행된다",
+          "gate": "사용자 승인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+              "url": "https://payfit.com/fr/payfit-ai/",
+              "publisher": "Payfit",
+              "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+            }
+          ]
+        },
+        {
+          "name": "전문가 합류",
+          "what": "사람의 판단이 필요하면 Payfit 급여 전문가가 대화 맥락을 그대로 받아 이어 간다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payfit AI : l’IA paie et RH intégrée à Payfit",
+              "url": "https://payfit.com/fr/payfit-ai/",
+              "publisher": "Payfit",
+              "summary": "Payfit AI 는 급여 · 인사 전용 AI 에이전트로, 보고서 생성 · 급여 변동 항목 반영 · 휴가 요청 처리 · 마감 전 이상 감지를 한다. 대화형 에이전트를 포함한 자동화 에이전트들로 이뤄지고, 사용자가 제안된 동작을 승인해야 실행된다. 맥락은 Payfit 지식 베이스 · 도움말 센터 · 해결한 고객 사례 이력 · 계정의 급여 · 결근 데이터 · 관리자가 올린 문서다. 사람이 필요하면 Payfit 전문가가 대화에 들어온다. 데이터는 유럽에 두고 모델 학습에 쓰지 않는다. 고객 65% 가 매달 쓰고, 모든 요금제에 추가 비용 없이 들어 있다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 반복 질문과 동작 준비를, 사용자는 승인을, 급여 전문가는 어려운 사례를 맡는다"
+    }
+  },
+  "signature": {
+    "name": "노동법을 코드로 — JetLang 로우코드와 급여 도메인 경계 다시 긋기",
+    "what": "나라마다 다른 노동법을 로우코드(JetLang)로 옮겨 급여 계산을 팔고, 제품이 커지자 이벤트스토밍으로 급여 대장 · 명세 · 기간 · 신고의 경계와 이름을 다시 정해 팀을 도메인별로 짰다. 급여가 틀리지 않고 빨리 나와야 구독이 남는다.",
+    "domain": "급여라는 도메인을 어디서 자를 것인가",
+    "proof": [
+      {
+        "text": "고객 **1만 곳** · 종업원 **20만 명** · 3개국(프랑스 · 스페인 · 영국)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Exploring our tech architecture vision",
+            "url": "https://backstage.payfit.com/exploring-our-tech-architecture-vision/",
+            "publisher": "Backstage by PayFit",
+            "date": "2024-01-24",
+            "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
+          }
+        ]
+      },
+      {
+        "text": "2023년 앱 성능 **30% 이상** 개선, 종업원 생성 · 오프보딩 · 회계 같은 핵심 경험 속도 평균 **70%** 향상",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Exploring our tech architecture vision",
+            "url": "https://backstage.payfit.com/exploring-our-tech-architecture-vision/",
+            "publisher": "Backstage by PayFit",
+            "date": "2024-01-24",
+            "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
+          }
+        ]
+      },
+      {
+        "text": "경계를 다시 그은 일이 매출 · 해지율에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "격주 북클럽 → 이벤트스토밍 · 빅 픽처 워크숍",
+        "detail": "엔지니어 · 제품 · 도메인 전문가가 같은 말을 쓰게 한다",
+        "domain": "급여라는 도메인을 어디서 자를 것인가"
+      },
+      {
+        "name": "Pay Period 에서 Payroll Period 를 갈라낸다",
+        "detail": "한 단어에 섞인 뜻을 이름으로 나눈다",
+        "domain": "급여라는 도메인을 어디서 자를 것인가"
+      },
+      {
+        "name": "팀을 기술 층이 아니라 도메인에 맞춰 다시 짠다",
+        "domain": "급여라는 도메인을 어디서 자를 것인가"
+      },
+      {
+        "name": "도메인마다 프론트 · 백 · 저장소를 세로로 나누고 이벤트 레이어로 잇는다",
+        "detail": "2024 아키텍처 비전",
+        "domain": "급여라는 도메인을 어디서 자를 것인가"
+      }
+    ],
+    "point": "**코드보다 이름이 먼저다.** 같은 말을 다르게 쓰던 팀을 맞춰야 급여가 틀리지 않고 기능이 빨리 나온다."
+  },
+  "money_chain": [
+    {
+      "domain": "급여라는 도메인을 어디서 자를 것인가",
+      "problem": "팀마다 Pay Period 를 다르게 써 조율이 많고 제품 개발이 느리다",
+      "solution": "이벤트스토밍으로 경계 · 이름을 다시 정하고 팀을 도메인에 맞춘다",
+      "change": "핵심 경험 속도 평균 70% 향상 · 앱 성능 30% 개선 (회사 발표, 경계 작업과의 직접 연결은 해석)",
+      "revenue": "급여 정확도 · 속도 → 구독 유지 · 새 나라 진출",
+      "stream": "급여·인사 SaaS 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Exploring our tech architecture vision",
+          "url": "https://backstage.payfit.com/exploring-our-tech-architecture-vision/",
+          "publisher": "Backstage by PayFit",
+          "date": "2024-01-24",
+          "summary": "아키텍처를 어디로 가져갈지 밝힌 글이다. 저자는 Clément Humbert · Alexis Chotard · Clément HELIOT.\n\n이 사이트에 가장 값진 것은 JetLang 에 대한 한 문장이다 — *\"The cohabitation between our internal low-code system, JetLang, and our more common full-code system is challenging.\"* 사내 로우코드와 일반 풀코드가 한집에 사는 것이 어렵다는 것이고, 그 결과가 책임이 불명확하고 진실의 원천이 여러 개인 상태다. 그리고 JetLang Action 안에 UI 와 비즈니스 로직과 데이터 모델링이 섞여 있다. 다만 노동법이 어떻게 코드가 되는지는 여기서도 안 나온다.\n\n현 상태의 증상 — 데이터 아키텍처가 중앙 데이터베이스 하나에 몰린 모놀리스이고, *\"Any code change could affect the whole system\"* 이다. 성능이 나빠지고 복잡한 기능을 더하기가 어려워졌다. 사업 쪽 영향으로 앱 성능과 안정성 · 새 경험을 내는 속도 · 유지 공수와 인원 · 파트너 연동의 비효율을 든다. 그리고 *\"much of our complexity is accidental\"* 이라고 적는다.\n\n가려는 곳 — 이벤트 주도 · 도메인 주도로 모놀리스를 비즈니스 도메인별 작은 서비스로 나눈다. 도메인은 급여 · 신고 · 회사 생애주기 · 종업원 관리 · 계약 · 보상 · 근태 · 아이덴티티 · 역할과 권한이다. 도메인 사이는 이벤트로 잇고(*\"Events will be shared between domains to ensure the impact of a change can be seen everywhere in the application.\"*) 읽기 모델을 다른 데이터 모델과 분리한다.\n\n수치 — 고객 10,000 · 서비스 대상 종업원 200,000 · 3개국(프랑스·스페인·영국) · 2023년 앱 성능 30퍼센트 개선 · 필수 경험(종업원 생성 · 오프보딩 · 회계) 속도 70퍼센트 향상(2023년 하반기 대 2022년).\n\n판정은 1/3 이다(이 사이트의 판정) — 수치는 강한데 버린 대안이 없고 대가가 아예 없다. 이관의 비용도, 위험도, 재교육도, 일정도, 되돌릴 길도 안 적는다. 전환을 좋은 일로만 그린다."
         }
       ]
     }

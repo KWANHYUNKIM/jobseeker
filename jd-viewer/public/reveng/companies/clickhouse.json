@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "clickhouse.com",
   "one_liner": "분석용 데이터베이스를 오픈소스로 뿌리고 운영을 파는 회사 — 자기 창고도 자기 제품으로 짓는다",
   "business_model": "엔진은 오픈소스로 열어 두고 관리형 운영을 판다. 회사가 직접 밝힌 것은 관리형 서비스 고객 3,000곳 이상과 ARR 전년 대비 250% 이상 성장, 그리고 4억 달러 시리즈 D(Dragoneer 주도)다.\n\n**요금의 축이 하나 있다 — 저장과 컴퓨트를 따로 판다.** 회사는 그것이 유연한 아키텍처 덕분이라고 설명하고, 고객은 컴퓨트를 예약하거나 오토스케일 상한을 걸어 비용을 잡는다. 이 분리가 요금표의 편의가 아니라 아키텍처의 결과라는 점이 중요하다 — 저장과 컴퓨트가 붙어 있으면 늘리는 쪽이 늘 함께 늘어난다(재구성).\n\n회사가 넓히려는 방향도 자기 말로 적는다 — 트랜잭션과 분석을 함께 다루는 쪽(네이티브 Postgres 서비스로 트랜잭션 데이터를 동기화해 최대 100배 빠른 분석), 데이터 레이크 호환(Iceberg·Delta Lake), 그리고 LLM 관측(Langfuse 인수). 인수 이유를 인수된 쪽 대표의 말로 싣는다 — LLM 관측과 평가는 근본적으로 데이터 문제다. 전략을 한 문장으로 요약한 것은 이쪽이다 — 모델이 유능해질수록 병목은 데이터 인프라로 옮겨 간다.\n\n도메인 셋을 제품(오픈소스 엔진·클라우드·통합)으로 자르지 않고 **자기 제품과 어떤 관계에 서 있느냐**로 잘랐다. 하나는 파는 엔진 안의 결정이고, 하나는 그 엔진을 자기가 써서 먼저 벽에 부딪힌 이야기이고, 하나는 그 위에 자기 팀을 위해 얹은 것이다. 제품으로 가르면 이 회사의 특징 — 파는 것과 쓰는 것이 같다는 사실 — 이 사라진다(재구성).",
@@ -132,6 +132,54 @@
       ],
       "features": [
         "updates-as-patches-not-rewrites"
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 원본과 정정 표를 만든다.",
+          "주문별 최신 정정만 남기는 뷰를 만든다.",
+          "매일 원본에 합치고 전후 합계를 대조한다. 엔진 수정은 뺀다."
+        ],
+        "needs": [
+          "DuckDB",
+          "SQL"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "카카오 데이터정보플랫폼"
+          ],
+          "note": "ClickHouse를 분석에 쓰지만 패치 파트를 직접 만드는 사례로 보기는 어렵다."
+        },
+        "decide": [
+          "같은 시각 정정의 우선순위",
+          "병합 주기"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": [
+        {
+          "src": "/reveng/img/clickhouse/mutation.png",
+          "caption": "**기존 방식** — 기존 파트를 읽어 수정한 파트로 바꾸는 경로다.",
+          "source": {
+            "title": "How we built fast UPDATEs for the ClickHouse column store – Part 2: SQL-style UPDATEs",
+            "url": "https://clickhouse.com/blog/updates-in-clickhouse-2-sql-style-updates",
+            "publisher": "ClickHouse Blog",
+            "date": "2026",
+            "summary": "2018년부터 쓰던 클래식 뮤테이션을 버리고 패치 파트를 만들었다. 바꾼 값만 담은 작은 델타를 즉시 쓰고, 질의할 때 메모리에서 얹어 준다."
+          }
+        },
+        {
+          "src": "/reveng/img/clickhouse/patch.png",
+          "caption": "**작은 패치** — 원본과 수정분이 별도 입력으로 들어가 한 결과로 합쳐진다.",
+          "source": {
+            "title": "How we built fast UPDATEs for the ClickHouse column store – Part 2: SQL-style UPDATEs",
+            "url": "https://clickhouse.com/blog/updates-in-clickhouse-2-sql-style-updates",
+            "publisher": "ClickHouse Blog",
+            "date": "2026",
+            "summary": "2018년부터 쓰던 클래식 뮤테이션을 버리고 패치 파트를 만들었다. 바꾼 값만 담은 작은 델타를 즉시 쓰고, 질의할 때 메모리에서 얹어 준다."
+          }
+        }
       ]
     },
     {
@@ -185,6 +233,54 @@
       ],
       "features": [
         "one-load-job-became-nine"
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용량과 청구 파일을 별도로 받는다.",
+          "파일별 적재 기록을 남기고 dbt로 합친다.",
+          "한 파일을 누락한 뒤 그 작업만 복구한다. 별도 클러스터는 뺀다."
+        ],
+        "needs": [
+          "DuckDB",
+          "dbt",
+          "cron"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "examples": [
+            "카카오 데이터정보플랫폼"
+          ],
+          "note": "여러 원천의 데이터를 모아 배치로 가공하고 사내 분석 서비스로 제공한다."
+        },
+        "decide": [
+          "지연 허용 시간",
+          "재처리할 날짜 범위"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": [
+        {
+          "src": "/reveng/img/clickhouse/warehouse.webp",
+          "caption": "**창고 구성** — 여러 원천에서 데이터를 모아 분석 도구에 넘기는 초기 구성이다.",
+          "source": {
+            "title": "How we built the Internal Data Warehouse at ClickHouse",
+            "url": "https://clickhouse.com/blog/building-a-data-warehouse-with-clickhouse",
+            "publisher": "ClickHouse Blog",
+            "summary": "AWS EC2 위에서 PoC 를 돌린 뒤 구성요소를 도커로 옮겨 사내 데이터 창고를 지었다."
+          }
+        },
+        {
+          "src": "/reveng/img/clickhouse/consumers.png",
+          "caption": "**사용처** — 청구와 관측 자료가 대시보드와 실험 분석으로 이어진다.",
+          "source": {
+            "title": "How we built our Internal Data Warehouse at ClickHouse: A year later",
+            "url": "https://clickhouse.com/blog/building-a-data-warehouse-with-clickhouse-part-2",
+            "publisher": "ClickHouse Blog",
+            "date": "2026-03",
+            "summary": "1년 뒤 회고. 시간당 적재 DAG 하나로 굴리던 초기 구조가 데이터 원천이 늘면서 확장되지 않았고 인서트 작업이 너무 오래 걸렸다."
+          }
+        }
       ]
     },
     {
@@ -239,6 +335,55 @@
       ],
       "features": [
         "seventy-percent-to-ai-thirty-percent-kept"
+      ],
+      "rebuild": {
+        "mvp": [
+          "가상 매출 뷰와 용어집을 만든다.",
+          "읽기 전용 계정으로 승인된 집계만 호출한다.",
+          "답과 SQL을 나란히 보여 준다. 공식 결산은 제외한다."
+        ],
+        "needs": [
+          "Python",
+          "DuckDB",
+          "LLM API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "카카오 데이터정보플랫폼"
+          ],
+          "note": "셀프서비스 BI는 있지만 지표별로 AI와 사람의 검토 범위를 나누는 절차는 별개다."
+        },
+        "decide": [
+          "허용할 집계 목록",
+          "사람 검토가 필요한 질문"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": [
+        {
+          "src": "/reveng/img/clickhouse/assistant.png",
+          "caption": "**질문과 차트** — 대화 옆에 분석 결과를 누적 막대그래프로 표시한다.",
+          "source": {
+            "title": "The AI-first data warehouse",
+            "url": "https://clickhouse.com/blog/ai-first-data-warehouse",
+            "publisher": "ClickHouse Blog",
+            "date": "2026",
+            "summary": "사내 데이터 창고 2.1PB 위에 AI 어시스턴트 DWAINE 을 올렸다. 사용자 250명 이상, 하루 200 메시지, 분석 워크로드의 70% 를 AI 가 처리하고 지원 요청이 50~70% 줄었다. 나머지 30% 는 일부러 전통 BI 로 남겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/clickhouse/context.jpg",
+          "caption": "**맥락 전달** — 데이터와 용어를 MCP로 연결해 대화 화면에 제공한다.",
+          "source": {
+            "title": "The AI-first data warehouse",
+            "url": "https://clickhouse.com/blog/ai-first-data-warehouse",
+            "publisher": "ClickHouse Blog",
+            "date": "2026",
+            "summary": "사내 데이터 창고 2.1PB 위에 AI 어시스턴트 DWAINE 을 올렸다. 사용자 250명 이상, 하루 200 메시지, 분석 워크로드의 70% 를 AI 가 처리하고 지원 요청이 50~70% 줄었다. 나머지 30% 는 일부러 전통 BI 로 남겼다."
+          }
+        }
       ]
     },
     {
@@ -263,7 +408,33 @@
       ],
       "features": [
         "physical-wal-replica"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 변경을 별도 이벤트 표에 함께 쓴다.",
+          "순번 기준으로 ClickHouse에 묶어 보낸다.",
+          "같은 묶음을 재전송해 최신 행만 집계되는지 확인한다. 물리 WAL 해독은 생략한다."
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Python",
+          "ClickHouse"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "카카오 데이터정보플랫폼"
+          ],
+          "note": "실시간 처리와 분석은 하지만 Postgres 물리 로그를 직접 해독하는 결합 상품인지는 확인되지 않는다."
+        },
+        "decide": [
+          "삭제 표시 방식",
+          "마지막 적재 순번의 저장 시점"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     }
   ],
   "features": [
@@ -2170,5 +2341,201 @@
       "date": "2026-09-10",
       "summary": "Postgres 를 ClickHouse 로 복제할 때 논리 복제(자사 PeerDB·ClickPipes)를 쓰지 않고, Postgres 복제본이 받는 물리 WAL 을 원본 밖에서 해독해 ClickHouse 네이티브 블록으로 곧장 쓰는 오픈소스 엔진. 카탈로그 WAL 은 스키마만 가진 그림자 Postgres 에 재생해 스키마를 따라가고, 힙 레코드는 Rust 디코더 풀이 병렬로 풀며, 순서가 어긋난 도착은 행마다 붙인 LSN 과 스키마 변경·truncate 의 장벽으로 바로잡는다. 단일 테이블 벤치마크에서 커밋→조회 가능 약 200ms(PeerDB 약 10초), 초당 28.9만 행(PeerDB 약 12만). 대가: 대부분의 관리형 Postgres 는 물리 WAL 을 내주지 않는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "Postgres에 쓴 거래를 ClickHouse로 넘겨 분석하기",
+    "what": "거래를 기록하는 DB와 통계를 읽는 DB를 동기화한다. 운영 DB를 바꾸지 않고도 분석 서비스를 함께 도입할 이유가 생긴다.",
+    "domain": "트랜잭션과 분석을 한 스택으로 잇는다",
+    "proof": [
+      {
+        "text": "회사는 네이티브 Postgres 발표에서 동기화한 데이터의 분석이 최대 100배 빨라질 수 있다고 밝혔다. WalShadow 단독 효과나 매출 수치가 아니다.",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ClickHouse raises $400M Series D, acquires Langfuse, launches Postgres",
+            "url": "https://clickhouse.com/blog/clickhouse-raises-400-million-series-d-acquires-langfuse-launches-postgres",
+            "publisher": "ClickHouse",
+            "date": "2026",
+            "summary": "Dragoneer 주도 4억 달러 시리즈 D. 관리형 서비스 고객 3,000곳 이상, ARR 전년 대비 250% 이상 성장. Langfuse 인수(LLM 관측)와 네이티브 Postgres 서비스 출시, Iceberg·Delta Lake 호환."
+          }
+        ]
+      }
+    ],
+    "recipe": [
+      {
+        "name": "물리 WAL 수신",
+        "detail": "WalShadow는 원본 밖에서 변경 기록을 해석한다.",
+        "domain": "트랜잭션과 분석을 한 스택으로 잇는다"
+      },
+      {
+        "name": "스키마 복제",
+        "detail": "그림자 Postgres에는 카탈로그 변경만 반영한다.",
+        "domain": "트랜잭션과 분석을 한 스택으로 잇는다"
+      },
+      {
+        "name": "병렬 적재",
+        "detail": "Rust 디코더가 행을 블록으로 묶고 _lsn으로 최신 버전을 가린다.",
+        "domain": "트랜잭션과 분석을 한 스택으로 잇는다"
+      }
+    ],
+    "point": "분석용 복사본을 만드는 수고까지 관리형 상품이 맡는다."
+  },
+  "money_chain": [
+    {
+      "domain": "갱신을 제자리에서 하지 않고 나중에 합친다",
+      "problem": "작은 수정도 큰 파일을 다시 쓰게 한다.",
+      "solution": "바뀐 열만 패치로 쓰고 읽을 때 합친다.",
+      "change": "전체 병합 전에 수정 결과를 조회한다.",
+      "revenue": "관리형 분석의 갱신 부담 완화",
+      "stream": "ClickHouse Cloud (관리형 운영)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "자기 제품으로 자기 창고를 짓고 한계를 먼저 만난다",
+      "problem": "한 원천이 늦으면 전체 적재가 밀린다.",
+      "solution": "원천별 적재를 분리하고 변환은 dbt로 모은다.",
+      "change": "실패한 작업만 다시 실행한다.",
+      "revenue": "사내 운영 경험을 관리형 제품 개선에 활용",
+      "stream": "ClickHouse Cloud (관리형 운영)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "분석 일의 70% 를 AI 에 넘기고 30% 를 일부러 남긴다",
+      "problem": "간단한 질문까지 분석팀에 몰린다.",
+      "solution": "위키와 허용된 마트만 AI에 연결한다.",
+      "change": "반복 질문은 직접 풀고 공식 지표는 사람이 검증한다.",
+      "revenue": "관리형 창고의 사내 지원 비용 완화",
+      "stream": "ClickHouse Cloud (관리형 운영)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "트랜잭션과 분석을 한 스택으로 잇는다",
+      "problem": "분석을 위해 거래 데이터를 따로 옮겨야 한다.",
+      "solution": "WAL을 원본 밖에서 풀어 블록으로 적재한다.",
+      "change": "운영 DB에서 무거운 집계를 분리한다.",
+      "revenue": "Postgres와 분석 상품의 동반 도입",
+      "stream": "주변으로 넓힌 제품 (Postgres · LLM 관측)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "사내 분석 어시스턴트 DWAINE 은 LibreChat 위에서 AWS Bedrock 의 Claude 4.0 을 MCP 로 창고에 붙였고, 파는 쪽은 Langfuse 를 사서 LLM 관측을 더했다 — 모델은 빌리고 데이터 엔진을 판다.",
+    "agent": {
+      "type": "사내 데이터 분석 어시스턴트(DWAINE)",
+      "loop": "자연어 질문 → LibreChat → Claude(Bedrock) → MCP(ClickHouse · dbt 모델과 용어집 GitHub · 컬럼 사전 Filesystem) → SQL 실행 → 답과 시각 산출물",
+      "harness": "외부 오픈소스(LibreChat) + 자체 ClickHouse MCP 서버",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The AI-first data warehouse",
+          "url": "https://clickhouse.com/blog/ai-first-data-warehouse",
+          "publisher": "ClickHouse Blog",
+          "date": "2026",
+          "summary": "사내 데이터 창고 2.1PB 위에 AI 어시스턴트 DWAINE 을 올렸다. 사용자 250명 이상, 하루 200 메시지, 분석 워크로드의 70% 를 AI 가 처리하고 지원 요청이 50~70% 줄었다. 나머지 30% 는 일부러 전통 BI 로 남겼다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude 4.0",
+        "role": "자연어 이해 · SQL 생성 · 분석",
+        "origin": "외부 모델 — 청구 통합과 지역 간 추론 때문에 AWS Bedrock 을 거친다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The AI-first data warehouse",
+            "url": "https://clickhouse.com/blog/ai-first-data-warehouse",
+            "publisher": "ClickHouse Blog",
+            "date": "2026",
+            "summary": "사내 데이터 창고 2.1PB 위에 AI 어시스턴트 DWAINE 을 올렸다. 사용자 250명 이상, 하루 200 메시지, 분석 워크로드의 70% 를 AI 가 처리하고 지원 요청이 50~70% 줄었다. 나머지 30% 는 일부러 전통 BI 로 남겼다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "필드마다 정의 · 업무 맥락 · 값의 범위를 적은 용어집을 먼저 LLM 이 읽을 수 있게 둔다",
+      "LLM 은 데이터 품질 문제를 키우니 품질 검사를 dbt 안에 먼저 넣는다",
+      "여러 모델을 갈아 끼울 수 있는 자체 호스팅 채팅 화면을 쓰고, 고객 PII 에는 닿지 않게 한다"
+    ],
+    "money": {
+      "unit": "ClickHouse Cloud 사용량 과금 — 컴퓨트 단위 시간 + 저장 TB 월",
+      "price": [
+        {
+          "text": "Scale 플랜 AWS us-east-1 기준 컴퓨트 단위 시간당 0.29846달러, 저장 TB 월 25.30달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ClickHouse Cloud pricing",
+              "url": "https://clickhouse.com/pricing",
+              "publisher": "ClickHouse",
+              "date": "2026",
+              "summary": "저장과 컴퓨트를 따로 확장해 쓴 만큼 받는다. 컴퓨트를 예약하거나 오토스케일 상한을 걸 수 있다."
+            }
+          ]
+        },
+        {
+          "text": "처음 30일 300달러 크레딧, 월 최소 요금 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ClickHouse Cloud pricing",
+              "url": "https://clickhouse.com/pricing",
+              "publisher": "ClickHouse",
+              "date": "2026",
+              "summary": "저장과 컴퓨트를 따로 확장해 쓴 만큼 받는다. 컴퓨트를 예약하거나 오토스케일 상한을 걸 수 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 Claude 사용료는 Bedrock 청구로 모인다 — 금액은 공개되지 않았다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The AI-first data warehouse",
+              "url": "https://clickhouse.com/blog/ai-first-data-warehouse",
+              "publisher": "ClickHouse Blog",
+              "date": "2026",
+              "summary": "사내 데이터 창고 2.1PB 위에 AI 어시스턴트 DWAINE 을 올렸다. 사용자 250명 이상, 하루 200 메시지, 분석 워크로드의 70% 를 AI 가 처리하고 지원 요청이 50~70% 줄었다. 나머지 30% 는 일부러 전통 BI 로 남겼다."
+            }
+          ]
+        },
+        {
+          "text": "Langfuse 인수 — LLM 관측 데이터를 자기 엔진에 담는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ClickHouse raises $400M Series D, acquires Langfuse, launches Postgres",
+              "url": "https://clickhouse.com/blog/clickhouse-raises-400-million-series-d-acquires-langfuse-launches-postgres",
+              "publisher": "ClickHouse",
+              "date": "2026",
+              "summary": "Dragoneer 주도 4억 달러 시리즈 D. 관리형 서비스 고객 3,000곳 이상, ARR 전년 대비 250% 이상 성장. Langfuse 인수(LLM 관측)와 네이티브 Postgres 서비스 출시, Iceberg·Delta Lake 호환."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 를 직접 팔기보다 AI 가 만드는 질의와 관측 데이터를 자기 엔진에 담아 사용량으로 번다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "컴퓨트 단위 하나(RAM 8GB)를 한 달 730시간 켜면 0.29846 × 730 ≈ 217.9달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ClickHouse Cloud pricing",
+              "url": "https://clickhouse.com/pricing",
+              "publisher": "ClickHouse",
+              "date": "2026",
+              "summary": "저장과 컴퓨트를 따로 확장해 쓴 만큼 받는다. 컴퓨트를 예약하거나 오토스케일 상한을 걸 수 있다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "에이전트가 질의를 늘릴수록 사용량이 느는 구조라, 분 단위 계량이 원가와 값을 같이 맞춘다"
+      ]
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "IN",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "zeptonow.com",
   "one_liner": "인도에서 10분 안에 배달하는 퀵커머스 — 재고가 계속 바뀐다는 것을 전제로 시스템을 짠다",
   "business_model": "도시 곳곳의 다크스토어에서 10분 안에 배달한다. 다크스토어 1,139개를 66개 도시에 두고 연간 거래 사용자가 4,797만 명이며, 2026년 3월 분기에 하루 평균 233만 건을 배달했다. FY26 매출이 103.6% 자랐는데 손실도 크다.\n\n**가장 빨리 크는 것은 배달이 아니라 광고다.** 2026년 6월 기준 1억 7,100만 달러로 151% 자랐다. 식료품에서 시작해 약국과 생활용품, 다크스토어 안의 조리 식품으로 넓혔는데 각 품목이 주문 빈도와 매장 활용률을 올리도록 설계됐다.\n\n**이 회사의 기술 문제는 전부 10분이라는 한 줄에서 나온다.** 회사는 전통적인 검색에서 상품이 있거나 없거나 둘 중 하나인데 이곳의 재고는 주문이 들어올 때마다 계속 바뀐다고 적는다. 그 한 줄이 표준적인 설계 가정을 무효로 만든다(뒤쪽은 재구성이다).",
@@ -148,7 +148,37 @@
       ],
       "features": [
         "inventory-changes-so-nothing-caches"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "매장별 재고 필드를 가진 상품 색인(OpenSearch)",
+          "BM25 + 다국어 임베딩(bge-m3 등) 하이브리드 검색",
+          "질의 시점에 사용자 근처 매장 재고로 필터",
+          "오타 · 로마자 표기 동의어 사전",
+          "클릭 로그로 재랭킹"
+        ],
+        "needs": [
+          "OpenSearch",
+          "sentence-transformers",
+          "Python",
+          "Redis(재고)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배민 B마트·컬리나우·쿠팡이츠가 국내 퀵커머스이고, 우아한형제들은 '아이폰 카메라로 B마트 상품을 찾는다고?'로 상품 검색을 공개했다. 매장 재고로 검색 결과를 거르는 방식까지 밝힌 글은 못 봤다.",
+          "examples": [
+            "B마트",
+            "컬리나우",
+            "쿠팡이츠"
+          ]
+        },
+        "decide": [
+          "재고를 색인에 넣을지 질의 때 붙일지",
+          "매장 메타데이터를 중첩 문서로 둘지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "10분을 지키려고 사람과 경로를 배치한다",
@@ -232,7 +262,36 @@
       ],
       "features": [
         "consensus-over-a-single-trace"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "라이더 GPS 핑 수집(앱 또는 공개 궤적 데이터)",
+          "속도 기준 이상치 제거",
+          "정지 구간 접기 + 칼만 필터",
+          "OSRM 맵매칭, 신뢰 낮으면 하버사인 폴백",
+          "실제 경로 거리 vs 직선 거리 비교"
+        ],
+        "needs": [
+          "Python",
+          "OSRM",
+          "filterpy",
+          "H3"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배민은 가게배달까지 배달대행 6개사와 라이더 위치를 연동했고, 쿠팡이츠는 AI 최적화 배차를 쓴다. GPS 궤적 보정·맵매칭을 공개한 국내 기술 글은 찾지 못했다.",
+          "examples": [
+            "배달의민족",
+            "쿠팡이츠"
+          ]
+        },
+        "decide": [
+          "정지 판정 거리 · 시간",
+          "HMM 단계까지 갈지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고를 팔려면 하루 10억 이벤트를 세야 한다",
@@ -316,7 +375,37 @@
       ],
       "features": [
         "never-aggregate-away-raw-data"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "노출 · 클릭 이벤트를 Kafka 로 받아 ClickHouse 원본 테이블에 적재",
+          "일 단위 파티션 · 정렬 키 설계",
+          "argMax 로 중복 제거 뷰",
+          "광고주 대시보드 집계 질의",
+          "과금 이벤트만 읽는 3분 주기 예산 소진 계산 → 초과 시 캠페인 중지"
+        ],
+        "needs": [
+          "ClickHouse",
+          "Kafka",
+          "Python 또는 Go",
+          "Grafana"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "B마트·배민스토어가 리테일미디어 광고 사업을 하고, 카카오뱅크가 ClickHouse 엔지니어를 뽑는다. 광고 노출·클릭을 ClickHouse 로 세어 예산 소진을 끊는 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "B마트",
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "첫 클릭만 과금하는 기준 창",
+          "무효 클릭 판정",
+          "원본 보관 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1964,5 +2053,237 @@
       "date": "2026-02-09",
       "summary": "프로덕션 의미 검색. 본문은 아직 읽지 않았다 — 목록에서 제목과 날짜만 확인했다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "하루 10억 광고 이벤트를 원본 그대로 세는 광고 분석 · 지출 엔진",
+    "what": "광고 노출 · 클릭 원본을 ClickHouse 에 그대로 두고 질의할 때 중복을 걸러, 광고주 대시보드 · 과금 · 실시간 예산 집행을 같은 숫자 위에서 돌린다. 광고는 센 만큼만 팔리고 이 회사에서 가장 빨리 크는 매출원이라 돈에 가장 가깝다.",
+    "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다",
+    "proof": [
+      {
+        "text": "시간당 집계만으로는 캠페인이 **최대 60분간 예산을 넘겨 썼다** — 과금 이벤트만 읽는 **3분 지출 계산**으로 바꿨고 계산은 약 1분에 끝난다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A Billion Events a Day: How We Built Ads Analytics That Actually Works",
+            "url": "https://blog.zepto.com/a-billion-events-a-day-how-we-built-ads-analytics-that-actually-works-c28904bbf8de",
+            "publisher": "Zepto TechXPress",
+            "date": "2026-07-27",
+            "summary": "5분 텀블링 윈도로 미리 집계해 Postgres 에 넣던 Flink 파이프라인이 두 이유로 무너졌다 — 미리 집계하면 중복 제거를 할 수 없고, 원본이 사라져 디버깅이 불가능했다. ClickHouse 로 옮겨 원본을 남기고 질의 시점에 중복을 제거하며, 대시보드용 시간당 집계와 예산 집행용 3분 지출 계산을 갈랐다."
+          }
+        ]
+      },
+      {
+        "text": "광고 매출이 **얼마나** 늘었는지를 이 기술과 이어 공개하지는 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "미리 집계하지 않고 원본 저장",
+        "detail": "5분 창 사전 집계를 버렸다 — 중복 제거 · 첫 클릭 과금 · 디버깅이 불가능했다 (ClickHouse 3 레플리카)",
+        "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다"
+      },
+      {
+        "name": "질의 시점 중복 제거(argMax)",
+        "detail": "병합 시점이 보장되지 않아 읽을 때 최신 판을 고른다",
+        "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다"
+      },
+      {
+        "name": "일 단위 파티션 + 카디널리티 오름차순 정렬 키",
+        "detail": "많아야 두 파티션만 읽는다",
+        "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다"
+      },
+      {
+        "name": "광고주별 비동기 집계(Kafka + 워커 풀)",
+        "detail": "잘게 자른 조각이 확실히 싸다",
+        "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다"
+      },
+      {
+        "name": "과금용 3분 지출 계산을 분석과 분리",
+        "detail": "예산 초과 지출을 막는다",
+        "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다"
+      }
+    ],
+    "point": "**세는 것이 곧 파는 것**이다. 원본을 버리지 않아야 과금 규칙을 고칠 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "재고가 계속 바뀌는 시장에서 검색한다",
+      "problem": "재고가 주문마다 바뀌고 구어 · 로마자 질의가 많아 검색이 빗나간다",
+      "solution": "LLM 질의 이해 + 어휘 · 의미 병렬 검색 + 매장 단위 재고 필터",
+      "change": "있는 상품을 바로 찾음",
+      "revenue": "검색 → 장바구니 → 주문 ↑",
+      "stream": "배달 (다크스토어 커머스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "10분을 지키려고 사람과 경로를 배치한다",
+      "problem": "GPS 잡음으로 실제 거리가 30~40% 어긋나 보상 · 도착 시각이 틀린다",
+      "solution": "이상치 제거 · 칼만 평활 · OSRM · H3 HMM 으로 경로 복원",
+      "change": "정확한 거리 · 도착 예정 시각",
+      "revenue": "10분 약속 유지 · 라이더 비용 정확화",
+      "stream": "배달 (다크스토어 커머스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "광고를 팔려면 하루 10억 이벤트를 세야 한다",
+      "problem": "사전 집계로는 중복 제거 · 첫 클릭 과금이 안 되고 예산을 넘겨 쓴다",
+      "solution": "ClickHouse 원본 저장 + 질의 시점 중복 제거 + 3분 지출 계산",
+      "change": "예산 초과 최대 60분 → 수 분",
+      "revenue": "정확한 과금 · 광고주 신뢰 → 광고 매출",
+      "stream": "광고 (브랜드 대상)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "A Billion Events a Day: How We Built Ads Analytics That Actually Works",
+          "url": "https://blog.zepto.com/a-billion-events-a-day-how-we-built-ads-analytics-that-actually-works-c28904bbf8de",
+          "publisher": "Zepto TechXPress",
+          "date": "2026-07-27",
+          "summary": "5분 텀블링 윈도로 미리 집계해 Postgres 에 넣던 Flink 파이프라인이 두 이유로 무너졌다 — 미리 집계하면 중복 제거를 할 수 없고, 원본이 사라져 디버깅이 불가능했다. ClickHouse 로 옮겨 원본을 남기고 질의 시점에 중복을 제거하며, 대시보드용 시간당 집계와 예산 집행용 3분 지출 계산을 갈랐다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "10분 배달 검색의 질의 교정은 Llama 3-8B 에 RAG 그라운딩을 걸어 쓰고, 의미 검색 bi-encoder 와 MoE 랭킹은 직접 만들었다 — 혼합형.",
+    "agent": {
+      "type": "검색 파이프라인(질의 이해 → 검색 → 랭킹 → 재고 확인) — 대화형 에이전트는 아니다",
+      "loop": "질의 교정(Llama 3-8B + RAG) → 의도 예측(KNN 벡터, L1/L2/L3) → 분절 → 어휘 · 의미 병렬 검색 → MoE 1차 랭킹 · 재랭킹 → 재고 권위 확인",
+      "harness": "자체(검색 플랫폼 · 피처 스토어 · Product Assortment Service)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Building Search for a 10-Minute World",
+          "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+          "publisher": "Zepto TechXPress",
+          "date": "2026-06-11",
+          "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Llama 3-8B",
+        "role": "구어 · 로마자 질의 교정(RAG 그라운딩)",
+        "origin": "Meta 의 공개 모델 — 미세 조정 여부는 밝히지 않았다",
+        "kind": "external",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building Search for a 10-Minute World",
+            "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+            "publisher": "Zepto TechXPress",
+            "date": "2026-06-11",
+            "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+          }
+        ]
+      },
+      {
+        "name": "자체 bi-encoder",
+        "role": "의미 검색 벡터",
+        "origin": "직접 만든 모델(외부 모델로 부트스트랩)",
+        "kind": "own",
+        "provider": "Zepto",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building Search for a 10-Minute World",
+            "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+            "publisher": "Zepto TechXPress",
+            "date": "2026-06-11",
+            "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+          }
+        ]
+      },
+      {
+        "name": "MoE 랭킹 모델",
+        "role": "1차 랭킹",
+        "origin": "직접 만든 모델",
+        "kind": "own",
+        "provider": "Zepto",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building Search for a 10-Minute World",
+            "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+            "publisher": "Zepto TechXPress",
+            "date": "2026-06-11",
+            "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "질의 교정은 공개 LLM 에 상품 색인을 그라운딩해 없는 상품을 지어내지 않게 한다",
+      "의도는 KNN 벡터로 잡아 분류가 바뀌어도 재학습이 필요 없게 한다",
+      "머리 질의는 미리 계산하고 롱테일은 가까운 상위 질의로 빌려 200ms 예산을 맞춘다",
+      "결과는 캐시하지 않고 마지막에 재고를 권위 있는 서비스에 확인한다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 배달 커머스와 광고 매출 안의 검색 품질",
+      "price": [
+        {
+          "text": "고객이 내는 것은 주문값과 배달이고, 브랜드는 광고에 낸다 — 광고 매출 1억 7,100만 달러(151% 성장). 검색 AI 에 따로 값을 매기지 않는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Zepto: Inside India's Fastest-Growing Quick Commerce Engine",
+              "url": "https://moneyflowindia.substack.com/p/moneyflow-india-deep-dive-3-zepto",
+              "publisher": "MoneyFlow India",
+              "date": "2026",
+              "summary": "다크스토어 1,139개·66개 도시·연간 거래 사용자 4,797만 명. 2026년 3월 분기 하루 평균 주문 233만 건. FY26 매출 ₹22,624 Cr(+103.6%), 광고 매출 1억 7,100만 달러(+151%), 손실 ₹5,905 Cr."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "분당 100만 요청 이상이 전부 실제 계산을 지나는 검색 연산(결과를 캐시하지 않는다)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Search for a 10-Minute World",
+              "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+              "publisher": "Zepto TechXPress",
+              "date": "2026-06-11",
+              "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+            }
+          ]
+        },
+        {
+          "text": "질의 교정 LLM 추론",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Building Search for a 10-Minute World",
+              "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+              "publisher": "Zepto TechXPress",
+              "date": "2026-06-11",
+              "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+            }
+          ]
+        }
+      ],
+      "margin": "검색이 맞으면 주문 전환과 광고 노출이 함께 늘어 매출로 돌아온다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "분당 100만 요청이면 초당 약 1만 6,700 요청이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Building Search for a 10-Minute World",
+              "url": "https://blog.zepto.com/building-search-for-a-10-minute-world-43b1992f5dca",
+              "publisher": "Zepto TechXPress",
+              "date": "2026-06-11",
+              "summary": "질의 이해 → 검색(어휘+의미 병렬) → 랭킹(MoE) → 재고 권위 확인의 4단계. 재고가 주문마다 계속 바뀌기 때문에 결과 페이지 전체 캐싱을 버렸고, 검색 플랫폼은 사용자를 전혀 모르는 순수 검색 서비스로 떼어 놨다. 분당 100만 요청 이상, 200ms 미만 예산."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "검색 AI 는 따로 팔지 않고 전환율과 광고 매출로 회수한다"
+      ]
+    }
+  }
 }

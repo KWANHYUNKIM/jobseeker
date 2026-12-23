@@ -5,7 +5,7 @@
   "country": "US",
   "category": "메시징",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "메시지 하나가 조직 하나의 일이 되는 회사",
   "business_model": "조직 단위 좌석 구독으로 판다. 2021년 Salesforce 에 인수되어 **매출이 따로 공시되지 않는다** — 3자 집계로는 2025년 약 23억 달러, 일 활성 사용자 약 4,720만 명, 유료 조직 20만 곳 이상, 포춘 100 중 77곳이 쓴다.\n\n**Discord 와 같은 실시간 메시징인데 문제의 모양이 다르다.** Discord 는 사람이 몰리는 것이 문제였고(길드 하나에 수십만 명), Slack 은 **조직 하나에 워크스페이스가 수천 개**인 것이 문제다. 그리고 기업용이라 **놓친 메시지 하나가 업무 사고**가 되는데, 동시에 **메시지 게시·푸시 알림·URL 펼치기·일정 알림·과금 계산이 전부 같은 비동기 큐**를 지난다 — 그 큐가 멈추면 제품의 거의 모든 것이 멈춘다.",
   "products": [
@@ -125,7 +125,60 @@
       ],
       "features": [
         "kafka-job-queue"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/slack/jobqueue-redis-before.webp",
+          "caption": "**전: Redis 만 있던 잡 큐** — 웹앱(www)이 Redis 에 넣고 워커가 꺼내 간다",
+          "source": {
+            "title": "Scaling Slack's Job Queue",
+            "url": "https://slack.engineering/scaling-slacks-job-queue/",
+            "publisher": "Engineering at Slack",
+            "date": "2017-12-06 (2020-06-25 갱신)",
+            "summary": "Redis 큐가 메모리 고갈로 데드락에 빠진 뒤 앞에 Kafka 를 세운 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/jobqueue-kafka-front.webp",
+          "caption": "**Kafka 를 앞에 세웠다** — 웹앱 → Kafkagate → Kafka 토픽 → relay(Consul 잠금) → Redis → 워커",
+          "source": {
+            "title": "Scaling Slack's Job Queue",
+            "url": "https://slack.engineering/scaling-slacks-job-queue/",
+            "publisher": "Engineering at Slack",
+            "date": "2017-12-06 (2020-06-25 갱신)",
+            "summary": "Redis 큐가 메모리 고갈로 데드락에 빠진 뒤 앞에 Kafka 를 세운 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Redis 리스트 기반 작업 큐와 워커(Sidekiq · BullMQ)",
+          "큐 앞에 Kafka(또는 Redpanda) 토픽을 두고 HTTP 게이트로 넣는다",
+          "relay 가 토픽에서 Redis 로 속도 조절해 옮긴다",
+          "큐 길이 · 지연 경보"
+        ],
+        "needs": [
+          "Redis",
+          "Kafka 또는 Redpanda",
+          "Go 또는 Node",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "LINE이 초당 100만 건 Kafka를, 데브시스터즈가 k8s 위 Kafka Streams를 운영한다. Kafka 토픽을 Redis 작업 큐 앞에 두는 2단 구조를 공개한 곳은 찾지 못했다.",
+          "examples": [
+            "LINE",
+            "데브시스터즈"
+          ]
+        },
+        "decide": [
+          "토픽 · 파티션 수",
+          "relay 속도 제한",
+          "작업 중복 처리(멱등)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "가용성·장애 격리",
@@ -179,7 +232,82 @@
       ],
       "features": [
         "az-siloing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/slack/cell-tcp-retransmits.jpg",
+          "caption": "**회색 장애의 흔적** — AZ 하나만 TCP 재전송이 튀었다",
+          "source": {
+            "title": "Slack's Migration to a Cellular Architecture",
+            "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-08-22",
+            "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/cell-cross-az-failure.jpg",
+          "caption": "**전: AZ 를 넘나드는 요청** — 한 AZ 의 고장이 다른 AZ 의 요청까지 실패시킨다",
+          "source": {
+            "title": "Slack's Migration to a Cellular Architecture",
+            "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-08-22",
+            "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/cell-siloed.jpg",
+          "caption": "**후: AZ 안에서만 주고받는다** — 프런트에서 방향만 바꾸면 고장 난 AZ 를 피한다",
+          "source": {
+            "title": "Slack's Migration to a Cellular Architecture",
+            "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-08-22",
+            "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/cell-drain-qps.jpg",
+          "caption": "**AZ 배수** — 한 AZ 의 초당 질의가 줄고 나머지 AZ 가 받아 낸다",
+          "source": {
+            "title": "Slack's Migration to a Cellular Architecture",
+            "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-08-22",
+            "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "서비스를 AZ(또는 리전 두 곳)마다 따로 띄운다",
+          "로드밸런서가 같은 AZ 로만 보내게 설정",
+          "AZ 별 가중치를 바꾸는 관리 명령 하나(Envoy · NGINX)",
+          "가중치를 1% 씩 내리는 배수 스크립트와 연습 일정"
+        ],
+        "needs": [
+          "Envoy",
+          "xDS 제어 평면(go-control-plane)",
+          "클라우드 다중 AZ",
+          "Grafana"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "AWS 블로그에 삼성 계정이 리전 규모 장애에 대비한 사례가 있고, 당근은 HAProxy → NLB → Istio 구간의 인바운드 트래픽 안정화 글을 썼다. AZ 가중치를 1%씩 옮기는 셀 단위 격리는 공개되지 않았다.",
+          "examples": [
+            "삼성 계정",
+            "당근"
+          ]
+        },
+        "decide": [
+          "데이터베이스는 AZ 를 넘나들 수밖에 없는 부분 처리",
+          "누가 배수를 결정하나",
+          "배수 시험 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "실시간 메시지 전달",
@@ -248,7 +376,95 @@
       ],
       "features": [
         "unified-grid"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/slack/rtm-charm-consul.jpg",
+          "caption": "**Channel 서버 찾기** — CHARM 이 일관 해시 설정을 Consul 에 올리고 Admin · Gateway 서버가 읽는다",
+          "source": {
+            "title": "Real-time Messaging",
+            "url": "https://slack.engineering/real-time-messaging/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-04-11",
+            "summary": "Channel · Gateway · Admin · Presence 서버의 구성. 다만 버린 대안과 대가는 거의 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/rtm-message-journey.jpg",
+          "caption": "**메시지 하나의 여정** — 보낸 클라이언트 → 웹앱 → Channel 서버 → 여러 리전의 Gateway 서버 → 받는 클라이언트",
+          "source": {
+            "title": "Real-time Messaging",
+            "url": "https://slack.engineering/real-time-messaging/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-04-11",
+            "summary": "Channel · Gateway · Admin · Presence 서버의 구성. 다만 버린 대안과 대가는 거의 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/rtm-events-flow.jpg",
+          "caption": "**일시 이벤트 흐름** — 입력 중 표시 같은 이벤트는 저장 없이 구독자 웹소켓으로 바로 뿌린다",
+          "source": {
+            "title": "Real-time Messaging",
+            "url": "https://slack.engineering/real-time-messaging/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-04-11",
+            "summary": "Channel · Gateway · Admin · Presence 서버의 구성. 다만 버린 대안과 대가는 거의 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/grid-permission-check.webp",
+          "caption": "**Unified Grid 의 권한 확인** — 워크스페이스와 조직 두 단계에서 권한을 본다",
+          "source": {
+            "title": "Unified Grid: How We Re-Architected Slack for Our Largest Customers",
+            "url": "https://slack.engineering/unified-grid-how-we-re-architected-slack-for-our-largest-customers/",
+            "publisher": "Engineering at Slack",
+            "date": "2024-07-31",
+            "summary": "2013년의 '데이터는 워크스페이스 하나의 것' 전제를 11년 만에 걷어낸 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/grid-multi-shard.webp",
+          "caption": "**관련 워크스페이스만 여러 샤드에서** — 조직 전체가 아니라 관련 있는 워크스페이스의 샤드만 묻는다",
+          "source": {
+            "title": "Unified Grid: How We Re-Architected Slack for Our Largest Customers",
+            "url": "https://slack.engineering/unified-grid-how-we-re-architected-slack-for-our-largest-customers/",
+            "publisher": "Engineering at Slack",
+            "date": "2024-07-31",
+            "summary": "2013년의 '데이터는 워크스페이스 하나의 것' 전제를 11년 만에 걷어낸 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "웹소켓 게이트웨이 서버(연결 유지)",
+          "채널마다 담당 서버를 일관 해싱으로 정한다",
+          "메시지를 담당 서버가 구독 게이트웨이들로 팬아웃",
+          "입력 중 표시 같은 일시 이벤트는 저장 없이 전달",
+          "조직이 커지면 관련 워크스페이스만 읽게 제한"
+        ],
+        "needs": [
+          "Node 또는 Go",
+          "WebSocket",
+          "Redis Pub/Sub 또는 NATS",
+          "Consul(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "잔디(토스랩) · 네이버웍스 · 카카오워크 같은 국내 협업 메신저가 실시간 메시지를 전달한다. 채널별 담당 서버와 팬아웃 구조는 공개되지 않았다.",
+          "examples": [
+            "잔디",
+            "네이버웍스",
+            "카카오워크"
+          ]
+        },
+        "decide": [
+          "해시 링 재배치 때 연결 이동",
+          "관련 워크스페이스 상한(Slack 은 50)",
+          "이력 보관 위치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "저장·샤딩",
@@ -317,7 +533,78 @@
       ],
       "features": [
         "vitess-resharding"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/slack/vitess-original-cluster.png",
+          "caption": "**전: 웹앱이 샤드를 직접 안다** — www 서버마다 여러 db-shard 에 바로 붙는다",
+          "source": {
+            "title": "Scaling Datastores at Slack with Vitess",
+            "url": "https://slack.engineering/scaling-datastores-at-slack-with-vitess/",
+            "publisher": "Engineering at Slack",
+            "date": "2020-12-01",
+            "summary": "워크스페이스 단위 액티브-액티브 MySQL 에서 Vitess 로 3년에 걸쳐 옮긴 기록. 무엇을 버렸고 왜 버렸는지가 적혀 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/vitess-legacy-pair.png",
+          "caption": "**옛 구조** — 샤드마다 MySQL 복제 쌍 하나, 워크스페이스 데이터가 가장 큰 샤드에 안 들어가면 끝",
+          "source": {
+            "title": "Scaling Datastores at Slack with Vitess",
+            "url": "https://slack.engineering/scaling-datastores-at-slack-with-vitess/",
+            "publisher": "Engineering at Slack",
+            "date": "2020-12-01",
+            "summary": "워크스페이스 단위 액티브-액티브 MySQL 에서 Vitess 로 3년에 걸쳐 옮긴 기록. 무엇을 버렸고 왜 버렸는지가 적혀 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/vitess-query-progress.webp",
+          "caption": "**이행 진척** — Vitess 로 가는 웹앱 질의 비율이 몇 년에 걸쳐 오른다",
+          "source": {
+            "title": "Scaling Datastores at Slack with Vitess",
+            "url": "https://slack.engineering/scaling-datastores-at-slack-with-vitess/",
+            "publisher": "Engineering at Slack",
+            "date": "2020-12-01",
+            "summary": "워크스페이스 단위 액티브-액티브 MySQL 에서 Vitess 로 3년에 걸쳐 옮긴 기록. 무엇을 버렸고 왜 버렸는지가 적혀 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/slack/vitess-final-state.png",
+          "caption": "**후: Vitess 배치** — www → vtgate → 키스페이스별 샤드 · 복제",
+          "source": {
+            "title": "Scaling Datastores at Slack with Vitess",
+            "url": "https://slack.engineering/scaling-datastores-at-slack-with-vitess/",
+            "publisher": "Engineering at Slack",
+            "date": "2020-12-01",
+            "summary": "워크스페이스 단위 액티브-액티브 MySQL 에서 Vitess 로 3년에 걸쳐 옮긴 기록. 무엇을 버렸고 왜 버렸는지가 적혀 있다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL 하나로 시작해 채널 id 를 샤딩 키로 정한다",
+          "Vitess(또는 PlanetScale)로 키스페이스 구성",
+          "새 테이블에 백필 + 이중 쓰기",
+          "이중 읽기로 결과 대조 후 전환"
+        ],
+        "needs": [
+          "MySQL",
+          "Vitess 또는 PlanetScale",
+          "Kubernetes(선택)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Vitess를 소개하는 국내 글은 있지만, 채널 id로 MySQL을 샤딩하고 이중 쓰기 · 이중 읽기로 옮긴 국내 회사 사례는 세 번 검색해도 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "샤딩 키 선택(워크스페이스 · 채널)",
+          "대조 불일치 허용 기준",
+          "전환 순서"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2239,6 +2526,25 @@
       "publisher": "Engineering at Slack",
       "date": "2020-12-01",
       "summary": "워크스페이스 단위 액티브-액티브 MySQL 에서 Vitess 로 3년에 걸쳐 옮긴 기록. 무엇을 버렸고 왜 버렸는지가 적혀 있다."
+    },
+    {
+      "title": "How We Built Slack AI To Be Secure and Private",
+      "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+      "publisher": "Slack",
+      "date": "2024-04",
+      "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+    },
+    {
+      "title": "Slack — 요금제",
+      "url": "https://slack.com/pricing",
+      "publisher": "Slack",
+      "summary": "Pro 사용자당 월 8.75달러(연간 7.25달러) — 대화 요약·허들 노트 등 기본 AI. Business+ 월 18달러(연간 15달러) — 고급 AI: Slackbot 사용자당 주 15메시지, AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역. Enterprise+ 는 영업 협의 — Slackbot 주간 한도 없음, 엔터프라이즈 검색."
+    },
+    {
+      "title": "AI in Slack",
+      "url": "https://slack.com/features/ai",
+      "publisher": "Slack",
+      "summary": "Slackbot 을 사용자와 워크스페이스를 아는 개인 AI 에이전트로 소개한다. 채널·스레드 요약, 일일 요약, AI 검색, 번역, 회의 노트. 시범 운영 내부 분석으로 주당 평균 97분을 아꼈다고 적는다. 고객 데이터는 Slack 을 떠나지 않고 LLM 학습에 쓰지 않는다."
     }
   ],
   "domain": "slack.com",
@@ -2317,5 +2623,252 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "가용 영역을 5분 안에 빼는 셀 구조 (AZ 사일로화 · Rotor/Envoy 가중치 배수)",
+    "what": "서비스가 자기 가용 영역(AZ) 안에서 온 트래픽만 받고 자기 AZ 서버로만 보내게 나눈 뒤, 엣지 로드밸런서의 AZ 별 가중치를 1% 단위로 내려 고장 난 AZ 를 5분 안에 뺀다. 기업 고객의 99.99% 가용성 약속이 1년에 1시간 미만의 정지만 허용하므로 좌석 구독 · Enterprise Grid 계약에 가장 가까운 기술이다.",
+    "domain": "가용성·장애 격리",
+    "proof": [
+      {
+        "text": "99.99% 예산은 **1년에 1시간 미만**인데 2021-06-30 회색 장애 하나가 **47분**을 썼다 — 그래서 AZ 를 **5분 안에** 확실히 빼는 장치를 만들었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Slack's Migration to a Cellular Architecture",
+            "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+            "publisher": "Engineering at Slack",
+            "date": "2023-08-22",
+            "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+          }
+        ]
+      },
+      {
+        "text": "이 구조가 SLA 위반 · 해지를 얼마나 줄였는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "서비스를 AZ 안에서만 주고받게 사일로화",
+        "detail": "한 서비스가 AZ 개수만큼의 독립 가상 서비스가 된다",
+        "domain": "가용성·장애 격리"
+      },
+      {
+        "name": "Rotor(자체 xDS) → Envoy 가중 클러스터 · RTDS",
+        "detail": "기성 기능 둘만으로 AZ 별 가중치를 내린다",
+        "domain": "가용성·장애 격리"
+      },
+      {
+        "name": "1% 단위 점진 배수, 배수 중 질의는 버리지 않는다",
+        "detail": "사람이 결정하면 5분 안에 빠진다",
+        "domain": "가용성·장애 격리"
+      },
+      {
+        "name": "Kafka 를 Redis 앞에 세운 잡 큐",
+        "detail": "큐가 넘쳐도 메시지 · 알림 · 과금 작업을 잃지 않는다",
+        "domain": "비동기 작업 (잡 큐)"
+      }
+    ],
+    "point": "회색 장애에서 **무엇이 살아 있는지 판단을 기계에 맡기지 않고**, 사람이 정하면 확실히 빠지게 만든 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "비동기 작업 (잡 큐)",
+      "problem": "메시지 게시 · 푸시 · 과금 계산이 모두 한 Redis 큐를 지나 큐가 막히면 제품 전체가 멈춘다(2017)",
+      "solution": "Kafka 를 Redis 앞에 두고 Kafkagate · JQRelay 로 흘린다",
+      "change": "큐가 넘쳐도 Kafka 가 받아 작업을 잃지 않는다",
+      "revenue": "장애로 인한 구독 신뢰 손실 ↓",
+      "stream": "조직 단위 좌석 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "가용성·장애 격리",
+      "problem": "AZ 사이 링크가 간헐적으로 끊기는 회색 장애에서 구성요소마다 판단이 엇갈린다",
+      "solution": "AZ 사일로화 + Rotor/Envoy 로 AZ 를 1% 단위 배수",
+      "change": "고장 난 AZ 를 5분 안에 뺀다 (회사 글)",
+      "revenue": "99.99% 가용성 약속을 지켜 기업 계약 유지",
+      "stream": "Enterprise Grid (대형 조직)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Slack's Migration to a Cellular Architecture",
+          "url": "https://slack.engineering/slacks-migration-to-a-cellular-architecture/",
+          "publisher": "Engineering at Slack",
+          "date": "2023-08-22",
+          "summary": "2021-06-30 us-east-1 회색 장애 뒤 사일로 전략으로 셀을 나눈 과정."
+        }
+      ]
+    },
+    {
+      "domain": "실시간 메시지 전달",
+      "problem": "조직 하나에 워크스페이스가 수천 개라 조직 전체 데이터를 모든 워크스페이스에 뿌리던 구조가 대형 고객에서 무너진다",
+      "solution": "Channel 서버 일관 해싱(CHARM) + 조직 단위 팬아웃 제거(Unified Grid)",
+      "change": "대형 조직도 한 화면에서 쓸 수 있다",
+      "revenue": "대형 조직 좌석 확대",
+      "stream": "Enterprise Grid (대형 조직)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "저장·샤딩",
+      "problem": "워크스페이스 단위 샤드에 큰 고객이 안 들어가고, 질의가 일주일 만에 50% 늘어난다",
+      "solution": "Vitess 로 채널 ID 샤딩, 이중 쓰기 · 대조로 옮긴다",
+      "change": "2020-12 질의의 99%, 최대 230만 QPS (회사 글)",
+      "revenue": "고객 증가를 좌석 구독으로 받아 낸다",
+      "stream": "조직 단위 좌석 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "AWS 위 에스크로 VPC 에 남의 폐쇄형 LLM 을 띄워 미세조정 없이 RAG 로 쓰고, 검색 순위 같은 전통 ML 은 직접 만든다 — 외부 모델과 자체 ML 의 혼합형.",
+    "agent": {
+      "type": "워크스페이스 안 개인 AI 에이전트(Slackbot) + 요약·검색 답변 RAG",
+      "loop": "사용자 요청 → 그 사용자가 볼 수 있는 메시지·파일만 검색(기존 권한 재사용) → 프롬프트에 넣어 LLM 호출(무상태) → 결과는 요청한 사람에게만 보인다",
+      "harness": "자체(Slack 핵심 기능 위에 얹음)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How We Built Slack AI To Be Secure and Private",
+          "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+          "publisher": "Slack",
+          "date": "2024-04",
+          "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+        },
+        {
+          "title": "AI in Slack",
+          "url": "https://slack.com/features/ai",
+          "publisher": "Slack",
+          "summary": "Slackbot 을 사용자와 워크스페이스를 아는 개인 AI 에이전트로 소개한다. 채널·스레드 요약, 일일 요약, AI 검색, 번역, 회의 노트. 시범 운영 내부 분석으로 주당 평균 97분을 아꼈다고 적는다. 고객 데이터는 Slack 을 떠나지 않고 LLM 학습에 쓰지 않는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "상위급 폐쇄형 LLM(이름 미공개)",
+        "role": "요약·검색 답변",
+        "origin": "AWS 를 중개로 Slack 의 에스크로 VPC 에 띄운 외부 모델 — 학습·미세조정하지 않는다",
+        "kind": "external",
+        "provider": "공개 안 됨(AWS 가 중개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How We Built Slack AI To Be Secure and Private",
+            "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+            "publisher": "Slack",
+            "date": "2024-04",
+            "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+          }
+        ]
+      },
+      {
+        "name": "전통 ML 모델(검색 순위 등)",
+        "role": "검색 결과 순위·생성 결과 보강",
+        "origin": "2016년부터 쓴 자체 ML — 생성 모델과 이어 붙여 품질을 올린다고 적는다",
+        "kind": "own",
+        "provider": "Slack",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How We Built Slack AI To Be Secure and Private",
+            "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+            "publisher": "Slack",
+            "date": "2024-04",
+            "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델 제공사가 데이터를 못 보게 모델을 자기 신뢰 경계 안(에스크로 VPC)에 띄운다",
+      "고객 데이터로 학습하지 않고 요청마다 맥락을 넣는 RAG 로 무상태를 지킨다",
+      "AI 가 볼 범위를 새로 만들지 않고 기존 검색·권한을 그대로 쓴다",
+      "맥락 창이 크면서 지연이 낮은 모델을 고르는 것이 첫 관문이다"
+    ],
+    "money": {
+      "unit": "좌석 구독(등급별로 AI 포함)",
+      "price": [
+        {
+          "text": "Pro 는 사용자당 월 8.75달러(연간 결제 7.25달러)에 대화 요약 같은 기본 AI 를 준다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Slack — 요금제",
+              "url": "https://slack.com/pricing",
+              "publisher": "Slack",
+              "summary": "Pro 사용자당 월 8.75달러(연간 7.25달러) — 대화 요약·허들 노트 등 기본 AI. Business+ 월 18달러(연간 15달러) — 고급 AI: Slackbot 사용자당 주 15메시지, AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역. Enterprise+ 는 영업 협의 — Slackbot 주간 한도 없음, 엔터프라이즈 검색."
+            }
+          ]
+        },
+        {
+          "text": "Business+ 는 사용자당 월 18달러(연간 15달러)에 고급 AI 를 준다 — Slackbot(사용자당 주 15메시지), AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Slack — 요금제",
+              "url": "https://slack.com/pricing",
+              "publisher": "Slack",
+              "summary": "Pro 사용자당 월 8.75달러(연간 7.25달러) — 대화 요약·허들 노트 등 기본 AI. Business+ 월 18달러(연간 15달러) — 고급 AI: Slackbot 사용자당 주 15메시지, AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역. Enterprise+ 는 영업 협의 — Slackbot 주간 한도 없음, 엔터프라이즈 검색."
+            }
+          ]
+        },
+        {
+          "text": "Enterprise+ 는 영업 협의다 — Slackbot 주간 한도가 없고 연결된 앱까지 찾는 엔터프라이즈 검색이 붙는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Slack — 요금제",
+              "url": "https://slack.com/pricing",
+              "publisher": "Slack",
+              "summary": "Pro 사용자당 월 8.75달러(연간 7.25달러) — 대화 요약·허들 노트 등 기본 AI. Business+ 월 18달러(연간 15달러) — 고급 AI: Slackbot 사용자당 주 15메시지, AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역. Enterprise+ 는 영업 협의 — Slackbot 주간 한도 없음, 엔터프라이즈 검색."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자기 VPC 에 띄운 외부 LLM 의 호스팅·추론비(AWS)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How We Built Slack AI To Be Secure and Private",
+              "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+              "publisher": "Slack",
+              "date": "2024-04",
+              "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+            }
+          ]
+        },
+        {
+          "text": "채널 요약은 메시지를 통째로 맥락에 넣어 요청이 크고 느려진다고 스스로 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built Slack AI To Be Secure and Private",
+              "url": "https://slack.engineering/how-we-built-slack-ai-to-be-secure-and-private/",
+              "publisher": "Slack",
+              "date": "2024-04",
+              "summary": "고객 데이터가 Slack 신뢰 경계를 떠나지 않게, AWS 를 중개로 폐쇄형 LLM 을 Slack 의 에스크로 VPC 에 띄워 모델 제공사가 데이터를 못 보게 했다. 고객 데이터로 학습·미세조정하지 않고 기성 모델을 RAG 로 무상태로 쓴다. 맥락 창이 크고 지연이 낮은 모델을 골랐고, 프롬프트 조정과 전통 ML 모델을 생성 모델에 이어 붙여 품질을 올렸다. AI 는 요청한 사용자가 볼 수 있는 데이터만 보고 결과도 그 사람만 본다. 모델 이름은 없다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 를 등급 차이로 판다 — Business+ 에서 Slackbot 을 주 15메시지로 묶고 더 쓰려면 영업으로 넘기는 것이 원가의 상한 역할을 한다(재구성).",
+      "calc": [
+        {
+          "text": "연간 결제 기준 Business+ 15달러와 Pro 7.25달러의 차이는 사용자당 월 7.75달러이고, 고급 AI 가 이 차이의 주된 내용이다(다른 기능 차이도 섞여 있다).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Slack — 요금제",
+              "url": "https://slack.com/pricing",
+              "publisher": "Slack",
+              "summary": "Pro 사용자당 월 8.75달러(연간 7.25달러) — 대화 요약·허들 노트 등 기본 AI. Business+ 월 18달러(연간 15달러) — 고급 AI: Slackbot 사용자당 주 15메시지, AI 검색, 일일 요약, 파일 요약, AI 워크플로 생성, 번역. Enterprise+ 는 영업 협의 — Slackbot 주간 한도 없음, 엔터프라이즈 검색."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 기본 요약은 낮은 등급에, 에이전트는 메시지 한도를 걸어 높은 등급에 넣는다"
+      ]
+    }
+  }
 }

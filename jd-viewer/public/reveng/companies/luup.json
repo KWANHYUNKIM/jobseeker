@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "luup.sc",
   "one_liner": "전동 킥보드·자전거 셰어 LUUP — 지불 금액에 닿는 특전 도메인을 'main 과 미승인 동작 차 제로' 를 원칙으로 AI 에이전트와 7개 Stacked PR 로 DDD 구조에 옮기고, 프런트가 Firestore 를 직접 읽던 사내 관리 화면은 도메인 단위 폴더와 API 경유로 층을 세우는 중",
   "business_model": "거리 곳곳의 포트에서 전동 킥보드·자전거를 빌리고 반납하는 셰어링. 이용자는 한 번 탈 때 기본 요금 50엔과 1분당 시간 요금(도쿄 25엔, 오사카 20엔, 그 밖 15엔)을 낸다. 포트를 둘 장소는 '포트 설치 상담' 으로 모은다 — 그 계약의 돈 흐름은 공개 자료에서 확인 못 함.",
@@ -72,7 +72,38 @@
       ],
       "features": [
         "zero-diff-benefit-migration"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "특전(쿠폰 · 할인) 계산 함수를 한 모듈로 모으기",
+          "지금 동작을 입력 · 출력 쌍으로 고정하는 특성 테스트",
+          "새 모듈을 옛 코드 옆에 세우고 같은 입력으로 결과 대조",
+          "PR 을 층별로 쪼개 하나씩 병합",
+          "의도한 차이만 목록으로 남기고 배포 뒤 실측"
+        ],
+        "needs": [
+          "TypeScript",
+          "Jest",
+          "Firebase Cloud Functions",
+          "Firestore"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "씽씽(주차 잘하면 할인쿠폰), 지쿠(착한 이용자 보상) 같은 국내 공유 킥보드가 쿠폰 · 할인 특전을 운영하지만, 특전 로직을 특성 테스트로 고정해 새 구조로 옮긴 공개 사례는 찾지 못했다.",
+          "examples": [
+            "씽씽",
+            "지쿠"
+          ]
+        },
+        "decide": [
+          "특성 테스트 입력을 어디서 모을지(본번 로그 · 수작업)",
+          "의도적 차이를 누가 승인할지",
+          "옛 코드를 언제 지울지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 사업부가 쓰는 사내 관리 화면을 도메인 단위로 나눈다",
@@ -96,7 +127,36 @@
       ],
       "features": [
         "admin-frontend-layers"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "features/{domain} 폴더 규칙 정하기",
+          "Firestore 직접 호출을 repository 층으로 감싸기",
+          "라이브러리 import 를 infrastructure 에만 허용(ESLint 규칙)",
+          "새 화면은 새 규칙, 옛 화면은 만질 때 옮기기"
+        ],
+        "needs": [
+          "Vue 3",
+          "Nuxt",
+          "Firebase",
+          "ESLint"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "알라딘의 Amazon Cognito 백오피스 인증 구축 사례(AWS 블로그)처럼 사내 관리 화면 글은 있으나, 여러 사업부 어드민을 도메인 폴더 · repository 층으로 나눈 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "알라딘"
+          ]
+        },
+        "decide": [
+          "도메인 경계를 어디서 끊을지",
+          "쿼리를 API(Hono 등)로 옮길 범위",
+          "공통 UI 라이브러리 선택"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -841,6 +901,221 @@
       "publisher": "Luup Developers Blog (Zenn)",
       "date": "2026-05-25",
       "summary": "여러 사업부가 쓰는 사내 관리 화면(Vue 3 + Nuxt 4 SPA, Firebase)을 단계적으로 정리한 기록. SFC 의 script 에 Firestore 쿼리가 다 섞여 있던 데서 ① features/{domain} + repository ② domains/models 분리 ③ infrastructure 도입 ④ Core 개념·공통 UI 를 NuxtUI 로. 프런트가 Firestore 를 직접 읽던 것을 Hono·Zod OpenAPI 의 REST API 경유로 바꿔 가는 방침. auto import 는 일부러 끈다."
+    }
+  ],
+  "ai_build": {
+    "summary": "제품에 AI 를 넣은 것이 아니라 개발에 Claude Code 를 쓴다 — 레거시 이행을 엔지니어 한 명과 에이전트가 맡고, 서비스 자체의 AI 기능은 공개 자료에 없다",
+    "agent": {
+      "type": "코딩 에이전트로 하는 레거시 이행(사내 개발)",
+      "loop": "원칙을 메모리 파일에 적음 → 세션마다 hand-off 문서로 이어받음 → worktree 로 병렬 세션 → 특성 테스트 · 본번 실측으로 차이 확인 → 다관점 AI 리뷰 → 사람 리뷰",
+      "harness": "외부 — Claude Code",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+          "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+          "publisher": "Luup Developers Blog (Zenn)",
+          "date": "2026-07-17",
+          "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code(도중에 새 모델로 교체)",
+        "role": "코드 이행 · 다관점 리뷰",
+        "origin": "외부 코딩 에이전트를 그대로 쓴다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+            "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+            "publisher": "Luup Developers Blog (Zenn)",
+            "date": "2026-07-17",
+            "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "동작 차이를 없앤다는 원칙을 에이전트 메모리 파일에 적어 세션이 바뀌어도 잊지 않게 한다",
+      "AI 의 친절(undefined 를 null 로 바꾸는 식)이 범위를 넘는 변경이 되니 의도한 차이 목록을 PR 에 따로 적는다",
+      "여러 관점의 AI 리뷰도 놓치므로 사람 리뷰를 빼지 않는다"
+    ],
+    "process": {
+      "summary": "원칙 명문화 → 7개 Stacked PR 로 쪼갬 → 특성 테스트 · 본번 실측 → 다관점 병렬 AI 리뷰 → 사람 리뷰 → 단계 배포",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "원칙 명문화",
+          "what": "main 과 미승인 동작 차 제로를 에이전트 메모리 파일에 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+              "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+              "publisher": "Luup Developers Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+            }
+          ]
+        },
+        {
+          "name": "쪼개기",
+          "what": "7개 Stacked PR 로 새 구조를 나란히 세운다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+              "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+              "publisher": "Luup Developers Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+            }
+          ]
+        },
+        {
+          "name": "차이 검증",
+          "what": "특성 테스트와 본번 데이터 실측으로 동작 차이를 찾고 의도한 차이는 목록으로 남긴다",
+          "gate": "대상 jest 600건 넘게 green",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+              "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+              "publisher": "Luup Developers Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+            }
+          ]
+        },
+        {
+          "name": "AI 리뷰",
+          "what": "다섯 관점 병렬 AI 리뷰 — 수정 필수 1건(fail-close 회귀) · 권장 10건을 잡았다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+              "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+              "publisher": "Luup Developers Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+            }
+          ]
+        },
+        {
+          "name": "사람 리뷰",
+          "what": "사람 리뷰에서 17건을 고쳤다",
+          "gate": "사람 리뷰 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+              "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+              "publisher": "Luup Developers Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+            }
+          ]
+        }
+      ],
+      "people": "엔지니어 한 명이 방향과 판단을, Claude Code 가 구현과 리뷰를 맡았다",
+      "cadence": "약 1개월 · 세션 59개 이상"
+    },
+    "money": {
+      "unit": "라이드 이용료(기본 요금 + 분당 요금) — AI 는 과금하지 않는다",
+      "price": [
+        {
+          "text": "기본 요금 50엔 + 1분당 도쿄 25엔 · 오사카 20엔 · 그 밖 15엔",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LUUP（ループ） | 電動キックボードシェア/シェアサイクルアプリ",
+              "url": "https://luup.sc/",
+              "publisher": "株式会社Luup",
+              "date": "2026-09-26",
+              "summary": "전동 킥보드·자전거 셰어 앱 LUUP. 거리 곳곳의 포트에서 빌리고 반납 · 요금은 기본 50엔 + 1분당 시간 요금(도쿄 25엔 · 오사카/신오사카·에사카 20엔 · 그 밖 15엔) · 첫 등록 뒤 10일 무료 · 삿포로부터 나하까지 도시별 포트 맵 · '포트 설치 상담' 창구."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude Code 사용료 — 금액은 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 개발 인력 비용을 줄이는 쪽이다 — 232 파일 이행을 엔지니어 한 명이 약 1개월에 끝냈다"
+    }
+  },
+  "signature": {
+    "name": "지불 금액에 닿는 특전 로직을 '동작 차 제로'로 옮긴 레거시 이행 (특성 테스트 + 7단 Stacked PR + Claude Code)",
+    "what": "할인 같은 사용자 특전은 라이드 요금에 바로 붙는다. Controller · 공통층에 흩어진 특전 코드를 DDD Modules 로 옮기면서, 레거시의 실제 동작을 특성 테스트로 먼저 고정하고 7개 Stacked PR 로 나눠 되돌릴 수 있게 걷어 냈다. 캠페인이 계속 더해지는 돈 계산이라 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다",
+    "proof": [
+      {
+        "text": "1개월 · **59세션** 넘게, 7단 Stacked PR 로 이행했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Codeと取り組んだ大規模レガシー移行の記録",
+            "url": "https://zenn.dev/luup_developers/articles/server-jang-20260716",
+            "publisher": "Luup Developers Blog (Zenn)",
+            "date": "2026-07-17",
+            "summary": "사용자 특전(할인 등) 도메인 — 지불 금액에 직결되는데 코드가 DDD Modules 밖(Controller·공통층)에 흩어져 있었다 — 을 Claude Code 와 1개월·59세션 넘게 걸려 DDD Modules 로 이행(232 파일, +38,000/-13,000행). 제1 원칙 'main 과 동작 차 제로(미승인 차이 제로)' · 7개 Stacked PR(Strangler Fig) · 특성 테스트·본번 Firestore count() 실측·의도적 차이 목록 · AI 의 친절(undefined→null) · 5관점 병렬 AI 리뷰가 잡은 fail-close 회귀 · Cloud Functions 콜드 스타트 크래시 · create/reconstruct 두 생성 경로."
+          }
+        ]
+      },
+      {
+        "text": "이행이 요금 · 매출이나 캠페인 출시 속도에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "레거시의 현실 동작을 특성 테스트로 먼저 고정",
+        "detail": "기한 계산 · 직렬화처럼 돈에 닿는 동작이 바뀌지 않았음을 증명한다 (jest)",
+        "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다"
+      },
+      {
+        "name": "새 구조를 나란히 세우는 7개 Stacked PR",
+        "detail": "층마다 타입 체크 · jest 가 green 이어야 커밋",
+        "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다"
+      },
+      {
+        "name": "AI 에이전트 세션을 메모리 · hand-off 파일로 이어 감",
+        "detail": "worktree 병렬 세션 (Claude Code)",
+        "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다"
+      },
+      {
+        "name": "의도적 차이 목록 + 본번 실측",
+        "detail": "승인한 차이만 남기고 나머지는 0 으로",
+        "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다"
+      }
+    ],
+    "point": "구조를 바꾸되 **돈이 틀리지 않게** — 테스트로 현재 동작을 먼저 못 박고, 작은 PR 로 나눠 되돌릴 수 있게 한 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "돈에 닿는 특전 로직을 동작 차이 없이 새 구조로 옮긴다",
+      "problem": "지불 금액에 닿는 특전 코드가 층 밖에 흩어져 캠페인을 더할 때마다 개발비가 불어난다",
+      "solution": "특성 테스트로 동작 고정 → DDD Modules 로 7단 Stacked PR 이행",
+      "change": "동작 차 없이 구조 정리 (효과 수치 없음)",
+      "revenue": "캠페인 출시 속도 · 요금 정확성 → 라이드 이용",
+      "stream": "라이드 이용료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 사업부가 쓰는 사내 관리 화면을 도메인 단위로 나눈다",
+      "problem": "여러 사업부가 쓰는 관리 화면에 Firestore 쿼리 · UI 가 섞여 고치기 어렵다",
+      "solution": "features/{domain} · repository · infrastructure 층 분리, API 로 쿼리 이동",
+      "change": "'이 기능은 여기만' — 쿼리를 한곳에서 본다",
+      "revenue": "운영(포트 · 기체 관리) 효율 → 라이드 공급",
+      "stream": "라이드 이용료",
+      "confidence": "inferred"
     }
   ]
 }

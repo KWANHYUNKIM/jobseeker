@@ -1,0 +1,1919 @@
+{
+  "slug": "openai",
+  "name": "오픈에이아이",
+  "name_en": "OpenAI",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "openai.com",
+  "one_liner": "코딩 에이전트 Codex 를 웹 · CLI · IDE 어디서나 같은 하네스로 돌린다 — 비용은 프롬프트 캐시로 누르고, 믿음은 격리 컨테이너와 로그 인용으로, 저장소는 에이전트가 읽게 고쳤다",
+  "business_model": "ChatGPT 개인 · 기업 구독과 API 사용량 요금으로 번다. Codex 는 따로 파는 제품이 아니라 ChatGPT Plus · Pro · Business · Enterprise 요금제에 들어 있고, 개발자는 API · Agents SDK 로 같은 하네스를 가져다 쓴다. 앞서 본 앤트로픽이 '모델이 나빠졌다는 신고를 재현하는 자'를 고민했다면, OpenAI 의 2025~2026 년 공개 글은 에이전트를 어떤 화면에서든 같은 루프로 돌리는 배관과, 그 에이전트에게 일을 맡겨도 되는 환경을 만드는 데 쏠려 있다.\n\n**요금** — ChatGPT 는 무료 · Go · Plus · Pro · Business · Enterprise 요금제로 사용자당 월 요금을 받고, Pro 요금제(100 · 200 · 500)에는 앱 · 에이전트를 만들 수 있는 월 API 크레딧이 들어 있다. Codex 는 따로 팔지 않고 이 요금제 안에서 쓴다. 개발자는 API 를 토큰 단위로 산다.",
+  "products": [
+    "ChatGPT",
+    "Codex(웹 · CLI · IDE 확장 · macOS 앱)",
+    "Responses API · Agents SDK",
+    "ChatKit"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "ChatGPT 구독(개인 · 기업)",
+      "how": "무료 · Go · Plus · Pro · Business · Enterprise, 사용자당 월 요금. Codex 사용량이 요금제에 들어 있고 Pro 는 월 API 크레딧도 준다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "ChatGPT Pricing",
+          "url": "https://openai.com/chatgpt/pricing/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "ChatGPT 무료 · Go · Plus · Pro · Business · Enterprise. 유료는 사용자당 월 요금, Pro(100·200·500)는 월 API 크레딧 포함. 금액은 지역 통화로 표시된다."
+        },
+        {
+          "title": "Introducing Codex",
+          "url": "https://openai.com/index/introducing-codex/",
+          "publisher": "OpenAI",
+          "date": "2025-05-16",
+          "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+        }
+      ],
+      "amount": "사용자당 월정액(지역 통화)"
+    },
+    {
+      "name": "API 사용량",
+      "how": "Responses API 등을 토큰 단위로 과금 — Codex CLI 도 이 API 를 부른다.",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Unrolling the Codex agent loop",
+          "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "publisher": "OpenAI",
+          "date": "2026-01-23",
+          "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+        }
+      ],
+      "amount": ""
+    }
+  ],
+  "domain_map": {
+    "title": "한 하네스, 여러 화면",
+    "question": "Codex 의 화면들은 어디서 만나나?",
+    "code": "flowchart LR\n  W[\"<b>웹(ChatGPT)</b>\"] --> WK[\"<b>워커 · 컨테이너</b>\"]\n  V[\"<b>VS Code · 데스크톱</b>\"] --> AS[\"<b>App Server</b><br/>• JSON-RPC<br/>• 승인 요청\"]:::list\n  X[\"<b>Xcode · JetBrains</b>\"] --> AS\n  WK --> AS\n  AS --> CORE[\"<b>Codex core</b><br/>• 에이전트 루프<br/>• 스레드 저장\"]:::list\n  CORE --> API[\"<b>Responses API</b>\"]:::accent\n  CORE --> SB[\"<b>샌드박스 도구 실행</b>\"]\n  SB --> REPO[\"<b>저장소 · AGENTS.md</b>\"]"
+  },
+  "signature": {
+    "name": "어느 화면에서든 같은 코딩 에이전트 — Codex 하네스",
+    "what": "Codex 는 웹 · CLI · IDE · 데스크톱 · 파트너 IDE 가 모두 같은 core 루프를 App Server 프로토콜로 부른다. 요금제 하나로 여러 화면을 쓰게 하는 것이 ChatGPT 구독을 붙드는 방식이고, 그 바탕은 같은 루프의 비용을 캐시로 누르는 설계다.",
+    "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server",
+    "proof": [
+      {
+        "text": "웹 앱 · CLI · IDE 확장 · macOS 앱이 모두 같은 Codex 하네스로 돈다고 회사가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        ]
+      },
+      {
+        "text": "JetBrains · Xcode 가 같은 하네스를 붙였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        ]
+      },
+      {
+        "text": "Codex 가 구독 매출에 얼마나 보탰는지는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "무상태 요청 + 정확한 접두어 프롬프트 캐시",
+        "detail": "대화 비용을 제곱에서 선형으로 (Responses API)",
+        "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server"
+      },
+      {
+        "name": "서버 압축 엔드포인트",
+        "detail": "문맥 창이 차면 암호화된 요약으로 교체 (/responses/compact)",
+        "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server"
+      },
+      {
+        "name": "양방향 JSON-RPC 와 승인 요청",
+        "detail": "화면이 바뀌어도 같은 진행 · diff · 승인 경험 (App Server)",
+        "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server"
+      },
+      {
+        "name": "격리 컨테이너 + 로그 · 테스트 인용",
+        "detail": "사람이 결과를 되짚어 믿을 수 있게",
+        "domain": "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소"
+      }
+    ],
+    "point": "= 루프는 하나만 만들고, 비용과 신뢰를 그 하나에서 해결한다."
+  },
+  "money_chain": [
+    {
+      "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server",
+      "problem": "화면마다 에이전트를 따로 만들면 기능이 갈라지고, 긴 대화는 비용이 제곱으로 는다",
+      "solution": "core 루프 하나 + App Server 프로토콜 + 접두어 캐시 · 압축",
+      "change": "새 화면(IDE · 데스크톱 · 파트너)을 클라이언트만 만들어 붙인다",
+      "revenue": "같은 구독으로 쓰는 곳이 늘어 요금제 가치 ↑",
+      "stream": "ChatGPT 구독(개인 · 기업)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Unlocking the Codex harness: how we built the App Server",
+          "url": "https://openai.com/index/unlocking-the-codex-harness/",
+          "publisher": "OpenAI",
+          "date": "2026-02-04",
+          "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+        },
+        {
+          "title": "Unrolling the Codex agent loop",
+          "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "publisher": "OpenAI",
+          "date": "2026-01-23",
+          "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+        }
+      ]
+    },
+    {
+      "domain": "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소",
+      "problem": "에이전트에게 긴 일을 맡기기 불안하고, 맡겨도 사람이 다 검토해야 한다",
+      "solution": "격리 컨테이너 · 로그 인용, 저장소를 에이전트가 읽게 바꾸고 규칙은 린터로",
+      "change": "엔지니어 1 인당 하루 PR 3.5 개 — 사람 시간은 방향 잡기에 쓴다",
+      "revenue": "기업 요금제(Business · Enterprise) 도입 근거",
+      "stream": "ChatGPT 구독(개인 · 기업)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Harness engineering: leveraging Codex in an agent-first world",
+          "url": "https://openai.com/index/harness-engineering/",
+          "publisher": "OpenAI",
+          "date": "2026-02-11",
+          "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+        },
+        {
+          "title": "Introducing Codex",
+          "url": "https://openai.com/index/introducing-codex/",
+          "publisher": "OpenAI",
+          "date": "2025-05-16",
+          "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server",
+      "why": "모델 호출 · 도구 실행 루프와, 그 루프를 화면에 연결하는 프로토콜은 화면이 몇 개든 하나여야 한다. 루프와 프로토콜을 한 경계로 묶은 것은 회사 글이 App Server 를 '하네스를 여는 방법'으로 설명하기 때문이다.",
+      "tech": [
+        {
+          "tech": "Responses API + 정확한 접두어 캐시",
+          "solves": "매번 전체 대화를 보내도 샘플링 비용이 선형",
+          "limits": "입력 앞부분을 바꾸는 기능(도구 목록 · 모델 교체)이 모두 캐시를 깬다 — 바뀐 내용은 뒤에 덧붙여 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Unrolling the Codex agent loop",
+              "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+              "publisher": "OpenAI",
+              "date": "2026-01-23",
+              "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+            }
+          ]
+        },
+        {
+          "tech": "App Server(JSON-RPC over stdio)",
+          "solves": "여러 화면이 같은 루프 · 승인 · diff 를 쓴다",
+          "limits": "MCP 기성 클라이언트를 못 쓰고 자체 프로토콜을 유지해야 한다 — 단순 호출용으로 codex mcp-server 를 따로 둔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Unlocking the Codex harness: how we built the App Server",
+              "url": "https://openai.com/index/unlocking-the-codex-harness/",
+              "publisher": "OpenAI",
+              "date": "2026-02-04",
+              "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "agent-loop-cache",
+        "app-server-protocol"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openai/appserver-approval.webp",
+          "caption": "**승인 요청** — 에이전트가 pnpm test 를 실행해도 되는지 묻는 VS Code 창. 서버가 묻고 턴은 답이 올 때까지 멈춘다",
+          "source": {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        },
+        {
+          "src": "/reveng/img/openai/appserver-vscode.webp",
+          "caption": "**VS Code 안의 Codex** — 같은 하네스가 IDE 패널에서 포맷 · 테스트 진행을 흘려 보여 준다",
+          "source": {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        },
+        {
+          "src": "/reveng/img/openai/appserver-web.webp",
+          "caption": "**웹의 Codex** — 컨테이너 안 App Server 결과가 브라우저에 변경 요약과 diff 로 뜬다",
+          "source": {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        },
+        {
+          "src": "/reveng/img/openai/appserver-cli.webp",
+          "caption": "**터미널의 Codex CLI** — 처음 루프가 태어난 곳. 앞으로 이것도 App Server 클라이언트로 바꿀 계획",
+          "source": {
+            "title": "Unlocking the Codex harness: how we built the App Server",
+            "url": "https://openai.com/index/unlocking-the-codex-harness/",
+            "publisher": "OpenAI",
+            "date": "2026-02-04",
+            "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Responses API(또는 다른 모델 API)를 부르는 단일 루프: 입력 조립 → 추론 → 도구 실행 → 결과 덧붙이기",
+          "고정 지시 · 도구 정의를 맨 앞에 두고 순서를 고정해 캐시 적중률을 로그로 확인",
+          "토큰이 한도를 넘으면 요약으로 바꾸는 압축 단계",
+          "stdio JSON-RPC 로 item · turn · thread 알림을 내는 작은 서버",
+          "VS Code 확장 또는 웹 화면 하나를 그 서버의 첫 클라이언트로"
+        ],
+        "needs": [
+          "OpenAI Responses API 또는 호환 API",
+          "JSON-RPC 2.0 라이브러리",
+          "샌드박스(Docker · gVisor 등)",
+          "VS Code Extension API 또는 웹 + SSE"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 코딩 에이전트 도구는 있지만, 하나의 하네스를 프로토콜로 열어 여러 IDE 가 붙게 한 공개 사례는 찾지 못했다. 직접 확인한 국내 서비스 목록은 없다.",
+          "examples": []
+        },
+        "decide": [
+          "압축을 시작할 토큰 한도와 요약 지시문",
+          "승인이 필요한 명령 목록(예: 테스트는 허용, 배포는 확인)",
+          "스레드 기록을 어디에 얼마 동안 저장할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소",
+      "why": "에이전트가 무엇을 해도 되는가(격리)와 그 결과를 어떻게 믿는가(근거 · 규칙)는 같은 질문의 두 면이다. 클라우드 작업과 하네스 엔지니어링 글을 한 경계로 둔 것은 둘 다 '사람의 검토 시간을 줄이는 장치'를 다루기 때문이다.",
+      "tech": [
+        {
+          "tech": "작업별 격리 컨테이너",
+          "solves": "에이전트가 사용자 기기 · 외부망을 건드리지 못하게",
+          "limits": "로컬에만 있는 도구 · 비밀값을 못 쓴다 — 설치 스크립트와 선택적 인터넷 허용으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Codex",
+              "url": "https://openai.com/index/introducing-codex/",
+              "publisher": "OpenAI",
+              "date": "2025-05-16",
+              "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+            }
+          ]
+        },
+        {
+          "tech": "맞춤 린터 · 구조 테스트",
+          "solves": "문서로는 안 지켜지는 계층 · 형식 규칙을 기계로 강제",
+          "limits": "취향 문제는 린터로 다 못 잡는다 — 리뷰 지적을 문서로 남기고 반복되면 린터로 올린다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harness engineering: leveraging Codex in an agent-first world",
+              "url": "https://openai.com/index/harness-engineering/",
+              "publisher": "OpenAI",
+              "date": "2026-02-11",
+              "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "cloud-task-evidence",
+        "agent-legible-repo"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openai/codex-citation-file.webp",
+          "caption": "**근거가 붙은 결과** — 특수 문자가 든 파일명 버그 수정 요약 위에 실제 테스트 파일을 겹쳐 보여 준다",
+          "source": {
+            "title": "Introducing Codex",
+            "url": "https://openai.com/index/introducing-codex/",
+            "publisher": "OpenAI",
+            "date": "2025-05-16",
+            "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+          }
+        },
+        {
+          "src": "/reveng/img/openai/codex-citation-test.webp",
+          "caption": "**테스트 출력 인용** — 같은 작업에서 통과한 테스트 한 건의 터미널 출력을 그대로 가리킨다",
+          "source": {
+            "title": "Introducing Codex",
+            "url": "https://openai.com/index/introducing-codex/",
+            "publisher": "OpenAI",
+            "date": "2025-05-16",
+            "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GitHub 저장소를 받아 Docker 컨테이너에서 작업을 돌리는 워커",
+          "에이전트가 실행한 명령 · 출력 로그를 줄 번호와 함께 저장",
+          "결과 요약의 문장마다 로그 구간을 링크",
+          "100 줄짜리 AGENTS.md + docs/ 목차 구조, 문서 링크 검사 CI",
+          "계층 의존 방향을 검사하는 린터 하나(오류 메시지에 고치는 법)"
+        ],
+        "needs": [
+          "Docker",
+          "GitHub App(저장소 읽기 · PR)",
+          "코딩 모델 API",
+          "ESLint 맞춤 규칙 또는 dependency-cruiser"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "패티의 한국어 AI 코딩 에이전트 '미르코드' 같은 국내 에이전트 출시는 있지만, 격리 컨테이너 실행 · 로그 인용 · AGENTS.md 로 저장소를 운영하는 공개 사례는 개인 블로그 가이드 수준만 보였다.",
+          "examples": [
+            "패티"
+          ]
+        },
+        "decide": [
+          "작업 중 인터넷을 열지, 어디까지 열지",
+          "에이전트 PR 을 사람이 반드시 볼지, 에이전트 검토만으로 병합할지",
+          "불안정한 테스트를 재실행으로 넘길 기준"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "agent-loop-cache",
+      "name": "에이전트 루프 — 대화가 길어져도 비용이 제곱으로 늘지 않게",
+      "short": "에이전트 루프",
+      "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "코딩 에이전트는 한 턴 안에서 모델 호출과 도구 실행을 수십 · 수백 번 되풀이한다. 매번 전체 대화를 다시 보내는 구조라 그대로 두면 보낸 양이 대화 길이의 제곱으로 커진다. 이 비용을 선형으로 눌러야 정액제(ChatGPT 요금제)에 Codex 를 묶어 팔 수 있다.",
+        "metrics": [
+          {
+            "label": "대화 이어 붙이기 방식",
+            "value": "매 요청에 전체 입력을 다시 보냄(previous_response_id 를 쓰지 않음)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "루프를 처음 설계할 때",
+          "thought": "서버에 대화 상태를 맡기면 보낼 양은 줄지만, 데이터를 남기지 않기로 계약한 고객(ZDR)과 정면으로 부딪친다. 그래서 요청을 무상태로 두고 비용은 캐시로 해결하기로 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "MCP 도구를 붙인 뒤",
+          "thought": "도구 목록 순서가 매번 달라 캐시가 깨지는 버그를 겪었다. 새 기능 하나가 조용히 비용을 몇 배로 올릴 수 있다는 것을 그때 알았다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "스레드(thread)",
+            "what": "사용자와 에이전트의 대화 하나. 여러 턴을 담는다."
+          },
+          {
+            "name": "턴(turn)",
+            "what": "사용자 입력 하나에서 시작해 assistant 메시지로 끝나는 작업 단위. 안에서 추론 · 도구 호출이 여러 번 돈다."
+          },
+          {
+            "name": "입력 목록(input)",
+            "what": "모델에 보내는 항목 배열 — 지시, 도구 정의, 이전 메시지, 도구 결과, 압축 항목."
+          },
+          {
+            "name": "압축 항목(compaction)",
+            "what": "한도를 넘었을 때 앞 대화를 대신하는 암호화된 요약 항목."
+          }
+        ],
+        "invariants": [
+          "새 요청의 입력은 직전 요청 입력을 그대로 앞부분으로 가진다(정확한 접두어).",
+          "대화 중 설정이 바뀌면 앞 항목을 고치지 않고 새 메시지를 뒤에 덧붙인다.",
+          "턴은 항상 assistant 메시지로 끝난다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "지시 · 도구 정의 · 환경 정보처럼 변하지 않는 것을 입력 맨 앞에 놓는다",
+            "why": "캐시는 정확히 같은 접두어에서만 맞는다."
+          },
+          {
+            "step": "사용자 메시지를 붙여 Responses API 로 추론을 요청한다",
+            "why": "요청 하나가 대화 전체를 담아 서버는 상태를 몰라도 된다."
+          },
+          {
+            "step": "모델이 도구 호출을 내면 샌드박스에서 실행하고 결과를 입력 끝에 붙여 다시 묻는다",
+            "why": "도구 결과가 다음 추론의 근거가 된다."
+          },
+          {
+            "step": "중간에 권한 · 작업 폴더가 바뀌면 developer · user 메시지를 새로 덧붙인다",
+            "why": "앞 항목을 고치면 캐시가 깨진다."
+          },
+          {
+            "step": "토큰이 auto_compact_limit 를 넘으면 /responses/compact 로 입력을 압축 목록으로 바꾼다",
+            "why": "문맥 창을 비우면서 앞 대화의 이해를 남긴다."
+          },
+          {
+            "step": "모델이 도구 호출 없이 메시지를 내면 턴을 끝내고 사용자에게 넘긴다",
+            "why": "종료 조건을 하나로 둔다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "대화 상태를 어디에 두나?",
+            "chosen": "클라이언트가 매번 전체 입력을 보낸다(무상태)",
+            "alternatives": [
+              "previous_response_id 로 서버가 앞 대화를 기억"
+            ],
+            "tradeoff": "보내는 JSON 양이 대화 길이의 제곱으로 는다. 그 대신 ZDR 고객도 같은 방식으로 쓸 수 있고 서버 구현이 단순하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "question": "제곱으로 느는 비용을 무엇으로 누르나?",
+            "chosen": "정확한 접두어 프롬프트 캐시 — 캐시가 맞으면 샘플링 비용이 선형이 된다",
+            "alternatives": [
+              "매 턴 요약해 짧게 보내기"
+            ],
+            "tradeoff": "입력 앞부분을 절대 건드리면 안 된다는 제약이 모든 새 기능에 걸린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "question": "대화 중 설정 변경을 어떻게 반영하나?",
+            "chosen": "원래 지시를 고치지 않고 같은 형식의 새 메시지를 뒤에 붙인다",
+            "alternatives": [
+              "원래 permissions · environment 항목을 수정"
+            ],
+            "tradeoff": "입력에 낡은 지시와 새 지시가 함께 남아 모델이 마지막 것을 따른다고 믿어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "question": "MCP 서버가 도구 목록을 바꾸면?",
+            "chosen": "대화 중 바뀐 목록을 바로 반영하는 것을 조심한다 — 반영하면 비싼 캐시 미스가 난다",
+            "alternatives": [
+              "알림이 오면 즉시 도구 목록 교체"
+            ],
+            "tradeoff": "새로 생긴 도구를 긴 대화 중간에는 늦게 쓰게 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "question": "문맥 창이 차면?",
+            "chosen": "자동 압축 — 서버의 /responses/compact 가 암호화된 compaction 항목을 돌려준다",
+            "alternatives": [
+              "사용자가 /compact 를 직접 누르는 초기 방식",
+              "오래된 메시지를 잘라 버리기"
+            ],
+            "tradeoff": "압축 내용을 클라이언트가 읽을 수 없어 무엇이 남았는지 확인하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "question": "추론 내용(reasoning)을 다음 턴에 어떻게 넘기나?",
+            "chosen": "encrypted_content 로 넘기고 서버가 복호화 — 고객 데이터는 남기지 않고 복호화 키만 보관",
+            "alternatives": [
+              "추론을 버리고 매 턴 새로 생각"
+            ],
+            "tradeoff": "추론 내용을 클라이언트가 볼 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Responses API",
+            "role": "추론 요청 · 도구 호출 응답 · 압축 엔드포인트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "tech": "프롬프트 캐시(정확한 접두어)",
+            "role": "반복 요청의 계산 재사용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unrolling the Codex agent loop",
+                "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+                "publisher": "OpenAI",
+                "date": "2026-01-23",
+                "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+              }
+            ]
+          },
+          {
+            "tech": "Rust(Codex core)",
+            "role": "루프 · 스레드 저장을 맡는 라이브러리 겸 런타임",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "app-server-protocol",
+          "via": "Codex core 스레드",
+          "contract": "App Server 가 스레드마다 core 세션을 하나 띄워 이 루프를 돌린다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 턴 안의 루프",
+          "question": "도구 호출은 어떻게 다음 추론으로 이어지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>사용자 입력</b>\"] --> P[\"<b>입력 조립</b><br/>• 고정 지시 맨 앞<br/>• 이전 대화<br/>• 새 메시지 뒤\"]:::list\n  P --> M[\"<b>Responses API</b>\"]:::accent\n  M -->|\"도구 호출\"| T[\"<b>샌드박스 실행</b>\"]\n  T -->|\"결과를 끝에 붙임\"| P\n  M -->|\"메시지만\"| E[\"<b>턴 종료</b>\"]"
+        },
+        {
+          "title": "캐시가 깨지는 경로",
+          "question": "무엇을 하면 비용이 제곱으로 돌아가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>대화 중 변경</b>\"] --> B{\"앞부분을 고치나?\"}\n  B -->|\"도구 목록 · 모델 · 샌드박스 교체\"| C[\"<b>캐시 미스</b><br/>• 전체 재계산<br/>• 비용 급증\"]:::list\n  B -->|\"새 메시지 덧붙임\"| D[\"<b>캐시 유지</b>\"]:::accent\n  C --> F[\"<b>문맥 한도 초과</b>\"]\n  F --> G[\"<b>/responses/compact</b>\"]\n  G -->|\"압축 목록으로 교체\"| D"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Unrolling the Codex agent loop",
+          "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "publisher": "OpenAI",
+          "date": "2026-01-23",
+          "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+        }
+      ]
+    },
+    {
+      "key": "app-server-protocol",
+      "name": "App Server — 하나의 하네스를 웹 · CLI · IDE · 데스크톱이 함께 쓰는 프로토콜",
+      "short": "App Server",
+      "domain": "한 에이전트를 모든 화면에 — Codex 하네스와 App Server",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Codex 는 웹, CLI, VS Code, macOS 앱, 그리고 JetBrains · Xcode 같은 파트너 안에서 돈다. 화면마다 에이전트를 따로 만들면 기능과 버그가 화면 수만큼 갈라진다. 하네스 하나를 프로토콜로 열어 두면 새 화면을 붙이는 비용이 클라이언트 몫으로 줄어든다.",
+        "metrics": [
+          {
+            "label": "클라이언트 구현 언어",
+            "value": "Go · Python · TypeScript · Swift · Kotlin",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "VS Code 확장을 만들 때",
+          "thought": "터미널에서 돌던 루프를 IDE 에서 그대로 쓰고 싶었다. 진행 상황 스트리밍, diff, 승인처럼 요청-응답으로 안 끝나는 상호작용이 필요했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "파트너가 붙기 시작했을 때",
+          "thought": "Xcode 처럼 클라이언트를 자주 못 바꾸는 곳이 있다. 서버만 올려도 옛 클라이언트가 깨지지 않아야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "항목(item)",
+            "what": "입출력의 최소 단위 — 사용자 메시지, 에이전트 메시지, 도구 실행, 승인 요청, diff. started → delta → completed 수명을 가진다."
+          },
+          {
+            "name": "턴(turn)",
+            "what": "사용자 입력 하나로 시작한 작업. 항목 여러 개를 담는다."
+          },
+          {
+            "name": "스레드(thread)",
+            "what": "턴을 담는 오래 사는 그릇. 생성 · 재개 · 분기 · 보관되고 기록이 저장된다."
+          }
+        ],
+        "invariants": [
+          "클라이언트는 다른 어떤 요청보다 먼저 initialize 를 한 번 보낸다.",
+          "승인 요청이 나가면 클라이언트가 답할 때까지 턴이 멈춘다.",
+          "새 서버는 옛 클라이언트와 말이 통해야 한다(하위 호환)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "클라이언트가 App Server 바이너리를 자식 프로세스로 띄우고 stdio 로 JSON-RPC 채널을 연다",
+            "why": "언어에 상관없이 붙일 수 있다."
+          },
+          {
+            "step": "initialize 로 버전 · 기능 플래그 · 기본값을 맞춘다",
+            "why": "서버가 먼저 무엇을 할 수 있는지 알린다."
+          },
+          {
+            "step": "스레드와 턴을 만들면 thread/started · turn/started · item 알림이 흐른다",
+            "why": "요청 하나에 알림 여럿 — 화면이 바로 그리기 시작한다."
+          },
+          {
+            "step": "실행 전에 승인이 필요하면 서버가 클라이언트에 요청을 보내고 턴을 멈춘다",
+            "why": "위험한 명령은 사람이 정한다."
+          },
+          {
+            "step": "에이전트 메시지 delta 를 흘리고 item/completed · turn/completed 로 닫는다",
+            "why": "스트리밍과 최종값을 구분한다."
+          },
+          {
+            "step": "웹에서는 워커가 컨테이너 안에 App Server 를 띄우고 브라우저에는 HTTP · SSE 로 전달한다",
+            "why": "탭이 닫혀도 작업과 상태는 서버에 남는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "하네스를 밖에 어떻게 여나?",
+            "chosen": "Codex 전용 양방향 JSON-RPC(App Server)",
+            "alternatives": [
+              "MCP 서버로 노출(먼저 시도함)",
+              "모델 제공사 공용 추상화 프로토콜"
+            ],
+            "tradeoff": "자기 프로토콜을 직접 유지 · 문서화해야 하고, MCP 생태계의 기성 클라이언트를 그대로 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "전송 방식은?",
+            "chosen": "stdio 위 JSONL",
+            "alternatives": [
+              "HTTP · WebSocket 서버"
+            ],
+            "tradeoff": "원격 연결은 따로 감싸야 한다(웹은 워커 + SSE).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "화면에 무엇을 흘리나?",
+            "chosen": "core 의 저수준 이벤트를 소수의 안정된 UI 용 알림으로 바꿔 흘린다",
+            "alternatives": [
+              "내부 이벤트를 그대로 노출"
+            ],
+            "tradeoff": "번역 계층을 계속 손봐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "대화의 단위를 어떻게 자르나?",
+            "chosen": "item · turn · thread 세 단계, 각각 수명이 분명함",
+            "alternatives": [
+              "요청-응답 한 쌍"
+            ],
+            "tradeoff": "클라이언트가 상태 기계를 구현해야 해 붙이는 난이도가 오른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "클라이언트와 서버 버전을 어떻게 맞추나?",
+            "chosen": "데스크톱 · VS Code 는 검증한 바이너리를 묶어 고정하고, Xcode 같은 곳은 새 서버를 가리킬 수 있게 하위 호환을 지킨다",
+            "alternatives": [
+              "항상 같이 배포"
+            ],
+            "tradeoff": "프로토콜에서 필드를 쉽게 못 뺀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "웹에서 긴 작업의 기준 상태는 어디에?",
+            "chosen": "서버(워커 · 컨테이너)가 상태를 쥐고 브라우저는 다시 붙어서 따라잡는다",
+            "alternatives": [
+              "브라우저가 상태를 쥠"
+            ],
+            "tradeoff": "서버 쪽에 컨테이너와 스레드 저장 비용이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "JSON-RPC 2.0 over stdio(JSONL)",
+            "role": "클라이언트-서버 양방향 메시지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "tech": "Rust 프로토콜 정의 → TypeScript 타입 · JSON Schema 생성",
+            "role": "클라이언트 바인딩 자동 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          },
+          {
+            "tech": "HTTP + SSE",
+            "role": "웹 브라우저로 작업 이벤트 전달",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Unlocking the Codex harness: how we built the App Server",
+                "url": "https://openai.com/index/unlocking-the-codex-harness/",
+                "publisher": "OpenAI",
+                "date": "2026-02-04",
+                "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "agent-loop-cache",
+          "via": "thread manager 가 띄운 core 세션",
+          "contract": "클라이언트 요청을 core 작업으로 바꾸고 core 이벤트를 알림으로 돌려준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "cloud-task-evidence",
+          "via": "웹 런타임 컨테이너",
+          "contract": "클라우드 작업은 컨테이너 안 App Server 로 돈다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "App Server 안쪽",
+          "question": "요청 하나가 어디를 지나 알림 여럿이 되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 클라이언트(VS Code)\n  participant S as App Server\n  participant K as Codex core 스레드\n  C->>S: initialize\n  S-->>C: 기능 · 버전\n  C->>S: thread/start, turn/start\n  S->>K: 작업 제출\n  K-->>S: 내부 이벤트\n  S-->>C: item/started, delta\n  S->>C: 승인 요청(pnpm test?)\n  C-->>S: 허용\n  S-->>C: item/completed, turn/completed"
+        },
+        {
+          "title": "끊겼을 때",
+          "question": "탭이 닫히거나 승인이 안 오면 작업은 어떻게 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>웹 탭 닫힘</b>\"] --> B[\"<b>워커 · 컨테이너는 계속 실행</b>\"]:::accent\n  B --> C[\"<b>스레드 기록 저장</b>\"]\n  C -->|\"다시 접속\"| D[\"<b>기록으로 따라잡기</b>\"]\n  E[\"<b>승인 요청</b>\"] --> F{\"답이 왔나?\"}\n  F -->|\"아니오\"| G[\"<b>턴 멈춤 유지</b>\"]:::quiet\n  F -->|\"거부\"| H[\"<b>그 명령 건너뜀</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Unlocking the Codex harness: how we built the App Server",
+          "url": "https://openai.com/index/unlocking-the-codex-harness/",
+          "publisher": "OpenAI",
+          "date": "2026-02-04",
+          "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+        }
+      ]
+    },
+    {
+      "key": "cloud-task-evidence",
+      "name": "클라우드 작업 — 격리 컨테이너에서 일하고 로그 · 테스트로 증명한다",
+      "short": "클라우드 작업",
+      "domain": "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트에게 30 분짜리 일을 맡기려면 두 가지가 필요하다. 사용자 컴퓨터와 회사망을 건드리지 못하게 가두는 것, 그리고 결과를 믿을 근거를 주는 것이다. 이 둘이 있어야 유료 요금제 사용자가 여러 작업을 동시에 맡긴다.",
+        "metrics": [
+          {
+            "label": "작업 한 건 소요",
+            "value": "1~30 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "label": "처음 제공 요금제",
+            "value": "ChatGPT Pro · Business · Enterprise",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "출시 설계",
+          "thought": "모델이 더 복잡한 일을 혼자 하게 될수록 사람이 검증할 수 있어야 한다. 그래서 '했다'는 말 대신 터미널 로그와 테스트 결과를 인용하게 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "네트워크 정책",
+          "thought": "처음에는 작업 중 인터넷을 끄는 쪽이 안전하다고 봤다. 이후 사용자가 켤 수 있게 풀었다 — 의존성 설치 같은 실제 요구가 컸던 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "작업(task)",
+            "what": "Code 또는 Ask 로 맡긴 일 하나. 저장소를 담은 컨테이너 하나를 쓴다."
+          },
+          {
+            "name": "환경 설정",
+            "what": "설치 스크립트 · 의존성 · 인터넷 허용 여부."
+          },
+          {
+            "name": "인용(citation)",
+            "what": "결과 설명이 가리키는 터미널 로그 · 테스트 출력 구간."
+          },
+          {
+            "name": "AGENTS.md",
+            "what": "저장소 안 안내 파일 — 테스트 명령, 관례."
+          }
+        ],
+        "invariants": [
+          "작업끼리는 환경을 공유하지 않는다.",
+          "결과 요약의 주장은 로그나 테스트 출력으로 되짚을 수 있어야 한다.",
+          "에이전트가 만든 변경은 사람이 PR · 로컬 반영으로 받아들이기 전까지 저장소에 들어가지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 ChatGPT 사이드바에서 프롬프트를 쓰고 Code 또는 Ask 를 누른다",
+            "why": "수정과 질문을 처음부터 갈라 둔다."
+          },
+          {
+            "step": "저장소와 설치 스크립트로 격리 컨테이너를 준비한다",
+            "why": "실제 개발 환경과 비슷해야 테스트가 의미 있다."
+          },
+          {
+            "step": "에이전트가 파일을 읽고 고치고 테스트 · 린터 · 타입 검사를 돌린다(AGENTS.md 참고)",
+            "why": "통과할 때까지 반복한다."
+          },
+          {
+            "step": "컨테이너 안에서 커밋하고 로그 · 테스트 인용이 달린 요약을 낸다",
+            "why": "무엇을 했는지 되짚을 수 있게."
+          },
+          {
+            "step": "사용자가 검토 후 수정 요청, PR 생성, 로컬 반영 중 고른다",
+            "why": "마지막 결정은 사람이 한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트를 어디서 돌리나?",
+            "chosen": "작업마다 클라우드 격리 컨테이너",
+            "alternatives": [
+              "사용자 노트북에서 실행"
+            ],
+            "tradeoff": "사용자 로컬에만 있는 도구 · 비밀값을 못 쓴다. 환경 설정을 따로 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "question": "작업 중 인터넷은?",
+            "chosen": "출시 때는 차단, 이후 사용자가 허용할 수 있게",
+            "alternatives": [
+              "항상 허용"
+            ],
+            "tradeoff": "차단하면 패키지 설치 · 외부 문서 조회가 막힌다. 열면 유출 · 프롬프트 주입 위험이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "question": "결과를 어떻게 믿게 하나?",
+            "chosen": "터미널 로그 · 테스트 출력 인용",
+            "alternatives": [
+              "요약 문장만 제공"
+            ],
+            "tradeoff": "인용할 테스트가 없는 저장소에서는 근거가 약해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "question": "저장소별 관례는 어떻게 알려 주나?",
+            "chosen": "README 같은 AGENTS.md 파일",
+            "alternatives": [
+              "매번 프롬프트에 적기",
+              "제품 설정 화면"
+            ],
+            "tradeoff": "파일이 낡으면 에이전트가 틀린 규칙을 따른다(하네스 엔지니어링 글에서 다시 다룸).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "question": "질문과 수정을 한 버튼으로?",
+            "chosen": "Ask 와 Code 를 나눔",
+            "alternatives": [
+              "모델이 의도를 판단"
+            ],
+            "tradeoff": "사용자가 매번 하나를 골라야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "question": "악성 코드 요청은?",
+            "chosen": "모델이 정밀하게 거절하도록 학습 — 커널 작업 같은 정당한 일은 돕게",
+            "alternatives": [
+              "넓게 막기"
+            ],
+            "tradeoff": "경계 사례에서 오판이 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "codex-1(o3 기반 코딩 특화 모델)",
+            "role": "작업 수행 · 테스트 반복",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "tech": "격리 컨테이너 + 설치 스크립트",
+            "role": "작업 환경",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          },
+          {
+            "tech": "GitHub 연동",
+            "role": "저장소 읽기 · PR 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Codex",
+                "url": "https://openai.com/index/introducing-codex/",
+                "publisher": "OpenAI",
+                "date": "2025-05-16",
+                "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "agent-legible-repo",
+          "via": "AGENTS.md · 저장소 문서",
+          "contract": "에이전트는 저장소에 적힌 것만 안다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "작업 한 건",
+          "question": "맡긴 일이 사람 손에 다시 오기까지",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>Code / Ask</b>\"] --> B[\"<b>격리 컨테이너</b><br/>• 저장소<br/>• 설치 스크립트\"]:::list\n  B --> C[\"<b>수정 · 테스트</b>\"]:::accent\n  C -->|\"실패\"| C\n  C --> D[\"<b>요약 + 인용</b>\"]\n  D --> E{\"검토\"}\n  E -->|\"수정 요청\"| C\n  E --> F[\"<b>PR / 로컬 반영</b>\"]"
+        },
+        {
+          "title": "막혔을 때",
+          "question": "테스트가 안 통하면 에이전트는 무엇을 하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>테스트 실패 · 불확실</b>\"] --> B[\"<b>문제를 명시해 보고</b>\"]:::accent\n  B --> C[\"<b>사람이 진행 여부 결정</b>\"]\n  D[\"<b>인터넷 차단</b>\"] -->|\"의존성 없음\"| E[\"<b>설치 스크립트로 미리 준비</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Codex",
+          "url": "https://openai.com/index/introducing-codex/",
+          "publisher": "OpenAI",
+          "date": "2025-05-16",
+          "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+        }
+      ]
+    },
+    {
+      "key": "agent-legible-repo",
+      "name": "에이전트가 읽는 저장소 — AGENTS.md 는 목차, 규칙은 린터로",
+      "short": "에이전트가 읽는 저장소",
+      "domain": "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "OpenAI 는 사람이 코드를 한 줄도 쓰지 않는 조건으로 5 개월 동안 제품을 만들었다. 그 결과 병목은 모델이 아니라 환경이었다. 이 글은 Codex 를 파는 쪽이 고객에게 '이렇게 쓰면 된다'고 보여 주는 사용법이기도 하다.",
+        "metrics": [
+          {
+            "label": "코드 규모",
+            "value": "약 100 만 줄",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "label": "병합된 PR",
+            "value": "약 1,500 개, 엔지니어 1 인당 하루 평균 3.5 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "label": "팀",
+            "value": "엔지니어 3 명 → 7 명",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "label": "한 번의 작업 길이",
+            "value": "6 시간 넘게 이어지는 실행이 자주 있음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "초반",
+          "thought": "생각보다 느렸다. Codex 가 못해서가 아니라 도구 · 추상화 · 구조가 비어 있었기 때문이다. 막히면 '더 열심히'가 아니라 '어떤 능력이 빠졌나'를 물었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "큰 AGENTS.md 를 써 본 뒤",
+          "thought": "모든 게 중요하다고 쓰면 아무것도 중요하지 않다. 문맥은 모자란 자원이고, 큰 지침서는 바로 낡는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "처리량이 늘었을 때",
+          "thought": "사람의 QA 시간이 병목이 됐다. 그래서 화면 · 로그 · 지표를 에이전트가 직접 보게 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "AGENTS.md(약 100 줄)",
+            "what": "목차 — 더 깊은 문서로 가는 길만 적는다."
+          },
+          {
+            "name": "docs/",
+            "what": "기록 체계 — 설계 문서, 아키텍처 지도, 품질 등급, 실행 계획, 기술 부채."
+          },
+          {
+            "name": "맞춤 린터 · 구조 테스트",
+            "what": "계층 의존 방향, 로그 형식, 파일 크기 같은 규칙을 기계로 강제."
+          },
+          {
+            "name": "worktree 별 앱 · 관측 스택",
+            "what": "변경 하나마다 띄우는 앱 인스턴스와 로그 · 지표."
+          }
+        ],
+        "invariants": [
+          "에이전트가 실행 중 볼 수 없는 지식은 없는 것과 같다 — 결정은 저장소에 적는다.",
+          "도메인 안 의존은 Types → Config → Repo → Service → Runtime → UI 앞쪽으로만.",
+          "공통 관심사(인증 · 연결 · 텔레메트리 · 기능 플래그)는 Providers 한 곳으로만 들어온다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "빈 저장소의 뼈대(구조 · CI · 포맷 · 패키지 관리)와 첫 AGENTS.md 까지 Codex 가 만든다",
+            "why": "사람 코드가 기준점이 되지 않게."
+          },
+          {
+            "step": "큰 목표를 설계 · 코드 · 리뷰 · 테스트 같은 작은 블록으로 쪼개 하나씩 만들게 한다",
+            "why": "블록이 쌓여 더 큰 일을 풀 수 있다."
+          },
+          {
+            "step": "에이전트가 PR 을 열고 스스로 검토 · 다른 에이전트 검토를 받아 만족할 때까지 고친다",
+            "why": "리뷰도 에이전트끼리 처리한다."
+          },
+          {
+            "step": "worktree 마다 앱을 띄우고 Chrome DevTools Protocol · LogQL · PromQL 을 쓰게 한다",
+            "why": "버그 재현 · 성능 조건을 에이전트가 직접 확인."
+          },
+          {
+            "step": "맞춤 린터 오류 메시지에 고치는 법을 써 넣는다",
+            "why": "오류가 곧 다음 지시가 된다."
+          },
+          {
+            "step": "문서 정리 에이전트가 주기적으로 낡은 문서를 찾아 수정 PR 을 연다",
+            "why": "문서가 코드와 어긋나지 않게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트 지침을 어떻게 주나?",
+            "chosen": "짧은 AGENTS.md 를 목차로, docs/ 를 기록 체계로(점진적 공개)",
+            "alternatives": [
+              "큰 AGENTS.md 한 파일"
+            ],
+            "tradeoff": "문서 구조를 유지할 린터 · CI 가 따로 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "question": "규칙을 무엇으로 지키나?",
+            "chosen": "문서가 아니라 맞춤 린터 · 구조 테스트로 강제 — 구현 방식은 맡김",
+            "alternatives": [
+              "리뷰에서 지적",
+              "구현까지 세세하게 지정"
+            ],
+            "tradeoff": "사람 취향과 다른 코드가 나와도 받아들여야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "question": "아키텍처를 언제 굳히나?",
+            "chosen": "처음부터 도메인별 고정 계층과 허용된 의존만",
+            "alternatives": [
+              "규모가 커진 뒤 정리"
+            ],
+            "tradeoff": "작은 기능에도 계층을 다 거쳐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "question": "외부 라이브러리 대신 직접 만들까?",
+            "chosen": "동작이 불투명하면 에이전트가 작은 부분을 다시 구현(예: 동시성 제한 map 도우미)",
+            "alternatives": [
+              "p-limit 같은 범용 패키지"
+            ],
+            "tradeoff": "유지할 코드가 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "question": "병합 관문을 얼마나 막나?",
+            "chosen": "관문을 최소로, 불안정한 테스트는 재실행으로 넘기고 PR 은 짧게",
+            "alternatives": [
+              "모든 실패에서 병합 차단"
+            ],
+            "tradeoff": "처리량이 낮은 팀에서는 무책임한 방식이다 — 글도 그렇게 인정한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "question": "사람 QA 병목을 어떻게 푸나?",
+            "chosen": "앱 UI · 로그 · 지표를 에이전트가 읽게 만든다(worktree 별 일회용 관측 스택)",
+            "alternatives": [
+              "사람 QA 인력 증원"
+            ],
+            "tradeoff": "worktree 마다 앱과 관측 스택을 띄우는 인프라 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Codex CLI · GPT-5",
+            "role": "뼈대 생성과 모든 코드 작성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "tech": "Chrome DevTools Protocol",
+            "role": "DOM 스냅샷 · 스크린샷 · 탐색으로 UI 확인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "tech": "LogQL · PromQL(일회용 관측 스택)",
+            "role": "로그 · 지표 질의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          },
+          {
+            "tech": "맞춤 린터 · 구조 테스트",
+            "role": "계층 · 명명 · 파일 크기 규칙 강제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Harness engineering: leveraging Codex in an agent-first world",
+                "url": "https://openai.com/index/harness-engineering/",
+                "publisher": "OpenAI",
+                "date": "2026-02-11",
+                "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cloud-task-evidence",
+          "via": "AGENTS.md",
+          "contract": "같은 파일 규약을 클라우드 작업도 읽는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "사람은 방향, 에이전트는 실행",
+          "question": "PR 하나가 사람 손을 거의 안 타고 병합되는 길",
+          "kind": "flow",
+          "code": "flowchart LR\n  H[\"<b>사람</b><br/>• 의도 작성<br/>• 빠진 능력 찾기\"]:::list --> A[\"<b>Codex</b>\"]:::accent\n  A --> R[\"<b>자체 검토 + 에이전트 검토</b>\"]\n  R -->|\"지적 있음\"| A\n  R --> L{\"린터 · 구조 테스트\"}\n  L -->|\"위반(고치는 법 포함)\"| A\n  L --> M[\"<b>병합</b>\"]"
+        },
+        {
+          "title": "규칙이 새는 곳",
+          "question": "문서가 낡거나 취향이 어긋나면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>리뷰 지적 · 사용자 버그</b>\"] --> B[\"<b>문서로 기록</b>\"]\n  B --> C{\"문서로 부족한가?\"}\n  C -->|\"예\"| D[\"<b>린터 규칙으로 승격</b>\"]:::accent\n  E[\"<b>낡은 문서</b>\"] --> F[\"<b>문서 정리 에이전트</b>\"]\n  F --> G[\"<b>수정 PR</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Harness engineering: leveraging Codex in an agent-first world",
+          "url": "https://openai.com/index/harness-engineering/",
+          "publisher": "OpenAI",
+          "date": "2026-02-11",
+          "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+        }
+      ]
+    }
+  ],
+  "eras": [
+    {
+      "id": "2025-codex-cloud",
+      "to": "2025-12",
+      "title": "클라우드에서 작업을 맡기던 시기",
+      "context": "Codex 가 ChatGPT 사이드바의 클라우드 에이전트로 나왔다.",
+      "what_changed": "작업별 격리 컨테이너, 로그 인용, AGENTS.md",
+      "why": "o3 기반 코딩 모델이 30 분 단위 작업을 해내기 시작했다.",
+      "tradeoff": "로컬 환경과 다른 컨테이너를 따로 맞춰야 했다.",
+      "domains": [
+        "에이전트에게 맡기고 믿는 법 — 격리 컨테이너, 근거 인용, 에이전트가 읽는 저장소"
+      ],
+      "features": [
+        "cloud-task-evidence"
+      ],
+      "stack_in": [
+        "codex-1"
+      ],
+      "stack_out": [],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Codex",
+          "url": "https://openai.com/index/introducing-codex/",
+          "publisher": "OpenAI",
+          "date": "2025-05-16",
+          "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+        }
+      ],
+      "from": "2025-05"
+    },
+    {
+      "id": "2026-harness",
+      "to": "",
+      "title": "하네스를 열어 모든 화면에 까는 시기",
+      "context": "CLI · IDE · 데스크톱 · 파트너 IDE 가 같은 에이전트를 원했다.",
+      "what_changed": "App Server 프로토콜, 자동 압축, 에이전트 우선 저장소 운영",
+      "why": "MCP 서버로는 IDE 의 스트리밍 · diff · 승인 흐름을 담기 어려웠고, 화면이 늘수록 루프가 갈라질 위험이 컸다.",
+      "tradeoff": "자체 프로토콜의 하위 호환을 계속 지켜야 한다.",
+      "domains": [
+        "한 에이전트를 모든 화면에 — Codex 하네스와 App Server"
+      ],
+      "features": [
+        "app-server-protocol",
+        "agent-loop-cache",
+        "agent-legible-repo"
+      ],
+      "stack_in": [
+        "App Server",
+        "/responses/compact"
+      ],
+      "stack_out": [
+        "TUI 의 core 직접 호출(전환 예정)"
+      ],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Unlocking the Codex harness: how we built the App Server",
+          "url": "https://openai.com/index/unlocking-the-codex-harness/",
+          "publisher": "OpenAI",
+          "date": "2026-02-04",
+          "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+        },
+        {
+          "title": "Unrolling the Codex agent loop",
+          "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "publisher": "OpenAI",
+          "date": "2026-01-23",
+          "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+        }
+      ],
+      "from": "2026-01"
+    }
+  ],
+  "open_questions": [
+    "Codex 사용이 구독 매출에 얼마나 기여하는지는 공개되지 않았다.",
+    "샌드박스 모델(로컬 CLI 의 격리 방식)은 후속 글로 예고만 되어 있다.",
+    "2025-10 에 낸 Agent Builder · Evals 를 2026-11-30 에 닫은 이유는 공지에 'Agents SDK · Workspace Agents 로 옮기라'는 안내뿐이다."
+  ],
+  "sources": [
+    {
+      "title": "Introducing Codex",
+      "url": "https://openai.com/index/introducing-codex/",
+      "publisher": "OpenAI",
+      "date": "2025-05-16",
+      "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+    },
+    {
+      "title": "Unrolling the Codex agent loop",
+      "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+      "publisher": "OpenAI",
+      "date": "2026-01-23",
+      "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+    },
+    {
+      "title": "Unlocking the Codex harness: how we built the App Server",
+      "url": "https://openai.com/index/unlocking-the-codex-harness/",
+      "publisher": "OpenAI",
+      "date": "2026-02-04",
+      "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+    },
+    {
+      "title": "Harness engineering: leveraging Codex in an agent-first world",
+      "url": "https://openai.com/index/harness-engineering/",
+      "publisher": "OpenAI",
+      "date": "2026-02-11",
+      "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+    },
+    {
+      "title": "Introducing AgentKit",
+      "url": "https://openai.com/index/introducing-agentkit/",
+      "publisher": "OpenAI",
+      "date": "2025-10-06",
+      "summary": "Agent Builder · ChatKit · 새 Evals 발표. 2026-06-03 갱신: Agent Builder 와 Evals 제품은 2026-11-30 부로 종료, 코드로 이어 갈 작업은 Agents SDK 를 권한다."
+    },
+    {
+      "title": "New tools for building agents",
+      "url": "https://openai.com/index/new-tools-for-building-agents/",
+      "publisher": "OpenAI",
+      "date": "2025-03-11",
+      "summary": "Responses API, 웹 · 파일 검색 · 컴퓨터 사용 도구, 오픈소스 Agents SDK(Swarm 후속, 추적 포함) 발표."
+    },
+    {
+      "title": "ChatGPT Pricing",
+      "url": "https://openai.com/chatgpt/pricing/",
+      "publisher": "OpenAI",
+      "date": "",
+      "summary": "ChatGPT 무료 · Go · Plus · Pro · Business · Enterprise. 유료는 사용자당 월 요금, Pro(100·200·500)는 월 API 크레딧 포함. 금액은 지역 통화로 표시된다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델 · 하네스 · 화면을 모두 자기가 만든다 — 남의 LLM 을 쓰지 않는 유일한 경우.",
+    "agent": {
+      "type": "코딩 에이전트(Codex) — 한 스레드 루프 + 도구 실행, 클라우드 컨테이너 또는 사용자 PC 에서",
+      "loop": "입력 조립 → Responses API 추론 → 샌드박스 도구 실행 → 결과 덧붙여 반복 → 메시지로 턴 종료",
+      "harness": "자체(Codex core, CLI 는 오픈소스) — App Server 로 웹 · IDE · 파트너가 같은 하네스를 쓴다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Unrolling the Codex agent loop",
+          "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+          "publisher": "OpenAI",
+          "date": "2026-01-23",
+          "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+        },
+        {
+          "title": "Unlocking the Codex harness: how we built the App Server",
+          "url": "https://openai.com/index/unlocking-the-codex-harness/",
+          "publisher": "OpenAI",
+          "date": "2026-02-04",
+          "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "codex-1",
+        "role": "클라우드 코딩 작업",
+        "origin": "자체 학습(o3 를 코딩용 강화학습)",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Codex",
+            "url": "https://openai.com/index/introducing-codex/",
+            "publisher": "OpenAI",
+            "date": "2025-05-16",
+            "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "GPT-5 계열",
+        "role": "Codex CLI · 하네스 엔지니어링 실험",
+        "origin": "자체",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Harness engineering: leveraging Codex in an agent-first world",
+            "url": "https://openai.com/index/harness-engineering/",
+            "publisher": "OpenAI",
+            "date": "2026-02-11",
+            "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "Responses API",
+        "role": "추론 · 압축 엔드포인트",
+        "origin": "자체 API",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Unrolling the Codex agent loop",
+            "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+            "publisher": "OpenAI",
+            "date": "2026-01-23",
+            "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+          }
+        ],
+        "kind": "own"
+      }
+    ],
+    "dev": [
+      "Codex CLI(오픈소스)를 받아 루프 구조를 읽는다",
+      "Responses API 로 '입력 조립 → 도구 실행 → 덧붙이기' 루프를 직접 짠다(고정 지시는 맨 앞)",
+      "도구 실행은 Docker 샌드박스에서, 승인이 필요한 명령 목록을 둔다",
+      "화면이 둘 이상이면 JSON-RPC 로 루프를 감싼다(App Server 방식)"
+    ],
+    "money": {
+      "unit": "사용자당 월 구독(Codex 포함) · API 토큰",
+      "price": [
+        {
+          "text": "ChatGPT 무료 · Go · Plus · Pro · Business · Enterprise — 사용자당 월 요금, Pro 는 월 API 크레딧 포함",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ChatGPT Pricing",
+              "url": "https://openai.com/chatgpt/pricing/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "ChatGPT 무료 · Go · Plus · Pro · Business · Enterprise. 유료는 사용자당 월 요금, Pro(100·200·500)는 월 API 크레딧 포함. 금액은 지역 통화로 표시된다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 학습 · 추론 GPU — 모델이 자기 것이라 남에게 토큰값을 내지 않는다",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "긴 대화는 보낸 양이 제곱으로 늘어 캐시 · 압축으로 선형으로 눌러야 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Unrolling the Codex agent loop",
+              "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+              "publisher": "OpenAI",
+              "date": "2026-01-23",
+              "summary": "Codex CLI 의 에이전트 루프 해설 — Responses API 에 매번 전체 대화를 보내되(무상태·ZDR), 앞부분을 똑같이 유지해 프롬프트 캐시를 맞추고, 한도를 넘으면 /responses/compact 로 대화를 압축한다."
+            }
+          ]
+        },
+        {
+          "text": "클라우드 작업마다 격리 컨테이너",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Codex",
+              "url": "https://openai.com/index/introducing-codex/",
+              "publisher": "OpenAI",
+              "date": "2025-05-16",
+              "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+            }
+          ]
+        }
+      ],
+      "margin": "정액 요금 안에서 무제한에 가깝게 쓰게 하므로, 한 사용자가 쓰는 추론량을 캐시 · 압축으로 낮출수록 남는다. 모델이 자기 것이라 외부 토큰 원가가 없다.",
+      "calc": [],
+      "build": [
+        "남의 API 로 만들면 토큰 원가가 그대로 나가므로 정액제보다 '포함 사용량 + 초과 과금'이 안전하다",
+        "프롬프트 앞부분을 고정해 캐시 할인부터 받는다",
+        "무료 요금제는 사용량 상한을 둔다"
+      ]
+    },
+    "process": {
+      "summary": "모델을 학습하고 → 위험 능력을 평가해 안전장치가 갖춰져야 내보내고 → 연구 미리보기로 일부에 먼저 풀고 → 사내에서 에이전트로 직접 써 가며 하네스를 고친다.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "모델 학습",
+          "what": "실제 코딩 과제 환경에서 강화학습(codex-1 은 o3 를 테스트 통과까지 반복하도록 학습)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Codex",
+              "url": "https://openai.com/index/introducing-codex/",
+              "publisher": "OpenAI",
+              "date": "2025-05-16",
+              "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+            }
+          ]
+        },
+        {
+          "name": "위험 능력 평가",
+          "what": "생물 · 화학 · 사이버 · AI 자기개선 능력을 재고, High 면 위험을 줄이는 안전장치를 갖춰야 배포",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our updated Preparedness Framework",
+              "url": "https://openai.com/index/updating-our-preparedness-framework/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "위험 능력(생물 · 화학, 사이버, AI 자기개선)을 추적 — High 능력에 닿은 모델은 위험을 충분히 줄이는 안전장치를 갖춰야 배포, Critical 은 개발 중에도."
+            }
+          ],
+          "gate": "안전장치 없으면 배포 안 함"
+        },
+        {
+          "name": "단계적 배포",
+          "what": "연구 미리보기로 일부 요금제부터(Pro · Business · Enterprise → Plus)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Codex",
+              "url": "https://openai.com/index/introducing-codex/",
+              "publisher": "OpenAI",
+              "date": "2025-05-16",
+              "summary": "클라우드 코딩 에이전트 Codex 출시 — 작업마다 저장소를 담은 격리 컨테이너, 1~30 분 작업, 터미널 로그 · 테스트 결과를 인용해 근거를 보여 주고 AGENTS.md 로 안내받는다. ChatGPT Pro · Business · Enterprise 부터 제공."
+            }
+          ]
+        },
+        {
+          "name": "사내 에이전트 개발",
+          "what": "사람은 방향 · 환경, 코드 · 테스트 · 리뷰는 Codex — 에이전트끼리 리뷰하고 맞춤 린터가 규칙 강제",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harness engineering: leveraging Codex in an agent-first world",
+              "url": "https://openai.com/index/harness-engineering/",
+              "publisher": "OpenAI",
+              "date": "2026-02-11",
+              "summary": "5 개월 동안 사람이 코드를 한 줄도 쓰지 않고 Codex 로 제품을 만든 실험 — 약 100 만 줄, PR 약 1,500 개, 엔지니어 3→7 명. AGENTS.md 는 목차로 두고 docs/ 를 기록 체계로, 규칙은 맞춤 린터로 강제."
+            }
+          ],
+          "gate": "린터 · 구조 테스트"
+        },
+        {
+          "name": "하네스 공유",
+          "what": "같은 하네스를 App Server 로 웹 · IDE · 파트너에 배포",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Unlocking the Codex harness: how we built the App Server",
+              "url": "https://openai.com/index/unlocking-the-codex-harness/",
+              "publisher": "OpenAI",
+              "date": "2026-02-04",
+              "summary": "웹·CLI·IDE·데스크톱이 같은 Codex 하네스를 쓰게 한 App Server — 양방향 JSON-RPC(stdio), item·turn·thread 세 단위, 승인 요청 시 턴을 멈춤. MCP 서버로 먼저 해 봤다가 접었다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 의도 · 환경 · 빠진 능력 찾기, 에이전트는 코드 · 테스트 · 리뷰. 사람 리뷰는 선택.",
+      "cadence": "PR 엔지니어 1 인당 하루 3.5 개(하네스 실험 팀)"
+    }
+  }
+}

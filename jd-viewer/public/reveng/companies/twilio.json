@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "twilio.com",
   "one_liner": "통신을 API 로 파는 회사 — 자기 시스템에서는 한쪽을 쪼개고 다른 쪽을 다시 합쳤다",
   "business_model": "메시지와 음성과 이메일 같은 통신을 API 로 팔고 쓴 만큼 받는다. 그 위에 고객 데이터 플랫폼 Segment 와 컨택센터 Flex 가 얹혀 있다. Segment 는 2020년에 32억 달러에 인수했다. 2026년 1분기 매출이 14억 달러로 전년 대비 20% 자랐고, 2025년에는 40만 2,000곳이 넘는 활성 고객 계정을 통해 2조 5,000억 건이 넘는 고객 상호작용을 처리했다. 2026년 1분기부터는 활성 고객 계정 공시를 중단했다. 지난 1년간 고객들이 거의 10조 행의 데이터를 Snowflake 나 BigQuery 같은 웨어하우스로 동기화했다. **공개된 자기 시스템 이야기 둘이 서로 반대 방향이다.** Segment 의 알림 서비스는 2025년에 모놀리스를 세 책임으로 쪼갰고, 콘솔은 2021년에 마이크로 프론트엔드를 모놀리식 Jamstack 으로 합쳤다. 둘 다 한 번에 갈아엎지 않는다는 같은 방법을 쓰면서 반대 방향으로 갔다(이 정리는 재구성이다).",
@@ -146,7 +146,73 @@
       ],
       "features": [
         "intent-and-execution-apart"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/twilio/notification-legacy.webp",
+          "caption": "**전: 옛 알림 서비스** — 알림 API · 이벤트 처리 · 작업 스케줄러가 한 서비스에 묶여 있다",
+          "source": {
+            "title": "Transforming Segment's Notification Architecture with Strangler Fig",
+            "url": "https://www.twilio.com/en-us/blog/developers/transform-segment-notification-architecture-orchestration",
+            "publisher": "Twilio Blog",
+            "date": "2025-09-22",
+            "summary": "모놀리식 알림 서비스를 한 번에 다시 쓰는 대신 Strangler Fig 패턴으로 점진 교체했다. API 운영·이벤트 처리(Kafka)·시간 기반 스케줄링 세 책임으로 갈랐고, 전환 기간에는 레거시와 새 시스템에 이중 쓰기를 유지해 일관성과 롤백을 얻었다. 수십 개 독립 서비스 대신 워크플로 오케스트레이션을 골라 통합 플랫폼의 운영 단순성을 우선했다."
+          }
+        },
+        {
+          "src": "/reveng/img/twilio/notification-strangler.webp",
+          "caption": "**옮기는 중** — 새 제어 평면을 옛 서비스 옆에 세우고 하나씩 넘긴다",
+          "source": {
+            "title": "Transforming Segment's Notification Architecture with Strangler Fig",
+            "url": "https://www.twilio.com/en-us/blog/developers/transform-segment-notification-architecture-orchestration",
+            "publisher": "Twilio Blog",
+            "date": "2025-09-22",
+            "summary": "모놀리식 알림 서비스를 한 번에 다시 쓰는 대신 Strangler Fig 패턴으로 점진 교체했다. API 운영·이벤트 처리(Kafka)·시간 기반 스케줄링 세 책임으로 갈랐고, 전환 기간에는 레거시와 새 시스템에 이중 쓰기를 유지해 일관성과 롤백을 얻었다. 수십 개 독립 서비스 대신 워크플로 오케스트레이션을 골라 통합 플랫폼의 운영 단순성을 우선했다."
+          }
+        },
+        {
+          "src": "/reveng/img/twilio/notification-control-data-plane.webp",
+          "caption": "**후: 제어 평면 / 데이터 평면** — 설정은 API 로, 발송은 오케스트레이션과 이벤트 처리기로",
+          "source": {
+            "title": "Transforming Segment's Notification Architecture with Strangler Fig",
+            "url": "https://www.twilio.com/en-us/blog/developers/transform-segment-notification-architecture-orchestration",
+            "publisher": "Twilio Blog",
+            "date": "2025-09-22",
+            "summary": "모놀리식 알림 서비스를 한 번에 다시 쓰는 대신 Strangler Fig 패턴으로 점진 교체했다. API 운영·이벤트 처리(Kafka)·시간 기반 스케줄링 세 책임으로 갈랐고, 전환 기간에는 레거시와 새 시스템에 이중 쓰기를 유지해 일관성과 롤백을 얻었다. 수십 개 독립 서비스 대신 워크플로 오케스트레이션을 골라 통합 플랫폼의 운영 단순성을 우선했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 알림 서비스 앞에 라우터(피처 플래그) 두기",
+          "설정 API 를 새 서비스로 먼저 옮기고 두 DB 에 이중 쓰기",
+          "Kafka 이벤트 처리기를 별도 배포로 분리",
+          "시간 기반 발송을 스케줄러(워크플로)로 분리",
+          "플래그로 읽기를 넘기고 결과 대조 후 옛 경로 끄기"
+        ],
+        "needs": [
+          "Kafka",
+          "피처 플래그(LaunchDarkly · Unleash)",
+          "워크플로 엔진(Temporal 등)",
+          "RDS(PostgreSQL)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "NHN Cloud Notification, KT 커뮤니즈, 인포뱅크 같은 국내 CPaaS 가 문자 · 알림톡 · 푸시 발송 플랫폼을 판다. 내부를 책임별로 쪼개 옮긴 과정까지 공개한 사례는 확인하지 못했다.",
+          "examples": [
+            "NHN Cloud",
+            "KT 커뮤니즈",
+            "인포뱅크"
+          ]
+        },
+        "decide": [
+          "이중 쓰기 기간 · 대조 기준",
+          "플래그를 사용자 단위로 둘지",
+          "옛 시스템을 끄는 판단 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "쪼개진 콘솔을 다시 하나로 합친다",
@@ -215,7 +281,58 @@
       ],
       "features": [
         "autonomy-creates-a-gap"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/twilio/console-legacy.webp",
+          "caption": "**전: 옛 콘솔** — 제품마다 따로 렌더링되던 화면",
+          "source": {
+            "title": "Bridging Legacy and Future Platforms",
+            "url": "https://twilio.com/en-us/blog/bridging-legacy-and-future-platforms",
+            "publisher": "Twilio Blog",
+            "date": "2021-04-07",
+            "summary": "마이크로 프론트엔드와 프록시 기반 서버 렌더링으로 굴리던 콘솔을 모놀리식 Jamstack 으로 옮겼다. 팀 간 결합을 풀려고 도입한 프록시가 성능 문제와 파편화를 낳았고, 최악의 경우 첫 바이트까지 1초가 걸렸다. 전면 재작성 대신 페이지 라우트 하나씩 옮기게 했다."
+          }
+        },
+        {
+          "src": "/reveng/img/twilio/console-new.webp",
+          "caption": "**후: 새 콘솔** — 한 Jamstack 앱 안에서 제품 사이를 이동한다",
+          "source": {
+            "title": "Bridging Legacy and Future Platforms",
+            "url": "https://twilio.com/en-us/blog/bridging-legacy-and-future-platforms",
+            "publisher": "Twilio Blog",
+            "date": "2021-04-07",
+            "summary": "마이크로 프론트엔드와 프록시 기반 서버 렌더링으로 굴리던 콘솔을 모놀리식 Jamstack 으로 옮겼다. 팀 간 결합을 풀려고 도입한 프록시가 성능 문제와 파편화를 낳았고, 최악의 경우 첫 바이트까지 1초가 걸렸다. 전면 재작성 대신 페이지 라우트 하나씩 옮기게 했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Next.js 정적 셸 하나를 CDN 에 배포",
+          "제품 페이지 하나를 옛 프록시에서 새 앱 라우트로",
+          "클라이언트 라우팅으로 제품 사이 이동",
+          "옛 라우트는 리버스 프록시로 그대로 보내기",
+          "TTFB 를 라우트별로 재서 비교"
+        ],
+        "needs": [
+          "Next.js",
+          "CDN(CloudFront · Vercel)",
+          "리버스 프록시",
+          "RUM 지표"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "제품별로 갈라진 콘솔을 하나의 셸로 다시 합친 국내 클라우드 · SaaS 사례는 검색어 세 가지로 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 라우트부터 옮길지",
+          "팀별 소유를 모노레포에서 어떻게 나눌지",
+          "인증 세션 공유 방법"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1259,6 +1376,263 @@
       "publisher": "Twilio Investor Relations",
       "date": "2026-04-30",
       "summary": "2026년 1분기 매출 14억 달러로 전년 대비 20% 성장. 2025년에 40만 2,000곳이 넘는 활성 고객 계정을 통해 2조 5,000억 건이 넘는 고객 상호작용을 처리했다. 2026년 1분기부터 활성 고객 계정 공시를 중단했다."
+    },
+    {
+      "title": "Conversation Relay",
+      "url": "https://www.twilio.com/docs/voice/conversationrelay",
+      "publisher": "Twilio Docs",
+      "date": "2026-12-23",
+      "summary": "Conversation Relay 는 음성 인식 · 음성 합성을 Twilio 가 맡고 응답 생성은 고객 앱이 하는 AI 음성 통화 기능이다. 통화 음성을 글로 바꿔 고객 앱으로 보내고, 앱이 AI 로 답을 만들면, 고른 목소리로 읽어 준다. 연결은 웹소켓이다."
+    },
+    {
+      "title": "Conversation Relay",
+      "url": "https://www.twilio.com/en-us/products/conversational-ai/conversationrelay",
+      "publisher": "Twilio",
+      "date": "2026-12-23",
+      "summary": "제품 페이지. 고객이 원하는 LLM · 음성 제공사 · 에이전트 런타임을 가져오고 Twilio 는 차례 주고받기, 목소리, 전사 같은 음성 층을 맡는다. 자기 LLM 을 가져오므로 UX 와 비용을 고객이 쥔다고 적는다. 내부 벤치마크 지연은 p50 491ms, p95 713ms."
+    },
+    {
+      "title": "Picking a voice",
+      "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+      "publisher": "Twilio Docs",
+      "date": "2026-12-23",
+      "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+    },
+    {
+      "title": "Twilio AI",
+      "url": "https://www.twilio.com/en-us/ai",
+      "publisher": "Twilio",
+      "date": "2026-12-23",
+      "summary": "Twilio AI 소개. 고객 데이터를 하나로 모아 실시간 맥락을 주고, 더 정확한 오디언스 · 광고비 절감 · 사기 방지 · 자동 고객 응대를 내세운다. 여러 채널을 한 API 와 쓴 만큼 과금으로 판다고 적는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "Segment 알림 모놀리스를 Strangler Fig 로 쪼갠다 — 제어 평면과 데이터 평면",
+    "what": "API 운영 · Kafka 이벤트 처리 · 작업 스케줄링이 한 서비스에 묶여 이벤트 처리 문제가 모든 사용자의 API 가용성을 흔들었다. 하루 수백만 건이 도는 시스템을 빅뱅 재작성 없이, 이중 쓰기와 피처 플래그로 하나씩 옮겼다. Segment 고객이 받는 알림이 멈추지 않아야 CDP 구독이 유지된다.",
+    "domain": "알림을 보내는 시스템을 책임별로 쪼갠다",
+    "proof": [
+      {
+        "text": "옮긴 뒤 장애 · 구독 유지에 어떤 효과가 있었는지 숫자는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "새 서비스를 옛 서비스 옆에 (Strangler Fig)",
+        "detail": "빅뱅 재작성을 거절한다",
+        "domain": "알림을 보내는 시스템을 책임별로 쪼갠다"
+      },
+      {
+        "name": "세 책임을 가른다",
+        "detail": "API 운영 · 이벤트 처리 · 작업 스케줄링",
+        "domain": "알림을 보내는 시스템을 책임별로 쪼갠다"
+      },
+      {
+        "name": "제어 평면 / 데이터 평면 분리",
+        "detail": "무엇을 할지와 어떻게 할지 사이에 선을 긋는다",
+        "domain": "알림을 보내는 시스템을 책임별로 쪼갠다"
+      },
+      {
+        "name": "이중 쓰기 + 피처 플래그",
+        "detail": "읽기와 쓰기를 따로 넘기고 즉시 롤백",
+        "domain": "알림을 보내는 시스템을 책임별로 쪼갠다"
+      }
+    ],
+    "point": "멈추면 안 되는 시스템은 **옆에 새로 짓고 조금씩 넘긴다** — 이중 쓰기가 옮기는 일과 쪼개는 일을 한 절차로 묶었다."
+  },
+  "money_chain": [
+    {
+      "domain": "알림을 보내는 시스템을 책임별로 쪼갠다",
+      "problem": "한 서비스의 이벤트 처리 문제가 모든 사용자의 알림 API 를 흔든다",
+      "solution": "Strangler Fig 로 세 책임 분리 + 제어 / 데이터 평면 + 오케스트레이션",
+      "change": "부하가 서로를 흔들지 않는 알림 (수치 없음)",
+      "revenue": "Segment 신뢰 → 구독 유지",
+      "stream": "Segment (CDP) · Flex",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "쪼개진 콘솔을 다시 하나로 합친다",
+      "problem": "마이크로 프론트엔드 프록시 때문에 콘솔 첫 바이트가 최악 1초, 제품 사이 이동마다 전체 새로 고침",
+      "solution": "모놀리식 Jamstack + CDN, 라우트를 하나씩 옮긴다",
+      "change": "첫 화면을 고객 가까이서 서빙 · 클라이언트 라우팅 (회사 발표)",
+      "revenue": "개발자가 콘솔에서 막히지 않음 → API 사용 ↑",
+      "stream": "통신 API (쓴 만큼)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Conversation Relay 는 음성 인식 · 합성을 Deepgram · Google · Amazon · ElevenLabs 모델에 맡기고 응답 LLM 은 고객이 가져오게 한다 — 모델은 모두 남의 것이고 Twilio 는 실시간 음성 층을 판다.",
+    "agent": {
+      "type": "AI 음성 상담원을 위한 실시간 음성 층(Conversation Relay)",
+      "loop": "통화 → STT 로 글 변환 → 웹소켓으로 고객 앱에 전달 → 고객 앱이 LLM 으로 답 생성 → TTS 로 읽어 줌, 차례 주고받기 · 끼어들기는 Twilio 가 처리",
+      "harness": "Twilio 음성 층 위에 고객의 에이전트 런타임",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Conversation Relay",
+          "url": "https://www.twilio.com/docs/voice/conversationrelay",
+          "publisher": "Twilio Docs",
+          "date": "2026-12-23",
+          "summary": "Conversation Relay 는 음성 인식 · 음성 합성을 Twilio 가 맡고 응답 생성은 고객 앱이 하는 AI 음성 통화 기능이다. 통화 음성을 글로 바꿔 고객 앱으로 보내고, 앱이 AI 로 답을 만들면, 고른 목소리로 읽어 준다. 연결은 웹소켓이다."
+        },
+        {
+          "title": "Conversation Relay",
+          "url": "https://www.twilio.com/en-us/products/conversational-ai/conversationrelay",
+          "publisher": "Twilio",
+          "date": "2026-12-23",
+          "summary": "제품 페이지. 고객이 원하는 LLM · 음성 제공사 · 에이전트 런타임을 가져오고 Twilio 는 차례 주고받기, 목소리, 전사 같은 음성 층을 맡는다. 자기 LLM 을 가져오므로 UX 와 비용을 고객이 쥔다고 적는다. 내부 벤치마크 지연은 p50 491ms, p95 713ms."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Deepgram Nova2",
+        "role": "실시간 음성 인식(STT)",
+        "origin": "외부 기본 모델",
+        "kind": "external",
+        "provider": "Deepgram",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Picking a voice",
+            "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+            "publisher": "Twilio Docs",
+            "date": "2026-12-23",
+            "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "Google Speech-to-Text · Text-to-Speech",
+        "role": "음성 인식과 합성",
+        "origin": "외부 기본 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Picking a voice",
+            "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+            "publisher": "Twilio Docs",
+            "date": "2026-12-23",
+            "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "Amazon Polly",
+        "role": "음성 합성(TTS)",
+        "origin": "외부 기본 모델",
+        "kind": "external",
+        "provider": "Amazon",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Picking a voice",
+            "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+            "publisher": "Twilio Docs",
+            "date": "2026-12-23",
+            "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "ElevenLabs 목소리",
+        "role": "음성 합성(TTS)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "ElevenLabs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Picking a voice",
+            "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+            "publisher": "Twilio Docs",
+            "date": "2026-12-23",
+            "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "고객이 고른 LLM",
+        "role": "응답 생성",
+        "origin": "고객이 가져오는 모델(BYO LLM)",
+        "kind": "external",
+        "provider": "고객 몫",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Conversation Relay",
+            "url": "https://www.twilio.com/en-us/products/conversational-ai/conversationrelay",
+            "publisher": "Twilio",
+            "date": "2026-12-23",
+            "summary": "제품 페이지. 고객이 원하는 LLM · 음성 제공사 · 에이전트 런타임을 가져오고 Twilio 는 차례 주고받기, 목소리, 전사 같은 음성 층을 맡는다. 자기 LLM 을 가져오므로 UX 와 비용을 고객이 쥔다고 적는다. 내부 벤치마크 지연은 p50 491ms, p95 713ms."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "통신망 · 음성 경로는 직접 쥐고, 인식 · 합성은 제공사를 골라 끼우게 한다",
+      "LLM 은 고객이 가져오게 해 비용과 선택을 넘기고, 지연(p50 491ms)을 음성 층에서 줄인다",
+      "제공사마다 AI 영양 성분표로 학습 · 보관 조건을 밝힌다"
+    ],
+    "money": {
+      "unit": "쓴 만큼(통화 분 단위로 보이나 Conversation Relay 단가는 확인 못 함)",
+      "price": [
+        {
+          "text": "통신 API 를 쓴 만큼 판다. Conversation Relay 의 분당 단가는 가격 페이지가 스크립트로 그려져 이번에 읽지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Twilio AI",
+              "url": "https://www.twilio.com/en-us/ai",
+              "publisher": "Twilio",
+              "date": "2026-12-23",
+              "summary": "Twilio AI 소개. 고객 데이터를 하나로 모아 실시간 맥락을 주고, 더 정확한 오디언스 · 광고비 절감 · 사기 방지 · 자동 고객 응대를 내세운다. 여러 채널을 한 API 와 쓴 만큼 과금으로 판다고 적는다."
+            },
+            {
+              "title": "Twilio Q1 2026 Earnings Results",
+              "url": "https://investors.twilio.com/static-files/3b37c9fd-2d31-408b-975e-2736a99239a5",
+              "publisher": "Twilio Investor Relations",
+              "date": "2026-04-30",
+              "summary": "2026년 1분기 매출 14억 달러로 전년 대비 20% 성장. 2025년에 40만 2,000곳이 넘는 활성 고객 계정을 통해 2조 5,000억 건이 넘는 고객 상호작용을 처리했다. 2026년 1분기부터 활성 고객 계정 공시를 중단했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "STT · TTS 제공사(Deepgram · Google · Amazon · ElevenLabs) 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Picking a voice",
+              "url": "https://www.twilio.com/docs/voice/conversationrelay/voice-configuration",
+              "publisher": "Twilio Docs",
+              "date": "2026-12-23",
+              "summary": "Conversation Relay 의 TTS · STT 제공사 설정. Google, Amazon Polly, ElevenLabs 목소리를 고르고, AI 영양 성분표에 기본 모델이 적혀 있다 — Deepgram Nova2(음성 인식), Google Speech-to-Text · Text-to-Speech, Amazon Polly. 고객 데이터로 기본 모델을 학습하지 않고, 사람 검토는 고객 책임이라고 적는다."
+            }
+          ]
+        },
+        {
+          "text": "통신사 망 비용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Twilio AI",
+              "url": "https://www.twilio.com/en-us/ai",
+              "publisher": "Twilio",
+              "date": "2026-12-23",
+              "summary": "Twilio AI 소개. 고객 데이터를 하나로 모아 실시간 맥락을 주고, 더 정확한 오디언스 · 광고비 절감 · 사기 방지 · 자동 고객 응대를 내세운다. 여러 채널을 한 API 와 쓴 만큼 과금으로 판다고 적는다."
+            }
+          ]
+        }
+      ],
+      "margin": "가장 비싼 LLM 추론을 고객에게 넘기고, 음성 경로와 인식 · 합성 묶음에서 받는다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "음성 AI 를 판다면 LLM 은 고객 몫으로 두고 지연과 차례 주고받기를 파는 쪽이 원가 위험이 작다"
+      ]
+    }
+  }
 }

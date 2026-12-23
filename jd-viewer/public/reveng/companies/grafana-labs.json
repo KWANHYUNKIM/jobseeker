@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "grafana.com",
   "one_liner": "자기가 지은 구조를 공개적으로 버리는 회사 — 코드가 열려 있어 그 과정도 숨길 수 없다",
   "business_model": "오픈소스를 만들어 놓고 그것을 대신 굴려 주는 것으로 번다. Grafana·Mimir·Loki·Tempo 는 누구나 받아서 자기 서버에 올릴 수 있고, 회사는 관리형 Grafana Cloud 와 엔터프라이즈 계약으로 회수한다. 비상장이라 감사받은 공시가 없다 — 회사 발표 기준 2025년 ARR 4억 달러 초과에 고객 7,000곳(2024년 8월에는 2.5억 달러·5,000곳)이고, 기업가치는 보도 기준이라 추정으로만 적는다.\n\n**이 회사를 다른 관측 회사와 갈라놓는 것은 사업 모델이 아니라 그 결과다.** 코드가 열려 있으면 아키텍처를 바꾸는 과정도 숨길 수 없다. 그래서 이 회사의 글에는 다른 곳에서 보기 힘든 종류의 문장이 있다 — 복제 계수 3은 비싸다처럼 **자기가 골랐던 설계를 이름 붙여 부정하는 문장**이다(재구성).\n\n두 번째 성격은 남의 규모까지 감당해야 한다는 것이다. Grafana Cloud 의 활성 시리즈가 수십억인데 오픈소스 사용까지 합치면 전 세계에서 수백억이다. **자기 클라우드만이 아니라 모르는 사람들의 온프렘 클러스터에서도 돌아야 한다**(재구성).\n\n도메인 셋을 제품 이름(Mimir·Loki)으로 부르되 그 경계는 **무엇을 안 하기로 했고 그 값을 어디서 치르느냐**로 잡았다. 오래 안 보관하는 Prometheus 뒤를 받는 자리, 한 코어에 묶인 질의를 나누는 자리, 색인을 안 한 값을 읽을 때 치르는 자리다(재구성).",
@@ -140,7 +140,37 @@
       ],
       "features": [
         "mimir-next-gen"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Prometheus 한 대에서 remote_write 로 받는 수집기 하나",
+          "받은 샘플을 Kafka(또는 Redpanda) 토픽에 쓰고 그 순간 응답",
+          "소비자가 토픽을 읽어 2시간 블록을 만들어 MinIO 에 올린다",
+          "오래된 블록을 합치는 컴팩터를 따로 돌린다",
+          "소비자를 재시작해도 오프셋부터 이어 읽는지 시험한다"
+        ],
+        "needs": [
+          "Go",
+          "Prometheus TSDB 라이브러리",
+          "Kafka 또는 Redpanda",
+          "MinIO"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "와탭(WhaTap)·제니퍼소프트 같은 국내 모니터링 SaaS 가 지표를 수집·저장하지만, Prometheus remote_write 를 Kafka 로 받아 객체 저장 블록으로 쌓는 오픈소스 시계열 저장소를 만든 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "와탭",
+            "제니퍼소프트"
+          ]
+        },
+        "decide": [
+          "파티션 수와 시리즈 → 파티션 배정 규칙",
+          "블록 크기 · 보관 기간",
+          "복제 몇 벌을 둘지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "질의 실행",
@@ -194,7 +224,34 @@
       ],
       "features": [
         "query-sharding"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "PromQL 질의를 받아 시간 구간을 하루 단위로 쪼개는 프록시",
+          "sum · count 처럼 합칠 수 있는 연산만 샤드 라벨로 N 개 부분 질의로 다시 쓴다",
+          "부분 결과를 합쳐 돌려준다",
+          "쪼개기 전후 실행 시간을 잰다"
+        ],
+        "needs": [
+          "Go",
+          "Prometheus promql 파서",
+          "Mimir 또는 Thanos (비교용)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국산 모니터링 SaaS 로 와탭랩스가 있지만 자체 수집·저장 제품이다. PromQL 질의를 시간·샤드로 쪼개 병렬로 돌리는 질의 프런트엔드를 만든 국내 사례는 '프로메테우스 대규모 쿼리'·'Thanos'·'Mimir 도입' 검색에서 보이지 않았다.",
+          "examples": [
+            "와탭랩스"
+          ]
+        },
+        "decide": [
+          "샤드 수",
+          "나눌 수 없는 연산의 목록",
+          "부분 질의 수 상한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "로그 수집·저장",
@@ -277,7 +334,37 @@
       ],
       "features": [
         "no-index-means-you-read-everything"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Promtail · Alloy 로 로그를 받아 Kafka 에 쓴다",
+          "파티션마다 소비자 하나가 청크를 만들어 객체 저장에 올린다",
+          "라벨만 색인하고 본문은 압축해 둔다",
+          "시간 범위 + 라벨로 청크를 골라 grep 하는 질의기",
+          "전후 스캔량을 잰다"
+        ],
+        "needs": [
+          "Go",
+          "Kafka",
+          "MinIO",
+          "Grafana Loki (비교용)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "카카오페이 '로그 수집기가 왜 자꾸 OOM으로 죽었나'는 Loki 로그 파이프라인을 고친 사용자 쪽 사례이고 와탭은 로그 모니터링 상품을 낸다. 라벨만 색인하는 로그 저장소 자체를 만든 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "카카오페이",
+            "와탭"
+          ]
+        },
+        "decide": [
+          "파티션 키(볼륨 기준 배정 방법)",
+          "청크 크기 · 압축 방식",
+          "구조화 메타데이터로 뽑을 필드"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1852,6 +1939,34 @@
       "publisher": "GrafanaCON 2026 (Grafana Labs)",
       "date": "2026",
       "summary": "Loki 엔지니어링 팀이 옛 구조의 병목 넷을 짚는다 — 인제스터가 읽기·쓰기 양쪽에 앉아 있어 무거운 질의가 쓰기를 막고, 복제 3이 동기에서 벗어나면 객체 스토리지에 중복을 남기며, 해시 ID 분산이 부하를 불균형하게 만들고, 청크의 최대 97%가 로그 본문이라 질의가 다 읽어야 했다. 새 구조는 Kafka 를 내구성 계층으로 두고 파티션마다 인제스터 하나가 소비한다."
+    },
+    {
+      "title": "Grafana Assistant | Grafana Cloud documentation",
+      "url": "https://grafana.com/docs/grafana-cloud/machine-learning/assistant/",
+      "publisher": "Grafana Labs",
+      "date": "2026-12-23",
+      "summary": "Grafana Assistant 는 Grafana 에 목적형 LLM 을 넣어 운영자 · 개발자 · SRE 가 장애를 보고 대시보드를 고치고 제품 질문에 답하게 한다. Grafana Cloud 에서, 또는 Cloud 백엔드에 붙인 자체 운영 Grafana 에서 쓴다. 조사(investigations), 스킬, 자동화, 와처, 관리형 샌드박스, 지식 그래프 기억 같은 기능이 있다."
+    },
+    {
+      "title": "Your data and privacy | Grafana Cloud documentation",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+      "publisher": "Grafana Labs",
+      "date": "2026-12-23",
+      "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+    },
+    {
+      "title": "Grafana Assistant pricing",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/assistant/",
+      "publisher": "Grafana Labs",
+      "date": "2026-12-23",
+      "summary": "청구는 두 줄이다 — 포함 수를 넘은 활성 AI 사용자(Assistant)와 포함량을 넘은 토큰(AI Tokens). Pro 플랫폼 요금에 활성 AI 사용자 3명이 포함된다. 사용자마다 월 토큰 포함량이 있고 나눠 쓰거나 이월하지 않는다. LLM 플러그인은 오픈소스이고 무료다. 단가는 가격 페이지를 보라고 한다."
+    },
+    {
+      "title": "Manage Grafana Assistant pricing, usage, and limits",
+      "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/pricing/",
+      "publisher": "Grafana Labs",
+      "date": "2026-12-23",
+      "summary": "Assistant 의 모든 기능이 토큰으로 돌고 포함량 위는 AI 토큰으로 청구된다. 포함량은 상한이 아니라 청구 기준이라 넘어도 막지 않고, 관리자가 정한 사용 한도만 사용자를 막는다. 시스템이 시작한 작업은 서비스 계정 토큰 한도에 잡힌다."
     }
   ],
   "eras": [
@@ -2016,5 +2131,220 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "Kafka 를 가운데, 객체 저장을 밑에 둔 Mimir 차세대 구조",
+    "what": "쓰기를 Kafka 에 커밋하는 순간 끝내고, 인제스터는 그 뒤에 비동기로 재생하는 읽기 부품으로 돌렸다. 복제 3벌 + 쿼럼을 버려 같은 시계열을 싸게 담는다 — 관리형 Grafana Cloud 의 원가를 정하는 기술이라 돈에 가장 가까이 닿아 있다.",
+    "domain": "시계열 수집·저장",
+    "proof": [
+      {
+        "text": "복제 계수 3 → 2, 쿼럼 2 → 1 로 줄여 **총소유비용 25% 절감**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mimir's next-gen architecture — Kafka in the middle, object storage underneath, and a whole lot less coupling",
+            "url": "https://grafana.com/blog/mimir-s-next-gen-architecturekafka-in-the-middle-object-storage-underneath-and-a-whole-lot-less-coupling/",
+            "publisher": "Grafana Labs Blog",
+            "date": "",
+            "summary": "자기가 지은 구조를 공개적으로 버리는 글. 초기 Mimir 는 카산드라에서 영감받아 복제 3벌 + 쿼럼이었는데 쓰기 때 세 벌을 두고 읽을 때 최소 두 벌을 물어야 해서 비쌌고, 인제스터가 사실상 분산된 단일 장애점이었다. Kafka 를 가운데 두고 객체 저장을 밑에 깔아 읽기·쓰기 경로를 떼어 냈다 — 총소유비용 25% 절감."
+          }
+        ]
+      },
+      {
+        "text": "회사 발표 기준 **ARR 4억 달러 초과 · 고객 7,000곳**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grafana Labs ARR 400M 돌파 · 고객 7,000곳 (회사 보도자료)",
+            "url": "https://grafana.com/press/2025/09/30/grafana-labs-surpasses-400m-arr-and-7000-customers-gains-new-investors-to-accelerate-global-expansion/",
+            "publisher": "Grafana Labs 보도자료 · 언론 보도",
+            "date": "2025-09-30",
+            "summary": "비상장이라 감사받은 공시는 없다. 회사 발표로 2025년 ARR 4억 달러 초과, 고객 7,000곳(2024년 8월에는 2.5억 달러·5,000곳). 기업가치는 보도 기준 60억 달러였고 이후 90억 달러 라운드 논의가 보도됐다."
+          }
+        ]
+      },
+      {
+        "text": "절감이 Grafana Cloud 가격이나 마진에 **얼마나** 반영됐는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "쓰기 완료를 Kafka 커밋에 건다",
+        "detail": "읽기 부하가 쓰기를 밀어내지 않는다 (Kafka)",
+        "domain": "시계열 수집·저장"
+      },
+      {
+        "name": "네트워크 복제 대신 객체 저장에 배치로 직접 쓴다",
+        "detail": "AZ 간 복제는 클라우드에 맡겨 전송비를 안 낸다 (WarpStream 방식)",
+        "domain": "시계열 수집·저장"
+      },
+      {
+        "name": "분할 · 병합 컴팩터",
+        "detail": "수억 시리즈를 샤드로 나눠 병렬 압축 — TSDB 인덱스 한계를 피한다",
+        "domain": "시계열 수집·저장"
+      },
+      {
+        "name": "질의는 시간 분할 + 샤딩으로 여러 머신에",
+        "detail": "단일 스레드 PromQL 엔진을 고치지 않고 37.7초 → 3.9초",
+        "domain": "질의 실행"
+      }
+    ],
+    "point": "자기가 골랐던 설계(복제 3벌)를 **이름 붙여 버린 것**이 원가를 바꿨다."
+  },
+  "money_chain": [
+    {
+      "domain": "시계열 수집·저장",
+      "problem": "복제 3벌 + 쿼럼 구조는 비싸고, 읽기 부하가 쓰기를 밀어낸다",
+      "solution": "Kafka 를 가운데 두고 객체 저장에 직접 쓰는 구조, 복제 2벌 · 쿼럼 1",
+      "change": "총소유비용 25% ↓",
+      "revenue": "관리형 서비스 원가 ↓ → 마진 ↑",
+      "stream": "Grafana Cloud (관리형)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "질의 실행",
+      "problem": "PromQL 엔진이 단일 스레드라 고카디널리티 질의가 한 코어에 묶인다",
+      "solution": "query-frontend 가 질의를 시간으로 나누고 __query_shard__ 로 샤딩해 여러 머신에서 돌린다",
+      "change": "질의 실행 10분의 1 (37.7초 → 3.9초 사례)",
+      "revenue": "큰 고객의 대시보드가 빨라져 계약을 지킨다",
+      "stream": "Grafana Cloud (관리형)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "로그 수집·저장",
+      "problem": "복제 3이 어긋나 객체 저장에 중복이 남고, 무거운 질의가 쓰기를 막는다",
+      "solution": "Kafka 내구성 계층 · 볼륨 기준 파티셔닝 · 새 포맷과 질의 엔진",
+      "change": "스캔 20배 ↓ · 실행 10배 ↑ · 큰 클러스터 비용 최대 30% ↓",
+      "revenue": "로그 서비스 원가 ↓",
+      "stream": "Grafana Cloud (관리형)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Grafana Assistant 의 채팅과 조사는 Anthropic · Google Vertex AI · Amazon Bedrock 을 거쳐 Claude 모델로 돈다 — 모델은 빌리고, 관측 데이터에 닿는 도구와 권한 경계를 직접 짰다.",
+    "agent": {
+      "type": "관측 데이터 위의 장애 조사 · 대시보드 에이전트(Grafana Assistant)",
+      "loop": "질문 → Claude 추론 → 데이터 원본 조회 · 대시보드 조작 같은 도구 호출(사용자 RBAC 안에서) → 응답, 조사(investigations)는 여러 단계를 스스로 돈다",
+      "harness": "자체(Grafana Cloud Assistant 백엔드, 스킬 · 자동화 · 와처 · 관리형 샌드박스 · 지식 그래프 기억)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Grafana Assistant | Grafana Cloud documentation",
+          "url": "https://grafana.com/docs/grafana-cloud/machine-learning/assistant/",
+          "publisher": "Grafana Labs",
+          "date": "2026-12-23",
+          "summary": "Grafana Assistant 는 Grafana 에 목적형 LLM 을 넣어 운영자 · 개발자 · SRE 가 장애를 보고 대시보드를 고치고 제품 질문에 답하게 한다. Grafana Cloud 에서, 또는 Cloud 백엔드에 붙인 자체 운영 Grafana 에서 쓴다. 조사(investigations), 스킬, 자동화, 와처, 관리형 샌드박스, 지식 그래프 기억 같은 기능이 있다."
+        },
+        {
+          "title": "Your data and privacy | Grafana Cloud documentation",
+          "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+          "publisher": "Grafana Labs",
+          "date": "2026-12-23",
+          "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude 모델",
+        "role": "Assistant 채팅과 조사",
+        "origin": "외부 모델을 세 경로(직접 · 클라우드 마켓)로 호출",
+        "kind": "external",
+        "provider": "Anthropic(직접 · Google Vertex AI · Amazon Bedrock 경유)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Your data and privacy | Grafana Cloud documentation",
+            "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+            "publisher": "Grafana Labs",
+            "date": "2026-12-23",
+            "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI 모델",
+        "role": "별도의 오픈소스 Grafana LLM 플러그인",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Your data and privacy | Grafana Cloud documentation",
+            "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+            "publisher": "Grafana Labs",
+            "date": "2026-12-23",
+            "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델은 빌리되 데이터 접근은 사용자 권한(RBAC)을 그대로 따르게 한다 — 볼 수 없는 대시보드는 Assistant 도 못 본다",
+      "제공사는 저장 · 학습을 하지 않는 조건으로 고르고, 대화 기록만 자기 클라우드에 둔다",
+      "EU 스택은 추론과 저장을 EU 에서 한다",
+      "과금 단위를 사용자와 토큰 둘로 나눠, 시스템이 스스로 도는 작업도 토큰으로 센다"
+    ],
+    "money": {
+      "unit": "활성 AI 사용자 수 + 포함량을 넘은 AI 토큰",
+      "price": [
+        {
+          "text": "Assistant 는 두 줄로 청구된다 — 포함 수를 넘은 활성 AI 사용자, 포함량을 넘은 토큰. Pro 플랫폼 요금에 활성 AI 사용자 3명이 포함되고, 사용자마다 월 토큰 포함량이 있다. 단가는 가격 페이지에 있으나 이번에 읽지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grafana Assistant pricing",
+              "url": "https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/assistant/",
+              "publisher": "Grafana Labs",
+              "date": "2026-12-23",
+              "summary": "청구는 두 줄이다 — 포함 수를 넘은 활성 AI 사용자(Assistant)와 포함량을 넘은 토큰(AI Tokens). Pro 플랫폼 요금에 활성 AI 사용자 3명이 포함된다. 사용자마다 월 토큰 포함량이 있고 나눠 쓰거나 이월하지 않는다. LLM 플러그인은 오픈소스이고 무료다. 단가는 가격 페이지를 보라고 한다."
+            },
+            {
+              "title": "Manage Grafana Assistant pricing, usage, and limits",
+              "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/pricing/",
+              "publisher": "Grafana Labs",
+              "date": "2026-12-23",
+              "summary": "Assistant 의 모든 기능이 토큰으로 돌고 포함량 위는 AI 토큰으로 청구된다. 포함량은 상한이 아니라 청구 기준이라 넘어도 막지 않고, 관리자가 정한 사용 한도만 사용자를 막는다. 시스템이 시작한 작업은 서비스 계정 토큰 한도에 잡힌다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude 추론 사용료(Anthropic · Vertex AI · Bedrock)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Your data and privacy | Grafana Cloud documentation",
+              "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+              "publisher": "Grafana Labs",
+              "date": "2026-12-23",
+              "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "대화 기록 보관과 조사 실행 연산",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Your data and privacy | Grafana Cloud documentation",
+              "url": "https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/privacy/",
+              "publisher": "Grafana Labs",
+              "date": "2026-12-23",
+              "summary": "Assistant 채팅과 조사는 Anthropic, Google Vertex AI, Amazon Bedrock 을 통해 Claude 모델로 돈다. 프롬프트와 응답은 저장하지 않고 학습에 쓰지 않는 조건이며, 대화 기록은 Grafana Cloud 가 보관한다. 웹 검색은 Bedrock AgentCore 를 쓰고, 별도의 LLM 플러그인은 OpenAI 를 쓴다. 고객 데이터로 모델을 학습하지 않는다."
+            }
+          ]
+        }
+      ],
+      "margin": "토큰을 그대로 넘기는 줄(AI 토큰)과 사람 수로 받는 줄(활성 AI 사용자)을 따로 두어, 모델 원가가 바뀌어도 사람 단위 몫이 남는다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "모델 원가를 따라가는 토큰 과금 위에 좌석형 과금을 하나 더 얹는다",
+        "포함량은 상한이 아니라 청구 기준으로 두고, 막는 것은 관리자가 정한 한도로만 한다"
+      ]
+    }
+  }
 }

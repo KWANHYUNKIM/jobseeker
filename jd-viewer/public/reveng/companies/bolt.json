@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "bolt.eu",
   "one_liner": "에스토니아에서 시작해 50개국에서 차·음식·킥보드를 함께 굴리는 회사 — 그리고 자기가 과잉설계했다고 글로 적는다",
   "business_model": "한 앱에 여러 사업을 얹는다. 승차 호출과 음식 배달과 마이크로모빌리티에 걸쳐 50개국 넘는 곳에서 큰 사업을 굴린다고 회사가 적는다. **참여자가 여러 겹이라는 점이 이 회사의 성격을 정한다** — 승객과 기사와 배달원과 식당이 매일 수백만 건의 거래로 이어져 있다. 돈이 여러 손을 거치므로 사기와 정산이 곧 기술 문제가 된다. 매출·수수료율·사업부별 비중은 공개돼 있지 않다.\n\n도메인 셋을 사업(승차·배달·킥보드)으로 자르지 않고 **한 번 고른 구조를 나중에 어떻게 되돌리느냐**로 잘랐다. 사기 검문을 설정 주도로 만들었다가 되돌린 이야기, PSP 마다 다른 보고서를 한 모양으로 모으는 이야기, 쓰는 엔진과 읽는 엔진을 하나로 합치는 이야기 — 셋 다 앞선 결정을 되무르는 글이다. 사업으로 가르면 그 공통점이 흩어진다(재구성).",
@@ -89,7 +89,34 @@
       ],
       "features": [
         "checkpoint-back-to-simple"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "가상 결제 내역 만들기",
+          "금액과 직전 거래 횟수 불러오기",
+          "규칙 두 개로 승인과 검토 분류하기",
+          "판정 근거 저장하기"
+        ],
+        "needs": [
+          "Python",
+          "SQLite",
+          "pytest"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "토스페이먼츠"
+          ],
+          "note": "거래 조회는 가능하지만 분석가가 검문별 규칙을 조립하는 기능과는 다르다."
+        },
+        "decide": [
+          "재검토할 거래 금액과 횟수",
+          "규칙 변경 승인자"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     },
     {
       "name": "돈이 어디까지 왔는지 끝까지 센다",
@@ -143,7 +170,34 @@
       ],
       "features": [
         "psp-reconciliation"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "한 PG의 가상 거래·정산 CSV 읽기",
+          "수수료를 별도 행으로 분리하기",
+          "주문 번호로 장부 맞추기",
+          "정산일 합계와 통장 입금액의 차이 출력하기"
+        ],
+        "needs": [
+          "Python",
+          "DuckDB",
+          "CSV"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "토스페이먼츠"
+          ],
+          "note": "거래와 정산 조회 API가 있다. 은행 명세까지 맞추는 작업은 따로 필요하다."
+        },
+        "decide": [
+          "휴일 입금 유예 기간",
+          "부분 환불을 반영할 정산일"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     },
     {
       "name": "엔진을 하나로 모은다",
@@ -197,7 +251,34 @@
       ],
       "features": [
         "one-engine-one-dialect"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "두 엔진에 같은 주문 표 넣기",
+          "집계 SQL 세 개 변환하기",
+          "일별 합계 차이 출력하기",
+          "불일치 쿼리는 이전 엔진에 남기기"
+        ],
+        "needs": [
+          "SQLGlot",
+          "DuckDB",
+          "SQLite"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "네이버클라우드 Data Query"
+          ],
+          "note": "파일을 SQL로 분석하지만 LookML 방언 이전과 결과 검증까지는 확인하지 못했다."
+        },
+        "decide": [
+          "금액 반올림 단위",
+          "수동 변환할 템플릿 범위"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     },
     {
       "name": "디자인에서 제품 코드까지",
@@ -221,7 +302,33 @@
       ],
       "features": [
         "one-component-once"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "버튼의 상태별 스토리 작성하기",
+          "기존 토큰만 쓰도록 편집 규칙 적기",
+          "PR에서 시각 차이와 키보드 조작 검토하기"
+        ],
+        "needs": [
+          "React",
+          "Storybook",
+          "Chromatic"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "examples": [
+            "토스 디자인 시스템"
+          ],
+          "note": "공통 디자인 체계는 있지만 디자이너가 제품 PR을 직접 배포하는 절차까지 같다고 볼 근거는 없다."
+        },
+        "decide": [
+          "시각 변경 승인자",
+          "새 패턴의 구현 담당자"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     }
   ],
   "eras": [],
@@ -1895,6 +2002,223 @@
       "publisher": "Bolt Labs (Medium)",
       "date": "2026-09-17",
       "summary": "디자이너가 코딩 에이전트로 사내 Storybook 에서 이미 돌아가는 컴포넌트를 만들고, 엔지니어가 티켓을 보고 제품 라이브러리에 그걸 다시 짜던 '두 번 짓기'를 없앤 이야기. 디자이너가 bolt.eu 의 컴포넌트 라이브러리에 직접 쓰고 PR 을 열면 디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API·접근성·구조를 리뷰한다. AGENTS.md 와 작업 순서 스킬이 가드레일. 일상 컴포넌트 전달이 일주일에서 한 시간으로. 리뷰가 일부러 병목이 됐고, '엔지니어 둘'은 게이트가 아니라 관례라는 대가를 스스로 적는다."
+    },
+    {
+      "title": "Bolt Blog — Bolt picks NVIDIA Alpamayo Stack to drive its autonomous vehicles across Europe",
+      "url": "https://bolt.eu/en/blog/",
+      "publisher": "Bolt",
+      "date": "2026-10-22",
+      "summary": "Bolt 가 유럽 자율주행 호출에 NVIDIA Alpamayo Stack 을 쓰기로 했고 2027년 마드리드에서 Lucid 차량으로 시작해 2035년 자율주행차 10만 대를 목표로 한다는 보도자료 요약. 같은 목록에 Pony.ai · Stellantis 와의 룩셈부르크 시험 사업도 있다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "결제 건부터 은행 입금까지 두 번 맞춰 보는 대사",
+    "domain": "돈이 어디까지 왔는지 끝까지 센다",
+    "what": "승차 요금 한 건이 결제대행사 장부에 잡혔는지, 수수료를 뺀 묶음 금액이 은행에 들어왔는지 따로 확인한다. 차이가 생긴 단계가 보여야 플랫폼 몫이 어디서 빠졌는지 추적할 수 있다.",
+    "proof": [
+      {
+        "text": "대사로 회수한 누락 금액과 수수료 수익의 변화 수치는 공개하지 않았다.",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "원본 보관",
+        "detail": "S3에 보고서를 그대로 두고 처리한 파일을 기록한다.",
+        "domain": "돈이 어디까지 왔는지 끝까지 센다"
+      },
+      {
+        "name": "항목 분리",
+        "detail": "dbt와 Spark로 총액과 수수료를 별도 행으로 풀어낸다.",
+        "domain": "돈이 어디까지 왔는지 끝까지 센다"
+      },
+      {
+        "name": "두 단계 대조",
+        "detail": "거래와 정산의 일치율을 따로 계산해 기준 미달을 운영팀에 알린다.",
+        "domain": "돈이 어디까지 왔는지 끝까지 센다"
+      }
+    ],
+    "point": "한 건씩 받는 돈과 묶어서 들어오는 돈에는 서로 다른 대조 기준이 필요하다."
+  },
+  "money_chain": [
+    {
+      "problem": "검문마다 규칙과 데이터 수집 코드가 뒤섞인다",
+      "solution": "빌더로 순서를 고정하고 규칙만 설정으로 둔다",
+      "change": "분석가가 승인 기준만 바꿀 수 있다",
+      "revenue": "정상 결제를 놓치거나 부정 거래를 승인할 위험을 줄인다",
+      "stream": "거래에서 떼는 몫 (차량·배달·킥보드)",
+      "confidence": "inferred",
+      "domain": "과잉설계했다고 적고 되돌아온다"
+    },
+    {
+      "problem": "결제액과 수수료 차감 후 입금액이 다르다",
+      "solution": "보고서를 표준화해 거래별·정산 묶음별로 대조한다",
+      "change": "미결제와 미입금을 나눠 조사한다",
+      "revenue": "정산 누락으로 잃을 중개 수수료를 찾는다",
+      "stream": "거래에서 떼는 몫 (차량·배달·킥보드)",
+      "confidence": "inferred",
+      "domain": "돈이 어디까지 왔는지 끝까지 센다"
+    },
+    {
+      "problem": "서로 다른 SQL이 같은 지표를 다르게 센다",
+      "solution": "SQLGlot으로 방언을 옮기고 주요 결과를 대조한다",
+      "change": "거래 지표를 한 엔진에서 집계한다",
+      "revenue": "수수료 분석에 드는 중복 연산비를 줄인다",
+      "stream": "거래에서 떼는 몫 (차량·배달·킥보드)",
+      "confidence": "inferred",
+      "domain": "엔진을 하나로 모은다"
+    },
+    {
+      "problem": "시안을 제품 코드로 다시 만든다",
+      "solution": "공유 Storybook에서 직접 고치고 시각·코드 검토를 나눈다",
+      "change": "같은 버튼을 두 번 만들지 않는다",
+      "revenue": "예약 화면 개선에 쓰는 제작비를 줄인다",
+      "stream": "거래에서 떼는 몫 (차량·배달·킥보드)",
+      "confidence": "inferred",
+      "domain": "디자인에서 제품 코드까지"
+    }
+  ],
+  "ai_build": {
+    "summary": "자율주행 호출에는 NVIDIA 의 Alpamayo Stack 을 가져다 쓰기로 했고, 개발에서는 디자이너가 코딩 에이전트로 컴포넌트를 올린다 — 모델은 빌려 쓰는 형",
+    "agent": {
+      "type": "디자이너용 코딩 에이전트",
+      "loop": "디자이너가 에이전트로 컴포넌트를 작성 → PR → 디자이너는 Chromatic 에서 시각, 엔지니어 둘이 API · 접근성 · 구조 리뷰 → 제품 라이브러리에 합침",
+      "harness": "외부 코딩 에이전트 + 저장소의 AGENTS.md 와 작업 순서 스킬(도구 이름은 이번에 확인하지 못했다)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Design engineering at Bolt: shipping components with AI agents",
+          "url": "https://medium.com/bolt-labs/design-engineering-at-bolt-shipping-components-with-ai-agents",
+          "publisher": "Bolt Labs (Medium)",
+          "date": "2026-09-17",
+          "summary": "디자이너가 코딩 에이전트로 사내 Storybook 에서 이미 돌아가는 컴포넌트를 만들고, 엔지니어가 티켓을 보고 제품 라이브러리에 그걸 다시 짜던 '두 번 짓기'를 없앤 이야기. 디자이너가 bolt.eu 의 컴포넌트 라이브러리에 직접 쓰고 PR 을 열면 디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API·접근성·구조를 리뷰한다. AGENTS.md 와 작업 순서 스킬이 가드레일. 일상 컴포넌트 전달이 일주일에서 한 시간으로. 리뷰가 일부러 병목이 됐고, '엔지니어 둘'은 게이트가 아니라 관례라는 대가를 스스로 적는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "NVIDIA Alpamayo Stack",
+        "role": "유럽 자율주행 호출 차량의 주행 스택",
+        "origin": "NVIDIA 의 자율주행 스택을 고른 것으로 2027년 마드리드에서 Lucid 차량으로 시작한다. 직접 학습했다는 내용은 없다",
+        "kind": "external",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Bolt Blog — Bolt picks NVIDIA Alpamayo Stack to drive its autonomous vehicles across Europe",
+            "url": "https://bolt.eu/en/blog/",
+            "publisher": "Bolt",
+            "date": "2026-10-22",
+            "summary": "Bolt 가 유럽 자율주행 호출에 NVIDIA Alpamayo Stack 을 쓰기로 했고 2027년 마드리드에서 Lucid 차량으로 시작해 2035년 자율주행차 10만 대를 목표로 한다는 보도자료 요약. 같은 목록에 Pony.ai · Stellantis 와의 룩셈부르크 시험 사업도 있다."
+          }
+        ]
+      },
+      {
+        "name": "이름 확인 못 한 코딩 에이전트",
+        "role": "컴포넌트 구현",
+        "origin": "원문을 이번에 다시 열지 못해 어떤 모델인지 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Design engineering at Bolt: shipping components with AI agents",
+            "url": "https://medium.com/bolt-labs/design-engineering-at-bolt-shipping-components-with-ai-agents",
+            "publisher": "Bolt Labs (Medium)",
+            "date": "2026-09-17",
+            "summary": "디자이너가 코딩 에이전트로 사내 Storybook 에서 이미 돌아가는 컴포넌트를 만들고, 엔지니어가 티켓을 보고 제품 라이브러리에 그걸 다시 짜던 '두 번 짓기'를 없앤 이야기. 디자이너가 bolt.eu 의 컴포넌트 라이브러리에 직접 쓰고 PR 을 열면 디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API·접근성·구조를 리뷰한다. AGENTS.md 와 작업 순서 스킬이 가드레일. 일상 컴포넌트 전달이 일주일에서 한 시간으로. 리뷰가 일부러 병목이 됐고, '엔지니어 둘'은 게이트가 아니라 관례라는 대가를 스스로 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "디자이너가 쓴 코드를 엔지니어가 다시 짜지 않게, 처음부터 제품 라이브러리에 쓰게 한다",
+      "AGENTS.md 와 작업 순서 스킬을 가드레일로 둔다",
+      "시각 리뷰와 코드 리뷰를 다른 사람이 나눠 맡는다"
+    ],
+    "money": {
+      "unit": "거래 수수료 (AI 를 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "AI 기능의 고객 가격은 없다. 돈은 차량 · 배달 · 킥보드 거래에서 떼는 몫이고 수수료 구조는 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fraud checkpoints: from overengineering to simplicity — and where flexibility works",
+              "url": "https://bolt.eu/en/blog/how-bolt-simplified-fraud-checkpoints/",
+              "publisher": "Bolt Tech Blog",
+              "date": "2026-06-15",
+              "summary": "사기 검문 구조가 맞춤 코드 → 빌더 → 설정 주도 ETL 프레임워크 → 다시 빌더로 돌아온 기록. 과잉설계를 스스로 인정하고 어디까지가 통했는지를 가른다."
+            },
+            {
+              "title": "Tracking payments at scale",
+              "url": "https://bolt.eu/en/blog/tracking-payments-at-scale/",
+              "publisher": "Bolt Tech Blog",
+              "date": "2026-06-15",
+              "summary": "결제대행사(PSP)마다 다른 정산 보고서를 받아 표준화하고 내부 기록·은행 명세와 대사하는 재무 데이터 파이프라인."
+            }
+          ]
+        },
+        {
+          "text": "자율주행은 아직 요금이 없다 — 2027년 마드리드 시작, 2035년까지 자율주행차 10만 대가 목표다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Bolt Blog — Bolt picks NVIDIA Alpamayo Stack to drive its autonomous vehicles across Europe",
+              "url": "https://bolt.eu/en/blog/",
+              "publisher": "Bolt",
+              "date": "2026-10-22",
+              "summary": "Bolt 가 유럽 자율주행 호출에 NVIDIA Alpamayo Stack 을 쓰기로 했고 2027년 마드리드에서 Lucid 차량으로 시작해 2035년 자율주행차 10만 대를 목표로 한다는 보도자료 요약. 같은 목록에 Pony.ai · Stellantis 와의 룩셈부르크 시험 사업도 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 에이전트 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "컴포넌트 전달 시간이 줄어든 만큼의 개발 비용 절감(사이트의 해석).",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "디자이너가 에이전트로 컴포넌트를 쓰고 → PR 을 열고 → 시각 리뷰와 코드 리뷰를 거쳐 → 제품 라이브러리에 들어간다",
+      "kind": "플랫폼",
+      "steps": [
+        {
+          "name": "작성",
+          "what": "디자이너가 코딩 에이전트로 컴포넌트를 쓴다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Design engineering at Bolt: shipping components with AI agents",
+              "url": "https://medium.com/bolt-labs/design-engineering-at-bolt-shipping-components-with-ai-agents",
+              "publisher": "Bolt Labs (Medium)",
+              "date": "2026-09-17",
+              "summary": "디자이너가 코딩 에이전트로 사내 Storybook 에서 이미 돌아가는 컴포넌트를 만들고, 엔지니어가 티켓을 보고 제품 라이브러리에 그걸 다시 짜던 '두 번 짓기'를 없앤 이야기. 디자이너가 bolt.eu 의 컴포넌트 라이브러리에 직접 쓰고 PR 을 열면 디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API·접근성·구조를 리뷰한다. AGENTS.md 와 작업 순서 스킬이 가드레일. 일상 컴포넌트 전달이 일주일에서 한 시간으로. 리뷰가 일부러 병목이 됐고, '엔지니어 둘'은 게이트가 아니라 관례라는 대가를 스스로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "리뷰",
+          "what": "디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API · 접근성 · 구조를 본다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Design engineering at Bolt: shipping components with AI agents",
+              "url": "https://medium.com/bolt-labs/design-engineering-at-bolt-shipping-components-with-ai-agents",
+              "publisher": "Bolt Labs (Medium)",
+              "date": "2026-09-17",
+              "summary": "디자이너가 코딩 에이전트로 사내 Storybook 에서 이미 돌아가는 컴포넌트를 만들고, 엔지니어가 티켓을 보고 제품 라이브러리에 그걸 다시 짜던 '두 번 짓기'를 없앤 이야기. 디자이너가 bolt.eu 의 컴포넌트 라이브러리에 직접 쓰고 PR 을 열면 디자이너가 Chromatic 에서 시각을, 엔지니어 둘이 API·접근성·구조를 리뷰한다. AGENTS.md 와 작업 순서 스킬이 가드레일. 일상 컴포넌트 전달이 일주일에서 한 시간으로. 리뷰가 일부러 병목이 됐고, '엔지니어 둘'은 게이트가 아니라 관례라는 대가를 스스로 적는다."
+            }
+          ],
+          "gate": "엔지니어 두 명의 승인"
+        }
+      ],
+      "people": "디자이너가 짓고 엔지니어가 지킨다."
+    }
+  }
 }

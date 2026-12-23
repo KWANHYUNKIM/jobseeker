@@ -5,7 +5,7 @@
   "country": "US",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "etsy.com",
   "one_liner": "똑같은 물건이 하나도 없는 시장 — 그래서 데이터도 검색도 하나로 묶이지 않는다",
   "business_model": "팔릴 때마다 몫을 받는다. 2026년 2분기 마켓플레이스 총거래액(GMS)이 26억 달러(+7.5%), 매출이 6억 6,800만 달러, 테이크레이트가 25.9%(전년 대비 130bp 상승)다. 활성 구매자는 약 8,700만 명, 활성 판매자는 570만 명(+5.9%)이고 조정 EBITDA 는 1억 9,500만 달러(마진 29.2%)다.\n\n**이 시장의 성질이 기술을 정한다.** 리스팅이 1억 개가 넘는데 하나하나가 수공예·빈티지라 서로 같지 않다. 대량 생산 카탈로그처럼 SKU 로 묶이지 않으므로 검색은 비슷하지만 딱 맞지는 않은 결과를 내기 쉽고 데이터도 한 덩어리로 다루기 어렵다(재구성). 게다가 이 회사의 데이터는 오래됐다 — 2010년경부터 샤딩된 MySQL 을 유지해 왔고, 지금 테이블 약 1,000개가 샤드 약 1,000개에 흩어져 425TB 이상을 담고 초당 약 170만 요청을 받는다.\n\n도메인 셋을 제품(검색·판매자 도구·결제)으로 자르지 않고 **묶이지 않는 것을 어떻게 다루느냐**로 잘랐다. 샤드로 안 묶이는 데이터, 서로 떼어 놓을 수 없는 실험, SKU 로 안 묶이는 리스팅 — 셋 다 같은 성질의 다른 얼굴이다. 제품으로 가르면 그 공통점이 사라진다(재구성).",
@@ -141,7 +141,34 @@
       ],
       "features": [
         "coupled-anyway-despite-going-slow"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL 샤드 둘 + 기존 매핑 테이블(id → 샤드) 흉내",
+          "Vitess 로컬 클러스터(vttestserver)",
+          "기존 매핑을 읽는 lookup vindex",
+          "요청 비율을 1% → 100% 로 올리는 스위치와 옛 경로 비교 로그",
+          "scatter 질의는 기본 끄기, 허용 목록만"
+        ],
+        "needs": [
+          "MySQL",
+          "Vitess",
+          "Go",
+          "Docker"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Vitess 로 기존 샤딩을 갈아 끼운 국내 회사 사례는 찾지 못했다. Vitess 아키텍처를 소개하는 개인 블로그 글만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "샤드 키 규칙",
+          "lookup 데이터를 어디 둘지(SQLite · 테이블)",
+          "롤백 기준 지표"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "바꾸는 것마다 실험으로 켠다",
@@ -202,7 +229,37 @@
       ],
       "features": [
         "sum-of-parts-is-not-the-whole"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 해시로 A/B 배정하는 실험 SDK",
+          "노출 · 전환 이벤트 수집",
+          "실험별 상승폭 · 신뢰구간 리포트",
+          "모든 실험에서 빠지는 홀드아웃 그룹",
+          "베이즈 축소로 상승폭 할인"
+        ],
+        "needs": [
+          "Python",
+          "PostgreSQL 또는 BigQuery",
+          "이벤트 수집(Segment 등)",
+          "통계 라이브러리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "핵클이 A/B 테스트 · 실험 플랫폼을 팔고 패피스가 핵클 MCP 로 결과 분석을 자동화한 사례를 공개했다. 홀드아웃 · 베이즈 축소까지 하는지는 확인하지 못했다.",
+          "examples": [
+            "핵클",
+            "패피스"
+          ]
+        },
+        "decide": [
+          "홀드아웃 비율 · 기간",
+          "주 지표",
+          "최소 표본"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다",
@@ -271,7 +328,35 @@
       ],
       "features": [
         "relevance-up-engagement-down"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "질의 × 상품 쌍 수백 개 골든 라벨(직접)",
+          "LLM 으로 쌍 수만 개 라벨 넓히기 + 골든과 일치율 확인",
+          "작은 교차 인코더 · 두 타워 모델 학습",
+          "기존 검색(BM25) 상위 결과를 학생 점수로 재정렬",
+          "오프라인 NDCG 와 A/B"
+        ],
+        "needs": [
+          "Python",
+          "OpenSearch 또는 Elasticsearch",
+          "sentence-transformers",
+          "LLM API",
+          "GPU 1장"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "LLM 으로 질의 × 상품 라벨을 넓혀 검색 랭킹을 학습시킨 국내 이커머스 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "관련성 등급 정의(정확 · 부분 · 무관)",
+          "라벨 LLM 과 비용 한도",
+          "재정렬 깊이 · 지연 예산"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1919,6 +2004,332 @@
       "publisher": "Etsy Code as Craft",
       "date": "2025-10-13",
       "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+    },
+    {
+      "title": "Fees & Payments Policy",
+      "url": "https://www.etsy.com/legal/fees/",
+      "publisher": "Etsy",
+      "date": "2026-12",
+      "summary": "Etsy.com 판매자 수수료 — 상품 하나 올릴 때 리스팅 수수료 0.20달러(4개월 유효, 팔리면 자동 갱신 0.20달러), 판매 시 표시가 · 배송비 · 포장비 합의 6.5% 거래 수수료. Etsy Ads · Offsite Ads 광고 수수료는 별도."
     }
-  ]
+  ],
+  "signature": {
+    "name": "LLM 으로 넓힌 검색 관련성 — 골든 라벨 → 교사 → BERT 학생 증류",
+    "what": "사람 둘이 정한 골든 라벨을 LLM 이 하루 수백만 쌍으로 넓히고, 그것을 추가 지연 10ms 미만의 BERT 두 타워 학생으로 증류해 실시간 검색 순위에 넣는다. 서로 같은 것이 없는 1억 개 리스팅에서 원하는 것을 찾아야 팔리고, 팔릴 때마다 몫을 받으므로 거래 수수료에 가장 가까이 닿아 있다.",
+    "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다",
+    "proof": [
+      {
+        "text": "관련성 개선이 GMS · 전환율을 **얼마나** 바꿨는지는 공개하지 않았다(이 사이클에 원문은 봇 차단으로 다시 열지 못했다)",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "사람이 기준을 정하는 골든 라벨",
+        "detail": "관리자 2명이 라벨링하고 불일치율을 추적한다 — 세 모델 모두 여기에 맞춰 평가",
+        "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다"
+      },
+      {
+        "name": "3단 캐스케이드 증류",
+        "detail": "o3 주석자 → Qwen 3 VL 4B 교사(하루 수백만 쌍) → BERT 두 타워 학생(+10ms 미만)",
+        "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다"
+      },
+      {
+        "name": "측정에서 끝내지 않는 네 투입점",
+        "detail": "필터링 · 특성 · 손실 가중 · 부스팅으로 실시간 결과를 바꾼다",
+        "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다"
+      },
+      {
+        "name": "LLM 으로 상품 속성 추출",
+        "detail": "SKU 가 없는 리스팅에서 관련성 판단의 입력을 만든다",
+        "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다"
+      },
+      {
+        "name": "바꾸면 실험으로 켠다",
+        "detail": "홀드아웃으로 총 증분 효과를 잰다",
+        "domain": "바꾸는 것마다 실험으로 켠다"
+      }
+    ],
+    "point": "**LLM 은 사람의 판단을 대체하지 않고 넓힌다.** 비싼 모델은 라벨만 만들고 실시간은 작은 학생이 맡는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "16년 된 샤딩을 데이터를 안 옮기고 갈아 끼운다",
+      "problem": "16년 된 샤딩 MySQL(425TB 이상 · 초당 약 170만 요청)을 데이터를 옮기지 않고 새 라우팅으로 바꿔야 한다",
+      "solution": "Vitess + 커스텀 vindex(SQLite lookup) + 실험 램프",
+      "change": "scatter 질의 약 2초 → 약 20ms (회사 발표)",
+      "revenue": "장애 없이 거래 처리 → 수수료 유지",
+      "stream": "거래 수수료 (마켓플레이스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "바꾸는 것마다 실험으로 켠다",
+      "problem": "팀마다 실험하면 처치끼리 얽혀 개별 상승폭이 부풀려진다",
+      "solution": "약 8% 홀드아웃으로 분기 말 총 증분 효과 측정 · 승자의 저주 할인",
+      "change": "실제로 남는 효과를 안다",
+      "revenue": "GMS 를 늘리는 결정만 남긴다",
+      "stream": "거래 수수료 (마켓플레이스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "1억 개가 서로 다른 물건에서 원하는 것을 찾게 한다",
+      "problem": "1억 개가 서로 달라 검색이 비슷하지만 딱 맞지 않는 결과를 낸다",
+      "solution": "골든 라벨 + LLM 증류 + 속성 추출로 관련성 모델",
+      "change": "관련 결과 ↑ (효과 수치 미공개)",
+      "revenue": "구매 전환 ↑ → 거래 수수료 · 광고 클릭",
+      "stream": "거래 수수료 (마켓플레이스)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "비싼 남의 LLM 은 라벨을 만드는 데만 쓰고, 실시간 검색은 그 라벨로 증류한 작은 자체 모델이 맡는다 — 외부 모델로 가르치고 자체 모델로 서빙하는 혼합형",
+    "agent": {
+      "type": "대화형 에이전트가 아니라 LLM 라벨링 · 속성 추출 배치 파이프라인과 검색 관련성 모델",
+      "loop": "리스팅 · 질의 → (최신 LLM 이 은빛 라벨 생성, 도메인 전문가가 검토 · 프롬프트 수정) → 더 싼 LLM 으로 대규모 추론 → 구조화 속성 · 관련성 라벨 → 작은 모델로 증류해 실시간 검색에 사용",
+      "harness": "자체 배치 파이프라인(추적 · 로그 · 정답 표본 성능 평가 · 경보)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Understanding Etsy's Vast Inventory with LLMs",
+          "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+          "publisher": "Etsy Code as Craft",
+          "date": "2025-10-13",
+          "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "최신 상용 LLM(이름 비공개)",
+        "role": "은빛 라벨(정답 후보) 생성 · 상품 속성 추출",
+        "origin": "제3자 LLM 을 쓴다고 적고 이름은 밝히지 않았다",
+        "kind": "external",
+        "provider": "비공개(제3자 LLM 제공사)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Understanding Etsy's Vast Inventory with LLMs",
+            "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+            "publisher": "Etsy Code as Craft",
+            "date": "2025-10-13",
+            "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+          }
+        ]
+      },
+      {
+        "name": "o3",
+        "role": "검색 관련성 주석자(교사의 교사)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "How Etsy Uses LLMs to Improve Search Relevance",
+            "url": "https://www.etsy.com/codeascraft/how-etsy-uses-llms-to-improve-search-relevance",
+            "publisher": "Etsy Code as Craft",
+            "date": "2026-01-16",
+            "summary": "검색 결과가 '비슷하지만 딱 맞지는 않은' 문제를 LLM 으로 다룬다."
+          }
+        ]
+      },
+      {
+        "name": "Qwen 3 VL 4B(미세조정)",
+        "role": "하루 수백만 질의-리스팅 쌍 라벨링(vLLM 으로 서빙)",
+        "origin": "오픈 모델을 사람 골든 라벨에 맞춰 미세조정",
+        "kind": "tuned",
+        "provider": "Alibaba(Qwen) 기반, Etsy 가 조정",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "How Etsy Uses LLMs to Improve Search Relevance",
+            "url": "https://www.etsy.com/codeascraft/how-etsy-uses-llms-to-improve-search-relevance",
+            "publisher": "Etsy Code as Craft",
+            "date": "2026-01-16",
+            "summary": "검색 결과가 '비슷하지만 딱 맞지는 않은' 문제를 LLM 으로 다룬다."
+          }
+        ]
+      },
+      {
+        "name": "BERT 두 타워 학생 모델",
+        "role": "실시간 검색 관련성 판정(추가 지연 10ms 미만)",
+        "origin": "교사에서 증류해 자체 학습",
+        "kind": "own",
+        "provider": "Etsy",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "How Etsy Uses LLMs to Improve Search Relevance",
+            "url": "https://www.etsy.com/codeascraft/how-etsy-uses-llms-to-improve-search-relevance",
+            "publisher": "Etsy Code as Craft",
+            "date": "2026-01-16",
+            "summary": "검색 결과가 '비슷하지만 딱 맞지는 않은' 문제를 LLM 으로 다룬다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사람이 먼저 무엇이 좋은 결과인지 골든 라벨을 만들고, LLM 은 그 기준에 맞춰 넓히는 데 쓴다",
+      "사람 라벨도 틀리므로 최신 LLM 의 은빛 라벨을 전문가가 검토해 정답 세트를 키운다",
+      "큰 모델 → 작은 미세조정 모델 → 실시간용 작은 모델로 단계를 내려 비용과 지연을 맞춘다",
+      "배치마다 정답 표본으로 정밀도 · 재현율을 다시 재서 제3자 모델이 나빠지지 않았는지 운영 전에 확인한다"
+    ],
+    "process": {
+      "summary": "사람 라벨 → 최신 LLM 은빛 라벨 → 전문가 검토 · 프롬프트 반복 → 확장 가능한 LLM 평가 · 대규모 추론 → 성능 감시",
+      "kind": "마켓플레이스",
+      "steps": [
+        {
+          "name": "사람 라벨",
+          "what": "외부 라벨링 업체로 사람 주석 데이터를 모아 정밀도 · 재현율 기준선을 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "은빛 라벨",
+          "what": "최신 LLM 으로 정답 후보 라벨을 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "전문가 검토",
+          "what": "Etsy 도메인 전문가가 은빛 라벨을 보고 프롬프트를 고친다",
+          "gate": "은빛 라벨 품질 확신",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "대규모 추론",
+          "what": "더 확장 가능한 LLM 을 큰 정답 세트로 평가한 뒤 1억 개 넘는 리스팅에 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "성능 감시",
+          "what": "정답 표본으로 지표를 다시 재 기준선과 비교하고 경보를 건다",
+          "gate": "기준선 대비 성능 유지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        }
+      ],
+      "people": "상품 · 머천다이징 · 분류 체계 담당이 맥락을 만들고 전문가가 라벨을 검토한다. LLM 은 라벨과 속성을 대량으로 만든다."
+    },
+    "money": {
+      "unit": "판매 건당 거래 수수료와 리스팅 수수료(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "리스팅 1건 0.20달러, 판매 시 표시가 · 배송비 · 포장비 합의 6.5% 거래 수수료, 광고는 별도",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fees & Payments Policy",
+              "url": "https://www.etsy.com/legal/fees/",
+              "publisher": "Etsy",
+              "date": "2026-12",
+              "summary": "Etsy.com 판매자 수수료 — 상품 하나 올릴 때 리스팅 수수료 0.20달러(4개월 유효, 팔리면 자동 갱신 0.20달러), 판매 시 표시가 · 배송비 · 포장비 합의 6.5% 거래 수수료. Etsy Ads · Offsite Ads 광고 수수료는 별도."
+            }
+          ]
+        },
+        {
+          "text": "2026년 2분기 GMS 26억 달러, 매출 6억 6,800만 달러, 테이크레이트 25.9%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Etsy Q2 2026 earnings",
+              "url": "https://investors.etsy.com/",
+              "publisher": "Etsy IR",
+              "date": "2026-08",
+              "summary": "2026년 2분기 마켓플레이스 GMS 26억 달러(+7.5%), 매출 6억 6,800만 달러, 테이크레이트 25.9%(+130bp), 활성 구매자 약 8,700만 명, 활성 판매자 570만 명(+5.9%), 조정 EBITDA 1억 9,500만 달러(마진 29.2%)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "제3자 LLM 추론료 — 비싼 모델은 라벨 생성에만 쓰고 대량 추론은 더 싼 모델로 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "라벨링 업체 비용(사람 주석)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understanding Etsy's Vast Inventory with LLMs",
+              "url": "https://www.etsy.com/codeascraft/understanding-etsyas-vast-inventory-with-llms",
+              "publisher": "Etsy Code as Craft",
+              "date": "2025-10-13",
+              "summary": "1억 개가 넘는 리스팅에서 상품 속성을 뽑아내는 데 LLM 을 쓴다."
+            }
+          ]
+        }
+      ],
+      "margin": "검색이 좋아져 거래가 늘면 6.5% 거래 수수료로 돌아온다. 실시간 추론을 작은 자체 모델로 돌려 LLM 원가가 요청 수에 비례하지 않게 했다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "50달러 상품(배송비 포함)이 팔리면 거래 수수료 6.5% = 3.25달러, 리스팅 수수료를 더하면 3.45달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Fees & Payments Policy",
+              "url": "https://www.etsy.com/legal/fees/",
+              "publisher": "Etsy",
+              "date": "2026-12",
+              "summary": "Etsy.com 판매자 수수료 — 상품 하나 올릴 때 리스팅 수수료 0.20달러(4개월 유효, 팔리면 자동 갱신 0.20달러), 판매 시 표시가 · 배송비 · 포장비 합의 6.5% 거래 수수료. Etsy Ads · Offsite Ads 광고 수수료는 별도."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 로 만든 속성 · 관련성은 무료로 깔고, 판매자 광고(Etsy Ads)의 정확도를 올려 광고 수입으로 회수한다(사이트의 해석)"
+      ]
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "neon.com",
   "one_liner": "쓰지 않으면 0 이 되는 Postgres — 데이터베이스를 사람이 아니라 에이전트가 만드는 시대를 겨냥한다",
   "business_model": "서버리스 Postgres 를 사용량으로 판다. 컴퓨트는 CU-시간으로 재고(1 CU = 1 vCPU + 4GB RAM) 저장은 따로 받는다. 이 회사를 정의하는 기능은 **쓰지 않으면 0 이 되는 것**이다 — 기본 5분 유휴 뒤 컴퓨트가 정지하고 저장만 과금된다.\n\n그렇게 만든 이유가 고객이 바뀐 데 있다. 회사의 내부 텔레메트리에 따르면 이 플랫폼에 만들어진 데이터베이스의 80% 이상을 사람이 아니라 AI 에이전트가 자동으로 만들었다. 만드는 주체가 바뀌면 요구도 바뀐다 — 켜 두는 값이 싸야 하고 만드는 일이 즉각적이어야 한다(뒤쪽은 재구성).\n\n2025년 5월 Databricks 가 약 10억 달러에 인수했고 지금은 Lakebase 라는 이름으로 그 플랫폼에 들어가 있다. 이 엔진의 Databricks 항목에 있는 세이프키퍼와 페이지서버가 여기서 온 구조다 — 두 회사를 별개 사례로 세면 안 된다. 인수 뒤 가격이 내렸다. 컴퓨트가 15~25%, 저장이 GB-월 1.75달러에서 0.35달러로 내려갔고 무료 플랜 컴퓨트가 월 50 CU-시간에서 100 으로 늘었다.",
@@ -154,7 +154,91 @@
       "features": [
         "log-is-the-database",
         "memory-is-only-a-cache"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/neon/wal-s3-architecture.webp",
+          "caption": "**계산과 저장의 분리** — 컴퓨트(RAM · NVMe 캐시)는 버려도 되고, WAL 은 safekeeper 정족수로 커밋돼 pageserver · 오브젝트 저장소에 남는다",
+          "source": {
+            "title": "WAL + S3: Lakebase storage for the era of agents",
+            "url": "https://neon.com/blog/wal-s3-lakebase-storage-for-the-era-of-agents",
+            "publisher": "Neon",
+            "date": "2026-08-24",
+            "summary": "읽기가 키와 LSN 을 대면 저장 시스템이 그 시점에 그 키를 덮는 가장 가까운 레이어를 찾아야 하는데, 수천만 개 레이어에서 그건 기하 문제다. 선형 스캔은 너무 느리고 R-트리는 포함 질의에 답하며 세그먼트 트리는 좌표 공간 크기에 따라 확장해 맞지 않았다. 각 LSN 의 과거 루트를 유지하는 영속 이진 탐색 트리를 써서 현재 읽기와 과거 읽기가 같은 비용을 갖게 했다."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/wal-commit-path.webp",
+          "caption": "**쓰기 경로** — 트랜잭션의 WAL 이 safekeeper 에 커밋되고 pageserver 가 페이지를 만들어 낸다",
+          "source": {
+            "title": "WAL + S3: Lakebase storage for the era of agents",
+            "url": "https://neon.com/blog/wal-s3-lakebase-storage-for-the-era-of-agents",
+            "publisher": "Neon",
+            "date": "2026-08-24",
+            "summary": "읽기가 키와 LSN 을 대면 저장 시스템이 그 시점에 그 키를 덮는 가장 가까운 레이어를 찾아야 하는데, 수천만 개 레이어에서 그건 기하 문제다. 선형 스캔은 너무 느리고 R-트리는 포함 질의에 답하며 세그먼트 트리는 좌표 공간 크기에 따라 확장해 맞지 않았다. 각 LSN 의 과거 루트를 유지하는 영속 이진 탐색 트리를 써서 현재 읽기와 과거 읽기가 같은 비용을 갖게 했다."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/cache-hierarchy.jpg",
+          "caption": "**읽기 캐시 계층** — 버퍼 풀 → 로컬 파일 캐시 → PageServer → 오브젝트 저장소",
+          "source": {
+            "title": "Improving Lakebase Postgres Compute Cache on Neon, Part 1",
+            "url": "https://neon.com/blog/improving-lakebase-compute-cache-part-1",
+            "publisher": "Neon Blog",
+            "date": "2026-09-09",
+            "summary": "분리형 저장에서는 컴퓨트 메모리가 곧 캐시다. 표준 Postgres 는 공유 버퍼 + OS 페이지 캐시라 이중 버퍼링(1GB 캐시에 2GB 램)이고 OS 는 Postgres 내부를 모른다. Lakebase 는 읽기가 OS 파일시스템을 안 지나고, 공유 버퍼는 재시작 없이 못 바꾸는 정적 설정이며, 연결마다 프로세스라 공유 버퍼가 클수록 연결마다 메모리 관리 비용이 든다. 그래서 출시 때부터 로컬 NVMe 의 로컬 파일 캐시(LFC)가 자동 확장 캐시 노릇을 했고 공유 버퍼는 최소 CU 기준으로 보수적으로 최대 1GB, LFC 가 나머지(DRAM 75% 까지)를 맡았다 — 큰 작업 집합에서는 대부분의 적중이 느린 LFC 를 지났다. 목표는 작업량에 따라 자동 확장하는 동적 공유 버퍼(DRAM 75% 까지)이고, 고정 크기 컴퓨트부터 공유 버퍼를 75% 로 키웠다. 막는 것은 프로세스별 페이지 테이블: 4KB 페이지면 공유 버퍼 1GB 당 프로세스마다 262,144 항목, 32GB·백엔드 512 개면 약 43억 항목·약 32GB 페이지 테이블이고 TLB 도 넘친다. 명시적 2MB HugeTLB(투명 huge page 대신)를 호스트·하이퍼바이저·게스트 커널 전체에 일관되게 넣고 기동 때 남는 huge page 를 돌려준다. 벤치마크에서 꼬리 읽기 지연 최대 약 40%, CPU 최대 약 30% 감소. 운영 엔드포인트: 블록 접근 초당 2배, 스토리지 GetPage 초당 약 8K→1.5K, 처리량 약 43% 증가, 캐시 적중률 거의 100%, CPU 20코어→4. 지역별 단계 배포. 자동 확장 컴퓨트는 huge page 를 게스트에 늘리고 줄이는 프로토콜과 함께 2편에서. LFC 현 형태는 은퇴 예정."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/cache-path-before-after.jpg",
+          "caption": "**전: 공유 버퍼 1GB 고정** — 후: 메모리의 75% 까지 공유 버퍼, NVMe 는 중복 없는 전용 캐시",
+          "source": {
+            "title": "Improving Lakebase Postgres Compute Cache on Neon, Part 1",
+            "url": "https://neon.com/blog/improving-lakebase-compute-cache-part-1",
+            "publisher": "Neon Blog",
+            "date": "2026-09-09",
+            "summary": "분리형 저장에서는 컴퓨트 메모리가 곧 캐시다. 표준 Postgres 는 공유 버퍼 + OS 페이지 캐시라 이중 버퍼링(1GB 캐시에 2GB 램)이고 OS 는 Postgres 내부를 모른다. Lakebase 는 읽기가 OS 파일시스템을 안 지나고, 공유 버퍼는 재시작 없이 못 바꾸는 정적 설정이며, 연결마다 프로세스라 공유 버퍼가 클수록 연결마다 메모리 관리 비용이 든다. 그래서 출시 때부터 로컬 NVMe 의 로컬 파일 캐시(LFC)가 자동 확장 캐시 노릇을 했고 공유 버퍼는 최소 CU 기준으로 보수적으로 최대 1GB, LFC 가 나머지(DRAM 75% 까지)를 맡았다 — 큰 작업 집합에서는 대부분의 적중이 느린 LFC 를 지났다. 목표는 작업량에 따라 자동 확장하는 동적 공유 버퍼(DRAM 75% 까지)이고, 고정 크기 컴퓨트부터 공유 버퍼를 75% 로 키웠다. 막는 것은 프로세스별 페이지 테이블: 4KB 페이지면 공유 버퍼 1GB 당 프로세스마다 262,144 항목, 32GB·백엔드 512 개면 약 43억 항목·약 32GB 페이지 테이블이고 TLB 도 넘친다. 명시적 2MB HugeTLB(투명 huge page 대신)를 호스트·하이퍼바이저·게스트 커널 전체에 일관되게 넣고 기동 때 남는 huge page 를 돌려준다. 벤치마크에서 꼬리 읽기 지연 최대 약 40%, CPU 최대 약 30% 감소. 운영 엔드포인트: 블록 접근 초당 2배, 스토리지 GetPage 초당 약 8K→1.5K, 처리량 약 43% 증가, 캐시 적중률 거의 100%, CPU 20코어→4. 지역별 단계 배포. 자동 확장 컴퓨트는 huge page 를 게스트에 늘리고 줄이는 프로토콜과 함께 2편에서. LFC 현 형태는 은퇴 예정."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/shared-buffer-hit-rate.jpg",
+          "caption": "**공유 버퍼 적중률** — 바꾼 뒤 평균 70.73% 에서 99.22% 로(그래프 범례)",
+          "source": {
+            "title": "Improving Lakebase Postgres Compute Cache on Neon, Part 1",
+            "url": "https://neon.com/blog/improving-lakebase-compute-cache-part-1",
+            "publisher": "Neon Blog",
+            "date": "2026-09-09",
+            "summary": "분리형 저장에서는 컴퓨트 메모리가 곧 캐시다. 표준 Postgres 는 공유 버퍼 + OS 페이지 캐시라 이중 버퍼링(1GB 캐시에 2GB 램)이고 OS 는 Postgres 내부를 모른다. Lakebase 는 읽기가 OS 파일시스템을 안 지나고, 공유 버퍼는 재시작 없이 못 바꾸는 정적 설정이며, 연결마다 프로세스라 공유 버퍼가 클수록 연결마다 메모리 관리 비용이 든다. 그래서 출시 때부터 로컬 NVMe 의 로컬 파일 캐시(LFC)가 자동 확장 캐시 노릇을 했고 공유 버퍼는 최소 CU 기준으로 보수적으로 최대 1GB, LFC 가 나머지(DRAM 75% 까지)를 맡았다 — 큰 작업 집합에서는 대부분의 적중이 느린 LFC 를 지났다. 목표는 작업량에 따라 자동 확장하는 동적 공유 버퍼(DRAM 75% 까지)이고, 고정 크기 컴퓨트부터 공유 버퍼를 75% 로 키웠다. 막는 것은 프로세스별 페이지 테이블: 4KB 페이지면 공유 버퍼 1GB 당 프로세스마다 262,144 항목, 32GB·백엔드 512 개면 약 43억 항목·약 32GB 페이지 테이블이고 TLB 도 넘친다. 명시적 2MB HugeTLB(투명 huge page 대신)를 호스트·하이퍼바이저·게스트 커널 전체에 일관되게 넣고 기동 때 남는 huge page 를 돌려준다. 벤치마크에서 꼬리 읽기 지연 최대 약 40%, CPU 최대 약 30% 감소. 운영 엔드포인트: 블록 접근 초당 2배, 스토리지 GetPage 초당 약 8K→1.5K, 처리량 약 43% 증가, 캐시 적중률 거의 100%, CPU 20코어→4. 지역별 단계 배포. 자동 확장 컴퓨트는 huge page 를 게스트에 늘리고 줄이는 프로토콜과 함께 2편에서. LFC 현 형태는 은퇴 예정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Postgres WAL 을 실시간으로 S3 호환 저장소에 올린다(WAL-G 등)",
+          "기준 백업 + WAL 로 특정 시점 복구 스크립트",
+          "특정 LSN 에서 새 인스턴스를 띄워 '브랜치'처럼 쓰기",
+          "브랜치 목록 · 생성 API",
+          "복구 · 생성 시간 측정"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "WAL-G 또는 pgBackRest",
+          "S3 호환 저장소",
+          "Docker"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "WAL 을 객체 저장소에 두고 특정 시점에서 브랜치를 띄우는 국내 Postgres 서비스는 찾지 못했다(Neon · Supabase 소개 글만 나옴).",
+          "examples": []
+        },
+        "decide": [
+          "페이지 서버를 직접 만들지, 복구 기반으로 흉내만 낼지(Neon 은 오픈소스라 그대로 쓸 수도 있다)",
+          "보관 기간과 저장 비용",
+          "브랜치 정리 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "쓰지 않을 때 0 으로 내린다",
@@ -223,7 +307,72 @@
       ],
       "features": [
         "sizing-is-an-old-pattern"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/neon/autoscaling-sample-hour.webp",
+          "caption": "**한 시간의 CU 변화** — 데이터베이스마다 컴퓨트 크기가 분 단위로 오르내린다",
+          "source": {
+            "title": "Autoscaling Lakebase Postgres",
+            "url": "https://neon.com/blog/autoscaling-lakebase-postgres",
+            "publisher": "Neon",
+            "date": "2026-08-31",
+            "summary": "워크로드를 알기 전에 인스턴스 크기를 고르는 것은 낡은 패턴이라며, CPU 부하·메모리 사용·컴퓨트 캐시 워킹셋 세 신호의 최댓값으로 목표 CU 를 정해 도는 VM 의 CPU 와 메모리를 Postgres 를 끊지 않고 조정한다. 평균 운영 데이터베이스가 한 달에 32,016번, 약 81초에 한 번 컴퓨트 크기를 바꾼다."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/working-set-plateau-jump.webp",
+          "caption": "**워킹셋 추정** — HyperLogLog 창 길이에 따라 워킹셋이 평평하다가 무거운 작업에서 뛴다",
+          "source": {
+            "title": "Autoscaling Lakebase Postgres",
+            "url": "https://neon.com/blog/autoscaling-lakebase-postgres",
+            "publisher": "Neon",
+            "date": "2026-08-31",
+            "summary": "워크로드를 알기 전에 인스턴스 크기를 고르는 것은 낡은 패턴이라며, CPU 부하·메모리 사용·컴퓨트 캐시 워킹셋 세 신호의 최댓값으로 목표 CU 를 정해 도는 VM 의 CPU 와 메모리를 Postgres 를 끊지 않고 조정한다. 평균 운영 데이터베이스가 한 달에 32,016번, 약 81초에 한 번 컴퓨트 크기를 바꾼다."
+          }
+        },
+        {
+          "src": "/reveng/img/neon/working-set-projection.webp",
+          "caption": "**워킹셋 예측** — 늘어나는 기울기로 앞으로 필요한 캐시 크기를 내다본다",
+          "source": {
+            "title": "Autoscaling Lakebase Postgres",
+            "url": "https://neon.com/blog/autoscaling-lakebase-postgres",
+            "publisher": "Neon",
+            "date": "2026-08-31",
+            "summary": "워크로드를 알기 전에 인스턴스 크기를 고르는 것은 낡은 패턴이라며, CPU 부하·메모리 사용·컴퓨트 캐시 워킹셋 세 신호의 최댓값으로 목표 CU 를 정해 도는 VM 의 CPU 와 메모리를 Postgres 를 끊지 않고 조정한다. 평균 운영 데이터베이스가 한 달에 32,016번, 약 81초에 한 번 컴퓨트 크기를 바꾼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "컨테이너 하나에 Postgres 를 띄우고 CPU · 메모리 지표를 5초마다 수집",
+          "필요 CU 를 max(CPU, 메모리) 로 계산해 cgroup 한도를 바꾼다",
+          "연결이 5분 없으면 컨테이너를 멈추고, 접속이 오면 프록시가 깨운다",
+          "깨우는 데 걸리는 시간 측정",
+          "CU-초 사용량을 기록해 청구표 만들기"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Docker 또는 Firecracker",
+          "cgroup v2",
+          "PgBouncer 또는 자체 프록시",
+          "Prometheus"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드가 '이용 패턴에 따라 자동으로 스펙과 용량을 최적화'하는 완전관리형 서버리스 데이터베이스를 출시했다. 쓰지 않을 때 0 으로 내리고 프록시가 깨우는지는 공개 자료로 확인하지 못했다.",
+          "examples": [
+            "네이버클라우드"
+          ]
+        },
+        "decide": [
+          "유휴 판정 시간(기본 5분)",
+          "확장 · 축소의 빈도 제한",
+          "콜드 스타트를 사용자에게 어떻게 숨길지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1611,6 +1760,211 @@
       "publisher": "Neon Blog",
       "date": "2026-09-09",
       "summary": "분리형 저장에서는 컴퓨트 메모리가 곧 캐시다. 표준 Postgres 는 공유 버퍼 + OS 페이지 캐시라 이중 버퍼링(1GB 캐시에 2GB 램)이고 OS 는 Postgres 내부를 모른다. Lakebase 는 읽기가 OS 파일시스템을 안 지나고, 공유 버퍼는 재시작 없이 못 바꾸는 정적 설정이며, 연결마다 프로세스라 공유 버퍼가 클수록 연결마다 메모리 관리 비용이 든다. 그래서 출시 때부터 로컬 NVMe 의 로컬 파일 캐시(LFC)가 자동 확장 캐시 노릇을 했고 공유 버퍼는 최소 CU 기준으로 보수적으로 최대 1GB, LFC 가 나머지(DRAM 75% 까지)를 맡았다 — 큰 작업 집합에서는 대부분의 적중이 느린 LFC 를 지났다. 목표는 작업량에 따라 자동 확장하는 동적 공유 버퍼(DRAM 75% 까지)이고, 고정 크기 컴퓨트부터 공유 버퍼를 75% 로 키웠다. 막는 것은 프로세스별 페이지 테이블: 4KB 페이지면 공유 버퍼 1GB 당 프로세스마다 262,144 항목, 32GB·백엔드 512 개면 약 43억 항목·약 32GB 페이지 테이블이고 TLB 도 넘친다. 명시적 2MB HugeTLB(투명 huge page 대신)를 호스트·하이퍼바이저·게스트 커널 전체에 일관되게 넣고 기동 때 남는 huge page 를 돌려준다. 벤치마크에서 꼬리 읽기 지연 최대 약 40%, CPU 최대 약 30% 감소. 운영 엔드포인트: 블록 접근 초당 2배, 스토리지 GetPage 초당 약 8K→1.5K, 처리량 약 43% 증가, 캐시 적중률 거의 100%, CPU 20코어→4. 지역별 단계 배포. 자동 확장 컴퓨트는 huge page 를 게스트에 늘리고 줄이는 프로토콜과 함께 2편에서. LFC 현 형태는 은퇴 예정."
+    },
+    {
+      "title": "Neon docs index (llms.txt)",
+      "url": "https://neon.com/docs/llms.txt",
+      "publisher": "Neon",
+      "date": "2026-12-23",
+      "summary": "Neon 을 앱과 에이전트를 위한 서버리스 백엔드로 소개한다 — Postgres·인증·Data API·오브젝트 저장·함수·LLM 용 AI Gateway. 에이전트를 붙이는 Neon MCP 서버와 AI·에이전트 문서 26편이 따로 있다."
+    },
+    {
+      "title": "Neon Pricing Plans",
+      "url": "https://neon.com/pricing",
+      "publisher": "Neon",
+      "date": "2026-12-23",
+      "summary": "무료·Launch·Scale 요금제. Launch 의 컴퓨트는 CU-시간당 0.106달러, Scale 은 0.222달러, 저장은 GB-월 0.35달러, 브랜치는 월 1.50달러. 에이전트 백엔드 100개 예시가 월 94달러(모델 사용료 제외)로 적혀 있다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델을 만들지 않고 AI 에이전트가 쓰는 백엔드(Postgres · MCP 서버 · AI Gateway)를 판다 — AI 는 고객 쪽에 있다",
+    "agent": {
+      "type": "고객의 AI 에이전트가 데이터베이스를 만들고 쓰는 플랫폼",
+      "loop": "에이전트 → Neon MCP 서버 · API → 브랜치 · 데이터베이스 생성 → 쓰지 않으면 0 으로 정지",
+      "harness": "해당 없음(고객 에이전트를 받는 쪽)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Neon docs index (llms.txt)",
+          "url": "https://neon.com/docs/llms.txt",
+          "publisher": "Neon",
+          "date": "2026-12-23",
+          "summary": "Neon 을 앱과 에이전트를 위한 서버리스 백엔드로 소개한다 — Postgres·인증·Data API·오브젝트 저장·함수·LLM 용 AI Gateway. 에이전트를 붙이는 Neon MCP 서버와 AI·에이전트 문서 26편이 따로 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고르는 LLM(AI Gateway 경유)",
+        "role": "고객 앱 · 에이전트의 추론",
+        "origin": "Neon 자체 모델 없음 — 게이트웨이로 외부 모델을 잇는다",
+        "kind": "external",
+        "provider": "고객이 고른 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Neon docs index (llms.txt)",
+            "url": "https://neon.com/docs/llms.txt",
+            "publisher": "Neon",
+            "date": "2026-12-23",
+            "summary": "Neon 을 앱과 에이전트를 위한 서버리스 백엔드로 소개한다 — Postgres·인증·Data API·오브젝트 저장·함수·LLM 용 AI Gateway. 에이전트를 붙이는 Neon MCP 서버와 AI·에이전트 문서 26편이 따로 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트가 분당 여러 개를 만들어도 되게 브랜치를 포인터 하나로 만든다",
+      "유휴 컴퓨트를 0 으로 내려 산발적으로 쓰는 수천 개 데이터베이스를 싸게 둔다"
+    ],
+    "money": {
+      "unit": "CU-시간 · GB-월 · 브랜치-월 사용량",
+      "price": [
+        {
+          "text": "Launch 컴퓨트 CU-시간 0.106달러, Scale 0.222달러, 저장 GB-월 0.35달러, 브랜치 월 1.50달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Neon Pricing Plans",
+              "url": "https://neon.com/pricing",
+              "publisher": "Neon",
+              "date": "2026-12-23",
+              "summary": "무료·Launch·Scale 요금제. Launch 의 컴퓨트는 CU-시간당 0.106달러, Scale 은 0.222달러, 저장은 GB-월 0.35달러, 브랜치는 월 1.50달러. 에이전트 백엔드 100개 예시가 월 94달러(모델 사용료 제외)로 적혀 있다."
+            }
+          ]
+        },
+        {
+          "text": "에이전트 백엔드 100개 예시가 Launch 에서 월 94달러(모델 사용료 제외)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Neon Pricing Plans",
+              "url": "https://neon.com/pricing",
+              "publisher": "Neon",
+              "date": "2026-12-23",
+              "summary": "무료·Launch·Scale 요금제. Launch 의 컴퓨트는 CU-시간당 0.106달러, Scale 은 0.222달러, 저장은 GB-월 0.35달러, 브랜치는 월 1.50달러. 에이전트 백엔드 100개 예시가 월 94달러(모델 사용료 제외)로 적혀 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "S3 저장과 켜져 있는 컴퓨트",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Neon Pricing Plans",
+              "url": "https://neon.com/pricing",
+              "publisher": "Neon",
+              "date": "2026-12-23",
+              "summary": "무료·Launch·Scale 요금제. Launch 의 컴퓨트는 CU-시간당 0.106달러, Scale 은 0.222달러, 저장은 GB-월 0.35달러, 브랜치는 월 1.50달러. 에이전트 백엔드 100개 예시가 월 94달러(모델 사용료 제외)로 적혀 있다."
+            }
+          ]
+        }
+      ],
+      "margin": "정지한 컴퓨트는 0달러라 원가도 매출도 쓴 만큼만 생긴다.",
+      "calc": [
+        {
+          "text": "에이전트 백엔드 하나당 월 약 0.94달러(94달러 ÷ 100)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Neon Pricing Plans",
+              "url": "https://neon.com/pricing",
+              "publisher": "Neon",
+              "date": "2026-12-23",
+              "summary": "무료·Launch·Scale 요금제. Launch 의 컴퓨트는 CU-시간당 0.106달러, Scale 은 0.222달러, 저장은 GB-월 0.35달러, 브랜치는 월 1.50달러. 에이전트 백엔드 100개 예시가 월 94달러(모델 사용료 제외)로 적혀 있다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "에이전트 플랫폼에 데이터베이스 하나당 1달러 남짓으로 판다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "세 신호로 CU 를 정하는 자동 확장과 쓰지 않으면 0 으로 내리는 컴퓨트",
+    "what": "autoscaler-agent 가 CPU 부하 · 메모리 · 컴퓨트 캐시 워킹셋을 각각 재서 goalCU = max(셋)으로 컴퓨트 크기를 바꾸고, 기본 5분 유휴 뒤에는 컴퓨트를 멈춰 저장만 과금한다. Neon 은 CU-시간으로 값을 받으므로 크기를 맞추고 멈추는 이 기술이 곧 청구서이고, 에이전트가 수천 개 데이터베이스를 만들어도 감당되는 이유다.",
+    "domain": "쓰지 않을 때 0 으로 내린다",
+    "proof": [
+      {
+        "text": "평균 운영 데이터베이스가 한 달에 **32,016 번, 약 81 초에 한 번** 컴퓨트 크기를 바꾼다 — 사람이 크기를 미리 고르는 방식으로는 맞출 수 없다는 근거",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Autoscaling Lakebase Postgres",
+            "url": "https://neon.com/blog/autoscaling-lakebase-postgres",
+            "publisher": "Neon",
+            "date": "2026-08-31",
+            "summary": "워크로드를 알기 전에 인스턴스 크기를 고르는 것은 낡은 패턴이라며, CPU 부하·메모리 사용·컴퓨트 캐시 워킹셋 세 신호의 최댓값으로 목표 CU 를 정해 도는 VM 의 CPU 와 메모리를 Postgres 를 끊지 않고 조정한다. 평균 운영 데이터베이스가 한 달에 32,016번, 약 81초에 한 번 컴퓨트 크기를 바꾼다."
+          }
+        ]
+      },
+      {
+        "text": "플랫폼에 만들어진 데이터베이스의 **80% 이상을 AI 에이전트**가 자동으로 만들었다(인수 발표)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Databricks Agrees to Acquire Neon to Deliver Serverless Postgres for Developers + AI Agents",
+            "url": "https://www.prnewswire.com/news-releases/databricks-agrees-to-acquire-neon-to-deliver-serverless-postgres-for-developers--ai-agents-302454992.html",
+            "publisher": "Databricks (PR Newswire)",
+            "date": "2025-05",
+            "summary": "Databricks 가 약 10억 달러에 Neon 인수를 합의했다. Neon 의 내부 텔레메트리에서 그 플랫폼에 프로비저닝된 데이터베이스의 80% 이상이 사람이 아니라 AI 에이전트에 의해 자동으로 만들어졌다는 것이 확인됐다."
+          }
+        ]
+      },
+      {
+        "text": "자동 확장 · 0 으로 내리기가 매출이나 고객 비용을 얼마나 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "CPU 1분 부하 · VM 메모리를 5초마다 읽는다",
+        "detail": "각 신호가 요구하는 CU 를 따로 계산",
+        "domain": "쓰지 않을 때 0 으로 내린다"
+      },
+      {
+        "name": "vm-monitor 가 Postgres 메모리를 100ms 마다 본다",
+        "detail": "갑자기 터지는 메모리를 먼저 잡는다",
+        "domain": "쓰지 않을 때 0 으로 내린다"
+      },
+      {
+        "name": "HyperLogLog 로 캐시 워킹셋을 어림해 세 번째 신호로",
+        "detail": "캐시에 안 들어가 느려지는 경우를 CPU · 메모리만으로는 못 본다",
+        "domain": "쓰지 않을 때 0 으로 내린다"
+      },
+      {
+        "name": "goalCU = max(cpu, mem, lfc)",
+        "detail": "평균이면 한 신호의 부족이 가려진다",
+        "domain": "쓰지 않을 때 0 으로 내린다"
+      },
+      {
+        "name": "유휴 5분 뒤 컴퓨트 정지, 저장은 WAL + S3 에 남는다",
+        "detail": "계산과 저장을 떼어 놓았기에 0 으로 내릴 수 있다",
+        "domain": "저장을 계산과 떼어 놓는다"
+      }
+    ],
+    "point": "크기를 고르는 일을 사용자에게서 빼앗았다. **저장을 떼어 놓은 구조**가 있어야 컴퓨트를 마음대로 늘리고 줄이고 끌 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "저장을 계산과 떼어 놓는다",
+      "problem": "에이전트가 데이터베이스를 분당 몇 개씩 만드는데 페이지를 복사하는 방식으로는 비싸고 느리다",
+      "solution": "WAL 을 진실로 S3 에 쌓고, 브랜치는 LSN 포인터 하나, 컴퓨트 메모리는 캐시로만",
+      "change": "만드는 일이 즉각적이고 저장이 싸다(GB-월 0.35달러)",
+      "revenue": "쓴 만큼 저장 매출 + 에이전트 고객 확보",
+      "stream": "저장",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "쓰지 않을 때 0 으로 내린다",
+      "problem": "워크로드를 알기 전에 인스턴스 크기를 고르면 컴퓨트를 낭비하거나 모자란다",
+      "solution": "세 신호 max 로 자동 확장 + 5분 유휴 뒤 0 으로",
+      "change": "81초마다 바뀌는 수요에 크기가 맞고, 쉬는 데이터베이스는 값이 0",
+      "revenue": "CU-시간 과금이 실제 사용에 맞아 수천 개 데이터베이스를 쓰는 고객을 받는다",
+      "stream": "컴퓨트 (CU-시간)",
+      "confidence": "inferred"
     }
   ]
 }

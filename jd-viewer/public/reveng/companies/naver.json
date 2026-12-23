@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "검색",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "검색 지면에서 광고와 커머스로 돈을 버는 한국의 관문 포털",
   "business_model": "사용자가 무엇을 찾는지 아는 대가로 광고를 판다. 2025년 연결 매출 12조 350억 중 서치플랫폼이 4조 1,689억(약 34.6%)으로 가장 크고, 커머스 3조 6,884억(30.7%)·콘텐츠 1조 8,992억(15.8%)·핀테크 1조 6,907억(14.1%)·엔터프라이즈 5,878억(4.9%)이 뒤를 잇는다. 토스가 '돈이 오간 기록'을 다룬다면 네이버는 '무엇을 보여줄지의 판단'을 판다 — 검색 결과 한 화면이 사용자 만족과 광고 수익 양쪽의 전장이다.",
   "revenue_total": "2025년 연결 매출 12조 350억",
@@ -84,7 +84,7 @@
           "summary": "연간 매출 12조 350억, 부문별 서치플랫폼 4조 1,689억·커머스 3조 6,884억·콘텐츠 1조 8,992억·핀테크 1조 6,907억·엔터프라이즈 5,878억."
         }
       ],
-      "share": 14.0,
+      "share": 14,
       "amount": "1조 6,907억"
     },
     {
@@ -141,7 +141,69 @@
       ],
       "features": [
         "ai-tab"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/naver/aitab-entry.webp",
+          "caption": "**AI탭 입구** — 검색창에서 AI 버튼으로 대화형 검색에 들어간다",
+          "source": {
+            "title": "네이버, AI 검색 서비스 'AI탭' 베타 출시… '에이전틱 검색 경험의 시작'",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=34984",
+            "publisher": "네이버 뉴스룸",
+            "date": "2026-04-27",
+            "summary": "네이버플러스 멤버십 대상 베타로 시작해 상반기 내 전체 사용자·모바일 메인 검색창으로 확대한다는 발표."
+          }
+        },
+        {
+          "src": "/reveng/img/naver/aitab-answer-places.webp",
+          "caption": "**답 안에 장소 · 지도** — 질문에 답하면서 실제 갈 곳 정보를 함께 붙인다",
+          "source": {
+            "title": "네이버, AI 검색 서비스 'AI탭' 베타 출시… '에이전틱 검색 경험의 시작'",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=34984",
+            "publisher": "네이버 뉴스룸",
+            "date": "2026-04-27",
+            "summary": "네이버플러스 멤버십 대상 베타로 시작해 상반기 내 전체 사용자·모바일 메인 검색창으로 확대한다는 발표."
+          }
+        },
+        {
+          "src": "/reveng/img/naver/aitab-answer-shopping.webp",
+          "caption": "**답에서 쇼핑으로** — 상품 비교 답변 옆에 바로 살 수 있는 상품을 놓는다",
+          "source": {
+            "title": "네이버, AI 검색 서비스 'AI탭' 베타 출시… '에이전틱 검색 경험의 시작'",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=34984",
+            "publisher": "네이버 뉴스룸",
+            "date": "2026-04-27",
+            "summary": "네이버플러스 멤버십 대상 베타로 시작해 상반기 내 전체 사용자·모바일 메인 검색창으로 확대한다는 발표."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "특정 분야(예: 동네 맛집) 문서 몇천 건을 모은다",
+          "질의를 의도 분류(정보 · 장소 · 구매)하는 작은 분류기 또는 LLM 프롬프트",
+          "의도별로 검색 결과를 RAG 로 요약해 답한다",
+          "답 안에 지도 · 예약 링크 같은 행동 카드를 넣는다",
+          "답 품질을 사람이 평가하는 작은 평가 세트"
+        ],
+        "needs": [
+          "Python",
+          "LLM API",
+          "pgvector 또는 Elasticsearch",
+          "지도 API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "의도 분류 체계 — 몇 가지로 나눌지",
+          "답에 붙일 행동(예약 · 구매)의 제휴처",
+          "LLM 오답 책임 문구와 출처 표시"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "문서 색인",
@@ -194,7 +256,47 @@
       ],
       "features": [
         "web-index-and-trust"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/naver/search-advisor-dashboard.png",
+          "caption": "**서치 어드바이저 대시보드** — 사이트 소유자에게 콘텐츠 노출 · 클릭 · 클릭률을 보여 준다",
+          "source": {
+            "title": "네이버 웹마스터 도구, '네이버 서치 어드바이저'로 통합·개편",
+            "url": "https://navercorp.com/media/pressReleasesDetail?seq=30045",
+            "publisher": "네이버 뉴스룸",
+            "date": "2019-10-23",
+            "summary": "사이트 소유자가 노출 키워드·클릭률·수집/색인 상태·오류를 직접 확인할 수 있게 웹마스터 도구를 통합했다는 발표."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "robots.txt · 사이트맵을 지키는 작은 수집기",
+          "수집 문서를 정규화해 색인에 넣는 파이프라인",
+          "사이트 소유자용 페이지 — 수집 · 색인 상태와 오류",
+          "노출 키워드 · 클릭 수 집계 화면",
+          "같은 글 반복 · 스팸 신호를 거르는 규칙"
+        ],
+        "needs": [
+          "Python",
+          "Scrapy 또는 httpx",
+          "Elasticsearch 또는 OpenSearch",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "수집 주기와 대상 범위",
+          "어뷰징 신호 기준",
+          "사이트 소유 확인 방법(메타 태그 · 파일)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "랭킹·매칭",
@@ -217,7 +319,35 @@
       ],
       "features": [
         "colbert-matching"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "작은 문서 모음을 BM25 로 먼저 검색",
+          "ColBERT(PLAID 등 공개 구현)로 토큰 벡터 색인",
+          "BM25 후보를 ColBERT MaxSim 으로 재정렬",
+          "한국어 질의 · 정답 쌍으로 nDCG 비교",
+          "지연 시간과 색인 크기 측정"
+        ],
+        "needs": [
+          "Python",
+          "ColBERT 공개 구현",
+          "FAISS",
+          "한국어 사전학습 모델"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "한국어 토크나이저와 모델 선택",
+          "토큰 벡터 압축 수준(저장 비용 대 정확도)",
+          "재정렬 후보 수"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "커머스 데이터",
@@ -268,7 +398,46 @@
       ],
       "features": [
         "product-understanding"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/naver/shopping-agent-screens.webp",
+          "caption": "**쇼핑 AI 에이전트** — 대화로 조건을 좁히고 상품 비교 · 추천을 받는 화면",
+          "source": {
+            "title": "네이버 쇼핑앱, 대화하며 쇼핑하는 '쇼핑 AI 에이전트' 베타 출시",
+            "url": "https://navercorp.com/media/pressReleasesDetail?seq=34353",
+            "publisher": "네이버 뉴스룸",
+            "summary": "가격·배송·상품 속성·사용자 선호를 학습한 커머스 특화 LLM '쇼핑 인텔리전스'로 요약·비교·리뷰 분석을 제공한다는 발표."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한 카테고리 상품 몇천 개의 제목 · 속성을 모은다",
+          "제목에서 브랜드 · 모델 · 용량 같은 속성을 추출",
+          "속성 + 임베딩으로 같은 상품을 묶는다",
+          "묶인 상품 단위로 검색하고 최저가 · 판매처를 보여 준다",
+          "LLM 으로 리뷰를 요약해 비교표 만들기"
+        ],
+        "needs": [
+          "Python",
+          "LLM API",
+          "임베딩 모델",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "'같은 상품' 판정 기준(옵션 · 색상 포함 여부)",
+          "상품 데이터 수집 경로 — 제휴 API",
+          "잘못 묶였을 때 고치는 절차"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "지면 구성",
@@ -305,7 +474,47 @@
       ],
       "features": [
         "smart-block"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/naver/smartblock-view-to-popular.jpg",
+          "caption": "**전: VIEW** — 블로그 · 카페를 섞은 VIEW 영역이 '반려동물 인기글' 같은 의도별 블록으로 바뀌었다",
+          "source": {
+            "title": "네이버 검색, '인기글' 스마트블록 도입하여 'VIEW' 대체",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=31528",
+            "publisher": "네이버 뉴스룸",
+            "date": "2024-02-01",
+            "summary": "VIEW 영역을 의도별로 나눈 인기글 블록으로 바꾸고 블로그·카페 탭을 따로 두었다는 발표."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "질의별 세부 의도를 몇 개로 나눈다",
+          "의도마다 콘텐츠를 모은 블록을 만든다",
+          "클릭 기록으로 블록 순서를 정한다",
+          "블록 단위 클릭률 대시보드",
+          "블록 순서 A/B 테스트"
+        ],
+        "needs": [
+          "Next.js",
+          "PostgreSQL",
+          "이벤트 수집",
+          "간단한 랭킹 모델"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "블록 개수와 블록당 결과 수",
+          "광고 블록과 일반 블록 비율",
+          "개인화를 쓸지와 개인정보 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "콘텐츠 유통",
@@ -351,7 +560,35 @@
       ],
       "features": [
         "toon-radar"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "이미지 뷰어 서버가 회차 이미지를 사용자별로 내려보낸다",
+          "사용자 ID 를 숨긴 비가시 워터마크 삽입(공개 라이브러리)",
+          "사본 이미지에서 워터마크를 읽어 사용자 찾기",
+          "유출 계정 차단 · 기록 관리 화면",
+          "워터마크가 압축 · 자르기를 견디는지 시험"
+        ],
+        "needs": [
+          "Python",
+          "invisible-watermark 등 공개 라이브러리",
+          "이미지 CDN",
+          "PostgreSQL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "워터마크 강도 대 화질",
+          "사본 수집 경로와 법적 범위",
+          "오탐 시 이의 제기 절차"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "결제·페이",
@@ -394,7 +631,35 @@
       ],
       "features": [
         "fast-settlement"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "주문 · 배송 · 정산 테이블을 둔 작은 정산 원장",
+          "판매자 거래 건수 · 반품률로 선정산 대상 판정",
+          "배송 시작 다음날 선지급 일정 계산",
+          "반품 · 취소를 다음 정산에서 차감",
+          "위험 점수 규칙(FDS 간이판)과 한도"
+        ],
+        "needs": [
+          "Go 또는 Kotlin",
+          "PostgreSQL",
+          "배치 스케줄러",
+          "펌뱅킹 · PG 정산 API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "선지급 자금 조달과 손실 한도",
+          "대상 요건 수치(글은 월 20건 · 반품률 20% 미만)",
+          "선정산 사업에 필요한 인허가 확인"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "클라우드 인프라",
@@ -437,7 +702,56 @@
       ],
       "features": [
         "ai-factory"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/naver/gak-sejong-specs.webp",
+          "caption": "**각 세종 규모** — 부지 294,000㎡ · 270MW · 서버 60만 유닛 · 랙당 최대 20kW",
+          "source": {
+            "title": "하이퍼스케일 데이터센터 '각 세종' 오픈",
+            "url": "https://www.navercorp.com/story/storyDetail?seq=2359",
+            "publisher": "네이버",
+            "summary": "약 29만㎡·최대 전력 270MW·서버 60만 유닛 규모로, GPU 운영 규모가 각 춘천의 4배이며 하이퍼클로바X 를 떠받친다는 소개."
+          }
+        },
+        {
+          "src": "/reveng/img/naver/gak-sejong-site-plan.webp",
+          "caption": "**단계별 구축 배치도** — 미래 10년을 위해 부지를 나눠 차례로 짓는다",
+          "source": {
+            "title": "하이퍼스케일 데이터센터 '각 세종' 오픈",
+            "url": "https://www.navercorp.com/story/storyDetail?seq=2359",
+            "publisher": "네이버",
+            "summary": "약 29만㎡·최대 전력 270MW·서버 60만 유닛 규모로, GPU 운영 규모가 각 춘천의 4배이며 하이퍼클로바X 를 떠받친다는 소개."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GPU 서버 몇 대를 Kubernetes 클러스터로 묶는다",
+          "작업 큐 · 할당량으로 내부 팀이 GPU 를 나눠 쓴다",
+          "사용량 계측과 내부 과금표",
+          "남는 용량을 외부에 시간 단위로 빌려주는 API",
+          "전력 · 온도 모니터링"
+        ],
+        "needs": [
+          "Kubernetes",
+          "NVIDIA GPU Operator",
+          "Prometheus",
+          "Slurm 또는 Kueue"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "decide": [
+          "자체 구축 대 코로케이션",
+          "외부 판매 가격과 내부 우선순위",
+          "GPU 공급처 다변화"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -3445,6 +3759,407 @@
           "summary": "AI탭의 베타·정식 출시 시점과 초기 사용 지표를 담은 발표문."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 검색 AI탭의 답은 하이퍼클로바X 를 바탕으로 직접 다듬은 '프로덕트 네이티브 LLM' 이 쓰고, 쇼핑 에이전트는 자체 커머스 LLM 과 외부 모델 중 나은 쪽을 고른다 — 자체 모델 중심 혼합형.",
+    "agent": {
+      "type": "검색창 속 에이전틱 검색(AI탭) + 대화형 쇼핑 에이전트",
+      "loop": "자연어 질의 → 질의 이해 → 통합검색 · 쇼핑 · 플레이스 · 블로그 · 카페 데이터와 리뷰를 모아 요약 → 도구 호출로 지도 · 실시간 예약 시간대 · 상품 카드를 답 안에 붙인다 → 사용자가 이어 묻거나 예약 · 구매로 넘어간다. 쇼핑 에이전트는 탐색 · 비교 · 추천을 맡은 하위 에이전트 여럿을 잇는다",
+      "harness": "자체(멀티 에이전트 구성)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+          "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+          "publisher": "네이버 뉴스룸",
+          "date": "2026-06-26",
+          "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+        },
+        {
+          "title": "네이버 쇼핑앱, 대화하며 쇼핑하는 '쇼핑 AI 에이전트' 베타 출시",
+          "url": "https://navercorp.com/media/pressReleasesDetail?seq=34353",
+          "publisher": "네이버 뉴스룸",
+          "summary": "가격·배송·상품 속성·사용자 선호를 학습한 커머스 특화 LLM '쇼핑 인텔리전스'로 요약·비교·리뷰 분석을 제공한다는 발표."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "프로덕트 네이티브 LLM(AI탭 특화 모델)",
+        "role": "AI탭의 질의 이해 · 답변 요약 · 도구 호출",
+        "origin": "하이퍼클로바X 를 바탕으로 서비스 시나리오 · 버티컬 데이터 · 사용자 피드백을 더해 다듬은 자체 모델, 대규모 서비스에 맞춘 크기와 구조",
+        "kind": "own",
+        "provider": "네이버",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+            "publisher": "네이버 뉴스룸",
+            "date": "2026-06-26",
+            "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+          }
+        ]
+      },
+      {
+        "name": "쇼핑 인텔리전스",
+        "role": "쇼핑 에이전트의 커머스 특화 LLM(가격 · 배송 · 상품 속성 · 사용자 선호 학습)",
+        "origin": "자체 기술로 학습",
+        "kind": "own",
+        "provider": "네이버",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버 쇼핑앱, 대화하며 쇼핑하는 '쇼핑 AI 에이전트' 베타 출시",
+            "url": "https://navercorp.com/media/pressReleasesDetail?seq=34353",
+            "publisher": "네이버 뉴스룸",
+            "summary": "가격·배송·상품 속성·사용자 선호를 학습한 커머스 특화 LLM '쇼핑 인텔리전스'로 요약·비교·리뷰 분석을 제공한다는 발표."
+          }
+        ]
+      },
+      {
+        "name": "외부 모델(이름 비공개)",
+        "role": "쇼핑 하위 에이전트 중 일부 — 자사 모델과 외부 모델 중 성능이 좋은 쪽을 쓴다",
+        "origin": "어느 회사의 어떤 모델인지 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버 쇼핑앱, 대화하며 쇼핑하는 '쇼핑 AI 에이전트' 베타 출시",
+            "url": "https://navercorp.com/media/pressReleasesDetail?seq=34353",
+            "publisher": "네이버 뉴스룸",
+            "summary": "가격·배송·상품 속성·사용자 선호를 학습한 커머스 특화 LLM '쇼핑 인텔리전스'로 요약·비교·리뷰 분석을 제공한다는 발표."
+          }
+        ]
+      },
+      {
+        "name": "하이퍼클로바X",
+        "role": "위 특화 모델들의 바탕 모델",
+        "origin": "자체 개발 LLM, 각 세종 데이터센터 GPU 위에서 돈다",
+        "kind": "own",
+        "provider": "네이버",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+            "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+            "publisher": "네이버 뉴스룸",
+            "date": "2026-06-26",
+            "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+          },
+          {
+            "title": "하이퍼스케일 데이터센터 '각 세종' 오픈",
+            "url": "https://www.navercorp.com/story/storyDetail?seq=2359",
+            "publisher": "네이버",
+            "summary": "약 29만㎡·최대 전력 270MW·서버 60만 유닛 규모로, GPU 운영 규모가 각 춘천의 4배이며 하이퍼클로바X 를 떠받친다는 소개."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "범용 LLM 을 그대로 쓰지 않고 자기 바탕 모델을 서비스 트래픽에 맞는 크기로 줄여 질의 이해 · 요약 · 도구 호출에 맞춘다",
+      "답 안에 자기 버티컬(지도 · 예약 · 상품 카드)을 붙여 답이 곧 행동으로 이어지게 한다",
+      "베타는 충성 사용자(멤버십)에게 먼저 열어 피드백을 받고 전체로 넓힌다",
+      "쇼핑처럼 단계가 많은 일은 하위 에이전트로 나누고 단계마다 자사 · 외부 중 나은 모델을 고른다"
+    ],
+    "money": {
+      "unit": "검색 · 쇼핑 광고와 중개 수수료 — AI탭에 붙은 별도 요금은 발표에 없다",
+      "price": [
+        {
+          "text": "발표에 AI탭 요금은 나오지 않는다(베타는 네이버플러스 멤버십 사용자에게, 정식은 전체 사용자에게 열었다). 돈은 기존 지면에서 나온다 — 2025년 서치플랫폼 4조 1,689억 원, 커머스 3조 6,884억 원.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, AI 검색 서비스 'AI탭' 베타 출시… '에이전틱 검색 경험의 시작'",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=34984",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-04-27",
+              "summary": "네이버플러스 멤버십 대상 베타로 시작해 상반기 내 전체 사용자·모바일 메인 검색창으로 확대한다는 발표."
+            },
+            {
+              "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-06-26",
+              "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+            },
+            {
+              "title": "네이버 2025년 4분기 및 연간 실적",
+              "url": "https://navercorp.com/media/pressReleasesDetail?seq=34325",
+              "publisher": "네이버 IR",
+              "date": "2026-02",
+              "summary": "연간 매출 12조 350억, 부문별 서치플랫폼 4조 1,689억·커머스 3조 6,884억·콘텐츠 1조 8,992억·핀테크 1조 6,907억·엔터프라이즈 5,878억."
+            }
+          ]
+        },
+        {
+          "text": "베타 기간 상품 · 장소 카드 클릭률은 각각 20% 넘었고, AI탭을 11회 이상 쓴 사용자는 1회 사용자보다 상품 클릭이 2.7배, 장소 클릭이 2배였다 — 답이 쇼핑 · 플레이스 지면으로 이어지는 값이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-06-26",
+              "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 모델 추론의 GPU — 각 세종 데이터센터, 엔비디아와 짓는 AI 팩토리(2027년 55MW 가동 착수)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "하이퍼스케일 데이터센터 '각 세종' 오픈",
+              "url": "https://www.navercorp.com/story/storyDetail?seq=2359",
+              "publisher": "네이버",
+              "summary": "약 29만㎡·최대 전력 270MW·서버 60만 유닛 규모로, GPU 운영 규모가 각 춘천의 4배이며 하이퍼클로바X 를 떠받친다는 소개."
+            },
+            {
+              "title": "네이버-엔비디아, 기가와트(GW)급 초대형 AI 팩토리 구축 맞손",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034355",
+              "publisher": "네이버 뉴스룸",
+              "summary": "2027년 상반기 55MW 가동을 시작해 2028년 200MW, 궁극적으로 1GW 규모의 AI 팩토리를 짓는다는 발표. 네이버는 GPU 클러스터 구축·운영을, 엔비디아는 인프라 플랫폼을 맡는다."
+            }
+          ]
+        },
+        {
+          "text": "자체 바탕 모델과 특화 모델의 학습 비용",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "모델을 빌리지 않고 자기 GPU 위에서 자기 모델을 돌리므로 토큰마다 남에게 내는 값이 없다. 대신 GPU · 데이터센터 투자를 먼저 진다. AI탭이 검색 · 쇼핑 지면 클릭을 늘리는 만큼 광고 · 수수료로 회수하는 구조다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "2025년 서치플랫폼과 커머스를 합치면 7조 8,573억 원으로 연간 매출 12조 350억 원의 약 65%다 — AI탭이 기대는 지면의 크기다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "네이버 2025년 4분기 및 연간 실적",
+              "url": "https://navercorp.com/media/pressReleasesDetail?seq=34325",
+              "publisher": "네이버 IR",
+              "date": "2026-02",
+              "summary": "연간 매출 12조 350억, 부문별 서치플랫폼 4조 1,689억·커머스 3조 6,884억·콘텐츠 1조 8,992억·핀테크 1조 6,907억·엔터프라이즈 5,878억."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "검색 회사라면 AI 답변에 따로 값을 매기기보다 답 안의 상품 · 장소 카드를 기존 광고 · 수수료 지면으로 쓴다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "멤버십 사용자에게 베타를 열고 → 피드백으로 응답 속도 · 연속 질의를 다듬고 → 서비스 전용 모델을 얹어 전체 사용자로 넓히고 → 부동산 · 건강 같은 버티컬 에이전트를 더한다",
+      "kind": "플랫폼(자체 모델)",
+      "steps": [
+        {
+          "name": "베타",
+          "what": "2026년 4월 네이버플러스 멤버십 사용자에게 먼저 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, AI 검색 서비스 'AI탭' 베타 출시… '에이전틱 검색 경험의 시작'",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=34984",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-04-27",
+              "summary": "네이버플러스 멤버십 대상 베타로 시작해 상반기 내 전체 사용자·모바일 메인 검색창으로 확대한다는 발표."
+            }
+          ]
+        },
+        {
+          "name": "사용성 검증",
+          "what": "베타 2개월 누적 사용자 400만, 카드 클릭률과 재방문별 클릭을 잰다",
+          "gate": "상품 · 장소 클릭률",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-06-26",
+              "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+            }
+          ]
+        },
+        {
+          "name": "전용 모델 탑재",
+          "what": "정식 출시에 맞춰 대규모 서비스용 특화 모델로 바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-06-26",
+              "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+            }
+          ]
+        },
+        {
+          "name": "버티컬 확장",
+          "what": "부동산 매물 추천 · 건강검진 결과 기반 건강 에이전트, 웨일 브라우저 탑재 예정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "네이버, 대화형 검색 'AI탭' 정식 출시… 5,000만 사용자의 일상으로",
+              "url": "https://www.navercorp.com/media/pressReleasesDetail?seq=10034429",
+              "publisher": "네이버 뉴스룸",
+              "date": "2026-06-26",
+              "summary": "베타 2개월 누적 400만 사용자, 정식 출시로 일평균 5,000만 방문자 대상 확대. 하이퍼클로바X 기반 '프로덕트 네이티브 LLM' 탑재."
+            }
+          ]
+        }
+      ],
+      "people": "사람이 서비스 시나리오와 버티컬 데이터를 정하고, 모델은 질의 이해 · 요약 · 도구 호출을 맡는다.",
+      "cadence": "베타(2026년 4월) → 정식(2026년 6월)"
+    }
+  },
+  "signature": {
+    "name": "툰레이더 — 유료 회차 이미지에 보이지 않는 식별 정보를 넣어 최초 유출자를 찾는다",
+    "what": "독자가 유료 회차를 열 때 이미지마다 그 사용자를 가리키는 보이지 않는 표식을 넣어 내려보내고, 불법 사이트에 올라온 사본에서 표식을 읽어 최초 유출 계정을 막는다. 유출이 늦어질수록 유료로 미리 보는 사람이 늘어 웹툰 결제액과 바로 이어지므로 돈에 가장 가까운 기술이다.",
+    "domain": "콘텐츠 유통",
+    "proof": [
+      {
+        "text": "2026년 1분기 리포트 — 24시간 안에 유출된 작품 수가 1월 대비 **약 90% 감소**, 유출이 없던 주의 **유료 결제액이 평균 23% 증가**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버웹툰, '툰레이더'로 불법 유출 차단해 유료 결제액 23% '증가'",
+            "url": "https://news.mtn.co.kr/news-detail/2026042209473588349",
+            "publisher": "머니투데이방송",
+            "date": "2026-04-22",
+            "summary": "2026년 1분기 툰레이더 리포트 — 24시간 내 유출 작품 수 1월 대비 약 90% 감소, 유출 없던 주의 유료 결제액 평균 23% 증가."
+          }
+        ]
+      },
+      {
+        "text": "툰레이더로 불법 공유 사이트 **94% 퇴출**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "네이버웹툰, '툰레이더'로 불법 공유사이트 94% 퇴출",
+            "url": "https://www.etnews.com/20220715000142",
+            "publisher": "전자신문",
+            "date": "2022-07-15",
+            "summary": "이미지에 보이지 않는 식별 정보를 넣어 최초 유출자를 찾는 방식과 그 성과를 보도."
+          }
+        ]
+      },
+      {
+        "text": "식별 정보를 넣는 방식(워터마크 알고리즘)과 콘텐츠 매출 전체에서의 비중은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "회차 이미지를 내려보낼 때 사용자별 보이지 않는 식별 정보 삽입",
+        "detail": "사본만 있어도 누가 처음 올렸는지 거꾸로 찾는다",
+        "domain": "콘텐츠 유통"
+      },
+      {
+        "name": "불법 사이트 사본 수집 → 식별 정보 판독",
+        "detail": "최초 유출 계정을 특정한다",
+        "domain": "콘텐츠 유통"
+      },
+      {
+        "name": "계정 차단 · 법적 대응으로 연결",
+        "detail": "유출자를 막아 다음 회차 유출을 늦춘다",
+        "domain": "콘텐츠 유통"
+      },
+      {
+        "name": "유출 지연과 유료 결제액을 함께 측정",
+        "detail": "막은 효과를 돈으로 보여 준다 (24시간 내 유출 · 주간 결제액)",
+        "domain": "콘텐츠 유통"
+      }
+    ],
+    "point": "불법 사이트를 쫓는 대신 **유출자를 찾는** 쪽으로 문제를 바꿨다. 그리고 효과를 차단 건수가 아니라 **결제액**으로 쟀다."
+  },
+  "money_chain": [
+    {
+      "domain": "질의 이해",
+      "problem": "몇 글자 질의로는 무엇을 원하는지 모르고, 긴 문장 질문은 키워드 검색으로 답하기 어렵다",
+      "solution": "의도 분석(D.I.A.+) + 프로덕트 네이티브 LLM 의 AI탭이 답과 행동(쇼핑 · 예약)을 함께 준다",
+      "change": "검색에서 바로 쇼핑 · 장소 예약으로 이어진다",
+      "revenue": "검색 체류 · 광고 지면 유지와 거래 연결",
+      "stream": "서치플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "문서 색인",
+      "problem": "없는 문서는 꺼낼 수 없고, 사이트 소유자는 왜 색인이 안 되는지 모른다",
+      "solution": "서치 어드바이저로 수집 · 색인 상태와 노출 키워드를 공개하고 어뷰징을 걸러낸다",
+      "change": "색인되는 문서가 늘고 품질이 지켜진다",
+      "revenue": "검색 품질 → 검색 광고 가치",
+      "stream": "서치플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "랭킹·매칭",
+      "problem": "키워드가 안 겹치면 좋은 문서를 못 꺼낸다",
+      "solution": "ColBERT 토큰 벡터 + ANN 후보 축소 + MaxSim 재점수",
+      "change": "의미가 맞는 문서가 위로 올라온다",
+      "revenue": "검색 만족 → 검색 광고 수익",
+      "stream": "서치플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "커머스 데이터",
+      "problem": "판매자마다 다른 상품 표기로 같은 물건을 못 묶고 검색어와 못 잇는다",
+      "solution": "속성 추출 · 같은 상품 묶기 · 개인화(AiTEMS) · 쇼핑 AI 에이전트",
+      "change": "원하는 상품을 찾아 구매로 이어진다",
+      "revenue": "커머스 거래 · 광고 수익",
+      "stream": "커머스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "지면 구성",
+      "problem": "사용자에게 좋은 배치와 많이 버는 배치가 다를 수 있다",
+      "solution": "의도별 블록을 만들고 취향으로 순서를 정하는 스마트블록",
+      "change": "VIEW 를 '인기글' 같은 의도별 블록으로 대체",
+      "revenue": "지면 효율 → 검색 광고 수익",
+      "stream": "서치플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "콘텐츠 유통",
+      "problem": "유료 회차가 몇 시간 만에 불법 사이트에 퍼진다",
+      "solution": "툰레이더 — 보이지 않는 식별 정보로 최초 유출자 차단",
+      "change": "24시간 내 유출 약 90% 감소",
+      "revenue": "유출 없던 주 유료 결제액 평균 23% 증가",
+      "stream": "콘텐츠",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "네이버웹툰, '툰레이더'로 불법 유출 차단해 유료 결제액 23% '증가'",
+          "url": "https://news.mtn.co.kr/news-detail/2026042209473588349",
+          "publisher": "머니투데이방송",
+          "date": "2026-04-22",
+          "summary": "2026년 1분기 툰레이더 리포트 — 24시간 내 유출 작품 수 1월 대비 약 90% 감소, 유출 없던 주의 유료 결제액 평균 23% 증가."
+        }
+      ]
+    },
+    {
+      "domain": "결제·페이",
+      "problem": "판매자는 정산을 오래 기다려 자금이 묶인다",
+      "solution": "FDS 로 위험을 평가하고 배송 다음날부터 약 3일 만에 100% 선지급",
+      "change": "판매자 자금 회전이 빨라진다",
+      "revenue": "판매자가 네이버페이 · 스마트스토어에 머문다",
+      "stream": "핀테크",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "클라우드 인프라",
+      "problem": "AI 연산 수요는 큰데 인프라는 자사 서비스와 외부 판매 요구가 다르다",
+      "solution": "데이터센터 각 세종 · GPU 클러스터를 자사 서비스에 쓰고 남는 용량을 상품화",
+      "change": "자사 AI 서비스를 떠받치고 외부 고객에 판다",
+      "revenue": "클라우드 매출",
+      "stream": "엔터프라이즈(클라우드)",
+      "confidence": "inferred"
     }
   ]
 }

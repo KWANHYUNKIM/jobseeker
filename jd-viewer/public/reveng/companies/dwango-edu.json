@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "nnn.dev",
   "one_liner": "N고·ZEN 대학의 학습 플랫폼 ZEN Study — 부채 쌓인 교재 기반을 옛 시스템에 대학을 덧대는 대신 새 시스템으로 대학부터 옮기고, 10년 된 앱은 Legacy 에 가둬 한 방향으로만 빼낸다",
   "business_model": "드왕고의 교육 사업은 학습 플랫폼 **ZEN Study**(옛 N予備校, 2016년 출시)를 만든다. N고·S고·R고 학생의 일상 학습을 위한 **고교 필수 교재**와, 드왕고가 직접 만드는 **과외 교재**(대학 입시 강좌·크리에이티브·엔터·프로그래밍)를 싣고, 2025년 4월 개학한 **ZEN 대학**의 수업·학습도 ZEN Study 로 제공한다. 학교 운영 주체·과금 방식·매출은 1차 자료로 확인하지 못했다.\n\n10년 된 서비스라 기술 글의 중심은 **돌고 있는 것을 멈추지 않고 뒤를 바꾸는** 일이다 — 교재 기반은 새 학교(대학)부터, 앱은 모듈 하나에 가둬서(이 사이트의 해석).",
@@ -84,7 +84,51 @@
       ],
       "features": [
         "materials-platform-university-first"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dwango-edu/zen-material-b.webp",
+          "caption": "**새 교재 입고 흐름** — 입고자가 S3 에 올리면 입고 시스템이 검증 · 미디어 변환을 거쳐 교재 기반에 메타데이터와 커리큘럼을 등록",
+          "source": {
+            "title": "ZEN Study 教材基盤システムを振り返って",
+            "url": "https://blog.nnn.dev/entry/2026/06/01/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-06-01",
+            "summary": "ZEN Study(옛 N予備校, 2026-04 10주년)의 **교재 기반 시스템**(교재 입고 데이터 관리·배포, 학습 진척·채점 관리)과 **교재 입고 시스템**의 2021~2025 변천. 교재는 N·S·R 고교 **고교 필수 교재**와 드왕고 자체 제작 **과외 교재**(대학 입시·크리에이티브·엔터·프로그래밍) 두 종류. 옛 시스템(Rails, 입고는 Jenkins 위 CLI + NAS·Excel)에 기술 부채가 쌓여 2021 개선 프로젝트 — 먼저 떨어져 있던 '시험 문제·채점' 도메인부터 재구축, 교재 기반의 핵심 개념부터 다시 설계, 언어는 도메인 표현력과 미경험자 학습 용이성의 균형으로 **Kotlin + gRPC**. 새 입고 'ZEN Import' 는 백엔드 엔지니어가 앞뒤를 다 만드는 체제라 **TypeScript(React·Vite / NestJS)** 로 통일(4명, TS 경험 없음). 2023 교재 기반 개발 섹션 독립. **ZEN 대학**(2023-06 발표)은 옛 시스템에 대학 코드를 더하는 대신 **개발 중인 새 시스템으로** — 이행 로드맵 **대학 단위 인정 → 고교 필수 → 과외**. 대학 사양에 최적화하지 않고 차이를 추상화해 확장성. 외부 연계 사양 미정이어도 공통 모듈은 먼저. 입고는 폴더를 Storage Gateway→S3 로 올려 검증·동영상 변환·등록을 **작은 task 의 workflow job** 으로, 입고 형식 그대로 **내보내기**로 수정 재입고. 2025-04 개학, 불량 거의 없이 가동; 지금은 가동 중 서비스의 사양을 안 바꾸고 **뒤만 바꾸는** 고교 필수 대응."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "교재 · 커리큘럼 · 문제 테이블을 가진 작은 교재 API(gRPC 또는 REST)",
+          "S3 에 올린 교재 폴더를 검증하는 입고 잡",
+          "동영상 · 이미지 변환을 별도 잡으로",
+          "새 학교(테넌트) 하나만 새 기반으로 열고 옛 기반은 그대로",
+          "테넌트별 사양 차이를 설정으로 추상화"
+        ],
+        "needs": [
+          "Kotlin 또는 TypeScript",
+          "gRPC",
+          "S3",
+          "PostgreSQL",
+          "NestJS(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "대학이 만든 AI 교육 플랫폼 켈리, LMS·학습분석을 파는 아이그로우 같은 국내 에듀테크가 있지만, 학교(테넌트)별로 교재 기반을 새 시스템으로 옮기는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "켈리",
+            "아이그로우"
+          ]
+        },
+        "decide": [
+          "어느 도메인부터 떼어낼지",
+          "옛 · 새 시스템 병행 기간",
+          "입고 검증 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "10년 된 앱을 Legacy 에 가두고 한 방향으로 빼낸다",
@@ -108,7 +152,79 @@
       ],
       "features": [
         "android-legacy-module-one-way"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dwango-edu/android-current-deps.webp",
+          "caption": "**전: 지금의 의존 관계** — ViewModel · UseCase · Repository 가 공통 Model 하나에 기대 있다",
+          "source": {
+            "title": "リアーキテクチャという山にみんなで登るために - 10 年ものの Android アプリを壊さずに作り変える -",
+            "url": "https://blog.nnn.dev/entry/2026/07/29/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-07-29",
+            "summary": "10년 넘은 **ZEN Study Android** 의 단계적 재설계. ViewModel 과 UseCase 의 연계가 RxJava 시절의 흔적으로 특수하다. 한 번에 다시 만들지 않고 **기존 코드를 전부 `Legacy` 모듈에 격리**한 뒤 새 아키텍처로 기능을 떼어 낸다. 의존은 **Legacy → 새 쪽 한 방향만** 허용 — 새 쪽이 Legacy 를 참조하면 Legacy 가 '지울 수 없는 토대' 가 되어 재설계가 멈춘다. 단계: 0 준비 → 1 데이터 모델을 Domain/Data 로 분리 → 2 repository·datasource 이행 → 3 Legacy UseCase 의 처리를 새 UseCase 로 → 4 ViewModel 로. **각 단계에서 늘 빌드·릴리스 가능**을 유지하고, 진행을 가시화한다. 이행한 화면부터 '처리를 따라가기 쉬워졌다·테스트 쓰기 쉬워졌다'. **과제 셋**: UseCase 가 ViewModel 의 Flow 를 **감시하는 역방향 의존**이라 버튼 하나의 동작을 쫓는 데 여러 파일을 오가 **신입의 학습 비용**이 크고, 한 화면에 UseCase 가 **십수 개** 병렬로 돌아 순서 제어를 debounce·진행 플래그로 짜내며, UseCase 가 **Fragment 의 lifecycleScope** 에서 돌아 화면 전환 때 의도치 않은 코루틴 취소(ViewModel 메서드 직접 호출이라는 대증 요법이 남아 있다). **목표**: 클린 아키텍처 기반 MVVM(Google 앱 아키텍처 가이드) — 제어를 ViewModel 로, UseCase 는 `operator fun invoke()` 호출 전용, domain·repository·datasource·feature 멀티 모듈로 의존을 안쪽으로, 로직은 viewModelScope 로. 인터페이스와 구현을 다른 모듈에 두려고 **Dagger Hilt** 도입(전에는 의존 객체를 직접 생성). Step 1 은 API 응답 모양을 화면까지 끌고 다니던 것을 `toDomain()` 경계로 Domain/Data 모델 분리(id 를 값 객체로); Step 2 는 UI 보다 부작용이 적은 **데이터 층부터**; Step 3 에서 Legacy UseCase 는 '새 UseCase 를 부르는 얇은 껍질' — 남은 책임이 **ViewModel 이 될 뻔한 것**이라 Step 4 에서 ViewModel 로 합친다. **PR 마다 Legacy·새 쪽 Kotlin 파일 수와 이행 비율을 집계**해 가시화 — 정체나 불필요한 Legacy 파일 추가를 검지."
+          }
+        },
+        {
+          "src": "/reveng/img/dwango-edu/android-target-arch.webp",
+          "caption": "**목표 아키텍처** — Presentation · Domain · Repository · DataSource 층을 가르고 Domain 모델과 Data 모델을 나눈다",
+          "source": {
+            "title": "リアーキテクチャという山にみんなで登るために - 10 年ものの Android アプリを壊さずに作り変える -",
+            "url": "https://blog.nnn.dev/entry/2026/07/29/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-07-29",
+            "summary": "10년 넘은 **ZEN Study Android** 의 단계적 재설계. ViewModel 과 UseCase 의 연계가 RxJava 시절의 흔적으로 특수하다. 한 번에 다시 만들지 않고 **기존 코드를 전부 `Legacy` 모듈에 격리**한 뒤 새 아키텍처로 기능을 떼어 낸다. 의존은 **Legacy → 새 쪽 한 방향만** 허용 — 새 쪽이 Legacy 를 참조하면 Legacy 가 '지울 수 없는 토대' 가 되어 재설계가 멈춘다. 단계: 0 준비 → 1 데이터 모델을 Domain/Data 로 분리 → 2 repository·datasource 이행 → 3 Legacy UseCase 의 처리를 새 UseCase 로 → 4 ViewModel 로. **각 단계에서 늘 빌드·릴리스 가능**을 유지하고, 진행을 가시화한다. 이행한 화면부터 '처리를 따라가기 쉬워졌다·테스트 쓰기 쉬워졌다'. **과제 셋**: UseCase 가 ViewModel 의 Flow 를 **감시하는 역방향 의존**이라 버튼 하나의 동작을 쫓는 데 여러 파일을 오가 **신입의 학습 비용**이 크고, 한 화면에 UseCase 가 **십수 개** 병렬로 돌아 순서 제어를 debounce·진행 플래그로 짜내며, UseCase 가 **Fragment 의 lifecycleScope** 에서 돌아 화면 전환 때 의도치 않은 코루틴 취소(ViewModel 메서드 직접 호출이라는 대증 요법이 남아 있다). **목표**: 클린 아키텍처 기반 MVVM(Google 앱 아키텍처 가이드) — 제어를 ViewModel 로, UseCase 는 `operator fun invoke()` 호출 전용, domain·repository·datasource·feature 멀티 모듈로 의존을 안쪽으로, 로직은 viewModelScope 로. 인터페이스와 구현을 다른 모듈에 두려고 **Dagger Hilt** 도입(전에는 의존 객체를 직접 생성). Step 1 은 API 응답 모양을 화면까지 끌고 다니던 것을 `toDomain()` 경계로 Domain/Data 모델 분리(id 를 값 객체로); Step 2 는 UI 보다 부작용이 적은 **데이터 층부터**; Step 3 에서 Legacy UseCase 는 '새 UseCase 를 부르는 얇은 껍질' — 남은 책임이 **ViewModel 이 될 뻔한 것**이라 Step 4 에서 ViewModel 로 합친다. **PR 마다 Legacy·새 쪽 Kotlin 파일 수와 이행 비율을 집계**해 가시화 — 정체나 불필요한 Legacy 파일 추가를 검지."
+          }
+        },
+        {
+          "src": "/reveng/img/dwango-edu/android-step0-legacy.webp",
+          "caption": "**Step 0** — 기존 코드를 통째로 Legacy 모듈로 옮겨 옛것과 새것을 한눈에 가른다",
+          "source": {
+            "title": "リアーキテクチャという山にみんなで登るために - 10 年ものの Android アプリを壊さずに作り変える -",
+            "url": "https://blog.nnn.dev/entry/2026/07/29/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-07-29",
+            "summary": "10년 넘은 **ZEN Study Android** 의 단계적 재설계. ViewModel 과 UseCase 의 연계가 RxJava 시절의 흔적으로 특수하다. 한 번에 다시 만들지 않고 **기존 코드를 전부 `Legacy` 모듈에 격리**한 뒤 새 아키텍처로 기능을 떼어 낸다. 의존은 **Legacy → 새 쪽 한 방향만** 허용 — 새 쪽이 Legacy 를 참조하면 Legacy 가 '지울 수 없는 토대' 가 되어 재설계가 멈춘다. 단계: 0 준비 → 1 데이터 모델을 Domain/Data 로 분리 → 2 repository·datasource 이행 → 3 Legacy UseCase 의 처리를 새 UseCase 로 → 4 ViewModel 로. **각 단계에서 늘 빌드·릴리스 가능**을 유지하고, 진행을 가시화한다. 이행한 화면부터 '처리를 따라가기 쉬워졌다·테스트 쓰기 쉬워졌다'. **과제 셋**: UseCase 가 ViewModel 의 Flow 를 **감시하는 역방향 의존**이라 버튼 하나의 동작을 쫓는 데 여러 파일을 오가 **신입의 학습 비용**이 크고, 한 화면에 UseCase 가 **십수 개** 병렬로 돌아 순서 제어를 debounce·진행 플래그로 짜내며, UseCase 가 **Fragment 의 lifecycleScope** 에서 돌아 화면 전환 때 의도치 않은 코루틴 취소(ViewModel 메서드 직접 호출이라는 대증 요법이 남아 있다). **목표**: 클린 아키텍처 기반 MVVM(Google 앱 아키텍처 가이드) — 제어를 ViewModel 로, UseCase 는 `operator fun invoke()` 호출 전용, domain·repository·datasource·feature 멀티 모듈로 의존을 안쪽으로, 로직은 viewModelScope 로. 인터페이스와 구현을 다른 모듈에 두려고 **Dagger Hilt** 도입(전에는 의존 객체를 직접 생성). Step 1 은 API 응답 모양을 화면까지 끌고 다니던 것을 `toDomain()` 경계로 Domain/Data 모델 분리(id 를 값 객체로); Step 2 는 UI 보다 부작용이 적은 **데이터 층부터**; Step 3 에서 Legacy UseCase 는 '새 UseCase 를 부르는 얇은 껍질' — 남은 책임이 **ViewModel 이 될 뻔한 것**이라 Step 4 에서 ViewModel 로 합친다. **PR 마다 Legacy·새 쪽 Kotlin 파일 수와 이행 비율을 집계**해 가시화 — 정체나 불필요한 Legacy 파일 추가를 검지."
+          }
+        },
+        {
+          "src": "/reveng/img/dwango-edu/android-step2-data.webp",
+          "caption": "**Step 2** — 새 쪽에 Repository · DataSource 를 짓고 Legacy UseCase 가 새 쪽에 기대게 한다",
+          "source": {
+            "title": "リアーキテクチャという山にみんなで登るために - 10 年ものの Android アプリを壊さずに作り変える -",
+            "url": "https://blog.nnn.dev/entry/2026/07/29/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-07-29",
+            "summary": "10년 넘은 **ZEN Study Android** 의 단계적 재설계. ViewModel 과 UseCase 의 연계가 RxJava 시절의 흔적으로 특수하다. 한 번에 다시 만들지 않고 **기존 코드를 전부 `Legacy` 모듈에 격리**한 뒤 새 아키텍처로 기능을 떼어 낸다. 의존은 **Legacy → 새 쪽 한 방향만** 허용 — 새 쪽이 Legacy 를 참조하면 Legacy 가 '지울 수 없는 토대' 가 되어 재설계가 멈춘다. 단계: 0 준비 → 1 데이터 모델을 Domain/Data 로 분리 → 2 repository·datasource 이행 → 3 Legacy UseCase 의 처리를 새 UseCase 로 → 4 ViewModel 로. **각 단계에서 늘 빌드·릴리스 가능**을 유지하고, 진행을 가시화한다. 이행한 화면부터 '처리를 따라가기 쉬워졌다·테스트 쓰기 쉬워졌다'. **과제 셋**: UseCase 가 ViewModel 의 Flow 를 **감시하는 역방향 의존**이라 버튼 하나의 동작을 쫓는 데 여러 파일을 오가 **신입의 학습 비용**이 크고, 한 화면에 UseCase 가 **십수 개** 병렬로 돌아 순서 제어를 debounce·진행 플래그로 짜내며, UseCase 가 **Fragment 의 lifecycleScope** 에서 돌아 화면 전환 때 의도치 않은 코루틴 취소(ViewModel 메서드 직접 호출이라는 대증 요법이 남아 있다). **목표**: 클린 아키텍처 기반 MVVM(Google 앱 아키텍처 가이드) — 제어를 ViewModel 로, UseCase 는 `operator fun invoke()` 호출 전용, domain·repository·datasource·feature 멀티 모듈로 의존을 안쪽으로, 로직은 viewModelScope 로. 인터페이스와 구현을 다른 모듈에 두려고 **Dagger Hilt** 도입(전에는 의존 객체를 직접 생성). Step 1 은 API 응답 모양을 화면까지 끌고 다니던 것을 `toDomain()` 경계로 Domain/Data 모델 분리(id 를 값 객체로); Step 2 는 UI 보다 부작용이 적은 **데이터 층부터**; Step 3 에서 Legacy UseCase 는 '새 UseCase 를 부르는 얇은 껍질' — 남은 책임이 **ViewModel 이 될 뻔한 것**이라 Step 4 에서 ViewModel 로 합친다. **PR 마다 Legacy·새 쪽 Kotlin 파일 수와 이행 비율을 집계**해 가시화 — 정체나 불필요한 Legacy 파일 추가를 검지."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기존 앱 코드를 :legacy 모듈로 통째로 옮기기",
+          "빈 domain · repository · datasource 모듈 만들고 의존은 legacy → 새 쪽으로만",
+          "API 응답 모델과 Domain 모델을 가르고 toDomain() 경계",
+          "화면 하나씩 새 Repository 로 바꾸며 매번 릴리스"
+        ],
+        "needs": [
+          "Kotlin",
+          "Gradle 멀티 모듈",
+          "Coroutines · Flow",
+          "Hilt"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "티스토리·브런치에 안드로이드 멀티 모듈 도입기(모놀리식 앱 쪼개기)가 여럿 있지만 개인 · 사이드 프로젝트 글이고, 옛 앱을 :legacy 모듈에 가두고 한 방향으로 빼내는 회사 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "이행 순서(화면 단위?)",
+          "RxJava 를 언제 걷어낼지",
+          "의존 방향 검사 도구"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -837,6 +953,207 @@
       "publisher": "ドワンゴ教育サービス開発者ブログ",
       "date": "2026-07-29",
       "summary": "10년 넘은 **ZEN Study Android** 의 단계적 재설계. ViewModel 과 UseCase 의 연계가 RxJava 시절의 흔적으로 특수하다. 한 번에 다시 만들지 않고 **기존 코드를 전부 `Legacy` 모듈에 격리**한 뒤 새 아키텍처로 기능을 떼어 낸다. 의존은 **Legacy → 새 쪽 한 방향만** 허용 — 새 쪽이 Legacy 를 참조하면 Legacy 가 '지울 수 없는 토대' 가 되어 재설계가 멈춘다. 단계: 0 준비 → 1 데이터 모델을 Domain/Data 로 분리 → 2 repository·datasource 이행 → 3 Legacy UseCase 의 처리를 새 UseCase 로 → 4 ViewModel 로. **각 단계에서 늘 빌드·릴리스 가능**을 유지하고, 진행을 가시화한다. 이행한 화면부터 '처리를 따라가기 쉬워졌다·테스트 쓰기 쉬워졌다'. **과제 셋**: UseCase 가 ViewModel 의 Flow 를 **감시하는 역방향 의존**이라 버튼 하나의 동작을 쫓는 데 여러 파일을 오가 **신입의 학습 비용**이 크고, 한 화면에 UseCase 가 **십수 개** 병렬로 돌아 순서 제어를 debounce·진행 플래그로 짜내며, UseCase 가 **Fragment 의 lifecycleScope** 에서 돌아 화면 전환 때 의도치 않은 코루틴 취소(ViewModel 메서드 직접 호출이라는 대증 요법이 남아 있다). **목표**: 클린 아키텍처 기반 MVVM(Google 앱 아키텍처 가이드) — 제어를 ViewModel 로, UseCase 는 `operator fun invoke()` 호출 전용, domain·repository·datasource·feature 멀티 모듈로 의존을 안쪽으로, 로직은 viewModelScope 로. 인터페이스와 구현을 다른 모듈에 두려고 **Dagger Hilt** 도입(전에는 의존 객체를 직접 생성). Step 1 은 API 응답 모양을 화면까지 끌고 다니던 것을 `toDomain()` 경계로 Domain/Data 모델 분리(id 를 값 객체로); Step 2 는 UI 보다 부작용이 적은 **데이터 층부터**; Step 3 에서 Legacy UseCase 는 '새 UseCase 를 부르는 얇은 껍질' — 남은 책임이 **ViewModel 이 될 뻔한 것**이라 Step 4 에서 ViewModel 로 합친다. **PR 마다 Legacy·새 쪽 Kotlin 파일 수와 이행 비율을 집계**해 가시화 — 정체나 불필요한 Legacy 파일 추가를 검지."
+    },
+    {
+      "title": "問題テキストからの難易度推定のアルゴリズム解説",
+      "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+      "publisher": "ドワンゴ教育サービス開発者ブログ",
+      "date": "2026-12-23",
+      "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+    }
+  ],
+  "ai_build": {
+    "summary": "문제 텍스트로 난이도를 추정하는 모델을 직접 연구 · 학습한다 — 학습자 화면의 생성 AI 기능은 공개 자료에서 확인하지 못했다.",
+    "agent": {
+      "type": "공개 자료에서 확인하지 못했다",
+      "loop": "공개 안 됨",
+      "harness": "공개 안 됨",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "QDET 난이도 추정 모델",
+        "role": "문제 텍스트로 항목반응이론 난이도 · 식별력 추정",
+        "origin": "자체 연구 — 손실 함수를 새로 설계(기반 텍스트 모델은 글에 없다)",
+        "kind": "own",
+        "provider": "드왕고 교육사업",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "問題テキストからの難易度推定のアルゴリズム解説",
+            "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-12-23",
+            "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "응시 데이터로 추정이 끝난 문제를 교사로 삼아 텍스트 → 난이도 회귀 모델을 만든다",
+      "난이도와 식별력을 따로 맞추지 말고 둘이 정하는 곡선 전체를 맞춘다",
+      "'둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨도 학습에 넣는다"
+    ],
+    "money": {
+      "unit": "N고 그룹 · ZEN 대학 학습 제공 — 계약 · 과금 구조 비공개",
+      "price": [
+        {
+          "text": "ZEN Study 로 N · S · R 고교 필수 교재와 ZEN 대학 수업을 제공한다. 학교와의 계약 · 과금 구조는 확인하지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ZEN Study 教材基盤システムを振り返って",
+              "url": "https://blog.nnn.dev/entry/2026/06/01/110000",
+              "publisher": "ドワンゴ教育サービス開発者ブログ",
+              "date": "2026-06-01",
+              "summary": "ZEN Study(옛 N予備校, 2026-04 10주년)의 **교재 기반 시스템**(교재 입고 데이터 관리·배포, 학습 진척·채점 관리)과 **교재 입고 시스템**의 2021~2025 변천. 교재는 N·S·R 고교 **고교 필수 교재**와 드왕고 자체 제작 **과외 교재**(대학 입시·크리에이티브·엔터·프로그래밍) 두 종류. 옛 시스템(Rails, 입고는 Jenkins 위 CLI + NAS·Excel)에 기술 부채가 쌓여 2021 개선 프로젝트 — 먼저 떨어져 있던 '시험 문제·채점' 도메인부터 재구축, 교재 기반의 핵심 개념부터 다시 설계, 언어는 도메인 표현력과 미경험자 학습 용이성의 균형으로 **Kotlin + gRPC**. 새 입고 'ZEN Import' 는 백엔드 엔지니어가 앞뒤를 다 만드는 체제라 **TypeScript(React·Vite / NestJS)** 로 통일(4명, TS 경험 없음). 2023 교재 기반 개발 섹션 독립. **ZEN 대학**(2023-06 발표)은 옛 시스템에 대학 코드를 더하는 대신 **개발 중인 새 시스템으로** — 이행 로드맵 **대학 단위 인정 → 고교 필수 → 과외**. 대학 사양에 최적화하지 않고 차이를 추상화해 확장성. 외부 연계 사양 미정이어도 공통 모듈은 먼저. 입고는 폴더를 Storage Gateway→S3 로 올려 검증·동영상 변환·등록을 **작은 task 의 workflow job** 으로, 입고 형식 그대로 **내보내기**로 수정 재입고. 2025-04 개학, 불량 거의 없이 가동; 지금은 가동 중 서비스의 사양을 안 바꾸고 **뒤만 바꾸는** 고교 필수 대응."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "연구 · 모델 학습 계산 비용(금액 비공개)",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "공개 자료에 AI 원가 · 마진 구조가 없다.",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "모든 문제를 시험으로 재는 것은 불가능하니 → 잰 문제로 텍스트 모델을 학습하고 → 손실 함수를 바꿔 기존 방법과 비교하고 → 학회에 발표한다.",
+      "kind": "앱 회사 + 연구",
+      "steps": [
+        {
+          "name": "문제 설정",
+          "what": "1만 문제 이상을 항목반응이론으로 모두 재려면 시험 250번 이상 — 텍스트로 추정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "問題テキストからの難易度推定のアルゴリズム解説",
+              "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+              "publisher": "ドワンゴ教育サービス開発者ブログ",
+              "date": "2026-12-23",
+              "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+            }
+          ]
+        },
+        {
+          "name": "손실 설계",
+          "what": "곡선 분포를 맞추는 교사 손실 + 약한 라벨 대조 손실",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "問題テキストからの難易度推定のアルゴリズム解説",
+              "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+              "publisher": "ドワンゴ教育サービス開発者ブログ",
+              "date": "2026-12-23",
+              "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+            }
+          ]
+        },
+        {
+          "name": "비교 실험",
+          "what": "기존 MSE · 난이도만 쓰는 대조 학습보다 나은지 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "問題テキストからの難易度推定のアルゴリズム解説",
+              "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+              "publisher": "ドワンゴ教育サービス開発者ブログ",
+              "date": "2026-12-23",
+              "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+            }
+          ],
+          "gate": "기존 방법 대비 정확도"
+        },
+        {
+          "name": "발표",
+          "what": "EDM 2026 · 인공지능학회에서 발표",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "問題テキストからの難易度推定のアルゴリズム解説",
+              "url": "https://blog.nnn.dev/entry/icc_based_qdet",
+              "publisher": "ドワンゴ教育サービス開発者ブログ",
+              "date": "2026-12-23",
+              "summary": "ZEN Study 의 문제 1만 개 이상을 항목반응이론으로 모두 추정하려면 100명 넘는 응시 시험을 250번 넘게 해야 해 현실적이지 않다 — 그래서 추정이 끝난 일부 문제로 학습해 문제 텍스트만으로 난이도 · 식별력을 추정하는 QDET 를 연구했다. 기존 MSE 대신 항목특성곡선을 분포로 보고 코시-슈바르츠 발산으로 맞추는 교사 손실과, '둘 중 어느 쪽이 어려운가' 만 아는 약한 라벨을 쓰는 대조 학습 손실을 제안했고 둘 다 기존보다 나았다. EDM 2026 · 인공지능학회에서 발표."
+            }
+          ]
+        }
+      ],
+      "people": "데이터 활용 섹션이 연구하고 발표한다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "새 학교는 새 교재 기반으로 연다 — ZEN 대학부터 옮긴 Kotlin + gRPC 교재 기반과 ZEN Import",
+    "what": "옛 Rails 교재 기반에 대학 코드를 덧대지 않고, 2025년 4월 개학한 ZEN 대학을 새 교재 기반(Kotlin + gRPC)과 새 입고 시스템(ZEN Import)으로만 열었다. 설계를 대학 사양에 가두지 않아 고교 필수 · 과외 교재가 같은 기반으로 뒤따른다. 학교들에 학습을 제공하는 것이 이 사업의 수입원이라, 교재를 싣고 내보내는 이 기반이 돈에 가장 가까이 닿는다.",
+    "domain": "교재 기반을 대학부터 새 시스템으로 옮긴다",
+    "proof": [
+      {
+        "text": "대학을 새 시스템으로만 열었고 **개학 뒤 불량이 거의 없었다**고 회사가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ZEN Study 教材基盤システムを振り返って",
+            "url": "https://blog.nnn.dev/entry/2026/06/01/110000",
+            "publisher": "ドワンゴ教育サービス開発者ブログ",
+            "date": "2026-06-01",
+            "summary": "ZEN Study(옛 N予備校, 2026-04 10주년)의 **교재 기반 시스템**(교재 입고 데이터 관리·배포, 학습 진척·채점 관리)과 **교재 입고 시스템**의 2021~2025 변천. 교재는 N·S·R 고교 **고교 필수 교재**와 드왕고 자체 제작 **과외 교재**(대학 입시·크리에이티브·엔터·프로그래밍) 두 종류. 옛 시스템(Rails, 입고는 Jenkins 위 CLI + NAS·Excel)에 기술 부채가 쌓여 2021 개선 프로젝트 — 먼저 떨어져 있던 '시험 문제·채점' 도메인부터 재구축, 교재 기반의 핵심 개념부터 다시 설계, 언어는 도메인 표현력과 미경험자 학습 용이성의 균형으로 **Kotlin + gRPC**. 새 입고 'ZEN Import' 는 백엔드 엔지니어가 앞뒤를 다 만드는 체제라 **TypeScript(React·Vite / NestJS)** 로 통일(4명, TS 경험 없음). 2023 교재 기반 개발 섹션 독립. **ZEN 대학**(2023-06 발표)은 옛 시스템에 대학 코드를 더하는 대신 **개발 중인 새 시스템으로** — 이행 로드맵 **대학 단위 인정 → 고교 필수 → 과외**. 대학 사양에 최적화하지 않고 차이를 추상화해 확장성. 외부 연계 사양 미정이어도 공통 모듈은 먼저. 입고는 폴더를 Storage Gateway→S3 로 올려 검증·동영상 변환·등록을 **작은 task 의 workflow job** 으로, 입고 형식 그대로 **내보내기**로 수정 재입고. 2025-04 개학, 불량 거의 없이 가동; 지금은 가동 중 서비스의 사양을 안 바꾸고 **뒤만 바꾸는** 고교 필수 대응."
+          }
+        ]
+      },
+      {
+        "text": "학교 운영 주체와의 과금 방식 · 매출은 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "이미 떨어져 있던 '시험 문제 · 채점' 도메인부터 재구축",
+        "detail": "첫걸음을 작게 (Kotlin · gRPC)",
+        "domain": "교재 기반을 대학부터 새 시스템으로 옮긴다"
+      },
+      {
+        "name": "새 학교만 새 시스템으로, 사양 차이는 추상화",
+        "detail": "옛 시스템에 덧대지 않고 나중에 고교로 옆 전개",
+        "domain": "교재 기반을 대학부터 새 시스템으로 옮긴다"
+      },
+      {
+        "name": "교재 입고를 S3 + workflow job 으로",
+        "detail": "Jenkins · NAS · Excel 입고를 ZEN Import(TypeScript · NestJS)로 바꿨다",
+        "domain": "교재 기반을 대학부터 새 시스템으로 옮긴다"
+      },
+      {
+        "name": "앱은 Legacy 모듈에 가두고 한 방향으로 빼내기",
+        "detail": "늘 릴리스할 수 있는 채로 데이터 층부터",
+        "domain": "10년 된 앱을 Legacy 에 가두고 한 방향으로 빼낸다"
+      }
+    ],
+    "point": "돌고 있는 서비스를 멈추지 않고 **새 고객(대학)부터** 새 기반에 태운 이행 순서가 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "교재 기반을 대학부터 새 시스템으로 옮긴다",
+      "problem": "기술 부채가 쌓인 옛 교재 기반에 새 대학을 올리면 공수와 기존 서비스 영향이 크다",
+      "solution": "대학을 새 교재 기반 · ZEN Import 로만 열고 고교 · 과외가 뒤따른다",
+      "change": "개학 뒤 불량 거의 없음 (회사 발표)",
+      "revenue": "N고 그룹 · ZEN 대학에 학습을 안정적으로 제공",
+      "stream": "N고 그룹 · ZEN 대학의 학습 제공",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "10년 된 앱을 Legacy 에 가두고 한 방향으로 빼낸다",
+      "problem": "10년 된 Android 앱을 한 번에 다시 만들 수 없다",
+      "solution": "Legacy 모듈 격리 + 한 방향 의존 + 데이터 층부터 이행",
+      "change": "늘 빌드 · 릴리스 가능한 채로 구조를 바꾼다",
+      "revenue": "학습 앱 품질 유지 → 학습 제공 계약 유지",
+      "stream": "N고 그룹 · ZEN 대학의 학습 제공",
+      "confidence": "inferred"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "소셜",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "pinterest.com",
   "one_liner": "이미지로 무언가를 찾는 사람들의 발견 플랫폼 — 무엇을 보여 줄지를 조건에 따라 다르게 정한다",
   "business_model": "광고로 번다. 사람들이 관심사를 저장하고 찾는 자리에 상품과 광고를 놓는다. 2026년 2분기 매출이 11억 8,000만 달러로 18% 자랐고 월간 활성 사용자가 6억 4,000만 명으로 11% 늘어 최고치다. 미국과 캐나다가 1억 600만, 유럽이 1억 5,700만, 그 밖이 3억 7,700만이다. 하위 퍼널 광고 매출의 약 30%가 Performance+ 캠페인을 지나고, 광고 전달 모델을 고쳐 중소 광고주 시험에서 광고 지출 대비 매출을 28% 올렸다.\n\n**이 회사의 기술 이야기는 무엇을 보여 줄지로 모인다.** 홈피드에 무엇을 꺼내 올지, 사용자를 어떤 쓰임새로 이해할지, 그리고 그것을 굴리는 인프라를 어떻게 안전하게 둘지다(이 정리는 재구성이다).",
@@ -139,7 +139,71 @@
       ],
       "features": [
         "one-user-many-intents"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinterest/clr-timeline.webp",
+          "caption": "**조건부 학습 검색이 넓어진 순서** — 관심사 · 보드 CLR 에서 핀 조건, 통합 CLR, 파운데이션 모델 탑재까지의 일정",
+          "source": {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/clr-arch.webp",
+          "caption": "**사용자 시퀀스 · 핀 조건을 넣은 구조** — 조건 토큰과 사용자 행동 시퀀스를 한 트랜스포머로 보내 조건별 사용자 임베딩을 만든다",
+          "source": {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/clr-arch-fm.webp",
+          "caption": "**파운데이션 모델 도입 뒤** — 핀 타워는 시맨틱 ID 임베딩 테이블을, 사용자 타워는 사전학습 모델을 쓴다",
+          "source": {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 행동 시퀀스 + 조건(관심사 · 보드) 토큰을 넣는 two-tower 모델 (공개 데이터)",
+          "아이템을 계층 코드(시맨틱 ID)로 표현 (RQ-VAE 등)",
+          "조건별 사용자 임베딩으로 FAISS 에서 후보 검색",
+          "같은 (사용자, 조건) 쌍을 묶어 학습 배치 줄이기",
+          "오프라인 recall@K 비교"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "FAISS",
+          "공개 데이터셋 (MovieLens 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 D2 '네이버 전 지면의 사용자 행동을 학습하는 추천 모델 개발기'가 행동 시퀀스 기반 추천 후보 생성에 가깝다. 관심사·보드 같은 조건 토큰과 시맨틱 ID로 후보를 꺼내는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "네이버"
+          ]
+        },
+        "decide": [
+          "조건의 종류",
+          "시맨틱 ID 계층 수 · 코드 수",
+          "평가 지표"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사용자를 어떤 쓰임새로 이해할지 정한다",
@@ -223,7 +287,72 @@
       ],
       "features": [
         "engagement-is-not-retention"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinterest/uic-1.webp",
+          "caption": "**사용자 활동의 세 모양** — 흔히 가정하는 곡선, 실제로 들쭉날쭉한 활동, 관심이 옮겨 가는 가설적 모습",
+          "source": {
+            "title": "Pinner Progression: Better Use-Case Representation Driving Weekly Active User Growth at Pinterest",
+            "url": "https://medium.com/pinterest-engineering/pinner-progression-better-use-case-representation-driving-weekly-active-user-growth-at-pinterest-bd2131ab238a",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-07-27",
+            "summary": "추천이 참여(클릭·저장)에 최적화돼 있었지 유지에 최적화돼 있지 않았다. 사용자를 하나의 전역 임베딩이 아니라 관심사 클러스터(UIC)의 집합으로 표현해, 사용자가 참여한 핀만으로 완전 연결 계층 군집화를 하고 클러스터 수를 동적으로 둔다. 검색·L1 유틸리티·랭킹·다양성·피처 저장소 다섯 계층에 그 표현을 넣었다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/uic-2.webp",
+          "caption": "**한 사람의 쓰임새 클러스터** — 참여한 핀만 묶어 \"이 사람이 지금 하려는 일\" 단위로 나눈다",
+          "source": {
+            "title": "Pinner Progression: Better Use-Case Representation Driving Weekly Active User Growth at Pinterest",
+            "url": "https://medium.com/pinterest-engineering/pinner-progression-better-use-case-representation-driving-weekly-active-user-growth-at-pinterest-bd2131ab238a",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-07-27",
+            "summary": "추천이 참여(클릭·저장)에 최적화돼 있었지 유지에 최적화돼 있지 않았다. 사용자를 하나의 전역 임베딩이 아니라 관심사 클러스터(UIC)의 집합으로 표현해, 사용자가 참여한 핀만으로 완전 연결 계층 군집화를 하고 클러스터 수를 동적으로 둔다. 검색·L1 유틸리티·랭킹·다양성·피처 저장소 다섯 계층에 그 표현을 넣었다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/uic-9.webp",
+          "caption": "**서빙 경로** — 쓰임새 클러스터 피처를 한 번 받아 사용자 노드에 붙이면 홈피드의 모든 단계가 함께 쓴다",
+          "source": {
+            "title": "Pinner Progression: Better Use-Case Representation Driving Weekly Active User Growth at Pinterest",
+            "url": "https://medium.com/pinterest-engineering/pinner-progression-better-use-case-representation-driving-weekly-active-user-growth-at-pinterest-bd2131ab238a",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-07-27",
+            "summary": "추천이 참여(클릭·저장)에 최적화돼 있었지 유지에 최적화돼 있지 않았다. 사용자를 하나의 전역 임베딩이 아니라 관심사 클러스터(UIC)의 집합으로 표현해, 사용자가 참여한 핀만으로 완전 연결 계층 군집화를 하고 클러스터 수를 동적으로 둔다. 검색·L1 유틸리티·랭킹·다양성·피처 저장소 다섯 계층에 그 표현을 넣었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자별 최근 참여 아이템 500개 임베딩 모으기",
+          "완전 연결 군집화 + 유사도 임계값",
+          "클러스터를 사용자 피처로 저장",
+          "클러스터마다 후보를 고르게 섞는 피드",
+          "다음 달 재방문률로 A/B"
+        ],
+        "needs": [
+          "Python",
+          "SciPy 또는 scikit-learn",
+          "임베딩 모델 (CLIP 등)",
+          "Redis"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 D2의 전 지면 사용자 행동 추천 모델, CJ더마켓의 AI '발견형 쇼핑' 추천이 사용자 이해 기반 개인화다. 최근 참여 아이템 임베딩을 군집으로 묶어 쓰임새별로 피드를 섞는 방식의 국내 공개 사례는 확인하지 못했다.",
+          "examples": [
+            "네이버",
+            "CJ더마켓"
+          ]
+        },
+        "decide": [
+          "임계 τ · 최대 클러스터 수",
+          "새 관심사 비중",
+          "유지 지표 정의"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "인프라 자원을 안전하게 내준다",
@@ -322,7 +451,60 @@
       ],
       "features": [
         "code-does-not-name-its-own-blast-radius"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinterest/rpp-1.webp",
+          "caption": "**RPP 실행 흐름** — PR 이벤트가 GitHub Actions 를 깨우고, 중앙 역할을 맡아 진실의 원천 파일을 확인한 뒤 팀 역할로 plan · apply 한다",
+          "source": {
+            "title": "Securing Infrastructure at Scale: Introducing Pinterest's Resource Provisioner Pipeline (RPP)",
+            "url": "https://medium.com/pinterest-engineering/securing-infrastructure-at-scale-introducing-pinterests-resource-provisioner-pipeline-rpp-8283bb12cbe5",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-07-22",
+            "summary": "수백 개의 테라폼 워크스페이스가 수만 개의 자원을 여러 레포에 걸쳐 관리하는 상황에서, 자체 실행 엔진으로 프로비저닝을 중앙화했다. 중앙 역할에서 시작해 워크스페이스·경로별 역할로 연쇄하고, GitHub OIDC 로 사전 승인된 워크플로에서만 그 역할을 맡을 수 있게 하며, 코드가 신고한 backend 를 실행 디렉터리와 대조한다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/rpp-2.webp",
+          "caption": "**안전한 역할 연쇄** — 린트 · CI 검사 → RPPActionsRole → 워크스페이스 검증 → 팀 실행 역할로 좁혀 plan / apply",
+          "source": {
+            "title": "Securing Infrastructure at Scale: Introducing Pinterest's Resource Provisioner Pipeline (RPP)",
+            "url": "https://medium.com/pinterest-engineering/securing-infrastructure-at-scale-introducing-pinterests-resource-provisioner-pipeline-rpp-8283bb12cbe5",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-07-22",
+            "summary": "수백 개의 테라폼 워크스페이스가 수만 개의 자원을 여러 레포에 걸쳐 관리하는 상황에서, 자체 실행 엔진으로 프로비저닝을 중앙화했다. 중앙 역할에서 시작해 워크스페이스·경로별 역할로 연쇄하고, GitHub OIDC 로 사전 승인된 워크플로에서만 그 역할을 맡을 수 있게 하며, 코드가 신고한 backend 를 실행 디렉터리와 대조한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Terraform 워크스페이스 하나를 GitHub Actions 로 plan / apply",
+          "GitHub OIDC 로 AWS 역할 맡기 (키 저장 없음)",
+          "워크스페이스 - 경로 - 역할 매핑 파일과 검증 단계",
+          "PR 승인 뒤에만 apply",
+          "역할 신뢰 정책에 허용 워크플로 ref 제한"
+        ],
+        "needs": [
+          "Terraform",
+          "GitHub Actions",
+          "AWS IAM OIDC"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "LG유플러스가 클릭 몇 번으로 데브옵스 환경을 만드는 셀프서비스를 공개했고(지디넷코리아), 네이버 D2는 사내 OIDC 플랫폼(n3r OIDC)을 소개했다. GitHub OIDC로 AWS 역할을 맡겨 Terraform 워크스페이스를 PR 승인 뒤에만 적용하는 구성은 찾지 못했다.",
+          "examples": [
+            "LG유플러스",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "매핑 파일을 누가 고칠 수 있는지",
+          "긴급 수동 변경 절차",
+          "plan 결과 리뷰 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "수십억 임베딩에서 가까운 것을 싸게 찾는다",
@@ -376,7 +558,70 @@
       ],
       "features": [
         "recall-for-memory"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinterest/emb-1.webp",
+          "caption": "**Manas 검색 구조** — 검색 · 홈피드 · 광고 · 관련 핀 · 알림이 한 루트 서버를 거쳐 리프 서버의 ANN 색인을 읽는다",
+          "source": {
+            "title": "Evolving Pinterest's Embedding Retrieval Platform",
+            "url": "https://medium.com/pinterest-engineering/evolving-pinterests-embedding-retrieval-platform-aede4e831e01",
+            "publisher": "Pinterest Engineering Blog",
+            "date": "2026-09-11",
+            "summary": "자체 분산 검색 플랫폼 Manas 의 임베딩 검색은 80개 넘는 클러스터에서 수십억 임베딩을 서빙하며 홈피드·검색·연관 핀·광고·알림을 떠받친다(여러 ANN 알고리즘, 토큰+임베딩 혼합 질의, 수 초 안의 실시간 갱신). 코퍼스가 수백억으로 커지며 HNSW 는 색인 전체를 RAM 에 둬야 해 비용이 코퍼스에 비례하고, 투타워는 후보를 벡터 하나로 줄여 표현력이 모자라다. 세 갈래: ①양자화 — 1억 GraphSage 임베딩 벤치마크에서 PQ 는 HNSW 색인 74%·IVF 93% 감소에 recall 70~80%, SQ 는 HNSW 59%·IVF 75% 감소에 recall 90% 이상. 온라인 A/B 로 쓰임새마다 양자화기를 골라 전 주요 쓰임새에 배포 — 색인 메모리 50% 이상, 서빙 비용 20~30% 절감. 디코딩 없는 Linear Scaling SQ 와 SIMD 로 질의당 계산 10~15% 절감. ②SSD 서빙 — SSD 는 GB 당 약 10배 싸지만 지연이 나노초에서 마이크로초. 1억 검색 코퍼스에서 DiskANN 대신 SPANN, 디스크 쪽에 PQ·중심점은 원 정밀도 — SPANN+PQ 가 SPANN 대비 4.5배 빠르고 DiskANN 대비 QPS 3배 이상·지연 1/3, recall 약 5% 하락. 중심점 색인은 메모리의 HNSW, 게시 목록은 디스크, 계층적 균형 클러스터링으로 목록 길이를 고르게 해 꼬리 지연을 낮춘다. 50억 넘는 핀 추천에서 HNSW 대비 CPU 40% 이상 절감, recall 하락 5% 미만. 초기 실험 메모리 10배 절감. ③다중 임베딩 검색 — ColBERT 같은 후기 상호작용(Sum of MaxSim)을 새 질의 유형으로, 질의 파서 변경·여러 ANN 동시 검색. 파일럿 준비 중. 앞으로 SPANN·SPFresh, GPU 검색(SilverTorch·TIGER)."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/emb-2.webp",
+          "caption": "**SQ 와 PQ** — 차원마다 정수로 줄이는 SQ 와, 부분 벡터를 중심점 번호로 바꾸는 PQ",
+          "source": {
+            "title": "Evolving Pinterest's Embedding Retrieval Platform",
+            "url": "https://medium.com/pinterest-engineering/evolving-pinterests-embedding-retrieval-platform-aede4e831e01",
+            "publisher": "Pinterest Engineering Blog",
+            "date": "2026-09-11",
+            "summary": "자체 분산 검색 플랫폼 Manas 의 임베딩 검색은 80개 넘는 클러스터에서 수십억 임베딩을 서빙하며 홈피드·검색·연관 핀·광고·알림을 떠받친다(여러 ANN 알고리즘, 토큰+임베딩 혼합 질의, 수 초 안의 실시간 갱신). 코퍼스가 수백억으로 커지며 HNSW 는 색인 전체를 RAM 에 둬야 해 비용이 코퍼스에 비례하고, 투타워는 후보를 벡터 하나로 줄여 표현력이 모자라다. 세 갈래: ①양자화 — 1억 GraphSage 임베딩 벤치마크에서 PQ 는 HNSW 색인 74%·IVF 93% 감소에 recall 70~80%, SQ 는 HNSW 59%·IVF 75% 감소에 recall 90% 이상. 온라인 A/B 로 쓰임새마다 양자화기를 골라 전 주요 쓰임새에 배포 — 색인 메모리 50% 이상, 서빙 비용 20~30% 절감. 디코딩 없는 Linear Scaling SQ 와 SIMD 로 질의당 계산 10~15% 절감. ②SSD 서빙 — SSD 는 GB 당 약 10배 싸지만 지연이 나노초에서 마이크로초. 1억 검색 코퍼스에서 DiskANN 대신 SPANN, 디스크 쪽에 PQ·중심점은 원 정밀도 — SPANN+PQ 가 SPANN 대비 4.5배 빠르고 DiskANN 대비 QPS 3배 이상·지연 1/3, recall 약 5% 하락. 중심점 색인은 메모리의 HNSW, 게시 목록은 디스크, 계층적 균형 클러스터링으로 목록 길이를 고르게 해 꼬리 지연을 낮춘다. 50억 넘는 핀 추천에서 HNSW 대비 CPU 40% 이상 절감, recall 하락 5% 미만. 초기 실험 메모리 10배 절감. ③다중 임베딩 검색 — ColBERT 같은 후기 상호작용(Sum of MaxSim)을 새 질의 유형으로, 질의 파서 변경·여러 ANN 동시 검색. 파일럿 준비 중. 앞으로 SPANN·SPFresh, GPU 검색(SilverTorch·TIGER)."
+          }
+        },
+        {
+          "src": "/reveng/img/pinterest/emb-3.webp",
+          "caption": "**1억 임베딩 벤치마크** — SQ 는 recall 을 지키며 색인을 줄이고, PQ 는 더 줄이되 recall 이 떨어진다",
+          "source": {
+            "title": "Evolving Pinterest's Embedding Retrieval Platform",
+            "url": "https://medium.com/pinterest-engineering/evolving-pinterests-embedding-retrieval-platform-aede4e831e01",
+            "publisher": "Pinterest Engineering Blog",
+            "date": "2026-09-11",
+            "summary": "자체 분산 검색 플랫폼 Manas 의 임베딩 검색은 80개 넘는 클러스터에서 수십억 임베딩을 서빙하며 홈피드·검색·연관 핀·광고·알림을 떠받친다(여러 ANN 알고리즘, 토큰+임베딩 혼합 질의, 수 초 안의 실시간 갱신). 코퍼스가 수백억으로 커지며 HNSW 는 색인 전체를 RAM 에 둬야 해 비용이 코퍼스에 비례하고, 투타워는 후보를 벡터 하나로 줄여 표현력이 모자라다. 세 갈래: ①양자화 — 1억 GraphSage 임베딩 벤치마크에서 PQ 는 HNSW 색인 74%·IVF 93% 감소에 recall 70~80%, SQ 는 HNSW 59%·IVF 75% 감소에 recall 90% 이상. 온라인 A/B 로 쓰임새마다 양자화기를 골라 전 주요 쓰임새에 배포 — 색인 메모리 50% 이상, 서빙 비용 20~30% 절감. 디코딩 없는 Linear Scaling SQ 와 SIMD 로 질의당 계산 10~15% 절감. ②SSD 서빙 — SSD 는 GB 당 약 10배 싸지만 지연이 나노초에서 마이크로초. 1억 검색 코퍼스에서 DiskANN 대신 SPANN, 디스크 쪽에 PQ·중심점은 원 정밀도 — SPANN+PQ 가 SPANN 대비 4.5배 빠르고 DiskANN 대비 QPS 3배 이상·지연 1/3, recall 약 5% 하락. 중심점 색인은 메모리의 HNSW, 게시 목록은 디스크, 계층적 균형 클러스터링으로 목록 길이를 고르게 해 꼬리 지연을 낮춘다. 50억 넘는 핀 추천에서 HNSW 대비 CPU 40% 이상 절감, recall 하락 5% 미만. 초기 실험 메모리 10배 절감. ③다중 임베딩 검색 — ColBERT 같은 후기 상호작용(Sum of MaxSim)을 새 질의 유형으로, 질의 파서 변경·여러 ANN 동시 검색. 파일럿 준비 중. 앞으로 SPANN·SPFresh, GPU 검색(SilverTorch·TIGER)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "FAISS 로 원정밀도 HNSW 색인",
+          "같은 데이터로 SQ8 · PQ 색인을 만들어 메모리 · recall · QPS 비교",
+          "쓰임새별 recall 허용치 정하기",
+          "고른 색인을 API 로 서빙"
+        ],
+        "needs": [
+          "Python",
+          "FAISS",
+          "NumPy"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "토스 기술블로그 'CPU 뼛속까지 써먹고, Milvus 사이징 기준을 만들기까지'가 벡터 색인의 메모리·성능 기준을 다룬다. 수십억 규모에서 HNSW·SQ8·PQ 색인을 recall 허용치로 골라 쓰는 사례는 확인하지 못했다.",
+          "examples": [
+            "토스",
+            "디노티시아"
+          ]
+        },
+        "decide": [
+          "recall 허용치",
+          "PQ 부분 벡터 수",
+          "색인 재빌드 주기"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2286,6 +2531,294 @@
       "publisher": "Pinterest Engineering Blog",
       "date": "2026-09-11",
       "summary": "자체 분산 검색 플랫폼 Manas 의 임베딩 검색은 80개 넘는 클러스터에서 수십억 임베딩을 서빙하며 홈피드·검색·연관 핀·광고·알림을 떠받친다(여러 ANN 알고리즘, 토큰+임베딩 혼합 질의, 수 초 안의 실시간 갱신). 코퍼스가 수백억으로 커지며 HNSW 는 색인 전체를 RAM 에 둬야 해 비용이 코퍼스에 비례하고, 투타워는 후보를 벡터 하나로 줄여 표현력이 모자라다. 세 갈래: ①양자화 — 1억 GraphSage 임베딩 벤치마크에서 PQ 는 HNSW 색인 74%·IVF 93% 감소에 recall 70~80%, SQ 는 HNSW 59%·IVF 75% 감소에 recall 90% 이상. 온라인 A/B 로 쓰임새마다 양자화기를 골라 전 주요 쓰임새에 배포 — 색인 메모리 50% 이상, 서빙 비용 20~30% 절감. 디코딩 없는 Linear Scaling SQ 와 SIMD 로 질의당 계산 10~15% 절감. ②SSD 서빙 — SSD 는 GB 당 약 10배 싸지만 지연이 나노초에서 마이크로초. 1억 검색 코퍼스에서 DiskANN 대신 SPANN, 디스크 쪽에 PQ·중심점은 원 정밀도 — SPANN+PQ 가 SPANN 대비 4.5배 빠르고 DiskANN 대비 QPS 3배 이상·지연 1/3, recall 약 5% 하락. 중심점 색인은 메모리의 HNSW, 게시 목록은 디스크, 계층적 균형 클러스터링으로 목록 길이를 고르게 해 꼬리 지연을 낮춘다. 50억 넘는 핀 추천에서 HNSW 대비 CPU 40% 이상 절감, recall 하락 5% 미만. 초기 실험 메모리 10배 절감. ③다중 임베딩 검색 — ColBERT 같은 후기 상호작용(Sum of MaxSim)을 새 질의 유형으로, 질의 파서 변경·여러 ANN 동시 검색. 파일럿 준비 중. 앞으로 SPANN·SPFresh, GPU 검색(SilverTorch·TIGER)."
+    }
+  ],
+  "ai_build": {
+    "summary": "홈피드 검색 · 랭킹 모델은 직접 학습하고, 그 밖의 AI 는 자체 모델과 오픈 웨이트 모델을 섞어 비싼 일과 싼 일로 나눠 보낸다 — 혼합형",
+    "agent": {
+      "type": "추천 검색 모델 + 실험 자동화 에이전트",
+      "loop": "요청 → 조건(관심사 · 핀 · 보드)마다 사용자 임베딩 → 근사 최근접 검색 → 랭킹. 실험은 Claude Code 가 결과를 읽고 요청당 조건 수를 계속 조정",
+      "harness": "자체 서빙 + 외부 코딩 에이전트(Claude Code)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+          "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+          "publisher": "Pinterest Engineering",
+          "date": "2026-08-26",
+          "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "CLR(조건부 학습 검색) 투타워 모델",
+        "role": "홈피드 후보 검색",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Pinterest",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        ]
+      },
+      {
+        "name": "PinCLIP 기반 시맨틱 ID(잔차 양자화 VAE)",
+        "role": "핀 표현",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Pinterest",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "조건 예산 실험 자동 조정",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        ]
+      },
+      {
+        "name": "오픈 웨이트 모델 · 자체 모델 혼합",
+        "role": "사내 AI 작업 전반(모델 라우팅)",
+        "origin": "자체 + 오픈 웨이트(이름 비공개)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pinterest (PINS) Q2 2026 earnings report",
+            "url": "https://www.cnbc.com/2026/08/04/pinterest-pins-q2-earnings-report-2026.html",
+            "publisher": "CNBC",
+            "date": "2026-08",
+            "summary": "2026년 2분기 매출 11억 8,000만 달러(+18%), 월간 활성 사용자 6억 4,000만 명(+11%)으로 최고치. 미국·캐나다 1억 600만, 유럽 1억 5,700만, 그 외 3억 7,700만 명."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "조건마다 따로 둔 모델을 하나로 합쳐 학습 · 서빙 중복을 없앤다",
+      "큰 id 임베딩 대신 계층형 시맨틱 ID 와 작은 테이블을 쓴다",
+      "모델 라우팅으로 복잡한 일만 비싼 모델에 보낸다"
+    ],
+    "money": {
+      "unit": "광고",
+      "price": [
+        {
+          "text": "2026년 2분기 사용자당 평균 매출(ARPU) 1.86달러, 월간 사용자 6억 4,000만 명",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pinterest (PINS) Q2 2026 earnings report",
+              "url": "https://www.cnbc.com/2026/08/04/pinterest-pins-q2-earnings-report-2026.html",
+              "publisher": "CNBC",
+              "date": "2026-08",
+              "summary": "2026년 2분기 매출 11억 8,000만 달러(+18%), 월간 활성 사용자 6억 4,000만 명(+11%)으로 최고치. 미국·캐나다 1억 600만, 유럽 1억 5,700만, 그 외 3억 7,700만 명."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 연산과 토큰 지출 — 회사가 계속 늘 것으로 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pinterest (PINS) Q2 2026 earnings report",
+              "url": "https://www.cnbc.com/2026/08/04/pinterest-pins-q2-earnings-report-2026.html",
+              "publisher": "CNBC",
+              "date": "2026-08",
+              "summary": "2026년 2분기 매출 11억 8,000만 달러(+18%), 월간 활성 사용자 6억 4,000만 명(+11%)으로 최고치. 미국·캐나다 1억 600만, 유럽 1억 5,700만, 그 외 3억 7,700만 명."
+            }
+          ]
+        },
+        {
+          "text": "GPU 서빙 — 조건 배치로 7자리 비용 절감",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+              "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+              "publisher": "Pinterest Engineering",
+              "date": "2026-08-26",
+              "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+            }
+          ]
+        }
+      ],
+      "margin": "추천이 광고 성과를 올려 돌려받고, 오픈 웨이트와 라우팅으로 모델 원가를 누른다.",
+      "calc": [
+        {
+          "text": "분기 ARPU 1.86달러 × 6억 4,000만 명 ≈ 11.9억 달러로 분기 매출 규모와 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pinterest (PINS) Q2 2026 earnings report",
+              "url": "https://www.cnbc.com/2026/08/04/pinterest-pins-q2-earnings-report-2026.html",
+              "publisher": "CNBC",
+              "date": "2026-08",
+              "summary": "2026년 2분기 매출 11억 8,000만 달러(+18%), 월간 활성 사용자 6억 4,000만 명(+11%)으로 최고치. 미국·캐나다 1억 600만, 유럽 1억 5,700만, 그 외 3억 7,700만 명."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "추천 모델은 광고 단가로, 생성 AI 원가는 오픈 웨이트로 낮춘다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "조건부 학습 검색 하나로 홈피드 후보를 꺼낸다 (Conditional Learned Retrieval)",
+    "what": "관심사 · 보드 같은 조건마다 따로 두던 검색 모델을 사용자 타워를 조건으로 조건화한 하나의 모델로 합치고, 20GB 핀 ID 테이블을 시맨틱 ID 로 바꿨다. 홈피드가 광고 지면이라 무엇을 꺼내 오느냐가 매출에 가장 가깝다.",
+    "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다",
+    "proof": [
+      {
+        "text": "서빙 재설계로 **7자리 비용 절감**, p90 모델 지연 **85% 감소(80ms → 12ms)**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        ]
+      },
+      {
+        "text": "학습 처리량 **2배** — 정확도 손실 없이",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+            "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+            "publisher": "Pinterest Engineering",
+            "date": "2026-08-26",
+            "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+          }
+        ]
+      },
+      {
+        "text": "홈피드 참여 · 광고 매출이 얼마나 늘었는지는 이 글에서 확인하지 못했다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "사용자 타워를 검색 조건으로 조건화",
+        "detail": "한 사람의 여러 의도를 조건별 임베딩으로",
+        "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다"
+      },
+      {
+        "name": "핀을 시맨틱 ID 로 — 5계층 × 2048 코드",
+        "detail": "20GB ID 임베딩 테이블 사전학습을 대신한다",
+        "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다"
+      },
+      {
+        "name": "요청 단위 중복 제거 + M-Falcon",
+        "detail": "같은 (사용자, 조건) 쌍을 한 번만 계산",
+        "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다"
+      },
+      {
+        "name": "TorchScript 안에서 조건 피처를 배치",
+        "detail": "병목을 네트워크에서 CPU 로 옮겼다",
+        "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다"
+      },
+      {
+        "name": "색인은 SQ · PQ 양자화로",
+        "detail": "색인 메모리 50% 이상 · 서빙 비용 20~30% 절감",
+        "domain": "수십억 임베딩에서 가까운 것을 싸게 찾는다"
+      }
+    ],
+    "point": "**조건마다 따로 두던 모델을 하나로.** 일은 줄고, 지연은 줄고, 서빙비는 7자리 빠졌다."
+  },
+  "money_chain": [
+    {
+      "domain": "홈피드에 무엇을 꺼내 올지 조건에 따라 정한다",
+      "problem": "조건마다 모델 · 파이프라인 · 인덱싱이 중복되고 20GB ID 테이블이 무겁다",
+      "solution": "조건부 단일 검색기 + 시맨틱 ID + 모델 내부 배치",
+      "change": "7자리 비용 절감 · p90 지연 85%↓ · 학습 처리량 2배",
+      "revenue": "피드 체류 · 광고 노출 유지, 원가 ↓",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Scaling Conditional Learned Retrieval for Pinterest Home Feed",
+          "url": "https://medium.com/pinterest-engineering/scaling-conditional-learned-retrieval-for-pinterest-home-feed-ecfba7e5a426",
+          "publisher": "Pinterest Engineering",
+          "date": "2026-08-26",
+          "summary": "핀 ID 임베딩이 충분한 암기와 견딜 만한 충돌을 위해 20GB 테이블을 요구하자 양자화 VAE 로 만든 시맨틱 ID 와 계층별 작은 테이블 다섯 개로 바꿨다. 관심사·보드처럼 조건마다 따로 있던 모델을 하나로 합쳐 파이프라인·실험·서빙 설정의 중복을 없앴고, 서빙을 GPU 로 옮겨 7자리 비용 절감과 p90 지연 85% 감소를 얻었다."
+        }
+      ]
+    },
+    {
+      "domain": "사용자를 어떤 쓰임새로 이해할지 정한다",
+      "problem": "추천이 이미 좋아하는 것만 보여 줘 오래 남게 할 새 관심사를 못 찾는다",
+      "solution": "사용자가 참여한 핀만 묶은 쓰임새 클러스터(UIC)를 피처로",
+      "change": "주간 활성 사용자 성장 (글 제목, 수치는 확인 못 함)",
+      "revenue": "사용자 유지 → 광고 지면 ↑",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Pinner Progression: Better Use-Case Representation Driving Weekly Active User Growth at Pinterest",
+          "url": "https://medium.com/pinterest-engineering/pinner-progression-better-use-case-representation-driving-weekly-active-user-growth-at-pinterest-bd2131ab238a",
+          "publisher": "Pinterest Engineering",
+          "date": "2026-07-27",
+          "summary": "추천이 참여(클릭·저장)에 최적화돼 있었지 유지에 최적화돼 있지 않았다. 사용자를 하나의 전역 임베딩이 아니라 관심사 클러스터(UIC)의 집합으로 표현해, 사용자가 참여한 핀만으로 완전 연결 계층 군집화를 하고 클러스터 수를 동적으로 둔다. 검색·L1 유틸리티·랭킹·다양성·피처 저장소 다섯 계층에 그 표현을 넣었다."
+        }
+      ]
+    },
+    {
+      "domain": "인프라 자원을 안전하게 내준다",
+      "problem": "코드를 고칠 수 있는 사람이 인프라를 고칠 수 있다 — 흩어진 권한이 문이 된다",
+      "solution": "중앙 테라폼 실행 엔진 RPP + GitHub OIDC + 역할 연쇄",
+      "change": "권한을 레포에 뿌리지 않는다 (수치 없음)",
+      "revenue": "사고 · 중단 비용 방지 → 광고 매출 지킴",
+      "stream": "광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "수십억 임베딩에서 가까운 것을 싸게 찾는다",
+      "problem": "HNSW 는 색인 전체가 RAM 에 있어야 해 비용이 코퍼스에 비례한다",
+      "solution": "SQ · PQ 양자화를 쓰임새마다 A/B 로 고른다",
+      "change": "색인 메모리 50% 이상 · 서빙 비용 20~30% 절감",
+      "revenue": "검색 원가 ↓ → 광고 마진",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Evolving Pinterest's Embedding Retrieval Platform",
+          "url": "https://medium.com/pinterest-engineering/evolving-pinterests-embedding-retrieval-platform-aede4e831e01",
+          "publisher": "Pinterest Engineering Blog",
+          "date": "2026-09-11",
+          "summary": "자체 분산 검색 플랫폼 Manas 의 임베딩 검색은 80개 넘는 클러스터에서 수십억 임베딩을 서빙하며 홈피드·검색·연관 핀·광고·알림을 떠받친다(여러 ANN 알고리즘, 토큰+임베딩 혼합 질의, 수 초 안의 실시간 갱신). 코퍼스가 수백억으로 커지며 HNSW 는 색인 전체를 RAM 에 둬야 해 비용이 코퍼스에 비례하고, 투타워는 후보를 벡터 하나로 줄여 표현력이 모자라다. 세 갈래: ①양자화 — 1억 GraphSage 임베딩 벤치마크에서 PQ 는 HNSW 색인 74%·IVF 93% 감소에 recall 70~80%, SQ 는 HNSW 59%·IVF 75% 감소에 recall 90% 이상. 온라인 A/B 로 쓰임새마다 양자화기를 골라 전 주요 쓰임새에 배포 — 색인 메모리 50% 이상, 서빙 비용 20~30% 절감. 디코딩 없는 Linear Scaling SQ 와 SIMD 로 질의당 계산 10~15% 절감. ②SSD 서빙 — SSD 는 GB 당 약 10배 싸지만 지연이 나노초에서 마이크로초. 1억 검색 코퍼스에서 DiskANN 대신 SPANN, 디스크 쪽에 PQ·중심점은 원 정밀도 — SPANN+PQ 가 SPANN 대비 4.5배 빠르고 DiskANN 대비 QPS 3배 이상·지연 1/3, recall 약 5% 하락. 중심점 색인은 메모리의 HNSW, 게시 목록은 디스크, 계층적 균형 클러스터링으로 목록 길이를 고르게 해 꼬리 지연을 낮춘다. 50억 넘는 핀 추천에서 HNSW 대비 CPU 40% 이상 절감, recall 하락 5% 미만. 초기 실험 메모리 10배 절감. ③다중 임베딩 검색 — ColBERT 같은 후기 상호작용(Sum of MaxSim)을 새 질의 유형으로, 질의 파서 변경·여러 ANN 동시 검색. 파일럿 준비 중. 앞으로 SPANN·SPFresh, GPU 검색(SilverTorch·TIGER)."
+        }
+      ]
     }
   ]
 }

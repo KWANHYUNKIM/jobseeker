@@ -6,7 +6,7 @@
   "category": "핀테크",
   "status": "in_progress",
   "hold_reason": "수익원 'Pool(자산 형성 신용카드)'·'법인 금융(사쿳토 자금 조달·분할)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편: 플랫폼 팀 글 위주 / Zenn 검색 API 'バンドルカード'·'Pool カンム'·'サクっと'·'kanmu' 0건). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. Pool·법인 금융 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "kanmu.co.jp",
   "one_liner": "프리페이드 카드 밴들카드의 카무 — 결제 DB 의 스키마는 PostgreSQL 파서를 그대로 쓰는 자작 선언적 도구 pistachio 로 DROP·트랜잭션을 기본 무효로 두고 DDL 의 무게를 미리 어림하며, 월말 월초·일제 통지로 몰리는 PostgreSQL 큐 잡은 Datadog 모니터로 Worker 를 늘린다",
   "business_model": "개인과 법인에게 **소프트웨어로 된 금융 선택지**를 판다. 개인용은 앱에서 곧장 발행하는 프리페이드 카드 **밴들카드**(후불 충전 기능, Visa 가맹점 어디서나)와 자산 형성용 신용카드 **Pool**(투자 수익 + 결제 캐시백). 법인용은 장래 매출을 곧장 자금화하는 **사쿳토 자금 조달**과 법인 거래에 분할 지불을 붙이는 **사쿳토 분할**. 전불식 지불 수단 발행자·제2종 금융상품거래업·전자결제등대행업으로 등록돼 있다. 과금 구조(수수료율 등)와 비중은 이번에 확인하지 않았다.",
@@ -113,7 +113,37 @@
       ],
       "features": [
         "pistachio-declarative-schema"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "pg_dump --schema-only 로 현재 스키마를 schema.sql 로",
+          "원하는 schema.sql 과 현재 DB 의 차분 DDL 생성(pg_query 파서)",
+          "DROP 문은 플래그 없이는 생성 안 함",
+          "ALTER 마다 '테이블 재작성 · 잠금' 경고 주석",
+          "CI 에서 검증 DB 에 먼저 적용"
+        ],
+        "needs": [
+          "Go",
+          "pg_query_go",
+          "PostgreSQL",
+          "GitHub Actions"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "선언적 스키마 도구 Sqldef 가 GeekNews 에 소개됐고, 당근은 Aurora 인덱스 DDL 이 Reader 버퍼풀을 비운 운영 사고를 공유했다. 원하는 schema.sql 과의 차분 DDL 에 잠금 경고를 다는 국내 결제사 사례는 찾지 못했다.",
+          "examples": [
+            "당근"
+          ]
+        },
+        "decide": [
+          "직접 만들지 sqldef · Atlas 를 쓸지",
+          "무거운 DDL 판정 규칙(카탈로그 조회 범위)",
+          "lock_timeout 값"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "월말 월초와 일제 통지로 몰리는 비동기 잡을 받아 낸다",
@@ -137,7 +167,71 @@
       ],
       "features": [
         "datadog-monitor-worker-scaling"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kanmu/qg-worker-arch.png",
+          "caption": "**잡 구조** — API 서버가 PostgreSQL 큐에 넣고, 별도 Worker 서버가 꺼내 처리한다",
+          "source": {
+            "title": "Datadog Monitorを使った非同期ジョブのスケーリング",
+            "url": "https://zenn.dev/kanmu_dev/articles/d9db4fd4f543db",
+            "publisher": "Kanmu Tech Blog (Zenn)",
+            "date": "2026-02-16",
+            "summary": "카무의 서비스는 **qg** 라이브러리로 백그라운드 잡을 돌린다 — SMS·메일 발송처럼 비동기로 하고 싶은 처리를 **PostgreSQL 큐**에 넣고 API 서버와 다른 프로세스의 Worker 서버가 처리. 비동기 잡은 API 요청 증가보다 **월말 월초 처리나 마케팅 일제 통지**로 느는 일이 많아, 시간·캘린더 기반(Google 캘린더에 맞춘 ECS 스케일)으로 Worker 를 늘려 왔다 → Datadog Monitor + SNS + Lambda 로 스케일, 스테이징·본번 동작 확인."
+          }
+        },
+        {
+          "src": "/reveng/img/kanmu/cpu-metric.webp",
+          "caption": "**전: 쌓이는 잡** — CPU 로는 안 보이던 잡 적체가 알람으로 먼저 울렸다",
+          "source": {
+            "title": "Datadog Monitorを使った非同期ジョブのスケーリング",
+            "url": "https://zenn.dev/kanmu_dev/articles/d9db4fd4f543db",
+            "publisher": "Kanmu Tech Blog (Zenn)",
+            "date": "2026-02-16",
+            "summary": "카무의 서비스는 **qg** 라이브러리로 백그라운드 잡을 돌린다 — SMS·메일 발송처럼 비동기로 하고 싶은 처리를 **PostgreSQL 큐**에 넣고 API 서버와 다른 프로세스의 Worker 서버가 처리. 비동기 잡은 API 요청 증가보다 **월말 월초 처리나 마케팅 일제 통지**로 느는 일이 많아, 시간·캘린더 기반(Google 캘린더에 맞춘 ECS 스케일)으로 Worker 를 늘려 왔다 → Datadog Monitor + SNS + Lambda 로 스케일, 스테이징·본번 동작 확인."
+          }
+        },
+        {
+          "src": "/reveng/img/kanmu/monitor-sns-lambda.png",
+          "caption": "**후: 스케일 경로** — Datadog Monitor → SNS → Lambda → Application Auto Scaling → Worker",
+          "source": {
+            "title": "Datadog Monitorを使った非同期ジョブのスケーリング",
+            "url": "https://zenn.dev/kanmu_dev/articles/d9db4fd4f543db",
+            "publisher": "Kanmu Tech Blog (Zenn)",
+            "date": "2026-02-16",
+            "summary": "카무의 서비스는 **qg** 라이브러리로 백그라운드 잡을 돌린다 — SMS·메일 발송처럼 비동기로 하고 싶은 처리를 **PostgreSQL 큐**에 넣고 API 서버와 다른 프로세스의 Worker 서버가 처리. 비동기 잡은 API 요청 증가보다 **월말 월초 처리나 마케팅 일제 통지**로 느는 일이 많아, 시간·캘린더 기반(Google 캘린더에 맞춘 ECS 스케일)으로 Worker 를 늘려 왔다 → Datadog Monitor + SNS + Lambda 로 스케일, 스테이징·본번 동작 확인."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PostgreSQL 테이블 큐(SKIP LOCKED) + Worker 프로세스",
+          "대기 잡 수를 지표로 내보내기",
+          "임계 초과 시 알림 → 함수가 Worker 대수를 한 값으로 고정",
+          "월말 월초 같은 예정 몰림은 캘린더 스케일",
+          "줄이기는 사람이 확인 후"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "ECS 또는 Kubernetes",
+          "Datadog 또는 CloudWatch",
+          "AWS Lambda(Go)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "PostgreSQL SKIP LOCKED 작업 큐 가이드는 국내 개인 블로그에 있고, 카카오페이는 수억 건을 Spring Batch 파티셔닝으로 나눠 처리한 글을 냈다. 대기 잡 수로 Worker 대수를 고정하고 월말 월초를 캘린더 스케일하는 운영 사례는 못 봤다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "임계 잡 수와 늘릴 대수",
+          "자동 스케일 인을 넣을지",
+          "Monitor 메시지에 대수를 싣는 형식"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -686,5 +780,129 @@
       "date": "2026-02-16",
       "summary": "카무의 서비스는 **qg** 라이브러리로 백그라운드 잡을 돌린다 — SMS·메일 발송처럼 비동기로 하고 싶은 처리를 **PostgreSQL 큐**에 넣고 API 서버와 다른 프로세스의 Worker 서버가 처리. 비동기 잡은 API 요청 증가보다 **월말 월초 처리나 마케팅 일제 통지**로 느는 일이 많아, 시간·캘린더 기반(Google 캘린더에 맞춘 ECS 스케일)으로 Worker 를 늘려 왔다 → Datadog Monitor + SNS + Lambda 로 스케일, 스테이징·본번 동작 확인."
     }
-  ]
+  ],
+  "signature": {
+    "name": "결제 DB 를 멈추지 않고 바꾸는 선언적 스키마 도구 (pistachio)",
+    "what": "카드 · 결제 서비스의 본번 PostgreSQL 스키마를 '있어야 할 모습'으로 선언하고, PostgreSQL 본체와 같은 파서로 차분 DDL 을 만든다. DROP · 트랜잭션은 기본으로 막고 plan 에 DDL 의 무게(재작성 · 스캔 · 막는 것)를 붙인다. 테이블 락 하나가 결제를 멈추면 밴들카드 · Pool 의 결제가 그대로 끊기므로 돈에 가장 가깝다.",
+    "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다",
+    "proof": [
+      {
+        "text": "도구 도입으로 장애 · 정지 시간이 얼마나 줄었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "PostgreSQL 본체와 같은 파서(pg_query_go)",
+        "detail": "sqldef 가 못 다루던 PostgreSQL 문법을 정확히 읽는다",
+        "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다"
+      },
+      {
+        "name": "DROP · 트랜잭션 기본 무효",
+        "detail": "실수로 지우거나 오래 잠그는 일을 기본값으로 막는다",
+        "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다"
+      },
+      {
+        "name": "plan --explain 으로 DDL 무게 표시",
+        "detail": "카탈로그만 읽어 재작성 · 스캔 · 잠금 대상을 주석으로 단다",
+        "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다"
+      },
+      {
+        "name": "-- pista:concurrently 지시어",
+        "detail": "인덱스를 CONCURRENTLY 로 만들게 한다",
+        "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다"
+      }
+    ],
+    "point": "마이그레이션 파일을 쌓는 대신 **상태를 선언하고, 실행 전에 위험을 어림하게 한 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "결제 서비스의 DB 스키마를 본번에서 안전하게 바꾼다",
+      "problem": "본번 스키마 변경이 테이블 락으로 결제를 멈출 수 있다",
+      "solution": "자작 선언적 스키마 도구 pistachio — 정확한 파서 · 안전한 기본값 · DDL 무게 표시",
+      "change": "마이그레이션 전 위험 어림 · 사고 예방",
+      "revenue": "결제 중단 방지 → 결제 수익 유지",
+      "stream": "밴들카드(프리페이드 · 후불 충전)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "월말 월초와 일제 통지로 몰리는 비동기 잡을 받아 낸다",
+      "problem": "월말 월초 · 일제 통지로 비동기 잡이 몰려 쌓인다",
+      "solution": "쌓인 잡 수로 Datadog Monitor → SNS → Lambda 가 ECS Worker 를 늘림",
+      "change": "예정 없는 몰림에도 잡 적체 알람 감소",
+      "revenue": "통지 · 처리 지연 방지 → 서비스 이용 유지",
+      "stream": "밴들카드(프리페이드 · 후불 충전)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "카무의 결제 · 카드 제품에 들어간 AI 기능이나 모델은 공개 자료에서 확인되지 않는다 — 확인된 것은 사내 도구(pistachio) 개발에 이름 모를 AI 를 써서 속도가 났다는 한 줄뿐이다.",
+    "agent": {
+      "type": "제품 안 AI 에이전트는 공개되지 않음 — 개발 보조로 쓴 AI 만 언급",
+      "loop": "확인 못 함",
+      "harness": "확인 못 함",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "비공개",
+        "role": "사내 도구 개발 보조(pistachio 구현)",
+        "origin": "도구 · 모델 이름을 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "宣言的スキーマ管理ツール pistachio を作成しました",
+            "url": "https://zenn.dev/kanmu_dev/articles/16789ef1f4283a",
+            "publisher": "株式会社カンム (Zenn)",
+            "date": "2026-04-30",
+            "summary": "PostgreSQL 전용 선언적 스키마 관리 도구 pistachio 를 만들어 본번 DB 마이그레이션에 넣은 기록. Alembic → sqldef(psqldef) → pistachio 로 옮겨 왔다. sqldef 의 pgquery 파서가 v4 에서 빠질 예정이라 pg_query_go 로 자작하기로 했고, 아이디어 검증과 구현을 조금씩 하다가 도중에 AI 를 도입하자 작업이 한꺼번에 나아갔다고 적는다(쓴 도구 이름은 밝히지 않는다)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 자료가 없어 다시 만들 순서를 적을 수 없다"
+    ],
+    "money": {
+      "unit": "카드 · 금융 서비스 수수료(구조 비공개) — AI 과금 없음",
+      "price": [
+        {
+          "text": "밴들카드(Visa 프리페이드 · 후불 충전) · Pool(자산 형성 신용카드) · 법인 금융. 수수료 구조는 확인 못 함.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "株式会社カンム",
+              "url": "https://kanmu.co.jp/",
+              "publisher": "株式会社カンム",
+              "date": "2026-09-26",
+              "summary": "'돈의 새로운 선택지를 만든다'. 프로덕트 넷 — 앱에서 누구나 곧장 발행하는 **프리페이드 카드**(후불 충전 기능, Visa 가맹점 어디서나 — 밴들카드) · 자산 형성에 쓰는 **신용카드**(투자 수익 + 카드 결제 캐시백 — Pool) · **사쿳토 자금 조달**(장래 매출을 곧장 자금화, 온라인 완결·최단 4영업일) · **사쿳토 분할**(법인 거래에 분할 지불 선택지 추가). 전불식 지불 수단(제3자형) 발행자·제2종 금융상품거래업·전자결제등대행업 등록, 2011년 1월 설립, 자본금 약 32.9억 엔(자본잉여금 포함)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "개발에 쓰는 AI 도구 사용료(종류 · 금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "宣言的スキーマ管理ツール pistachio を作成しました",
+              "url": "https://zenn.dev/kanmu_dev/articles/16789ef1f4283a",
+              "publisher": "株式会社カンム (Zenn)",
+              "date": "2026-04-30",
+              "summary": "PostgreSQL 전용 선언적 스키마 관리 도구 pistachio 를 만들어 본번 DB 마이그레이션에 넣은 기록. Alembic → sqldef(psqldef) → pistachio 로 옮겨 왔다. sqldef 의 pgquery 파서가 v4 에서 빠질 예정이라 pg_query_go 로 자작하기로 했고, 아이디어 검증과 구현을 조금씩 하다가 도중에 AI 를 도입하자 작업이 한꺼번에 나아갔다고 적는다(쓴 도구 이름은 밝히지 않는다)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 가 제품의 원가 구조에 들어간다는 공개 자료가 없다.",
+      "calc": [],
+      "build": [
+        "확인된 AI 매출이 없어 해석하지 않는다"
+      ]
+    }
+  }
 }

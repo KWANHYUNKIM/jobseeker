@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "monzo.com",
   "one_liner": "지점 없이 앱 하나로 은행을 하는 곳 — 서비스 3,000개가 그 앱 뒤에서 돈다",
   "business_model": "예금을 받아 굴리고 그 위에 유료 서비스를 얹는다. FY2025 매출은 12억 파운드(+48%)로 처음 10억을 넘었고, 조정 세전이익은 1억 1,390만 파운드로 여덟 배가 됐다. 고객은 한 해에 240만 명이 늘어 1,200만 명을 넘겼고 예금은 166억 파운드(+48%)다.\n\n**이 회사의 기술 이야기가 다른 핀테크와 갈리는 지점은 규모가 아니라 성격이다.** 송금이나 결제 중개가 아니라 은행 그 자체라서, 시스템이 멈추면 사람들이 카드를 못 긋고 잔액을 못 본다. 2019년 장애 글이 그 목록을 그대로 적는다 — 로그인 불가, 카드 거래 실패, 잔액과 거래내역 누락, 고객 지원 채팅 중단. 가용성이 제품의 일부가 아니라 제품 자체인 자리다(재구성).\n\n도메인 셋을 제품(계좌·카드·대출)으로 자르지 않고 **작게 쪼갠 값을 어디서 치르느냐**로 잘랐다. 서비스 3,000개를 같은 모양으로 유지하는 값, 그 3,000개 뒤의 상태를 한 곳에 모아 둔 값, 팀 100개가 만드는 데이터가 서로를 깨뜨리는 값. 셋 다 쪼개기로 한 하나의 결정이 만든 청구서다(재구성).",
@@ -127,7 +127,72 @@
       ],
       "features": [
         "one-team-drives-all-migrations"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/monzo/tracing-sdk-wrap.png",
+          "caption": "**옛 라이브러리 감싸기** — 서비스는 Monzo tracing SDK 만 보고, 그 안에 OpenTracing 이 들어 있다",
+          "source": {
+            "title": "How we run migrations across 2,800 microservices",
+            "url": "https://monzo.com/blog/how-we-run-migrations-across-2800-microservices",
+            "publisher": "Monzo Blog",
+            "date": "2026",
+            "summary": "OpenTracing 에서 OpenTelemetry 로 서비스 2,800개를 옮긴 절차 일곱 단계. 중앙 한 팀이 몰고, 옛 라이브러리를 감싸 설정으로 전환하며, 설정 갱신 60초로 되돌린다."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/tracing-sdk-switch.png",
+          "caption": "**설정으로 갈아타기** — 같은 감싼 SDK 안에서 OpenTelemetry 로 재배포 없이 바꾼다",
+          "source": {
+            "title": "How we run migrations across 2,800 microservices",
+            "url": "https://monzo.com/blog/how-we-run-migrations-across-2800-microservices",
+            "publisher": "Monzo Blog",
+            "date": "2026",
+            "summary": "OpenTracing 에서 OpenTelemetry 로 서비스 2,800개를 옮긴 절차 일곱 단계. 중앙 한 팀이 몰고, 옛 라이브러리를 감싸 설정으로 전환하며, 설정 갱신 60초로 되돌린다."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/library-usage-long-tail.png",
+          "caption": "**호출부 분포** — 소수의 함수가 대부분 쓰여, 그것부터 자동으로 고친다",
+          "source": {
+            "title": "How we run migrations across 2,800 microservices",
+            "url": "https://monzo.com/blog/how-we-run-migrations-across-2800-microservices",
+            "publisher": "Monzo Blog",
+            "date": "2026",
+            "summary": "OpenTracing 에서 OpenTelemetry 로 서비스 2,800개를 옮긴 절차 일곱 단계. 중앙 한 팀이 몰고, 옛 라이브러리를 감싸 설정으로 전환하며, 설정 갱신 60초로 되돌린다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "백엔드 서비스를 한 저장소에 같은 템플릿으로 두기",
+          "공통 라이브러리를 사내 래퍼로 감싸 서비스가 직접 의존하지 않게",
+          "래퍼 안에서 설정 플래그로 옛 · 새 구현 갈아타기",
+          "자주 쓰는 호출부는 codemod 로 일괄 수정",
+          "이전 진행률을 서비스별로 보여 주는 표"
+        ],
+        "needs": [
+          "Go",
+          "Bazel 또는 Go workspaces",
+          "gopls · go/ast 기반 codemod",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "쏘카 프론트엔드 모노레포(Code Generator 로 프로젝트 세팅 자동화)와 토스뱅크 마이크로서비스 전환기가 있지만, 백엔드 서비스 수천 개를 한 저장소 · 사내 래퍼로 일괄 이전하는 공개 사례는 아니다.",
+          "examples": [
+            "쏘카",
+            "토스뱅크"
+          ]
+        },
+        "decide": [
+          "어느 규모부터 모노레포가 이득인지",
+          "래퍼가 감출 범위",
+          "이전 중 서비스 소유 팀의 검토를 어디까지 받을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다",
@@ -196,7 +261,70 @@
       ],
       "features": [
         "one-node-test-hid-quorum-break"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/monzo/cassandra-replicas.webp",
+          "caption": "**복제 3벌** — 한 데이터가 세 서버에 나뉘어 있다",
+          "source": {
+            "title": "We had issues with Monzo on 29th July. Here's what happened, and what we did to fix it.",
+            "url": "https://monzo.com/blog/2019/09/08/why-monzo-wasnt-working-on-july-29th",
+            "publisher": "Monzo Blog",
+            "date": "2019-09-08",
+            "summary": "카산드라 21노드 클러스터에 빈 서버 6대를 넣었다가 약 2시간 장애. auto_bootstrap 플래그가 데이터 스트리밍만이 아니라 새 서버의 활성 여부까지 정한다는 것을 몰랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/cassandra-empty-nodes.webp",
+          "caption": "**빈 새 서버가 다수가 됐다** — 새 서버에 물으니 \"데이터 없음\"이 답이 됐다",
+          "source": {
+            "title": "We had issues with Monzo on 29th July. Here's what happened, and what we did to fix it.",
+            "url": "https://monzo.com/blog/2019/09/08/why-monzo-wasnt-working-on-july-29th",
+            "publisher": "Monzo Blog",
+            "date": "2019-09-08",
+            "summary": "카산드라 21노드 클러스터에 빈 서버 6대를 넣었다가 약 2시간 장애. auto_bootstrap 플래그가 데이터 스트리밍만이 아니라 새 서버의 활성 여부까지 정한다는 것을 몰랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/cassandra-split-clusters.webp",
+          "caption": "**클러스터 나누기** — 키스페이스 여섯을 한 클러스터에서 여섯 클러스터로",
+          "source": {
+            "title": "We had issues with Monzo on 29th July. Here's what happened, and what we did to fix it.",
+            "url": "https://monzo.com/blog/2019/09/08/why-monzo-wasnt-working-on-july-29th",
+            "publisher": "Monzo Blog",
+            "date": "2019-09-08",
+            "summary": "카산드라 21노드 클러스터에 빈 서버 6대를 넣었다가 약 2시간 장애. auto_bootstrap 플래그가 데이터 스트리밍만이 아니라 새 서버의 활성 여부까지 정한다는 것을 몰랐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Cassandra(또는 ScyllaDB) 3노드 · 복제 3벌 · QUORUM 읽기",
+          "노드 추가 절차를 스테이징에서 여러 대 동시로 시험",
+          "백업 · 복구 리허설",
+          "중요한 키스페이스를 별도 클러스터로 분리"
+        ],
+        "needs": [
+          "Apache Cassandra 또는 ScyllaDB",
+          "Kubernetes 또는 VM",
+          "Medusa 등 백업 도구",
+          "Prometheus"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "하이퍼커넥트 기술블로그 'Building Resilient, High Performance ScyllaDB Clusters with Super Disk'가 같은 계열 DB 클러스터 운영을 다루지만, 대상이 은행 원장이 아니다.",
+          "examples": [
+            "하이퍼커넥트"
+          ]
+        },
+        "decide": [
+          "키스페이스를 몇 클러스터로 나눌지",
+          "일관성 수준(QUORUM · LOCAL_QUORUM)",
+          "확장 작업의 승인 절차"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "팀 100개가 만드는 데이터에 계약을 건다",
@@ -265,7 +393,68 @@
       ],
       "features": [
         "standards-in-ci-not-in-docs"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/monzo/data-four-layers.webp",
+          "caption": "**4계층 데이터 흐름** — 원시 → 랜딩(자동) → 정규화(자동) → 논리 → 표현, 계층 사이는 인터페이스",
+          "source": {
+            "title": "A 'meshy' approach to Data",
+            "url": "https://monzo.com/blog/a-meshy-approach-to-data",
+            "publisher": "Monzo Blog",
+            "date": "2026-04-22",
+            "summary": "dbt 모델 12,000개 이상과 팀 100개 이상. 4계층 구조와 사내 도구 Modelgen, CI 가 막는 데이터 표준, 팀 간 계약(interface). 이전 30% 시점에 일부 도메인 비용 약 40% 감소, 랜딩 약 25% 단축."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/modelgen-yaml.png",
+          "caption": "**Modelgen YAML** — 객체 · 이벤트 · 열만 적으면 랜딩 · 정규화 모델이 생성된다",
+          "source": {
+            "title": "A 'meshy' approach to Data",
+            "url": "https://monzo.com/blog/a-meshy-approach-to-data",
+            "publisher": "Monzo Blog",
+            "date": "2026-04-22",
+            "summary": "dbt 모델 12,000개 이상과 팀 100개 이상. 4계층 구조와 사내 도구 Modelgen, CI 가 막는 데이터 표준, 팀 간 계약(interface). 이전 30% 시점에 일부 도메인 비용 약 40% 감소, 랜딩 약 25% 단축."
+          }
+        },
+        {
+          "src": "/reveng/img/monzo/data-standard-bot.webp",
+          "caption": "**CI 데이터 표준 봇** — 고유 키 · 열 설명 · 파티션이 빠진 모델을 PR 에서 막는다",
+          "source": {
+            "title": "A 'meshy' approach to Data",
+            "url": "https://monzo.com/blog/a-meshy-approach-to-data",
+            "publisher": "Monzo Blog",
+            "date": "2026-04-22",
+            "summary": "dbt 모델 12,000개 이상과 팀 100개 이상. 4계층 구조와 사내 도구 Modelgen, CI 가 막는 데이터 표준, 팀 간 계약(interface). 이전 30% 시점에 일부 도메인 비용 약 40% 감소, 랜딩 약 25% 단축."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "백엔드 이벤트를 한 형식(JSON payload)으로 창고에 적재",
+          "짧은 YAML 에서 랜딩 · 정규화 dbt 모델을 생성하는 스크립트",
+          "사람은 논리 계층 SQL 만 작성",
+          "CI 에서 고유 키 · 열 설명 · 파티션 검사, 실패하면 PR 코멘트"
+        ],
+        "needs": [
+          "dbt",
+          "BigQuery 또는 Snowflake",
+          "Python",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'dbt · 데이터 계약 · 데이터 품질 도입기'로 바꿔 찾았지만 YAML 로 dbt 모델을 생성하고 CI 에서 계약을 검사하는 국내 공개 사례는 없었다(당근 Analytics Engineer 채용 공고만 보임).",
+          "examples": []
+        },
+        "decide": [
+          "검사 규칙을 막기(blocking)로 할지 경고로 할지",
+          "계층 이름과 소유 규칙",
+          "모델 수가 적을 때 4계층이 과한지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1806,6 +1995,142 @@
       "publisher": "Monzo Blog",
       "date": "2019-12-17",
       "summary": "신뢰 네트워크 방식을 버리고 Vault 로 카산드라 자격증명을 동적으로 발급한다. 카산드라를 쓰는 서비스 500개 이상, 클라이언트 2,300개 이상. 서비스마다 키스페이스가 다르고 일부는 다른 클러스터를 쓴다."
+    }
+  ],
+  "ai_build": {
+    "summary": "공개 자료에서 Monzo 가 쓰는 AI 모델이나 에이전트를 확인하지 못했다 — 데이터 플랫폼에 ML 특성용 계층이 있다는 언급만 있다.",
+    "agent": {
+      "type": "공개 자료에서 확인하지 못했다",
+      "loop": "공개 안 됨",
+      "harness": "공개 안 됨",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "공개되지 않음",
+        "role": "데이터 플랫폼의 표현 계층이 ML 특성을 공급한다는 것만 확인",
+        "origin": "어떤 모델을 만들거나 쓰는지 공개되지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "A 'meshy' approach to Data",
+            "url": "https://monzo.com/blog/a-meshy-approach-to-data",
+            "publisher": "Monzo Blog",
+            "date": "2026-04-22",
+            "summary": "dbt 모델 12,000개 이상과 팀 100개 이상. 4계층 구조와 사내 도구 Modelgen, CI 가 막는 데이터 표준, 팀 간 계약(interface). 이전 30% 시점에 일부 도메인 비용 약 40% 감소, 랜딩 약 25% 단축."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "확인된 AI 구조가 없어 다시 만드는 순서를 적지 않는다"
+    ],
+    "money": {
+      "unit": "예금 이자 · 계좌 위 유료 서비스 — AI 를 따로 팔지 않는다",
+      "price": [
+        {
+          "text": "2025년 매출 12억 파운드(+48%), 고객 예금 166억 파운드. AI 상품은 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Monzo Annual Report 2025",
+              "url": "https://monzo.com/annual-report/2025",
+              "publisher": "Monzo",
+              "date": "2025",
+              "summary": "매출 12억 파운드(+48%), 조정 세전이익 1억 1,390만 파운드(8배), 신규 고객 240만으로 총 1,200만 이상, 고객 예금 166억 파운드(+48%)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "공개 자료에 AI 원가가 없다 — 데이터 플랫폼(ML 특성 계층 포함) 운영비로만 짐작된다",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "공개 자료에 AI 원가 · 마진 구조가 없다.",
+      "calc": [],
+      "build": []
+    }
+  },
+  "signature": {
+    "name": "은행 상태를 담는 단일 Cassandra 클러스터 — 그리고 그 대가",
+    "what": "서비스는 3,000개로 쪼갰지만 잔액 · 거래 · 카드 상태는 한 Cassandra 클러스터에 모여 있다. 카드가 긁히고 잔액이 보여야 예금이 남고 수수료가 생기므로 돈에 가장 가깝다. 2019년 확장 작업 하나가 로그인 · 카드 · 잔액을 두 시간 멈추게 했고, 회사는 클러스터를 쪼개 영향을 줄이기로 했다.",
+    "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다",
+    "proof": [
+      {
+        "text": "2019-07-29 확장 중 새 서버 **6대**가 데이터 없이 요청을 받아 약 **두 시간** 로그인 · 카드 거래 · 잔액이 무너졌다 (노드 21대 · 복제 3벌)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "We had issues with Monzo on 29th July. Here's what happened, and what we did to fix it.",
+            "url": "https://monzo.com/blog/2019/09/08/why-monzo-wasnt-working-on-july-29th",
+            "publisher": "Monzo Blog",
+            "date": "2019-09-08",
+            "summary": "카산드라 21노드 클러스터에 빈 서버 6대를 넣었다가 약 2시간 장애. auto_bootstrap 플래그가 데이터 스트리밍만이 아니라 새 서버의 활성 여부까지 정한다는 것을 몰랐다."
+          }
+        ]
+      },
+      {
+        "text": "클러스터를 쪼갠 뒤 장애 · 매출 영향이 **얼마나** 줄었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "복제 3벌 + 정족수 읽기",
+        "detail": "세 서버 중 둘이 답하면 읽는다 — 빈 서버가 다수가 되면 \"없음\"이 이긴다",
+        "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다"
+      },
+      {
+        "name": "auto_bootstrap 을 이해하고 확장 시험",
+        "detail": "한 대 시험과 여섯 대 투입은 다른 일이다",
+        "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다"
+      },
+      {
+        "name": "백업에서 새 노드로 스트리밍 복구",
+        "detail": "죽은 노드를 백업 데이터로 다시 채운다",
+        "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다"
+      },
+      {
+        "name": "한 클러스터를 여러 개로 나누기",
+        "detail": "키스페이스별 클러스터로 한 번의 변경이 전체에 닿지 않게",
+        "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다"
+      }
+    ],
+    "point": "**운영의 단순함과 장애 격리는 반대쪽에 있다** — 그 값을 공개적으로 치르고 적은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "서비스 3,000개를 한 저장소에서 같은 모양으로 굴린다",
+      "problem": "서비스 3,000개를 팀마다 이전시키면 영영 안 끝나고 모양이 갈린다",
+      "solution": "모노레포 + 한 팀이 전 서비스 이전을 밀고 플랫폼 도구를 API 로 판다",
+      "change": "2,800개 서비스에 걸친 이전을 한 팀이 처리 (회사 글)",
+      "revenue": "제품 팀 출시 속도 ↑",
+      "stream": "계좌 위에 얹는 유료 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "은행의 상태를 한 클러스터에 몰아 두고 그 대가를 치른다",
+      "problem": "상태가 한 클러스터에 몰려 한 번의 변경이 카드 · 잔액 전체를 멈춘다",
+      "solution": "정족수 · 확장 절차를 다시 세우고 클러스터를 나눈다",
+      "change": "장애 영향 범위 축소 (회사 계획)",
+      "revenue": "고객 · 예금 유지",
+      "stream": "예금을 굴려 얻는 이자",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "팀 100개가 만드는 데이터에 계약을 건다",
+      "problem": "팀 100개 · dbt 모델 12,000개가 비용 · 도착 시간을 올리고 서로를 조용히 깨뜨린다",
+      "solution": "4계층 구조 + Modelgen 자동 생성 + CI 가 지키는 데이터 계약",
+      "change": "모델링 방식 통일 · 깨짐을 PR 에서 막음",
+      "revenue": "데이터 창고 비용 ↓ · 의사결정 속도 ↑",
+      "stream": "계좌 위에 얹는 유료 서비스",
+      "confidence": "inferred"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "polarsignals.com",
   "one_liner": "프로파일러를 상시로 켜 두고 파는 회사 — 디버깅 때 잠깐 켜던 도구를 늘 돌아가는 관측으로 바꿨다",
   "business_model": "파는 단위가 **표본(sample)**이다. Pro 가 월 1억 표본당 50달러이고, vCPU 하나가 한 달에 600만 표본쯤 낸다고 스스로 환산해 준다. 보관은 체험 14일, Pro 30일이다.\n\n제품의 뿌리는 오픈소스 프로파일러 파르카(Parca)이고, 클라우드는 그것을 늘 켜 두고 모아 주는 쪽을 판다. 그래서 이 회사의 기술 문제는 하나로 모인다 — **늘 켜 둬도 괜찮을 만큼 싸게 찍는 법.**\n\n이 엔진의 관측 축에 새 답이 붙는다. 로그를 얼마나 남길지, 추적을 얼마나 샘플링할지를 놓고 회사들이 갈렸는데(Antithesis 는 남기지 않고 다시 만드는 쪽을 골랐다) 여기는 **프로파일을 상시로 남긴다**는 쪽이다. 남기는 양이 곧 값이라 초당 19번이라는 표본 주기가 요금표와 직접 이어진다(재구성).",
@@ -101,7 +101,36 @@
       ],
       "features": [
         "eh-frame-unwinding"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "프레임 포인터를 켜고 빌드한 바이너리로 먼저 스택 수집",
+          "바이너리의 .eh_frame 을 파싱(Go debug/elf · gimli)해 주소별 CFA 규칙 표를 만든다",
+          "그 표를 eBPF 맵에 올려 커널 안에서 레지스터를 복원하며 되짚는다",
+          "주소를 심볼로 바꿔 pprof 로 내보낸다"
+        ],
+        "needs": [
+          "Go",
+          "cilium/ebpf",
+          "libbpf · C",
+          "DWARF 파서(gimli 또는 debug/dwarf)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 D2가 eBPF로 n3r Egress Gateway를 다시 만든 글이 있고 와탭랩스가 APM을 판다. eBPF 안에서 .eh_frame 규칙으로 스택을 되짚는 연속 프로파일러는 국내에서 찾지 못했다.",
+          "examples": [
+            "네이버",
+            "와탭랩스"
+          ]
+        },
+        "decide": [
+          "표 크기 제한과 맵 구조",
+          "JIT 언어(JVM · Node) 지원 여부",
+          "심볼화를 어디서 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "언제 찍을지 커널에게 맡긴다",
@@ -161,7 +190,36 @@
       ],
       "features": [
         "perf-event-sampling"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "perf_event_open 으로 CPU_CLOCK 이벤트를 전 코어에 초당 19회 건다",
+          "bpf_get_stackid 로 스택 ID 를 맵에 모은다",
+          "Go 사용자 공간이 주기적으로 맵을 비워 pprof 로 변환",
+          "웹 화면에서 flamegraph 로 본다"
+        ],
+        "needs": [
+          "Linux 5.x 이상",
+          "cilium/ebpf 또는 libbpf-go",
+          "pprof",
+          "Pyroscope · Parca(비교)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "와탭랩스(APM·네트워크 성능 모니터링)·제니퍼소프트(APM)가 국산 성능 모니터링이다. perf_event 로 전 코어를 샘플링하는 저부하 프로파일링 제품은 확인하지 못했다.",
+          "examples": [
+            "와탭랩스",
+            "제니퍼소프트"
+          ]
+        },
+        "decide": [
+          "표본 주기",
+          "컨테이너 · 프로세스 라벨 붙이는 방법",
+          "커널 버전 하한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남기는 양이 곧 값이다",
@@ -234,7 +292,33 @@
       ],
       "features": [
         "sample-storage-economics"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "테넌트별 표본 수 카운터를 수집 경로에서 센다",
+          "월 단위 집계로 청구서 초안을 만든다",
+          "보관 기간 지난 데이터는 TTL 로 지운다",
+          "프로파일은 칼럼 형식(Parquet)으로 저장"
+        ],
+        "needs": [
+          "ClickHouse 또는 DuckDB + Parquet",
+          "Stripe(사용량 과금)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "와탭랩스가 SaaS 모니터링으로 과기정통부 장관상을 받는 등 국산 관측 SaaS는 있다. 표본 수로 과금하고 프로파일을 칼럼 형식으로 쌓는 방식은 공개되지 않았다.",
+          "examples": [
+            "와탭랩스"
+          ]
+        },
+        "decide": [
+          "단가와 무료 한도",
+          "보관 일수",
+          "과다 사용 시 끊을지 청구할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1808,6 +1892,222 @@
       "url": "https://www.polarsignals.com/pricing",
       "publisher": "Polar Signals",
       "summary": "값을 표본 수로 매긴다 — Pro 가 월 1억 표본당 50달러이고, 평균적으로 vCPU 하나가 한 달에 600만 표본을 낸다고 적는다. 요금제는 셋이다: 14일 무료 체험(보관 14일, Pro 기능 전부에 속도 제한), Pro(보관 30일, CPU·메모리·GPU 프로파일, AI 코딩 에이전트 MCP 연동, IDE 연동, 협업자·프로젝트·조직·팀 수 무제한, 디스코드와 슬랙 지원, SOC2 Type 2, SSO), 엔터프라이즈(맞춤 계약, 물량 할인, 맞춤 SLA, 대규모 배포, 요청 시 BYOC, 전용 슬랙 커넥트, 온콜 호출). 오픈소스 파르카를 따로 가리키긴 하지만 유료 클라우드와의 관계를 이 페이지에서 설명하지는 않는다."
+    },
+    {
+      "title": "Updated Pricing for Polar Signals Cloud",
+      "url": "https://www.polarsignals.com/blog/posts/2025/04/09/updated-pricing",
+      "publisher": "Polar Signals",
+      "date": "2025-04-09",
+      "summary": "2025년 5월 청구분부터 데이터 10GB 당 50달러에서 표본 1억 개당 50달러로 바꿨다. 바이트로 세면 함수 이름을 보내는 파이썬 같은 언어가 주소만 보내는 Rust 보다 훨씬 비싸져, 언어 선택이라는 구현 세부가 청구서를 좌우했다. 셀프 체험 고객이 클라우드 비용의 3배를 내지 않으려 떠난 사례도 적는다. 라벨 메타데이터 양도 영향을 줬다."
+    },
+    {
+      "title": "MCP — Polar Signals Docs",
+      "url": "https://www.polarsignals.com/docs/mcp",
+      "publisher": "Polar Signals",
+      "date": "",
+      "summary": "AI 비서가 프로파일링 데이터에 바로 붙게 하는 MCP 서버. \"주된 CPU 병목이 뭔가\" 같은 자연어 질문을 프로파일 질의로 바꾸고 최적화 제안을 받는다. 도구는 get_projects · profile_types · labels · values · get_profile(PromQL 문법) 등. 대시보드의 AI 메뉴에서 MCP 클라이언트를 연결해 인증한다. 회사가 직접 모델을 돌린다는 말은 없다."
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 모델을 만들거나 돌리지 않는다 — 프로파일 데이터를 MCP 서버로 열어 고객이 쓰는 AI 코딩 에이전트가 직접 묻게 하고, 값은 여전히 표본 수로 받는다. 데이터 공급형.",
+    "agent": {
+      "type": "고객의 AI 코딩 에이전트용 MCP 서버(프로파일링 데이터 공급)",
+      "loop": "고객의 MCP 클라이언트가 자연어 질문 → 에이전트가 MCP 도구(get_projects · profile_types · labels · values · get_profile)를 호출 → PromQL 문법의 프로파일 질의 → 결과로 병목 설명과 최적화 제안",
+      "harness": "고객 쪽 에이전트(외부). Polar Signals 는 MCP 서버만 제공",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "MCP — Polar Signals Docs",
+          "url": "https://www.polarsignals.com/docs/mcp",
+          "publisher": "Polar Signals",
+          "date": "",
+          "summary": "AI 비서가 프로파일링 데이터에 바로 붙게 하는 MCP 서버. \"주된 CPU 병목이 뭔가\" 같은 자연어 질문을 프로파일 질의로 바꾸고 최적화 제안을 받는다. 도구는 get_projects · profile_types · labels · values · get_profile(PromQL 문법) 등. 대시보드의 AI 메뉴에서 MCP 클라이언트를 연결해 인증한다. 회사가 직접 모델을 돌린다는 말은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고른 AI 비서 모델",
+        "role": "프로파일 데이터에 대한 질의 · 해석",
+        "origin": "고객의 MCP 클라이언트가 가져오는 모델 — 회사가 고르거나 돌리지 않는다",
+        "kind": "external",
+        "provider": "고객이 고른 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MCP — Polar Signals Docs",
+            "url": "https://www.polarsignals.com/docs/mcp",
+            "publisher": "Polar Signals",
+            "date": "",
+            "summary": "AI 비서가 프로파일링 데이터에 바로 붙게 하는 MCP 서버. \"주된 CPU 병목이 뭔가\" 같은 자연어 질문을 프로파일 질의로 바꾸고 최적화 제안을 받는다. 도구는 get_projects · profile_types · labels · values · get_profile(PromQL 문법) 등. 대시보드의 AI 메뉴에서 MCP 클라이언트를 연결해 인증한다. 회사가 직접 모델을 돌린다는 말은 없다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "관측 제품이라면 모델을 붙이기보다 데이터를 에이전트가 부를 수 있는 도구로 연다",
+      "도구는 탐색(프로젝트 · 프로파일 종류 · 라벨) → 질의 순으로 작게 쪼갠다",
+      "값의 단위는 구현 세부(언어 · 바이트)에 흔들리지 않는 것으로 고른다 — 바이트 대신 표본 수"
+    ],
+    "money": {
+      "unit": "표본 수(월 1억 표본당 50달러)",
+      "price": [
+        {
+          "text": "Pro 는 표본 1억 개당 50달러이고 AI 코딩 에이전트 MCP 연동이 Pro 기능에 들어 있다. 14일 무료 체험과 맞춤 엔터프라이즈 계약이 있다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Updated Pricing for Polar Signals Cloud",
+              "url": "https://www.polarsignals.com/blog/posts/2025/04/09/updated-pricing",
+              "publisher": "Polar Signals",
+              "date": "2025-04-09",
+              "summary": "2025년 5월 청구분부터 데이터 10GB 당 50달러에서 표본 1억 개당 50달러로 바꿨다. 바이트로 세면 함수 이름을 보내는 파이썬 같은 언어가 주소만 보내는 Rust 보다 훨씬 비싸져, 언어 선택이라는 구현 세부가 청구서를 좌우했다. 셀프 체험 고객이 클라우드 비용의 3배를 내지 않으려 떠난 사례도 적는다. 라벨 메타데이터 양도 영향을 줬다."
+            },
+            {
+              "title": "Polar Signals — Pricing",
+              "url": "https://www.polarsignals.com/pricing",
+              "publisher": "Polar Signals",
+              "summary": "값을 표본 수로 매긴다 — Pro 가 월 1억 표본당 50달러이고, 평균적으로 vCPU 하나가 한 달에 600만 표본을 낸다고 적는다. 요금제는 셋이다: 14일 무료 체험(보관 14일, Pro 기능 전부에 속도 제한), Pro(보관 30일, CPU·메모리·GPU 프로파일, AI 코딩 에이전트 MCP 연동, IDE 연동, 협업자·프로젝트·조직·팀 수 무제한, 디스코드와 슬랙 지원, SOC2 Type 2, SSO), 엔터프라이즈(맞춤 계약, 물량 할인, 맞춤 SLA, 대규모 배포, 요청 시 BYOC, 전용 슬랙 커넥트, 온콜 호출). 오픈소스 파르카를 따로 가리키긴 하지만 유료 클라우드와의 관계를 이 페이지에서 설명하지는 않는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "MCP 질의가 일으키는 프로파일 조회 연산 — 모델 추론 비용은 고객이 진다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MCP — Polar Signals Docs",
+              "url": "https://www.polarsignals.com/docs/mcp",
+              "publisher": "Polar Signals",
+              "date": "",
+              "summary": "AI 비서가 프로파일링 데이터에 바로 붙게 하는 MCP 서버. \"주된 CPU 병목이 뭔가\" 같은 자연어 질문을 프로파일 질의로 바꾸고 최적화 제안을 받는다. 도구는 get_projects · profile_types · labels · values · get_profile(PromQL 문법) 등. 대시보드의 AI 메뉴에서 MCP 클라이언트를 연결해 인증한다. 회사가 직접 모델을 돌린다는 말은 없다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 토큰 원가가 없다. 에이전트가 더 자주 물을수록 데이터를 계속 보내야 할 이유가 커지고, 그것이 표본 수 과금으로 돌아온다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "vCPU 하나가 한 달 600만 표본을 낸다면 vCPU 100개는 6억 표본, 월 300달러다(6 × 50).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Polar Signals — Pricing",
+              "url": "https://www.polarsignals.com/pricing",
+              "publisher": "Polar Signals",
+              "summary": "값을 표본 수로 매긴다 — Pro 가 월 1억 표본당 50달러이고, 평균적으로 vCPU 하나가 한 달에 600만 표본을 낸다고 적는다. 요금제는 셋이다: 14일 무료 체험(보관 14일, Pro 기능 전부에 속도 제한), Pro(보관 30일, CPU·메모리·GPU 프로파일, AI 코딩 에이전트 MCP 연동, IDE 연동, 협업자·프로젝트·조직·팀 수 무제한, 디스코드와 슬랙 지원, SOC2 Type 2, SSO), 엔터프라이즈(맞춤 계약, 물량 할인, 맞춤 SLA, 대규모 배포, 요청 시 BYOC, 전용 슬랙 커넥트, 온콜 호출). 오픈소스 파르카를 따로 가리키긴 하지만 유료 클라우드와의 관계를 이 페이지에서 설명하지는 않는다."
+            },
+            {
+              "title": "Updated Pricing for Polar Signals Cloud",
+              "url": "https://www.polarsignals.com/blog/posts/2025/04/09/updated-pricing",
+              "publisher": "Polar Signals",
+              "date": "2025-04-09",
+              "summary": "2025년 5월 청구분부터 데이터 10GB 당 50달러에서 표본 1억 개당 50달러로 바꿨다. 바이트로 세면 함수 이름을 보내는 파이썬 같은 언어가 주소만 보내는 Rust 보다 훨씬 비싸져, 언어 선택이라는 구현 세부가 청구서를 좌우했다. 셀프 체험 고객이 클라우드 비용의 3배를 내지 않으려 떠난 사례도 적는다. 라벨 메타데이터 양도 영향을 줬다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "개발자 도구라면 AI 기능을 따로 팔지 말고 MCP 로 데이터를 열어 기존 사용량 과금의 이유로 쓴다(이 사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "eBPF 로 커널 안에서 스택을 되짚는 상시 프로파일링",
+    "what": "표본 하나하나가 곧 청구 단위다. 늘 켜 둬도 괜찮을 만큼 싸게 찍어야 손님이 코어를 더 붙이고, 그만큼 표본이 늘어 매출이 된다. 그래서 찍는 값을 낮추는 커널 쪽 기술이 돈에 가장 가깝다.",
+    "domain": "언제 찍을지 커널에게 맡긴다",
+    "proof": [
+      {
+        "text": "Pro 는 **월 1억 표본당 50 달러**, vCPU 하나가 **월 600만 표본**쯤 낸다고 스스로 환산",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Polar Signals — Pricing",
+            "url": "https://www.polarsignals.com/pricing",
+            "publisher": "Polar Signals",
+            "summary": "값을 표본 수로 매긴다 — Pro 가 월 1억 표본당 50달러이고, 평균적으로 vCPU 하나가 한 달에 600만 표본을 낸다고 적는다. 요금제는 셋이다: 14일 무료 체험(보관 14일, Pro 기능 전부에 속도 제한), Pro(보관 30일, CPU·메모리·GPU 프로파일, AI 코딩 에이전트 MCP 연동, IDE 연동, 협업자·프로젝트·조직·팀 수 무제한, 디스코드와 슬랙 지원, SOC2 Type 2, SSO), 엔터프라이즈(맞춤 계약, 물량 할인, 맞춤 SLA, 대규모 배포, 요청 시 BYOC, 전용 슬랙 커넥트, 온콜 호출). 오픈소스 파르카를 따로 가리키긴 하지만 유료 클라우드와의 관계를 이 페이지에서 설명하지는 않는다."
+          }
+        ]
+      },
+      {
+        "text": "저장 형식을 보텍스로 바꿔 질의가 **평균 70% 빨라졌다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Questioning an Interface: From Parquet to Vortex",
+            "url": "https://www.polarsignals.com/blog/posts/2025/11/25/interface-parquet-vortex",
+            "publisher": "Polar Signals",
+            "date": "2025-11-25",
+            "summary": "알폰소 수비오토 마르케스가 2025년 11월 25일에 쓴 글로, 파일 형식을 파케이에서 보텍스로 바꾼 이야기다. 문제는 측정에서 나왔다 — 질의에 쓰는 CPU 시간을 파케이를 질의하기 좋은 형식인 애로우로 바꾸는 일이 지배하고 있었다. 집계를 아래로 밀어 내리는 최적화를 넣어 봤지만 저장 형식을 바꾸지 않고 이 값을 일반적인 방법으로 없애는 것은 불가능하다고 결론지었다. 계기는 스파이럴DB 가 보텍스를 리눅스 재단에 기부한 것이다. 보텍스는 객체 저장소에서 GPU 로 곧장 해독하고 질의하는 것을 핵심 용도로 잡은 형식이라 메타데이터 형식부터 SIMD/SIMT 에 맞는 인코딩까지 처리량과 병렬성을 최대로 끌어올리게 돼 있고, 범용 연산 밀어내기를 지원하며 필요할 때 애로우로 복사 없이 바꿀 수 있다. 결과는 전체 질의에서 평균 70% 향상, 압축하지 않은 저장 크기는 10% 더 작고, 스내피로 압축한 파케이와 견주면 3% 더 크다. 이 글은 무엇을 잃었는지, FrostDB 나 다음 세대 저장소와 어떻게 이어지는지, 보관 기간이나 저장 비용에 어떤 영향이 있는지는 다루지 않는다."
+          }
+        ]
+      },
+      {
+        "text": "상시 프로파일링의 CPU 오버헤드 수치와 매출 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "PERF_COUNT_SW_CPU_CLOCK 로 깨우기",
+        "detail": "흘러간 CPU 시간 기준으로 모든 논리 코어에 건다(예: 초당 19번)",
+        "domain": "언제 찍을지 커널에게 맡긴다"
+      },
+      {
+        "name": "eBPF 안에서 스택 되짚기",
+        "detail": "문맥 전환 없이 대상 주소 공간에서 돌고 스택을 사용자 공간으로 복사하지 않는다",
+        "domain": "언제 찍을지 커널에게 맡긴다"
+      },
+      {
+        "name": ".eh_frame(DWARF CFI) 로 되짚기",
+        "detail": "프레임 포인터 없는 최적화 바이너리도 따라간다",
+        "domain": "호출 스택을 되짚는다"
+      },
+      {
+        "name": "eBPF C 와 Go 로 나누기",
+        "detail": "커널엔 검증기가 허락하는 일만, 조율 · DWARF 해석 · 네트워크는 Go",
+        "domain": "언제 찍을지 커널에게 맡긴다"
+      }
+    ],
+    "point": "찍는 값이 싸야 **늘 켜 둘 수 있고**, 늘 켜 둬야 표본 단위 과금이 굴러간다."
+  },
+  "money_chain": [
+    {
+      "domain": "호출 스택을 되짚는다",
+      "problem": "최적화된 바이너리에는 프레임 포인터가 없어 스택을 못 따라간다",
+      "solution": ".eh_frame 을 읽어 레지스터를 복원하는 DWARF 되짚기",
+      "change": "다시 빌드하지 않은 바이너리도 프로파일링 가능",
+      "revenue": "붙일 수 있는 워크로드 ↑ → 표본 ↑",
+      "stream": "표본 단위 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "언제 찍을지 커널에게 맡긴다",
+      "problem": "상시로 켜 두면 찍는 값이 부담이 된다",
+      "solution": "커널 perf 이벤트로 깨우고 eBPF 안에서 바로 되짚기",
+      "change": "오버헤드가 낮아 상시 수집 가능(수치 미공개)",
+      "revenue": "감시 코어 수 ↑ → 표본 ↑",
+      "stream": "표본 단위 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남기는 양이 곧 값이다",
+      "problem": "무엇을 얼마나 남길지가 곧 원가",
+      "solution": "표본 단위 과금 + 짧은 보관 + 직접 만든 칼럼 저장소",
+      "change": "쓰는 만큼 청구, 저장 원가 묶음",
+      "revenue": "표본 수 = 매출",
+      "stream": "표본 단위 구독",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Polar Signals — Pricing",
+          "url": "https://www.polarsignals.com/pricing",
+          "publisher": "Polar Signals",
+          "summary": "값을 표본 수로 매긴다 — Pro 가 월 1억 표본당 50달러이고, 평균적으로 vCPU 하나가 한 달에 600만 표본을 낸다고 적는다. 요금제는 셋이다: 14일 무료 체험(보관 14일, Pro 기능 전부에 속도 제한), Pro(보관 30일, CPU·메모리·GPU 프로파일, AI 코딩 에이전트 MCP 연동, IDE 연동, 협업자·프로젝트·조직·팀 수 무제한, 디스코드와 슬랙 지원, SOC2 Type 2, SSO), 엔터프라이즈(맞춤 계약, 물량 할인, 맞춤 SLA, 대규모 배포, 요청 시 BYOC, 전용 슬랙 커넥트, 온콜 호출). 오픈소스 파르카를 따로 가리키긴 하지만 유료 클라우드와의 관계를 이 페이지에서 설명하지는 않는다."
+        }
+      ]
     }
   ]
 }

@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 'Rehab Studio(온라인 리하비리)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편 / Zenn 검색 API 'Rehab Studio'·'オンラインリハビリ'·'rehabforjapan' 0건). Rehab Cloud 제품 자체(계획서·청구·AI 동작 분석)의 결정 글도 아직 없다 — 전자 서명 출시 글은 회고. 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 그쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "rehabforjapan.com",
   "one_liner": "데이 서비스용 과학적 개호 SaaS Rehab Cloud — 여러 프로덕트 DB 를 BigQuery 로 모으는 멈출 수 없는 데이터 기반을, 하루 몇 시간 도는 ETL 에 월 $600~1,000 을 내던 상시 가동 Cloud Composer 에서 Cloud Run Jobs 와 시각차 기동으로 옮겨 월 $10~20 로 돌린다",
   "business_model": "개호 사업소(데이 서비스 중심, 2026년 여름부터 특양·특정 시설로 확대)에 **Rehab Cloud** 를 판다 — 리하비리 계획서 작성·태블릿 기록·개호 청구·AI 동작 분석·경영 관리를 묶은 '과학적 개호 소프트' 로, 서류 업무를 줄이고 이용자의 생활 기능 향상(아웃컴)을 뒷받침한다. 곁에 개호 보험 밖의 재택 온라인 리하비리 **Rehab Studio**, 사업소에 쌓인 개호 데이터를 익명화해 기업·학계·공공에 제공하는 **Rehab Insight**(데이터 사업)가 있다. 과금 구조·수익원 비중은 이번에 확인하지 못했다.",
@@ -114,7 +114,38 @@
       ],
       "features": [
         "composer-to-cloud-run-jobs"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "RDS(또는 MySQL) 한 테이블을 덤프해 GCS 에 올리는 Python 스크립트",
+          "BigQuery 로 적재 → MERGE 하는 SQL",
+          "스크립트를 컨테이너로 묶어 Cloud Run Job 으로 배포",
+          "Cloud Scheduler 로 시각을 띄워 Job 순서대로 기동",
+          "옛 파이프라인과 결과 테이블 체크섬 비교"
+        ],
+        "needs": [
+          "Python",
+          "Cloud Run Jobs",
+          "Cloud Scheduler",
+          "BigQuery",
+          "Terraform"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "게임빌 'Google 클라우드 플랫폼 기반 빅데이터 시스템 구축기'처럼 GCP·BigQuery 로 데이터 기반을 꾸린 국내 사례는 있지만, 상시 서버 없이 Cloud Run Job 과 Scheduler 로만 적재를 돌린 공개 사례는 보지 못했다. 재활·돌봄 쪽 국내 서비스로는 케어닥 등이 있다.",
+          "examples": [
+            "게임빌",
+            "케어닥"
+          ]
+        },
+        "decide": [
+          "시각차 기동이 깨질 때(앞 Job 지연) 처리",
+          "실패 알림 경로",
+          "테이블별 증분 / 전체 적재 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -539,6 +570,197 @@
       "publisher": "Rehab for JAPAN (Zenn)",
       "date": "2026-07-09",
       "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+    },
+    {
+      "title": "科学的介護ソフト リハブクラウド",
+      "url": "https://rehab.cloud/",
+      "publisher": "株式会社Rehab for JAPAN",
+      "date": "2026-12-23",
+      "summary": "가산 산정 요건에 맞는 서류를 자동으로 제안·작성한다. 데이터와 AI 로 운동 프로그램·목표를 제안하고, 영상을 찍기만 하면 신체 기능을 평가하는 AI 동작 분석과 AI 문장 생성이 있다."
+    }
+  ],
+  "ai_build": {
+    "summary": "개호 SaaS 에 AI 동작 분석과 AI 문장 생성이 있지만 어떤 모델을 쓰는지는 공개되지 않았다 — 출처 불명",
+    "agent": {
+      "type": "개호 SaaS 안의 AI 기능(동작 분석 · 문장 생성 · 계획 제안)",
+      "loop": "동영상 촬영 → 신체 기능 평가 / 기록 → 운동 프로그램 · 목표 제안 · 문장 생성",
+      "harness": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "科学的介護ソフト リハブクラウド",
+          "url": "https://rehab.cloud/",
+          "publisher": "株式会社Rehab for JAPAN",
+          "date": "2026-12-23",
+          "summary": "가산 산정 요건에 맞는 서류를 자동으로 제안·작성한다. 데이터와 AI 로 운동 프로그램·목표를 제안하고, 영상을 찍기만 하면 신체 기능을 평가하는 AI 동작 분석과 AI 문장 생성이 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "AI 동작 분석 · 문장 생성 모델",
+        "role": "영상으로 신체 기능 평가, 서류 문장 생성",
+        "origin": "공개 자료에 모델 · 제공사 없음",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "영상 한 편으로 평가하는 흐름을 먼저 만들고 그 결과를 계획서 문장으로 잇는다"
+    ],
+    "money": {
+      "unit": "개호 사업소용 SaaS",
+      "price": [
+        {
+          "text": "Rehab Cloud 가격은 공개 페이지에서 확인하지 못했다.",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "科学的介護ソフト リハブクラウド",
+              "url": "https://rehab.cloud/",
+              "publisher": "株式会社Rehab for JAPAN",
+              "date": "2026-12-23",
+              "summary": "가산 산정 요건에 맞는 서류를 자동으로 제안·작성한다. 데이터와 AI 로 운동 프로그램·목표를 제안하고, 영상을 찍기만 하면 신체 기능을 평가하는 AI 동작 분석과 AI 문장 생성이 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 호출 · 영상 처리 비용(구조 비공개)",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "과금 구조가 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "가산 산정 서류 자동화로 늘어나는 개호 보수를 값의 근거로 삼는다"
+      ]
+    },
+    "process": {
+      "summary": "설계서 · 작업 분할표 · 전환 절차서를 먼저 저장소에 쓰고 → 에이전트가 세션마다 거기서 맥락을 잡아 코드를 쓰고 → 사람은 설계 판단 · 차이 해석 · 전환 승인을 맡는다",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "문서 먼저",
+          "what": "설계서와 절차서를 저장소에 둔다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと挑む技術的負債の返済 — 止められない本番データ基盤を、一人で載せ替えた話",
+              "url": "https://zenn.dev/rehabforjapan/articles/composer-to-cloud-run-jobs",
+              "publisher": "Rehab for JAPAN (Zenn)",
+              "date": "2026-07-09",
+              "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+            }
+          ]
+        },
+        {
+          "name": "에이전트 구현",
+          "what": "에이전트가 세션마다 문서로 맥락을 다시 세워 이행 코드를 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと挑む技術的負債の返済 — 止められない本番データ基盤を、一人で載せ替えた話",
+              "url": "https://zenn.dev/rehabforjapan/articles/composer-to-cloud-run-jobs",
+              "publisher": "Rehab for JAPAN (Zenn)",
+              "date": "2026-07-09",
+              "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+            }
+          ]
+        },
+        {
+          "name": "결과 대조",
+          "what": "새 · 옛 시스템 결과 차이를 사람이 해석",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと挑む技術的負債の返済 — 止められない本番データ基盤を、一人で載せ替えた話",
+              "url": "https://zenn.dev/rehabforjapan/articles/composer-to-cloud-run-jobs",
+              "publisher": "Rehab for JAPAN (Zenn)",
+              "date": "2026-07-09",
+              "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+            }
+          ],
+          "gate": "새 시스템이 더 맞다는 것을 데이터로 확인"
+        },
+        {
+          "name": "전환 승인",
+          "what": "전환 실시와 승인은 사람이 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと挑む技術的負債の返済 — 止められない本番データ基盤を、一人で載せ替えた話",
+              "url": "https://zenn.dev/rehabforjapan/articles/composer-to-cloud-run-jobs",
+              "publisher": "Rehab for JAPAN (Zenn)",
+              "date": "2026-07-09",
+              "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+            }
+          ]
+        }
+      ],
+      "people": "한 사람이 약 두 달, 코드보다 문서와 결정에 시간을 썼다"
+    }
+  },
+  "signature": {
+    "name": "상시 가동을 버린 ETL — Cloud Run Jobs + Cloud Scheduler",
+    "what": "각 프로덕트 DB 를 BigQuery 로 모으는 데이터 기반을 24시간 도는 Cloud Composer 에서 필요할 때만 뜨는 Cloud Run Jobs 로 옮겼다. 사업소에 쌓인 개호 데이터를 쓰는 CS 와 데이터 사업이 기대는 기반의 운영비를 직접 줄였다는 점에서 이 회사 공개 기술 중 돈에 가장 가깝다.",
+    "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다",
+    "proof": [
+      {
+        "text": "해당 부분 운영비 **dev/prod 월 $600~1,000 → 월 $10~20**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Codeと挑む技術的負債の返済 — 止められない本番データ基盤を、一人で載せ替えた話",
+            "url": "https://zenn.dev/rehabforjapan/articles/composer-to-cloud-run-jobs",
+            "publisher": "Rehab for JAPAN (Zenn)",
+            "date": "2026-07-09",
+            "summary": "각 프로덕트 데이터를 BigQuery 로 모으는 Data Platform — 비즈니스(특히 CS)가 매일 기대는 멈출 수 없는 기반. Source 계 ETL(AWS 프로덕트 DB → S3 → GCS → BigQuery binlog → MERGE → fullload → 열 제외 → source_{product}, Airflow DAG 14개)을 하루 몇 시간 돌리려 **24시간 상시 가동 Cloud Composer** 에 dev/prod 월 $600~1,000. 이미지 업그레이드로 Worker Pod CrashLoopBackOff 인시던트 → 메모리 증강은 항구적 비용 증가 → '상시 가동 자체를 그만두자'. **Cloud Run Jobs + Cloud Scheduler**(월 $10~20), 전부 Python·DAG 간 의존이 같은 프로덕트 안 직렬뿐이라 **Cloud Workflows 불채용**(스텝 과금) — 시각차 기동의 소결합, 지금이라면 체인 실행으로 Workflows 도 있다. 프로덕트 × Job 3종, Terraform `product_etl` 모듈을 4프로덕트에 재사용. v1/v2 병행 운용과 행 수·행 순서 무관 체크섬 일일 diff, 하류 dbt·BI 수정 0 인 전환안. 최대 프로덕트(120 테이블) OOM 은 그 replicator 만 8GiB/4vCPU. 한 사람·다른 업무 사이·약 2개월, Claude Code 와 41 태스크·50+ PR·약 19,000행(테스트 약 8,500행). 월 $800 남짓 절감을 위해 수 인월 — 신기능과의 우선순위 경쟁에서 늘 지던 부채가 AI 로 수지가 맞게 됐다."
+          }
+        ]
+      },
+      {
+        "text": "데이터 기반이 Rehab Cloud 매출 · 데이터 사업에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Cloud Scheduler 시각차 기동",
+        "detail": "DAG 의존이 같은 프로덕트 안 직렬뿐이라 Cloud Workflows(스텝 과금)를 쓰지 않았다",
+        "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다"
+      },
+      {
+        "name": "프로덕트 × Job 3종",
+        "detail": "프로덕트 · 테이블 사이는 병렬, 무거운 프로덕트만 따로 스케일 업",
+        "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다"
+      },
+      {
+        "name": "Terraform product_etl 모듈",
+        "detail": "네 프로덕트에 같은 모듈을 재사용",
+        "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다"
+      },
+      {
+        "name": "v1 / v2 병행 + 체크섬 diff",
+        "detail": "멈출 수 없는 기반이라 결과가 같은지 대조하며 넘긴다",
+        "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다"
+      }
+    ],
+    "point": "하루 몇 시간만 도는 일을 **24시간 켜 두지 않는다** — 오케스트레이터를 없앤 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "멈출 수 없는 데이터 기반을 상시 가동 없이 돌린다",
+      "problem": "하루 몇 시간 도는 ETL 에 24시간 Composer 비용, 업그레이드 장애",
+      "solution": "Cloud Run Jobs + Cloud Scheduler + Terraform 모듈",
+      "change": "운영비 월 $600~1,000 → $10~20",
+      "revenue": "데이터 기반 원가 ↓ — CS 와 데이터 사업을 받친다",
+      "stream": "Rehab Cloud(개호 사업소 SaaS)",
+      "confidence": "inferred"
     }
   ]
 }

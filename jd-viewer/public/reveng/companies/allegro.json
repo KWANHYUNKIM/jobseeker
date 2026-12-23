@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "allegro.pl",
   "one_liner": "거래액의 16%를 자기 대출로 대는 마켓플레이스 — 물건도 창고도 남의 것인데 돈·배송·광고는 자기 것이다",
   "business_model": "**폴란드의 마켓플레이스다 — 물건은 판매자 것이고 Allegro 는 거래에 수수료를 매긴다.** FY2025 그룹 GMV **PLN 69,736m**(+9.0%), 그룹 매출 **PLN 12,103m**(+10.6%), 조정 EBITDA **PLN 3.5bn**(+15.4%). 폴란드 GMV 가 **PLN 66,416m** 이니 **그룹의 약 95%가 폴란드 한 나라**다(이 비율은 이 사이트의 계산). 폴란드 **테이크레이트 12.26%**.\n\n**그런데 수수료만 받는 회사가 아니다.** 회사가 스스로 '성장 엔진'이라 부르는 넷이 매출을 갈라 갖는다.\n\n- **마켓플레이스 수수료** — 본체. 활성 구매자 **21.0m**(폴란드 15.3m), 구매자당 GMV 폴란드 **PLN 4.3k**(+7.3%), 상품 **8천만 개 이상**.\n- **광고** — Q4 **+24.1%**, **GMV 의 2.24%**. 대표 상품 Sponsored Offers 만 **연 PLN 1.2bn**.\n- **금융(Allegro Pay)** — **2025년에 GMV 중 PLN 10.1bn(+20%)** 을 자기 대출로 댔고 **Q4 에는 GMV 의 16.0%** 다. 소비자 대출이 2025년 기타영업수익에 **PLN 181m**(+83%) 를 보탰다. 회사는 대출 생성 규모가 **폴란드 상위 은행 수준** 이라고 적는다.\n- **물류(Allegro Delivery)** — 자사 관리 소포 비중이 Q4 **41%**. 다만 **자기 배송망을 혼자 짓는 방식이 아니다** — Orlen Paczka · DHL · DPD 를 자기 사물함(One Box)과 함께 묶어 **사물함 36,000개 · 픽업 37,000곳**을 만들었다.\n- **구독(Smart!)** — 폴란드 **750만 명**, 그중 **거의 90%가 유료**. 해외 사용자는 2025년에 거의 세 배가 됐다.\n\n**이 사이트에 이미 있는 커머스들과 자리가 다르다**(아래 비교는 이 사이트의 정리다).\n\n- **쿠팡**은 직매입 재고와 자기 물류(로켓배송)로 속도를 만든다. Allegro 는 **반대 방향으로 갔다** — 인수한 1P(Mall · CZC 브랜드)를 **마켓플레이스에서 파는 판매자 모델로 밀어냈고**, Mall North 의 1P 조직을 **108명으로 줄였다**(2024년 12월 대비 **83% 감축**, 비수익 구색은 **90% 이상** 정리). 물류도 혼자 짓지 않고 **경쟁 택배사까지 포함한 제휴망**으로 만들었다.\n- **Zalando** 는 자기 재고를 가진 채 파트너 프로그램을 붙였다. Allegro 는 **가진 1P 를 3P 로 내보내는** 쪽이다.\n- **Shopify** 는 판매자에게 가게를 파는 쪽이라 트래픽이 판매자 몫이다. Allegro 는 **자기 트래픽에 수수료를 매긴다.**\n- **trivago** 는 재고도 결제도 없이 클릭만 넘긴다. Allegro 는 **거래가 자기 안에서 끝난다** — 수수료 · 결제 · 대출 · 배송 · 광고가 전부 한 회사 안에 있다.\n- **가장 특이한 것은 금융이다.** 커머스인데 **자기 거래액의 16%를 자기가 만든 소비자 대출로 댄다.** 이 사이트에 없던 자리다 — 토스·Stripe·Adyen 은 금융이 본업이고, 쿠팡·무신사는 결제를 붙였을 뿐 여신을 직접 만들지 않는다.\n\n**해외는 아직 만드는 중이다.** 체코 · 슬로바키아 · 헝가리 3개 마켓플레이스 GMV **+58%**(PLN 2,677m), 손익분기는 **2029년** 목표. 슬로베니아 · 크로아티아 사업은 팔았다. 룩셈부르크 법인이고 **바르샤바 증권거래소 상장**(그 거래소 역사상 최대 IPO), 회사는 자신이 **폴란드 GDP 의 약 1%** 를 만든다고 적는다.\n\n**세 기능을 다 판 뒤에 보이는 것 — 이 회사는 경계를 넘는 대신 경계를 없앤다**(이 해석은 이 사이트의 것이다). 검색 심판은 **클라우드 API 에서 로컬 추론으로** 내려와 비용을 약 60% 줄였고, 프론트엔드는 **FaaS 로 컴포넌트를 HTTP 뒤에 두려다 접고** 의존성을 프로세스 안에 남긴 채 독립을 레지스트리 스위치로 만들었으며, 저장은 **GCS 에서 같은 데이터센터의 Ceph 로** 옮겨 이그레스 경계를 지웠다. 프로세스 3계층을 하나로 합친 이유도 같다 — **큰 JSON 객체를 IPC 로 보내는 것이 성능을 해치고 있었다.**\n\n**대가도 한 방향이다 — 격리가 사라진다.** 컴포넌트 1,206개가 한 프로세스의 메모리를 나눠 쓰고, 그래서 **Node.js 에서 안 쓰는 의존성의 메모리를 되돌릴 간단한 방법이 없다** 는 런타임의 성질이 곧 이 회사의 한계가 된다. **한 번 경계를 지우면 그 안에서 일어나는 일을 따로 떼어 볼 수 없다.**",
@@ -133,7 +133,81 @@
       ],
       "features": [
         "search-relevance-judge"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/allegro/search-annotation-canonical-example.webp",
+          "caption": "**등급의 기본형** — '식기세척기 세제 X'에 정확 일치 · 높은 대체 · 대체 · 보완재 · 무관을 매긴다",
+          "source": {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/search-annotation-ambiguous-example.webp",
+          "caption": "**애매한 예** — '분재' 검색에 조화 · 키트 · 책 · LEGO · 철사. 지침이 이런 경우를 정해야 사람끼리 맞는다",
+          "source": {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/search-cohen-kappa-evolution.webp",
+          "caption": "**전: 주석자끼리 κ 0.41** — 후: 2024 에 0.57. 지침을 다듬어 정답 집합의 상한을 올렸다",
+          "source": {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/search-colors-corrected-pipeline.webp",
+          "caption": "**평가 흐름** — 검색 질의 → Product Service 가 상품 · 순위를 LLM 에 넘기고, 등급 · 이유를 Business Metrics Service 가 지표로 바꾼다",
+          "source": {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자기 쇼핑몰 검색 질의 200개 × 상위 20개 상품을 뽑는다",
+          "등급 5단계(정확 · 높은 대체 · 대체 · 보완 · 무관) 지침을 쓰고 두 사람이 따로 매긴 뒤 κ 를 잰다",
+          "같은 쌍을 LLM 에 JSON 으로 매기게 해 사람 등급과 κ · 파싱 오류율을 견준다",
+          "순위 위치 가중 지표(예: nDCG)로 질의별 점수를 낸다",
+          "검색 설정을 바꿀 때마다 배치로 다시 돌려 점수 변화를 본다"
+        ],
+        "needs": [
+          "Python",
+          "LLM API 또는 로컬 모델(vLLM · Ollama)",
+          "검색 엔진(OpenSearch · Elasticsearch)",
+          "스프레드시트 주석 도구"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "LLM-as-a-Judge 일반 가이드(wikidocs 등)와 네이버의 AI 품질 데이터 투자 기사는 있었지만, 쇼핑 검색 적합성 등급을 사람 κ 와 견준 국내 공개 사례는 세 번 바꿔 검색해도 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "등급 개수와 부서별 예외 규칙",
+          "어느 κ 부터 LLM 을 믿을지",
+          "실시간 판정이 필요한지, 배치만으로 충분한지",
+          "로컬 모델을 쓸 만큼 물량이 되는지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "프론트엔드 배포",
@@ -172,7 +246,84 @@
       ],
       "features": [
         "independent-deploys"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/allegro/fe-allegro-frontend-architecture-article.png",
+          "caption": "**전: Opbox Web 하나가 화면 전체를 그린다** — 서비스 · 플러그인 · 컴포넌트 패키지가 한 프로세스에 얹힌다",
+          "source": {
+            "title": "How we achieved independent deployments in a micro-frontend architecture",
+            "url": "https://blog.allegro.tech/2026/08/how-we-achieved-independent-deployments-in-a-micro-frontend-architecture.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-03",
+            "summary": "**단일 서비스 `opbox-web` 이 Allegro 프론트엔드 전체를 렌더링**하고, 거기에 **126개 팀의 npm 의존성 1,206개**가 얹혀 있다. 하루 두 번 사람이 모여 확인하는 **릴리스 트레인**이 병목이었다. FaaS 컴포넌트를 먼저 시도했다가 **네트워크 왕복 비용 때문에 접었고**, 결국 **레지스트리 + 기본 비활성 버전 + 단계적 활성화**로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/fe-faas.webp",
+          "caption": "**버린 길: FaaS 컴포넌트** — 라이브러리로 부르면 0.05~100ms, HTTP 로 부르면 9~200ms. 그래서 프로세스 안에 남겼다",
+          "source": {
+            "title": "How we achieved independent deployments in a micro-frontend architecture",
+            "url": "https://blog.allegro.tech/2026/08/how-we-achieved-independent-deployments-in-a-micro-frontend-architecture.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-03",
+            "summary": "**단일 서비스 `opbox-web` 이 Allegro 프론트엔드 전체를 렌더링**하고, 거기에 **126개 팀의 npm 의존성 1,206개**가 얹혀 있다. 하루 두 번 사람이 모여 확인하는 **릴리스 트레인**이 병목이었다. FaaS 컴포넌트를 먼저 시도했다가 **네트워크 왕복 비용 때문에 접었고**, 결국 **레지스트리 + 기본 비활성 버전 + 단계적 활성화**로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/fe-independent-deployments-architecture.png",
+          "caption": "**후: 독립 배포 구조** — 개발자 포털 → 의존성 레지스트리 · 검증기 → Hermes 메시지로 Opbox Web 이 새 버전을 받는다",
+          "source": {
+            "title": "How we achieved independent deployments in a micro-frontend architecture",
+            "url": "https://blog.allegro.tech/2026/08/how-we-achieved-independent-deployments-in-a-micro-frontend-architecture.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-03",
+            "summary": "**단일 서비스 `opbox-web` 이 Allegro 프론트엔드 전체를 렌더링**하고, 거기에 **126개 팀의 npm 의존성 1,206개**가 얹혀 있다. 하루 두 번 사람이 모여 확인하는 **릴리스 트레인**이 병목이었다. FaaS 컴포넌트를 먼저 시도했다가 **네트워크 왕복 비용 때문에 접었고**, 결국 **레지스트리 + 기본 비활성 버전 + 단계적 활성화**로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/allegro/fe-add-new-version.webp",
+          "caption": "**환경별 버전 스위치** — Dev · Test · Production 0% · 5% · 95% 마다 켤 버전을 고른다(글에 실린 사내 포털 화면)",
+          "source": {
+            "title": "How we achieved independent deployments in a micro-frontend architecture",
+            "url": "https://blog.allegro.tech/2026/08/how-we-achieved-independent-deployments-in-a-micro-frontend-architecture.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-03",
+            "summary": "**단일 서비스 `opbox-web` 이 Allegro 프론트엔드 전체를 렌더링**하고, 거기에 **126개 팀의 npm 의존성 1,206개**가 얹혀 있다. 하루 두 번 사람이 모여 확인하는 **릴리스 트레인**이 병목이었다. FaaS 컴포넌트를 먼저 시도했다가 **네트워크 왕복 비용 때문에 접었고**, 결국 **레지스트리 + 기본 비활성 버전 + 단계적 활성화**로 옮겼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "화면 조각을 npm 패키지로 나누고 main 병합 때 자동 발행한다",
+          "버전 레지스트리 테이블(패키지 · 버전 · 환경 · 켜짐)을 두고 새 버전은 꺼진 채 등록한다",
+          "렌더링 서버가 기동 · 메시지 수신 때 '켜진 버전'만 동적으로 불러온다",
+          "관리 화면에서 내부 → 5% → 전체 순으로 켜고 끈다",
+          "되돌리기는 스위치를 이전 버전으로 돌리는 것으로 끝낸다"
+        ],
+        "needs": [
+          "Node.js",
+          "npm 레지스트리(Verdaccio · Artifactory)",
+          "PostgreSQL",
+          "메시지 큐(Kafka · Redis Pub/Sub)",
+          "Backstage(선택)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "올리브영 테크블로그가 마이크로프론트엔드 아키텍처 연재를 냈고 사람인 기술블로그도 관련 글이 있다. 버전 레지스트리로 켜진 버전만 런타임에 불러 단계 배포하는 방식은 보지 못했다.",
+          "examples": [
+            "올리브영",
+            "사람인"
+          ]
+        },
+        "decide": [
+          "5% 단계에서 몇 분을 기다릴지(글은 최소 10분)",
+          "켜기 전 검증기가 무엇을 볼지",
+          "한 프로세스에 남은 의존성이 메모리 · 장애를 같이 나누는 위험을 어떻게 볼지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "저장을 어디에 둘 것인가",
@@ -226,7 +377,35 @@
       ],
       "features": [
         "cost-of-crossing"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "클라우드 청구서에서 egress 항목을 따로 뽑아 하루 단위로 본다",
+          "큰 파일을 받는 서비스 · 재시작 횟수를 함께 기록한다",
+          "같은 데이터를 소비자 쪽(사내 · 다른 리전)의 S3 호환 저장소(MinIO · Ceph)에 파이프라인이 밀어 넣게 한다",
+          "서비스는 엔드포인트만 바꿔 같은 S3 API 로 읽는다",
+          "egress 가 튀면 알리는 임계 알림"
+        ],
+        "needs": [
+          "S3 호환 저장소(MinIO · Ceph)",
+          "S3 SDK",
+          "클라우드 Billing Export",
+          "Kubernetes"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "egress 비용 절감 일반 가이드(TILNOTE·기술 브리핑 블로그)만 보였고, 소비자 쪽 S3 호환 저장소로 데이터를 밀어 넣어 egress 를 줄인 국내 회사 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 쪽을 정본으로 둘지",
+          "자체 저장소의 운영 부담 · 용량 계획 — 글이 밝히지 않았다",
+          "재시작 폭주를 막을 다른 장치가 필요한지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -1817,5 +1996,337 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "LLM-as-a-Judge 로 검색 적합성을 매일 대량으로 잰다",
+    "what": "사람 전문가가 4개 언어로 매긴 38만 건 이상의 질의-상품 등급을 채점 기준으로 삼고, LLM 이 같은 등급을 순위 위치 가중치와 함께 매기게 해 검색 품질을 계속 잰다. 마켓플레이스에서 검색은 곧 매대라 맞는 상품이 위에 와야 거래 수수료와 Sponsored Offers 광고가 함께 늘어나므로, 돈에 가장 가깝다.",
+    "domain": "검색 적합성 평가",
+    "proof": [
+      {
+        "text": "가장 잘 나온 로컬 모델로 바꿔 클라우드 기준선과 같은 품질을 내면서 **추론 비용을 약 60% 줄였다**는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        ]
+      },
+      {
+        "text": "사람 주석자끼리의 일치도(Cohen's κ)가 2023 → 2024 에 **0.41 → 0.57** 로 올랐다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+          }
+        ]
+      },
+      {
+        "text": "이 평가로 검색을 고쳐 GMV · 광고 매출이 **얼마나** 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "ESCI 를 세분화한 주석 지침 + 블라인드 2명 · 전문가 중재",
+        "detail": "정답 집합의 상한을 먼저 올린다 — 일치도를 해마다 잰다",
+        "domain": "검색 적합성 평가"
+      },
+      {
+        "name": "사람 주석을 정답이 아니라 채점 기준으로",
+        "detail": "LLM 심판을 고를 때 κ · 파싱 오류율로 견준다",
+        "domain": "검색 적합성 평가"
+      },
+      {
+        "name": "순위 위치 가중치",
+        "detail": "1위의 어긋남은 치명적으로, 20위의 어긋남은 약하게 센다",
+        "domain": "검색 적합성 평가"
+      },
+      {
+        "name": "실시간 · 배치 이중 속도 파이프라인",
+        "detail": "첫 페이지를 한 프롬프트에 담아 왕복과 토큰을 줄인다",
+        "domain": "검색 적합성 평가"
+      },
+      {
+        "name": "가장 잘 맞히는 모델이 아니라 싸고 안정적인 로컬 모델",
+        "detail": "파싱 오류 0.2% 미만 · 호출당 비용이 선형으로 늘지 않는다",
+        "domain": "검색 적합성 평가"
+      }
+    ],
+    "point": "검색 품질을 **사람 수준의 자로, 사람 비용 없이** 매일 잰다. 그래서 검색을 자주 고칠 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "검색 적합성 평가",
+      "problem": "A/B 클릭 신호로는 결과가 질의에 맞는지 못 재고, 사람 주석은 비싸 규모를 못 키운다",
+      "solution": "사람 등급을 기준으로 삼은 LLM 심판 · 순위 가중 · 로컬 모델",
+      "change": "검색 적합성을 넓게 계속 잰다 · 추론 비용 약 60% 감소(회사 글)",
+      "revenue": "맞는 상품이 위에 와 거래와 광고 노출이 는다(추정)",
+      "stream": "마켓플레이스 수수료 (3P)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+          "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+          "publisher": "Allegro Tech Blog",
+          "date": "2026-08-20",
+          "summary": "사람 주석 **약 30명 · 4개 언어 · 38만 건 이상**으로 만든 정답 집합을 기준으로 LLM 을 심판으로 세운 이야기. 클라우드 기준선(Gemini 3.1 Flash Lite)에서 **로컬 모델로 내려 추론 비용 약 60% 절감**. **few-shot 예시를 빼자 성능이 올랐고**, **thinking 변형이 no-thinking 보다 나빴으며**, **여러 상품을 한 번에 묶으면 JSON 파싱이 무너졌다.**"
+        }
+      ]
+    },
+    {
+      "domain": "프론트엔드 배포",
+      "problem": "126개 팀 의존성 1,206개가 한 서비스에 얹혀 하루 두 번 릴리스 트레인에 사람을 모아야 했다",
+      "solution": "기본 비활성 버전 + 레지스트리 스위치, 0% → 5% → 95% 단계 활성화",
+      "change": "팀이 혼자 배포 · 되돌리기, 개발자 만족도 NPS +64 / +87(회사 설문)",
+      "revenue": "화면 실험 · 개선을 빨리 낸다(추정)",
+      "stream": "마켓플레이스 수수료 (3P)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we achieved independent deployments in a micro-frontend architecture",
+          "url": "https://blog.allegro.tech/2026/08/how-we-achieved-independent-deployments-in-a-micro-frontend-architecture.html",
+          "publisher": "Allegro Tech Blog",
+          "date": "2026-08-03",
+          "summary": "**단일 서비스 `opbox-web` 이 Allegro 프론트엔드 전체를 렌더링**하고, 거기에 **126개 팀의 npm 의존성 1,206개**가 얹혀 있다. 하루 두 번 사람이 모여 확인하는 **릴리스 트레인**이 병목이었다. FaaS 컴포넌트를 먼저 시도했다가 **네트워크 왕복 비용 때문에 접었고**, 결국 **레지스트리 + 기본 비활성 버전 + 단계적 활성화**로 옮겼다."
+        }
+      ]
+    },
+    {
+      "domain": "저장을 어디에 둘 것인가",
+      "problem": "GCS 의 10GB 넘는 결과 파일을 데이터센터 서비스가 재시작마다 받아 egress 비용이 크게 튀었다",
+      "solution": "사내 데이터센터의 Ceph(S3 호환)로 저장을 되돌림",
+      "change": "GCP egress 없이 기동(회사 글)",
+      "revenue": "인프라 원가 ↓ → 이익 지킴(추정)",
+      "stream": "마켓플레이스 수수료 (3P)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Back to the data center in 2026 (just a little bit)",
+          "url": "https://blog.allegro.tech/2026/08/back-to-dc-in-2026.html",
+          "publisher": "Allegro Tech Blog",
+          "date": "2026-08-11",
+          "summary": "**되돌린 것은 서비스가 아니라 저장이다.** 서비스는 처음부터 **Allegro 데이터센터의 쿠버네티스 클러스터에서** 돌았고, 클라우드에 있던 것은 **GCP 파이프라인과 그 결과 파일(GCS)** 뿐이다 — 제목의 *\"(just a little bit)\"* 가 그 뜻이다. 기동할 때 받던 **10GB 넘는 파일**이 파이프라인 버그로 두 배가 되자 OOM 재시작 루프에 빠졌고, 재시작마다 다시 받으면서 **두 시간에 약 1,000달러**의 이그레스 요금이 났다. 완화책 다섯을 검토했으나 전부 막혀 **이미 데이터센터에 있던 Ceph(S3 호환)** 로 저장을 옮겼다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "검색 관련도 판정자는 Google 의 Gemini 3.1 Flash Lite 를 API 로 빌려 쓰고, 폴란드어는 공개 모델 Gemma 4 26B 를 사내에서 돌리는 쪽으로 옮기는 중이다 — 빌려 쓰는 형",
+    "agent": {
+      "type": "검색 관련도 평가용 LLM 판정자(LLM-as-a-Judge)",
+      "loop": "검색 질의 + 상품명 → 사람 지침을 옮긴 시스템 프롬프트 → LLM 판정(정확 · 대체 · 보완 · 무관) → 사람 레이블과 일치율로 검증",
+      "harness": "자체(사내 관련도 평가 도구 RAT)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+          "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+          "publisher": "Allegro Tech Blog",
+          "summary": "검색 관련도를 재는 사내 도구 RAT 을 LLM 판정으로 자동화했다. 먼저 13개 부문을 아우르는 사람 주석 지침(ESCI 를 더 잘게)을 만들고 질의-상품 쌍마다 독립 주석자 둘과 전문가 중재자로 레이블을 냈다. 프롬프트는 그 사람 지침을 바탕으로 제품 · 주석 관리자가 손으로 썼고 입력은 상품명만 둔다. 퓨샷 예시를 빼니 오히려 정확도와 일치율이 올랐다. 판정 모델의 이름은 이번에 읽은 대목에서 찾지 못했다.",
+          "date": "2026-08-20"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini 3.1 Flash Lite",
+        "role": "질의-상품 관련도 판정(운영 기준 모델)",
+        "origin": "Google 클라우드 API — 비교한 모델 가운데 비용 대비 성능이 가장 좋아 운영용으로 골랐다",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "GPT 4.1 mini · Gemini 2.5 Flash · Gemini 3.1 Flash Lite · Gemini 2.5 Pro 를 비교해 Gemini 3.1 Flash Lite 를 운영용으로 골랐고, 비용 때문에 Gemma 4 26B(AWQ 4비트) 로컬 모델을 시험해 폴란드어에서는 클라우드보다 나았다는 글."
+          }
+        ]
+      },
+      {
+        "name": "Gemma 4 26B(AWQ 4비트, 생각 끔 — cyankiwi-gemma)",
+        "role": "폴란드어 관련도 판정의 로컬 대안",
+        "origin": "공개 가중치를 4비트로 줄인 판을 그대로 사내에서 돌린다(추가 학습은 글에 없다). 폴란드어는 클라우드 기준보다 κ 가 높았고 체코 · 슬로바키아 · 헝가리어는 클라우드가 나았다",
+        "kind": "external",
+        "provider": "Google(공개 가중치)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "GPT 4.1 mini · Gemini 2.5 Flash · Gemini 3.1 Flash Lite · Gemini 2.5 Pro 를 비교해 Gemini 3.1 Flash Lite 를 운영용으로 골랐고, 비용 때문에 Gemma 4 26B(AWQ 4비트) 로컬 모델을 시험해 폴란드어에서는 클라우드보다 나았다는 글."
+          }
+        ]
+      },
+      {
+        "name": "GPT 4.1 mini · Gemini 2.5 Flash · Gemini 2.5 Pro",
+        "role": "판정자 비교 후보",
+        "origin": "함께 시험한 클라우드 모델. Gemini 2.5 Pro 가 성능은 가장 높았지만 운영용으로는 고르지 않았다",
+        "kind": "external",
+        "provider": "OpenAI · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+            "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+            "publisher": "Allegro Tech Blog",
+            "date": "2026-08-20",
+            "summary": "GPT 4.1 mini · Gemini 2.5 Flash · Gemini 3.1 Flash Lite · Gemini 2.5 Pro 를 비교해 Gemini 3.1 Flash Lite 를 운영용으로 골랐고, 비용 때문에 Gemma 4 26B(AWQ 4비트) 로컬 모델을 시험해 폴란드어에서는 클라우드보다 나았다는 글."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사람 주석 지침과 이중 맹검 주석 · 전문가 중재로 기준 레이블부터 만든다",
+      "프롬프트는 그 지침을 쓴 사람이 직접 옮겨 쓰고 예시는 빼 본다",
+      "사람 레이블과의 일치율이 기준을 넘을 때만 판정자를 믿는다",
+      "판정자는 값싼 클라우드 모델(Gemini Flash Lite 급)로 먼저 사람 레이블과 맞춰 보고, 언어별로 로컬 공개 모델이 κ 를 넘는 곳만 사내 추론으로 옮긴다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않고 마켓플레이스 수수료 · 광고에서 회수",
+      "price": [
+        {
+          "text": "판정자는 사내 도구라 고객 가격이 없다. 돈은 거래 수수료(폴란드 테이크레이트 12.26%)와 광고(GMV 의 2.24%)에서 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Allegro.eu Q4 2025 실적 발표자료 (2026-03-12)",
+              "url": "https://about.allegro.eu/wp-content/uploads/2026/03/Allegro-results-presentation-Q4-2025.pdf",
+              "publisher": "Allegro.eu (투자자 발표)",
+              "date": "2026-03-12",
+              "summary": "FY2025 — 그룹 GMV **PLN 69,736m(+9.0%)**, 그룹 매출 **PLN 12,103m(+10.6%)**, 조정 EBITDA **PLN 3.5bn(+15.4%)**. 폴란드 GMV **PLN 66,416m(+9.4%)** · 매출 **PLN 11,147m(+17.4%)** · 테이크레이트 **12.26%**. 광고 Q4 **+24.1%**, GMV 의 **2.24%**(Sponsored Offers 연 **PLN 1.2bn**). Allegro Pay 가 **2025년 GMV 중 PLN 10.1bn(+20%)** 을 댔고 Q4 에는 **GMV 의 16.0%**. 활성 구매자 **21.0m**(폴란드 15.3m)."
+            },
+            {
+              "title": "Allegro.eu Q4 2025 실적 발표자료 (2026-03-12)",
+              "url": "https://about.allegro.eu/wp-content/uploads/2026/03/Allegro-results-presentation-Q4-2025.pdf",
+              "publisher": "Allegro.eu (투자자 발표)",
+              "date": "2026-03-12",
+              "summary": "FY2025 — 그룹 GMV **PLN 69,736m(+9.0%)**, 그룹 매출 **PLN 12,103m(+10.6%)**, 조정 EBITDA **PLN 3.5bn(+15.4%)**. 폴란드 GMV **PLN 66,416m(+9.4%)** · 매출 **PLN 11,147m(+17.4%)** · 테이크레이트 **12.26%**. 광고 Q4 **+24.1%**, GMV 의 **2.24%**(Sponsored Offers 연 **PLN 1.2bn**). Allegro Pay 가 **2025년 GMV 중 PLN 10.1bn(+20%)** 을 댔고 Q4 에는 **GMV 의 16.0%**. 활성 구매자 **21.0m**(폴란드 15.3m)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 호출 비용 — 사람 주석자보다 싸지만 대형 모델 구독료가 개발 단계에서 크다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to create a synthetic annotator? The process of developing a domain-specific LLM-as-a-Judge.",
+              "url": "https://blog.allegro.tech/2025/03/how-to-create-a-synthetic-annotator.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "도메인용 LLM 판정자를 만드는 과정. 사람 주석은 비싸고 느리며, GPT-4 같은 범용 모델이나 도메인 미세조정 모델 중에서 고르고 사람 레이블과의 상관 · 일치율로 판정자를 검증한다. 개발용 데이터는 크지 않아도 되지만 잘 다듬어야 한다고 적는다.",
+              "date": "2025-03"
+            }
+          ]
+        },
+        {
+          "text": "기준 레이블을 만드는 사람 주석과 전문가 중재",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+              "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "검색 관련도를 재는 사내 도구 RAT 을 LLM 판정으로 자동화했다. 먼저 13개 부문을 아우르는 사람 주석 지침(ESCI 를 더 잘게)을 만들고 질의-상품 쌍마다 독립 주석자 둘과 전문가 중재자로 레이블을 냈다. 프롬프트는 그 사람 지침을 바탕으로 제품 · 주석 관리자가 손으로 썼고 입력은 상품명만 둔다. 퓨샷 예시를 빼니 오히려 정확도와 일치율이 올랐다. 판정 모델의 이름은 이번에 읽은 대목에서 찾지 못했다.",
+              "date": "2026-08-20"
+            }
+          ]
+        },
+        {
+          "text": "대규모 평가를 클라우드 LLM API 로 돌리면 비싸서 로컬 모델로 옮기는 것이 다음 단계라고 밝혔다. 한 요청에 상품을 여러 개 묶으면 비용은 줄지만 로컬 모델은 정확도가 떨어진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+              "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+              "publisher": "Allegro Tech Blog",
+              "date": "2026-08-20",
+              "summary": "GPT 4.1 mini · Gemini 2.5 Flash · Gemini 3.1 Flash Lite · Gemini 2.5 Pro 를 비교해 Gemini 3.1 Flash Lite 를 운영용으로 골랐고, 비용 때문에 Gemma 4 26B(AWQ 4비트) 로컬 모델을 시험해 폴란드어에서는 클라우드보다 나았다는 글."
+            }
+          ]
+        }
+      ],
+      "margin": "사람 주석을 판정자로 바꾼 만큼 검색 평가가 싸지고 자주 돌아 검색 품질 → 거래로 돌아온다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "사람 주석 지침을 만들고 → 이중 맹검 주석과 중재로 기준을 세우고 → 지침을 프롬프트로 옮기고 → 사람과의 일치율로 판정자를 검증한다",
+      "kind": "플랫폼",
+      "steps": [
+        {
+          "name": "지침",
+          "what": "13개 부문을 아우르는 주석 지침과 경계 사례를 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+              "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "검색 관련도를 재는 사내 도구 RAT 을 LLM 판정으로 자동화했다. 먼저 13개 부문을 아우르는 사람 주석 지침(ESCI 를 더 잘게)을 만들고 질의-상품 쌍마다 독립 주석자 둘과 전문가 중재자로 레이블을 냈다. 프롬프트는 그 사람 지침을 바탕으로 제품 · 주석 관리자가 손으로 썼고 입력은 상품명만 둔다. 퓨샷 예시를 빼니 오히려 정확도와 일치율이 올랐다. 판정 모델의 이름은 이번에 읽은 대목에서 찾지 못했다.",
+              "date": "2026-08-20"
+            }
+          ]
+        },
+        {
+          "name": "사람 주석",
+          "what": "질의-상품 쌍마다 독립 주석자 둘 + 전문가 중재자",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+              "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "검색 관련도를 재는 사내 도구 RAT 을 LLM 판정으로 자동화했다. 먼저 13개 부문을 아우르는 사람 주석 지침(ESCI 를 더 잘게)을 만들고 질의-상품 쌍마다 독립 주석자 둘과 전문가 중재자로 레이블을 냈다. 프롬프트는 그 사람 지침을 바탕으로 제품 · 주석 관리자가 손으로 썼고 입력은 상품명만 둔다. 퓨샷 예시를 빼니 오히려 정확도와 일치율이 올랐다. 판정 모델의 이름은 이번에 읽은 대목에서 찾지 못했다.",
+              "date": "2026-08-20"
+            }
+          ],
+          "gate": "Cohen 카파 일치도"
+        },
+        {
+          "name": "프롬프트",
+          "what": "사람 지침을 바탕으로 관리자가 프롬프트를 손으로 쓰고 예시 유무를 실험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automating Search Relevance Assessment at Scale with LLM-as-a-Judge",
+              "url": "https://blog.allegro.tech/2026/08/automating-search-relevance-llm-as-a-judge.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "검색 관련도를 재는 사내 도구 RAT 을 LLM 판정으로 자동화했다. 먼저 13개 부문을 아우르는 사람 주석 지침(ESCI 를 더 잘게)을 만들고 질의-상품 쌍마다 독립 주석자 둘과 전문가 중재자로 레이블을 냈다. 프롬프트는 그 사람 지침을 바탕으로 제품 · 주석 관리자가 손으로 썼고 입력은 상품명만 둔다. 퓨샷 예시를 빼니 오히려 정확도와 일치율이 올랐다. 판정 모델의 이름은 이번에 읽은 대목에서 찾지 못했다.",
+              "date": "2026-08-20"
+            }
+          ]
+        },
+        {
+          "name": "검증",
+          "what": "사람 레이블과의 상관 · 일치율로 판정자를 검증",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to create a synthetic annotator? The process of developing a domain-specific LLM-as-a-Judge.",
+              "url": "https://blog.allegro.tech/2025/03/how-to-create-a-synthetic-annotator.html",
+              "publisher": "Allegro Tech Blog",
+              "summary": "도메인용 LLM 판정자를 만드는 과정. 사람 주석은 비싸고 느리며, GPT-4 같은 범용 모델이나 도메인 미세조정 모델 중에서 고르고 사람 레이블과의 상관 · 일치율로 판정자를 검증한다. 개발용 데이터는 크지 않아도 되지만 잘 다듬어야 한다고 적는다.",
+              "date": "2025-03"
+            }
+          ],
+          "gate": "사람-LLM 일치율"
+        }
+      ],
+      "people": "기준은 사람이 세우고 대량 채점은 LLM 이 한다."
+    }
+  }
 }

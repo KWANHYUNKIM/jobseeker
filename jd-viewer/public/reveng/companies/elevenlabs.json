@@ -1,0 +1,1944 @@
+{
+  "slug": "elevenlabs",
+  "name": "일레븐랩스",
+  "name_en": "ElevenLabs",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "elevenlabs.io",
+  "one_liner": "음성 AI — 듣기(Scribe 150ms) · 말하기(Flash 75ms) · 시각 맞추기(Cue)를 따로 깎아 음성 에이전트의 침묵을 줄이고, 업무 매뉴얼은 필요할 때만 불러온다",
+  "business_model": "음성 합성 · 인식 · 더빙 · 음성 에이전트를 API 와 앱으로 팔고, 글자 수 등 사용량을 크레딧으로 받는다. 2025 년 말 ARR 3.5 억 달러에서 2026 년 4 월 5 억 달러를 넘었고, 성장은 기업 음성 에이전트가 이끈다고 밝혔다. 앞서 본 Sierra · Intercom 이 상담 에이전트의 '무엇을 말할지'를 다룬다면, ElevenLabs 는 '얼마나 빨리, 어떤 목소리로 듣고 말할지'를 판다.\n\n**요금** — 크레딧 요금제: Free(월 1 만) · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만) · Enterprise 맞춤. 음성 합성 · 인식 · 에이전트가 이 크레딧을 쓴다.",
+  "products": [
+    "Text to Speech(Flash · Turbo · v3 · v4)",
+    "Scribe(음성 인식)",
+    "Dubbing",
+    "ElevenAgents",
+    "Forced Alignment API"
+  ],
+  "revenue_total": "ARR 5 억 달러 이상(2026 년 4 월)",
+  "revenue_streams": [
+    {
+      "name": "사용량 크레딧(API · 앱)",
+      "how": "Free · Starter $6 · Creator $22 · Pro $99 · Scale $299 · Business $990, 요금제마다 월 크레딧(1 만~600 만). Flash 는 2 글자당 1 크레딧.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "ElevenLabs Pricing",
+          "url": "https://elevenlabs.io/pricing",
+          "publisher": "ElevenLabs",
+          "date": "",
+          "summary": "Free 1 만 크레딧 · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만) · Enterprise 맞춤."
+        },
+        {
+          "title": "Meet Flash",
+          "url": "https://elevenlabs.io/blog/meet-flash",
+          "publisher": "ElevenLabs",
+          "date": "2024-12-18",
+          "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+        }
+      ],
+      "amount": "월 $0~$990 + 맞춤"
+    },
+    {
+      "name": "기업 음성 에이전트",
+      "how": "고객 지원 · 영업 · 채용 · 마케팅에 까는 기업 계약. 성장의 주 동력.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+          "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+          "publisher": "ElevenLabs",
+          "date": "2026-05-05",
+          "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "음성 에이전트 한 턴",
+    "question": "사용자 목소리가 다시 목소리가 되기까지 무엇을 지나나?",
+    "code": "flowchart LR\n  U[\"<b>사용자 목소리</b>\"] --> S[\"<b>Scribe 실시간</b>\"]\n  S --> A[\"<b>에이전트</b><br/>• 절차<br/>• 도구\"]:::list\n  A --> F[\"<b>Flash 합성</b>\"]:::accent\n  F --> O[\"<b>목소리</b>\"]\n  S --> C[\"<b>Cue 정렬</b>\"]:::quiet\n  C --> SUB[\"<b>자막 · 더빙</b>\"]"
+  },
+  "signature": {
+    "name": "듣고 말하는 지연을 각각 깎은 음성 모델 묶음",
+    "what": "음성 에이전트의 자연스러움은 턴 사이 침묵으로 정해진다. ElevenLabs 는 듣기(150ms 미만 · 다음 단어 예측)와 말하기(75ms)를 따로 만든 모델로 줄였고, 이것이 기업 음성 에이전트 매출 성장으로 이어졌다고 밝혔다.",
+    "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+    "proof": [
+      {
+        "text": "2026 년 첫 4 개월에 ARR 5 억 달러 돌파, 성장은 기업 음성 에이전트가 이끈다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+            "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+            "publisher": "ElevenLabs",
+            "date": "2026-05-05",
+            "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+          }
+        ]
+      },
+      {
+        "text": "Flash 를 대화형 음성 에이전트 권장 모델로 내놓았다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Meet Flash",
+            "url": "https://elevenlabs.io/blog/meet-flash",
+            "publisher": "ElevenLabs",
+            "date": "2024-12-18",
+            "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+          }
+        ]
+      },
+      {
+        "text": "지연 개선이 매출에 준 몫은 따로 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "저지연 합성 Flash",
+        "detail": "감정 깊이를 조금 덜고 75ms",
+        "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연"
+      },
+      {
+        "name": "음의 지연 받아쓰기",
+        "detail": "다음 단어 · 부호 예측, 수동 확정",
+        "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연"
+      },
+      {
+        "name": "한 번에 정렬하는 Cue",
+        "detail": "1 시간 0.5 초, 글자 단위",
+        "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연"
+      },
+      {
+        "name": "필요할 때만 불러오는 절차",
+        "detail": "시스템 프롬프트를 가볍게",
+        "domain": "언제 말을 시작할지, 무엇을 따를지 — 실시간 더빙과 에이전트 절차"
+      }
+    ],
+    "point": "= 음성에서는 똑똑함보다 침묵의 길이가 먼저 들린다."
+  },
+  "money_chain": [
+    {
+      "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+      "problem": "음성 에이전트의 턴 사이 침묵이 길어 사람처럼 안 들린다",
+      "solution": "Flash · Scribe 실시간 · Cue 로 각 단계 지연 단축",
+      "change": "대화형 에이전트가 자연스러워짐",
+      "revenue": "사용량 크레딧 · 기업 계약",
+      "stream": "기업 음성 에이전트",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Meet Flash",
+          "url": "https://elevenlabs.io/blog/meet-flash",
+          "publisher": "ElevenLabs",
+          "date": "2024-12-18",
+          "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+        },
+        {
+          "title": "Introducing Scribe v2 Realtime",
+          "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+          "publisher": "ElevenLabs",
+          "date": "2025-11-11",
+          "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+        },
+        {
+          "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+          "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+          "publisher": "ElevenLabs",
+          "date": "2026-05-05",
+          "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+        }
+      ]
+    },
+    {
+      "domain": "언제 말을 시작할지, 무엇을 따를지 — 실시간 더빙과 에이전트 절차",
+      "problem": "기업 업무를 매뉴얼대로 시키기 어렵고, 생중계 번역은 지연과 정확도가 부딪친다",
+      "solution": "필요할 때 불러오는 절차, 용도별 더빙 지연 선택",
+      "change": "비개발자가 에이전트 업무를 고친다 · 방송 더빙 가능",
+      "revenue": "기업 에이전트 · 더빙 계약",
+      "stream": "기업 음성 에이전트",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing Procedures in ElevenAgents",
+          "url": "https://elevenlabs.io/blog/procedures",
+          "publisher": "ElevenLabs",
+          "date": "2026-06-30",
+          "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+        },
+        {
+          "title": "The Road to Real-time Dubbing",
+          "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+          "publisher": "ElevenLabs",
+          "date": "2023-11-02",
+          "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+      "why": "합성 · 인식 · 정렬은 서로 다른 모델이지만 모두 '음성 대화의 지연과 시각'을 다룬다. 회사도 Flash 를 대화형 에이전트용으로, Scribe 실시간을 에이전트용으로 설명해 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "저지연 TTS(Flash)",
+          "solves": "75ms 합성",
+          "limits": "감정 깊이가 낮다 — 낭독 · 콘텐츠에는 Turbo · v3/v4 로 나눠 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meet Flash",
+              "url": "https://elevenlabs.io/blog/meet-flash",
+              "publisher": "ElevenLabs",
+              "date": "2024-12-18",
+              "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+            }
+          ]
+        },
+        {
+          "tech": "스트리밍 STT + 다음 단어 예측",
+          "solves": "150ms 미만 받아쓰기",
+          "limits": "예측이 틀리면 고쳐 써야 한다 — 수동 확정으로 개발자가 통제.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing Scribe v2 Realtime",
+              "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+              "publisher": "ElevenLabs",
+              "date": "2025-11-11",
+              "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+            }
+          ]
+        },
+        {
+          "tech": "강제 정렬(Cue)",
+          "solves": "긴 녹음 · 소음 · 다국어에서 글자 단위 시각",
+          "limits": "저자원 언어 편차 — 고객 신고 후 24 시간 재학습으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Forced Alignment With Cue: Character-level Audio Timing",
+              "url": "https://elevenlabs.io/blog/cue-aligner",
+              "publisher": "ElevenLabs",
+              "date": "2026-10-28",
+              "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "flash-tts",
+        "scribe-realtime",
+        "cue-alignment"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/elevenlabs/flash-tradeoff.webp",
+          "caption": "**속도와 감정 깊이** — Flash 는 가장 빠르고, Turbo · Multilingual 로 갈수록 감정 깊이가 커진다",
+          "source": {
+            "title": "Meet Flash",
+            "url": "https://elevenlabs.io/blog/meet-flash",
+            "publisher": "ElevenLabs",
+            "date": "2024-12-18",
+            "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+          }
+        },
+        {
+          "src": "/reveng/img/elevenlabs/scribe-bench.webp",
+          "caption": "**Scribe v2 Realtime 정확도** — 30 개 언어 FLEURS 기준 93.5%, 다른 실시간 모델과 비교",
+          "source": {
+            "title": "Introducing Scribe v2 Realtime",
+            "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+            "publisher": "ElevenLabs",
+            "date": "2025-11-11",
+            "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+          }
+        },
+        {
+          "src": "/reveng/img/elevenlabs/cue-bench.webp",
+          "caption": "**Cue 와 다른 정렬기** — 실제 음성 · 전체 녹음 · 저자원 언어 · 노래 · 속도 항목별 비교표",
+          "source": {
+            "title": "Forced Alignment With Cue: Character-level Audio Timing",
+            "url": "https://elevenlabs.io/blog/cue-aligner",
+            "publisher": "ElevenLabs",
+            "date": "2026-10-28",
+            "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "마이크 음성을 WebSocket 으로 스트리밍 STT 에 보냄",
+          "VAD 로 말이 끝나면 LLM 호출, 응답을 문장 단위로 끊어 저지연 TTS 로 즉시 합성",
+          "각 단계 지연(STT · LLM · TTS · 네트워크)을 매 턴 기록",
+          "사용자가 끼어들면 재생 중단(끼어들기 처리)"
+        ],
+        "needs": [
+          "ElevenLabs API(Flash · Scribe) 또는 오픈 모델",
+          "WebRTC 또는 WebSocket",
+          "VAD(Silero 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버클라우드 AICC 음성봇과 피클·에이전트원 같은 AI 전화 에이전트가 실시간으로 듣고 말하는 상담을 한다. 단계별 지연 수치는 공개 자료에서 비교하지 못했다.",
+          "examples": [
+            "네이버클라우드 AICC",
+            "에이전트원",
+            "피클"
+          ]
+        },
+        "decide": [
+          "턴 끝 판단 기준(침묵 몇 ms)",
+          "LLM 응답을 몇 글자 단위로 끊어 합성할지",
+          "끼어들기 감도"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "언제 말을 시작할지, 무엇을 따를지 — 실시간 더빙과 에이전트 절차",
+      "why": "더빙의 '언제 말을 시작할지'와 에이전트의 '무엇을 따를지'는 둘 다 모델 바깥의 운영 규칙이다. 모델 지연을 다룬 앞 경계와 나눠, 규칙 설계를 따로 묶었다.",
+      "tech": [
+        {
+          "tech": "인식 → 번역 → 복제 · 합성 파이프라인",
+          "solves": "생중계 다국어 방송",
+          "limits": "오솔길 문장 — 방송은 지연을 더 써서, 대화는 되돌림을 감수해서 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Road to Real-time Dubbing",
+              "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+              "publisher": "ElevenLabs",
+              "date": "2023-11-02",
+              "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+            }
+          ]
+        },
+        {
+          "tech": "필요할 때 불러오는 절차",
+          "solves": "업무별 지시 · 빠른 응답",
+          "limits": "트리거가 안 걸리면 지시가 빠진다 — 가드레일 · 시스템 프롬프트가 함께 받친다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing Procedures in ElevenAgents",
+              "url": "https://elevenlabs.io/blog/procedures",
+              "publisher": "ElevenLabs",
+              "date": "2026-06-30",
+              "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "realtime-dubbing",
+        "agent-procedures"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/elevenlabs/dub-the.webp",
+          "caption": "**첫 단어의 갈림길** — 영어 The 하나만으로는 스페인어 La 인지 El 인지 정할 수 없다",
+          "source": {
+            "title": "The Road to Real-time Dubbing",
+            "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+            "publisher": "ElevenLabs",
+            "date": "2023-11-02",
+            "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+          }
+        },
+        {
+          "src": "/reveng/img/elevenlabs/dub-buffalo.webp",
+          "caption": "**되돌려야 하는 번역** — running water 로 확신했다가 buffalo 가 들리면 문장을 다시 시작해야 한다",
+          "source": {
+            "title": "The Road to Real-time Dubbing",
+            "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+            "publisher": "ElevenLabs",
+            "date": "2023-11-02",
+            "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+          }
+        },
+        {
+          "src": "/reveng/img/elevenlabs/dub-pipeline.webp",
+          "caption": "**더빙 파이프라인** — 음성 수집 → 받아쓰기 → 번역, 목소리 복제를 거쳐 합성",
+          "source": {
+            "title": "The Road to Real-time Dubbing",
+            "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+            "publisher": "ElevenLabs",
+            "date": "2023-11-02",
+            "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+          }
+        },
+        {
+          "src": "/reveng/img/elevenlabs/dub-broadcast.webp",
+          "caption": "**방송 지연** — 촬영 · 제작 · 전송 · 망 · 송출 각 단계에서 이미 수 초~수십 초가 쌓인다",
+          "source": {
+            "title": "The Road to Real-time Dubbing",
+            "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+            "publisher": "ElevenLabs",
+            "date": "2023-11-02",
+            "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상황별 업무 지시를 파일로 나눠 두고, 의도 분류 결과로 해당 파일만 프롬프트에 넣기",
+          "구조형 업무는 단계 목록 + 도구 호출, 자유형은 맥락 · 금지 사항만",
+          "PDF 매뉴얼을 올리면 LLM 이 단계 초안을 만들고 담당자가 확인",
+          "(더빙) 문장 끝까지 기다렸다 번역하는 모드와 단어 단위 모드를 나눠 지연 · 오류 비교"
+        ],
+        "needs": [
+          "의도 분류 모델",
+          "LLM API",
+          "PDF 파서"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "언에이아이가 AI 더빙(스포츠 중계로 확대)을 하고 네이버클라우드 AICC 가 상담 시나리오를 다루지만, 실시간 더빙의 시작 시점 판단이나 매뉴얼에서 절차를 뽑는 기능은 확인하지 못했다.",
+          "examples": [
+            "언에이아이",
+            "네이버클라우드 AICC"
+          ]
+        },
+        "decide": [
+          "트리거 조건(의도 · 키워드)",
+          "구조형으로 묶을 업무 범위",
+          "더빙 허용 지연"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "flash-tts",
+      "name": "Flash — 감정을 조금 덜고 75ms 에 말한다",
+      "short": "Flash",
+      "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "음성 에이전트는 상대가 말을 끝낸 뒤 침묵이 길면 사람처럼 느껴지지 않는다. 음성 합성이 대화 지연 예산의 큰 몫을 차지하므로, 전용 저지연 모델이 있어야 상담 · 영업 음성 에이전트를 팔 수 있다.",
+        "metrics": [
+          {
+            "label": "생성 지연",
+            "value": "75ms(앱 · 네트워크 지연 별도)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "label": "가격",
+            "value": "2 글자당 1 크레딧",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "label": "언어",
+            "value": "v2 영어, v2.5 32 개 언어",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "모델 줄 세우기",
+          "thought": "속도와 감정 깊이는 한 축 위에 있다. 모든 용도에 하나를 맞출 수 없으니 Flash · Turbo · Multilingual 로 자리를 나눴다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "모델 등급",
+            "what": "Flash(속도) · Turbo · Multilingual(감정 깊이)."
+          },
+          {
+            "name": "크레딧",
+            "what": "글자 수 기준 과금 단위."
+          }
+        ],
+        "invariants": [
+          "대화형 에이전트에는 저지연 모델을 권한다.",
+          "같은 API 에서 모델 id 만 바꿔 고른다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "에이전트가 낼 문장이 정해지면 Flash 로 합성 요청",
+            "why": "대화 지연 최소화."
+          },
+          {
+            "step": "합성된 음성을 바로 흘려 보낸다",
+            "why": "끝까지 기다리지 않는다."
+          },
+          {
+            "step": "품질이 더 중요한 낭독 · 콘텐츠는 Turbo · Multilingual 로",
+            "why": "용도별 선택."
+          },
+          {
+            "step": "사람 평가자 블라인드 비교로 같은 급 저지연 모델과 견준다",
+            "why": "빠른데 어색하면 의미 없다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "하나의 모델로 갈까?",
+            "chosen": "속도용 Flash 를 따로",
+            "alternatives": [
+              "Turbo 하나로"
+            ],
+            "tradeoff": "감정 깊이가 조금 낮다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "question": "언어 범위는?",
+            "chosen": "영어 전용 v2 와 32 개 언어 v2.5 둘",
+            "alternatives": [
+              "다국어 하나만"
+            ],
+            "tradeoff": "모델 둘을 관리한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "question": "품질은 무엇으로 재나?",
+            "chosen": "사람 평가자 블라인드 테스트",
+            "alternatives": [
+              "자동 지표만"
+            ],
+            "tradeoff": "평가 비용 · 시간.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "question": "요금은?",
+            "chosen": "글자 수 크레딧(2 글자당 1)",
+            "alternatives": [
+              "시간당 · 좌석"
+            ],
+            "tradeoff": "긴 응답이 비싸져 에이전트 응답을 짧게 쓰도록 압박한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          },
+          {
+            "question": "어디서 먼저 쓰나?",
+            "chosen": "대화형 AI 플랫폼 기본 권장 모델로",
+            "alternatives": [
+              "API 에만"
+            ],
+            "tradeoff": "플랫폼 고객이 모델 특성에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "eleven_flash_v2 · v2_5",
+            "role": "저지연 음성 합성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meet Flash",
+                "url": "https://elevenlabs.io/blog/meet-flash",
+                "publisher": "ElevenLabs",
+                "date": "2024-12-18",
+                "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "scribe-realtime",
+          "via": "음성 에이전트 대화 고리",
+          "contract": "듣기(Scribe) → 생각(LLM) → 말하기(Flash).",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "음성 에이전트 한 턴의 지연",
+          "question": "침묵은 어디서 생기나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>사용자 발화</b>\"] --> STT[\"<b>Scribe 실시간</b><br/>• 150ms 미만\"]:::list\n  STT --> LLM[\"<b>LLM 응답</b>\"]\n  LLM --> TTS[\"<b>Flash</b><br/>• 75ms\"]:::list\n  TTS --> NET[\"<b>앱 · 네트워크</b>\"]\n  NET --> P[\"<b>들림</b>\"]\n  class TTS accent"
+        },
+        {
+          "title": "품질이 모자랄 때",
+          "question": "Flash 로 부족한 장면은?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>감정이 큰 대사</b>\"] --> B{\"지연이 중요한가?\"}\n  B -->|\"예\"| F[\"<b>Flash 유지 · 감정 일부 포기</b>\"]\n  B -->|\"아니오\"| T[\"<b>Turbo · Multilingual</b>\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Meet Flash",
+          "url": "https://elevenlabs.io/blog/meet-flash",
+          "publisher": "ElevenLabs",
+          "date": "2024-12-18",
+          "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+        }
+      ]
+    },
+    {
+      "key": "scribe-realtime",
+      "name": "Scribe v2 Realtime — 말이 끝나기 전에 다음 단어를 예측한다",
+      "short": "Scribe 실시간",
+      "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "음성 에이전트의 첫 단계는 듣기다. 받아쓰기가 늦거나 틀리면 뒤의 LLM · 합성이 아무리 빨라도 대화가 어긋난다. 소음이 섞인 실제 통화에서 정확해야 기업 상담에 쓸 수 있다.",
+        "metrics": [
+          {
+            "label": "지연",
+            "value": "150ms 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "label": "정확도",
+            "value": "유럽 · 아시아 30 개 언어 93.5%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "설계 목표",
+          "thought": "회의록이 아니라 에이전트용이다. 배경 소음과 복잡한 정보(번호 · 이름)가 섞인 어려운 샘플에서 이겨야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "세그먼트",
+            "what": "확정 전 · 후로 나뉘는 받아쓰기 조각."
+          },
+          {
+            "name": "커밋",
+            "what": "세그먼트를 확정하는 행위(자동 VAD 또는 수동)."
+          }
+        ],
+        "invariants": [
+          "연결이 끊겨도 이전 결과를 조건으로 이어 쓴다.",
+          "확정 시점은 개발자가 직접 정할 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "PCM 48kHz 또는 μ-law 로 음성을 흘려 보낸다",
+            "why": "전화망까지."
+          },
+          {
+            "step": "언어를 자동 감지하고 대화 중 바뀌어도 따라간다",
+            "why": "다국어 고객."
+          },
+          {
+            "step": "다음 단어 · 문장부호를 미리 예측(음의 지연)",
+            "why": "말이 끝나기 전에 준비."
+          },
+          {
+            "step": "VAD 로 끊고, 필요하면 개발자가 수동 확정",
+            "why": "에이전트 차례 판단."
+          },
+          {
+            "step": "재연결 시 이전 묶음을 조건으로 이어 쓴다",
+            "why": "끊김에도 문맥 유지."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "말이 끝날 때까지 기다리나?",
+            "chosen": "다음 단어 · 문장부호 예측",
+            "alternatives": [
+              "끝난 뒤 확정"
+            ],
+            "tradeoff": "예측이 틀리면 고쳐 써야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "question": "확정은 누가?",
+            "chosen": "VAD 자동 + 수동 확정 선택",
+            "alternatives": [
+              "자동만"
+            ],
+            "tradeoff": "개발자가 차례 판단을 직접 짜야 할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "question": "끊긴 연결은?",
+            "chosen": "이전 결과로 조건을 걸어 이어 쓰기",
+            "alternatives": [
+              "처음부터"
+            ],
+            "tradeoff": "이전 오류가 이어질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "question": "언어 지정은?",
+            "chosen": "자동 감지 · 대화 중 전환",
+            "alternatives": [
+              "요청마다 지정"
+            ],
+            "tradeoff": "짧은 발화에서 오감지 가능.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "question": "규제 산업은?",
+            "chosen": "무보존 모드 · EU · 인도 데이터 보관 · 각종 인증",
+            "alternatives": [
+              "단일 지역"
+            ],
+            "tradeoff": "지역별 인프라 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "스트리밍 STT API",
+            "role": "실시간 받아쓰기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          },
+          {
+            "tech": "VAD",
+            "role": "발화 구간 감지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Scribe v2 Realtime",
+                "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+                "publisher": "ElevenLabs",
+                "date": "2025-11-11",
+                "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cue-alignment",
+          "via": "Scribe 파이프라인",
+          "contract": "모든 Scribe 결과는 Cue 로 시간을 맞춘다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "flash-tts",
+          "via": "에이전트 대화",
+          "contract": "받아쓴 말에 답해 합성.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "실시간 받아쓰기 상태",
+          "question": "한 조각은 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 수신중\n  수신중 --> 예측: 다음 단어 · 부호 예측\n  예측 --> 수신중: 더 들음\n  수신중 --> 확정: VAD 또는 수동 커밋\n  확정 --> [*]"
+        },
+        {
+          "title": "연결이 끊겼을 때",
+          "question": "재연결하면 문맥은?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>연결 끊김</b>\"] --> B[\"<b>재연결</b>\"]\n  B --> C[\"<b>이전 묶음을 조건으로 이어 쓰기</b>\"]:::accent\n  C --> D[\"<b>문맥 유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Scribe v2 Realtime",
+          "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+          "publisher": "ElevenLabs",
+          "date": "2025-11-11",
+          "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+        }
+      ]
+    },
+    {
+      "key": "cue-alignment",
+      "name": "Cue — 한 시간 음성의 글자마다 시각을 0.5 초에",
+      "short": "Cue 정렬",
+      "domain": "말이 끊기지 않게 — 듣고 말하는 모델의 지연",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "자막 · 더빙 · 가사 · 받아쓰기 강조 표시가 모두 '이 글자가 몇 초에 나오나'에 달려 있다. 모든 Scribe 요청이 지나가는 단계라 빠르고 싸야 하고, 언어마다 고르게 정확해야 한다.",
+        "metrics": [
+          {
+            "label": "속도",
+            "value": "1 시간 음성 약 0.5 초(운영 GPU)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "label": "전체 녹음 평균 오차",
+            "value": "179ms(오픈소스 283ms~6,000ms 이상)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "label": "노래",
+            "value": "단어 92.7% 를 0.3 초 안에(차순위 82.0%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "이전 정렬기를 고칠 때",
+          "thought": "고객 · 사내 사용자에게 불만을 먼저 물었다. 불만은 오픈소스 도구의 한계와 같았다 — 긴 파일, 소음, 언어, 속도.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "평가할 때",
+          "thought": "사람 수준을 넘으면 맞았는지 확인하기 어렵다. 글자 단위를 단어 단위 기준으로 잴 수밖에 없었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "강제 정렬",
+            "what": "음성과 받아쓴 글을 받아 각 글자의 시각을 정한다."
+          },
+          {
+            "name": "실요청 벤치마크",
+            "what": "실제 업로드를 본뜬 평가셋, 못 놓은 단어는 오류로 센다."
+          }
+        ],
+        "invariants": [
+          "모든 Scribe 결과가 정렬을 거친다.",
+          "파일 길이와 상관없이 한 번에 정렬한다(조각 이음 없음)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Scribe 가 받아쓴다",
+            "why": "정렬할 글."
+          },
+          {
+            "step": "Cue 가 녹음 전체를 한 번에 글자 단위로 정렬",
+            "why": "조각을 잇는 자리의 오차를 없앤다."
+          },
+          {
+            "step": "결과를 자막 · 더빙 · 가사 · 강조 표시에 쓴다",
+            "why": "여러 제품이 공유."
+          },
+          {
+            "step": "고객이 언어별 문제를 알리면 연구팀이 바로 재학습 · 배포",
+            "why": "저자원 언어 보완."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "긴 녹음은?",
+            "chosen": "길이와 상관없이 한 번에",
+            "alternatives": [
+              "30 초 조각으로 나눠 잇기"
+            ],
+            "tradeoff": "긴 입력을 감당하는 모델 설계가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "question": "언어별 모델?",
+            "chosen": "90 개 넘는 언어를 한 모델로",
+            "alternatives": [
+              "언어마다 모델"
+            ],
+            "tradeoff": "언어별 편차가 생길 수 있다 — 조지아어 문제가 실제로 나왔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "question": "모델 크기는?",
+            "chosen": "이전 정렬기보다 작게",
+            "alternatives": [
+              "더 큰 모델"
+            ],
+            "tradeoff": "여전히 GPU 가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "question": "정밀도 단위는?",
+            "chosen": "글자 단위",
+            "alternatives": [
+              "단어 단위"
+            ],
+            "tradeoff": "공개 기준이 단어 단위라 실제 정밀도를 다 보이지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "question": "평가셋은?",
+            "chosen": "실제 요청을 본뜬 자체 벤치마크",
+            "alternatives": [
+              "깨끗한 낭독 공개셋만"
+            ],
+            "tradeoff": "외부 비교가 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "question": "문제 대응 속도는?",
+            "chosen": "연구를 제품 · 고객 가까이 두어 24 시간 안에 재학습 · 배포",
+            "alternatives": [
+              "정기 출시 주기"
+            ],
+            "tradeoff": "빠른 배포의 회귀 위험.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Cue 정렬 모델(GPU)",
+            "role": "글자 단위 시각",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          },
+          {
+            "tech": "Forced Alignment API",
+            "role": "단독 제공",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Forced Alignment With Cue: Character-level Audio Timing",
+                "url": "https://elevenlabs.io/blog/cue-aligner",
+                "publisher": "ElevenLabs",
+                "date": "2026-10-28",
+                "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "realtime-dubbing",
+          "via": "시각 정보",
+          "contract": "더빙 · 자막이 Cue 의 시각을 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Scribe 파이프라인의 마지막 단계",
+          "question": "정렬은 어디에 쓰이나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>음성</b>\"] --> S[\"<b>Scribe 받아쓰기</b>\"]\n  S --> C[\"<b>Cue 정렬</b><br/>• 글자 단위<br/>• 한 번에\"]:::list\n  C --> SUB[\"<b>자막</b>\"]\n  C --> DUB[\"<b>더빙</b>\"]\n  C --> LYR[\"<b>가사</b>\"]\n  class C accent"
+        },
+        {
+          "title": "조각을 이으면 생기는 오차",
+          "question": "왜 한 번에 정렬하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>긴 녹음</b>\"] --> B[\"<b>30 초씩 자르기</b>\"]\n  B --> C[\"<b>조각마다 오차</b>\"]\n  C --> D[\"<b>이음새에서 누적</b>\"]\n  D --> E[\"<b>자막이 점점 밀림</b>\"]\n  A --> F[\"<b>Cue: 한 번에</b>\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Forced Alignment With Cue: Character-level Audio Timing",
+          "url": "https://elevenlabs.io/blog/cue-aligner",
+          "publisher": "ElevenLabs",
+          "date": "2026-10-28",
+          "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+        }
+      ]
+    },
+    {
+      "key": "realtime-dubbing",
+      "name": "실시간 더빙 — 뒷말을 들어야 첫 단어를 고를 수 있다",
+      "short": "실시간 더빙",
+      "domain": "언제 말을 시작할지, 무엇을 따를지 — 실시간 더빙과 에이전트 절차",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "스포츠 · 뉴스 같은 생중계를 다른 언어로 바로 보내면 해외 중계권 시장에 닿는다. 그러려면 '얼마나 기다렸다가 말을 시작할지'를 정해야 한다.",
+        "metrics": [
+          {
+            "label": "방송사가 허용하는 추가 지연",
+            "value": "최대 약 20 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "영어 → 스페인어를 생각하며",
+          "thought": "'The' 하나로는 El 인지 La 인지 모른다. 'The running water' 에서 확신했다가 'buffalo' 가 나오면 되돌려야 한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "음성 복제",
+          "thought": "복제는 입력의 평균이다. 담담한 문장과 '골!' 을 함께 넣으면 흥분이 묽어진다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "번역 문맥",
+            "what": "번역에 쓰는 앞뒤 문장 — 길수록 정확."
+          },
+          {
+            "name": "복제 문맥",
+            "what": "목소리 · 감정 복제에 쓰는 음성 — 짧을수록 그 순간 감정에 가깝다."
+          }
+        ],
+        "invariants": [
+          "실시간 더빙 = 음성을 계속 흘려 넣고 번역을 계속 받는 서비스(약간의 지연은 전제).",
+          "번역 문맥과 복제 문맥의 길이를 따로 정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "원본 음성 수집",
+            "why": "입력."
+          },
+          {
+            "step": "음성 → 글(받아쓰기)",
+            "why": "번역할 글."
+          },
+          {
+            "step": "글 번역 — 뜻이 정해질 만큼 기다린다",
+            "why": "오솔길 문장."
+          },
+          {
+            "step": "원래 화자 목소리 복제(짧은 문맥)",
+            "why": "감정 유지."
+          },
+          {
+            "step": "번역문을 복제 목소리로 합성",
+            "why": "출력."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "언제 말을 시작하나?",
+            "chosen": "용도에 따라 — 방송은 지연을 더 쓰고 정확도를, 대화는 되돌림을 감수",
+            "alternatives": [
+              "항상 단어마다 즉시"
+            ],
+            "tradeoff": "방송은 늦고, 대화는 틀렸다가 고쳐 말한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          },
+          {
+            "question": "번역과 복제의 문맥 길이를 같게?",
+            "chosen": "복제 문맥을 번역보다 짧게",
+            "alternatives": [
+              "같은 길이"
+            ],
+            "tradeoff": "짧은 복제는 목소리 안정성이 떨어질 수 있다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          },
+          {
+            "question": "어디부터 파나?",
+            "chosen": "지연을 이미 받아들이는 생중계(스포츠 · 뉴스)",
+            "alternatives": [
+              "대면 대화부터"
+            ],
+            "tradeoff": "가장 어려운 대면 통역은 뒤로 미룬다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          },
+          {
+            "question": "뉴스의 미묘한 단어는?",
+            "chosen": "정확한 번역을 감정보다 우선",
+            "alternatives": [
+              "감정 우선"
+            ],
+            "tradeoff": "자동 번역이 문화적 무게를 놓칠 수 있다 — 사람 검수가 필요할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          },
+          {
+            "question": "대면 대화를 앞당기려면?",
+            "chosen": "화자별로 미세조정한 다음 단어 예측으로 번역 · 합성을 앞질러 시작(구상)",
+            "alternatives": [
+              "말 끝까지 대기"
+            ],
+            "tradeoff": "예측이 틀리면 되돌려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "음성 인식 → 번역 → 음성 복제 · 합성 파이프라인",
+            "role": "더빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Road to Real-time Dubbing",
+                "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+                "publisher": "ElevenLabs",
+                "date": "2023-11-02",
+                "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cue-alignment",
+          "via": "시각 정렬",
+          "contract": "더빙 음성과 원본 시각을 맞춘다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "더빙 파이프라인",
+          "question": "원본 음성은 어떤 단계를 거쳐 다른 언어 음성이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>원본 음성</b>\"] --> B[\"<b>받아쓰기</b>\"]\n  A --> V[\"<b>목소리 복제</b><br/>• 짧은 문맥\"]:::list\n  B --> C[\"<b>번역</b><br/>• 긴 문맥\"]:::list\n  C --> D[\"<b>합성</b>\"]:::accent\n  V --> D"
+        },
+        {
+          "title": "오솔길 문장",
+          "question": "너무 빨리 말을 시작하면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>The running water</b>\"] --> B[\"<b>El agua corriente 로 시작</b>\"]\n  B --> C[\"<b>…buffalo 가 들림</b>\"]\n  C --> D[\"<b>되돌려 La búfala 로</b>\"]:::accent\n  A -->|\"방송\"| E[\"<b>문장 끝까지 대기(지연 허용)</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "The Road to Real-time Dubbing",
+          "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+          "publisher": "ElevenLabs",
+          "date": "2023-11-02",
+          "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+        }
+      ]
+    },
+    {
+      "key": "agent-procedures",
+      "name": "절차(Procedures) — 업무 매뉴얼을 필요할 때만 불러온다",
+      "short": "에이전트 절차",
+      "domain": "언제 말을 시작할지, 무엇을 따를지 — 실시간 더빙과 에이전트 절차",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "ElevenLabs 성장을 이끄는 것은 기업이 상담 · 영업 · 채용에 까는 음성 에이전트다. 환불 · 청구 같은 일을 회사 매뉴얼대로 하게 해야 하고, 비개발자도 그 매뉴얼을 고칠 수 있어야 도입이 넓어진다.",
+        "metrics": [
+          {
+            "label": "ARR",
+            "value": "2025 년 말 3.5 억 달러 → 2026 년 4 월 5 억 달러 돌파",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+                "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+                "publisher": "ElevenLabs",
+                "date": "2026-05-05",
+                "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "시스템 프롬프트가 커질 때",
+          "thought": "모든 업무 지시를 한 프롬프트에 넣으면 느려진다. 그 업무가 생길 때만 불러오면 빨라진다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "구조형 절차",
+            "what": "자연어 · 도구 호출 · 지시 칩으로 정해진 순서를 매번 같게."
+          },
+          {
+            "name": "자유형 절차",
+            "what": "맥락 · 단계 · 가드레일만 주고 에이전트가 해석."
+          },
+          {
+            "name": "SOP 문서",
+            "what": "PDF · DOCX · TXT 등 기존 매뉴얼."
+          }
+        ],
+        "invariants": [
+          "절차는 트리거될 때만 문맥에 들어온다.",
+          "절차는 그 업무를 가장 잘 아는 사람이 소유 · 수정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "기존 SOP 문서를 올리면 절차 초안이 생긴다",
+            "why": "이미 믿는 매뉴얼에서 시작."
+          },
+          {
+            "step": "담당자가 구조형 · 자유형을 골라 다듬는다",
+            "why": "일관성이 중요한 일과 상황 따라 바뀌는 일을 나눈다."
+          },
+          {
+            "step": "대화 중 해당 상황이 되면 절차만 불러온다",
+            "why": "시스템 프롬프트를 가볍게."
+          },
+          {
+            "step": "시스템 프롬프트 · 워크플로 · 가드레일과 함께 작동",
+            "why": "기존 통제와 겹쳐 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "업무 지시를 어디에?",
+            "chosen": "필요할 때만 불러오는 절차",
+            "alternatives": [
+              "하나의 큰 시스템 프롬프트"
+            ],
+            "tradeoff": "트리거가 안 걸리면 지시가 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          },
+          {
+            "question": "형식은?",
+            "chosen": "구조형과 자유형 둘",
+            "alternatives": [
+              "한 형식"
+            ],
+            "tradeoff": "고객이 둘 중 고르는 판단을 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          },
+          {
+            "question": "누가 쓰나?",
+            "chosen": "비개발자도 — 자연어 · 문서 업로드",
+            "alternatives": [
+              "개발자만 코드로"
+            ],
+            "tradeoff": "자연어 지시의 모호함.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          },
+          {
+            "question": "기존 매뉴얼은?",
+            "chosen": "올리면 초안 자동 작성 후 사람이 확인",
+            "alternatives": [
+              "처음부터 다시 작성"
+            ],
+            "tradeoff": "초안이 매뉴얼을 잘못 옮길 수 있다 — 확인 단계가 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          },
+          {
+            "question": "기존 통제와의 관계는?",
+            "chosen": "대체가 아니라 함께(시스템 프롬프트 · 워크플로 · 가드레일)",
+            "alternatives": [
+              "절차로 일원화"
+            ],
+            "tradeoff": "통제 장치가 여럿이라 우선순위를 이해해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "ElevenAgents Procedures",
+            "role": "업무 절차 정의 · 호출",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Procedures in ElevenAgents",
+                "url": "https://elevenlabs.io/blog/procedures",
+                "publisher": "ElevenLabs",
+                "date": "2026-06-30",
+                "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "flash-tts",
+          "via": "음성 에이전트",
+          "contract": "절차를 따라 만든 응답을 음성으로.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "절차가 불려오는 때",
+          "question": "지시는 언제 문맥에 들어오나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 고객\n  participant A as 에이전트(가벼운 시스템 프롬프트)\n  participant P as 환불 절차\n  C->>A: 환불하고 싶어요\n  A->>P: 트리거 → 절차 불러옴\n  P-->>A: 단계 · 도구 · 가드레일\n  A->>C: 주문 번호 확인"
+        },
+        {
+          "title": "트리거가 안 걸리면",
+          "question": "절차가 안 불려오면 어떻게 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>애매한 요청</b>\"] --> B{\"절차 트리거?\"}\n  B -->|\"안 걸림\"| C[\"<b>일반 프롬프트로 응대</b>\"]\n  C --> D[\"<b>가드레일이 위험 행동 차단</b>\"]:::accent\n  B -->|\"걸림\"| E[\"<b>절차 실행</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Procedures in ElevenAgents",
+          "url": "https://elevenlabs.io/blog/procedures",
+          "publisher": "ElevenLabs",
+          "date": "2026-06-30",
+          "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Flash · Scribe 의 모델 구조는 공개되지 않았다.",
+    "실시간 더빙 글(2023)의 '화자별 다음 단어 예측' 구상이 실제 제품에 들어갔는지는 확인하지 못했다.",
+    "음성 에이전트의 끼어들기 · 차례 판단 방식은 이번 출처에 없다."
+  ],
+  "sources": [
+    {
+      "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+      "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+      "publisher": "ElevenLabs",
+      "date": "2026-05-05",
+      "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+    },
+    {
+      "title": "Meet Flash",
+      "url": "https://elevenlabs.io/blog/meet-flash",
+      "publisher": "ElevenLabs",
+      "date": "2024-12-18",
+      "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+    },
+    {
+      "title": "Introducing Scribe v2 Realtime",
+      "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+      "publisher": "ElevenLabs",
+      "date": "2025-11-11",
+      "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+    },
+    {
+      "title": "Forced Alignment With Cue: Character-level Audio Timing",
+      "url": "https://elevenlabs.io/blog/cue-aligner",
+      "publisher": "ElevenLabs",
+      "date": "2026-10-28",
+      "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+    },
+    {
+      "title": "The Road to Real-time Dubbing",
+      "url": "https://elevenlabs.io/blog/the-road-to-real-time-dubbing",
+      "publisher": "ElevenLabs",
+      "date": "2023-11-02",
+      "summary": "실시간 더빙의 어려움 — 뒷말을 들어야 번역이 정해지는 '오솔길 문장', 지연과 정확도의 맞바꿈, 방송은 최대 20 초 추가 지연 허용. 음성 복제 문맥은 번역 문맥보다 짧게."
+    },
+    {
+      "title": "Introducing Procedures in ElevenAgents",
+      "url": "https://elevenlabs.io/blog/procedures",
+      "publisher": "ElevenLabs",
+      "date": "2026-06-30",
+      "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+    },
+    {
+      "title": "ElevenLabs Pricing",
+      "url": "https://elevenlabs.io/pricing",
+      "publisher": "ElevenLabs",
+      "date": "",
+      "summary": "Free 1 만 크레딧 · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만) · Enterprise 맞춤."
+    }
+  ],
+  "ai_build": {
+    "summary": "듣고 말하는 음성 모델은 전부 자체, 생각하는 LLM 은 Gemini · GPT · Qwen 등에서 고르거나 자기 LLM 을 붙인다 — 목소리는 자체, 두뇌는 선택.",
+    "agent": {
+      "type": "음성 에이전트 플랫폼(ElevenAgents) — 듣기 → 생각 → 말하기, 업무 절차(Procedures)",
+      "loop": "스트리밍 받아쓰기(Scribe) → LLM 응답(절차 · 도구) → 저지연 합성(Flash), 또는 자체 Realtime 모델 하나로",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LLM models (ElevenAgents docs)",
+          "url": "https://elevenlabs.io/docs/eleven-agents/customization/llm",
+          "publisher": "ElevenLabs",
+          "date": "",
+          "summary": "에이전트의 LLM 을 Google Gemini · OpenAI GPT · Qwen 등에서 고르거나, 자체 저지연 Realtime 모델을 쓰거나, Custom LLM 으로 자기 서버 · 키를 붙인다."
+        },
+        {
+          "title": "Introducing Procedures in ElevenAgents",
+          "url": "https://elevenlabs.io/blog/procedures",
+          "publisher": "ElevenLabs",
+          "date": "2026-06-30",
+          "summary": "에이전트용 업무 절차(SOP) — 정해진 순서대로 도는 구조형과 맥락 · 가드레일만 주는 자유형. 필요할 때만 불러와 시스템 프롬프트를 줄여 빠르게. 기존 문서(PDF · DOCX 등)를 올리면 초안 작성."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Scribe v2 Realtime · Cue",
+        "role": "받아쓰기 · 시각 정렬",
+        "origin": "자체 학습",
+        "provider": "ElevenLabs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Scribe v2 Realtime",
+            "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+            "publisher": "ElevenLabs",
+            "date": "2025-11-11",
+            "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+          },
+          {
+            "title": "Forced Alignment With Cue: Character-level Audio Timing",
+            "url": "https://elevenlabs.io/blog/cue-aligner",
+            "publisher": "ElevenLabs",
+            "date": "2026-10-28",
+            "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "Flash · Eleven v3 · v4",
+        "role": "음성 합성",
+        "origin": "자체 학습",
+        "provider": "ElevenLabs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Meet Flash",
+            "url": "https://elevenlabs.io/blog/meet-flash",
+            "publisher": "ElevenLabs",
+            "date": "2024-12-18",
+            "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "Eleven Realtime v1 Mini · Max",
+        "role": "저지연 음성 대화 일체형",
+        "origin": "자체",
+        "provider": "ElevenLabs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM models (ElevenAgents docs)",
+            "url": "https://elevenlabs.io/docs/eleven-agents/customization/llm",
+            "publisher": "ElevenLabs",
+            "date": "",
+            "summary": "에이전트의 LLM 을 Google Gemini · OpenAI GPT · Qwen 등에서 고르거나, 자체 저지연 Realtime 모델을 쓰거나, Custom LLM 으로 자기 서버 · 키를 붙인다."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "Gemini · GPT · Qwen 등",
+        "role": "에이전트의 생각",
+        "origin": "외부 모델(선택)",
+        "provider": "Google · OpenAI · Alibaba 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM models (ElevenAgents docs)",
+            "url": "https://elevenlabs.io/docs/eleven-agents/customization/llm",
+            "publisher": "ElevenLabs",
+            "date": "",
+            "summary": "에이전트의 LLM 을 Google Gemini · OpenAI GPT · Qwen 등에서 고르거나, 자체 저지연 Realtime 모델을 쓰거나, Custom LLM 으로 자기 서버 · 키를 붙인다."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "Custom LLM",
+        "role": "자기 OpenAI 키 · 자기 서버",
+        "origin": "사용자 제공",
+        "provider": "사용자",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM models (ElevenAgents docs)",
+            "url": "https://elevenlabs.io/docs/eleven-agents/customization/llm",
+            "publisher": "ElevenLabs",
+            "date": "",
+            "summary": "에이전트의 LLM 을 Google Gemini · OpenAI GPT · Qwen 등에서 고르거나, 자체 저지연 Realtime 모델을 쓰거나, Custom LLM 으로 자기 서버 · 키를 붙인다."
+          }
+        ],
+        "kind": "external"
+      }
+    ],
+    "dev": [
+      "ElevenLabs API(Flash · Scribe)로 음성만 빌리고 LLM 은 원하는 것을 붙인다(Custom LLM 엔드포인트)",
+      "턴 끝 판단(VAD) · 끼어들기 처리를 먼저 만든다",
+      "업무별 지시는 필요할 때만 불러오는 절차 파일로",
+      "각 단계 지연을 매 턴 기록"
+    ],
+    "money": {
+      "unit": "월 요금제의 크레딧(글자 · 시간), 기업 계약",
+      "price": [
+        {
+          "text": "Free(1 만) · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만 크레딧)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ElevenLabs Pricing",
+              "url": "https://elevenlabs.io/pricing",
+              "publisher": "ElevenLabs",
+              "date": "",
+              "summary": "Free 1 만 크레딧 · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만) · Enterprise 맞춤."
+            }
+          ]
+        },
+        {
+          "text": "Flash 는 2 글자당 1 크레딧",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meet Flash",
+              "url": "https://elevenlabs.io/blog/meet-flash",
+              "publisher": "ElevenLabs",
+              "date": "2024-12-18",
+              "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 음성 모델 추론 GPU — 모델이 자기 것",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meet Flash",
+              "url": "https://elevenlabs.io/blog/meet-flash",
+              "publisher": "ElevenLabs",
+              "date": "2024-12-18",
+              "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+            },
+            {
+              "title": "Introducing Scribe v2 Realtime",
+              "url": "https://elevenlabs.io/blog/introducing-scribe-v2-realtime",
+              "publisher": "ElevenLabs",
+              "date": "2025-11-11",
+              "summary": "150ms 미만 실시간 음성 인식 — 다음 단어 · 문장부호 예측(음의 지연), 언어 자동 감지, 이전 결과로 이어 쓰기, VAD, 수동 확정. 30 개 언어 93.5% 정확도."
+            }
+          ]
+        },
+        {
+          "text": "에이전트의 LLM — 고른 외부 모델(Gemini · GPT 등) 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM models (ElevenAgents docs)",
+              "url": "https://elevenlabs.io/docs/eleven-agents/customization/llm",
+              "publisher": "ElevenLabs",
+              "date": "",
+              "summary": "에이전트의 LLM 을 Google Gemini · OpenAI GPT · Qwen 등에서 고르거나, 자체 저지연 Realtime 모델을 쓰거나, Custom LLM 으로 자기 서버 · 키를 붙인다."
+            }
+          ]
+        }
+      ],
+      "margin": "음성 모델이 전부 자기 것이라 크레딧 값에서 GPU 원가만 빠진다. 에이전트의 '생각' LLM 은 남의 것이라 고객이 고르게 하고, 자기 서버 · 키를 붙일 수도 있게 해 원가 부담을 고객에게 넘길 수 있다.",
+      "calc": [
+        {
+          "text": "Pro 기준 Flash 1,000 글자 = 500 크레딧 ≈ $0.08($99 ÷ 60 만 × 500)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ElevenLabs Pricing",
+              "url": "https://elevenlabs.io/pricing",
+              "publisher": "ElevenLabs",
+              "date": "",
+              "summary": "Free 1 만 크레딧 · Starter $6(3 만) · Creator $22(12.1 만) · Pro $99(60 만) · Scale $299(180 만) · Business $990(600 만) · Enterprise 맞춤."
+            },
+            {
+              "title": "Meet Flash",
+              "url": "https://elevenlabs.io/blog/meet-flash",
+              "publisher": "ElevenLabs",
+              "date": "2024-12-18",
+              "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+            }
+          ]
+        },
+        {
+          "text": "ARR 2025 년 말 3.5 억 달러 → 2026 년 4 월 5 억 달러 이상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ElevenLabs crosses $500M ARR as it welcomes new investors",
+              "url": "https://elevenlabs.io/blog/500m-arr-and-new-investors",
+              "publisher": "ElevenLabs",
+              "date": "2026-05-05",
+              "summary": "2025 년 말 ARR 3.5 억 달러, 2026 년 첫 4 개월에 5 억 달러 돌파 — 고객 지원 · 영업 · 채용 · 마케팅에 음성 에이전트를 까는 기업이 성장을 이끈다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "음성은 ElevenLabs 같은 API 를 쓰면 글자당 원가가 정해지므로, 판매가는 '분당' 또는 '대화당'으로 묶어 받는다",
+        "LLM 은 고객이 고르게 하거나 자기 키를 붙이게",
+        "저가 요금제는 크레딧 상한으로 손해를 막는다"
+      ]
+    },
+    "process": {
+      "summary": "실제 업로드를 본뜬 벤치마크로 재고 → 사람 평가자 블라인드 비교로 확인하고 → 고객이 문제를 알리면 연구팀이 바로 재학습해 하루 안에 다시 낸다.",
+      "kind": "모델 회사(음성)",
+      "steps": [
+        {
+          "name": "실요청 벤치마크",
+          "what": "실제 업로드를 본뜬 평가셋, 못 놓은 단어는 오류",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Forced Alignment With Cue: Character-level Audio Timing",
+              "url": "https://elevenlabs.io/blog/cue-aligner",
+              "publisher": "ElevenLabs",
+              "date": "2026-10-28",
+              "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+            }
+          ]
+        },
+        {
+          "name": "사람 블라인드 평가",
+          "what": "같은 급 저지연 모델과 사람 평가자 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meet Flash",
+              "url": "https://elevenlabs.io/blog/meet-flash",
+              "publisher": "ElevenLabs",
+              "date": "2024-12-18",
+              "summary": "대화형 음성 에이전트용 저지연 음성 합성 모델 Flash — 75ms(앱 · 네트워크 지연 별도). Turbo 보다 감정 깊이는 조금 낮고 지연은 훨씬 짧다. 2 글자당 1 크레딧, v2.5 는 32 개 언어."
+            }
+          ],
+          "gate": "블라인드 평가"
+        },
+        {
+          "name": "고객 신고 → 재학습",
+          "what": "저자원 언어 문제를 24 시간 안에 재학습 · 배포",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Forced Alignment With Cue: Character-level Audio Timing",
+              "url": "https://elevenlabs.io/blog/cue-aligner",
+              "publisher": "ElevenLabs",
+              "date": "2026-10-28",
+              "summary": "글자 단위 강제 정렬 모델 Cue — 모든 Scribe 요청이 거친다. 길이와 상관없이 한 번에, 1 시간 음성을 약 0.5 초에. 전체 녹음 평균 오차 179ms(오픈소스 283ms~6 초 이상). 저자원 언어 문제를 24 시간 안에 재학습 · 배포."
+            }
+          ]
+        }
+      ],
+      "people": "연구팀을 제품 · 고객 곁에 둔다.",
+      "cadence": ""
+    }
+  }
+}

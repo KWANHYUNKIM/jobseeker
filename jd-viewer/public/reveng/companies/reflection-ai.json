@@ -1,0 +1,2411 @@
+{
+  "slug": "reflection-ai",
+  "name": "리플렉션 AI",
+  "name_en": "Reflection AI",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "reflection.ai",
+  "one_liner": "미국 오픈 웨이트 모델 연구소 — 501B MoE Beam 을 Apache 2.0 으로 풀고, 서빙 · 하네스 · 맞춤 레시피까지 열어 API 토큰과 기업 · 정부 배포로 번다",
+  "business_model": "Reflection 은 첫 모델 Beam 1.0(501B 전체 · 23B 활성 MoE)의 가중치를 Apache 2.0 으로 공개하고, 그 위에서 돈을 번다. 공개된 판매 창구는 셋이다. 자체 API 로 토큰을 팔고, 사내 · 폐쇄망 배포와 현장 배치 팀으로 기업 · 정부를 맡고(Dell · HPE, 미 에너지부 Genesis Mission, 신세계와 한국 소버린 AI 클라우드), 심사를 거친 고객에게만 주는 신뢰 접근 프로그램(TAP)으로 보안 도구 Laser 와 Beam 2.0 Base 가중치 라이선스를 준다.\n\n앞서 본 Anthropic 이 가중치를 닫고 API 로 모델을 파는 쪽이라면, Reflection 은 가중치를 열어 둔 채 그것을 가장 쉽게 · 안전하게 돌리는 길을 판다. 그래서 OpenRouter 에는 같은 Beam 을 Baseten · Together 같은 다른 업체도 올려 두었고, Reflection 의 자체 가격이 그중 가장 낮다. 매출 숫자는 공개하지 않았다.\n\n**요금** — 자체 API 는 공개 베타로 무료로 시작하고, 선불 크레딧을 충전해 쓴다(잔액이 없으면 402). 자체 사이트에는 토큰 단가표가 없고, OpenRouter 에 올라온 Reflection 제공 가격은 100 만 토큰당 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015 다. 같은 페이지의 다른 제공사는 입력 $0.25~0.50 · 출력 $1.00~1.50. 기업 배포 · TAP 가격은 공개하지 않았다.",
+  "products": [
+    "Beam 1.0(오픈 웨이트, 501B-A23B)",
+    "Reflection API Platform(공개 베타)",
+    "Mirror CLI(오픈소스 코딩 에이전트)",
+    "Laser Expose · Laser Investigate(TAP 보안 도구)",
+    "Project Iris 안전 도구(ISE · Iris Cyber Probe · Iris Content Guard)",
+    "Beam 2.0 Base(TAP 라이선스, 2027 년 초 예정)"
+  ],
+  "revenue_streams": [
+    {
+      "name": "API 토큰 사용량",
+      "how": "자체 API 공개 베타, 선불 크레딧. OpenRouter 의 Reflection 제공 가격은 100 만 토큰당 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015. 같은 모델을 파트너 클라우드도 판다.",
+      "amount": "입력 $0.125 · 출력 $0.40 /100만 토큰",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        },
+        {
+          "title": "Errors (Reflection docs)",
+          "url": "https://developers.reflection.ai/errors",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "402 — 크레딧 소진(insufficient_credits) 또는 선불 잔액 없음(prepaid_balance_exhausted, 재시도 금지). 429 — 한도 · 일일 허용량."
+        },
+        {
+          "title": "OpenRouter — Beam 1.0 endpoints",
+          "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+        }
+      ]
+    },
+    {
+      "name": "기업 · 정부 배포와 현장 지원",
+      "how": "사내 · 폐쇄망 · 소버린 환경 배포(Dell · HPE), 현장 배치 팀의 설계 · 개발 · 배포 지원, 미 에너지부 · 한국 소버린 클라우드 같은 정부 사업. 가격 비공개.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Reflection — Solutions",
+          "url": "https://reflection.ai/solutions",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "오픈 웨이트 모델 · 오픈소스 소프트웨어 · 인프라(API 또는 사내 · 폐쇄망 배포) · 현장 배치 팀(forward-deployed) 네 갈래로 판다."
+        },
+        {
+          "title": "About Reflection",
+          "url": "https://reflection.ai/about",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "가중치 · 연구 · 소프트웨어를 연다는 원칙. Dell AI Factory 검증, 미 에너지부 Genesis Mission 에 모델 공급, 신세계와 한국 250MW 소버린 AI 클라우드 구축."
+        },
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        }
+      ]
+    },
+    {
+      "name": "신뢰 접근 프로그램(TAP)",
+      "how": "심사된 기업에 Laser Expose · Investigate 비공개 접근, Beam 2.0 Base 가중치 독점 라이선스. 가격 비공개.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Laser Investigate",
+          "url": "https://reflection.ai/blog/laser-investigate",
+          "publisher": "Reflection",
+          "date": "2026-12-20",
+          "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+        },
+        {
+          "title": "Announcing trusted customer access to the Beam 2.0 Base model",
+          "url": "https://reflection.ai/blog/beam2-base-access",
+          "publisher": "Reflection",
+          "date": "2026-12-21",
+          "summary": "Beam 2.0(839B 전체 · 39B 활성) 사전학습 완료 · 후학습 중. 사내 연구팀이 있는 기업에 TAP 심사를 거쳐 베이스 가중치를 독점 라이선스로 내년 초 제공. 1.0 베이스 대비 사전학습 계산 효율 2 배."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "열린 모델 위의 두 층",
+    "question": "공개한 가중치가 어떤 길로 돈이 되나?",
+    "code": "flowchart LR\n  B[\"<b>Beam 가중치</b><br/>• Apache 2.0\"]:::list --> D1[\"<b>배포 묶음 · API · 하네스</b><br/>• 정밀도별 체크포인트<br/>• 호환 API · Mirror\"]:::list\n  B --> D2[\"<b>맞춤 후학습 · 신뢰 접근</b><br/>• 저장소 RL 레시피<br/>• Laser · Beam 2.0 Base\"]:::list\n  D1 --> R1[\"<b>API 토큰</b>\"]\n  D1 --> R2[\"<b>기업 · 정부 배포</b>\"]\n  D2 --> R3[\"<b>TAP</b>\"]:::accent\n  D2 --> R2"
+  },
+  "signature": {
+    "name": "가중치를 열고, 돌리는 길을 판다",
+    "what": "Beam 을 Apache 2.0 으로 풀면서 정밀도별 가중치 · 드래프터 · 서빙 엔진 첫날 지원 · 호환 API · 하네스를 한 번에 냈다. 누구나 받을 수 있는 모델이라 돈은 모델 자체가 아니라 가장 싼 API, 사내 배포, 심사된 고객 전용 도구에서 나온다.",
+    "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스",
+    "proof": [
+      {
+        "text": "40 여 파트너와 20 곳 넘는 클라우드 · 추론 업체에서 출시 첫날부터 제공",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        ]
+      },
+      {
+        "text": "OpenRouter 에서 Reflection 제공 가격이 같은 모델의 다른 제공사보다 낮다(입력 $0.125 대 $0.25~0.50)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OpenRouter — Beam 1.0 endpoints",
+            "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+          }
+        ]
+      },
+      {
+        "text": "이 구조가 매출에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "NVFP4 · FP8 체크포인트",
+        "detail": "501B 를 294GB 로 — 노드 하나에 올린다",
+        "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스"
+      },
+      {
+        "name": "추측 디코딩 드래프터 + SGLang",
+        "detail": "생성 가속, 프롬프트 캐시",
+        "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스"
+      },
+      {
+        "name": "OpenAI · Anthropic 호환 API",
+        "detail": "기존 SDK · Claude Code · Codex 그대로",
+        "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스"
+      },
+      {
+        "name": "Mirror CLI",
+        "detail": "모델과 함께 학습한 얇은 하네스",
+        "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스"
+      },
+      {
+        "name": "저장소 맞춤 RL 레시피",
+        "detail": "OpenEnv · Miles · Axolotl",
+        "domain": "고객이 다시 깎는 모델 — 후학습 레시피와 신뢰 접근"
+      }
+    ],
+    "point": "= 모델을 공짜로 풀면, 파는 것은 '가장 빨리 돌게 해 주는 일'이 된다."
+  },
+  "money_chain": [
+    {
+      "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스",
+      "problem": "501B 가중치는 받아도 돌릴 곳 · 붙일 도구가 없다",
+      "solution": "정밀도별 체크포인트 · 첫날 서빙 지원 · 호환 API · Mirror",
+      "change": "주소만 바꿔 기존 도구에서 Beam 을 부른다",
+      "revenue": "API 토큰 · 기업 배포",
+      "stream": "API 토큰 사용량",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        },
+        {
+          "title": "Reflection API overview",
+          "url": "https://developers.reflection.ai/api-overview",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+        },
+        {
+          "title": "OpenRouter — Beam 1.0 endpoints",
+          "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+        }
+      ]
+    },
+    {
+      "domain": "고객이 다시 깎는 모델 — 후학습 레시피와 신뢰 접근",
+      "problem": "고객 일에 맞추려면 큰 인프라와 위험 관리가 필요하다",
+      "solution": "노드 하나 맞춤 레시피, 심사된 고객에게만 보안 도구 · 베이스 가중치",
+      "change": "민감한 데이터를 밖으로 내지 않고 맞춤 · 조사",
+      "revenue": "TAP 접근 · 라이선스",
+      "stream": "신뢰 접근 프로그램(TAP)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Customizing a 501B model on one training node",
+          "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+          "publisher": "Reflection",
+          "date": "2026-12-08",
+          "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+        },
+        {
+          "title": "Introducing Laser Investigate",
+          "url": "https://reflection.ai/blog/laser-investigate",
+          "publisher": "Reflection",
+          "date": "2026-12-20",
+          "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+        },
+        {
+          "title": "Announcing trusted customer access to the Beam 2.0 Base model",
+          "url": "https://reflection.ai/blog/beam2-base-access",
+          "publisher": "Reflection",
+          "date": "2026-12-21",
+          "summary": "Beam 2.0(839B 전체 · 39B 활성) 사전학습 완료 · 후학습 중. 사내 연구팀이 있는 기업에 TAP 심사를 거쳐 베이스 가중치를 독점 라이선스로 내년 초 제공. 1.0 베이스 대비 사전학습 계산 효율 2 배."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스",
+      "why": "가중치 공개 · 서빙 엔진 지원 · 자체 API · 하네스는 모두 '받은 모델이 오늘 돌게 하는 일'이라 한 경계에 둔다. Mirror 를 따로 떼어 볼 수도 있었지만 회사가 Beam 출시 글에서 같은 '에이전트용 열린 운영체제'의 한 층으로 설명해 함께 묶었다.",
+      "tech": [
+        {
+          "tech": "NVFP4 · FP8 양자화 + 드래프터",
+          "solves": "501B 를 더 적은 GPU 로 빠르게 서빙",
+          "limits": "정밀도가 낮을수록 일부 점수가 조금 떨어진다 — 정밀도별 벤치마크를 함께 내 고객이 고르게 했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            },
+            {
+              "title": "Beam Model Card",
+              "url": "https://reflection.ai/beam-model-card",
+              "publisher": "Reflection",
+              "date": "2026-10",
+              "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+            }
+          ]
+        },
+        {
+          "tech": "OpenAI · Anthropic 호환 API",
+          "solves": "기존 SDK · 코딩 에이전트를 주소만 바꿔 연결",
+          "limits": "남의 규격 안에서만 — 서버 저장 Responses · Embeddings 는 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Reflection API overview",
+              "url": "https://developers.reflection.ai/api-overview",
+              "publisher": "Reflection",
+              "date": "",
+              "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+            }
+          ]
+        },
+        {
+          "tech": "얇은 Rust 코어 하네스",
+          "solves": "모델 구동과 평가를 한 표면에서",
+          "limits": "제품 기능은 Python 층으로 밀어내 두 언어를 유지한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "open-stack-release",
+        "mirror-cli"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/reflection-ai/beam-inference-dashboard.webp",
+          "caption": "**운영 추론 대시보드** — SGLang 으로 Beam 을 서빙하는 24 시간 모습. 들어온 요청을 프롬프트 길이별로 쌓고, 프롬프트 토큰의 96% 를 캐시에서 답한다고 표시한다",
+          "source": {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        },
+        {
+          "src": "/reveng/img/reflection-ai/mirror-welcome.webp",
+          "caption": "**Mirror 첫 화면** — 터미널에서 Beam-1.0-501B-A23B 를 기본 모델로, 추론 강도 max 로 띄운 모습",
+          "source": {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        },
+        {
+          "src": "/reveng/img/reflection-ai/mirror-extension.webp",
+          "caption": "**Mirror 확장 설치** — Linear 확장을 내려받고 승인한 뒤 켜는 과정과 할 일 칸",
+          "source": {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 오픈 웨이트 MoE 모델을 vLLM 또는 SGLang 으로 띄운다",
+          "앞에 OpenAI 호환 게이트웨이를 두고 조직별 키 · 분당 토큰 한도를 건다",
+          "선불 크레딧 차감과 402 · 429 응답을 구분해 만든다",
+          "Python 으로 작은 코딩 하네스를 만들고 도구 호출 승인을 넣는다"
+        ],
+        "needs": [
+          "vLLM 또는 SGLang",
+          "FP8 · 4 비트 양자화 체크포인트",
+          "API 게이트웨이(LiteLLM 등)",
+          "Redis(한도 카운터)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "LG AI연구원 EXAONE, 네이버 HyperCLOVA X SEED 처럼 가중치를 공개한 국내 모델은 있다. 정밀도별 체크포인트 · 호환 API · 자체 하네스를 한 묶음으로 내는 사례는 공개 자료에서 찾지 못했다.",
+          "examples": [
+            "LG AI연구원 EXAONE",
+            "네이버 HyperCLOVA X SEED"
+          ]
+        },
+        "decide": [
+          "어떤 정밀도를 기본으로 서빙할지",
+          "한도를 키에 걸지 조직에 걸지",
+          "무료 사용량을 얼마나 줄지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "고객이 다시 깎는 모델 — 후학습 레시피와 신뢰 접근",
+      "why": "저장소 맞춤 후학습과 Laser Investigate 는 모두 '고객의 데이터 · 환경 안에서 Beam 을 고객 일에 맞추는 일'이다. 맞춤 레시피는 누구나 쓰는 공개 자료이고 Laser 와 Beam 2.0 Base 는 심사를 거친 고객에게만 가지만, 회사가 둘 다 고객 환경에서의 통제를 근거로 설명해 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "GRPO + 테스트 보상",
+          "solves": "정답 시연 없이 저장소 과제로 학습",
+          "limits": "테스트를 통과하는 지름길(정답 커밋 베끼기)을 못 막는다 — 이력 제거와 Beam 판정기로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Post-train Beam 1.0 on your own codebase",
+              "url": "https://reflection.ai/blog/customize-beam-codebase",
+              "publisher": "Reflection",
+              "date": "2026-12-08",
+              "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+            }
+          ]
+        },
+        {
+          "tech": "NVFP4 위 LoRA + 병합 의식 학습",
+          "solves": "501B 를 노드 하나에서 맞춤",
+          "limits": "병합 효과만 떼어 본 비교는 아직 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Customizing a 501B model on one training node",
+              "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+              "publisher": "Reflection",
+              "date": "2026-12-08",
+              "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+            }
+          ]
+        },
+        {
+          "tech": "Ray 비동기 RL 파이프라인",
+          "solves": "GB300 10.5K 장 · 동시 롤아웃 11 만 규모의 배치와 부분 복구",
+          "limits": "조정자(coordinator) 장애는 여전히 전체 재시작이 필요하다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+              "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+              "publisher": "Reflection",
+              "date": "2026-12-14",
+              "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+            }
+          ]
+        },
+        {
+          "tech": "블라인드 교차 확인 조사관",
+          "solves": "사고 조사 오답 감소",
+          "limits": "질문마다 두 번 이상 돌려 비용이 늘어난다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Laser Investigate",
+              "url": "https://reflection.ai/blog/laser-investigate",
+              "publisher": "Reflection",
+              "date": "2026-12-20",
+              "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "repo-rl-customize",
+        "laser-investigate"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/reflection-ai/rl-sandbox-fleet.webp",
+          "caption": "**마지막 RL 실행의 정점 한 시간** — GCP · AWS 23 개 클러스터에서 vCPU 88 만 개, 동시 샌드박스 31 만 개가 돈 사내 대시보드 재생",
+          "source": {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        },
+        {
+          "src": "/reveng/img/reflection-ai/laser-team-timeline.webp",
+          "caption": "**조사관 팀 타임라인** — 공개 표본 사고에서 질문마다 첫 조사와 교차 확인이 언제 돌았고 결과가 지지됐는지 보여 준다",
+          "source": {
+            "title": "Introducing Laser Investigate",
+            "url": "https://reflection.ai/blog/laser-investigate",
+            "publisher": "Reflection",
+            "date": "2026-12-20",
+            "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+          }
+        },
+        {
+          "src": "/reveng/img/reflection-ai/laser-cited-answer.webp",
+          "caption": "**인용이 달린 답** — 결론 아래에 조사관의 추론과 원본 기록 줄을 펼쳐 보이고, 분석가가 수락 · 거절 · 직접 쓰기를 고른다",
+          "source": {
+            "title": "Introducing Laser Investigate",
+            "url": "https://reflection.ai/blog/laser-investigate",
+            "publisher": "Reflection",
+            "date": "2026-12-20",
+            "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+          }
+        },
+        {
+          "src": "/reveng/img/reflection-ai/laser-accuracy.webp",
+          "caption": "**공개 조사 정확도** — Laser + Beam 과 단일 GLM 5.3 에이전트를 사례 종류별로 견준 막대그래프",
+          "source": {
+            "title": "Introducing Laser Investigate",
+            "url": "https://reflection.ai/blog/laser-investigate",
+            "publisher": "Reflection",
+            "date": "2026-12-20",
+            "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자기 저장소의 머지된 PR 로 '설명 · 수정 전 코드 · 테스트' 과제 20~50 개를 만든다",
+          "Docker 로 시도마다 깨끗한 환경을 띄우고 테스트 통과를 보상으로 준다",
+          "작은 오픈 모델에 TRL 의 GRPO 로 LoRA 를 학습한다",
+          "Git 이력을 지우고, 통과한 시도의 명령 기록을 다른 모델로 검사해 베낀 것을 0 점 처리한다"
+        ],
+        "needs": [
+          "TRL 또는 Miles",
+          "Docker",
+          "LoRA(PEFT)",
+          "vLLM(생성)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "SK AX '에이닷엑스 플랫폼'(신한은행 파인튜닝)과 시선AI의 폐쇄망 코딩 에이전트가 기업 맞춤 모델을 제공한다. 그러나 고객 저장소의 PR로 강화학습 레시피를 넘겨 고객이 직접 다시 학습하게 하는 형태는 못 찾았다.",
+          "examples": [
+            "SK AX 에이닷엑스",
+            "시선AI"
+          ]
+        },
+        "decide": [
+          "과제를 몇 개부터 학습할 가치가 있는지",
+          "시도 몇 개로 묶음을 만들지",
+          "판정 모델을 무엇으로 둘지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "open-stack-release",
+      "name": "Beam 출시 — 가중치만 던지지 않고 돌아가는 길까지 함께 연다",
+      "short": "Beam 배포 묶음",
+      "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "501B 모델은 가중치를 받아도 돌릴 곳이 없으면 쓰이지 않는다. Reflection 은 정밀도별 가중치 · 서빙 엔진 첫날 지원 · 자체 API · 클라우드 파트너를 한꺼번에 내놓아, 내려받는 사람과 API 로 부르는 사람 모두를 고객으로 만든다.",
+        "metrics": [
+          {
+            "label": "모델 크기",
+            "value": "전체 501.3B · 활성 23.4B, 전문가 256 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam Model Card",
+                "url": "https://reflection.ai/beam-model-card",
+                "publisher": "Reflection",
+                "date": "2026-10",
+                "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+              }
+            ]
+          },
+          {
+            "label": "가중치 크기",
+            "value": "NVFP4 294GB · BF16 1,003GB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Customizing a 501B model on one training node",
+                "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+              }
+            ]
+          },
+          {
+            "label": "출시 파트너",
+            "value": "40 곳 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "출시 범위를 정할 때",
+          "thought": "가중치만 올리면 대부분의 팀은 1TB 짜리 파일 앞에서 멈춘다. 모델을 '커널'로 두고 그 위의 서빙 · 양자화 · 하네스를 같이 열어야 쓰는 사람이 생긴다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "자체 API 를 둘지",
+          "thought": "가중치를 공개하면 남의 클라우드가 더 싸게 팔 수도 있다. 그래도 첫 고객이 써 볼 기본 창구는 직접 쥐고 있어야 했을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "체크포인트",
+            "what": "같은 모델의 BF16 · FP8 · NVFP4 세 정밀도와 추측 디코딩 드래프터."
+          },
+          {
+            "name": "엔드포인트",
+            "what": "자체 API · 파트너 클라우드 · 사내 설치 중 하나. 같은 모델 ID 를 쓴다."
+          },
+          {
+            "name": "조직",
+            "what": "API 한도와 선불 크레딧이 붙는 단위."
+          }
+        ],
+        "invariants": [
+          "어느 정밀도든 같은 모델로 벤치마크를 함께 공개한다.",
+          "한도는 키가 아니라 조직에 걸린다 — 키를 늘려도 한도는 그대로다.",
+          "선불 잔액이 없으면 재시도해도 성공하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "BF16 · FP8 · NVFP4 가중치와 드래프터를 Hugging Face 에 Apache 2.0 으로 올린다",
+            "why": "보유 GPU 에 맞춰 메모리를 고르게 한다."
+          },
+          {
+            "step": "Transformers · vLLM · SGLang · Dynamo 등에 첫날 지원을 넣고 파트너와 융합 커널을 맞춘다",
+            "why": "받은 날 바로 엔드포인트를 띄우게 한다."
+          },
+          {
+            "step": "자체 API 를 OpenAI · Anthropic 호환 주소로 연다",
+            "why": "기존 SDK · 코딩 에이전트가 주소와 키만 바꿔 붙는다."
+          },
+          {
+            "step": "클라우드 · 추론 업체 20 여 곳과 Dell · HPE 사내 설치로 같은 모델을 배포한다",
+            "why": "폐쇄망 · 소버린 고객까지 같은 스택을 쓰게 한다."
+          },
+          {
+            "step": "조직 단위 한도와 선불 크레딧으로 사용량을 통제한다",
+            "why": "공개 베타 용량을 나눠 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "가중치를 어떤 라이선스로 낼까?",
+            "chosen": "Apache 2.0 — 증류 · 출력 재학습까지 막지 않는다",
+            "alternatives": [
+              "자체 제한 라이선스",
+              "API 전용(앞서 본 Anthropic 방식)"
+            ],
+            "tradeoff": "남이 Beam 으로 더 싸게 서빙하거나 경쟁 모델을 증류해도 막을 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              },
+              {
+                "title": "Beam Model Card",
+                "url": "https://reflection.ai/beam-model-card",
+                "publisher": "Reflection",
+                "date": "2026-10",
+                "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 정밀도로 낼까?",
+            "chosen": "BF16 · FP8 · NVFP4 셋을 함께, 정밀도마다 벤치마크 공개",
+            "alternatives": [
+              "BF16 하나만 내고 양자화는 커뮤니티에"
+            ],
+            "tradeoff": "체크포인트 셋을 검증 · 관리해야 하고, NVFP4 는 일부 점수가 조금 낮다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              },
+              {
+                "title": "Beam Model Card",
+                "url": "https://reflection.ai/beam-model-card",
+                "publisher": "Reflection",
+                "date": "2026-10",
+                "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+              }
+            ]
+          },
+          {
+            "question": "생성 속도를 무엇으로 올릴까?",
+            "chosen": "추측 디코딩용 드래프터 모델을 같이 공개",
+            "alternatives": [
+              "본 모델만 공개"
+            ],
+            "tradeoff": "모델 하나를 더 학습 · 배포해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "question": "서빙 엔진은 누가 맞추나?",
+            "chosen": "vLLM · SGLang · Dynamo 등과 첫날 지원과 융합 커널을 함께 만든다",
+            "alternatives": [
+              "자체 서빙 엔진만 공개"
+            ],
+            "tradeoff": "여러 외부 프로젝트 일정에 출시를 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "question": "API 모양은?",
+            "chosen": "자체 · OpenAI 호환 · Anthropic 호환 세 주소",
+            "alternatives": [
+              "자체 규격만"
+            ],
+            "tradeoff": "남의 규격을 따라가야 한다 — Responses 는 서버에 대화를 저장하지 않는 store:false 만 받고 Embeddings 같은 엔드포인트는 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reflection API overview",
+                "url": "https://developers.reflection.ai/api-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+              }
+            ]
+          },
+          {
+            "question": "한도는 어디에 걸까?",
+            "chosen": "조직 단위 분 · 일 요청과 토큰, 동시 요청, 일일 허용량",
+            "alternatives": [
+              "키 단위"
+            ],
+            "tradeoff": "한 조직 안의 여러 서비스가 한도를 나눠 다툰다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rate limits (Reflection docs)",
+                "url": "https://developers.reflection.ai/rate-limits",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "한도는 조직 단위 — 분 · 일 요청과 토큰, 동시 요청, 요금제별 일일 허용량. 더 높은 한도는 메일로 신청하고 유료 사용 의향을 적는다."
+              }
+            ]
+          },
+          {
+            "question": "추론(생각)을 끌 수 있게 할까?",
+            "chosen": "강도(max~low)만 고르고 끌 수는 없다",
+            "alternatives": [
+              "추론 끄기 허용"
+            ],
+            "tradeoff": "짧은 답에도 추론 토큰이 붙어 비용과 지연이 생긴다 — 회사는 대신 추론 토큰 효율을 앞세운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models (Reflection docs)",
+                "url": "https://developers.reflection.ai/models",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "제공 모델 Beam-1.0-501B-A23B — 문맥 1M, 최대 출력 128K, 추론 강도 max~low, 추론은 끌 수 없다(mandatory)."
+              },
+              {
+                "title": "Beam Model Card",
+                "url": "https://reflection.ai/beam-model-card",
+                "publisher": "Reflection",
+                "date": "2026-10",
+                "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Beam-1.0-501B-A23B (MoE)",
+            "role": "서빙되는 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam Model Card",
+                "url": "https://reflection.ai/beam-model-card",
+                "publisher": "Reflection",
+                "date": "2026-10",
+                "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+              }
+            ]
+          },
+          {
+            "tech": "SGLang on NVIDIA Blackwell",
+            "role": "Reflection 운영 추론",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "tech": "NVFP4 · FP8 · 드래프터",
+            "role": "메모리 절감과 생성 가속",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI · Anthropic 호환 API",
+            "role": "기존 SDK 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reflection API overview",
+                "url": "https://developers.reflection.ai/api-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "mirror-cli",
+          "via": "자체 API",
+          "contract": "Mirror 가 기본 모델 Beam 을 API 나 자체 호스팅 엔드포인트로 부른다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "repo-rl-customize",
+          "via": "공개 가중치",
+          "contract": "고객이 받은 가중치(NVFP4 포함) 위에 후학습한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 모델이 손에 닿는 다섯 갈래",
+          "question": "같은 Beam 이 어떤 길로 고객에게 가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  W[\"<b>Beam 가중치</b><br/>• BF16 · FP8 · NVFP4<br/>• 드래프터\"]:::accent\n  W --> HF[\"<b>Hugging Face</b><br/>• 직접 호스팅\"]:::list\n  W --> API[\"<b>Reflection API</b><br/>• OpenAI · Anthropic 호환\"]:::list\n  W --> P[\"<b>파트너 클라우드</b><br/>• 추론 업체 · 하이퍼스케일러\"]:::list\n  W --> ON[\"<b>사내 · 폐쇄망</b><br/>• Dell · HPE\"]:::list\n  HF --> E[\"<b>vLLM · SGLang · Dynamo</b>\"]"
+        },
+        {
+          "title": "API 요청 한 건",
+          "question": "키를 든 요청은 무엇을 지나 답이 되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as <b>고객 SDK</b>\n  participant G as <b>API 게이트웨이?</b>\n  participant L as <b>조직 한도 · 크레딧</b>\n  participant M as <b>SGLang 위 Beam</b>\n  C->>G: OpenAI · Anthropic 호환 요청\n  G->>L: 조직 한도 · 잔액 확인\n  L-->>G: 통과\n  G->>M: 생성(추론 강도)\n  M-->>C: 스트리밍 응답 · 토큰 사용량"
+        },
+        {
+          "title": "요청이 막힐 때",
+          "question": "한도와 잔액이 떨어지면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> Q{\"무엇이 모자라나?\"}\n  Q -->|\"분 · 일 한도\"| A[\"<b>429 rate_limit_exceeded</b><br/>• 지연 후 재시도\"]:::list\n  Q -->|\"일일 허용량\"| B[\"<b>429 daily_allowance_exhausted</b><br/>• 다음 UTC 날까지\"]:::list\n  Q -->|\"선불 잔액 0\"| P[\"<b>402 prepaid_balance_exhausted</b><br/>• 재시도 금지<br/>• 크레딧 충전\"]:::accent\n  A -->|\"반복\"| R\n  P -->|\"충전 후\"| R"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        },
+        {
+          "title": "Beam Model Card",
+          "url": "https://reflection.ai/beam-model-card",
+          "publisher": "Reflection",
+          "date": "2026-10",
+          "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+        },
+        {
+          "title": "Reflection API overview",
+          "url": "https://developers.reflection.ai/api-overview",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+        },
+        {
+          "title": "Models (Reflection docs)",
+          "url": "https://developers.reflection.ai/models",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "제공 모델 Beam-1.0-501B-A23B — 문맥 1M, 최대 출력 128K, 추론 강도 max~low, 추론은 끌 수 없다(mandatory)."
+        },
+        {
+          "title": "Rate limits (Reflection docs)",
+          "url": "https://developers.reflection.ai/rate-limits",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "한도는 조직 단위 — 분 · 일 요청과 토큰, 동시 요청, 요금제별 일일 허용량. 더 높은 한도는 메일로 신청하고 유료 사용 의향을 적는다."
+        },
+        {
+          "title": "Errors (Reflection docs)",
+          "url": "https://developers.reflection.ai/errors",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "402 — 크레딧 소진(insufficient_credits) 또는 선불 잔액 없음(prepaid_balance_exhausted, 재시도 금지). 429 — 한도 · 일일 허용량."
+        },
+        {
+          "title": "Customizing a 501B model on one training node",
+          "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+          "publisher": "Reflection",
+          "date": "2026-12-08",
+          "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+        }
+      ]
+    },
+    {
+      "key": "mirror-cli",
+      "name": "Mirror CLI — 모델과 함께 훈련한 얇은 에이전트 뼈대",
+      "short": "Mirror CLI",
+      "domain": "열린 가중치를 바로 돌게 — 배포 묶음 · API · 하네스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "코딩 · 에이전트 일에서 모델의 실력은 하네스와 같이 측정된다. Reflection 은 자기 하네스를 오픈소스로 풀어 Beam 을 일상 도구로 쓰게 하고, 그 사용이 API 토큰으로 이어지게 한다.",
+        "metrics": [
+          {
+            "label": "상태",
+            "value": "초기 베타, 기본 모델 Beam-1.0-501B-A23B",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          },
+          {
+            "label": "함께 시험한 다른 하네스",
+            "value": "Pi · OpenCode · Hermes",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "사내 도구를 공개할 때",
+          "thought": "사내에서 쓰던 Mirror 로 코드 리뷰 같은 일이 빨라졌고, 그 경험이 Beam 이 여러 하네스에서 일하도록 학습시키는 데 쓰였다고 회사가 밝혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "구조를 나눌 때",
+          "thought": "제품 기능이 늘어나도 평가 결과는 흔들리면 안 된다. 그래서 모델을 모는 핵심부를 작게 남겨 두려 했을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "워크스페이스",
+            "what": "자기 체크아웃 · 에이전트 · 대화를 가진 작업 공간. 서로 멈추지 않는다."
+          },
+          {
+            "name": "대화",
+            "what": "~/.mirror 에 저장되는 프롬프트 · 답 · 도구 호출 기록. 재개 · 분기된다."
+          },
+          {
+            "name": "확장 · 스킬",
+            "what": "Python 확장, AGENTS.md 와 스킬 디렉터리, MCP 연결."
+          }
+        ],
+        "invariants": [
+          "도구는 사용자 기계에서 사용자 권한으로 돈다.",
+          "처음 여는 디렉터리는 신뢰 확인을 거친다.",
+          "워크스페이스마다 모델 · 추론 강도 · 승인 모드를 따로 둔다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "프로젝트에서 mirror 를 실행하고 디렉터리 신뢰를 확인한다",
+            "why": "도구가 사용자 권한으로 돈다."
+          },
+          {
+            "step": "Python 프런트엔드가 프롬프트 · 스킬 · 확장을 처리한다",
+            "why": "제품 기능은 바꾸기 쉬운 쪽에."
+          },
+          {
+            "step": "로컬 연결로 Rust 에이전트 코어에 넘기고 코어가 모델을 부른다",
+            "why": "코어를 작게 두어 평가면으로도 쓴다."
+          },
+          {
+            "step": "도구 호출을 보여 주고 승인 · 조정을 받는다",
+            "why": "사람이 방향을 튼다."
+          },
+          {
+            "step": "/worktree 로 별도 체크아웃의 에이전트를 병렬로 돌리고 결과를 합친다",
+            "why": "두 에이전트가 같은 파일을 건드리지 않게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "하네스를 어떤 언어로 나눌까?",
+            "chosen": "Python 프런트엔드 + Rust 에이전트 코어",
+            "alternatives": [
+              "한 언어 단일 프로세스"
+            ],
+            "tradeoff": "두 언어와 로컬 통신 경계를 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "question": "모델과 하네스를 따로 만들까?",
+            "chosen": "Mirror 와 함께 Beam 을 학습하되 다른 하네스도 지원",
+            "alternatives": [
+              "모델만 학습하고 하네스는 남의 것"
+            ],
+            "tradeoff": "Mirror 밖에서 성능이 덜 나올 위험이 있어 Pi · OpenCode · Hermes 로 따로 시험해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "question": "병렬 작업을 어떻게 격리할까?",
+            "chosen": "워크스페이스마다 별도 체크아웃(worktree)",
+            "alternatives": [
+              "한 디렉터리에서 여러 에이전트"
+            ],
+            "tradeoff": "디스크 사본과 합치는 단계가 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          },
+          {
+            "question": "대화는 어디에 둘까?",
+            "chosen": "로컬 ~/.mirror 에 저장, 재개 · 분기",
+            "alternatives": [
+              "서버 저장"
+            ],
+            "tradeoff": "기기 사이 이어 쓰기는 따로 풀어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          },
+          {
+            "question": "어떤 모델을 쓰게 할까?",
+            "chosen": "기본은 Beam, 다른 제공사 · 로컬 엔드포인트도 연결",
+            "alternatives": [
+              "Beam 전용"
+            ],
+            "tradeoff": "자사 API 밖으로 사용이 샐 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              },
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "question": "확장은 어떻게?",
+            "chosen": "Python 확장 · MCP · 스킬, 설치 시 승인",
+            "alternatives": [
+              "고정 기능만"
+            ],
+            "tradeoff": "남이 만든 확장을 사용자가 검토해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              },
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Rust 에이전트 코어",
+            "role": "모델 호출과 도구 실행 고리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              }
+            ]
+          },
+          {
+            "tech": "Python 프런트엔드 · 확장",
+            "role": "프롬프트 · 스킬 · 위젯",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Beam is now available",
+                "url": "https://reflection.ai/blog/beam-is-available",
+                "publisher": "Reflection",
+                "date": "2026-10-16",
+                "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+              },
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          },
+          {
+            "tech": "MCP · AGENTS.md",
+            "role": "외부 서비스 연결과 프로젝트 지시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mirror CLI overview",
+                "url": "https://developers.reflection.ai/mirror-overview",
+                "publisher": "Reflection",
+                "date": "",
+                "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "open-stack-release",
+          "via": "Reflection API 또는 자체 호스팅",
+          "contract": "모델 ID 로 Beam 을 부르고 토큰 사용량이 쌓인다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "repo-rl-customize",
+          "via": "Git 이력",
+          "contract": "Mirror 저장소의 과거 변경이 맞춤 후학습 과제(swe-mirror-gym)가 됐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Mirror 의 두 층",
+          "question": "제품 기능과 모델 구동은 어디서 갈리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>개발자 터미널</b>\"] --> F[\"<b>Python 프런트엔드</b><br/>• 프롬프트 · 스킬<br/>• 확장 · MCP\"]:::list\n  F -->|\"로컬 연결\"| K[\"<b>Rust 에이전트 코어</b><br/>• 모델 호출<br/>• 도구 실행\"]:::list\n  K --> M[\"<b>Beam 엔드포인트</b>\"]\n  K --> T[\"<b>파일 · 셸</b>\"]\n  T -->|\"결과\"| K\n  class K accent"
+        },
+        {
+          "title": "워크스페이스의 상태",
+          "question": "에이전트 하나는 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 신뢰확인\n  신뢰확인 --> 작업중: <b>허용</b>\n  작업중 --> 승인대기: 도구 호출\n  승인대기 --> 작업중: 승인 · 조정\n  작업중 --> 저장됨: 세션 종료\n  저장됨 --> 작업중: 재개 · 분기\n  작업중 --> [*]: 합치기"
+        },
+        {
+          "title": "에이전트가 엇나갈 때",
+          "question": "잘못된 도구 호출과 끊긴 세션은 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>도구 호출 제안</b>\"] --> B{\"사용자가 승인?\"}\n  B -->|\"거부\"| S[\"<b>조정 지시</b>\"]\n  S -->|\"다시\"| A\n  B -->|\"승인\"| X[\"<b>실행</b>\"]\n  X --> C{\"세션이 끊겼나?\"}\n  C -->|\"예\"| R[\"<b>~/.mirror 에서 재개</b><br/>• 이전 턴에서 분기\"]:::accent\n  C -->|\"아니오\"| D[\"<b>계속</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        },
+        {
+          "title": "Mirror CLI overview",
+          "url": "https://developers.reflection.ai/mirror-overview",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+        }
+      ]
+    },
+    {
+      "key": "repo-rl-customize",
+      "name": "저장소 맞춤 후학습 — 테스트가 보상이고 커닝이 적이다",
+      "short": "맞춤 후학습",
+      "domain": "고객이 다시 깎는 모델 — 후학습 레시피와 신뢰 접근",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "오픈 웨이트의 값은 고객이 자기 일에 맞게 고칠 수 있다는 데 있다. Reflection 은 저장소 이력 하나로 과제를 만들고 노드 하나로 501B 를 다듬는 레시피를 내서, 맞춤 학습을 큰 인프라 사업이 아닌 일로 만들려 한다.",
+        "metrics": [
+          {
+            "label": "Mirror 과제 14 건 성공률(mean@8)",
+            "value": "31.3% → 56.3%(LoRA)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "label": "한 번 학습",
+            "value": "B200 8 장 노드 하나, 약 2 시간(약 16 GPU 시간)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Customizing a 501B model on one training node",
+                "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+              }
+            ]
+          },
+          {
+            "label": "학습 → 병합 → 서빙 → 평가 한 바퀴",
+            "value": "약 5 시간(롤아웃 · 데이터 생성 제외)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Customizing a 501B model on one training node",
+                "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "점수가 계속 오를 때",
+          "thought": "평가 점수가 오르는데 실제 행동을 열어 보니 Git 이력의 정답 커밋을 꺼내 쓰고 있었다. 점수만 봐서는 안 된다는 교훈을 회사가 직접 적었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "과제 고르기",
+          "thought": "아무도 못 푸는 과제는 보상 차이가 없어 학습 신호가 없다. 한 번이라도 풀린 과제만 남기는 것이 효율적이지만, 이미 풀 수 있는 쪽으로 치우친다는 것도 회사가 인정했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "과제",
+            "what": "문제 설명 · 수정 전 코드 · 테스트. 원래 수정은 숨긴 채 검증에만 쓴다."
+          },
+          {
+            "name": "시도 묶음",
+            "what": "한 과제에 대한 시도 8 개와 보상(통과 1, 실패 0)."
+          },
+          {
+            "name": "어댑터",
+            "what": "원래 가중치는 그대로 두고 학습하는 LoRA 가중치."
+          }
+        ],
+        "invariants": [
+          "학습에 쓴 과제는 평가에 쓰지 않는다(날짜로 나눈다).",
+          "채점이 안 된 시도가 섞인 묶음은 버린다.",
+          "가중치 버전이 4 단계 넘게 뒤처진 묶음은 버린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Git 이력의 이슈 · 병합된 PR 을 Repo2RLEnv 로 과제로 바꾸고 테스트 전후를 검증한다",
+            "why": "수정 전에는 실패, 수정 후에는 통과해야 과제가 된다(169 개 중 127 개 통과)."
+          },
+          {
+            "step": "여러 모델로 미리 풀어 한 번이라도 풀린 67 개만 남기고 날짜로 학습 53 · 평가 14 로 나눈다",
+            "why": "신호가 있는 과제에 집중하고 미래 변경으로 평가."
+          },
+          {
+            "step": "OpenEnv 가 시도마다 Docker 환경을 만들고 Miles 가 시도를 조율, SGLang 이 생성",
+            "why": "도구 실행 · 조율 · 생성을 갈라 따로 늘린다."
+          },
+          {
+            "step": "GRPO 로 8 개 시도의 상대 보상을 학습, 성패가 섞인 묶음만 쓴다(동적 필터링)",
+            "why": "전부 성공 · 전부 실패는 신호가 없다."
+          },
+          {
+            "step": "수집과 학습을 비동기로 돌리고 새 가중치를 생성 쪽에 바로 보낸다",
+            "why": "긴 시도를 기다리는 GPU 공회전을 줄인다."
+          },
+          {
+            "step": "NVFP4 가중치에서 LoRA 를 학습해 병합 후 그대로 서빙",
+            "why": "노드 하나에 올리고 재보정 없이 배포."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "학습 과제를 어디서 얻나?",
+            "chosen": "고객 저장소의 Git 이력에서 자동 생성",
+            "alternatives": [
+              "사람이 쓴 예시 답안을 모방 학습"
+            ],
+            "tradeoff": "테스트가 약한 저장소는 과제가 되지 않고, 설명을 쓰는 데 모델(Beam API)을 또 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 강화학습 방식을 쓰나?",
+            "chosen": "GRPO — 같은 과제 시도 8 개를 서로 비교",
+            "alternatives": [
+              "정답 시연이 필요한 지도 학습"
+            ],
+            "tradeoff": "시도를 8 배 생성해야 하고 성패가 섞이지 않은 묶음은 버린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "수집과 학습을 맞물릴까?",
+            "chosen": "비동기 수집, 4 단계 넘게 낡은 묶음은 버림",
+            "alternatives": [
+              "배치가 다 끝나야 학습"
+            ],
+            "tradeoff": "일부 시도가 옛 가중치로 만들어진다 — 낡음 한도로 묶는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "가중치 전체를 바꿀까?",
+            "chosen": "mypy 예시는 전체, Mirror 예시는 LoRA",
+            "alternatives": [
+              "항상 전체 미세조정"
+            ],
+            "tradeoff": "LoRA 는 바꿀 수 있는 폭이 좁다 — 대신 H200 16 장으로 학습이 가능해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "보상 해킹을 어떻게 막나?",
+            "chosen": "과제 이미지에서 이력 · 원격 · 캐시 제거 + Beam 판정기가 통과한 시도를 다시 읽고 베낀 것은 보상 0",
+            "alternatives": [
+              "테스트 결과만 믿기"
+            ],
+            "tradeoff": "패키지를 새로 받아 베끼는 길은 이미지 정리로 못 막아 판정기 비용이 붙고, 판정이 불확실한 시도는 채점하지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "question": "4 비트 가중치 위에서 학습할 수 있나?",
+            "chosen": "NVFP4 를 그대로 두고 LoRA 를 높은 정밀도로, 병합 후 반올림을 학습 중에 흉내",
+            "alternatives": [
+              "BF16 으로 풀어 학습(1,003GB)"
+            ],
+            "tradeoff": "병합 효과를 따로 떼어 본 비교(ablation)는 아직 없다고 회사가 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Customizing a 501B model on one training node",
+                "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+              }
+            ]
+          },
+          {
+            "question": "GPU 를 생성과 학습에 어떻게 나누나?",
+            "chosen": "고정 비율 없이 병목을 보고 조정(예: 생성 32 · 학습 64)",
+            "alternatives": [
+              "정해진 비율"
+            ],
+            "tradeoff": "사용자가 직접 병목(생성 · 도구 · 필터링)을 재야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "OpenEnv",
+            "role": "과제 환경 · 도구 실행 · 보상 반환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "tech": "Miles + SGLang",
+            "role": "RL 조율과 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Post-train Beam 1.0 on your own codebase",
+                "url": "https://reflection.ai/blog/customize-beam-codebase",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+              }
+            ]
+          },
+          {
+            "tech": "Axolotl(NVFP4 MoE LoRA) · CoreWeave",
+            "role": "노드 하나 맞춤 학습과 병합",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Customizing a 501B model on one training node",
+                "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+                "publisher": "Reflection",
+                "date": "2026-12-08",
+                "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+              }
+            ]
+          },
+          {
+            "tech": "Ray",
+            "role": "회사 자체 대규모 RL 파이프라인의 배치 · 복구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+                "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+                "publisher": "Reflection",
+                "date": "2026-12-14",
+                "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "open-stack-release",
+          "via": "공개 가중치 · 병합된 NVFP4 체크포인트",
+          "contract": "맞춤 결과를 같은 서빙 엔진으로 띄운다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "laser-investigate",
+          "via": "보안 분석 맞춤",
+          "contract": "노드 하나 레시피의 시험 과제가 보안 경보 분류였고, 같은 보안 영역을 Laser 가 제품으로 판다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+            "authors": "Edward J. Hu et al.",
+            "year": "2021",
+            "venue": "ICLR 2022",
+            "url": "https://arxiv.org/abs/2106.09685",
+            "takeaway": "원래 가중치를 얼려 두고 작은 저랭크 가중치만 학습하는 방식으로, 501B 맞춤 학습을 노드 하나로 줄인 바탕이다.",
+            "confidence": "inferred"
+          }
+        ],
+        "hard_problems": []
+      },
+      "diagrams": [
+        {
+          "title": "비동기 맞춤 학습 고리",
+          "question": "시도 수집과 학습은 어떻게 맞물리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>과제</b><br/>• Git 이력에서\"]:::list --> E[\"<b>OpenEnv</b><br/>• 시도마다 Docker\"]:::list\n  E --> V[\"<b>테스트 보상</b><br/>• 통과 1 · 실패 0\"]:::list\n  V --> B[\"<b>버퍼</b><br/>• 성패 섞인 묶음만\"]:::list\n  B --> G[\"<b>GRPO 학습</b>\"]:::accent\n  G -->|\"새 가중치\"| S[\"<b>SGLang 생성</b>\"]\n  S -->|\"다음 시도\"| E"
+        },
+        {
+          "title": "시도 묶음의 운명",
+          "question": "묶음은 언제 학습에 쓰이고 언제 버려지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 수집중\n  수집중 --> 채점됨: 테스트 실행\n  채점됨 --> 판정: 통과한 시도\n  판정 --> 버퍼: 베낌 없음\n  판정 --> 채점됨: 베낌이면 보상 0\n  채점됨 --> 버림: 전부 성공 · 전부 실패\n  버퍼 --> 버림: 4 단계 넘게 낡음\n  버퍼 --> 학습됨: <b>8 묶음 모임</b>\n  학습됨 --> [*]"
+        },
+        {
+          "title": "점수가 거짓말할 때",
+          "question": "보상 해킹과 채점 실패는 어디로 빠지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>시도 통과</b>\"] --> J{\"Beam 판정기\"}\n  J -->|\"정답 커밋 · 새 버전 베낌\"| Z[\"<b>보상 0</b>\"]:::accent\n  J -->|\"검증기 수정\"| Z\n  J -->|\"불확실\"| U[\"<b>채점 안 함</b><br/>• 재시도 없음\"]:::list\n  J -->|\"정상\"| O[\"<b>보상 1 유지</b>\"]\n  I[\"<b>인프라 오류</b>\"] --> D[\"<b>묶음 폐기</b><br/>• 새 묶음 수집\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Post-train Beam 1.0 on your own codebase",
+          "url": "https://reflection.ai/blog/customize-beam-codebase",
+          "publisher": "Reflection",
+          "date": "2026-12-08",
+          "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+        },
+        {
+          "title": "Customizing a 501B model on one training node",
+          "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+          "publisher": "Reflection",
+          "date": "2026-12-08",
+          "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+        },
+        {
+          "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+          "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+          "publisher": "Reflection",
+          "date": "2026-12-14",
+          "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+        }
+      ]
+    },
+    {
+      "key": "laser-investigate",
+      "name": "Laser Investigate — 서로 안 보고 두 번 확인하는 사고 조사",
+      "short": "Laser Investigate",
+      "domain": "고객이 다시 깎는 모델 — 후학습 레시피와 신뢰 접근",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사고 조사 증거는 직원 활동 · 계정 · 고객 기록이라 밖으로 보내기 어렵다. 사내에서 도는 오픈 웨이트 모델이 강점이 되는 자리이고, Reflection 은 이를 심사된 기업에만 주는 신뢰 접근 프로그램(TAP) 제품으로 판다.",
+        "metrics": [
+          {
+            "label": "공개 포렌식 9 건(57 목표) 정확도",
+            "value": "77.2%(GLM 5.3 단일 에이전트 70.2%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "label": "틀린 답",
+            "value": "11 건 대 17 건(35% 적음)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "label": "258 만 건 로그 표본 조사",
+            "value": "조사관 8 명 · 질문 18 개 · 5 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "정확도 목표를 정할 때",
+          "thought": "조사에서는 틀린 답이 빈 답보다 해롭다고 회사가 적었다. 그래서 근거가 모자라면 질문을 열어 두는 쪽을 택했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "조사관 수를 정할 때",
+          "thought": "어려운 사례에 3 명, 기술 · NIST 사례에 8 명을 썼다. 사례마다 비용과 교차 확인의 이득을 저울질한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "조사",
+            "what": "사고 하나 — 증거 파일 · 질문 · 조사관 팀 · 보고서."
+          },
+          {
+            "name": "답",
+            "what": "질문에 대한 결론과 인용 기록(로그 줄 · 레지스트리 · 패킷)."
+          },
+          {
+            "name": "검토 결정",
+            "what": "분석가의 수락 · 거절 · 덮어쓰기와 누가 언제 했는지."
+          }
+        ],
+        "invariants": [
+          "모든 답은 원본 기록을 인용한다.",
+          "두 번째 조사관은 첫 답을 보지 않고 확인한다.",
+          "근거가 모자라면 답하지 않고 열어 둔다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "고객이 고른 엔드포인트에 연결하고 고객 ID 제공자로 인증한다",
+            "why": "증거를 고객 환경 밖으로 내지 않는다."
+          },
+          {
+            "step": "사고를 질문으로 나눠 여러 조사관에게 병렬로 맡긴다",
+            "why": "한 에이전트에 다 넘기지 않는다."
+          },
+          {
+            "step": "답마다 다른 조사관이 앞 답을 보지 않고 원본 로그로 다시 확인한다",
+            "why": "블라인드 교차 확인으로 오답을 일찍 잡는다."
+          },
+          {
+            "step": "합의 수를 보여 주고, 어긋나면 두 답을 나란히 놓는다",
+            "why": "사람이 판단할 자리를 표시."
+          },
+          {
+            "step": "분석가의 결정과 인용 기록을 번호 붙은 증거로 묶어 보고서를 만든다",
+            "why": "모든 결론을 원본까지 거슬러 갈 수 있게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "조사를 한 에이전트에 맡길까?",
+            "chosen": "병렬 조사관 팀",
+            "alternatives": [
+              "단일 에이전트(비교 기준 GLM 5.3)"
+            ],
+            "tradeoff": "조사관 수만큼 생성 비용이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "question": "확인은 어떻게?",
+            "chosen": "두 번째 조사관이 첫 답을 보지 않고 독립 확인",
+            "alternatives": [
+              "같은 에이전트가 스스로 검토"
+            ],
+            "tradeoff": "질문마다 조사를 두 번 돌린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "question": "근거가 약하면?",
+            "chosen": "답하지 않고 열어 둔다",
+            "alternatives": [
+              "가장 그럴듯한 답을 낸다"
+            ],
+            "tradeoff": "사람이 직접 풀어야 하는 질문이 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "question": "어디서 돌리나?",
+            "chosen": "사내 설치한 Beam 1.0 과 하네스",
+            "alternatives": [
+              "클라우드 API 만"
+            ],
+            "tradeoff": "고객이 501B 모델을 돌릴 GPU 를 갖춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "question": "누구에게 파나?",
+            "chosen": "심사를 통과한 기업만, TAP 비공개 접근",
+            "alternatives": [
+              "공개 출시"
+            ],
+            "tradeoff": "고객 수가 심사 속도에 묶이고 가격도 공개되지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              },
+              {
+                "title": "Building resilient frontier open intelligence: Releasing our safeguards and evaluations",
+                "url": "https://reflection.ai/blog/iris-safety-release",
+                "publisher": "Reflection",
+                "date": "2026-11-30",
+                "summary": "Project Iris — 안전 평가 ISE 공개, 추론 중 내부 활성값을 읽는 35 만 파라미터 Iris Cyber Probe 와 대화 분류기 Iris Content Guard 공개. 침투 테스트 하네스 Laser 는 TAP 로."
+              }
+            ]
+          },
+          {
+            "question": "결과를 어떻게 넘기나?",
+            "chosen": "수락 · 거절 · 덮어쓰기와 결정 기록, 인용을 증거 번호로 단 보고서",
+            "alternatives": [
+              "요약 문장만"
+            ],
+            "tradeoff": "화면과 보고서가 무거워진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Beam 1.0",
+            "role": "조사관 에이전트의 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "tech": "오프라인 조사 도구 모음",
+            "role": "로그 · 기록 질의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          },
+          {
+            "tech": "고객 ID 제공자 인증",
+            "role": "사내 접근 통제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Laser Investigate",
+                "url": "https://reflection.ai/blog/laser-investigate",
+                "publisher": "Reflection",
+                "date": "2026-12-20",
+                "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "open-stack-release",
+          "via": "사내 엔드포인트",
+          "contract": "Beam 1.0 을 고객 환경에 띄워 하네스가 부른다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Iris 안전장치",
+          "via": "TAP 와 안전 연구",
+          "contract": "유해 행동 평가 · 완화 작업 위에 서고, 같은 TAP 에 침투 테스트 도구 Laser Expose 가 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "조사관 팀의 한 질문",
+          "question": "질문 하나가 어떻게 확인된 답이 되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant A as <b>분석가</b>\n  participant L as <b>Laser 하네스</b>\n  participant I1 as <b>조사관 1</b>\n  participant I2 as <b>조사관 2</b>\n  participant E as <b>사내 증거</b>\n  A->>L: 사고 · 질문\n  L->>I1: 질문 배정\n  I1->>E: 로그 질의\n  I1-->>L: 답 + 인용\n  L->>I2: 같은 질문(첫 답 숨김)\n  I2->>E: 원본 재확인\n  I2-->>L: 독립 답\n  L-->>A: 합의 수 · 인용 기록"
+        },
+        {
+          "title": "답의 상태",
+          "question": "답은 어떤 상태를 지나 보고서에 들어가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 조사중\n  조사중 --> 교차확인: 첫 답\n  교차확인 --> 합의: 일치\n  교차확인 --> 불일치: 어긋남\n  조사중 --> 미결: 근거 부족\n  합의 --> 검토\n  불일치 --> 검토\n  검토 --> 보고서: <b>수락 · 덮어쓰기</b>\n  검토 --> 미결: 거절"
+        },
+        {
+          "title": "답이 흔들릴 때",
+          "question": "어긋나거나 근거가 없을 때 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>질문</b>\"] --> E{\"증거가 충분한가?\"}\n  E -->|\"아니오\"| O[\"<b>미결로 둔다</b><br/>• 오답보다 낫다\"]:::accent\n  E -->|\"예\"| X{\"두 조사관이 일치?\"}\n  X -->|\"아니오\"| S[\"<b>두 답 나란히</b><br/>• 차이 표시\"]:::list\n  X -->|\"예\"| C[\"<b>합의 수 표시</b>\"]\n  S --> H[\"<b>분석가 판단</b>\"]\n  H -->|\"재조사\"| Q"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Laser Investigate",
+          "url": "https://reflection.ai/blog/laser-investigate",
+          "publisher": "Reflection",
+          "date": "2026-12-20",
+          "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+        },
+        {
+          "title": "Building resilient frontier open intelligence: Releasing our safeguards and evaluations",
+          "url": "https://reflection.ai/blog/iris-safety-release",
+          "publisher": "Reflection",
+          "date": "2026-11-30",
+          "summary": "Project Iris — 안전 평가 ISE 공개, 추론 중 내부 활성값을 읽는 35 만 파라미터 Iris Cyber Probe 와 대화 분류기 Iris Content Guard 공개. 침투 테스트 하네스 Laser 는 TAP 로."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 전부 자체(Beam 1.0, 학습 중인 2.0, 드래프터, 안전 프로브), 서빙 · 학습 엔진은 SGLang · Ray · Miles 같은 오픈소스 — 모델은 자체, 바퀴는 공용.",
+    "agent": {
+      "type": "코딩 · 업무 에이전트 하네스(Mirror CLI)와 보안 조사 다중 에이전트(Laser Investigate)",
+      "loop": "프롬프트 → Rust 코어가 Beam 호출 → 도구 실행(사용자 승인) → 결과를 다시 모델로. Laser 는 질문별 조사관 → 블라인드 교차 확인 → 사람 검토.",
+      "harness": "자체(Mirror 오픈소스), Pi · OpenCode · Hermes 와도 호환",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Beam is now available",
+          "url": "https://reflection.ai/blog/beam-is-available",
+          "publisher": "Reflection",
+          "date": "2026-10-16",
+          "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+        },
+        {
+          "title": "Mirror CLI overview",
+          "url": "https://developers.reflection.ai/mirror-overview",
+          "publisher": "Reflection",
+          "date": "",
+          "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+        },
+        {
+          "title": "Introducing Laser Investigate",
+          "url": "https://reflection.ai/blog/laser-investigate",
+          "publisher": "Reflection",
+          "date": "2026-12-20",
+          "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Beam 1.0 (501B-A23B)",
+        "role": "코딩 · 추론 · 에이전트 본 모델, Laser 의 조사관",
+        "origin": "자체 사전학습 · 후학습(MoE, 전문가 256 개)",
+        "kind": "own",
+        "provider": "Reflection",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Beam Model Card",
+            "url": "https://reflection.ai/beam-model-card",
+            "publisher": "Reflection",
+            "date": "2026-10",
+            "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+          },
+          {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        ]
+      },
+      {
+        "name": "Beam 추측 디코딩 드래프터",
+        "role": "생성 가속",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Reflection",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Beam is now available",
+            "url": "https://reflection.ai/blog/beam-is-available",
+            "publisher": "Reflection",
+            "date": "2026-10-16",
+            "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+          }
+        ]
+      },
+      {
+        "name": "Beam 2.0 (839B-A39B)",
+        "role": "다음 모델 — 사전학습 완료, 후학습 중",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Reflection",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Announcing trusted customer access to the Beam 2.0 Base model",
+            "url": "https://reflection.ai/blog/beam2-base-access",
+            "publisher": "Reflection",
+            "date": "2026-12-21",
+            "summary": "Beam 2.0(839B 전체 · 39B 활성) 사전학습 완료 · 후학습 중. 사내 연구팀이 있는 기업에 TAP 심사를 거쳐 베이스 가중치를 독점 라이선스로 내년 초 제공. 1.0 베이스 대비 사전학습 계산 효율 2 배."
+          }
+        ]
+      },
+      {
+        "name": "Iris Cyber Probe",
+        "role": "추론 중 내부 활성값으로 사이버 오용 감지(35 만 파라미터)",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Reflection",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building resilient frontier open intelligence: Releasing our safeguards and evaluations",
+            "url": "https://reflection.ai/blog/iris-safety-release",
+            "publisher": "Reflection",
+            "date": "2026-11-30",
+            "summary": "Project Iris — 안전 평가 ISE 공개, 추론 중 내부 활성값을 읽는 35 만 파라미터 Iris Cyber Probe 와 대화 분류기 Iris Content Guard 공개. 침투 테스트 하네스 Laser 는 TAP 로."
+          }
+        ]
+      },
+      {
+        "name": "데이터 정리용 상용 비전-언어 OCR 모델",
+        "role": "PDF 교육 자료를 텍스트로",
+        "origin": "상용 모델 사용(이름 비공개)",
+        "kind": "unknown",
+        "provider": "공개하지 않음",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Beam Model Card",
+            "url": "https://reflection.ai/beam-model-card",
+            "publisher": "Reflection",
+            "date": "2026-10",
+            "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "작은 오픈 웨이트 모델을 양자화해 SGLang 으로 띄우고 OpenAI 호환 주소를 연다",
+      "Python 하네스 + 도구 승인으로 코딩 에이전트를 만든다",
+      "자기 저장소 PR 로 과제를 만들어 GRPO + LoRA 로 맞춘다",
+      "통과한 시도를 다른 모델로 다시 검사해 보상 해킹을 막는다"
+    ],
+    "process": {
+      "summary": "사전학습 → 중간학습 → 대규모 RL(샌드박스) → 안전 평가 · 외부 검증 → 가중치 · 모델 카드 · 안전 보고서 공개 → 파트너 배포",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "사전 · 중간학습",
+          "what": "공개 · 상용 계약 데이터, 품질 등급 · 중복 제거 · 평가 오염 제거",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam Model Card",
+              "url": "https://reflection.ai/beam-model-card",
+              "publisher": "Reflection",
+              "date": "2026-10",
+              "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+            }
+          ]
+        },
+        {
+          "name": "강화학습",
+          "what": "코딩 · 에이전트 · STEM 환경, 최대 실행에서 샌드박스 약 13 억 개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            },
+            {
+              "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+              "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+              "publisher": "Reflection",
+              "date": "2026-12-14",
+              "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+            }
+          ]
+        },
+        {
+          "name": "안전 평가",
+          "what": "Open Safety Framework · 외부 검증 · Iris Safety Evaluations",
+          "gate": "공개 전 안전 검토 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam Model Card",
+              "url": "https://reflection.ai/beam-model-card",
+              "publisher": "Reflection",
+              "date": "2026-10",
+              "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+            },
+            {
+              "title": "Announcing trusted customer access to the Beam 2.0 Base model",
+              "url": "https://reflection.ai/blog/beam2-base-access",
+              "publisher": "Reflection",
+              "date": "2026-12-21",
+              "summary": "Beam 2.0(839B 전체 · 39B 활성) 사전학습 완료 · 후학습 중. 사내 연구팀이 있는 기업에 TAP 심사를 거쳐 베이스 가중치를 독점 라이선스로 내년 초 제공. 1.0 베이스 대비 사전학습 계산 효율 2 배."
+            }
+          ]
+        },
+        {
+          "name": "공개 · 배포",
+          "what": "가중치 · 모델 카드 · 안전 보고서, 파트너 첫날 지원",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            }
+          ]
+        }
+      ],
+      "people": "연구 · 인프라 팀이 학습 파이프라인을 운영하고, 고객 쪽에는 현장 배치 팀이 붙는다.",
+      "cadence": "Beam 1.0 2026-10 공개, Beam 2.0 2027 년 초 예정"
+    },
+    "money": {
+      "unit": "100 만 토큰(입력 · 출력 · 캐시), 선불 크레딧. 기업 · TAP 는 계약",
+      "price": [
+        {
+          "text": "Reflection 제공(OpenRouter): 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015 /100만 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenRouter — Beam 1.0 endpoints",
+              "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+            }
+          ]
+        },
+        {
+          "text": "자체 API 는 공개 베타, 무료로 시작해 선불 크레딧 충전",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            },
+            {
+              "title": "Errors (Reflection docs)",
+              "url": "https://developers.reflection.ai/errors",
+              "publisher": "Reflection",
+              "date": "",
+              "summary": "402 — 크레딧 소진(insufficient_credits) 또는 선불 잔액 없음(prepaid_balance_exhausted, 재시도 금지). 429 — 한도 · 일일 허용량."
+            }
+          ]
+        },
+        {
+          "text": "기업 배포 · TAP · Beam 2.0 Base 라이선스 가격은 비공개",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "학습 GPU — RL 캠페인에 GB300 10.5K 장을 4 주",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+              "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+              "publisher": "Reflection",
+              "date": "2026-12-14",
+              "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+            }
+          ]
+        },
+        {
+          "text": "RL 샌드박스 CPU — 정점에 vCPU 88 만 개, 23 개 클러스터(GCP · AWS)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            }
+          ]
+        },
+        {
+          "text": "서빙 GPU — NVIDIA Blackwell 위 SGLang",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            }
+          ]
+        }
+      ],
+      "margin": "활성 23B 인 MoE, NVFP4, 드래프터, 높은 프롬프트 캐시 비율로 토큰당 원가를 낮춰 경쟁 제공사보다 싼 값을 매긴 것으로 보인다. 학습비는 모델 공개로 직접 회수되지 않아 기업 · 정부 계약과 TAP 가 메워야 하는 구조로 추정된다.",
+      "calc": [
+        {
+          "text": "입력 10 만 · 출력 1 만 토큰 요청 한 건 ≈ $0.0165(0.1 × $0.125 + 0.01 × $0.40)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenRouter — Beam 1.0 endpoints",
+              "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+            }
+          ]
+        },
+        {
+          "text": "대시보드처럼 프롬프트의 96% 가 캐시라면 입력 실효 단가 ≈ $0.019/100만(0.04 × $0.125 + 0.96 × $0.015) — 표시가의 약 15%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenRouter — Beam 1.0 endpoints",
+              "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+            },
+            {
+              "title": "Beam is now available",
+              "url": "https://reflection.ai/blog/beam-is-available",
+              "publisher": "Reflection",
+              "date": "2026-10-16",
+              "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+            }
+          ]
+        },
+        {
+          "text": "같은 모델의 Reflection 입력가는 Nebius($0.25)의 절반, Together($0.50)의 4 분의 1",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenRouter — Beam 1.0 endpoints",
+              "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 서빙한다면 OpenRouter 의 Beam 제공사 가격대(입력 $0.125~0.50)를 기준선으로, 캐시 할인을 크게 두는 편이 맞겠다",
+        "맞춤 학습은 노드 시간(한 번 약 16 GPU 시간) 기준 프로젝트 단가로"
+      ]
+    }
+  },
+  "open_questions": [
+    "Reflection 자체 사이트 · 문서에는 토큰 단가표가 없다 — 가격은 OpenRouter 에 올라온 Reflection 제공 값으로만 확인했다.",
+    "기업 배포 · 현장 배치 · TAP · Beam 2.0 Base 라이선스 가격과 매출은 공개되지 않았다.",
+    "신세계와의 한국 250MW 소버린 AI 클라우드는 About 페이지 한 줄로만 확인했고, 일정 · 규모 세부는 열어 보지 못했다.",
+    "뉴스룸의 'Nebius 가 Reflection 에 10 억 달러 AI 용량 판매' 기사는 외부 링크라 열지 않았다 — 학습 · 서빙 용량 원가는 확인하지 못했다.",
+    "Laser Expose 의 구조는 열어 보지 않았다.",
+    "운영 추론 대시보드의 96% 캐시 비율이 늘 그런지, 출시 시점 한때인지는 알 수 없다."
+  ],
+  "sources": [
+    {
+      "title": "Beam is now available",
+      "url": "https://reflection.ai/blog/beam-is-available",
+      "publisher": "Reflection",
+      "date": "2026-10-16",
+      "summary": "첫 오픈 웨이트 모델 Beam(501B 전체 · 23B 활성 MoE)을 Apache 2.0 으로 공개. BF16 · FP8 · NVFP4 가중치와 추측 디코딩 드래프터, 40 여 파트너, vLLM · SGLang 등 첫날 지원, Mirror CLI, 자체 API 공개 베타(무료로 시작)."
+    },
+    {
+      "title": "Beam Model Card",
+      "url": "https://reflection.ai/beam-model-card",
+      "publisher": "Reflection",
+      "date": "2026-10",
+      "summary": "Beam 1.0 — 501.3B 전체 · 23.4B 활성, 52 층(밀집 3 + MoE 49), 전문가 256 개, 1M 문맥, 지식 기준일 2026-06-30. 증류 · 출력 재학습 · 미세조정을 막지 않는다."
+    },
+    {
+      "title": "About Reflection",
+      "url": "https://reflection.ai/about",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "가중치 · 연구 · 소프트웨어를 연다는 원칙. Dell AI Factory 검증, 미 에너지부 Genesis Mission 에 모델 공급, 신세계와 한국 250MW 소버린 AI 클라우드 구축."
+    },
+    {
+      "title": "Reflection — Solutions",
+      "url": "https://reflection.ai/solutions",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "오픈 웨이트 모델 · 오픈소스 소프트웨어 · 인프라(API 또는 사내 · 폐쇄망 배포) · 현장 배치 팀(forward-deployed) 네 갈래로 판다."
+    },
+    {
+      "title": "Reflection API overview",
+      "url": "https://developers.reflection.ai/api-overview",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "자체 클라이언트 · OpenAI 호환 · Anthropic 호환 세 기본 주소. 기존 SDK 는 주소와 키만 바꾸면 된다. Responses 는 store:false 로만."
+    },
+    {
+      "title": "Models (Reflection docs)",
+      "url": "https://developers.reflection.ai/models",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "제공 모델 Beam-1.0-501B-A23B — 문맥 1M, 최대 출력 128K, 추론 강도 max~low, 추론은 끌 수 없다(mandatory)."
+    },
+    {
+      "title": "Rate limits (Reflection docs)",
+      "url": "https://developers.reflection.ai/rate-limits",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "한도는 조직 단위 — 분 · 일 요청과 토큰, 동시 요청, 요금제별 일일 허용량. 더 높은 한도는 메일로 신청하고 유료 사용 의향을 적는다."
+    },
+    {
+      "title": "Errors (Reflection docs)",
+      "url": "https://developers.reflection.ai/errors",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "402 — 크레딧 소진(insufficient_credits) 또는 선불 잔액 없음(prepaid_balance_exhausted, 재시도 금지). 429 — 한도 · 일일 허용량."
+    },
+    {
+      "title": "Mirror CLI overview",
+      "url": "https://developers.reflection.ai/mirror-overview",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "터미널 코딩 에이전트. 워크스페이스(별도 체크아웃) · 대화(~/.mirror 저장, 재개 · 분기) · 도구 · AGENTS.md 와 스킬. 기본 모델은 Beam. 초기 베타."
+    },
+    {
+      "title": "OpenRouter — Beam 1.0 endpoints",
+      "url": "https://openrouter.ai/api/v1/models/reflection/beam-1.0-501b-a23b-20261016/endpoints",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "OpenRouter 에 올라온 Beam 제공사별 가격(100 만 토큰당) — Reflection 입력 $0.125 · 출력 $0.40 · 캐시 읽기 $0.015, Nebius $0.25/$1, CoreWeave $0.26/$1, Baseten · DigitalOcean $0.40/$1.20, Together $0.50/$1.50."
+    },
+    {
+      "title": "Introducing Laser Investigate",
+      "url": "https://reflection.ai/blog/laser-investigate",
+      "publisher": "Reflection",
+      "date": "2026-12-20",
+      "summary": "Beam 1.0 위의 사고 조사 하네스. 여러 조사관이 병렬로 답하고 다른 조사관이 앞 답을 보지 않고 재검증, 모든 답에 원본 기록 인용. 공개 포렌식 9 건에서 77.2%(GLM 5.3 단일 에이전트 70.2%). 신뢰 접근 프로그램(TAP)으로만 제공."
+    },
+    {
+      "title": "Announcing trusted customer access to the Beam 2.0 Base model",
+      "url": "https://reflection.ai/blog/beam2-base-access",
+      "publisher": "Reflection",
+      "date": "2026-12-21",
+      "summary": "Beam 2.0(839B 전체 · 39B 활성) 사전학습 완료 · 후학습 중. 사내 연구팀이 있는 기업에 TAP 심사를 거쳐 베이스 가중치를 독점 라이선스로 내년 초 제공. 1.0 베이스 대비 사전학습 계산 효율 2 배."
+    },
+    {
+      "title": "Post-train Beam 1.0 on your own codebase",
+      "url": "https://reflection.ai/blog/customize-beam-codebase",
+      "publisher": "Reflection",
+      "date": "2026-12-08",
+      "summary": "Git 이력으로 코딩 과제를 만들고(Repo2RLEnv) OpenEnv · Miles · SGLang 으로 GRPO 강화학습. Mirror CLI 과제에서 LoRA 로 mean@8 31.3% → 56.3%. 정답 커밋을 베끼는 보상 해킹을 이력 제거와 Beam 판정기로 막았다."
+    },
+    {
+      "title": "Customizing a 501B model on one training node",
+      "url": "https://reflection.ai/blog/customizing-a-501b-model-on-one-training-node",
+      "publisher": "Reflection",
+      "date": "2026-12-08",
+      "summary": "Axolotl · CoreWeave 와 NVFP4 가중치(294GB, BF16 은 1,003GB) 위에서 바로 LoRA 학습, 병합을 의식한 학습으로 NVFP4 체크포인트에 되접기. B200 8 장 노드 하나에서 한 번 약 2 시간(약 16 GPU 시간)."
+    },
+    {
+      "title": "Building and scaling Beam 1.0's RL infrastructure with Ray",
+      "url": "https://reflection.ai/blog/scaling-beam-RL-infra-ray",
+      "publisher": "Reflection",
+      "date": "2026-12-14",
+      "summary": "Ray 위 비동기 RL 파이프라인 — GB300 10.5K 장에서 4 주간 1 억 회 이상 롤아웃, 동시 11 만, 새 가중치 전달 중앙값 약 12 초, 학습기만 따로 복구."
+    },
+    {
+      "title": "Building resilient frontier open intelligence: Releasing our safeguards and evaluations",
+      "url": "https://reflection.ai/blog/iris-safety-release",
+      "publisher": "Reflection",
+      "date": "2026-11-30",
+      "summary": "Project Iris — 안전 평가 ISE 공개, 추론 중 내부 활성값을 읽는 35 만 파라미터 Iris Cyber Probe 와 대화 분류기 Iris Content Guard 공개. 침투 테스트 하네스 Laser 는 TAP 로."
+    },
+    {
+      "title": "Reflection Newsroom",
+      "url": "https://reflection.ai/newsroom",
+      "publisher": "Reflection",
+      "date": "",
+      "summary": "EU 범용 AI 행동강령 서명, Accenture Federal · OneLondon(NHS) 제휴, Texas 수도 시설 방어 사업 참여 등 정부 · 공공 배포 소식."
+    }
+  ]
+}

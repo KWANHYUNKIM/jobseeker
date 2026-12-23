@@ -5,7 +5,7 @@
   "country": "US",
   "category": "소셜",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "카메라 중심 소셜과 AR 글라스",
   "one_liner": "카메라가 먼저인 소셜을 만들면서 안경도 직접 만든다 — 그리고 그 코드를 AI 에게 점점 더 맡긴다",
   "business_model": "미국 상장사(NYSE: SNAP). 2026년 2분기 매출 15억 9,900만 달러(+19%), 일간 활성 사용자 4억 9,300만 명(+5%), 순손실 1억 6,400만 달러(전년 2억 6,300만에서 줄었다), 조정 EBITDA 2억 5,000만 달러(전년 4,100만), 잉여현금흐름 1억 2,100만 달러. 지역별로는 북미 9억 4,290만, 유럽 3억 5,380만, 기타 3억 230만 달러다. 직접 매출과 구독은 따로 공개하지 않는다.\n\n**사업 수치를 기술 선택과 나란히 놓으면 한 가지가 보인다**(재구성). 아직 분기 순손실을 내는 회사가 개발 도구 세 벌(코드 리뷰·코드 검색·코딩 에이전트)과 안경 플랫폼을 동시에 만든다. 그리고 그 개발 도구들의 결정이 하나로 이어진다 — **사람보다 코드가 빨리 늘어나면 병목은 사라지지 않고 옮겨 간다.**\n\n도메인 둘을 제품(스냅챗·광고·안경)으로 자르지 않고 **무엇이 사람의 속도를 넘어섰느냐**로 잘랐다. 하나는 코드가 사람보다 빨리 늘어난 자리이고, 다른 하나는 컴퓨터가 화면을 떠나 얼굴 앞으로 온 자리다. 제품으로 가르면 이 회사가 지금 쓰는 글이 흩어진다(재구성).",
@@ -221,7 +221,94 @@
       "features": [
         "code-review-agent",
         "agentic-code-search"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/snap/codepal-2.webp",
+          "caption": "**리뷰 파이프라인** — PR 이벤트 → diff 거르기 · 쪼개기 → 맥락 만들기 → AI 리뷰 → 결과 게시",
+          "source": {
+            "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+            "url": "https://eng.snap.com/codepal",
+            "publisher": "Snap Engineering",
+            "date": "2026-06-05",
+            "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다. 267 에서 원문을 다시 읽어 여섯을 더 찾았다. ① 오탐 0% 는 라이브가 아니다 — 회사가 그 범위를 밝힌다: the held-out golden dataset, not on live traffic. 265 요약에는 이 단서가 없었다. ② 단일 패스를 실제로 해 보고 버렸다 — The naive way to generate an AI code review is to send the diff and context to a model and ask it for findings. We tried that. It works, sort of. The model finds real bugs, but it also makes things up, contradicts itself between runs, and produces wildly different findings. 다중 패스는 reviews that are more thorough than a single pass and more consistent across runs than any single model call could be 를 낸다. ③ 두 단계 파일 선별기의 각 단계 — 1단계는 parses the repository with tree-sitter to build a symbol-to-file index, 2단계는 analyzes the diff, extracts referenced symbols, looks them up in the index, and scores files by symbol overlap. ④ 검증기가 무엇을 거르는지 — performs a final integrity check on each finding before it's posted 이고 checks that every symbol cited in a finding is actually present in the provided context 라 모델이 지어낸 심볼을 잡는다. ⑤ 골든셋은 사람 피드백에서 만들었다 — We formed a ground truth dataset from real engineer feedback(Finding Lifecycle 의 좋아요·싫어요, 병합된 발견, 고쳐진 이슈). ⑥ 저장소를 클론하지 않는다(의도적 제약)이고 .codepal.yaml 은 경로별 지시와 팀별 조정을 담는다( 예시는 없다). 모델을 끝내 명시하지 않는다 — the model 과 frontier models 로만 부른다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/codepal-3.webp",
+          "caption": "**두 번 읽는 맥락 고르기** — 심볼 색인으로 파일을 찾고, 겹침 점수로 토큰 예산 안의 파일만 넣는다",
+          "source": {
+            "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+            "url": "https://eng.snap.com/codepal",
+            "publisher": "Snap Engineering",
+            "date": "2026-06-05",
+            "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다. 267 에서 원문을 다시 읽어 여섯을 더 찾았다. ① 오탐 0% 는 라이브가 아니다 — 회사가 그 범위를 밝힌다: the held-out golden dataset, not on live traffic. 265 요약에는 이 단서가 없었다. ② 단일 패스를 실제로 해 보고 버렸다 — The naive way to generate an AI code review is to send the diff and context to a model and ask it for findings. We tried that. It works, sort of. The model finds real bugs, but it also makes things up, contradicts itself between runs, and produces wildly different findings. 다중 패스는 reviews that are more thorough than a single pass and more consistent across runs than any single model call could be 를 낸다. ③ 두 단계 파일 선별기의 각 단계 — 1단계는 parses the repository with tree-sitter to build a symbol-to-file index, 2단계는 analyzes the diff, extracts referenced symbols, looks them up in the index, and scores files by symbol overlap. ④ 검증기가 무엇을 거르는지 — performs a final integrity check on each finding before it's posted 이고 checks that every symbol cited in a finding is actually present in the provided context 라 모델이 지어낸 심볼을 잡는다. ⑤ 골든셋은 사람 피드백에서 만들었다 — We formed a ground truth dataset from real engineer feedback(Finding Lifecycle 의 좋아요·싫어요, 병합된 발견, 고쳐진 이슈). ⑥ 저장소를 클론하지 않는다(의도적 제약)이고 .codepal.yaml 은 경로별 지시와 팀별 조정을 담는다( 예시는 없다). 모델을 끝내 명시하지 않는다 — the model 과 frontier models 로만 부른다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/codepal-1.webp",
+          "caption": "**실제 리뷰 코멘트** — 버그의 원인을 설명하고 고친 코드를 제안으로 단다",
+          "source": {
+            "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+            "url": "https://eng.snap.com/codepal",
+            "publisher": "Snap Engineering",
+            "date": "2026-06-05",
+            "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다. 267 에서 원문을 다시 읽어 여섯을 더 찾았다. ① 오탐 0% 는 라이브가 아니다 — 회사가 그 범위를 밝힌다: the held-out golden dataset, not on live traffic. 265 요약에는 이 단서가 없었다. ② 단일 패스를 실제로 해 보고 버렸다 — The naive way to generate an AI code review is to send the diff and context to a model and ask it for findings. We tried that. It works, sort of. The model finds real bugs, but it also makes things up, contradicts itself between runs, and produces wildly different findings. 다중 패스는 reviews that are more thorough than a single pass and more consistent across runs than any single model call could be 를 낸다. ③ 두 단계 파일 선별기의 각 단계 — 1단계는 parses the repository with tree-sitter to build a symbol-to-file index, 2단계는 analyzes the diff, extracts referenced symbols, looks them up in the index, and scores files by symbol overlap. ④ 검증기가 무엇을 거르는지 — performs a final integrity check on each finding before it's posted 이고 checks that every symbol cited in a finding is actually present in the provided context 라 모델이 지어낸 심볼을 잡는다. ⑤ 골든셋은 사람 피드백에서 만들었다 — We formed a ground truth dataset from real engineer feedback(Finding Lifecycle 의 좋아요·싫어요, 병합된 발견, 고쳐진 이슈). ⑥ 저장소를 클론하지 않는다(의도적 제약)이고 .codepal.yaml 은 경로별 지시와 팀별 조정을 담는다( 예시는 없다). 모델을 끝내 명시하지 않는다 — the model 과 frontier models 로만 부른다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/codesearch-surfaces.webp",
+          "caption": "**검색 하나, 표면 둘** — AI 검색은 정확 검색을 여러 번 계획 · 반복해 출처 달린 답을 낸다",
+          "source": {
+            "title": "Code Search: How Agents search across Snap's codebase",
+            "url": "https://eng.snap.com/code_search",
+            "publisher": "Snap Engineering",
+            "date": "2026-07-01",
+            "summary": "3부작의 Part 2 이고, 셋을 잇는 자리가 바로 여기다. 문제는 규모다 — thousands of repos across multiple organizations: millions of files and close to a terabyte of source 이고, 원격 에이전트는 have no working tree to lean on at all 이라 저장소를 하나씩 클론해 grep 할 수 없다. 옛 도구는 a single VM regex tool that couldn't scale past one machine's memory, went dark during reindexing, and had no story for AI agents 였다. 에이전트가 답해야 하는 질문 둘 — Which repo(s) should I be editing? 와 Is there prior art for this?(없으면 agents reinvent solutions or, worse, propose changes that conflict with how the rest of the org already does things).\n\n설계 원천을 다른 회사 제품으로 명시한다 — Claude Code doesn't query a vector store. It runs grep. It runs it many times. It greps for an error string, reads a few hits, refines its query, greps again. The model itself decides what to search for, evaluates results, and iterates. The retrieval system is dumb. The intelligence is in the loop. 그래서 물었다: What if remote agents could grep across all of Snap's code, the way Claude Code greps a local checkout?\n\nRAG 를 버렸고 이유가 일곱이다 — ① For code, the failure that hurts most is a confident wrong answer. We deliberately traded some speed for accuracy ② 벡터 DB 는 a stateful system you have to operate, secure, scale, and keep consistent 라 운영 표면이 roughly doubled… for marginal user-facing benefit ③ 임베딩은 코드가 바뀔 때마다 burn GPU compute ④ Engineers and agents both want exact matches more often than fuzzy ones ⑤ func .*Handler 같은 정규식은 a vector store has no way to express ⑥ RAG flattens that into a single non-iterative retrieval step ⑦ 모델이 좋아지면 검색도 좋아진다 — a stronger model means better search with nothing for us to change. RAG can't ride that curve; its ceiling is the retriever, not the reasoner. 대가도 적는다 — 키워드로 붙잡을 게 없는 모호한 질문에서는 임베딩이 한 번에 끝나는데 이쪽은 takes seconds, not milliseconds. 나중에 더하기로(additive, not the foundation) 열어 둔다.\n\n구조 — Zoekt(Sourcegraph 의 트라이그램 엔진)를 쓴다. 인덱스를 메모리 매핑하고 대규모 정규식에 빠르며 언어 무관하다: it indexes text straight from a git tree… no build integration, no compiler plugin, no language server. 빌드가 필요한 Kythe 는 a non-starter at this scale 이고 We didn't try to write our own. 저장소 단위 샤딩(한 저장소는 한 샤드에 통째로) — a regex either matches a file or it doesn't, with no cross-shard merging at the file level. 새 저장소는 데이터가 가장 적은 샤드로 가고, 진실은 오브젝트 스토리지의 매니페스트이며 샤드가 주기적으로 폴링해 맞춘다. 무중단 갱신 — 새 버전을 옛것 옆에 내려받고 원자적으로 한 번에 교체한다: A query always hits exactly one complete index: never a half-written one, never none. 증분 재색인 — 바뀐 저장소만 다시 하고, 대부분의 푸시는 몇 파일만 건드리므로 델타를 만들어 이전 것 위에 쌓는다: A one-line change to a giant monorepo costs a one-line re-index, not a full rebuild.\n\n표면 둘 — 정확 검색(정규식·리터럴·심볼, p95 1초 미만 목표)과 AI 검색(자연어). AI 검색은 RAG 가 아니라 모델이 정확 검색을 여러 번 계획해 돌리고 종합한다 — A typical AI search runs 5–10 underlying exact searches before producing an answer. 회사의 한 줄: We didn't build two retrieval systems. We built one fast retrieval primitive and let an agent compose it into something semantic.\n\n에이전트를 1등 사용자로 놓았다 — MCP 서버로 노출해 any MCP-capable agent can call it with one config line. That includes Claude Code, Cursor, Codex, Casper (our internal remote coding agent), and CodePal (our AI code reviewer). … No custom integration per agent. 그리고 신원을 전파한다 — Agents inherit their human user's repo access. A search only returns hits the calling user is allowed to see.\n\nPart 1 과의 연결이 이 글의 중심이다 — The first production consumer of code search wasn't an engineer at a search box. It was CodePal, our AI code review tool (covered in Part 1 of this series). 차별적 능력은 저장소를 넘는 파급 범위다: 모델이 who calls this symbol, across every repo at Snap? 을 물을 수 있고, PR 이 건드리지도 않은 저장소의 호출부까지 돌려받는다. 리뷰 시점에는 그 커밋의 색인을 즉석에서 만드는데 기존 심볼 해석·컨텍스트 구성과 병렬로 돌아 the work overlaps rather than stacking up. find_callers 같은 상위 도구도 별도 색인이 아니라 같은 에이전트 루프를 탄다. Part 3 과도 잇는다 — the fleet of autonomous agents we'll cover in Part 3, which lean on code search to move across all of Snap's code at a scale no engineer could by hand. 결과로 Remote agents stopped cloning 을 적는다.\n\n한계 — 새 저장소는 waits for the daily batch that handles onboarding and shard assignment · 샤드 이동은 a handful of times a year, if that · 그리고 Part 1 에 대한 단서를 하나 흘린다: CodePal 의 '병합 전에 잡았다' 는 true only because reviews run on open PRs, not because anything is build-verified. 향후 — 심볼 항해(정규식 근사가 아닌 진짜 정의·참조 이동) · 키워드로 붙잡을 게 없는 질의에만 임베딩을 얹기(Additive, not replacing) · 에이전트 루프 밀착."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/codesearch-mcp.webp",
+          "caption": "**MCP 서버 하나에 모든 에이전트** — Claude Code · Cursor · Codex 와 CodePal · Casper 가 같은 검색에 붙는다",
+          "source": {
+            "title": "Code Search: How Agents search across Snap's codebase",
+            "url": "https://eng.snap.com/code_search",
+            "publisher": "Snap Engineering",
+            "date": "2026-07-01",
+            "summary": "3부작의 Part 2 이고, 셋을 잇는 자리가 바로 여기다. 문제는 규모다 — thousands of repos across multiple organizations: millions of files and close to a terabyte of source 이고, 원격 에이전트는 have no working tree to lean on at all 이라 저장소를 하나씩 클론해 grep 할 수 없다. 옛 도구는 a single VM regex tool that couldn't scale past one machine's memory, went dark during reindexing, and had no story for AI agents 였다. 에이전트가 답해야 하는 질문 둘 — Which repo(s) should I be editing? 와 Is there prior art for this?(없으면 agents reinvent solutions or, worse, propose changes that conflict with how the rest of the org already does things).\n\n설계 원천을 다른 회사 제품으로 명시한다 — Claude Code doesn't query a vector store. It runs grep. It runs it many times. It greps for an error string, reads a few hits, refines its query, greps again. The model itself decides what to search for, evaluates results, and iterates. The retrieval system is dumb. The intelligence is in the loop. 그래서 물었다: What if remote agents could grep across all of Snap's code, the way Claude Code greps a local checkout?\n\nRAG 를 버렸고 이유가 일곱이다 — ① For code, the failure that hurts most is a confident wrong answer. We deliberately traded some speed for accuracy ② 벡터 DB 는 a stateful system you have to operate, secure, scale, and keep consistent 라 운영 표면이 roughly doubled… for marginal user-facing benefit ③ 임베딩은 코드가 바뀔 때마다 burn GPU compute ④ Engineers and agents both want exact matches more often than fuzzy ones ⑤ func .*Handler 같은 정규식은 a vector store has no way to express ⑥ RAG flattens that into a single non-iterative retrieval step ⑦ 모델이 좋아지면 검색도 좋아진다 — a stronger model means better search with nothing for us to change. RAG can't ride that curve; its ceiling is the retriever, not the reasoner. 대가도 적는다 — 키워드로 붙잡을 게 없는 모호한 질문에서는 임베딩이 한 번에 끝나는데 이쪽은 takes seconds, not milliseconds. 나중에 더하기로(additive, not the foundation) 열어 둔다.\n\n구조 — Zoekt(Sourcegraph 의 트라이그램 엔진)를 쓴다. 인덱스를 메모리 매핑하고 대규모 정규식에 빠르며 언어 무관하다: it indexes text straight from a git tree… no build integration, no compiler plugin, no language server. 빌드가 필요한 Kythe 는 a non-starter at this scale 이고 We didn't try to write our own. 저장소 단위 샤딩(한 저장소는 한 샤드에 통째로) — a regex either matches a file or it doesn't, with no cross-shard merging at the file level. 새 저장소는 데이터가 가장 적은 샤드로 가고, 진실은 오브젝트 스토리지의 매니페스트이며 샤드가 주기적으로 폴링해 맞춘다. 무중단 갱신 — 새 버전을 옛것 옆에 내려받고 원자적으로 한 번에 교체한다: A query always hits exactly one complete index: never a half-written one, never none. 증분 재색인 — 바뀐 저장소만 다시 하고, 대부분의 푸시는 몇 파일만 건드리므로 델타를 만들어 이전 것 위에 쌓는다: A one-line change to a giant monorepo costs a one-line re-index, not a full rebuild.\n\n표면 둘 — 정확 검색(정규식·리터럴·심볼, p95 1초 미만 목표)과 AI 검색(자연어). AI 검색은 RAG 가 아니라 모델이 정확 검색을 여러 번 계획해 돌리고 종합한다 — A typical AI search runs 5–10 underlying exact searches before producing an answer. 회사의 한 줄: We didn't build two retrieval systems. We built one fast retrieval primitive and let an agent compose it into something semantic.\n\n에이전트를 1등 사용자로 놓았다 — MCP 서버로 노출해 any MCP-capable agent can call it with one config line. That includes Claude Code, Cursor, Codex, Casper (our internal remote coding agent), and CodePal (our AI code reviewer). … No custom integration per agent. 그리고 신원을 전파한다 — Agents inherit their human user's repo access. A search only returns hits the calling user is allowed to see.\n\nPart 1 과의 연결이 이 글의 중심이다 — The first production consumer of code search wasn't an engineer at a search box. It was CodePal, our AI code review tool (covered in Part 1 of this series). 차별적 능력은 저장소를 넘는 파급 범위다: 모델이 who calls this symbol, across every repo at Snap? 을 물을 수 있고, PR 이 건드리지도 않은 저장소의 호출부까지 돌려받는다. 리뷰 시점에는 그 커밋의 색인을 즉석에서 만드는데 기존 심볼 해석·컨텍스트 구성과 병렬로 돌아 the work overlaps rather than stacking up. find_callers 같은 상위 도구도 별도 색인이 아니라 같은 에이전트 루프를 탄다. Part 3 과도 잇는다 — the fleet of autonomous agents we'll cover in Part 3, which lean on code search to move across all of Snap's code at a scale no engineer could by hand. 결과로 Remote agents stopped cloning 을 적는다.\n\n한계 — 새 저장소는 waits for the daily batch that handles onboarding and shard assignment · 샤드 이동은 a handful of times a year, if that · 그리고 Part 1 에 대한 단서를 하나 흘린다: CodePal 의 '병합 전에 잡았다' 는 true only because reviews run on open PRs, not because anything is build-verified. 향후 — 심볼 항해(정규식 근사가 아닌 진짜 정의·참조 이동) · 키워드로 붙잡을 게 없는 질의에만 임베딩을 얹기(Additive, not replacing) · 에이전트 루프 밀착."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GitHub App 이 PR 웹훅을 받아 diff 를 가져온다",
+          "생성 파일 · 큰 파일을 거르고 diff 를 파일 단위로 자른다",
+          "tree-sitter 로 바뀐 심볼의 정의 파일을 찾아 맥락에 붙인다",
+          "LLM 에 리뷰를 시키고 심각도 있는 것만 인라인 코멘트로 단다",
+          "👍/👎 반응을 모아 골든셋을 만든다"
+        ],
+        "needs": [
+          "GitHub App",
+          "tree-sitter",
+          "LLM API",
+          "Python 또는 TypeScript",
+          "Zoekt(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "CJ올리브영이 AI-DLC로 AI 협업 개발 프로세스를 도입한 사례(AWS 블로그)가 있다. 하지만 PR diff를 심볼 단위로 잘라 문맥을 붙여 리뷰하는 사내 AI 리뷰어를 공개한 곳은 찾지 못했다.",
+          "examples": [
+            "CJ올리브영"
+          ]
+        },
+        "decide": [
+          "코멘트를 달 심각도 기준과 하루 비용 상한",
+          "맥락에 넣을 파일 수 · 토큰 예산",
+          "오탐 측정용 골든셋 구성 — 글에 없음"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "얼굴 앞에 컴퓨터를 놓는다",
@@ -292,7 +379,68 @@
         "mutual-gaze-align",
         "spatial-benchmark",
         "near-far-targeting"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/snap/gnss-1.webp",
+          "caption": "**전: VIO 혼자** — 상대 운동은 매끄럽지만 지구 좌표(GeoRef)와 어긋나 표류한다",
+          "source": {
+            "title": "World-scale Outdoor AR Tracking with GNSS",
+            "url": "https://eng.snap.com/specs_gnss",
+            "publisher": "Snap Engineering",
+            "date": "2026-07-10",
+            "summary": "지구 위 어디인지와 어느 쪽을 보는지를 늘 알아야 실외 AR 이 선다 — knowing two crucial things at all times: the device's absolute location on Earth (latitude, longitude, and altitude) and its precise orientation relative to true north and vertical. 혼자서는 아무 센서도 안 된다 — VIO 는 slowly accumulates drift over time 이고 좌표계가 inherently arbitrary(켠 순간에 잡힌다) · GNSS 는 too slow and inherently noisy for the demands of high-fidelity AR rendering 이고 방향을 못 준다 · 자력계는 extremely susceptible to local magnetic field disturbances 라 10~20도 오차가 나는데 이는 AR 요구에서 an order of magnitude 떨어진다 · VPS 는 availability is inherently restricted to selected, pre-mapped locations 이고 종종 클라우드 조회에 기댄다. 그래서 셋을 그래프 기반 최적화로 융합한다 — VIO 가 고주파 상대 운동, GNSS 가 절대 위치·속도 앵커, 자력계가 시작 즉시 북향을 준다. 좌표계는 국소 접평면(LTP). 대가를 길게 적는다 — 첫 해까지 콜드 스타트 30초 이상, 인터넷 보조 성력을 받으면 약 10초 · 저조도에서 VIO 가 실패하고 차량 안 travel mode 에서는 VIO 가 차 내부를 추적해 rendering it useless 라 IMU 전용 모드로 떨어지는데 그때는 slightly less robust to GNSS noise artifacts · 소비자급 GNSS 수신기가 성능의 상한이고 하늘이 트여야 하며 충분한 변위나 속도가 있어야 해 보행자 사용에서 특히 문제다. 그리고 정확도를 숫자로 못 낸다고 밝힌다 — Quantifying our system's performance precisely is challenging due to the difficulty of acquiring absolute ground truth data 이고 Without a reliable, high-precision reference, we cannot provide definitive numerical accuracy metrics 라 performance assessments are based on qualitative observations… rather than absolute error statistics. 다른 Snap 글을 언급하지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/gnss-3.webp",
+          "caption": "**첫 위치까지 걸린 시간(TTFF)** — 콜드 스타트와 보조(오프라인 · 온라인) 방식을 비교한 분포",
+          "source": {
+            "title": "World-scale Outdoor AR Tracking with GNSS",
+            "url": "https://eng.snap.com/specs_gnss",
+            "publisher": "Snap Engineering",
+            "date": "2026-07-10",
+            "summary": "지구 위 어디인지와 어느 쪽을 보는지를 늘 알아야 실외 AR 이 선다 — knowing two crucial things at all times: the device's absolute location on Earth (latitude, longitude, and altitude) and its precise orientation relative to true north and vertical. 혼자서는 아무 센서도 안 된다 — VIO 는 slowly accumulates drift over time 이고 좌표계가 inherently arbitrary(켠 순간에 잡힌다) · GNSS 는 too slow and inherently noisy for the demands of high-fidelity AR rendering 이고 방향을 못 준다 · 자력계는 extremely susceptible to local magnetic field disturbances 라 10~20도 오차가 나는데 이는 AR 요구에서 an order of magnitude 떨어진다 · VPS 는 availability is inherently restricted to selected, pre-mapped locations 이고 종종 클라우드 조회에 기댄다. 그래서 셋을 그래프 기반 최적화로 융합한다 — VIO 가 고주파 상대 운동, GNSS 가 절대 위치·속도 앵커, 자력계가 시작 즉시 북향을 준다. 좌표계는 국소 접평면(LTP). 대가를 길게 적는다 — 첫 해까지 콜드 스타트 30초 이상, 인터넷 보조 성력을 받으면 약 10초 · 저조도에서 VIO 가 실패하고 차량 안 travel mode 에서는 VIO 가 차 내부를 추적해 rendering it useless 라 IMU 전용 모드로 떨어지는데 그때는 slightly less robust to GNSS noise artifacts · 소비자급 GNSS 수신기가 성능의 상한이고 하늘이 트여야 하며 충분한 변위나 속도가 있어야 해 보행자 사용에서 특히 문제다. 그리고 정확도를 숫자로 못 낸다고 밝힌다 — Quantifying our system's performance precisely is challenging due to the difficulty of acquiring absolute ground truth data 이고 Without a reliable, high-precision reference, we cannot provide definitive numerical accuracy metrics 라 performance assessments are based on qualitative observations… rather than absolute error statistics. 다른 Snap 글을 언급하지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/eyeconnect-overview.webp",
+          "caption": "**EyeConnect 구조** — 상대 안경의 2D 추적과 자기 머리 자세를 맞춰 두 사람의 좌표계를 정렬한다",
+          "source": {
+            "title": "EyeConnect: Instant, Private Co-location for Shared AR on Spectacles",
+            "url": "https://eng.snap.com/eyeconnect",
+            "publisher": "Snap Engineering",
+            "date": "2026-08-27",
+            "summary": "둘이 AR 을 같이 보려면 좌표계를 맞춰야 하는데, 그 맞추는 일을 서로를 쳐다보는 것으로 대신한다. 지금까지는 같은 것을 스캔하거나 마커를 놓아야 했다. 버린 대안이 셋이고 이유가 각각 다르다 — 지도 재측위는 pre-built spatial maps 가 미리 있어야 하고 more computation and coordination 을 요구하며 센서 데이터가 남으면 privacy concerns 가 생긴다 · 시각 피듀셜(AprilTag·ArUco) 은 lack widespread adoption 이고 사용자가 태그를 먼저 만들어야 한다 · 공유 시각 콘텐츠/SLAM 은 질감이 많고 정적인 장면이 필요하다. 어려운 이유 — Ensuring persistent, drift-free co-location among multiple users remains challenging, especially in environments with little texture, high dynamics or occlusion. 구조는 둘 — ① Spectacles 추적기: 안경 위 키포인트 5개를 찾는 저파라미터 CNN(인코더 양자화), 128x128 로 줄인 창에서 검출하고 그 뒤엔 추적기가 따라간다, 현 Spectacles 에서 3ms · ② 자기운동 정렬: 중력 정렬로 피치·롤을 고정하고 요와 이동만 추정해 2차 고유값 문제(QEP) 로 푼다(30Hz 이상 머리 자세 · 2D 관측 · 카메라 파라미터 · 최소 관측 4개). 군중 속 연결 문제는 RANSAC 이 푼다. 시계는 NTP 로 첫 추정을 잡고 격자 탐색으로 다듬는다(NTP 만으로는 insufficiently accurate). 수치 — 90% 의 시퀀스가 2.6초 안에 해를 찾고, 시작 시 중앙값 오차 15cm, 5m 안에서 최종 정렬 오차 중앙값 2.2cm. 프라이버시가 설계 제약이다 — It only shares tracked device positions and 2D points between devices, but no visual information (no images). All data used for EyeConnect is immediately deleted after the content is aligned. 대가를 스스로 적는다 — 동시 추적은 최대 3대(to ensure sufficient computational resources remain available), 한 대만으로 QEP 를 풀면 two reasonable real solutions 가 나와 양방향 검증이 필요하다, 그리고 we identified two scenarios that are specifically challenging for EyeConnect: crowded environments and lack of motion(움직임이 없으면 스테레오 기선 안에 갇힌다). 다른 Snap 글을 언급하지 않는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "휴대폰 ARCore/ARKit 의 VIO 자세와 GPS 위치를 같이 기록하는 앱",
+          "두 센서를 시간으로 맞춰 국소 접평면(ENU)으로 변환",
+          "몇 초 창의 그래프 최적화(위치 + 방위)로 VIO 를 지구 좌표에 고정",
+          "위경도에 박은 AR 표지 하나가 걸어도 제자리에 있는지 확인"
+        ],
+        "needs": [
+          "ARCore 또는 ARKit",
+          "GTSAM 또는 Ceres",
+          "Kotlin/Swift",
+          "지도 타일(OpenStreetMap)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내 스마트글라스 스타트업에 투자가 몰린다는 기사(유니콘팩토리)가 있지만, VIO와 GPS를 묶어 얼굴 앞 AR 위치를 잡는 국내 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "자력계를 쓸지, 걷는 방향으로 방위를 추정할지",
+          "GPS 잡음 모델과 창 길이",
+          "안경이 없으니 휴대폰으로 시작할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 분석가 곁에 에이전트를 둔다",
@@ -316,7 +464,72 @@
       ],
       "features": [
         "ds-agent-repo"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/snap/dsagent-1.webp",
+          "caption": "**분석 고리** — 질문 → 맥락 → 작성 → 실행 → 점검 → 산출물, 사람이 검토한다",
+          "source": {
+            "title": "DS Agent: Snap's AI Data Scientist",
+            "url": "https://eng.snap.com/ds_agent",
+            "publisher": "Snap Engineering",
+            "date": "2026-09-10",
+            "summary": "사내 데이터 과학 에이전트를 채팅 앱이 아니라 git 저장소로 만든 기록(연재 1편). 저장소를 열면 코딩 에이전트가 지시·스킬·도메인 지식·가드레일을 받는다. 6개월에 기여자 약 100명·스킬 약 250개. 포크 50개를 한 저장소로 모으고, DataHub 에서 검증 표시된 표만 믿으며, 마크다운 규칙마다 코드로 강제하는 장치를 짝지웠다. '저장소는 텍스트 상자보다 사용자에게 더 많은 것을 요구한다'는 대가를 스스로 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/dsagent-2.webp",
+          "caption": "**저장소가 곧 환경** — 코드 · 검증된 데이터 · 사내 지식이 MCP 로 들어와 스킬 · 지식 · 실행 층을 이룬다",
+          "source": {
+            "title": "DS Agent: Snap's AI Data Scientist",
+            "url": "https://eng.snap.com/ds_agent",
+            "publisher": "Snap Engineering",
+            "date": "2026-09-10",
+            "summary": "사내 데이터 과학 에이전트를 채팅 앱이 아니라 git 저장소로 만든 기록(연재 1편). 저장소를 열면 코딩 에이전트가 지시·스킬·도메인 지식·가드레일을 받는다. 6개월에 기여자 약 100명·스킬 약 250개. 포크 50개를 한 저장소로 모으고, DataHub 에서 검증 표시된 표만 믿으며, 마크다운 규칙마다 코드로 강제하는 장치를 짝지웠다. '저장소는 텍스트 상자보다 사용자에게 더 많은 것을 요구한다'는 대가를 스스로 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/snap/dsagent-3.webp",
+          "caption": "**로컬에서 운영까지** — 개인 작업을 사람 검토로 걸러 공용 스킬 · 지식으로 올리고 앱으로 나눈다",
+          "source": {
+            "title": "DS Agent: Snap's AI Data Scientist",
+            "url": "https://eng.snap.com/ds_agent",
+            "publisher": "Snap Engineering",
+            "date": "2026-09-10",
+            "summary": "사내 데이터 과학 에이전트를 채팅 앱이 아니라 git 저장소로 만든 기록(연재 1편). 저장소를 열면 코딩 에이전트가 지시·스킬·도메인 지식·가드레일을 받는다. 6개월에 기여자 약 100명·스킬 약 250개. 포크 50개를 한 저장소로 모으고, DataHub 에서 검증 표시된 표만 믿으며, 마크다운 규칙마다 코드로 강제하는 장치를 짝지웠다. '저장소는 텍스트 상자보다 사용자에게 더 많은 것을 요구한다'는 대가를 스스로 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "분석용 git 저장소 템플릿 — 지시 파일 · 스킬 폴더 · 메모 양식",
+          "믿을 표 · 지표 정의를 Markdown 으로 두고 에이전트가 먼저 읽게",
+          "질의 전에 dry-run 으로 스캔 비용을 재는 훅",
+          "세션 끝에 바뀐 것 · 진행 중인 것을 짧은 브리핑으로 남긴다",
+          "좋은 스킬을 사람이 검토해 공용으로 올리는 PR 절차"
+        ],
+        "needs": [
+          "Claude Code 또는 Codex",
+          "BigQuery 등 DWH",
+          "Git",
+          "DataHub(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오가 데이터 분석 에이전트의 컨텍스트 설계를, LINE이 A2A 기반 대화형 BI 개발기를 공개했다.",
+          "examples": [
+            "카카오",
+            "LINE"
+          ]
+        },
+        "decide": [
+          "어느 표를 검증됨으로 표시할지와 그 주인",
+          "비용 상한 · 차단 규칙",
+          "개인 메모와 공용 지식의 경계"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -4371,6 +4584,268 @@
           "summary": "안경 위에서 도는 경험을 만드는 도구를 다룬다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "코드 리뷰 CodePal 과 코딩 에이전트 부대 Casper 의 뼈대는 직접 짓고, 모델은 작업마다 남의 것을 골라 끼운다 — 뼈대는 자체, 모델은 외부(이름 비공개)",
+    "agent": {
+      "type": "사내 자율 코딩 · 리뷰 에이전트 부대(Casper · CodePal)",
+      "loop": "Slack 멘션 · Jira 라벨 · 포털 · API · 일정 트리거 → 격리 샌드박스 기동 → 스레드 · 티켓 · 저장소 지침과 코드 검색으로 맥락 수집 → Claude Code · Codex 와 같은 에이전트 루프 → PR 생성 → CodePal 리뷰 → 사람 판단",
+      "harness": "자체 — 사거나 빌리는 대신 직접 지었다. 하네스와 모델 계열을 가리지 않게 만들고 도구는 사내 MCP Gateway 로 붙인다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Casper: Snap's fleet of friendly AI teammates",
+          "url": "https://eng.snap.com/casper",
+          "publisher": "Snap Engineering",
+          "date": "2026-07-28",
+          "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+        },
+        {
+          "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+          "url": "https://eng.snap.com/codepal",
+          "publisher": "Snap Engineering",
+          "date": "2026-06-05",
+          "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "작업별로 고르는 LLM(이름 비공개)",
+        "role": "Casper 작업 수행 · CodePal 리뷰의 버그 찾기와 검증기",
+        "origin": "외부 모델을 품질 · 속도 · 비용으로 골라 쓴다고만 밝힌다. 템플릿마다 모델을 바꿀 수 있다",
+        "kind": "external",
+        "provider": "비공개",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Casper: Snap's fleet of friendly AI teammates",
+            "url": "https://eng.snap.com/casper",
+            "publisher": "Snap Engineering",
+            "date": "2026-07-28",
+            "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+          },
+          {
+            "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+            "url": "https://eng.snap.com/codepal",
+            "publisher": "Snap Engineering",
+            "date": "2026-06-05",
+            "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+          }
+        ]
+      },
+      {
+        "name": "Cursor · Claude Code",
+        "role": "엔지니어가 매일 쓰는 코딩 도구 — PR 이 연 60% 늘어난 배경",
+        "origin": "외부 도구를 그대로 쓴다",
+        "kind": "external",
+        "provider": "Cursor · Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+            "url": "https://eng.snap.com/codepal",
+            "publisher": "Snap Engineering",
+            "date": "2026-06-05",
+            "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트 루프는 기성 도구와 같게 두고, 원격 실행 · 신원 · 샌드박스 · 사내 도구 연결 같은 바깥 틀을 직접 짓는다",
+      "리뷰는 한 번 부르지 말고 같은 모델을 다른 샘플링으로 두 번 돌려 겹치는 발견만 믿고, 따로 둔 검증기가 인용한 기호가 실제 맥락에 있는지 확인하게 한다",
+      "좋은 모델보다 맥락이 먼저다 — 놓친 버그 대부분은 정보가 없어서였다고 회사가 적는다",
+      "같은 엔진을 프롬프트 · 도구 · 실행 이미지 · 트리거 · 모델을 바꾼 템플릿으로 나눠 팀마다 전문 에이전트를 만든다"
+    ],
+    "process": {
+      "summary": "트리거 → 샌드박스 기동 → 맥락 수집 → 에이전트 작업 → PR → AI 리뷰 → 사람 판단 → 머지",
+      "kind": "앱 회사(사내 개발 자동화)",
+      "steps": [
+        {
+          "name": "트리거",
+          "what": "Slack · Jira · 포털 · API · 일정에서 Casper 세션이 시작된다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        },
+        {
+          "name": "격리 실행",
+          "what": "작업마다 새 샌드박스를 띄우고 사용자 또는 에이전트 전용 신원을 싣는다. 명령마다 승인을 묻지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        },
+        {
+          "name": "맥락 수집",
+          "what": "스레드 · 연결된 티켓 · 문서 · 저장소 지침을 먼저 읽고 코드 검색으로 관련 코드를 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        },
+        {
+          "name": "작업과 PR",
+          "what": "에이전트 루프로 코드를 고치고 PR 을 연다. 사람이 시작한 작업은 그 사람 명의에 Casper 가 공동 저자로 붙는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        },
+        {
+          "name": "AI 리뷰",
+          "what": "CodePal 이 병렬 리뷰 패스와 검증기로 발견을 걸러 PR 에 단다",
+          "gate": "검증기가 인용 기호가 맥락에 없는 발견을 버린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+              "url": "https://eng.snap.com/codepal",
+              "publisher": "Snap Engineering",
+              "date": "2026-06-05",
+              "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+            }
+          ]
+        },
+        {
+          "name": "사람 판단",
+          "what": "판단이 필요한 결정과 최종 리뷰는 사람이 한다",
+          "gate": "사람 리뷰를 거쳐 머지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        }
+      ],
+      "people": "반복 · 기계적인 일은 에이전트가, 판단은 사람이 맡는다. 팀은 템플릿으로 에이전트의 범위를 믿음만큼 넓히거나 좁힌다",
+      "cadence": "Casper 가 매주 머지 가능한 PR 수천 건을 낸다. CodePal 은 한 분기 만에 PR 의 90% 에 붙었다"
+    },
+    "money": {
+      "unit": "광고(사용자는 무료) — AI 에이전트는 파는 물건이 아니라 사내 비용이다",
+      "price": [
+        {
+          "text": "주 수익원은 광고로 읽힌다. IR 이 총매출과 별도로 기타 매출을 따로 내건다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Snap Inc. Investor Relations",
+              "url": "https://investor.snap.com/",
+              "publisher": "Snap Inc.",
+              "date": "2026-08-27",
+              "summary": "IR 홈에서 받은 것 — 월간 활성 사용자 971백만 명, 총매출 전년 대비 19% 성장, 미국 Spotlight 게시자 115% 증가, 기타 매출 전년 대비 85% 성장(출처 표기: Snap Inc. internal data Q2 2026). 매출 실액도 DAU 도 Snapchat+ 구독자 수도 이 페이지에 없다. financials/quarterly-results/ 는 WebFetch 로 껍데기만 오고, 보도자료 상세 URL 을 브라우저로 두 번 추측해 들어갔지만 404 였다(목록에는 2026-08-03 Q2 2026 실적 발표가 있다). SPECS 증강현실 안경 출시 발표가 2026-06-16 이다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "CodePal 리뷰 한 건에 평균 약 0.40달러가 든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+              "url": "https://eng.snap.com/codepal",
+              "publisher": "Snap Engineering",
+              "date": "2026-06-05",
+              "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+            }
+          ]
+        },
+        {
+          "text": "Casper 는 템플릿마다 모델을 골라 사용량을 해당 팀에 붙인다 — 모델 호출비가 팀별 원가로 잡힌다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Casper: Snap's fleet of friendly AI teammates",
+              "url": "https://eng.snap.com/casper",
+              "publisher": "Snap Engineering",
+              "date": "2026-07-28",
+              "summary": "작업을 받아 PR 까지 스스로 여는 에이전트 부대. 첫 문장이 연작을 밝힌다 — This is Part 3 of a three-part series on how Snap is building AI-assisted software development workflows. Part 1 introduced CodePal, our AI code reviewer. Part 2 covered Code Search. 문제는 엔지니어의 주의력이다 — 깨진 테스트를 고치거나 의존성을 올리는 일도 consume valuable cognitive bandwidth 이고 context-switching, environment setup, and review cycles 를 요구한다. 흐름 — 격리된 샌드박스에서 뜨고 → Slack·Jira·문서에서 맥락을 모으고 → 계획하고 고치고 → 테스트·빌드·린터를 돌리고 → 실패하면 다시 하고 → Produce a PR that is wired into existing workflows → CodePal 을 불러 자동 리뷰를 받고 → 사람 리뷰로 넘긴다. 두 시스템이 실제로 이어진다 — Once a task lands as a PR, Casper hands it straight to CodePal (Part 1) for automated review before the PR is presented for human review, closing the loop between writing and reviewing. 버린 대안 — We evaluated if we should build or buy a coding agent and ultimately decided that vendor solutions solved some, but not all of the things we needed 이고 부족했던 것이 다섯이다: 내부 서비스 전반과의 상호운용성 · 내부 도구와의 긴밀한 통합 · 에이전트의 신원·보안·신뢰성에 대한 full control · 모델 비종속 · 제품 UX 통제. 수치는 둘뿐 — thousands of mergeable PRs each week 와 지난 분기 GA 이후 hundreds of custom Casper agents. 스택 — Claude Code · Codex · MCP Gateway · Jira · Slack · CodePal · Code Search. 대가를 하나도 적지 않는다 — 실패도 한계도 없이 이점만 적는다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 로 돈을 받지 않고 엔지니어의 주의를 아낀다 — 사람 첫 리뷰까지 약 5시간 걸리던 병목을 한 건 0.40달러로 메우는 구조다",
+      "calc": [
+        {
+          "text": "리뷰 한 건 0.40달러를 기준으로 하면 리뷰 1만 건에 약 4,000달러다(건수는 가정)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "CodePal: How Snap Built an AI Code Reviewer for the Age of AI-Written Code",
+              "url": "https://eng.snap.com/codepal",
+              "publisher": "Snap Engineering",
+              "date": "2026-06-05",
+              "summary": "AI 가 코드를 빨리 쓰게 되자 병목이 리뷰로 옮겨 간 이야기. 문제를 한 문장으로 적는다 — When everyone can produce code faster, the bottleneck doesn't disappear, it shifts. And at Snap, it moved squarely onto the code review process. PR 이 연 60% 늘었는데 리뷰 용량이 못 따라갔다. 버린 대안은 벤더 도구이고 이유가 둘 — 통합 깊이(Snap's engineering infrastructure is extensive and deeply interconnected… CodePal needed to understand Snap-specific proto definitions, our internal configuration systems… A generic tool with only a few configuration knobs wasn't going to work)와 속도(We shipped a working end-to-end demo in two weeks. A vendor procurement cycle hadn't even finished). 대가 다섯 — 다중 패스 리뷰 루프라 It costs more compute · Out of the box, it's surprisingly generalizable… But the largest, most complex repos need more · AI review doesn't yet replace human review, it reshapes it · 리뷰당 약 $0.40. 수치가 촘촘하다 — PR 의 90% 를 리뷰 · 4개월 20만+ 리뷰 · 중앙값 10분 대 사람 첫 리뷰 약 5시간 · 한 분기에 채택률 0%→90% · 재현율 30%→80% · 골든셋 오탐 0% · 버그 발견 만족도 80% · 이전 버전 대비 긍정 평가 버그 75% 증가. 스택 — Tree-sitter(심볼 색인) · GitHub Enterprise API · Git tree diff · .codepal.yaml · Claude(암시). 구현 선택(두 단계 파일 선별기 · 다중 패스 리뷰 루프 · 검증기 구조)을 풀린 문제로 서술하지 왜 그 구조인지는 덜 따진다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 리뷰 한 건 원가가 1달러 아래로 내려오는지를 먼저 재고, 모델보다 맥락 수집에 예산을 쓴다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "사람보다 코드가 빨리 늘어난다",
+      "problem": "PR 이 연 60% 늘었는데 사람 첫 리뷰까지 약 5시간이 걸린다",
+      "solution": "사내 AI 코드 리뷰어(CodePal) · 코드 검색(Zoekt + MCP) · PR 을 여는 에이전트(Casper)",
+      "change": "PR 90% 자동 리뷰 · 중앙값 10분에 결과",
+      "revenue": "같은 인력으로 제품을 더 빨리 낸다 — 광고 제품 개선 속도",
+      "stream": "광고 — 주 수익원(추정)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "얼굴 앞에 컴퓨터를 놓는다",
+      "problem": "안경 위 AR 은 실외 위치 · 자세를 잃고, 두 사람이 같은 장면을 보기 어렵다",
+      "solution": "GNSS · VIO · 자력계 그래프 융합, 서로를 보는 것만으로 좌표 맞추기(EyeConnect)",
+      "change": "실외 · 공유 AR 경험이 제자리에 선다",
+      "revenue": "안경이 쓸 만해야 팔린다",
+      "stream": "하드웨어 — SPECS",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 분석가 곁에 에이전트를 둔다",
+      "problem": "데이터 과학자가 여러 AI 도구를 오가며 맥락을 잃는다",
+      "solution": "저장소 워크스페이스 + 코딩 에이전트 + DataHub 검증 표시 + 코드 강제 가드레일(DS Agent)",
+      "change": "6개월에 기여자 약 100명 · 스킬 약 250개",
+      "revenue": "분석 판단이 빨라져 제품 · 광고 결정을 받친다",
+      "stream": "광고 — 주 수익원(추정)",
+      "confidence": "inferred"
     }
   ]
 }

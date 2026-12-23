@@ -1,0 +1,2292 @@
+{
+  "slug": "e2b",
+  "name": "E2B",
+  "name_en": "E2B",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "e2b.dev",
+  "one_liner": "AI 에이전트에게 Firecracker microVM 한 대씩을 초 단위로 빌려준다 — 메모리째 얼려 쉬는 시간은 과금하지 않고, 비밀과 신원은 샌드박스 밖에서 붙인다",
+  "business_model": "AI 에이전트가 만든 코드를 돌리는 격리된 클라우드 컴퓨터(샌드박스)를 판다. 월 구독이 세션 길이 · 동시 샌드박스 수 · 최대 크기를 정하고, 실제 사용은 돌아가는 시간만큼 vCPU 와 메모리를 초 단위로 받는다. 큰 고객에게는 약정 계약과 자기 클라우드에 까는 BYOC 를 판다. 런타임은 오픈소스다.\n\n앞서 본 Fly.io 도 Firecracker 위에 서 있지만 그쪽은 사람이 배포한 앱을 오래 돌리고, E2B 는 에이전트가 몇 초에서 며칠씩 쓰고 버리는 컴퓨터를 판다. 그래서 E2B 의 돈은 시작 속도와 일시정지에서 갈린다 — 쉬는 동안 과금이 멈추니 고객은 오래 붙어 있고, 회사도 놀고 있는 메모리를 스냅샷으로 디스크에 내려 호스트를 비우는 것으로 보인다. 앞서 본 Browserbase 가 사내 에이전트에서 비밀을 프록시 뒤에 숨긴 것을 E2B 는 고객용 제품(Secrets)으로 판다.\n\n**요금** — Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10, 샌드박스당 최대 8 vCPU · 8GiB), Pro 월 $150(세션 24 시간, 동시 100 · 최대 1,100), Enterprise 는 월 $2,000 약정부터(동시 500 포함, BYOC 선택). 사용료는 초 단위로 vCPU 1 개 $0.000014/s, 메모리 1GiB $0.0000045/s. 추가 기능은 SSO 월 $300, 동시 +500 팩 월 $500.",
+  "products": [
+    "E2B Sandbox(Firecracker microVM)",
+    "Code Interpreter SDK",
+    "템플릿 · Build System 2.0",
+    "E2B Secrets",
+    "E2B Workload Identity",
+    "BYOC(Bring Your Own Cloud)"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "초 단위 컴퓨트 사용료",
+      "how": "돌아가는 샌드박스만 초 단위로 — vCPU 1 개 $0.000014/s, 메모리 1GiB $0.0000045/s. 일시정지 중에는 0.",
+      "amount": "vCPU $0.000014/s · GiB $0.0000045/s",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "E2B Pricing",
+          "url": "https://e2b.dev/pricing",
+          "publisher": "E2B",
+          "date": "",
+          "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+        },
+        {
+          "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+          "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-07",
+          "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+        }
+      ]
+    },
+    {
+      "name": "Pro 구독 · 추가 기능",
+      "how": "Pro 월 $150(세션 24 시간 · 동시 100), SSO 월 $300, 동시 +500 팩 월 $500.",
+      "amount": "월 $150 + 추가 기능",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "E2B Pricing",
+          "url": "https://e2b.dev/pricing",
+          "publisher": "E2B",
+          "date": "",
+          "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+        }
+      ]
+    },
+    {
+      "name": "Enterprise 약정 · BYOC",
+      "how": "월 $2,000 약정부터, 동시 500 포함, 수만 개 동시 · 며칠짜리 세션 · BYOC.",
+      "amount": "월 $2,000 약정부터",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "E2B Pricing",
+          "url": "https://e2b.dev/pricing",
+          "publisher": "E2B",
+          "date": "",
+          "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "에이전트의 코드 한 줄이 샌드박스에서 돌고 밖으로 나가기까지",
+    "question": "격리 · 일시정지 · 자격 주입은 어디서 맞물리나?",
+    "code": "flowchart LR\n  AG[\"<b>고객 에이전트</b>\"] --> SDK[\"<b>E2B SDK</b>\"]\n  subgraph S1[\"샌드박스 실행\"]\n    TP[\"<b>템플릿 스냅샷</b>\"] --> VM[\"<b>Firecracker microVM</b><br/>• 자기 커널\"]:::list\n    VM <-->|\"pause · connect\"| PS[\"<b>일시정지 스냅샷</b>\"]\n  end\n  SDK --> VM\n  subgraph S2[\"밖에서 붙이는 자격\"]\n    EG[\"<b>이그레스 프록시</b>\"]:::accent\n    SEC[\"<b>Secrets</b>\"] --> EG\n    WID[\"<b>Workload Identity</b>\"] --> EG\n  end\n  VM -->|\"HTTPS\"| EG\n  EG --> EXT[\"<b>외부 API · 고객 백엔드</b>\"]"
+  },
+  "signature": {
+    "name": "메모리째 얼리는 microVM — 쉬는 동안은 돈을 받지 않는 에이전트 컴퓨터",
+    "what": "샌드박스마다 자기 커널을 가진 Firecracker microVM 을 주고, 빌드한 템플릿도 작업 중인 샌드박스도 메모리 스냅샷으로 얼렸다 되살린다. 그 덕에 새 샌드박스는 부팅 대신 재개로 뜨고, 기다리는 에이전트는 과금 없이 며칠이고 남아 있다. 초 단위 과금에서 '쉬는 시간 0 원'이 장시간 에이전트를 붙잡는 장치다.",
+    "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지",
+    "proof": [
+      {
+        "text": "시작한 샌드박스 30 억 개 이상",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "E2B Pricing",
+            "url": "https://e2b.dev/pricing",
+            "publisher": "E2B",
+            "date": "",
+            "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+          }
+        ]
+      },
+      {
+        "text": "Fortune 100 의 88% 가입(2025 년 7 월)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "We Raised $21M to Give Fortune 100 Cloud for AI Agents",
+            "url": "https://e2b.dev/resources/series-a",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2025-07-28",
+            "summary": "Insight Partners 주도 2,100 만 달러 시리즈 A. Fortune 100 의 88% 가입, 2024 년 10 월 이후 수억 개 샌드박스 세션. Hugging Face · Perplexity · Groq · Manus 등."
+          }
+        ]
+      },
+      {
+        "text": "일시정지 중 컴퓨트 과금 0, 동시 한도에서도 제외",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+            "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2026-12-07",
+            "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+          }
+        ]
+      },
+      {
+        "text": "일시정지 기능이 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "샌드박스마다 Firecracker microVM",
+        "detail": "KVM 하드웨어 격리, 자기 커널 · 페이지 캐시",
+        "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지"
+      },
+      {
+        "name": "에이전트용 최소 커널",
+        "detail": "필요 없는 모듈을 빼고 빌드 — Copy Fail 비해당",
+        "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지"
+      },
+      {
+        "name": "템플릿 스냅샷 포크",
+        "detail": "한 번 띄워 일시정지한 템플릿에서 재개, 100ms 목표",
+        "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지"
+      },
+      {
+        "name": "전체 · 파일만 일시정지",
+        "detail": "메모리 스냅샷 실패 시 파일만으로 강등",
+        "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지"
+      },
+      {
+        "name": "밖에서 붙이는 자격",
+        "detail": "이그레스 프록시에서 Secrets · 서명 JWT 주입",
+        "domain": "비밀은 샌드박스 밖에 — 요청 주입과 워크로드 신원"
+      }
+    ],
+    "point": "= 컴퓨터를 빌려주되, 쉬는 시간은 디스크에 얼려 둔다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지",
+      "problem": "컨테이너는 커널을 공유하고, 기다리는 에이전트는 놀고 있는 컴퓨트 값을 낸다",
+      "solution": "microVM 격리 + 메모리째 일시정지 · 포크",
+      "change": "장시간 · 병렬 에이전트를 안전하게, 쉬는 시간 과금 없이",
+      "revenue": "실행 초 ↑ · 고객 이탈 ↓",
+      "stream": "초 단위 컴퓨트 사용료",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+          "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-17",
+          "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+        },
+        {
+          "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+          "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-07",
+          "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+        }
+      ]
+    },
+    {
+      "domain": "비밀은 샌드박스 밖에 — 요청 주입과 워크로드 신원",
+      "problem": "샌드박스 안에 넣은 키는 에이전트 코드가 읽을 수 있고, 공유 키로는 어느 샌드박스인지 모른다",
+      "solution": "밖에서 비밀 · 서명 신원을 주입",
+      "change": "에이전트를 사내 시스템 · AWS 에 장기 키 없이 연결",
+      "revenue": "기업 약정 · BYOC 설득",
+      "stream": "Enterprise 약정 · BYOC",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing E2B Secrets",
+          "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-10-07",
+          "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+        },
+        {
+          "title": "Introducing E2B Workload Identity",
+          "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-11-03",
+          "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지",
+      "why": "격리 방식(microVM)과 일시정지는 같은 Firecracker 스냅샷 기제 위에 서 있고, 템플릿 시작도 일시정지의 포크로 구현된다. 시작 속도를 따로 떼려 했으나 회사 자료가 시작을 '재개'로 설명해 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "Firecracker microVM(KVM)",
+          "solves": "샌드박스마다 자기 커널 — 커널 버그가 다른 테넌트로 번지지 않는다",
+          "limits": "KVM 호스트가 필요하고 GPU 는 아직 미리보기, GPU 를 붙이면 스냅샷이 안 된다. gVisor 가 나은 자리(GPU · KVM 없는 VM)를 회사도 인정한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+              "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-12-17",
+              "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+            }
+          ]
+        },
+        {
+          "tech": "메모리 스냅샷(전체 · 파일만)",
+          "solves": "쉬는 시간 과금 0, 프로세스째 재개",
+          "limits": "밖의 연결은 끊기고, 노드가 스냅샷을 거부하면 파일만으로 강등된다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+              "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-12-07",
+              "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+            }
+          ]
+        },
+        {
+          "tech": "Nomad · Consul 제어 평면",
+          "solves": "샌드박스 배치와 내부 라우팅",
+          "limits": "2026 년 1 월 한 리전에서 쿼럼을 잃어 약 23 분 생성이 막혔다. 멀티 리전 장애 조치와 배포 방식 변경을 약속했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Postmortem: Service disruption on Jan 13, 2026",
+              "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-01-14",
+              "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "microvm-isolation",
+        "pause-resume"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/e2b/firecracker-vs-qemu.webp",
+          "caption": "**Firecracker 와 QEMU 의 층** — 둘 다 호스트 커널의 KVM 위에서 VM 마다 자기 커널을 돌린다는 구조를 한 장에",
+          "source": {
+            "title": "Firecracker vs QEMU",
+            "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2025-03-03",
+            "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+          }
+        },
+        {
+          "src": "/reveng/img/e2b/firecracker-qemu-table.webp",
+          "caption": "**Firecracker 대 QEMU 비교표** — 코드 크기 · 부팅 시간 · 메모리 오버헤드 · GPU 지원 등 항목별로 나란히",
+          "source": {
+            "title": "Firecracker vs QEMU",
+            "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2025-03-03",
+            "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+          }
+        },
+        {
+          "src": "/reveng/img/e2b/overlayfs.webp",
+          "caption": "**OverlayFS 복사-쓰기** — 읽기 전용 아래층을 공유하고 바뀐 파일만 위층에 복사되어 합쳐 보이는 구조",
+          "source": {
+            "title": "Scaling Firecracker: Using OverlayFS to Save Disk Space",
+            "url": "https://e2b.dev/resources/scaling-firecracker-using-overlayfs-to-save-disk-space",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2025-02-12",
+            "summary": "외부 기고. 읽기 전용 루트 파일시스템(Squashfs)을 공유하고 인스턴스마다 쓰기 층만 두는 OverlayFS 복사-쓰기 방식."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "베어메탈(또는 중첩 가상화 되는) 리눅스에 Firecracker 와 jailer 설치",
+          "최소 커널 + Squashfs 루트로 microVM 하나 띄우기",
+          "vsock 위 작은 에이전트 데몬으로 명령 실행 · 파일 읽기",
+          "Firecracker 스냅샷 API 로 일시정지 · 재개",
+          "생성 API 와 수명 타이머(기본은 일시정지)"
+        ],
+        "needs": [
+          "Firecracker · jailer",
+          "KVM",
+          "Squashfs · ext4",
+          "Go 또는 Rust 데몬",
+          "nftables(이그레스 규칙)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "AI 생성 코드 격리 실행은 아카마이·AWS(서울 리전) 같은 외산 클라우드 기사만 보였고, microVM 기반 에이전트 샌드박스를 파는 국내 서비스는 못 봤다.",
+          "examples": []
+        },
+        "decide": [
+          "스냅샷을 어디에 저장하고 얼마나 둘지",
+          "노드 배치기(Nomad · 자체)",
+          "기본 타임아웃과 일시정지 정책",
+          "GPU 가 필요한 작업을 받을지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "비밀은 샌드박스 밖에 — 요청 주입과 워크로드 신원",
+      "why": "Secrets 와 Workload Identity 는 같은 네트워크 규칙의 헤더 변환 자리에서 동작하고, 둘 다 '값을 샌드박스 안에 두지 않는다'는 한 원칙을 따른다. 그래서 한 경계로 묶는다.",
+      "tech": [
+        {
+          "tech": "이그레스 프록시 헤더 주입",
+          "solves": "키가 샌드박스 안에 없어도 외부 API 호출",
+          "limits": "HTTPS 를 가로채므로 클라이언트가 프록시 CA 를 신뢰해야 하고, 헤더가 아닌 곳으로 키를 받는 서비스는 못 쓴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing E2B Secrets",
+              "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-10-07",
+              "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+            }
+          ]
+        },
+        {
+          "tech": "OIDC · JWKS · SPIFFE JWT",
+          "solves": "실행마다 식별되는 단기 신원",
+          "limits": "권한은 E2B 가 아니라 고객이 정해야 하고, 검증 코드를 고객이 짠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing E2B Workload Identity",
+              "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-11-03",
+              "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "secrets-injection",
+        "workload-identity"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/e2b/secrets-flow.webp",
+          "caption": "**E2B Secrets 흐름** — 샌드박스는 키 없이 HTTPS 를 보내고, E2B 백엔드가 저장소에서 이름으로 값을 찾아 헤더에 넣어 외부 API 로 넘긴다",
+          "source": {
+            "title": "Introducing E2B Secrets",
+            "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2026-10-07",
+            "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+          }
+        },
+        {
+          "src": "/reveng/img/e2b/workload-identity-flow.webp",
+          "caption": "**Workload Identity 흐름** — 나가는 요청에 E2B 가 서명 토큰을 붙이고, 받는 쪽은 E2B 의 공개 키로 서명을 확인한 뒤 권한을 본다",
+          "source": {
+            "title": "Introducing E2B Workload Identity",
+            "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2026-11-03",
+            "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "샌드박스 밖에 HTTPS 프록시(mitmproxy 등)를 두고 샌드박스에 CA 를 심기",
+          "목적지별 규칙 파일 — 호스트 · 헤더 · 비밀 이름",
+          "비밀은 KMS 로 암호화해 저장하고 쓰기 전용 API 로만",
+          "실행마다 짧은 JWT 를 서명해 헤더에 주입, JWKS 공개"
+        ],
+        "needs": [
+          "mitmproxy 또는 Envoy",
+          "KMS · Vault",
+          "JOSE 라이브러리(ES256)",
+          "OIDC 디스커버리 문서"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "에이전트 샌드박스의 비밀 유출 문제를 다룬 국내 기사(데이터넷)는 있지만, 샌드박스 밖 프록시로 비밀을 주입하는 국내 제품은 검색에서 나오지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 헤더 · 목적지까지 지원할지",
+          "토큰 수명과 캐시 정책",
+          "CA 를 어떻게 샌드박스에 배포할지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "microvm-isolation",
+      "name": "샌드박스 격리 — 컨테이너 대신 커널을 하나씩 준다",
+      "short": "microVM 격리",
+      "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "E2B 가 파는 것은 LLM 이 만든, 아무도 검토하지 않은 코드를 돌릴 자리다. 에이전트는 작업마다 패키지를 깔고 Docker Compose 를 띄우므로, 커널을 공유하는 컨테이너로는 한 테넌트의 커널 버그가 다른 테넌트까지 번진다. 격리가 무너지면 Fortune 100 고객이 이 회사를 쓸 이유가 사라진다.",
+        "metrics": [
+          {
+            "label": "시작한 샌드박스",
+            "value": "30 억 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "E2B Pricing",
+                "url": "https://e2b.dev/pricing",
+                "publisher": "E2B",
+                "date": "",
+                "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+              }
+            ]
+          },
+          {
+            "label": "Fortune 100 가입",
+            "value": "88%(2025 년 7 월)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We Raised $21M to Give Fortune 100 Cloud for AI Agents",
+                "url": "https://e2b.dev/resources/series-a",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-07-28",
+                "summary": "Insight Partners 주도 2,100 만 달러 시리즈 A. Fortune 100 의 88% 가입, 2024 년 10 월 이후 수억 개 샌드박스 세션. Hugging Face · Perplexity · Groq · Manus 등."
+              }
+            ]
+          },
+          {
+            "label": "Firecracker 부팅",
+            "value": "최소 구성에서 약 125ms까지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              },
+              {
+                "title": "Firecracker vs QEMU",
+                "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-03-03",
+                "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+              }
+            ]
+          },
+          {
+            "label": "VMM 메모리 오버헤드",
+            "value": "microVM 당 약 5MiB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              },
+              {
+                "title": "Firecracker vs QEMU",
+                "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-03-03",
+                "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "격리 기술을 고를 때",
+          "thought": "보안은 일상의 99% 에는 영향이 없지만, 영향을 주는 1% 가 나머지 99% 를 합친 것보다 크다. VM 구조를 고른 이유가 그 1% 라고 회사는 썼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "gVisor 와 견줄 때",
+          "thought": "gVisor 는 KVM 없는 클라우드 VM 에서도 돌고 GPU 도 붙는다. 하지만 에이전트의 도구는 작업마다 바뀌어 미리 검증할 수 없고, 구현 안 된 시스템 호출 하나가 작업을 깨뜨린다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "커널을 빌드할 때",
+          "thought": "에이전트에게 필요 없는 기능은 처음부터 넣지 않는다. 기능이 적을수록 취약점 자리도 적다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "샌드박스",
+            "what": "Firecracker microVM 하나 — 자기 커널 · 파일시스템 · 프로세스 트리."
+          },
+          {
+            "name": "템플릿",
+            "what": "샌드박스의 시작 상태. 코드로 정의하고 E2B 인프라에서 빌드한다(claude · codex 등 미리 만든 것도 있다)."
+          },
+          {
+            "name": "게스트 커널",
+            "what": "에이전트용으로 최소 구성으로 빌드한 리눅스 커널."
+          }
+        ],
+        "invariants": [
+          "샌드박스끼리는 커널 · 메모리 · 페이지 캐시를 공유하지 않는다.",
+          "샌드박스 안의 시스템 호출은 호스트 커널이 아니라 게스트 커널로 간다.",
+          "Firecracker 는 네트워크를 거르지 않으므로 나가는 규칙은 호스트 쪽에서 강제한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "템플릿을 코드로 정의(fromImage · runCmd 등)하면 E2B 인프라에서 빌드",
+            "why": "Dockerfile · 설정 · CLI 세 가지를 맞추던 일을 없앤다."
+          },
+          {
+            "step": "빌드한 템플릿을 한 번 띄워 두고 일시정지",
+            "why": "빌드 때 띄운 Chrome · 앱이 이미 돌아가는 상태를 보존."
+          },
+          {
+            "step": "Sandbox.create 가 그 스냅샷의 포크에서 microVM 을 재개",
+            "why": "부팅이 아니라 재개라 100ms 시작 목표에 닿는다."
+          },
+          {
+            "step": "샌드박스 안에서 에이전트가 패키지 설치 · Docker · 테스트를 실행",
+            "why": "자기 커널이라 수정 없이 돈다."
+          },
+          {
+            "step": "나가는 HTTPS 는 호스트 쪽 규칙(allowOut · denyOut)으로 거른다",
+            "why": "VMM 이 네트워크를 거르지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "격리 경계를 무엇으로 두나?",
+            "chosen": "샌드박스마다 Firecracker microVM",
+            "alternatives": [
+              "일반 컨테이너(namespace · cgroup · seccomp)",
+              "gVisor(사용자 공간 커널)"
+            ],
+            "tradeoff": "KVM 이 있는 호스트(베어메탈 권장)가 필요하고, GPU 패스스루는 아직 개발자 미리보기라 스냅샷과 함께 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              },
+              {
+                "title": "E2B Sandboxes Aren't Affected by Copy Fail (CVE-2026-31431). Here's why.",
+                "url": "https://e2b.dev/resources/not-affected-by-copy-fail-heres-why",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-04-30",
+                "summary": "샌드박스마다 자기 커널 · 페이지 캐시를 가진 Firecracker microVM, 그리고 필요 없는 커널 모듈을 빼고 빌드한 최소 커널이라 영향이 없었다."
+              }
+            ]
+          },
+          {
+            "question": "Firecracker 와 QEMU 중?",
+            "chosen": "Firecracker",
+            "alternatives": [
+              "QEMU(기기 지원이 넓은 범용 하이퍼바이저)"
+            ],
+            "tradeoff": "레거시 기기 · GPU 같은 넓은 하드웨어 지원을 포기한다. 회사 블로그 기고는 QEMU 가 약 200 만 줄 C 로 공격면이 크다고 짚었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs QEMU",
+                "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-03-03",
+                "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+              }
+            ]
+          },
+          {
+            "question": "게스트 커널을 어떻게 만드나?",
+            "chosen": "에이전트용 최소 커널을 직접 빌드(필요 없는 모듈 미포함)",
+            "alternatives": [
+              "배포판 기본 커널"
+            ],
+            "tradeoff": "고객이 특이한 커널 기능을 원하면 E2B 가 커널 구성을 바꿔 줘야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "E2B Sandboxes Aren't Affected by Copy Fail (CVE-2026-31431). Here's why.",
+                "url": "https://e2b.dev/resources/not-affected-by-copy-fail-heres-why",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-04-30",
+                "summary": "샌드박스마다 자기 커널 · 페이지 캐시를 가진 Firecracker microVM, 그리고 필요 없는 커널 모듈을 빼고 빌드한 최소 커널이라 영향이 없었다."
+              }
+            ]
+          },
+          {
+            "question": "Docker 를 샌드박스 안에서 돌릴까?",
+            "chosen": "그대로 돈다(게스트 커널에 필요한 기능 포함)",
+            "alternatives": [
+              "gVisor 처럼 전용 플래그 · 설정을 요구"
+            ],
+            "tradeoff": "Docker 가 필요로 하는 커널 기능을 계속 게스트 커널에 넣어 둬야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              }
+            ]
+          },
+          {
+            "question": "템플릿을 어떻게 정의하나?",
+            "chosen": "코드(Build System 2.0) — 실행할 때 E2B 인프라에서 자동 빌드",
+            "alternatives": [
+              "e2b.Dockerfile + 설정 파일 + e2b template build(구 방식)"
+            ],
+            "tradeoff": "로컬에서 손대던 빌드 과정이 E2B 서버로 옮겨 가 그 인프라에 의존한다. 하위 호환을 위해 fromDockerfile 경로를 계속 지원해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Build System 2.0",
+                "url": "https://e2b.dev/resources/introducing-build-system-2-0",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-10-16",
+                "summary": "Dockerfile · 설정 파일 · CLI 대신 코드로 템플릿을 정의하면 실행 때 E2B 인프라에서 자동 빌드. 캐시 시 최대 14 배, 캐시 없이 약 2 배 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "새 샌드박스를 어떻게 빨리 띄우나?",
+            "chosen": "빌드 후 일시정지한 템플릿의 포크에서 재개",
+            "alternatives": [
+              "매번 커널 부팅부터"
+            ],
+            "tradeoff": "템플릿마다 메모리 스냅샷을 저장 · 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+                "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+                "publisher": "E2B Talks",
+                "date": "2026-11-02",
+                "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+              }
+            ]
+          },
+          {
+            "question": "인스턴스마다 루트 파일시스템을 복사할까?",
+            "chosen": "읽기 전용 루트를 공유하고 쓰기 층만 따로 두는 복사-쓰기 방식이 소개됐다",
+            "alternatives": [
+              "인스턴스마다 수백 MB 루트 복사"
+            ],
+            "tradeoff": "E2B 블로그 외부 기고가 설명한 방식이라, E2B 운영이 정확히 이 구성인지는 확인되지 않았다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Scaling Firecracker: Using OverlayFS to Save Disk Space",
+                "url": "https://e2b.dev/resources/scaling-firecracker-using-overlayfs-to-save-disk-space",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-02-12",
+                "summary": "외부 기고. 읽기 전용 루트 파일시스템(Squashfs)을 공유하고 인스턴스마다 쓰기 층만 두는 OverlayFS 복사-쓰기 방식."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Firecracker(KVM)",
+            "role": "샌드박스마다 microVM",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              }
+            ]
+          },
+          {
+            "tech": "최소 게스트 커널",
+            "role": "에이전트용 커널 구성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "E2B Sandboxes Aren't Affected by Copy Fail (CVE-2026-31431). Here's why.",
+                "url": "https://e2b.dev/resources/not-affected-by-copy-fail-heres-why",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-04-30",
+                "summary": "샌드박스마다 자기 커널 · 페이지 캐시를 가진 Firecracker microVM, 그리고 필요 없는 커널 모듈을 빼고 빌드한 최소 커널이라 영향이 없었다."
+              }
+            ]
+          },
+          {
+            "tech": "Build System 2.0",
+            "role": "코드로 템플릿 정의 · 서버 빌드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Build System 2.0",
+                "url": "https://e2b.dev/resources/introducing-build-system-2-0",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2025-10-16",
+                "summary": "Dockerfile · 설정 파일 · CLI 대신 코드로 템플릿을 정의하면 실행 때 E2B 인프라에서 자동 빌드. 캐시 시 최대 14 배, 캐시 없이 약 2 배 빨라짐."
+              }
+            ]
+          },
+          {
+            "tech": "Nomad · Consul",
+            "role": "샌드박스 배치 · 내부 라우팅(제어 평면)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Postmortem: Service disruption on Jan 13, 2026",
+                "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-01-14",
+                "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+              }
+            ]
+          },
+          {
+            "tech": "Huge Pages(2MiB 페이지)",
+            "role": "메모리 많은 작업의 첫 접근 가속 — 0.5GB 첫 읽기 4.9 초 → 0.76 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Up to 5x Faster Sandboxes",
+                "url": "https://e2b.dev/resources/up-to-5x-faster-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2024-02-26",
+                "summary": "샌드박스에 Huge Pages(2MiB)를 켜 메모리 많은 작업의 시작이 최대 5 배 빨라졌다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "pause-resume",
+          "via": "스냅샷",
+          "contract": "템플릿도, 작업 중인 샌드박스도 같은 메모리 스냅샷 기제로 얼리고 되살린다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "secrets-injection",
+          "via": "호스트 쪽 이그레스 프록시",
+          "contract": "VMM 이 네트워크를 거르지 않으므로 나가는 요청은 호스트 밖 규칙으로 걸러지고, 그 자리에서 비밀이 주입된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "템플릿에서 샌드박스까지",
+          "question": "새 샌드박스는 왜 부팅하지 않고도 바로 쓸 수 있나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>템플릿 코드</b><br/>• fromImage<br/>• runCmd\"]:::list --> BS[\"<b>E2B 빌드</b>\"]\n  BS --> SNAP[\"<b>한 번 띄워 일시정지</b><br/>• 앱 · Chrome 실행 상태\"]:::list\n  SNAP --> FORK[\"<b>포크에서 재개</b>\"]:::accent\n  FORK --> VM1[\"<b>microVM</b><br/>• 자기 커널\"]:::list\n  FORK --> VM2[\"<b>microVM</b><br/>• 자기 커널\"]:::list\n  VM1 & VM2 --> EG[\"<b>호스트 이그레스 규칙</b>\"]"
+        },
+        {
+          "title": "샌드박스 수명",
+          "question": "샌드박스는 어떤 상태를 오가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 실행: create(포크 재개)\n  실행 --> 일시정지: 타임아웃 · pause\n  일시정지 --> 실행: connect\n  실행 --> 종료: 기본 5분 타임아웃 · kill\n  일시정지 --> 종료: 보관 기간 만료 · kill\n  종료 --> [*]"
+        },
+        {
+          "title": "격리가 버티는 자리와 제어 평면이 무너질 때",
+          "question": "커널 버그와 제어 평면 장애는 각각 어디서 멈추나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  K[\"<b>게스트 커널 익스플로잇</b>\"] --> G{\"Firecracker 탈출까지?\"}\n  G -->|\"아니오\"| STOP[\"<b>그 샌드박스 안에서 끝</b>\"]:::accent\n  G -->|\"예 + seccomp · jailer 우회\"| HOST[\"<b>호스트</b>\"]:::quiet\n  D[\"<b>오케스트레이터 배포</b>\"] --> N[\"<b>Nomad 포트 배치 실패 반복</b>\"]\n  N --> Q[\"<b>제어 평면 쿼럼 상실</b>\"]\n  Q --> F[\"<b>새 샌드박스 생성 실패</b><br/>• 실행 중인 것도 오작동\"]:::list\n  Q -->|\"서버 증설 · 재부팅 · 잡 재배포\"| R[\"<b>복구</b><br/>• 템플릿 · 일시정지 샌드박스는 무사\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+          "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-17",
+          "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+        },
+        {
+          "title": "Firecracker vs QEMU",
+          "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2025-03-03",
+          "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+        },
+        {
+          "title": "E2B Sandboxes Aren't Affected by Copy Fail (CVE-2026-31431). Here's why.",
+          "url": "https://e2b.dev/resources/not-affected-by-copy-fail-heres-why",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-04-30",
+          "summary": "샌드박스마다 자기 커널 · 페이지 캐시를 가진 Firecracker microVM, 그리고 필요 없는 커널 모듈을 빼고 빌드한 최소 커널이라 영향이 없었다."
+        },
+        {
+          "title": "Introducing Build System 2.0",
+          "url": "https://e2b.dev/resources/introducing-build-system-2-0",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2025-10-16",
+          "summary": "Dockerfile · 설정 파일 · CLI 대신 코드로 템플릿을 정의하면 실행 때 E2B 인프라에서 자동 빌드. 캐시 시 최대 14 배, 캐시 없이 약 2 배 빨라짐."
+        },
+        {
+          "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+          "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+          "publisher": "E2B Talks",
+          "date": "2026-11-02",
+          "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+        },
+        {
+          "title": "Postmortem: Service disruption on Jan 13, 2026",
+          "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-01-14",
+          "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+        }
+      ]
+    },
+    {
+      "key": "pause-resume",
+      "name": "일시정지와 재개 — 메모리째 얼려 두고 과금은 멈춘다",
+      "short": "일시정지 · 재개",
+      "domain": "에이전트마다 한 대의 컴퓨터 — Firecracker microVM 과 일시정지",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "코딩 에이전트는 몰아서 일하고 오래 기다린다. PR 리뷰를 하루 기다리는 동안 샌드박스를 켜 두면 놀고 있는 컴퓨트 값을 내고, 끄면 저장소 · 빌드 캐시 · 하던 일이 사라진다. 초 단위로 받는 E2B 로서는 쉬는 시간을 과금에서 빼 주는 기능이 곧 장시간 에이전트를 데려오는 조건이다.",
+        "metrics": [
+          {
+            "label": "연속 실행 한도",
+            "value": "Hobby 1 시간 · Pro 24 시간(재개하면 다시 셈)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              },
+              {
+                "title": "E2B Pricing",
+                "url": "https://e2b.dev/pricing",
+                "publisher": "E2B",
+                "date": "",
+                "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+              }
+            ]
+          },
+          {
+            "label": "일시정지 중 과금",
+            "value": "컴퓨트 0, 동시 한도에서도 제외",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "label": "보관",
+            "value": "기본 무기한, 보관 기간 1 시간~100 년 설정 가능",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "label": "포크",
+            "value": "하나를 준비해 최대 20 개로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to Run Many Coding Agents in Parallel with E2B",
+                "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-15",
+                "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기본값을 정할 때",
+          "thought": "SDK 기본값은 샌드박스 5 분 후 종료, 명령 60 초 후 종료다. 짧은 코드 실행에서 출발한 기본값이 장시간 에이전트에게는 함정이 되어, 회사가 안내 글에서 두 값을 모두 바꾸라고 따로 적었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "메모리 스냅샷이 실패할 때",
+          "thought": "노드가 메모리 스냅샷을 계속 거부하면 샌드박스를 잃을지, 메모리를 버리고 디스크만 남길지 골라야 한다. 사용자의 작업물을 잃는 쪽이 더 나쁘다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "에이전트 대화를 이어 갈 때",
+          "thought": "샌드박스가 돌아와도 Claude Code · Codex 는 어느 대화를 이어 갈지 모른다. 샌드박스 ID 와 대화 ID 를 따로 바깥 DB 에 둬야 한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "전체 일시정지",
+            "what": "파일시스템 · 메모리 · 실행 중 프로세스를 모두 저장. 기본값."
+          },
+          {
+            "name": "파일만 일시정지",
+            "what": "디스크만 저장하는 가벼운 스냅샷. 재개 때 디스크에서 재부팅."
+          },
+          {
+            "name": "보관 기간",
+            "what": "일시정지 상태로 둘 수 있는 시간. 일시정지마다 0 부터 다시 센다."
+          },
+          {
+            "name": "포크",
+            "what": "한 샌드박스의 상태에서 갈라진 사본."
+          }
+        ],
+        "invariants": [
+          "일시정지 중에는 아무것도 실행되지 않고 컴퓨트 과금도 없다.",
+          "밖에서 붙은 연결(SDK 스트림 · HTTP · WebSocket)은 일시정지에서 살아남지 않는다.",
+          "종료(kill)된 샌드박스는 되살릴 수 없다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "create 때 timeoutMs 와 lifecycle.onTimeout: pause 를 준다",
+            "why": "기본은 5 분 후 종료라, 일시정지로 바꿔야 작업이 남는다."
+          },
+          {
+            "step": "에이전트를 백그라운드 · 명령 타임아웃 0 으로 시작, 결과는 파일로",
+            "why": "나중에 다른 프로세스가 붙어 읽을 수 있게."
+          },
+          {
+            "step": "샌드박스 ID · 프로세스 ID · 대화 ID 를 바깥 DB 에 저장",
+            "why": "어느 서버 · 서버리스 함수에서든 이어 가려고."
+          },
+          {
+            "step": "pause() — 메모리 · 프로세스까지 스냅샷",
+            "why": "실행 중이던 에이전트가 멈춘 명령에서 그대로 이어진다."
+          },
+          {
+            "step": "connect(sandboxId) 로 재개, commands.connect(pid) 로 출력에 다시 붙기",
+            "why": "재개하면 밖의 연결은 끊겨 있다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "기다리는 동안 샌드박스를 어떻게 하나?",
+            "chosen": "일시정지(과금 중지 · 동시 한도 제외)",
+            "alternatives": [
+              "계속 켜 두기",
+              "종료하고 다음에 저장소부터 다시"
+            ],
+            "tradeoff": "일시정지 중엔 샌드박스 안 서버가 응답하지 않고, 밖에서 붙은 연결은 모두 다시 맺어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "question": "무엇까지 보존하나?",
+            "chosen": "기본은 메모리 · 프로세스까지 전체",
+            "alternatives": [
+              "파일만 일시정지(더 가볍고 빠름)"
+            ],
+            "tradeoff": "전체 스냅샷은 더 무겁다. 파일만 일시정지는 진행 중이던 에이전트 실행을 끝내 버린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "question": "메모리 스냅샷을 노드가 계속 거부하면?",
+            "chosen": "약 2 분 뒤 파일만 일시정지로 내려 샌드박스를 살린다",
+            "alternatives": [
+              "샌드박스를 잃거나 무한 재시도"
+            ],
+            "tradeoff": "사용자는 프로세스가 사라진 채 돌아온 샌드박스를 만날 수 있고, 이벤트의 pause_mode 로만 알 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "question": "일시정지한 샌드박스를 얼마나 두나?",
+            "chosen": "기본 무기한, 원하면 보관 기간 설정",
+            "alternatives": [
+              "일정 기간 뒤 자동 삭제"
+            ],
+            "tradeoff": "E2B 가 잊힌 스냅샷의 저장 비용을 떠안는다. 저장에 따로 값을 받는지는 가격표에 보이지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              },
+              {
+                "title": "E2B Pricing",
+                "url": "https://e2b.dev/pricing",
+                "publisher": "E2B",
+                "date": "",
+                "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+              }
+            ]
+          },
+          {
+            "question": "연속 실행 한도를 어떻게 넘나?",
+            "chosen": "한도에 닿으면 일시정지하고, 재개하면 한도를 다시 센다",
+            "alternatives": [
+              "한도를 늘려 주기"
+            ],
+            "tradeoff": "24 시간 넘게 쉬지 않고 도는 일은 중간에 멈췄다 이어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "question": "여러 시도를 같은 상태에서 시작하려면?",
+            "chosen": "준비한 샌드박스 하나를 최대 20 개로 포크",
+            "alternatives": [
+              "샌드박스마다 처음부터 준비"
+            ],
+            "tradeoff": "포크 수에 상한이 있고, 그만큼 동시 한도 · 속도 제한을 지켜 생성 속도를 조절해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to Run Many Coding Agents in Parallel with E2B",
+                "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-15",
+                "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Firecracker 스냅샷",
+            "role": "메모리 · 기기 상태 저장 · 복원",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+                "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-17",
+                "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+              }
+            ]
+          },
+          {
+            "tech": "E2B SDK lifecycle(onTimeout · pausedRetention)",
+            "role": "일시정지 정책",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "tech": "Sandbox.connect · commands.connect",
+            "role": "재개와 출력 재연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "tech": "샌드박스 포크",
+            "role": "같은 상태에서 갈라지기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to Run Many Coding Agents in Parallel with E2B",
+                "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-15",
+                "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+              },
+              {
+                "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+                "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+                "publisher": "E2B Talks",
+                "date": "2026-11-02",
+                "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "microvm-isolation",
+          "via": "템플릿 스냅샷",
+          "contract": "새 샌드박스도 빌드 후 일시정지한 템플릿의 포크에서 재개된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "secrets-injection",
+          "via": "비밀 참조",
+          "contract": "일시정지한 샌드박스는 재개할 때 교체된 비밀 값을 그대로 쓴다 — 값이 샌드박스 안에 없기 때문이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "쉬는 에이전트를 얼렸다 깨우기",
+          "question": "하루 기다린 뒤에도 에이전트가 어떻게 같은 자리에서 이어 가나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant APP as <b>고객 서버</b>\n  participant DB as 고객 DB\n  participant SB as <b>E2B 샌드박스</b>\n  APP->>SB: create(onTimeout: pause)\n  APP->>SB: 에이전트 실행(백그라운드, 명령 타임아웃 0)\n  APP->>DB: sandboxId · pid · sessionId 저장\n  APP->>SB: pause() — 메모리째\n  Note over SB: 과금 0 · 동시 한도 제외\n  APP->>DB: ID 읽기(몇 시간 뒤)\n  APP->>SB: connect(sandboxId)\n  APP->>SB: commands.connect(pid) 또는 claude --resume"
+        },
+        {
+          "title": "일시정지 모드",
+          "question": "어떤 경로로 들어가면 무엇이 남나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 실행\n  실행 --> 전체정지: pause()\n  실행 --> 파일정지: pause(filesystem)\n  전체정지 --> 실행: <b>connect — 프로세스 이어짐</b>\n  파일정지 --> 실행: connect — 디스크에서 재부팅\n  전체정지 --> 삭제: 보관 기간 만료\n  파일정지 --> 삭제: 보관 기간 만료\n  삭제 --> [*]"
+        },
+        {
+          "title": "에이전트가 사라지는 세 갈래",
+          "question": "재개했는데 작업이 없다면 어디서 잘못됐나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>재개했는데 작업이 없음</b>\"] --> B{\"원인\"}\n  B -->|\"기본 5분 타임아웃\"| K[\"<b>종료됨 — 복구 불가</b>\"]:::accent\n  B -->|\"명령 기본 60초\"| C[\"<b>에이전트 명령만 끝남</b>\"]\n  B -->|\"메모리 스냅샷 약 2분 거부\"| FS[\"<b>파일만 일시정지로 강등</b><br/>• 프로세스 다시 시작<br/>• 대화는 --resume\"]:::list\n  K --> FIX[\"<b>onTimeout: pause 로 생성</b>\"]\n  C --> FIX2[\"<b>timeoutMs: 0</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+          "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-07",
+          "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+        },
+        {
+          "title": "How to Run Many Coding Agents in Parallel with E2B",
+          "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-15",
+          "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+        },
+        {
+          "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+          "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+          "publisher": "E2B Talks",
+          "date": "2026-11-02",
+          "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+        }
+      ]
+    },
+    {
+      "key": "secrets-injection",
+      "name": "E2B Secrets — 샌드박스는 가짜 키만 본다",
+      "short": "비밀 주입",
+      "domain": "비밀은 샌드박스 밖에 — 요청 주입과 워크로드 신원",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트가 쓸모 있으려면 검색 API · LLM · 사내 서비스를 불러야 하고, 그러려면 자격 증명이 필요하다. 그런데 샌드박스 격리는 샌드박스 안에 넣어 준 키까지 지켜 주지 않는다 — 안의 코드가 읽고 로그에 찍고 다른 곳으로 보낼 수 있다. 기업 고객에게 에이전트를 실제 시스템에 붙여도 된다고 말하려면 이 구멍을 막아야 했다.",
+        "metrics": [
+          {
+            "label": "최소 SDK",
+            "value": "2.43.0 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+                "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-12-07",
+                "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+              }
+            ]
+          },
+          {
+            "label": "관리 API",
+            "value": "값은 쓰기 전용 — 조회 · 목록은 메타데이터만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "label": "가용 범위",
+            "value": "E2B Cloud 정식, BYOC 는 관심 등록",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "환경 변수로 넘기던 방식을 볼 때",
+          "thought": "격리는 샌드박스 밖을 지키는 것이지 샌드박스 안에 둔 비밀을 지키는 것이 아니다. 키를 안에 넣는 순간 그 키는 LLM 이 쓴 코드의 손에 있다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "키를 교체할 때",
+          "thought": "키를 바꿀 때마다 샌드박스를 다시 띄우면 오래 도는 에이전트와 일시정지한 샌드박스가 모두 끊긴다. 값을 밖에 두면 한 번 바꿔 전부에 반영된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "비밀(Secret)",
+            "what": "이름으로 참조하는 저장 값. 암호화해 저장한다."
+          },
+          {
+            "name": "네트워크 규칙",
+            "what": "목적지 호스트별로 허용 · 차단과 헤더 변환을 정한 설정."
+          },
+          {
+            "name": "Secret.fill 참조",
+            "what": "설정 안에 값 대신 이름만 들어가는 자리표시."
+          }
+        ],
+        "invariants": [
+          "비밀 값은 샌드박스의 환경 변수 · 파일시스템에 들어가지 않는다.",
+          "주입은 규칙에 맞는 HTTPS 목적지와 지정한 헤더에만 일어난다.",
+          "값을 읽어 오는 API 는 없다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "신뢰하는 고객 백엔드에서 Secret.create 로 값을 한 번 저장",
+            "why": "값이 샌드박스를 거치지 않게."
+          },
+          {
+            "step": "샌드박스 생성 때 목적지별 규칙에 Secret.fill(이름)으로 헤더 지정",
+            "why": "설정에도 값이 아니라 이름만."
+          },
+          {
+            "step": "샌드박스 안 CLI 에는 placeholder 키만 넣는다",
+            "why": "SDK 가 키 없다고 오류 내지 않게."
+          },
+          {
+            "step": "나가는 HTTPS 를 E2B 이그레스 프록시가 가로채 규칙과 대조",
+            "why": "샌드박스 밖에서만 값이 풀린다."
+          },
+          {
+            "step": "값을 헤더에 넣어 목적지로 전달",
+            "why": "에이전트 코드는 키를 몰라도 호출이 된다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "자격 증명을 어디 두나?",
+            "chosen": "샌드박스 밖 E2B 저장소, 요청이 나갈 때 헤더에 주입",
+            "alternatives": [
+              "환경 변수로 샌드박스 안에 넣기"
+            ],
+            "tradeoff": "HTTPS 를 가로채므로 자체 CA 묶음을 쓰는 HTTP 클라이언트는 E2B 이그레스 프록시를 신뢰하게 따로 설정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "question": "값을 다시 읽을 수 있게 할까?",
+            "chosen": "쓰기 전용 — 만들고 바꿀 수만 있다",
+            "alternatives": [
+              "저장 후 조회 가능"
+            ],
+            "tradeoff": "값을 잃어버리면 E2B 에서 되찾을 수 없고 원천에서 다시 받아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "question": "어디에 주입하나?",
+            "chosen": "고객이 고른 목적지 · 헤더에만",
+            "alternatives": [
+              "모든 나가는 요청에 자동"
+            ],
+            "tradeoff": "목적지마다 규칙을 써야 하고, 규칙 밖 경로(헤더가 아닌 본문 등)로 키를 받는 서비스는 이 방식으로 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "question": "키 교체는 어떻게 반영하나?",
+            "chosen": "저장 값 하나를 바꾸면 그 이름을 쓰는 모든 샌드박스 · 일시정지 샌드박스에 반영",
+            "alternatives": [
+              "샌드박스 재시작"
+            ],
+            "tradeoff": "교체 순간 이미 옛 값을 받은 요청은 옛 값으로 끝난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "question": "나머지 트래픽은?",
+            "chosen": "규칙 키만 허용하고 나머지는 모두 차단하는 구성을 예로 든다",
+            "alternatives": [
+              "기본 전체 허용"
+            ],
+            "tradeoff": "에이전트가 새 서비스를 쓰려면 규칙을 먼저 고쳐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "E2B 이그레스 프록시",
+            "role": "나가는 HTTPS 가로채기 · 헤더 변환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "tech": "암호화 저장소",
+            "role": "비밀 값 보관",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          },
+          {
+            "tech": "TLS",
+            "role": "백엔드 → E2B, 프록시 → 목적지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Secrets",
+                "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-10-07",
+                "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "workload-identity",
+          "via": "같은 네트워크 규칙 · 헤더 변환",
+          "contract": "Secrets 는 정적 키를, Workload Identity 는 실행마다 서명 토큰을 같은 자리에서 주입한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "pause-resume",
+          "via": "재개",
+          "contract": "일시정지한 샌드박스는 재개 때 현재 값을 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "키 없이 나간 요청이 키를 달고 도착하기까지",
+          "question": "비밀은 어느 지점에서만 풀리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  SB[\"<b>샌드박스</b><br/>• placeholder 키만\"]:::list -->|\"HTTPS, 키 없음\"| PX[\"<b>이그레스 프록시</b><br/>• 목적지 규칙 대조\"]:::list\n  ST[\"<b>비밀 저장소</b>\"] -->|\"이름으로 조회\"| INJ\n  PX --> INJ[\"<b>헤더 주입</b>\"]:::accent\n  INJ -->|\"HTTPS, 키 포함\"| API[\"<b>외부 API</b><br/>• 예: Anthropic\"]:::list\n  BE[\"<b>고객 백엔드</b>\"]:::quiet -->|\"create · update\"| ST"
+        },
+        {
+          "title": "비밀 하나의 상태",
+          "question": "값은 어떻게 바뀌고 어디로 퍼지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 저장: Secret.create\n  저장 --> 주입: 규칙에 맞는 요청\n  주입 --> 저장\n  저장 --> 교체: Secret.update\n  교체 --> 저장: <b>모든 샌드박스에 즉시 반영</b>"
+        },
+        {
+          "title": "주입이 안 될 때",
+          "question": "요청이 실패하면 어디를 보나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>샌드박스의 HTTPS 요청</b>\"] --> M{\"규칙에 맞는 목적지?\"}\n  M -->|\"아니오 · denyOut\"| BL[\"<b>차단</b>\"]:::accent\n  M -->|\"예\"| C{\"클라이언트가 프록시 CA 신뢰?\"}\n  C -->|\"아니오\"| TLS[\"<b>TLS 오류</b><br/>• CA 묶음 설정 필요\"]:::list\n  C -->|\"예\"| OK[\"<b>키 주입 후 전달</b>\"]\n  ROT[\"<b>교체 직전 요청</b>\"]:::quiet --> OLD[\"<b>옛 값으로 끝남</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing E2B Secrets",
+          "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-10-07",
+          "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+        },
+        {
+          "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+          "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-07",
+          "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+        },
+        {
+          "title": "How to Run Many Coding Agents in Parallel with E2B",
+          "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-15",
+          "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+        }
+      ]
+    },
+    {
+      "key": "workload-identity",
+      "name": "워크로드 신원 — 공유 키 대신 실행마다 서명 토큰",
+      "short": "워크로드 신원",
+      "domain": "비밀은 샌드박스 밖에 — 요청 주입과 워크로드 신원",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "샌드박스가 고객 백엔드에서 문서를 받거나 결과를 제출할 때, 공유 API 키로는 어느 샌드박스가 부르는지 알 수 없다. 샌드박스마다 키를 발급하면 배포 · 교체 · 추적 기계를 고객이 만들어야 한다. 실행 하나하나를 식별하는 서명 신원이 있어야 '이 샌드박스는 이 작업의 문서만'이라는 규칙을 고객 시스템이 걸 수 있다.",
+        "metrics": [
+          {
+            "label": "토큰 형식",
+            "value": "서명 JWT(JWT-SVID), ES256",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "label": "발급자",
+            "value": "https://id.e2b.dev(OIDC 디스커버리 · JWKS 공개)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "label": "가용 범위",
+            "value": "E2B Cloud · BYOC 정식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "문제를 정할 때",
+          "thought": "질문은 '누가 부르는가'였다. 공유 키는 인증은 해도 식별은 못 한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "권한을 어디에 둘지",
+          "thought": "E2B 가 권한까지 쥐면 고객의 업무 규칙을 E2B 가 알아야 한다. E2B 는 신원만 서명하고, 무엇을 허용할지는 고객 서비스가 정하게 나눴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "워크로드 토큰",
+            "what": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT. 대상(audience)과 만료가 있다."
+          },
+          {
+            "name": "토큰 참조",
+            "what": "샌드박스 설정의 iam.tokens.<이름> — JWT 가 아니라 자리표시."
+          },
+          {
+            "name": "주체(sub)",
+            "what": "spiffe://id.e2b.dev/<프로젝트>/… 형식의 실행 식별자."
+          }
+        ],
+        "invariants": [
+          "토큰은 샌드박스의 환경 · 파일시스템에 들어가지 않는다.",
+          "받는 쪽은 서명 · 발급자 · 대상 · 만료 · 주체를 모두 확인한 뒤 받아들인다.",
+          "같은 실행 · 같은 대상이면 유효한 동안 캐시한 토큰을 다시 쓸 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Secret.iamToken 으로 대상(audience)과 토큰 형식을 정의",
+            "why": "어느 서비스에 보낼 토큰인지 못 박는다."
+          },
+          {
+            "step": "샌드박스 생성 때 iam.tokens 와 목적지 규칙의 헤더에 연결",
+            "why": "Secrets 와 같은 헤더 변환 자리."
+          },
+          {
+            "step": "샌드박스 안 코드는 헤더 없이 평범하게 HTTPS 호출",
+            "why": "가짜 값조차 필요 없다."
+          },
+          {
+            "step": "E2B 가 밖에서 서명 JWT 를 만들어 헤더에 넣는다",
+            "why": "토큰을 안에 두지 않는다."
+          },
+          {
+            "step": "고객 서비스가 JWKS 로 검증하고 샌드박스 ID 와 작업을 대조",
+            "why": "권한 판단은 고객 몫."
+          },
+          {
+            "step": "필요하면 AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환",
+            "why": "장기 AWS 키 없이 S3 등에 접근."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "샌드박스를 어떻게 식별하나?",
+            "chosen": "실행마다 E2B 가 서명한 단기 JWT",
+            "alternatives": [
+              "공유 API 키",
+              "샌드박스마다 장기 키 발급"
+            ],
+            "tradeoff": "받는 서비스가 JWT 검증(키 캐시 · 클레임 확인)을 직접 구현해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "question": "권한 판단은 누가 하나?",
+            "chosen": "E2B 는 신원만, 허용 범위는 고객 서비스",
+            "alternatives": [
+              "E2B 가 리소스 권한까지 관리"
+            ],
+            "tradeoff": "고객이 샌드박스 ID 와 작업을 잇는 대응표를 자기 쪽에 만들어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "question": "토큰 표준은?",
+            "chosen": "OIDC 발급자 + JWKS + SPIFFE 형식 주체(JWT-SVID)",
+            "alternatives": [
+              "자체 토큰 형식"
+            ],
+            "tradeoff": "표준 클레임 규칙에 맞춰야 하고, BYOC 는 배포마다 발급자 URL · 신뢰 도메인이 달라 따로 설정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "question": "토큰을 어디서 만드나?",
+            "chosen": "샌드박스 밖, 요청이 나갈 때",
+            "alternatives": [
+              "샌드박스 안에 토큰을 넣어 두기"
+            ],
+            "tradeoff": "Secrets 처럼 이그레스 프록시를 신뢰하도록 CA 설정이 필요할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "question": "클라우드 자원은 어떻게 여나?",
+            "chosen": "AWS STS 와 OIDC 연합해 임시 자격으로 교환",
+            "alternatives": [
+              "샌드박스에 AWS 액세스 키 넣기"
+            ],
+            "tradeoff": "AWS 에 OIDC 공급자 · 역할 신뢰 정책을 등록해야 하고, 역할 정책만으로는 작업별 권한이 갈리지 않아 백엔드 확인이 추가로 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "JWT(ES256, JWT-SVID)",
+            "role": "실행 신원 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "tech": "OIDC 디스커버리 · JWKS",
+            "role": "공개 키 배포",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "tech": "SPIFFE ID",
+            "role": "주체 형식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          },
+          {
+            "tech": "AWS STS",
+            "role": "임시 자격 교환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing E2B Workload Identity",
+                "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+                "publisher": "E2B 블로그(Resources)",
+                "date": "2026-11-03",
+                "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "secrets-injection",
+          "via": "네트워크 규칙 transform",
+          "contract": "같은 규칙의 헤더 변환에 정적 비밀 대신 서명 토큰을 넣는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "고객 백엔드 · AWS STS",
+          "via": "HTTPS + JWT",
+          "contract": "고객이 JWKS 로 서명을 검증하고 대상 · 만료 · 주체를 확인한 뒤 허용 범위를 정한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "토큰이 붙고 검증되는 흐름",
+          "question": "고객 서비스는 무엇으로 이 샌드박스를 믿나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant SB as <b>샌드박스</b>\n  participant PX as E2B 이그레스\n  participant API as <b>고객 서비스</b>\n  participant JW as id.e2b.dev JWKS\n  SB->>PX: GET /data (토큰 없음)\n  PX->>PX: 서명 JWT 발급 · 캐시\n  PX->>API: Authorization: Bearer JWT\n  API->>JW: 공개 키 조회(캐시)\n  API->>API: 서명 · iss · aud · exp · sub 확인\n  API-->>SB: 이 작업의 문서만"
+        },
+        {
+          "title": "토큰 하나의 수명",
+          "question": "토큰은 언제 다시 만들어지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 발급: 첫 요청\n  발급 --> 재사용: 같은 실행 · 같은 대상\n  재사용 --> 재사용\n  재사용 --> 만료: exp\n  만료 --> 발급: 다음 요청"
+        },
+        {
+          "title": "검증에서 막히는 경우",
+          "question": "어떤 토큰은 받아들이면 안 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>들어온 JWT</b>\"] --> S{\"서명 · 발급자 맞음?\"}\n  S -->|\"아니오\"| X[\"<b>거부</b>\"]:::accent\n  S -->|\"예\"| A{\"aud · exp · nbf 맞음?\"}\n  A -->|\"아니오\"| X\n  A -->|\"예\"| P{\"sub 가 우리 프로젝트 · 이 작업?\"}\n  P -->|\"아니오\"| X\n  P -->|\"예\"| OK[\"<b>허용</b>\"]\n  BY[\"<b>BYOC 발급자 URL 혼동</b>\"]:::quiet --> S"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing E2B Workload Identity",
+          "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-11-03",
+          "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "E2B 운영이 실제로 OverlayFS 를 쓰는지는 확인하지 못했다(블로그의 해당 글은 외부 기고다).",
+    "일시정지한 샌드박스의 저장 비용을 따로 받는지 가격표에서 보이지 않았다.",
+    "총매출 · ARR 은 공개된 숫자를 찾지 못했다.",
+    "사내 개발 에이전트가 쓰는 Claude 의 구체 모델 버전은 확인하지 못했다(발표 영상 본문은 보지 않고 소개 글만 읽었다).",
+    "Secrets · Workload Identity 가 별도 과금인지는 가격표에 보이지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "E2B Pricing",
+      "url": "https://e2b.dev/pricing",
+      "publisher": "E2B",
+      "date": "",
+      "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+    },
+    {
+      "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+      "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-12-17",
+      "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+    },
+    {
+      "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+      "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-12-07",
+      "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+    },
+    {
+      "title": "Firecracker vs QEMU",
+      "url": "https://e2b.dev/resources/firecracker-vs-qemu",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2025-03-03",
+      "summary": "외부 기고. Firecracker 는 Rust 약 5 만 줄, 부팅 약 125ms, microVM 당 5MB 미만 메모리 오버헤드, GPU 미지원. QEMU 는 약 200 만 줄 C, 기기 지원이 넓다."
+    },
+    {
+      "title": "Scaling Firecracker: Using OverlayFS to Save Disk Space",
+      "url": "https://e2b.dev/resources/scaling-firecracker-using-overlayfs-to-save-disk-space",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2025-02-12",
+      "summary": "외부 기고. 읽기 전용 루트 파일시스템(Squashfs)을 공유하고 인스턴스마다 쓰기 층만 두는 OverlayFS 복사-쓰기 방식."
+    },
+    {
+      "title": "Introducing Build System 2.0",
+      "url": "https://e2b.dev/resources/introducing-build-system-2-0",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2025-10-16",
+      "summary": "Dockerfile · 설정 파일 · CLI 대신 코드로 템플릿을 정의하면 실행 때 E2B 인프라에서 자동 빌드. 캐시 시 최대 14 배, 캐시 없이 약 2 배 빨라짐."
+    },
+    {
+      "title": "Postmortem: Service disruption on Jan 13, 2026",
+      "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-01-14",
+      "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+    },
+    {
+      "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+      "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+      "publisher": "E2B Talks",
+      "date": "2026-11-02",
+      "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+    },
+    {
+      "title": "How to Run Many Coding Agents in Parallel with E2B",
+      "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-12-15",
+      "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+    },
+    {
+      "title": "Introducing E2B Secrets",
+      "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-10-07",
+      "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+    },
+    {
+      "title": "Introducing E2B Workload Identity",
+      "url": "https://e2b.dev/resources/introducing-e2b-workload-identity",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-11-03",
+      "summary": "프로젝트 · 샌드박스 · 실행을 식별하는 서명 JWT(ES256, JWT-SVID)를 E2B 가 나가는 요청에 주입. OIDC 발급자 id.e2b.dev, AWS STS AssumeRoleWithWebIdentity 로 임시 자격 교환."
+    },
+    {
+      "title": "E2B Sandboxes Aren't Affected by Copy Fail (CVE-2026-31431). Here's why.",
+      "url": "https://e2b.dev/resources/not-affected-by-copy-fail-heres-why",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-04-30",
+      "summary": "샌드박스마다 자기 커널 · 페이지 캐시를 가진 Firecracker microVM, 그리고 필요 없는 커널 모듈을 빼고 빌드한 최소 커널이라 영향이 없었다."
+    },
+    {
+      "title": "We Raised $21M to Give Fortune 100 Cloud for AI Agents",
+      "url": "https://e2b.dev/resources/series-a",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2025-07-28",
+      "summary": "Insight Partners 주도 2,100 만 달러 시리즈 A. Fortune 100 의 88% 가입, 2024 년 10 월 이후 수억 개 샌드박스 세션. Hugging Face · Perplexity · Groq · Manus 등."
+    },
+    {
+      "title": "Sandboxes are dead",
+      "url": "https://e2b.dev/resources/sandboxes-are-dead",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2026-10-16",
+      "summary": "코드 조각 실행 → 웹앱 → 컴퓨터를 모는 에이전트로 세 번의 물결. 샌드박스는 상자가 아니라 저장소 · 방화벽 · 비밀 · 관측을 갖춘 플랫폼이어야 한다."
+    },
+    {
+      "title": "Up to 5x Faster Sandboxes",
+      "url": "https://e2b.dev/resources/up-to-5x-faster-sandboxes",
+      "publisher": "E2B 블로그(Resources)",
+      "date": "2024-02-26",
+      "summary": "샌드박스에 Huge Pages(2MiB)를 켜 메모리 많은 작업의 시작이 최대 5 배 빨라졌다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델을 만들지도 빌려 팔지도 않는다 — 고객의 에이전트(Claude Code · Codex 등)가 돌 컴퓨터를 판다. 사내 개발은 Claude 에이전트가 E2B 샌드박스 안에서 한다. 외부 모델형(사내 한정).",
+    "agent": {
+      "type": "에이전트 실행 환경 — 에이전트를 파는 것이 아니라 에이전트가 쓰는 컴퓨터를 판다. claude · codex · amp · opencode 템플릿을 미리 만들어 둔다.",
+      "loop": "고객 서버가 샌드박스 생성 → 샌드박스 안 에이전트 CLI 가 모델 호출(키는 밖에서 주입) · 명령 실행 → 결과를 파일로 → 일시정지 → 재개해 이어 가기",
+      "harness": "고객 것(Claude Code · Codex · Amp · OpenCode 등). 사내에는 아키텍트 · 엔지니어 · 리뷰어로 나눈 자체 하네스.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How to Run Many Coding Agents in Parallel with E2B",
+          "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-15",
+          "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+        },
+        {
+          "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+          "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+          "publisher": "E2B 블로그(Resources)",
+          "date": "2026-12-07",
+          "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+        },
+        {
+          "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+          "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+          "publisher": "E2B Talks",
+          "date": "2026-11-02",
+          "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Anthropic Claude",
+        "role": "사내 백로그 처리(아키텍트 · 엔지니어 · 리뷰 에이전트)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+            "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+            "publisher": "E2B Talks",
+            "date": "2026-11-02",
+            "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+          }
+        ]
+      },
+      {
+        "name": "고객 에이전트의 모델(Claude Code · Codex 등)",
+        "role": "샌드박스 안에서 고객 작업 수행 — 고객이 자기 키로 낸다",
+        "origin": "E2B 는 키를 주입할 뿐 모델 값을 받지 않는다",
+        "kind": "external",
+        "provider": "Anthropic · OpenAI 등(고객 선택)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How to Run Many Coding Agents in Parallel with E2B",
+            "url": "https://e2b.dev/resources/how-to-run-many-coding-agents-in-parallel-with-e2b",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2026-12-15",
+            "summary": "작업마다 샌드박스 하나, claude · codex · amp · opencode 템플릿. 같은 시작 상태가 필요하면 하나를 준비해 최대 20 개로 포크. 기본 샌드박스 수명 5 분 · 명령 60 초."
+          },
+          {
+            "title": "Introducing E2B Secrets",
+            "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+            "publisher": "E2B 블로그(Resources)",
+            "date": "2026-10-07",
+            "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+          }
+        ]
+      },
+      {
+        "name": "E2B 자체 모델",
+        "role": "없음",
+        "origin": "모델을 학습하거나 판다는 자료를 찾지 못했다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "Firecracker 로 microVM 하나를 띄우고 vsock 데몬으로 명령을 실행한다",
+      "스냅샷으로 일시정지 · 재개를 먼저 만든다 — 장시간 에이전트의 조건이다",
+      "Claude Code 같은 CLI 를 미리 깐 템플릿을 스냅샷으로 둔다",
+      "키는 밖의 프록시에서 헤더로 넣는다",
+      "초 단위 과금과 동시 한도를 붙인다"
+    ],
+    "process": {
+      "summary": "Linear 티켓을 아키텍트 에이전트가 작업 패키지로 바꾸고 → 엔지니어 에이전트가 E2B 샌드박스 하나 · 브랜치 하나에서 구현하고 → AI 리뷰어가 본 뒤 → 사람이 승인해 배포하며 → 리뷰에서 잡힌 버그는 하네스로 되먹인다.",
+      "kind": "인프라 회사(모델은 외부)",
+      "steps": [
+        {
+          "name": "작업 패키지",
+          "what": "티켓을 링크가 아닌 마크다운으로 받아, 아키텍트 하네스가 어디를 보고 어떻게 띄우고 어떻게 테스트할지까지 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+              "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+              "publisher": "E2B Talks",
+              "date": "2026-11-02",
+              "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+            }
+          ]
+        },
+        {
+          "name": "샌드박스 안 구현",
+          "what": "작업 하나 = 샌드박스 하나 = 브랜치 하나. 노트북 · 공용 서버 · 운영에서 돌리지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+              "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+              "publisher": "E2B Talks",
+              "date": "2026-11-02",
+              "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+            }
+          ]
+        },
+        {
+          "name": "AI 리뷰",
+          "what": "모든 PR 을 AI 리뷰어가 품질 · 버그로 먼저 본다",
+          "gate": "AI 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+              "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+              "publisher": "E2B Talks",
+              "date": "2026-11-02",
+              "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+            }
+          ]
+        },
+        {
+          "name": "사람 승인",
+          "what": "중요한 경로일수록 사람이 기본을 확인한 뒤 합친다",
+          "gate": "사람 서명",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+              "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+              "publisher": "E2B Talks",
+              "date": "2026-11-02",
+              "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+            }
+          ]
+        },
+        {
+          "name": "되먹임",
+          "what": "리뷰에서 잡힌 버그를 하네스에 넣어 같은 실수를 막는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How E2B Uses Its Own Sandboxes to Develop E2B with AI",
+              "url": "https://e2b.dev/resources/how-e2b-uses-its-own-sandboxes-to-develop-e2b-with-ai",
+              "publisher": "E2B Talks",
+              "date": "2026-11-02",
+              "summary": "Claude 에이전트가 E2B 샌드박스 안에서 백로그를 처리 — 아키텍트가 작업 패키지, 엔지니어 에이전트가 구현, AI 리뷰, 사람 승인. 작업 하나 = 샌드박스 하나 = 브랜치 하나. 템플릿은 한 번 빌드 후 일시정지, 샌드박스는 그 포크에서 재개. 100ms 시작 목표."
+            }
+          ]
+        },
+        {
+          "name": "배포 안전장치",
+          "what": "2026 년 1 월 장애 뒤 배포 전 점검 확대, 오케스트레이터 포트 배치 전략 조정, 멀티 리전 장애 조치를 약속",
+          "gate": "배포 전 점검",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Postmortem: Service disruption on Jan 13, 2026",
+              "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-01-14",
+              "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 티켓과 최종 승인, 에이전트는 작업 패키지 · 구현 · 리뷰.",
+      "cadence": "발표 시연에서 작업 패키지부터 푸시된 PR 까지 약 2 분 30 초"
+    },
+    "money": {
+      "unit": "샌드박스가 돈 시간(초) × vCPU · 메모리 + 월 구독",
+      "price": [
+        {
+          "text": "vCPU 1 개 $0.000014/s, 메모리 1GiB $0.0000045/s, Pro 월 $150",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "E2B Pricing",
+              "url": "https://e2b.dev/pricing",
+              "publisher": "E2B",
+              "date": "",
+              "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+            }
+          ]
+        },
+        {
+          "text": "일시정지 중 컴퓨트 0",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+              "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-12-07",
+              "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "KVM 호스트(베어메탈 권장) 컴퓨트",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Firecracker vs. gVisor for AI Agent Sandboxes",
+              "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-12-17",
+              "summary": "E2B 는 샌드박스마다 Firecracker microVM 하나 — 에이전트에게 자기 리눅스 커널을 준다. Docker 를 그대로 돌리고 메모리째 일시정지할 수 있다. gVisor 는 KVM 없는 VM · GPU 에 유리하지만 시스템 호출 일부만 구현."
+            }
+          ]
+        },
+        {
+          "text": "일시정지 스냅샷 저장 — 기본 무기한 보관",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Which sandbox can pause and resume a coding agent with its state preserved?",
+              "url": "https://e2b.dev/resources/which-sandbox-can-pause-and-resume-a-coding-agent",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-12-07",
+              "summary": "전체 일시정지는 파일 · 메모리 · 실행 중 프로세스를 보존, 파일만 일시정지는 디스크만. 일시정지 중 컴퓨트 과금 없음 · 동시 한도 제외 · 기본 무기한 보관. 메모리 스냅샷이 약 2 분 거부되면 파일만 일시정지로 대체."
+            }
+          ]
+        },
+        {
+          "text": "제어 평면(Nomad · Consul) 여유 용량",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Postmortem: Service disruption on Jan 13, 2026",
+              "url": "https://e2b.dev/resources/postmortem-service-disruption-on-jan-13-2026",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-01-14",
+              "summary": "오케스트레이터 배포가 Nomad 의 예약 포트 · 선점 실패 모드를 건드려 한 리전 제어 평면이 쿼럼을 잃었다. 약 23 분 새 샌드박스 생성 실패. 템플릿 데이터와 일시정지된 샌드박스는 영향 없음."
+            }
+          ]
+        },
+        {
+          "text": "모델 토큰은 고객이 직접 낸다 — E2B 원가 아님",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing E2B Secrets",
+              "url": "https://e2b.dev/resources/introducing-e2b-secrets",
+              "publisher": "E2B 블로그(Resources)",
+              "date": "2026-10-07",
+              "summary": "비밀을 샌드박스에 넣지 않고 E2B 가 밖에서 네트워크 규칙에 맞는 HTTPS 요청의 헤더에 주입. 값은 암호화 저장, 관리 API 는 쓰기 전용, 한 번 교체하면 모든 샌드박스 · 일시정지 샌드박스에 반영."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가가 없는 순수 컴퓨트 재판매라, 남는 것은 vCPU · 메모리 단가와 실제 호스트 활용률의 차이다. 일시정지는 고객 과금을 멈추지만 회사도 그 메모리를 디스크로 내려 호스트를 비우므로 둘 다 이득인 구조로 보인다.",
+      "calc": [
+        {
+          "text": "기본 템플릿(2 vCPU · 512MiB)이면 시간당 약 $0.109((0.000028 + 0.00000225) × 3,600)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "E2B Pricing",
+              "url": "https://e2b.dev/pricing",
+              "publisher": "E2B",
+              "date": "",
+              "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+            }
+          ]
+        },
+        {
+          "text": "그 크기로 월 1,000 시간이면 사용료 약 $109, Pro 구독을 더하면 약 $259 — 가격표 계산기 예시와 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "E2B Pricing",
+              "url": "https://e2b.dev/pricing",
+              "publisher": "E2B",
+              "date": "",
+              "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+            }
+          ]
+        },
+        {
+          "text": "Hobby $100 크레딧은 기본 템플릿 약 918 시간($100 ÷ $0.1089)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "E2B Pricing",
+              "url": "https://e2b.dev/pricing",
+              "publisher": "E2B",
+              "date": "",
+              "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+            }
+          ]
+        },
+        {
+          "text": "vCPU 1 개를 1 시간이면 $0.0504, 메모리 1GiB 1 시간이면 $0.0162",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "E2B Pricing",
+              "url": "https://e2b.dev/pricing",
+              "publisher": "E2B",
+              "date": "",
+              "summary": "Hobby 무료($100 일회성 크레딧, 세션 1 시간, 동시 10) · Pro 월 $150(세션 24 시간, 동시 100 → 1,100) · Enterprise 맞춤($2,000/월 약정부터, BYOC). 초 단위 과금 — vCPU 1 개 $0.000014/s, RAM 1GiB $0.0000045/s. SSO $300/월, 동시 +500 팩 $500/월."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사이드 프로젝트라면 초 단위 대신 분 단위 과금으로 시작해도 충분하다(사이트의 해석)",
+        "일시정지를 무료로 두면 저장 비용이 쌓이므로 보관 기간 기본값을 두는 편이 안전하다(사이트의 해석)"
+      ]
+    }
+  }
+}

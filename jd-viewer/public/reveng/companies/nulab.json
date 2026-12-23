@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "nulab.com",
   "one_liner": "프로젝트 관리 Backlog · 화이트보드 Cacoo 의 협업 SaaS 상장사 — Backlog 의 오래된 Perl · Apache 를 Go 로 옮기고, 비밀번호 재설정 직후에 패스키를 권해 등록률을 올린다",
   "business_model": "ヌーラボ 는 '이 팀과 함께 일해서 다행이었다' 를 세상에 만든다는 목표로 **협업 도구**를 만든다(홈페이지 · 상장사). 주력은 **Backlog**(팀 누구나 쓰는 프로젝트 · 태스크 관리 — 마일스톤 · 간트 차트, **소스 코드 관리**)이고, **Cacoo**(온라인 화이트보드), **Nulab Pass**(SAML SSO · 사용자 프로비저닝으로 보안 · 거버넌스), **Nulab Flowbase**(노코드 워크플로 자동화)가 있다. 수백만 사용자가 쓰며, 제품들은 **누랩 계정**을 함께 쓴다.\n\n기술 블로그는 셋을 보여 준다. Backlog 의 **파일 기능(WebDAV)** 과 일부 기능은 오래 Apache + **Perl** 로 돌았고, 이를 **Go** 로 옮기고 있다 — 단순 이식이 아니라 '이행 설계' 가 더 어려웠다고 적는다. Git 기능은 Go 마이크로서비스와 Git 서버(EBS 에 리포지토리)로 이뤄져 서버 이행 · 관측이 까다롭다. DB 는 세 테이블 JOIN 때문에 인덱스가 안 먹는 SQL 을 테이블 구조부터 고쳤다. 계정 쪽은 비밀번호 재설정 흐름을 고치며 패스키 등록을 끌어올렸다.",
@@ -135,7 +135,69 @@
       ],
       "features": [
         "backlog-webdav-perl-to-go"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nulab/webdav-entangled-concerns.webp",
+          "caption": "**전: 관심사가 한데 엉켰다** — 옛 Apache + Perl 구성에 앱 고유 로직 · WebDAV 동작 · 호환성 · 오류 처리 · 스토리지가 밀결합",
+          "source": {
+            "title": "Apache + Perl の WebDAV 実装を Go に刷新した話 — 実装より難しかった「移行設計」",
+            "url": "https://nulab.com/ja/blog/nulab/rewriting-webdav-from-apache-perl-to-go/",
+            "publisher": "ヌーラボ",
+            "date": "2026-05-01",
+            "summary": "Backlog 파일 기능의 WebDAV 를 Apache + Perl 에서 Go 로 바꾼 이야기 — 구현보다 이행 설계(단계 릴리스 · ADR · Go/No-Go 기준)가 어려웠다."
+          }
+        },
+        {
+          "src": "/reveng/img/nulab/webdav-migration-timeline.webp",
+          "caption": "**이행 순서** — 설계 → 구현 → 검증 → 읽기 계열 먼저 출시 → 다운타임을 두고 쓰기 계열 출시",
+          "source": {
+            "title": "Apache + Perl の WebDAV 実装を Go に刷新した話 — 実装より難しかった「移行設計」",
+            "url": "https://nulab.com/ja/blog/nulab/rewriting-webdav-from-apache-perl-to-go/",
+            "publisher": "ヌーラボ",
+            "date": "2026-05-01",
+            "summary": "Backlog 파일 기능의 WebDAV 를 Apache + Perl 에서 Go 로 바꾼 이야기 — 구현보다 이행 설계(단계 릴리스 · ADR · Go/No-Go 기준)가 어려웠다."
+          }
+        },
+        {
+          "src": "/reveng/img/nulab/webdav-go-no-go.webp",
+          "caption": "**Go/No-Go 기준** — 지난 1 주 개발 환경에서 치명 결함이 없고 절차대로 갈 수 있으면 다음 주로",
+          "source": {
+            "title": "Apache + Perl の WebDAV 実装を Go に刷新した話 — 実装より難しかった「移行設計」",
+            "url": "https://nulab.com/ja/blog/nulab/rewriting-webdav-from-apache-perl-to-go/",
+            "publisher": "ヌーラボ",
+            "date": "2026-05-01",
+            "summary": "Backlog 파일 기능의 WebDAV 를 Apache + Perl 에서 Go 로 바꾼 이야기 — 구현보다 이행 설계(단계 릴리스 · ADR · Go/No-Go 기준)가 어려웠다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 서버 앞에 프록시를 두고 경로(메서드)별로 새 Go 서버로 보낼 수 있게",
+          "Go 로 PROPFIND · GET 등 읽기 메서드만 먼저 구현 · 출시",
+          "옛 · 새 응답을 같은 요청으로 비교하는 테스트",
+          "쓰기 메서드(PUT · MOVE · DELETE)는 다운타임을 두고 전환",
+          "ADR 한 장과 Go/No-Go 체크리스트"
+        ],
+        "needs": [
+          "Go(golang.org/x/net/webdav)",
+          "리버스 프록시",
+          "통합 테스트 · 부하 테스트",
+          "Datadog 등 APM"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Perl · Apache 로 된 WebDAV · Git 서버를 Go 로 다시 짜며 메서드별로 옮긴 국내 사례는 검색어를 바꿔도 보이지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "옛 구현의 암묵 동작 중 무엇을 지키고 무엇을 정리할지",
+          "읽기 · 쓰기 전환 순서",
+          "되돌리기 조건"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다",
@@ -159,7 +221,68 @@
       ],
       "features": [
         "backlog-rdb-table-refactoring"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nulab/rdb-join-to-single-table.webp",
+          "caption": "**세 테이블 JOIN → 한 테이블** — 테이블 X · Y · Z 에 흩어진 조건을 새 테이블 A 에 모아 인덱스가 먹게 한다",
+          "source": {
+            "title": "パフォーマンス向上のためのRDBテーブルリファクタリング事例",
+            "url": "https://nulab.com/ja/blog/nulab/2024-backlog-rdb-table-refactoring/",
+            "publisher": "ヌーラボ",
+            "date": "2024-12-06",
+            "summary": "세 테이블 JOIN 으로 인덱스가 먹지 않던 Backlog 의 느린 SQL 을 새 테이블 하나로 옮겨 해결 — 대상 SQL 의 AAS 를 전체의 1 할 이하로, 피크 DB AAS 를 1~4 할 낮췄다."
+          }
+        },
+        {
+          "src": "/reveng/img/nulab/rdb-response-time-after.webp",
+          "caption": "**읽기 대상을 바꾼 순간** — 튀던 응답 시간이 새 테이블로 바꾼 뒤 잠잠해진다",
+          "source": {
+            "title": "パフォーマンス向上のためのRDBテーブルリファクタリング事例",
+            "url": "https://nulab.com/ja/blog/nulab/2024-backlog-rdb-table-refactoring/",
+            "publisher": "ヌーラボ",
+            "date": "2024-12-06",
+            "summary": "세 테이블 JOIN 으로 인덱스가 먹지 않던 Backlog 의 느린 SQL 을 새 테이블 하나로 옮겨 해결 — 대상 SQL 의 AAS 를 전체의 1 할 이하로, 피크 DB AAS 를 1~4 할 낮췄다."
+          }
+        },
+        {
+          "src": "/reveng/img/nulab/rdb-aas-after.webp",
+          "caption": "**DB 부하(AAS)** — 읽기 대상을 새 테이블로 바꾼 뒤 피크가 낮아졌다",
+          "source": {
+            "title": "パフォーマンス向上のためのRDBテーブルリファクタリング事例",
+            "url": "https://nulab.com/ja/blog/nulab/2024-backlog-rdb-table-refactoring/",
+            "publisher": "ヌーラボ",
+            "date": "2024-12-06",
+            "summary": "세 테이블 JOIN 으로 인덱스가 먹지 않던 Backlog 의 느린 SQL 을 새 테이블 하나로 옮겨 해결 — 대상 SQL 의 AAS 를 전체의 1 할 이하로, 피크 DB AAS 를 1~4 할 낮췄다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "느린 SQL 을 Performance Insights · 슬로 로그로 찾기",
+          "조건을 한 테이블에 모은 새 테이블 · 인덱스 설계",
+          "앱이 옛 · 새 테이블에 함께 쓰기",
+          "배치로 과거 데이터 복사",
+          "플래그로 읽기 대상 전환 · 응답 시간 비교 뒤 옛 테이블 정리"
+        ],
+        "needs": [
+          "MySQL 또는 PostgreSQL",
+          "기능 플래그",
+          "슬로 쿼리 감시"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "느린 SQL 을 새 테이블 · 이중 쓰기 · 플래그 전환으로 고친 국내 기업 공개 사례는 두 번의 검색에서 찾지 못했다(일반 마이그레이션 해설만 보였다).",
+          "examples": []
+        },
+        "decide": [
+          "이중 쓰기 중 불일치가 생기면 어느 쪽을 믿을지",
+          "복사 속도(DB 부하 상한)",
+          "옛 테이블을 지울 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "누랩 계정 — 비밀번호를 잊은 순간을 패스키로 바꾸는 기회로",
@@ -183,7 +306,47 @@
       ],
       "features": [
         "nulab-account-passkey-after-reset"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nulab/passkey-after-reset-flow.png",
+          "caption": "**재설정 끝에 패스키 권유** — 메일 링크로 인증 → 새 비밀번호 설정 → 바로 그 화면에서 '패스키 추가' 를 고를 수 있다",
+          "source": {
+            "title": "[EN] Leveraging User Frustration for Increased Security: How We Drove Passkey Adoption",
+            "url": "https://nulab.com/ja/blog/nulab/passkey-adoption-after-password-reset-bilingual/",
+            "publisher": "ヌーラボ",
+            "date": "2025-11-07",
+            "summary": "누랩 계정 비밀번호 재설정을 마친 직후 선택적 패스키 생성 화면을 붙여 패스키 등록을 늘린 이야기."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "비밀번호 재설정: 메일 링크(1 시간 만료) → 새 비밀번호",
+          "재설정 완료 화면에 '패스키 추가' 버튼",
+          "WebAuthn 등록 · 로그인 API",
+          "등록률을 재설정 완료자 중 비율로 재기"
+        ],
+        "needs": [
+          "Next.js",
+          "WebAuthn(SimpleWebAuthn 등)",
+          "메일 발송"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡이 국내에 패스키를 도입했고, 구글 · 삼성 · 네이버 · 쿠팡이 패스키 도입 사례를 세미나에서 공유했다. 비밀번호 재설정 직후 등록을 유도하는 흐름은 확인하지 못했다.",
+          "examples": [
+            "쿠팡",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "권유를 건너뛸 수 있게 둘지 · 몇 번 다시 보여 줄지",
+          "패스키를 잃었을 때 복구 경로"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1282,6 +1445,311 @@
       "publisher": "ヌーラボ",
       "summary": "Backlog 에 문서 기능이 생기기까지.",
       "date": "2024-12-20"
+    },
+    {
+      "title": "Backlog AIアシスタント",
+      "url": "https://backlog.com/ja/lp-ai-assistant/",
+      "publisher": "ヌーラボ",
+      "summary": "Backlog 에 쌓인 과제·활동을 보고 진척·지연 파악, 우선순위, 리스크, 보고서 작성을 돕는 AI 어시스턴트. 대상 요금제에는 조직 단위로 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 모자라면 추가로 산다. 정기 실행·장시간 처리 재개·사용자별 사용량 확인 등을 개발 검토 중이라고 적는다. 어떤 모델을 쓰는지는 밝히지 않는다."
+    },
+    {
+      "title": "BacklogのMCPサーバーを公開しました",
+      "url": "https://nulab.com/ja/blog/backlog/released-backlog-mcp-server/",
+      "publisher": "ヌーラボ",
+      "date": "2025-05-07",
+      "summary": "생성 AI 팀이 Backlog MCP 서버를 GitHub 에 MIT 라이선스로 공개했다. Cline 같은 AI 에이전트가 자연어로 과제를 조회·생성한다. 공식 TypeScript 클라이언트(backlog-js)를 토대로 하고 Docker 배포를 우선했으며, 개발 자체도 AI 를 전면적으로 써서 했다."
+    },
+    {
+      "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+      "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+      "publisher": "ヌーラボ",
+      "date": "2026-12-01",
+      "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+    },
+    {
+      "title": "Backlog 料金プラン",
+      "url": "https://backlog.com/ja/pricing/",
+      "publisher": "ヌーラボ",
+      "summary": "2027년 1월 1일 이후 계약 기준 새 요금. 프리 0엔, 이코노미 월 21,000엔, 비즈니스 월 36,300엔, 프로페셔널 월 100,000엔(세금 별도, 연간 결제는 5% 할인). Backlog AI 어시스턴트는 비즈니스 이상에만 있고 프로페셔널은 쓸 수 있는 사용자를 따로 지정한다. 유료 AI 크레딧 팩이 따로 있다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "Backlog 의 느린 JOIN 을 인덱스가 먹는 새 테이블 하나로 — 무중단 이중 쓰기 이행",
+    "what": "Backlog 구독이 매출의 중심이고, 일부 사용자에게 극단적으로 느린 화면은 곧 해지 사유다. 세 테이블을 JOIN 하며 조건이 흩어져 인덱스를 걸 수 없던 SQL 을, 조건을 한 테이블에 모은 새 테이블로 옮겨 풀었다. 캐시나 다른 DB 를 더하지 않고 RDB 안에서 끝냈다.",
+    "domain": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다",
+    "proof": [
+      {
+        "text": "대상 SQL 의 AAS 를 **전체의 1 할 이하**로, 피크 때 DB 전체 AAS 를 **1~4 할** 낮췄다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "パフォーマンス向上のためのRDBテーブルリファクタリング事例",
+            "url": "https://nulab.com/ja/blog/nulab/2024-backlog-rdb-table-refactoring/",
+            "publisher": "ヌーラボ",
+            "date": "2024-12-06",
+            "summary": "세 테이블 JOIN 으로 인덱스가 먹지 않던 Backlog 의 느린 SQL 을 새 테이블 하나로 옮겨 해결 — 대상 SQL 의 AAS 를 전체의 1 할 이하로, 피크 DB AAS 를 1~4 할 낮췄다."
+          }
+        ]
+      },
+      {
+        "text": "속도 개선이 Backlog 해지율 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "흩어진 조건을 한 테이블로",
+        "detail": "SQL 을 정밀히 보고 인덱스가 먹도록 새 테이블 설계",
+        "domain": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다"
+      },
+      {
+        "name": "옛 · 새 테이블에 함께 쓰기",
+        "detail": "Writer 부하가 높지 않아 가능한 무중단 이행",
+        "domain": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다"
+      },
+      {
+        "name": "DB 부하를 보며 과거 데이터 복사",
+        "detail": "복사가 끝나면 읽기 대상을 플래그로 바꾼다",
+        "domain": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다"
+      },
+      {
+        "name": "캐시보다 RDB 인덱스 먼저",
+        "detail": "캐시는 복잡해지기 쉽다 — 나중에 옮겨도 헛되지 않는 쪽을 먼저"
+      }
+    ],
+    "point": "새 기술을 얹지 않고 **테이블 구조를 고쳐** 푼 것, 그리고 되돌릴 수 있게 옮긴 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "Backlog 의 오래된 Perl · Apache 를 Go 로 — 파일 · Git 기능을 멈추지 않고 옮기고 관측한다",
+      "problem": "오래된 Apache + Perl WebDAV 가 책임이 엉켜 고치기 어렵고, 스토리지 개선을 막는다",
+      "solution": "Go 로 이식하되 읽기는 단계적 · 쓰기는 신중히, ADR · Go/No-Go 기준으로 출시",
+      "change": "파일 기능을 스스로 고칠 수 있게 됨",
+      "revenue": "Backlog 파일 · Git 기능 유지 → 구독 지킴",
+      "stream": "Backlog 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "Backlog 를 느리게 하는 SQL 을 테이블 구조부터 고친다",
+      "problem": "특정 엔드포인트가 일부 사용자에게 극단적으로 느리다",
+      "solution": "인덱스가 먹는 새 테이블 + 이중 쓰기 무중단 이행",
+      "change": "대상 SQL AAS 1 할 이하 · 피크 DB AAS 1~4 할 감소(회사 발표)",
+      "revenue": "불만 · 해지 ↓ → 구독 유지",
+      "stream": "Backlog 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "パフォーマンス向上のためのRDBテーブルリファクタリング事例",
+          "url": "https://nulab.com/ja/blog/nulab/2024-backlog-rdb-table-refactoring/",
+          "publisher": "ヌーラボ",
+          "date": "2024-12-06",
+          "summary": "세 테이블 JOIN 으로 인덱스가 먹지 않던 Backlog 의 느린 SQL 을 새 테이블 하나로 옮겨 해결 — 대상 SQL 의 AAS 를 전체의 1 할 이하로, 피크 DB AAS 를 1~4 할 낮췄다."
+        }
+      ]
+    },
+    {
+      "domain": "누랩 계정 — 비밀번호를 잊은 순간을 패스키로 바꾸는 기회로",
+      "problem": "비밀번호를 잊는 순간이 스트레스이고, 패스키 등록이 늘지 않는다",
+      "solution": "재설정 완료 직후 선택적 패스키 생성",
+      "change": "패스키 등록률 상승(회사 설명)",
+      "revenue": "계정 보안 ↑ → Nulab Pass 등 보안 · 거버넌스 신뢰",
+      "stream": "Cacoo · Nulab Pass · Flowbase 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Backlog AI 어시스턴트를 상위 요금제에 넣고 크레딧으로 쓰게 하지만 어떤 모델인지는 밝히지 않는다 — 사내 개발은 Claude Code · Cursor Agent 여럿에게 나눠 맡긴다.",
+    "agent": {
+      "type": "프로젝트 관리 AI 어시스턴트(Backlog AI アシスタント)",
+      "loop": "질문 → Backlog 에 쌓인 과제 · 활동 참조 → 진척 · 지연 · 리스크 요약이나 보고서 → 쓸 때마다 조직 크레딧 차감",
+      "harness": "Backlog 안 자체 화면 — 뒤의 모델 · 프레임워크는 밝히지 않았다. 바깥 에이전트용 MCP 서버는 오픈소스로 공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Backlog AIアシスタント",
+          "url": "https://backlog.com/ja/lp-ai-assistant/",
+          "publisher": "ヌーラボ",
+          "summary": "Backlog 에 쌓인 과제·활동을 보고 진척·지연 파악, 우선순위, 리스크, 보고서 작성을 돕는 AI 어시스턴트. 대상 요금제에는 조직 단위로 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 모자라면 추가로 산다. 정기 실행·장시간 처리 재개·사용자별 사용량 확인 등을 개발 검토 중이라고 적는다. 어떤 모델을 쓰는지는 밝히지 않는다."
+        },
+        {
+          "title": "BacklogのMCPサーバーを公開しました",
+          "url": "https://nulab.com/ja/blog/backlog/released-backlog-mcp-server/",
+          "publisher": "ヌーラボ",
+          "date": "2025-05-07",
+          "summary": "생성 AI 팀이 Backlog MCP 서버를 GitHub 에 MIT 라이선스로 공개했다. Cline 같은 AI 에이전트가 자연어로 과제를 조회·생성한다. 공식 TypeScript 클라이언트(backlog-js)를 토대로 하고 Docker 배포를 우선했으며, 개발 자체도 AI 를 전면적으로 써서 했다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Backlog AI 어시스턴트 모델",
+        "role": "과제 요약 · 진척 분석 · 보고서",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Backlog AIアシスタント",
+            "url": "https://backlog.com/ja/lp-ai-assistant/",
+            "publisher": "ヌーラボ",
+            "summary": "Backlog 에 쌓인 과제·활동을 보고 진척·지연 파악, 우선순위, 리스크, 보고서 작성을 돕는 AI 어시스턴트. 대상 요금제에는 조직 단위로 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 모자라면 추가로 산다. 정기 실행·장시간 처리 재개·사용자별 사용량 확인 등을 개발 검토 중이라고 적는다. 어떤 모델을 쓰는지는 밝히지 않는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code · Cursor Agent",
+        "role": "사내 조사 · 구현 · 리뷰 분담",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "Anthropic · Cursor",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+            "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+            "publisher": "ヌーラボ",
+            "date": "2026-12-01",
+            "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "제품에 쌓인 과제 데이터를 맥락으로 넣는 어시스턴트를 상위 요금제에 묶는다",
+      "바깥 에이전트용으로는 공식 클라이언트 위에 MCP 서버를 오픈소스로 낸다",
+      "사내에서는 리뷰를 구현과 다른 종류의 에이전트에 맡긴다"
+    ],
+    "money": {
+      "unit": "요금제 구독 + 매달 주는 AI 크레딧(모자라면 추가 구매)",
+      "price": [
+        {
+          "text": "Backlog AI 어시스턴트는 비즈니스(월 36,300엔, 세금 별도)와 프로페셔널(월 100,000엔) 요금제에만 있다. 프리 · 이코노미(월 21,000엔)에는 없다. 2027년 1월 1일 이후 계약 기준.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Backlog 料金プラン",
+              "url": "https://backlog.com/ja/pricing/",
+              "publisher": "ヌーラボ",
+              "summary": "2027년 1월 1일 이후 계약 기준 새 요금. 프리 0엔, 이코노미 월 21,000엔, 비즈니스 월 36,300엔, 프로페셔널 월 100,000엔(세금 별도, 연간 결제는 5% 할인). Backlog AI 어시스턴트는 비즈니스 이상에만 있고 프로페셔널은 쓸 수 있는 사용자를 따로 지정한다. 유료 AI 크레딧 팩이 따로 있다."
+            }
+          ]
+        },
+        {
+          "text": "조직에 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 다 쓰면 유료 크레딧 팩을 산다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Backlog AIアシスタント",
+              "url": "https://backlog.com/ja/lp-ai-assistant/",
+              "publisher": "ヌーラボ",
+              "summary": "Backlog 에 쌓인 과제·활동을 보고 진척·지연 파악, 우선순위, 리스크, 보고서 작성을 돕는 AI 어시스턴트. 대상 요금제에는 조직 단위로 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 모자라면 추가로 산다. 정기 실행·장시간 처리 재개·사용자별 사용량 확인 등을 개발 검토 중이라고 적는다. 어떤 모델을 쓰는지는 밝히지 않는다."
+            },
+            {
+              "title": "Backlog 料金プラン",
+              "url": "https://backlog.com/ja/pricing/",
+              "publisher": "ヌーラボ",
+              "summary": "2027년 1월 1일 이후 계약 기준 새 요금. 프리 0엔, 이코노미 월 21,000엔, 비즈니스 월 36,300엔, 프로페셔널 월 100,000엔(세금 별도, 연간 결제는 5% 할인). Backlog AI 어시스턴트는 비즈니스 이상에만 있고 프로페셔널은 쓸 수 있는 사용자를 따로 지정한다. 유료 AI 크레딧 팩이 따로 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 호출료 — 모델과 단가는 비공개",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Backlog AIアシスタント",
+              "url": "https://backlog.com/ja/lp-ai-assistant/",
+              "publisher": "ヌーラボ",
+              "summary": "Backlog 에 쌓인 과제·활동을 보고 진척·지연 파악, 우선순위, 리스크, 보고서 작성을 돕는 AI 어시스턴트. 대상 요금제에는 조직 단위로 매달 Backlog AI 크레딧을 주고 쓸 때마다 깎으며, 모자라면 추가로 산다. 정기 실행·장시간 처리 재개·사용자별 사용량 확인 등을 개발 검토 중이라고 적는다. 어떤 모델을 쓰는지는 밝히지 않는다."
+            }
+          ]
+        }
+      ],
+      "margin": "크레딧으로 사용량 상한을 두어 모델 원가가 정액 요금을 넘지 않게 하고, 넘으면 추가 판매로 받는다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "비즈니스 36,300엔 − 이코노미 21,000엔 = 월 15,300엔 차이 — AI 말고 다른 기능도 함께 오르므로 AI 만의 값은 아니다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Backlog 料金プラン",
+              "url": "https://backlog.com/ja/pricing/",
+              "publisher": "ヌーラボ",
+              "summary": "2027년 1월 1일 이후 계약 기준 새 요금. 프리 0엔, 이코노미 월 21,000엔, 비즈니스 월 36,300엔, 프로페셔널 월 100,000엔(세금 별도, 연간 결제는 5% 할인). Backlog AI 어시스턴트는 비즈니스 이상에만 있고 프로페셔널은 쓸 수 있는 사용자를 따로 지정한다. 유료 AI 크레딧 팩이 따로 있다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 를 상위 요금제로 올라가는 이유로 쓰고, 사용량은 크레딧으로 묶는다"
+      ]
+    },
+    "process": {
+      "summary": "사령탑이 분담표 → 사람이 한 번 승인 → 담당끼리 구현 · API 합의 → 다른 종류 에이전트가 리뷰 → 결과 검증 → 브라우저로 확인해 보고",
+      "kind": "SaaS 회사(개발에 AI)",
+      "steps": [
+        {
+          "name": "분담표",
+          "what": "사령탑 에이전트가 페인 · 역할 · 범위 · 위임 이유 · 에이전트 종류 · 모델을 적는다",
+          "gate": "사람 승인 전에는 아무것도 하지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+              "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+              "publisher": "ヌーラボ",
+              "date": "2026-12-01",
+              "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+            }
+          ]
+        },
+        {
+          "name": "구현",
+          "what": "담당 에이전트들이 나눠 구현하고 API 약속은 서로 직접 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+              "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+              "publisher": "ヌーラボ",
+              "date": "2026-12-01",
+              "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+            }
+          ]
+        },
+        {
+          "name": "교차 리뷰",
+          "what": "구현과 다른 종류의 에이전트가 리뷰하고, 고치지 않는 지적에는 이유를 돌려준다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+              "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+              "publisher": "ヌーラボ",
+              "date": "2026-12-01",
+              "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+            }
+          ]
+        },
+        {
+          "name": "검증 · 보고",
+          "what": "결과를 그대로 믿지 않고 확인한 뒤 브라우저로 동작을 보고 보고한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "人が見るのは分担表だけ。herdrで複数のエージェントに実装とレビューを任せる",
+              "url": "https://nulab.com/ja/blog/nulab/herdr-delegate-to-agents/",
+              "publisher": "ヌーラボ",
+              "date": "2026-12-01",
+              "summary": "AI 통합 유닛이 Claude Code·Cursor Agent 같은 코딩 에이전트 여럿을 herdr 터미널 작업 공간에 띄워 조사·구현·리뷰를 나누는 Claude Code 스킬을 만들었다. 사령탑이 분담표를 보여 주고 사람 승인 전에는 아무것도 하지 않으며, 리뷰는 구현과 다른 종류의 에이전트에 맡기고, 담당끼리 직접 API 를 합의하고, 결과는 그대로 믿지 않고 검증한 뒤 브라우저로 확인해 보고한다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 분담표를 한 번 본다. 통괄과 최종 판단은 사령탑 에이전트가 쥔다."
+    }
+  }
 }

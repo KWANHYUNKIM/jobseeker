@@ -1,0 +1,2806 @@
+{
+ "slug": "furiosaai",
+ "name": "퓨리오사AI",
+ "name_en": "FuriosaAI",
+ "country": "KR",
+ "category": "기타",
+ "status": "done",
+ "updated_at": "2026-12-23",
+ "domain": "furiosa.ai",
+ "one_liner": "180W 공랭 추론 칩을 파는 회사 — 행렬곱 대신 텐서 축약을 일의 단위로 삼고, 와트당 토큰으로 GPU 옆자리를 판다",
+ "business_model": "AI 추론 전용 칩 RNGD 를 PCIe 카드와 8장짜리 서버(NXT RNGD Server)로 판다. 고객은 GPU 를 버리지 않는다 — 업스테이지는 H200 옆에, LG 는 기존 GPU 인프라 옆에, 삼성SDS 는 GPU 인스턴스 옆에 RNGD 를 놓았다. 그래서 회사가 내세우는 숫자는 절대 속도가 아니라 같은 전력에서 나오는 토큰 수다. 앞서 본 Cerebras 가 웨이퍼 한 장으로 남보다 빠른 속도를 팔았다면, 퓨리오사는 기존 공랭 데이터센터의 전력 한도 안에서 더 많은 사용자를 받는 효율을 판다.\n\n칩을 사는 경로는 둘이다. 직접 카드 · 서버를 들이는 기업 · 연구소(LG AI연구원)와 모델 회사(업스테이지), 그리고 클라우드 사업자가 RNGD 를 인스턴스로 다시 파는 경로(삼성SDS 의 NPUaaS)다. 모델은 직접 만들지 않는다. 고객이 가진 오픈 모델 · 자체 모델을 RNGD 에서 돌리게 하는 컴파일러와 서빙 엔진(Furiosa SDK)을 함께 주고, 그 SDK 를 분기마다 내는 것이 칩 판매를 받친다. 2026년 10월 시리즈 D 로 6억 2천만 달러(기업가치 29억 달러)를 받았고, 올해 카드 2만 장을 생산한다고 밝혔다.\n\n**요금** — 공개 가격표가 없다. RNGD 카드와 NXT RNGD 서버 페이지는 가격 대신 영업 문의(Talk to sales)와 평가 접근 신청(베어메탈 또는 OpenAI 호환 API 엔드포인트)만 둔다. 삼성SDS 의 NPUaaS 는 카드 1 · 2 · 4 · 8 장 단위 구독이지만, 이번에 연 페이지에는 시간당 단가가 없었다. 공개된 것은 제품 사양(카드 180W · FP8 512 TFLOPS, 서버 3kW · 4 PFLOPS)과 효율 비교(H200 대비 1.3배, A100 대비 2.3배, RTX PRO 6000 대비 kW 당 처리량 1.66배)뿐이다.",
+ "products": [
+  "Furiosa RNGD PCIe Card",
+  "Furiosa NXT RNGD Server",
+  "Furiosa SDK (Furiosa-LLM · 컴파일러 · TCL)",
+  "Samsung SDS NPUaaS (파트너 상품)"
+ ],
+ "revenue_streams": [
+  {
+   "name": "RNGD 카드 · NXT RNGD 서버 판매",
+   "how": "180W PCIe 카드와 카드 8장 · 3kW 서버를 기업 · 모델 회사 · 데이터센터에 판다. 가격은 공개하지 않고 영업 문의로 받는다. 2026년 생산량은 2만 장.",
+   "amount": "가격 비공개(영업 문의)",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Furiosa RNGD PCIe Card",
+     "url": "https://furiosa.ai/rngd",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+    },
+    {
+     "title": "Furiosa NXT RNGD Server",
+     "url": "https://furiosa.ai/nxt-rngd-server",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+    },
+    {
+     "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+     "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-10-28",
+     "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+    }
+   ]
+  },
+  {
+   "name": "클라우드 사업자를 통한 NPU 구독(NPUaaS)",
+   "how": "삼성SDS 가 SCP 에서 RNGD 를 카드 1 · 2 · 4 · 8 장 단위 구독 인스턴스로 판다. 퓨리오사는 서버를 공급하고 클라우드가 과금한다. 구독 단가는 이번에 연 페이지에 없다.",
+   "amount": "구독 단가 비공개",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+     "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-07",
+     "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+    },
+    {
+     "title": "Samsung SDS Officially Launches Korean NPU-Based NPUaaS",
+     "url": "https://www.samsungsds.com/en/news/1295097_5252.html",
+     "publisher": "Samsung SDS 뉴스",
+     "date": "",
+     "summary": "삼성SDS 가 RNGD 기반 NPUaaS 를 SCP 에 출시. 서버를 사지 않고 구독으로 쓰며 NPU 를 1 · 2 · 4 · 8 개 고른다. 기존 GPUaaS 에 더해진 상품이고 공공 고객용 소버린 클라우드에도 제공."
+    }
+   ]
+  }
+ ],
+ "domain_map": {
+  "title": "모델 하나가 와트당 토큰이 되기까지",
+  "question": "고객의 모델은 어디서 칩의 언어로 바뀌고, 어디서 돈이 되나?",
+  "code": "flowchart LR\n  M[\"<b>고객 모델</b><br/>• Solar · EXAONE<br/>• Qwen · gpt-oss\"]:::list --> Q[\"<b>사후 양자화</b><br/>• FP8 · NVFP4\"]:::list\n  Q --> T[\"<b>TCL 커널 · 컴파일러</b>\"]\n  T --> X[\"<b>FXB 번들</b>\"]\n  X --> S[\"<b>Furiosa-LLM</b><br/>• OpenAI 호환 서버\"]:::list\n  S --> C[\"<b>RNGD 카드</b><br/>• 180W · TCP\"]:::accent\n  C --> SV[\"<b>NXT 서버 3kW</b>\"]\n  SV -->|\"직접 판매\"| B1[\"<b>기업 · 모델 회사</b>\"]\n  SV -->|\"클라우드 경유\"| B2[\"<b>NPUaaS 구독</b>\"]"
+ },
+ "signature": {
+  "name": "와트당 토큰 — 180W 공랭 카드 8장으로 GPU 랙의 전력 안에 들어간다",
+  "what": "퓨리오사가 파는 것은 빠른 칩이 아니라 같은 전력에서 더 많은 사용자다. 텐서 축약을 일의 단위로 삼아 데이터 이동을 줄인 칩을 3kW 공랭 서버로 묶어, 시설 개조 없이 GPU 옆에 놓게 했다. 삼성SDS · 업스테이지 · LG 가 산 이유가 모두 같은 전력 대비 효율로 적혀 있다.",
+  "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러",
+  "proof": [
+   {
+    "text": "업스테이지 Solar Pro 3 운영 서빙에서 같은 지연 목표로 H200 대비 와트당 성능 1.3배",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+      "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-09",
+      "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+     }
+    ]
+   },
+   {
+    "text": "LG EXAONE 32B급 FP8 에서 A100 서버 대비 와트당 성능 2.3배",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Scaling EXAONE Across Generations with One Inference Platform",
+      "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-09",
+      "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+     }
+    ]
+   },
+   {
+    "text": "Qwen3-32B 사용자당 37 tok/s 에서 RTX PRO 6000 대비 kW 당 처리량 1.66배(회사 측정)",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Furiosa NXT RNGD Server",
+      "url": "https://furiosa.ai/nxt-rngd-server",
+      "publisher": "FuriosaAI",
+      "date": "",
+      "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+     }
+    ]
+   },
+   {
+    "text": "효율이 매출을 얼마나 끌었는지는 공개하지 않았다",
+    "confidence": "unknown",
+    "sources": []
+   }
+  ],
+  "recipe": [
+   {
+    "name": "텐서 축약 칩 + 정적 계획 컴파일러",
+    "detail": "SRAM 재사용으로 데이터 이동 감소 — TCP · Furiosa Compiler",
+    "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러"
+   },
+   {
+    "name": "블록 조립 커널 언어와 재사용 번들",
+    "detail": "새 모델을 빨리 올리고 미세조정 변형은 재컴파일 없이 — TCL · FXB",
+    "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러"
+   },
+   {
+    "name": "NPU 를 놀리지 않는 스케줄러",
+    "detail": "오버랩 스케줄링 · 프로파일 기반 배칭 · 3층 KV 캐시 — Furiosa-LLM",
+    "domain": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급"
+   },
+   {
+    "name": "OpenAI 호환 · 장치 패스스루",
+    "detail": "엔드포인트 하나 · 클라우드 VM 에 그대로",
+    "domain": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급"
+   }
+  ],
+  "point": "= 칩의 단위를 모델의 단위에 맞추고, 남는 일은 컴파일러와 스케줄러가 진다."
+ },
+ "money_chain": [
+  {
+   "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러",
+   "problem": "GPU 는 데이터 재배치에 전력을 쓰고, 새 모델이 나오면 전용 칩은 늦게 돈다",
+   "solution": "텐서 축약 칩 + 정적 계획 컴파일러, 블록 조립 커널과 재사용 번들",
+   "change": "180W 안에서 같은 토큰을 내고, 고객의 새 모델 세대가 SDK 릴리스에 맞춰 올라간다",
+   "revenue": "카드 · 서버 판매의 근거(와트당 효율)",
+   "stream": "RNGD 카드 · NXT RNGD 서버 판매",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Architecture TCP — FuriosaAI",
+     "url": "https://furiosa.ai/architecture",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+    },
+    {
+     "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-06-30",
+     "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+    },
+    {
+     "title": "Scaling EXAONE Across Generations with One Inference Platform",
+     "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+    }
+   ]
+  },
+  {
+   "domain": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급",
+   "problem": "고객은 GPU 를 버리지 않고, 앱 · 클라우드 운영을 바꾸기 싫어한다",
+   "solution": "OpenAI 호환 서버, 공랭 3kW 서버, 장치 패스스루로 클라우드 인스턴스화",
+   "change": "엔드포인트 하나로 전환, 삼성SDS 가 GPU 인스턴스 옆에 NPU 를 같은 과금으로 판다",
+   "revenue": "클라우드 사업자의 서버 구매 · 증설",
+   "stream": "클라우드 사업자를 통한 NPU 구독(NPUaaS)",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+     "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-07",
+     "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+    },
+    {
+     "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+     "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+    }
+   ]
+  }
+ ],
+ "domains": [
+  {
+   "name": "모델의 모양대로 짠 칩 — TCP 와 컴파일러",
+   "why": "칩 구조(TCP)와 그 위의 컴파일러 · 커널 언어(TCL) · 번들(FXB)은 회사가 처음부터 함께 만들었다고 말하고, 같은 기본 연산(텐서 축약)을 공유한다. 칩 사양만 떼어 보면 왜 컴파일러가 실행 순서를 다 정하는지 설명이 안 되므로 한 경계로 둔다. 앞서 본 Cerebras 가 메모리 배치(가중치를 웨이퍼에 붙박기)로 칩을 정의했다면, 퓨리오사는 연산 단위로 칩을 정의한다.",
+   "tech": [
+    {
+     "tech": "텐서 축약 기반 TCP",
+     "solves": "데이터 이동을 줄여 와트당 성능을 올린다 — 피연산자를 SRAM 에 두고 다차원 연산을 그대로 실행.",
+     "limits": "정적 계획이라 실행 중 모양 변화에 약하다. 모양마다 실행 파일을 여러 개 만들고, 컴파일러 탐색으로 메운다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Architecture TCP — FuriosaAI",
+       "url": "https://furiosa.ai/architecture",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+      },
+      {
+       "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+       "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+       "publisher": "Furiosa Docs",
+       "date": "",
+       "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+      }
+     ]
+    },
+    {
+     "tech": "TCL + furiosa-kernels",
+     "solves": "새 모델 지원을 블록 조립으로 바꿔, 일의 양이 모델 수가 아니라 블록 수에 비례하게 한다.",
+     "limits": "정말 새로운 연산은 여전히 커널을 써야 하고, 고객은 새 언어를 배워야 한다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-06-30",
+       "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+      }
+     ]
+    },
+    {
+     "tech": "FXB 아키텍처 지문",
+     "solves": "같은 구조의 미세조정 모델을 다시 컴파일하지 않고 바로 띄운다.",
+     "limits": "지문 필드가 하나라도 다르면 다시 빌드한다. 지원 계열 밖의 구조는 다음 SDK 를 기다린다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-06-30",
+       "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+      },
+      {
+       "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-16",
+       "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+      }
+     ]
+    }
+   ],
+   "features": [
+    "tcp-tensor-contraction",
+    "tcl-fxb"
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/furiosaai/tcp-approach.webp",
+     "caption": "**신경망의 계산은 결국 텐서 축약** — 층 안의 가중합 하나를 확대해 트랜스포머 계산의 99.7% 가 축약이라고 적고, 그것을 칩이 그대로 받는 그림",
+     "source": {
+      "title": "Architecture TCP — FuriosaAI",
+      "url": "https://furiosa.ai/architecture",
+      "publisher": "FuriosaAI",
+      "date": "",
+      "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/tcp-data-movement.webp",
+     "caption": "**TCP 와 GPU 의 데이터 길** — 왼쪽 TCP 는 SRAM 에서 연산 단위로 바로 흘리고, 오른쪽 GPU 는 스레드 · 레지스터 · L1 · L2 · HBM 사이를 여러 번 오간다",
+     "source": {
+      "title": "Architecture TCP — FuriosaAI",
+      "url": "https://furiosa.ai/architecture",
+      "publisher": "FuriosaAI",
+      "date": "",
+      "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/tcp-compiler.webp",
+     "caption": "**컴파일러가 고르는 최적 경로** — 같은 연산이라도 입력 · 출력 배치에 따라 가동률 30~95%, 전력 70~200W 로 갈리고, 컴파일러가 그중 하나를 미리 고른다",
+     "source": {
+      "title": "Architecture TCP — FuriosaAI",
+      "url": "https://furiosa.ai/architecture",
+      "publisher": "FuriosaAI",
+      "date": "",
+      "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/tcp-sweet-spot.webp",
+     "caption": "**GPU 와 TPU 사이의 자리** — 세로축 프로그래밍 가능성, 가로축 전력 효율 위에 TCP 를 둘 사이에 놓은 회사의 위치 설명",
+     "source": {
+      "title": "Architecture TCP — FuriosaAI",
+      "url": "https://furiosa.ai/architecture",
+      "publisher": "FuriosaAI",
+      "date": "",
+      "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/sw-stack.webp",
+     "caption": "**Furiosa 소프트웨어 스택** — PyTorch · ONNX 아래 LLM 엔진, 컴파일러 · 런타임 · 압축기 · 프로파일러, 쿠버네티스 도구, 드라이버까지 층별 구성",
+     "source": {
+      "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+      "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+      "publisher": "Furiosa Docs",
+      "date": "",
+      "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "칩을 만드는 대신 '정적 계획 컴파일러'의 축소판을 만든다 — 작은 트랜스포머 층을 einsum(텐서 축약) 그래프로 표현",
+     "축약 하나에 대해 타일 크기 · 루프 순서 후보를 열거하고 메모리 이동량을 비용으로 계산",
+     "그래프 전체에서 층 사이 배치 변환이 적은 조합을 고른다",
+     "결과를 CPU · GPU 에서 실행해 실제 시간과 비용 모델을 견준다",
+     "컴파일 결과와 설정 지문을 묶은 캐시 파일을 만들어 같은 구조 모델에 재사용"
+    ],
+    "needs": [
+     "PyTorch · torch.fx",
+     "opt_einsum 또는 TVM · Triton",
+     "간단한 비용 모델",
+     "Hugging Face 모델 설정(config.json)"
+    ],
+    "difficulty": "상",
+    "korea": {
+     "status": "partial",
+     "note": "퓨리오사 자신이 한국 회사다. 국내에 다른 추론 NPU 회사(리벨리온 등)가 있는 것으로 알지만 이번에 그 회사 자료를 열어 구조를 견주지는 않았다.",
+     "examples": [
+      "리벨리온"
+     ]
+    },
+    "decide": [
+     "비용 모델에 무엇을 넣을지(메모리 이동 · 연산 · 융합)",
+     "탐색 범위를 어디까지 제한할지",
+     "지문에 넣을 설정 필드"
+    ],
+    "confidence": "inferred"
+   }
+  },
+  {
+   "name": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급",
+   "why": "서빙 엔진(Furiosa-LLM)과 서버 · 클라우드 공급은 둘 다 '고객이 GPU 를 쓰던 방식 그대로 NPU 를 쓰게 한다'는 같은 약속을 지킨다. API 호환이 없으면 클라우드 상품이 안 팔리고, 서버가 공랭 랙에 안 들어가면 엔진이 좋아도 설치가 안 된다. 그래서 한 경계로 둔다. 앞서 본 Fireworks 가 남의 GPU 위에서 소프트웨어로 속도를 판다면, 퓨리오사는 자기 칩 위에서 같은 소프트웨어 약속을 고객 GPU 옆에 놓는다.",
+   "tech": [
+    {
+     "tech": "OpenAI 호환 서버(Furiosa-LLM)",
+     "solves": "엔드포인트 하나만 바꿔 GPU 와 NPU 를 같은 인터페이스로 쓴다.",
+     "limits": "호환 필드(추론 내용 · 캐시 토큰)가 바뀔 때마다 따라가야 한다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+       "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+      },
+      {
+       "title": "Quick Start with Furiosa-LLM (Furiosa Docs)",
+       "url": "https://developer.furiosa.ai/latest/en/get_started/furiosa_llm.html",
+       "publisher": "Furiosa Docs",
+       "date": "",
+       "summary": "Furiosa-LLM 은 vLLM 호환 Python API 와 OpenAI 호환 서버를 준다. pip 로 설치하고 Hugging Face 의 furiosa-ai 저장소 모델(예: Llama 3.1 8B FP8)을 불러 쓴다. SDK 2026.4.1 기준."
+      }
+     ]
+    },
+    {
+     "tech": "오버랩 스케줄링 · 프로파일 기반 배칭",
+     "solves": "호스트 작업이 NPU 를 놀리는 틈을 줄여 처리량과 TPOT 을 개선.",
+     "limits": "TTFT 가 조금 늘고 첫 로드에 프로파일링 시간이 든다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-06-30",
+       "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+      },
+      {
+       "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-16",
+       "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+      }
+     ]
+    },
+    {
+     "tech": "OpenStack 장치 패스스루",
+     "solves": "기존 클라우드 가상화 층을 고치지 않고 카드를 VM 에 붙인다.",
+     "limits": "카드 1장이 최소 판매 단위다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+       "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-07",
+       "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+      }
+     ]
+    }
+   ],
+   "features": [
+    "furiosa-llm-serving",
+    "npuaas-dropin"
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/furiosaai/pg-decode-batching.webp",
+     "caption": "**프로파일 기반 디코드 배칭의 효과** — gpt-oss-120B 에서 ShareGPT 처리량 +22.68%, TPOT −16.00%, 무작위 · 혼합 길이 부하에서는 1% 안팎",
+     "source": {
+      "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+      "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+      "publisher": "FuriosaAI 블로그",
+      "date": "2026-10-16",
+      "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/scp-npuaas.webp",
+     "caption": "**삼성 클라우드 플랫폼 구성도** — 사용자가 인터넷 게이트웨이와 방화벽을 지나 VPC 안의 가속 서버에 닿고, 서버 생성 때 B300 · H100 · A100 과 함께 RNGD 를 고른다",
+     "source": {
+      "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+      "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-07",
+      "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+     }
+    },
+    {
+     "src": "/reveng/img/furiosaai/upstage-stack.webp",
+     "caption": "**업스테이지 서빙 층** — 포털 화면 아래 Solar Pro 3 모델, 그 아래 RNGD 인프라가 받치는 세 층 그림",
+     "source": {
+      "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+      "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-09",
+      "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "vLLM 같은 오픈 서빙 엔진 앞에 OpenAI 호환 게이트웨이를 둔다",
+     "레플리카 2개 이상에 프리픽스 해시 기반 + 대기 토큰 수 기반 점수 라우팅",
+     "GPU 메모리에서 밀려난 KV 를 호스트 메모리로 내리는 2층 캐시(LMCache 류)",
+     "두 종류 백엔드(예: 클라우드 GPU 두 종)를 같은 엔드포인트 뒤에 두고 트래픽 비율 조절",
+     "카드 단위 사용 시간 계량과 과금 기록"
+    ],
+    "needs": [
+     "vLLM 또는 SGLang",
+     "LMCache 또는 Mooncake",
+     "FastAPI · Envoy",
+     "Prometheus · Grafana",
+     "쿠버네티스"
+    ],
+    "difficulty": "중",
+    "korea": {
+     "status": "exists",
+     "note": "삼성SDS 가 RNGD 로 NPUaaS 를 상용화했다(이 기능의 사례 그 자체). 다른 국내 클라우드의 NPU 상품은 이번에 찾아보지 않았다.",
+     "examples": [
+      "삼성SDS SCP NPUaaS"
+     ]
+    },
+    "decide": [
+     "라우팅 점수의 지역성 · 부하 가중치",
+     "호스트 캐시 크기와 복사 정책",
+     "과금 최소 단위(카드 · 시간)"
+    ],
+    "confidence": "inferred"
+   }
+  }
+ ],
+ "features": [
+  {
+   "key": "tcp-tensor-contraction",
+   "name": "TCP — 행렬곱 대신 텐서 축약을 일의 단위로",
+   "short": "TCP 구조",
+   "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "추론 비용의 대부분은 계산이 아니라 데이터를 옮기는 데서 나온다고 회사는 본다. GPU 는 연산을 고정 크기 2차원 행렬곱으로 쪼개기 때문에 소프트웨어가 캐시와 레지스터 사이로 데이터를 계속 재배치하고, 그만큼 전력과 지연이 든다. 전력이 데이터센터의 실제 한도가 된 지금, 같은 와트에서 토큰을 더 내지 못하면 GPU 옆에 칩 하나를 더 들일 이유가 없다.",
+    "metrics": [
+     {
+      "label": "카드 한 장",
+      "value": "FP8 512 TFLOPS · HBM3 48GB(1.5TB/s) · SRAM 256MB · 180W",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa RNGD PCIe Card",
+        "url": "https://furiosa.ai/rngd",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+       },
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "label": "연산 묶음",
+      "value": "PE 8개 × 64 TFLOPS(FP8)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa RNGD PCIe Card",
+        "url": "https://furiosa.ai/rngd",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+       }
+      ]
+     },
+     {
+      "label": "공정 · 클럭",
+      "value": "TSMC 5nm · 1.0GHz",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "label": "양산",
+      "value": "2026년 1월 양산, 2026년 2만 장 생산",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "회사를 세울 때(2017)",
+     "thought": "AI 를 수십억 명에게 서빙하려면 새 칩이 필요하다고 봤다. 성능 · 효율 · 프로그래밍 가능성 셋을 다 채워야 하고, 새 모델마다 몇 달씩 커널을 손으로 다듬는 칩은 실패라는 기준을 세웠다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "학습까지 할지 정할 때",
+     "thought": "모델은 한 번 학습하고 수십억 번 돌린다. 효율이 협상 불가능한 곳은 추론이라는 판단이 학습 시장을 버리는 근거가 됐다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "칩의 기본 연산을 고를 때",
+     "thought": "행렬곱 단위로 잘게 쪼개면 하드웨어는 단순해지지만 그 사이의 재배치가 전력을 먹는다. 반대로 고정 크기 배열은 효율적이지만 모양이 들쭉날쭉한 추론에서는 놀고 있는 칸이 생긴다. 둘 사이 어딘가에 답이 있어야 했던 것으로 보인다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "텐서 축약(tensor contraction)",
+      "what": "여러 축을 한꺼번에 곱해 더하는 연산. 행렬곱은 그 2차원 특수형이다. 회사는 트랜스포머 계산의 99.7% 가 이것이라고 그림에 적는다."
+     },
+     {
+      "name": "PE(Processing Element)",
+      "what": "카드 하나에 8개, 각 64 TFLOPS(FP8). 여러 PE 를 묶어 텐서 병렬 그룹으로 쓴다."
+     },
+     {
+      "name": "슬라이스(slice)",
+      "what": "다시 구성할 수 있는 연산 묶음. 컴파일러가 데이터가 흐르는 길을 바꿔 모양이 다른 텐서에도 가동률을 지킨다."
+     },
+     {
+      "name": "온칩 SRAM 256MB",
+      "what": "피연산자를 머물게 하는 곳. 데이터가 HBM 으로 덜 오가게 한다."
+     },
+     {
+      "name": "HBM3 48GB",
+      "what": "가중치와 KV 캐시가 사는 곳. 1.5TB/s."
+     }
+    ],
+    "invariants": [
+     "칩의 실행은 결정적이다 — 그래서 병렬화와 데이터 경로를 컴파일 시점에 정할 수 있다.",
+     "한 번 SRAM 에 올린 피연산자는 쓸 만큼 쓰고 내린다 — HBM 왕복이 와트당 성능의 가장 큰 손잡이다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "모델의 각 층을 텐서 축약으로 본다",
+      "why": "칩과 모델이 같은 단위를 쓰면 그 사이의 번역 손실이 준다."
+     },
+     {
+      "step": "컴파일러가 그래프 전체를 하나의 최적화 문제로 푼다",
+      "why": "층 하나씩이 아니라 층 사이의 데이터 이동까지 줄이려고."
+     },
+     {
+      "step": "입력 · 출력 배치와 연산 방식의 조합을 정해진 범위 안에서 찾는다",
+      "why": "회사 그림은 같은 연산이 배치에 따라 가동률 30~95% 로 갈리는 것을 보여 준다."
+     },
+     {
+      "step": "슬라이스의 데이터 길을 그 조합에 맞게 구성한다",
+      "why": "고정 배열이 아니라서 모양마다 다시 맞출 수 있다."
+     },
+     {
+      "step": "피연산자를 SRAM 에 두고 결정적으로 실행한다",
+      "why": "실행 중 하드웨어가 캐시를 추측할 일이 없다."
+     },
+     {
+      "step": "칩 하나에 안 들어가는 모델은 PE · 카드를 텐서 병렬로 묶는다",
+      "why": "K-EXAONE 236B 는 카드 4장 · PE 32개를 한 그룹으로 쓴다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "하드웨어 · 소프트웨어가 공유할 일의 단위는?",
+      "chosen": "텐서 축약을 1급 원소로",
+      "alternatives": [
+       "GPU 식 고정 크기 2차원 행렬곱 타일",
+       "TPU 식 고정 시스톨릭 배열"
+      ],
+      "tradeoff": "CUDA 로 쌓인 커널 생태계를 그대로 못 쓰고, 컴파일러 · 커널 언어를 직접 다 만들어야 한다. 회사가 SDK 를 분기마다 내야 하는 이유가 여기서 나온다(추정).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Architecture TCP — FuriosaAI",
+        "url": "https://furiosa.ai/architecture",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+       },
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     },
+     {
+      "question": "실행 순서를 누가 정하나?",
+      "chosen": "컴파일 시점에 정적으로 계획",
+      "alternatives": [
+       "하드웨어 캐시와 동적 스레드 스케줄링"
+      ],
+      "tradeoff": "실행 중에 모양이 바뀌면 대응할 수 없어 모양마다 실행 파일을 따로 만든다 — 문서는 한 모델이 여러 실행 파일로 컴파일될 수 있다고 적는다. 컴파일 시간과 산출물 관리가 그 대가다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Architecture TCP — FuriosaAI",
+        "url": "https://furiosa.ai/architecture",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+       },
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       }
+      ]
+     },
+     {
+      "question": "모양이 다른 텐서를 어떻게 다 받나?",
+      "chosen": "다시 구성할 수 있는 슬라이스와 유연한 데이터 경로",
+      "alternatives": [
+       "한 가지 크기의 배열만"
+      ],
+      "tradeoff": "고정 배열보다 제어가 복잡하고, 좋은 경로를 찾는 일이 컴파일러 탐색으로 넘어간다(추정).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Architecture TCP — FuriosaAI",
+        "url": "https://furiosa.ai/architecture",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+       }
+      ]
+     },
+     {
+      "question": "학습까지 할 것인가?",
+      "chosen": "추론 전용",
+      "alternatives": [
+       "학습 · 추론 겸용"
+      ],
+      "tradeoff": "학습 시장을 통째로 포기한다. 칩을 파는 상대가 모델을 돌리는 쪽으로 좁아진다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     },
+     {
+      "question": "카드 전력 한도는?",
+      "chosen": "180W 공랭 PCIe",
+      "alternatives": [
+       "700W 급 고전력 · 액랭 가속기"
+      ],
+      "tradeoff": "카드 한 장의 절대 성능이 FP8 512 TFLOPS 에서 멈춘다. 큰 모델은 여러 장을 묶어야 하고, 회사도 사용자당 약 100 tok/s 까지를 목표 구간으로 둔다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa RNGD PCIe Card",
+        "url": "https://furiosa.ai/rngd",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+       },
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     },
+     {
+      "question": "가중치는 어디에 두나?",
+      "chosen": "HBM3 48GB + SRAM 256MB",
+      "alternatives": [
+       "웨이퍼 전체를 SRAM 으로(앞서 본 Cerebras)"
+      ],
+      "tradeoff": "가중치는 HBM 에서 읽어 오므로 디코드 속도는 1.5TB/s 대역폭에 묶인다(추정). 대신 일반 서버에 꽂히는 카드 크기를 지킨다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "question": "칩 하나를 여러 고객이 나눠 쓰게 할까?",
+      "chosen": "SR-IOV 로 2 · 4 · 8 개 인스턴스, 각자 전용 코어 · 대역폭",
+      "alternatives": [
+       "칩 단위로만 할당"
+      ],
+      "tradeoff": "쪼갤수록 인스턴스 하나의 코어와 대역폭이 작아진다. 대신 겹쳐 쓰는 작업끼리 지연이 서로 흔들리지 않는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "TSMC 5nm",
+      "role": "제조 공정",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "tech": "HBM3 두 개(48GB · 1.5TB/s)",
+      "role": "가중치 · KV 캐시",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "tech": "온칩 SRAM 256MB",
+      "role": "피연산자 재사용",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa RNGD PCIe Card",
+        "url": "https://furiosa.ai/rngd",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+       }
+      ]
+     },
+     {
+      "tech": "PCIe Gen5 x16 · SR-IOV",
+      "role": "호스트 연결 · 칩 분할",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "tech": "Furiosa Compiler",
+      "role": "그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "tcl-fxb",
+     "via": "같은 기본 연산",
+     "contract": "커널 언어 TCL 도 텐서 축약을 1급 원소로 두어, 칩의 단위가 그대로 소프트웨어의 단위가 된다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "furiosa-llm-serving",
+     "via": "컴파일된 실행 파일",
+     "contract": "서빙 엔진은 컴파일러가 만든 실행 파일을 런타임으로 올리고, 배치 크기마다 맞는 것을 고른다.",
+     "confidence": "inferred"
+    },
+    {
+     "to": "npuaas-dropin",
+     "via": "180W 전력 봉투",
+     "contract": "카드 8장이 3kW 서버 하나에 들어가 공랭 랙에 그대로 꽂힌다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "research": {
+    "papers": [
+     {
+      "title": "TCP: A Tensor Contraction Processor for AI Workloads",
+      "authors": "FuriosaAI",
+      "year": "2024",
+      "venue": "ISCA 2024",
+      "url": "https://ieeexplore.ieee.org/document/10609575",
+      "takeaway": "RNGD 의 일의 단위를 2차원 행렬곱 타일이 아니라 텐서 축약으로 잡은 근거 논문이다. 회사 문서가 RNGD 구조의 상세 근거로 직접 든다.",
+      "confidence": "confirmed"
+     }
+    ],
+    "hard_problems": [
+     {
+      "problem": "모델 구조가 바뀔 때마다 전용 칩의 효율을 지키는 것",
+      "why_hard": "비용 구조의 문제다. 칩은 설계에서 양산까지 몇 년이 걸리는데 모델 구조(MoE · 슬라이딩 윈도 · 4비트 형식)는 몇 달마다 바뀐다. 특정 구조에 맞출수록 효율은 오르고 수명은 줄어든다.",
+      "current_best": "연산 단위를 한 단계 일반화(텐서 축약)하고 나머지를 컴파일러로 넘긴다. 그 대가로 컴파일러와 커널 라이브러리를 계속 따라 고쳐야 한다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Architecture TCP — FuriosaAI",
+        "url": "https://furiosa.ai/architecture",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+       },
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     }
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "GPU 와 TCP 가 같은 층을 계산하는 방식",
+     "question": "왜 데이터 이동이 줄어드나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  subgraph G[\"GPU\"]\n    G1[\"<b>2차원 타일로 쪼갬</b>\"] --> G2[\"<b>캐시 · 레지스터 재배치</b>\"]:::quiet\n    G2 --> G3[\"<b>HBM 왕복</b>\"]:::quiet\n  end\n  subgraph T[\"TCP\"]\n    T1[\"<b>텐서 축약 그대로</b>\"] --> T2[\"<b>컴파일러가 배치 결정</b>\"]\n    T2 --> T3[\"<b>SRAM 에서 재사용</b>\"]:::accent\n  end\n  L[\"<b>모델의 한 층</b>\"] --> G1\n  L --> T1"
+    },
+    {
+     "title": "텐서 블록이 거치는 자리",
+     "question": "피연산자는 언제 HBM 으로 돌아가나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> HBM: 가중치 적재\n  HBM --> SRAM: 컴파일러가 정한 순서로 읽기\n  SRAM --> 연산: 슬라이스에 공급\n  연산 --> SRAM: <b>다음 축약에 재사용</b>\n  SRAM --> HBM: 다 쓴 결과만 기록\n  HBM --> [*]"
+    },
+    {
+     "title": "컴파일 계획이 맞지 않을 때",
+     "question": "정적 계획 밖의 입력이나 큰 모델은 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> B{\"컴파일된 모양 안?\"}\n  B -->|\"예\"| E[\"<b>그 실행 파일로 실행</b>\"]\n  B -->|\"아니오\"| K[\"<b>가까운 큰 모양으로</b><br/>• 패딩?\"]:::list\n  K --> E\n  M[\"<b>모델이 카드 하나보다 큼</b>\"]:::accent --> TP[\"<b>PE · 카드 텐서 병렬</b><br/>• 예: 카드 4장 · PE 32개\"]:::list\n  TP --> E"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Architecture TCP — FuriosaAI",
+     "url": "https://furiosa.ai/architecture",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+    },
+    {
+     "title": "Furiosa RNGD PCIe Card",
+     "url": "https://furiosa.ai/rngd",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+    },
+    {
+     "title": "FuriosaAI RNGD (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+    },
+    {
+     "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+    },
+    {
+     "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+     "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-10-28",
+     "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+    }
+   ]
+  },
+  {
+   "key": "tcl-fxb",
+   "name": "모델 올리기 — 새 구조를 블록 조립과 번들 하나로",
+   "short": "TCL · FXB",
+   "domain": "모델의 모양대로 짠 칩 — TCP 와 컴파일러",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "전용 칩의 약점은 새 모델이 나왔을 때 GPU 보다 늦게 돌아간다는 것이다. 고객(LG · 업스테이지)은 자기 모델의 새 세대를 내자마자 같은 서버에서 돌리기를 원했고, 그 속도가 곧 칩을 계속 사는 이유가 된다. 회사는 SDK 2026.3 을 한 마디로 '모델 올리기'라고 불렀다.",
+    "metrics": [
+     {
+      "label": "2026.3 에 새로 올린 계열",
+      "value": "Qwen3-VL · gpt-oss · Solar-Open · Qwen3 MoE · K-EXAONE",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "label": "2026년 SDK 주요 릴리스",
+      "value": "4번",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       },
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "label": "EXAONE 검증",
+      "value": "5개 모델(3.0 ~ 4.5, K-EXAONE 236B)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Scaling EXAONE Across Generations with One Inference Platform",
+        "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "옛 컴파일 경로를 돌아볼 때",
+     "thought": "PyTorch 모델을 TorchDynamo 로 잡아 ATen 연산 그래프로 바꾸면 행렬곱이 타일 · 곱 · 합으로 흩어진다. 컴파일러는 그것이 행렬곱이었다는 것을 다시 알아봐야 했고, 텐서 병렬 의도 같은 힌트를 붙일 자리도 없었다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "미세조정 모델이 쏟아질 때",
+     "thought": "고객은 같은 구조의 가중치만 바꾼 변형을 계속 만든다. 변형마다 다시 컴파일하면 고객이 기다린다. 컴파일 결과와 가중치를 떼어 놓아야 했다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "TCL 커널",
+      "what": "@tcl.kernel 로 쓴 선언형 Python 함수. 무엇을 계산할지만 적고 타일링 · 융합 · 배치는 컴파일러가 정한다."
+     },
+     {
+      "name": "furiosa-kernels",
+      "what": "어텐션 · MoE · 샘플러 · 비전 인코더 같은 TCL 블록 모음."
+     },
+     {
+      "name": "EDF",
+      "what": "TCL 커널이 컴파일된 실행 바이너리."
+     },
+     {
+      "name": "FXB(Furiosa Executable Bundle)",
+      "what": "컴파일된 커널과 메타데이터를 묶은 파일 하나. 가중치와 따로 산다."
+     },
+     {
+      "name": "아키텍처 지문",
+      "what": "구조와 커널을 정하는 설정값(은닉 크기 · 헤드 수 · 어휘 크기 · 양자화). 호환 판정의 열쇠."
+     }
+    ],
+    "invariants": [
+     "지문이 같으면 가중치가 달라도 같은 FXB 를 쓴다.",
+     "2026.4 부터 모든 지원 모델의 커널은 FXB 로만 배포된다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "새 구조에서 기존 블록(RMSNorm · Linear · MLP · 어텐션 · MoE)을 고른다",
+      "why": "모델 수가 아니라 블록 수에 비례해 일이 늘게 하려고."
+     },
+     {
+      "step": "정말 새로운 연산만 TCL 커널로 쓴다",
+      "why": "패딩 · 샤딩 · 집합 통신을 언어와 타입 수준에서 적는다."
+     },
+     {
+      "step": "컴파일러가 커널을 융합해 EDF 로 만든다",
+      "why": "여러 커널을 한 단위로 컴파일한다."
+     },
+     {
+      "step": "EDF 와 지문을 FXB 하나로 묶어 Hugging Face 에 올린다",
+      "why": "서빙 서버에서 컴파일하지 않고 바로 띄운다."
+     },
+     {
+      "step": "서빙 때 --fxb 경로 → 모델 저장소 안 FXB → 로컬 캐시 순으로 찾는다",
+      "why": "번들이 없는 미세조정 모델도 같은 지문 번들을 재사용."
+     },
+     {
+      "step": "맞는 번들이 없으면 fxb build 로 한 번 만들고 재사용한다",
+      "why": "지원 계열이면 고객이 기다리지 않는다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "모델을 무엇으로 잡나?",
+      "chosen": "텐서 축약을 1급 원소로 둔 커널 언어 TCL",
+      "alternatives": [
+       "TorchDynamo → ATen FX 그래프(옛 경로)"
+      ],
+      "tradeoff": "커널 작성자가 새 언어를 배워야 하고 지원 계열마다 블록을 직접 써야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "커널에 무엇을 적게 하나?",
+      "chosen": "무엇을 계산할지만(선언형)",
+      "alternatives": [
+       "스레드 배치와 동기화까지 적는 방식"
+      ],
+      "tradeoff": "아주 세밀한 제어가 필요하면 가상 ISA(vISA)까지 내려가야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       },
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     },
+     {
+      "question": "새 모델 지원을 무엇의 조합으로 만드나?",
+      "chosen": "여러 모델이 공유하는 블록",
+      "alternatives": [
+       "모델마다 따로 짠 그래프"
+      ],
+      "tradeoff": "정말 새로운 연산(새 어텐션 방식 등)은 여전히 손으로 써야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "병렬화 · 패딩 · 집합 통신을 어디에 적나?",
+      "chosen": "언어와 타입 수준",
+      "alternatives": [
+       "런타임 라이브러리 호출"
+      ],
+      "tradeoff": "언어가 무거워지고, 그 의미를 컴파일러가 끝까지 책임져야 한다(추정).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "컴파일 결과의 호환을 무엇으로 판정하나?",
+      "chosen": "아키텍처 지문",
+      "alternatives": [
+       "체크포인트(가중치) 단위"
+      ],
+      "tradeoff": "지문 필드 하나만 달라도(예: 어휘 크기) 번들을 다시 만들어야 한다. 대신 같은 구조의 미세조정 변형은 첫날부터 돈다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "커널과 가중치를 한 파일로 묶을까?",
+      "chosen": "따로 둔다(FXB 는 커널 · 메타데이터만)",
+      "alternatives": [
+       "가중치까지 묶은 산출물"
+      ],
+      "tradeoff": "배포 때 두 가지를 따로 맞춰 받아야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "question": "옛 산출물 형식을 언제까지 둘까?",
+      "chosen": "2026.4 에서 제거하고 FXB 로 완전 전환",
+      "alternatives": [
+       "두 형식 병행"
+      ],
+      "tradeoff": "업그레이드하는 고객은 깨지는 변경을 감수해야 한다 — 회사도 업그레이드 안내를 먼저 읽으라고 적는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "TCL(Tensor Contraction Language)",
+      "role": "선언형 Python 커널 언어",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "tech": "furiosa-kernels",
+      "role": "공유 블록 라이브러리",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "tech": "FXB · fxb CLI",
+      "role": "번들 빌드 · 다운로드 · 호환 확인",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "tech": "Hugging Face Hub(furiosa-ai)",
+      "role": "미리 컴파일한 번들 배포",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       },
+       {
+        "title": "Quick Start with Furiosa-LLM (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/get_started/furiosa_llm.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "Furiosa-LLM 은 vLLM 호환 Python API 와 OpenAI 호환 서버를 준다. pip 로 설치하고 Hugging Face 의 furiosa-ai 저장소 모델(예: Llama 3.1 8B FP8)을 불러 쓴다. SDK 2026.4.1 기준."
+       }
+      ]
+     },
+     {
+      "tech": "Furiosa Model Compressor",
+      "role": "사후 양자화(BF16 · FP8 등)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "tcp-tensor-contraction",
+     "via": "같은 기본 연산",
+     "contract": "TCL 커널은 TCP 가 실행하는 EDF 로 컴파일된다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "furiosa-llm-serving",
+     "via": "FXB 탐색 순서",
+     "contract": "furiosa-llm serve 가 FXB 를 찾아 올리고, 없으면 지원 계열에 한해 빌드한다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "npuaas-dropin",
+     "via": "모델 세대 교체",
+     "contract": "LG 는 새 EXAONE 마다 양자화 → 품질 회귀 시험 → 산출물 배포 순서를 SDK 릴리스에 맞춘다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "새 모델이 RNGD 에서 돌기까지",
+     "question": "새 구조 하나를 올리는 데 무엇을 새로 쓰나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  N[\"<b>새 모델 구조</b>\"] --> BL[\"<b>기존 블록 조립</b><br/>• 어텐션 · MoE<br/>• RMSNorm · MLP\"]:::list\n  N -->|\"새 연산만\"| K[\"<b>TCL 커널 작성</b>\"]\n  BL --> CP[\"<b>컴파일 · 융합</b>\"]\n  K --> CP\n  CP --> FX[\"<b>FXB</b><br/>• EDF + 지문\"]:::accent\n  FX --> HF[\"<b>Hugging Face 배포</b>\"]"
+    },
+    {
+     "title": "FXB 하나가 거치는 상태",
+     "question": "번들은 언제 다시 만들어지나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 빌드: fxb build\n  [*] --> 다운로드: fxb download\n  빌드 --> 캐시\n  다운로드 --> 캐시\n  캐시 --> 호환확인: fxb check\n  호환확인 --> 서빙: <b>지문 일치</b>\n  호환확인 --> 빌드: 지문 불일치\n  서빙 --> [*]"
+    },
+    {
+     "title": "맞는 번들이 없을 때",
+     "question": "서빙 서버가 번들을 못 찾으면 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  S[\"<b>furiosa-llm serve</b>\"] --> A{\"--fxb 지정?\"}\n  A -->|\"아니오\"| B{\"저장소에 FXB?\"}\n  B -->|\"아니오\"| C{\"캐시에 같은 지문?\"}\n  C -->|\"아니오\"| F{\"지원 계열?\"}\n  F -->|\"예\"| BD[\"<b>fxb build 한 번</b>\"]:::accent\n  F -->|\"아니오\"| X[\"<b>못 띄운다</b><br/>• 다음 SDK 대기\"]:::list\n  BD -->|\"재사용\"| C\n  A -->|\"예\"| OK[\"<b>서빙</b>\"]\n  B -->|\"예\"| OK\n  C -->|\"예\"| OK"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-06-30",
+     "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+    },
+    {
+     "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-10-16",
+     "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+    },
+    {
+     "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+    },
+    {
+     "title": "Scaling EXAONE Across Generations with One Inference Platform",
+     "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+    }
+   ]
+  },
+  {
+   "key": "furiosa-llm-serving",
+   "name": "Furiosa-LLM — NPU 가 쉬는 틈을 스케줄러가 메운다",
+   "short": "서빙 엔진",
+   "domain": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "칩이 좋아도 서빙 엔진이 NPU 를 놀리면 와트당 토큰은 안 나온다. 배치를 고르고 KV 블록을 잡고 프리픽스를 맞추는 일은 호스트 CPU 가 하는데, 그 사이 NPU 는 기다린다. 회사는 칩을 바꾸지 않고 소프트웨어 릴리스만으로 같은 카드의 효율을 올려 왔고, 고객은 추가 작업 없이 그 개선을 받는다.",
+    "metrics": [
+     {
+      "label": "SDK 2026.4 와트당 토큰(2026.3 대비)",
+      "value": "gpt-oss-120B +138%, gpt-oss-20B +57%, Qwen3-30B-A3B +43%(18개 모델에서 상승)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "label": "프로파일 기반 디코드 배칭",
+      "value": "ShareGPT 처리량 중앙값 +22.7%, TPOT −16.0%",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "label": "CPU top-k · top-p 거르기",
+      "value": "2.7 ~ 13.2배 빠름",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "label": "NPU 샘플링(Qwen3-MoE, 배치 128)",
+      "value": "순전파 → 샘플링 지연 1ms 넘던 것 → 약 200µs",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "짧은 디코드 단계를 들여다볼 때",
+     "thought": "디코드 한 번이 짧을수록 그 앞뒤의 CPU 작업(배치 짜기 · 블록 할당 · 프리픽스 대조)이 차지하는 몫이 커진다. NPU 를 빠르게 만들수록 오히려 호스트가 병목이 되는 구조였다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "프리픽스 캐시가 밀려날 때",
+     "thought": "방금 썼던 긴 문서 프리픽스가 NPU 메모리에서 밀려나면 다음 요청이 처음부터 다시 계산한다. 메모리 한 층만으로는 긴 문맥 서비스의 프리필 비용을 못 줄인다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "레플리카(DP worker)",
+      "what": "모델 한 벌을 올린 서빙 단위. 여러 개를 데이터 병렬로 둔다."
+     },
+     {
+      "name": "라딕스 트리 프리픽스 캐시",
+      "what": "공유 문맥의 KV 블록을 찾는 색인. 전역 어텐션과 슬라이딩 윈도 KV 가 같은 구조를 쓴다."
+     },
+     {
+      "name": "KV 캐시 3층",
+      "what": "L1 NPU DRAM · L2 호스트 메모리 · L3 외부 저장소(Mooncake)."
+     },
+     {
+      "name": "디코드 버킷",
+      "what": "문맥 길이가 다른 요청을 묶는 배치 칸. 실측 비용으로 고른다."
+     }
+    ],
+    "invariants": [
+     "같은 프리픽스는 L1 에 있는 만큼 쓰고 빠진 꼬리만 아래층에서 다시 올린다.",
+     "실험 기능(3층 캐시 · NPU 샘플링)은 기본으로 꺼져 있다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "OpenAI 호환 요청이 들어온다",
+      "why": "고객 앱을 고치지 않게."
+     },
+     {
+      "step": "DP 라우터가 프리픽스 지역성과 토큰 부하로 레플리카에 점수를 매긴다",
+      "why": "캐시가 있는 곳과 한가한 곳 사이의 균형."
+     },
+     {
+      "step": "레플리카가 라딕스 트리에서 프리픽스를 맞추고, 없는 꼬리는 L2 · L3 에서 다시 올린다",
+      "why": "재계산 대신 복사."
+     },
+     {
+      "step": "오버랩 스케줄러가 NPU 가 현재 배치를 도는 동안 다음 배치를 준비한다",
+      "why": "호스트 작업을 NPU 계산 뒤에 숨긴다."
+     },
+     {
+      "step": "프로파일로 잰 비용에 맞춰 디코드 배치와 버킷을 고른다",
+      "why": "추측이 아니라 실측으로."
+     },
+     {
+      "step": "샘플링을 CPU(SIMD 거르기) 또는 NPU 에서 하고 토큰을 흘려보낸다",
+      "why": "샘플링도 TPOT 의 임계 경로다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "고객에게 어떤 API 를 줄까?",
+      "chosen": "vLLM 호환 Python API + OpenAI 호환 서버",
+      "alternatives": [
+       "자체 전용 API"
+      ],
+      "tradeoff": "vLLM 과 OpenAI 쪽 필드(추론 내용 · 캐시 토큰 등)가 바뀔 때마다 따라 맞춰야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       },
+       {
+        "title": "Quick Start with Furiosa-LLM (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/get_started/furiosa_llm.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "Furiosa-LLM 은 vLLM 호환 Python API 와 OpenAI 호환 서버를 준다. pip 로 설치하고 Hugging Face 의 furiosa-ai 저장소 모델(예: Llama 3.1 8B FP8)을 불러 쓴다. SDK 2026.4.1 기준."
+       },
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       }
+      ]
+     },
+     {
+      "question": "호스트 작업을 언제 하나?",
+      "chosen": "한 배치 앞서 겹쳐서(오버랩 스케줄링)",
+      "alternatives": [
+       "순전파 사이에 차례로"
+      ],
+      "tradeoff": "처리량과 TPOT 은 좋아지지만 첫 토큰 시간(TTFT)이 조금 늘어난다. 그래서 처음엔 선택 기능으로 냈다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "요청을 어느 레플리카에 보낼까?",
+      "chosen": "프리픽스 지역성 + 토큰 부하 점수(균형 · 지역성 · 부하 프로필)",
+      "alternatives": [
+       "라운드로빈",
+       "프리픽스 우선(2026.2 방식)"
+      ],
+      "tradeoff": "운영자가 프로필을 골라야 하고, 지역성 쪽으로 기울이면 인기 프리픽스가 있는 레플리카에 몰린다(추정).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-06-30",
+        "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+       }
+      ]
+     },
+     {
+      "question": "프리픽스 캐시를 NPU 메모리에만 둘까?",
+      "chosen": "NPU DRAM · 호스트 메모리 · 외부 저장소 3층(실험)",
+      "alternatives": [
+       "NPU DRAM 한 층"
+      ],
+      "tradeoff": "NPU-호스트 전송 대역폭과 호스트 메모리를 쓰고, 클러스터 공유층은 Mooncake 배포가 따로 필요하다. 정책을 다듬는 중이라 기본값은 꺼짐.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "question": "L2 에 언제 복사하나?",
+      "chosen": "기본은 두 번 재사용된 프리픽스를 미리 복사(write-through), 쓰기 지연 방식(write-back)도 같이 켤 수 있다",
+      "alternatives": [
+       "밀려날 때만 복사"
+      ],
+      "tradeoff": "미리 복사는 두 층에 같은 것을 중복 저장하고, 밀려날 때 복사는 축출 순간에 지연이 붙는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "question": "디코드 배치를 무엇으로 짜나?",
+      "chosen": "실제 NPU 실행 · 입출력 비용을 잰 프로파일",
+      "alternatives": [
+       "고정 규칙"
+      ],
+      "tradeoff": "첫 로드에 1~2분 프로파일링이 들고, 무작위 · 혼합 길이 부하에서는 이득이 1% 안팎으로 작다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "question": "샘플링은 어디서 하나?",
+      "chosen": "기본은 CPU(SIMD 로 후보를 줄인 뒤 정확히 고름), NPU 샘플링은 실험",
+      "alternatives": [
+       "항상 CPU 에서 전체 어휘 정렬"
+      ],
+      "tradeoff": "NPU 샘플링은 투기적 디코딩과 함께 못 쓴다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "Furiosa-LLM",
+      "role": "서빙 엔진(PagedAttention · 연속 배칭)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       }
+      ]
+     },
+     {
+      "tech": "라딕스 트리 프리픽스 캐시",
+      "role": "공유 문맥 재사용",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "tech": "Mooncake",
+      "role": "클러스터 공유 KV 저장(L3 첫 백엔드)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+        "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-16",
+        "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+       }
+      ]
+     },
+     {
+      "tech": "쿠버네티스 장치 플러그인",
+      "role": "NPU 를 클러스터 자원으로",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "tcl-fxb",
+     "via": "FXB",
+     "contract": "서빙 엔진은 컴파일된 커널을 FXB 로 받아 바로 띄운다. 샘플링 커널도 FXB 에 들어 있다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "npuaas-dropin",
+     "via": "OpenAI 호환 API",
+     "contract": "고객은 엔드포인트 하나만 바꿔 GPU 와 NPU 를 같은 인터페이스로 쓴다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "research": {
+    "papers": [
+     {
+      "title": "Qrita",
+      "authors": "",
+      "year": "2026",
+      "venue": "arXiv 2602.01518",
+      "url": "https://arxiv.org/abs/2602.01518",
+      "takeaway": "CPU top-k · top-p 거르기를 이 연구에서 착안해 SIMD 로 BF16 로짓 분포를 어림하고 후보를 먼저 줄였다고 회사가 직접 밝힌다.",
+      "confidence": "confirmed"
+     }
+    ],
+    "hard_problems": []
+   },
+   "diagrams": [
+    {
+     "title": "요청 하나가 토큰이 되기까지",
+     "question": "NPU 가 노는 틈은 어디서 메워지나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  Q[\"<b>OpenAI 호환 요청</b>\"] --> R[\"<b>DP 라우터</b><br/>• 지역성 + 부하\"]:::list\n  R --> P[\"<b>프리픽스 대조</b><br/>• L1 → L2 → L3\"]:::list\n  P --> O[\"<b>오버랩 스케줄러</b><br/>• 다음 배치 미리\"]:::list\n  O --> N[\"<b>NPU 순전파</b>\"]:::accent\n  N --> SM[\"<b>샘플링</b>\"]\n  SM -->|\"다음 토큰\"| O\n  SM --> OUT[\"<b>스트리밍 응답</b>\"]"
+    },
+    {
+     "title": "KV 블록의 3층 이동",
+     "question": "밀려난 프리픽스는 어디에 남나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> L1: 프리필\n  L1 --> L2: 두 번 재사용(미리 복사)\n  L1 --> L2: 밀려날 때(쓰기 지연)\n  L2 --> L3: 공유 저장소로\n  L2 --> L1: <b>재계산 대신 다시 올림</b>\n  L3 --> L1: 다른 레플리카도 사용\n  L1 --> [*]: 버림"
+    },
+    {
+     "title": "캐시가 못 도울 때",
+     "question": "프리픽스를 어디에서도 못 찾으면?",
+     "kind": "failure",
+     "code": "flowchart TD\n  Q[\"<b>요청</b>\"] --> A{\"L1 에 있나?\"}\n  A -->|\"아니오\"| B{\"L2 · L3 에 있나?\"}\n  B -->|\"아니오\"| PF[\"<b>프리필 다시 계산</b>\"]:::accent\n  B -->|\"예\"| RL[\"<b>꼬리만 다시 올림</b>\"]\n  A -->|\"예\"| GO[\"<b>디코드</b>\"]\n  RL --> GO\n  PF --> GO\n  H[\"<b>L2 가득 참</b>\"]:::quiet -->|\"쓰기 지연\"| EV[\"<b>축출 지연 증가</b>\"]:::quiet"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-06-30",
+     "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+    },
+    {
+     "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-10-16",
+     "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+    },
+    {
+     "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+    },
+    {
+     "title": "Quick Start with Furiosa-LLM (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/get_started/furiosa_llm.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "Furiosa-LLM 은 vLLM 호환 Python API 와 OpenAI 호환 서버를 준다. pip 로 설치하고 Hugging Face 의 furiosa-ai 저장소 모델(예: Llama 3.1 8B FP8)을 불러 쓴다. SDK 2026.4.1 기준."
+    }
+   ]
+  },
+  {
+   "key": "npuaas-dropin",
+   "name": "GPU 옆에 꽂는다 — 3kW 공랭 서버와 엔드포인트 하나",
+   "short": "서버 · NPUaaS",
+   "domain": "GPU 자리에 그대로 꽂힌다 — 서빙 엔진과 클라우드 공급",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "대부분의 데이터센터는 AI 수요보다 전력이 먼저 모자라다고 회사는 말한다. 고객은 GPU 를 걷어 내지 않는다. 그래서 새 칩은 기존 랙의 전력 · 냉각 한도 안에 들어가야 하고, 기존 앱과 클라우드 운영 체계를 그대로 쓸 수 있어야 팔린다. 삼성SDS 는 GPU 공급 제약과 가격 때문에 GPU 만으로는 서비스를 키우기 어려웠다고 적었다.",
+    "metrics": [
+     {
+      "label": "NXT RNGD Server",
+      "value": "RNGD 8장 · 4U · 3kW 공랭 · FP8 4 PFLOPS · HBM3 384GB(12TB/s)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa NXT RNGD Server",
+        "url": "https://furiosa.ai/nxt-rngd-server",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+       },
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     },
+     {
+      "label": "Qwen3-32B 사용자당 37 tok/s 에서",
+      "value": "779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa NXT RNGD Server",
+        "url": "https://furiosa.ai/nxt-rngd-server",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+       }
+      ]
+     },
+     {
+      "label": "업스테이지 Solar Pro 3",
+      "value": "같은 지연 목표에서 와트당 성능 H200 의 1.3배, 엔드포인트 1곳 변경",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       }
+      ]
+     },
+     {
+      "label": "LG EXAONE 32B급 FP8",
+      "value": "A100 SXM 서버 대비 와트당 성능 2.3배",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Scaling EXAONE Across Generations with One Inference Platform",
+        "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+       }
+      ]
+     },
+     {
+      "label": "삼성SDS NPUaaS",
+      "value": "협업 시작에서 상용 출시까지 10개월, 인스턴스당 카드 1 ~ 8장",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "삼성SDS 와 요구 조건을 정할 때",
+     "thought": "새 프로세서를 넣는 것만으로는 부족했다. 초기 서비스 수준에 맞는 성능, 더 낮은 총비용, OpenStack 호환, 운영 가능한 소프트웨어, 빠른 엔지니어링 지원, 그리고 기존 공랭 홀 — 다섯 가지를 다 맞춰야 했다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "업스테이지의 다음 검색에 붙일 때",
+     "thought": "H200 을 대체하려는 것이 아니었다. 시간대별로 출렁이는 검색 트래픽을 옮겨 받을 두 번째 서빙 자리가 필요했고, 앱을 다시 쓰거나 운영 체계를 하나 더 두는 일은 받아들일 수 없었다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "가격을 공개하지 않은 이유",
+     "thought": "고객마다 모델 · 양자화 · 배치 구성을 함께 맞춘 뒤 효율을 확인하고 들어가는 판매라, 정가표보다 평가 접근과 공동 최적화가 먼저 오는 것으로 보인다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "NXT RNGD Server",
+      "what": "카드 8장 · 3kW · 4U. 서빙과 판매의 기본 단위."
+     },
+     {
+      "name": "NPU-RNGD-1 인스턴스",
+      "what": "SCP 가속 서버 상품. 카드 1 · 2 · 4 · 8장을 VM 에 전용 할당."
+     },
+     {
+      "name": "FRD 이미지",
+      "what": "Furiosa Runtime & Driver 가 미리 깔린 OS 이미지. 부팅하면 바로 추론."
+     },
+     {
+      "name": "레플리카 배치",
+      "what": "업스테이지는 TP=4 레플리카 2개를 서버 하나에 올렸다."
+     }
+    ],
+    "invariants": [
+     "NPU 인스턴스는 GPU 인스턴스와 같은 과금 · 운영 체계 아래 있다.",
+     "고객 앱이 보는 인터페이스는 GPU 쪽과 같다(OpenAI 호환)."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "서버를 기존 공랭 랙에 들인다",
+      "why": "액랭 개조 없이 3kW 안에서."
+     },
+     {
+      "step": "모델을 양자화하고 메모리 예산으로 레플리카 배치를 정한다",
+      "why": "Solar Pro 3 는 NVFP4 로 카드 4장에 들어가고 128K KV 자리가 남는다."
+     },
+     {
+      "step": "오프라인 처리량 프로필로 기준선을 잡는다",
+      "why": "실제 트래픽을 넣기 전 양쪽 팀이 같은 숫자를 본다."
+     },
+     {
+      "step": "여러 서버 구성에서 수십 시간 부하 시험(soak test)을 한다",
+      "why": "지연 목표를 계속 지키는지 확인."
+     },
+     {
+      "step": "엔드포인트 하나를 바꿔 실제 트래픽을 옮긴다",
+      "why": "업스테이지는 2026년 7월 전환."
+     },
+     {
+      "step": "프리픽스 캐시 적중률 · 지연 · 처리량을 지켜보고 증설한다",
+      "why": "안정된 뒤 업스테이지가 추가 용량을 요청했다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "서버의 전력 · 냉각 등급은?",
+      "chosen": "카드 8장 3kW 공랭",
+      "alternatives": [
+       "고밀도 액랭 GPU 서버(같은 8장 기준 RTX PRO 6000 은 6.5kW 로 비교)"
+      ],
+      "tradeoff": "랙 하나에 넣을 수 있는 절대 연산량은 고밀도 서버보다 작다(추정). 대신 시설 개조가 없다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa NXT RNGD Server",
+        "url": "https://furiosa.ai/nxt-rngd-server",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+       },
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     },
+     {
+      "question": "클라우드 VM 에 카드를 어떻게 붙이나?",
+      "chosen": "OpenStack 장치 패스스루로 카드 전용 할당",
+      "alternatives": [
+       "가상화 층을 새로 설계"
+      ],
+      "tradeoff": "카드 1장보다 작은 단위로는 팔지 않는다 — SCP 상품은 1 · 2 · 4 · 8장이다. 칩 안 SR-IOV 분할은 이 상품에서 쓰지 않은 것으로 보인다(추정).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       },
+       {
+        "title": "FuriosaAI RNGD (Furiosa Docs)",
+        "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+        "publisher": "Furiosa Docs",
+        "date": "",
+        "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+       }
+      ]
+     },
+     {
+      "question": "누가 고객에게 파나?",
+      "chosen": "클라우드 사업자가 구독 상품으로(삼성SDS), 동시에 직접 서버 판매",
+      "alternatives": [
+       "직접 판매만"
+      ],
+      "tradeoff": "구독 고객과의 접점 · 가격 결정은 클라우드 사업자에게 있다(추정). 대신 고객의 초기 투자와 조달 절차가 사라진다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       },
+       {
+        "title": "Samsung SDS Officially Launches Korean NPU-Based NPUaaS",
+        "url": "https://www.samsungsds.com/en/news/1295097_5252.html",
+        "publisher": "Samsung SDS 뉴스",
+        "date": "",
+        "summary": "삼성SDS 가 RNGD 기반 NPUaaS 를 SCP 에 출시. 서버를 사지 않고 구독으로 쓰며 NPU 를 1 · 2 · 4 · 8 개 고른다. 기존 GPUaaS 에 더해진 상품이고 공공 고객용 소버린 클라우드에도 제공."
+       }
+      ]
+     },
+     {
+      "question": "고객 앱을 어떻게 붙이나?",
+      "chosen": "OpenAI 호환 API — 엔드포인트만 바꾼다",
+      "alternatives": [
+       "앱을 NPU 용으로 다시 작성"
+      ],
+      "tradeoff": "추론 내용 · 캐시 토큰 같은 호환 필드를 계속 맞춰야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       }
+      ]
+     },
+     {
+      "question": "GPU 를 대체하나, 옆에 두나?",
+      "chosen": "옆에 둔다(H200 · A100 · GPU 인스턴스와 병행)",
+      "alternatives": [
+       "GPU 전면 교체"
+      ],
+      "tradeoff": "고객은 두 종류 하드웨어를 함께 운영하고 트래픽 배분을 따로 정해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       },
+       {
+        "title": "Scaling EXAONE Across Generations with One Inference Platform",
+        "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+       },
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     },
+     {
+      "question": "100B급 모델을 카드 몇 장에 넣나?",
+      "chosen": "NVFP4 로 카드 4장, 서버당 레플리카 2개",
+      "alternatives": [
+       "더 높은 정밀도로 카드 8장에 레플리카 1개"
+      ],
+      "tradeoff": "4비트 양자화의 품질을 따로 확인해야 한다 — LG 는 모델마다 기준 모델 대비 품질 회귀 시험을 거친다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       },
+       {
+        "title": "Scaling EXAONE Across Generations with One Inference Platform",
+        "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+       }
+      ]
+     },
+     {
+      "question": "언제 실제 트래픽을 옮기나?",
+      "chosen": "오프라인 프로필 + 수십 시간 부하 시험을 통과한 뒤",
+      "alternatives": [
+       "평가 직후 바로 전환"
+      ],
+      "tradeoff": "전환까지 시간이 걸린다. 삼성SDS 는 협업 시작에서 출시까지 10개월이었다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+        "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+       },
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     },
+     {
+      "question": "어떤 속도 구간을 노리나?",
+      "chosen": "사용자당 약 100 tok/s 까지의 기업 업무",
+      "alternatives": [
+       "초고속 단일 사용자 응답(앞서 본 Cerebras 가 파는 것)"
+      ],
+      "tradeoff": "속도 자체를 값으로 파는 시장은 포기한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+        "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+        "publisher": "FuriosaAI 블로그",
+        "date": "2026-10-28",
+        "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "OpenStack 장치 패스스루",
+      "role": "VM 에 카드 전용 할당",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     },
+     {
+      "tech": "Furiosa Runtime & Driver 이미지",
+      "role": "부팅 즉시 추론",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+        "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-07",
+        "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+       }
+      ]
+     },
+     {
+      "tech": "Prometheus · Grafana",
+      "role": "KV 캐시 사용량 · 프리픽스 적중률 관찰",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Scaling EXAONE Across Generations with One Inference Platform",
+        "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+        "publisher": "FuriosaAI 고객 사례",
+        "date": "2026-09",
+        "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+       }
+      ]
+     },
+     {
+      "tech": "AMD EPYC 9354 × 2 · DDR5 1TB · Ubuntu 24.04",
+      "role": "서버 호스트",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Furiosa NXT RNGD Server",
+        "url": "https://furiosa.ai/nxt-rngd-server",
+        "publisher": "FuriosaAI",
+        "date": "",
+        "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "furiosa-llm-serving",
+     "via": "OpenAI 호환 서버",
+     "contract": "고객 앱은 서빙 엔진의 OpenAI 호환 엔드포인트만 본다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "tcp-tensor-contraction",
+     "via": "180W 카드",
+     "contract": "카드 전력 한도가 서버 3kW 와 공랭 설치를 가능하게 한다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "Samsung Cloud Platform",
+     "via": "과금 · 계량",
+     "contract": "다중 고객 격리와 사용량 계량으로 GPU 인스턴스와 같은 청구를 받는다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "삼성SDS NPUaaS 가 카드를 내주는 길",
+     "question": "고객은 NPU 를 GPU 인스턴스처럼 어떻게 쓰나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  U[\"<b>고객</b><br/>• SCP 콘솔\"]:::list --> I[\"<b>NPU-RNGD-1 인스턴스</b><br/>• 카드 1 · 2 · 4 · 8\"]:::list\n  I --> VM[\"<b>VM</b><br/>• FRD 이미지\"]:::list\n  VM -->|\"장치 패스스루\"| C[\"<b>RNGD 카드</b>\"]:::accent\n  C --> SV[\"<b>NXT 서버 3kW 공랭</b>\"]\n  I --> BILL[\"<b>계량 · 과금</b><br/>• GPU 와 같은 체계\"]:::list"
+    },
+    {
+     "title": "고객 작업이 NPU 로 옮겨 오는 단계",
+     "question": "평가에서 실제 트래픽까지 무엇을 통과하나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 평가: 베어메탈 또는 API 접근\n  평가 --> 공동최적화: 양자화 · 레플리카 배치\n  공동최적화 --> 부하시험: 오프라인 프로필\n  부하시험 --> 공동최적화: 지연 목표 미달\n  부하시험 --> 운영: <b>엔드포인트 전환</b>\n  운영 --> 증설: 안정 후 용량 요청\n  증설 --> 운영"
+    },
+    {
+     "title": "NPU 쪽이 못 받을 때",
+     "question": "지연 목표를 못 지키거나 용량이 모자라면?",
+     "kind": "failure",
+     "code": "flowchart TD\n  T[\"<b>검색 트래픽 급증</b>\"] --> N{\"NPU 레플리카 여유?\"}\n  N -->|\"예\"| NP[\"<b>RNGD 에서 처리</b>\"]\n  N -->|\"아니오\"| G[\"<b>기존 H200 이 받음</b>\"]:::accent\n  S[\"<b>부하 시험에서 지연 초과</b>\"] --> RC[\"<b>구성 다시 조정</b><br/>• 양자화 · 배치 · 동시성\"]:::list\n  RC -->|\"재시험\"| S\n  Q[\"<b>양자화 품질 회귀</b>\"] --> HOLD[\"<b>배포 보류</b>\"]:::quiet"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+     "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-07",
+     "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+    },
+    {
+     "title": "Samsung SDS Officially Launches Korean NPU-Based NPUaaS",
+     "url": "https://www.samsungsds.com/en/news/1295097_5252.html",
+     "publisher": "Samsung SDS 뉴스",
+     "date": "",
+     "summary": "삼성SDS 가 RNGD 기반 NPUaaS 를 SCP 에 출시. 서버를 사지 않고 구독으로 쓰며 NPU 를 1 · 2 · 4 · 8 개 고른다. 기존 GPUaaS 에 더해진 상품이고 공공 고객용 소버린 클라우드에도 제공."
+    },
+    {
+     "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+     "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+    },
+    {
+     "title": "Scaling EXAONE Across Generations with One Inference Platform",
+     "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+    },
+    {
+     "title": "Furiosa NXT RNGD Server",
+     "url": "https://furiosa.ai/nxt-rngd-server",
+     "publisher": "FuriosaAI",
+     "date": "",
+     "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+    },
+    {
+     "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+     "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-10-28",
+     "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+    }
+   ]
+  }
+ ],
+ "open_questions": [
+  "카드 · 서버 · NPUaaS 의 가격은 이번에 연 어느 페이지에도 없었다. 검색 도구가 막혀 삼성SDS 요금표는 찾지 못했다.",
+  "매출 · 이익 숫자는 공개 자료에 없다. 시리즈 D 금액과 생산량(2만 장)만 있다.",
+  "효율 비교(1.3배 · 2.3배 · 1.66배)는 모두 회사 또는 고객 사례의 측정이고, 제3자 검증은 확인하지 않았다.",
+  "SCP NPUaaS 가 칩 내부 SR-IOV 분할을 쓰는지는 자료에 없다(장치 패스스루와 카드 단위 상품만 확인).",
+  "정적 계획 컴파일러가 동적 모양(가변 길이 · MoE 라우팅)을 어떻게 다루는지 세부는 ISCA 논문에 있을 수 있으나 이번에 논문 본문은 읽지 않았다."
+ ],
+ "sources": [
+  {
+   "title": "Homepage — FuriosaAI",
+   "url": "https://furiosa.ai",
+   "publisher": "FuriosaAI",
+   "date": "",
+   "summary": "데이터센터용 추론 가속기(NPU) RNGD 를 내세우고, 시리즈 D · Equinix 리스본 배치 · SDK 2026.3 소식을 건다."
+  },
+  {
+   "title": "Architecture TCP — FuriosaAI",
+   "url": "https://furiosa.ai/architecture",
+   "publisher": "FuriosaAI",
+   "date": "",
+   "summary": "TCP 는 텐서 축약을 하드웨어 · 소프트웨어의 기본 단위로 삼는다. 데이터를 로컬 SRAM 에 두고, 실행이 예측 가능해 컴파일러가 메모리 배치와 명령 순서를 미리 계획한다. GPU · TPU 사이의 자리라고 설명."
+  },
+  {
+   "title": "Furiosa RNGD PCIe Card",
+   "url": "https://furiosa.ai/rngd",
+   "publisher": "FuriosaAI",
+   "date": "",
+   "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+  },
+  {
+   "title": "Furiosa NXT RNGD Server",
+   "url": "https://furiosa.ai/nxt-rngd-server",
+   "publisher": "FuriosaAI",
+   "date": "",
+   "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+  },
+  {
+   "title": "FuriosaAI RNGD (Furiosa Docs)",
+   "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+   "publisher": "Furiosa Docs",
+   "date": "",
+   "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+  },
+  {
+   "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+   "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+   "publisher": "Furiosa Docs",
+   "date": "",
+   "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+  },
+  {
+   "title": "Quick Start with Furiosa-LLM (Furiosa Docs)",
+   "url": "https://developer.furiosa.ai/latest/en/get_started/furiosa_llm.html",
+   "publisher": "Furiosa Docs",
+   "date": "",
+   "summary": "Furiosa-LLM 은 vLLM 호환 Python API 와 OpenAI 호환 서버를 준다. pip 로 설치하고 Hugging Face 의 furiosa-ai 저장소 모델(예: Llama 3.1 8B FP8)을 불러 쓴다. SDK 2026.4.1 기준."
+  },
+  {
+   "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+   "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+   "publisher": "FuriosaAI 블로그",
+   "date": "2026-06-30",
+   "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+  },
+  {
+   "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+   "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+   "publisher": "FuriosaAI 블로그",
+   "date": "2026-10-16",
+   "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+  },
+  {
+   "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+   "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+   "publisher": "FuriosaAI 블로그",
+   "date": "2026-10-28",
+   "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+  },
+  {
+   "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+   "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+   "publisher": "FuriosaAI 고객 사례",
+   "date": "2026-07",
+   "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+  },
+  {
+   "title": "Samsung SDS Officially Launches Korean NPU-Based NPUaaS",
+   "url": "https://www.samsungsds.com/en/news/1295097_5252.html",
+   "publisher": "Samsung SDS 뉴스",
+   "date": "",
+   "summary": "삼성SDS 가 RNGD 기반 NPUaaS 를 SCP 에 출시. 서버를 사지 않고 구독으로 쓰며 NPU 를 1 · 2 · 4 · 8 개 고른다. 기존 GPUaaS 에 더해진 상품이고 공공 고객용 소버린 클라우드에도 제공."
+  },
+  {
+   "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+   "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+   "publisher": "FuriosaAI 고객 사례",
+   "date": "2026-09",
+   "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+  },
+  {
+   "title": "Scaling EXAONE Across Generations with One Inference Platform",
+   "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+   "publisher": "FuriosaAI 고객 사례",
+   "date": "2026-09",
+   "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+  }
+ ],
+ "ai_build": {
+  "summary": "모델은 고객과 외부의 것(Solar · EXAONE · Qwen · gpt-oss)을 돌리고, 칩 · 컴파일러 · 서빙 엔진을 직접 만든다 — 추론 하드웨어 + SDK.",
+  "agent": {
+   "type": "에이전트 제품이 아니라 추론 하드웨어와 서빙 엔진(OpenAI 호환 서버) — 서버 쪽에서 추론 토큰 분리 · 도구 호출 파싱을 지원해 고객 에이전트를 받친다",
+   "loop": "요청 → DP 라우터 → 프리픽스 대조 → 배치 → NPU 순전파 → 샘플링 → 다음 토큰",
+   "harness": "자체(Furiosa-LLM · 컴파일러 · 런타임)",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+     "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+     "publisher": "Furiosa Docs",
+     "date": "",
+     "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+    },
+    {
+     "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+     "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+     "publisher": "FuriosaAI 블로그",
+     "date": "2026-06-30",
+     "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+    },
+    {
+     "title": "Scaling EXAONE Across Generations with One Inference Platform",
+     "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+     "publisher": "FuriosaAI 고객 사례",
+     "date": "2026-09",
+     "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+    }
+   ]
+  },
+  "models": [
+   {
+    "name": "Solar Pro 3",
+    "role": "업스테이지 API · 다음 검색 요약 서빙",
+    "origin": "고객(업스테이지) 모델을 NVFP4 로 양자화해 서빙",
+    "kind": "external",
+    "provider": "Upstage",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+      "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-09",
+      "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+     }
+    ]
+   },
+   {
+    "name": "EXAONE 3.0 ~ 4.5 · K-EXAONE",
+    "role": "LG 사내 서비스(ChatEXAONE) 서빙",
+    "origin": "고객(LG AI연구원) 모델을 FP8 · NVFP4A16 으로 양자화해 서빙",
+    "kind": "external",
+    "provider": "LG AI연구원",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Scaling EXAONE Across Generations with One Inference Platform",
+      "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+      "publisher": "FuriosaAI 고객 사례",
+      "date": "2026-09",
+      "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+     }
+    ]
+   },
+   {
+    "name": "gpt-oss · Qwen3 · Gemma 4 등 오픈 모델",
+    "role": "SDK 가 지원 · 검증하는 모델",
+    "origin": "외부 오픈 모델. 회사가 양자화 · 컴파일한 FXB 를 Hugging Face 에 올린다",
+    "kind": "external",
+    "provider": "OpenAI · Alibaba Qwen · Google 등",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+      "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+      "publisher": "FuriosaAI 블로그",
+      "date": "2026-06-30",
+      "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+     },
+     {
+      "title": "Furiosa SDK 2026.4: Enhanced MoE performance, hierarchical caching, expanded model coverage",
+      "url": "https://furiosa.ai/blog/furiosa-sdk-2026-4",
+      "publisher": "FuriosaAI 블로그",
+      "date": "2026-10-16",
+      "summary": "18개 모델에서 와트당 토큰 상승(gpt-oss-120B +138%). NPU DRAM · 호스트 메모리 · 외부 저장소(Mooncake) 3층 KV 캐시(실험), 프로파일 기반 디코드 배칭 기본값(처리량 +22.7%), 빠른 CPU 샘플링과 NPU 샘플링(실험), 옛 산출물 형식 제거와 FXB 완전 전환."
+     }
+    ]
+   },
+   {
+    "name": "자체 기반 모델",
+    "role": "없음 — 회사는 모델이 아니라 칩과 SDK 를 판다",
+    "origin": "이번에 연 자료에 퓨리오사가 직접 학습한 언어 모델은 나오지 않는다",
+    "kind": "unknown",
+    "provider": "공개되지 않음",
+    "confidence": "unknown",
+    "sources": []
+   }
+  ],
+  "dev": [
+   "칩 없이 시작한다면 오픈 서빙 엔진 위에 OpenAI 호환 게이트웨이부터",
+   "와트당 토큰을 첫 지표로 정하고 GPU 기준선과 같은 지연 목표에서 잰다",
+   "모델마다 양자화 → 기준 모델 대비 품질 회귀 → 산출물 배포를 같은 절차로 굳힌다",
+   "호스트 작업(배치 · 캐시 대조)이 가속기를 놀리는지부터 프로파일링한다"
+  ],
+  "process": {
+   "summary": "새 모델 계열을 TCL 블록으로 올리고 → 고객 모델을 사후 양자화해 품질 회귀를 통과시키고 → FXB 로 묶어 SDK 릴리스로 낸다.",
+   "kind": "칩 회사",
+   "steps": [
+    {
+     "name": "블록으로 모델 올리기",
+     "what": "furiosa-kernels 블록 조립, 새 연산만 TCL",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-06-30",
+       "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+      }
+     ]
+    },
+    {
+     "name": "사후 양자화",
+     "what": "FP8 · NVFP4A16 등",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Scaling EXAONE Across Generations with One Inference Platform",
+       "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+      },
+      {
+       "title": "FuriosaAI's Software Stack (Furiosa Docs)",
+       "url": "https://developer.furiosa.ai/latest/en/overview/software_stack.html",
+       "publisher": "Furiosa Docs",
+       "date": "",
+       "summary": "드라이버 · 펌웨어 · PE 런타임, 컴파일러(그래프 최적화 · 연산 융합 · 메모리 배치 · 스케줄링, 한 모델을 여러 실행 파일로), 런타임, 모델 압축기(사후 양자화), Furiosa-LLM(vLLM 호환 · PagedAttention · 연속 배칭 · OpenAI 호환 서버), 쿠버네티스 장치 플러그인."
+      }
+     ]
+    },
+    {
+     "name": "품질 회귀 시험",
+     "what": "기준 모델과 비교",
+     "gate": "품질 회귀",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Scaling EXAONE Across Generations with One Inference Platform",
+       "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+      }
+     ]
+    },
+    {
+     "name": "산출물 배포",
+     "what": "FXB 를 Hugging Face 에",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa SDK 2026.3: A new kernel framework, and the models it unlocks",
+       "url": "https://furiosa.ai/blog/furiosa-sdk-2026-3-a-new-kernel-framework-and-the-models-it-unlocks",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-06-30",
+       "summary": "ATen 그래프로 잡던 옛 경로가 모델의 뜻을 흐렸다며 텐서 축약을 1급 원소로 둔 커널 언어 TCL 과 furiosa-kernels 를 도입. 아키텍처 지문으로 호환을 판정하는 FXB 번들, 한 배치 앞서 준비하는 오버랩 스케줄러, 점수형 DP 라우팅."
+      },
+      {
+       "title": "Scaling EXAONE Across Generations with One Inference Platform",
+       "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+      }
+     ]
+    },
+    {
+     "name": "고객 전환",
+     "what": "오프라인 프로필 → 수십 시간 부하 시험 → 엔드포인트 전환",
+     "gate": "지연 목표 유지",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+       "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+      }
+     ]
+    }
+   ],
+   "people": "고객 엔지니어와 함께 양자화 · 배치 구성을 맞추는 공동 최적화가 판매 과정에 들어 있다.",
+   "cadence": "2026년 SDK 주요 릴리스 4번(분기마다)"
+  },
+  "money": {
+   "unit": "카드 · 서버 판매(가격 비공개), 클라우드 경유 카드 단위 구독",
+   "price": [
+    {
+     "text": "카드 · 서버 가격은 공개하지 않고 영업 문의로 받는다. 평가는 베어메탈 또는 OpenAI 호환 API 엔드포인트로 신청",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Furiosa RNGD PCIe Card",
+       "url": "https://furiosa.ai/rngd",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+      },
+      {
+       "title": "Furiosa NXT RNGD Server",
+       "url": "https://furiosa.ai/nxt-rngd-server",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+      }
+     ]
+    },
+    {
+     "text": "삼성SDS NPUaaS 는 카드 1 · 2 · 4 · 8장 구독 — 단가는 이번에 연 페이지에 없다",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Korea's First Commercial NPU-as-a-Service, Built on Furiosa RNGD",
+       "url": "https://furiosa.ai/customer-articles/koreas-first-commercial-npu-as-a-service-built-on-furiosa-rngd",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-07",
+       "summary": "삼성SDS 가 SCP 에 RNGD 를 NPUaaS 로 출시(2026-07-20). 협업 시작에서 출시까지 10개월, OpenStack 장치 패스스루로 VM 에 카드 1 · 2 · 4 · 8 장 전용 할당, GPU 인스턴스와 같은 과금 · 운영, 공랭 3kW 서버."
+      },
+      {
+       "title": "Samsung SDS Officially Launches Korean NPU-Based NPUaaS",
+       "url": "https://www.samsungsds.com/en/news/1295097_5252.html",
+       "publisher": "Samsung SDS 뉴스",
+       "date": "",
+       "summary": "삼성SDS 가 RNGD 기반 NPUaaS 를 SCP 에 출시. 서버를 사지 않고 구독으로 쓰며 NPU 를 1 · 2 · 4 · 8 개 고른다. 기존 GPUaaS 에 더해진 상품이고 공공 고객용 소버린 클라우드에도 제공."
+      }
+     ]
+    }
+   ],
+   "cost": [
+    {
+     "text": "TSMC 5nm 제조, 양산 2026년 1월",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "FuriosaAI RNGD (Furiosa Docs)",
+       "url": "https://developer.furiosa.ai/latest/en/overview/rngd.html",
+       "publisher": "Furiosa Docs",
+       "date": "",
+       "summary": "2세대 NPU. TSMC 5nm · 1.0GHz, BF16 256 TFLOPS · FP8 512 TFLOPS · INT4 1024 TOPS, HBM3 두 개 1.5TB/s, PCIe Gen5 x16, SR-IOV 로 칩 하나를 2 · 4 · 8 개 인스턴스로 나눈다. ISCA 2024 TCP 논문을 근거 문헌으로 든다."
+      },
+      {
+       "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+       "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-28",
+       "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+      }
+     ]
+    },
+    {
+     "text": "HBM3 메모리 — 2027년 두 배 이상 생산을 위해 메모리 · 팹 용량을 확보했다고 밝힘",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+       "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-28",
+       "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+      }
+     ]
+    },
+    {
+     "text": "고객별 공동 최적화 엔지니어링과 분기 SDK 개발",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "From Solar Pro 3 API to AI-Powered Search at Nationwide Scale",
+       "url": "https://furiosa.ai/customer-articles/from-solar-pro-3-api-to-ai-powered-search-at-nationwide-scale",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "업스테이지가 Solar Pro 3(100B급 · 128K · NVFP4)를 RNGD 로 API 와 다음 검색 AI 요약에 서빙. 레플리카당 TP=4, 서버당 2개, OpenAI 호환이라 엔드포인트 한 곳만 바꿨고 H200 과 나란히 운영. 같은 지연 목표에서 와트당 성능 H200 의 1.3배."
+      },
+      {
+       "title": "Scaling EXAONE Across Generations with One Inference Platform",
+       "url": "https://furiosa.ai/customer-articles/scaling-exaone-across-generations-with-one-inference-platform",
+       "publisher": "FuriosaAI 고객 사례",
+       "date": "2026-09",
+       "summary": "LG AI연구원이 EXAONE 3.0 · 3.5 · 4.0 · 4.5 와 K-EXAONE 236B MoE 를 RNGD 에서 검증. FP8 32B급에서 A100 서버 대비 와트당 성능 2.3배. 모델마다 사후 양자화 → 기준 모델 대비 품질 회귀 시험 → 산출물 배포를 반복한다."
+      }
+     ]
+    },
+    {
+     "text": "3세대 칩(2nm 멀티다이 · HBM4/4E) 개발",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+       "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-28",
+       "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+      }
+     ]
+    }
+   ],
+   "margin": "하드웨어 회사라 칩 한 장의 제조 원가(웨이퍼 · HBM)가 먼저 들고, 그 칩이 GPU 보다 같은 전력에서 많은 토큰을 낼 때만 고객의 총비용이 내려가 팔린다. 소프트웨어 릴리스가 이미 팔린 카드의 효율까지 올리므로(gpt-oss-120B +138%) SDK 가 다음 판매의 근거가 된다.",
+   "calc": [
+    {
+     "text": "서버 3kW 중 카드 8장 × 180W = 1,440W — 서버 전력의 약 48% 가 카드, 나머지는 CPU · 메모리 · 팬 등",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Furiosa RNGD PCIe Card",
+       "url": "https://furiosa.ai/rngd",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "180W 공랭 PCIe 카드. FP8 512 TFLOPS, HBM3 48GB(1.5TB/s), SRAM 256MB, PE 8개 × 64 TFLOPS. Qwen3-32B 기준 RTX PRO 6000 대비 kW 당 토큰 최대 2배. 가격은 없고 영업 문의 · 평가 접근(베어메탈 또는 OpenAI 호환 API) 신청."
+      },
+      {
+       "title": "Furiosa NXT RNGD Server",
+       "url": "https://furiosa.ai/nxt-rngd-server",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+      }
+     ]
+    },
+    {
+     "text": "사용자당 37 tok/s 에서 779 tok/s/kW × 3.0kW ≈ 서버 하나 2,337 tok/s, 21.3 users/kW × 3.0kW ≈ 64명 — 회사가 적은 동시성 64 와 맞는다",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Furiosa NXT RNGD Server",
+       "url": "https://furiosa.ai/nxt-rngd-server",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+      }
+     ]
+    },
+    {
+     "text": "같은 8장 기준 비교 서버 전력 6.5kW ÷ 3.0kW ≈ 2.17배 — 전력 한도가 같은 홀에 RNGD 서버를 약 두 배 넣는 셈",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Furiosa NXT RNGD Server",
+       "url": "https://furiosa.ai/nxt-rngd-server",
+       "publisher": "FuriosaAI",
+       "date": "",
+       "summary": "RNGD 8장 · 4U · 3kW 공랭 서버. FP8 4 PFLOPS, HBM3 384GB(12TB/s), EPYC 9354 두 개, DDR5 1TB. Qwen3-32B 사용자당 37 tok/s 에서 779 tok/s/kW · 21.3 users/kW, RTX PRO 6000 대비 kW 당 처리량 1.66배."
+      }
+     ]
+    },
+    {
+     "text": "2026년 2만 장 ÷ 8 = NXT 서버 2,500대 분량",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+       "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-28",
+       "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+      }
+     ]
+    },
+    {
+     "text": "시리즈 D 6억 2천만 달러 중 국민성장펀드 약 2억 8천만 달러 ≈ 45%",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "FuriosaAI closes $620 million Series D to scale efficient, production-ready AI inference",
+       "url": "https://furiosa.ai/blog/furiosaai-620-million-series-d",
+       "publisher": "FuriosaAI 블로그",
+       "date": "2026-10-28",
+       "summary": "시리즈 D 6억 2천만 달러(기업가치 29억 달러). RNGD 는 2026년 1월 양산, 올해 2만 장 생산, 2027년 두 배 이상 분량의 메모리 · 팹 확보. 추론 전용, 사용자당 약 100 tok/s 까지를 겨냥. 3세대는 Broadcom 등과 2nm 멀티다이 · HBM4/4E."
+      }
+     ]
+    }
+   ],
+   "build": [
+    "칩 없이 서빙 소프트웨어만 판다면 GPU 시간 원가 위에 토큰 단가를 얹는다(앞서 본 Fireworks 방식)",
+    "칩을 판다면 고객의 전력 · 랙 한도를 기준으로 '같은 kW 에서 몇 명'을 가격의 근거로 삼는다",
+    "평가 접근(API 엔드포인트)을 먼저 열어 고객 자신의 지연 목표에서 비교하게 한다"
+   ]
+  }
+ }
+}

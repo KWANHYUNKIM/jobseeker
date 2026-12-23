@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-labelledby="chart-title chart-desc">
+  <title id="chart-title">Completed-run wall times, log scale</title>
+  <desc id="chart-desc">Horizontal bar chart on a log scale comparing wall times for the three benchmark runs that completed inside the 30-minute cap. QuestDB parallel + AVX2 finishes in 13.69 seconds, QuestDB single-thread + AVX2 in 67.97 seconds, and the ClickHouse window-function rewrite in 347.63 seconds.</desc>
+  <rect width="720" height="270" fill="#ffffff"/>
+  <style>
+    .grid  { stroke: #d1d5db; stroke-width: 1; stroke-dasharray: 3,3; }
+    .axis  { stroke: #6b7280; stroke-width: 1.2; }
+    .label { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2937; }
+    .value { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2937; font-weight: 500; }
+    .tick  { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 12px; fill: #4b5563; }
+    .title { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; fill: #111827; font-weight: 600; }
+    .bar-qp { fill: #d14671; }
+    .bar-qs { fill: #f1a3b6; }
+    .bar-ch { fill: #7d8da1; }
+  </style>
+
+  <text x="360" y="24" text-anchor="middle" class="title">Best wall time, log scale — the three runs that completed</text>
+
+  <!-- gridlines at 1s, 10s, 100s, 1000s -->
+  <line x1="200"    y1="50"  x2="200"    y2="220" class="grid"/>
+  <line x1="343.33" y1="50"  x2="343.33" y2="220" class="grid"/>
+  <line x1="486.67" y1="50"  x2="486.67" y2="220" class="grid"/>
+  <line x1="630"    y1="50"  x2="630"    y2="220" class="grid"/>
+
+  <!-- x axis -->
+  <line x1="200" y1="220" x2="630" y2="220" class="axis"/>
+
+  <!-- tick labels -->
+  <text x="200"    y="240" text-anchor="middle" class="tick">1 s</text>
+  <text x="343.33" y="240" text-anchor="middle" class="tick">10 s</text>
+  <text x="486.67" y="240" text-anchor="middle" class="tick">100 s</text>
+  <text x="630"    y="240" text-anchor="middle" class="tick">1000 s</text>
+
+  <!-- Bar 1: QuestDB parallel + AVX2, 13.69s -->
+  <text x="190" y="93" text-anchor="end" class="label">QuestDB parallel + AVX2</text>
+  <rect x="200" y="74" width="162.89" height="30" class="bar-qp"/>
+  <text x="370.89" y="93" class="value">13.69 s</text>
+
+  <!-- Bar 2: QuestDB single-thread, 67.97s -->
+  <text x="190" y="139" text-anchor="end" class="label">QuestDB single-thread</text>
+  <rect x="200" y="120" width="262.63" height="30" class="bar-qs"/>
+  <text x="470.63" y="139" class="value">67.97 s</text>
+
+  <!-- Bar 3: ClickHouse window fn, 347.63s -->
+  <text x="190" y="185" text-anchor="end" class="label">ClickHouse window fn</text>
+  <rect x="200" y="166" width="364.25" height="30" class="bar-ch"/>
+  <text x="572.25" y="185" class="value">347.63 s</text>
+</svg>

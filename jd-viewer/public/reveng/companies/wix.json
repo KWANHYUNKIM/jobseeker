@@ -5,7 +5,7 @@
   "country": "기타",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "웹사이트 빌더 SaaS",
   "one_liner": "남이 웹사이트를 만들게 해 주는 회사 — 그리고 자기 장애 조사도 에이전트에게 맡기되 열쇠는 안 준다",
   "business_model": "웹사이트 빌더 SaaS 다. 사람들이 코드 없이 사이트를 만들고 운영하게 해 주고 구독과 거래 수수료로 판다(요금 구조의 세부는 확인하지 않았다). 나스닥 상장사라 실적이 공개된다 — 2026년 2분기 매출 5억 6,300만 달러(+15%), 부킹 5억 6,900만 달러(+12%). 회사는 성장 동력으로 Base44 를 든다.\n\n**그리고 Base44 가 자체 LLM 을 냈다** — 앱 제작 플랫폼 중 처음이라고 적고, 하반기 비GAAP 총이익률을 약 60%로 본다. 모델을 사서 쓰는 쪽에서 만드는 쪽으로 한 발 옮긴 셈이다(재구성).\n\n**기술블로그의 무게중심도 거기에 있다**(재구성). 읽을 만한 글 열 편 중 일곱 편이 에이전트에게 일을 맡기는 이야기이고(자율 버그 수정·당번 봇·자가 치유·코드 이관 자동화), 나머지 셋은 멈추지 않고 갈아 끼우는 이야기다.\n\n그래서 도메인 셋을 제품(사이트 빌더·앱 스토어·결제)으로 자르지 않고 **에이전트를 어디까지 들이느냐**로 잘랐다. 일을 맡기되 열쇠는 안 주는 자리, 멈추지 않고 갈아 끼우는 자리, 그리고 에이전트가 들어올 수 있게 집을 고치는 자리. 제품으로 가르면 이 회사가 실제로 쓴 것이 흩어진다(재구성).",
@@ -176,7 +176,85 @@
       ],
       "features": [
         "context-before-fix"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wix/airbot-use-cases.webp",
+          "caption": "**AirBot 이 맡는 세 가지** — 경보 자동 처리 · 개인 분석가 모드 · 경보 스레드의 후속 질문",
+          "source": {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "데이터 파이프라인 경보를 받아 원인을 조사하고 PR 까지 만드는 슬랙 에이전트 AirBot — 월 675 엔지니어 시간 절약, 워크플로당 약 0.30달러."
+          }
+        },
+        {
+          "src": "/reveng/img/wix/airbot-solution-chain.webp",
+          "caption": "**해결 사슬** — 경보를 받아 분류하고 원인을 분석한 뒤 PR 이나 담당 팀 호출로 끝낸다",
+          "source": {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "데이터 파이프라인 경보를 받아 원인을 조사하고 PR 까지 만드는 슬랙 에이전트 AirBot — 월 675 엔지니어 시간 절약, 워크플로당 약 0.30달러."
+          }
+        },
+        {
+          "src": "/reveng/img/wix/airbot-thread.webp",
+          "caption": "**슬랙 스레드의 답** — 실패한 DAG 의 근본 원인과 영향받은 테이블을 적고 고칠 방법을 내놓는다",
+          "source": {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "데이터 파이프라인 경보를 받아 원인을 조사하고 PR 까지 만드는 슬랙 에이전트 AirBot — 월 675 엔지니어 시간 절약, 워크플로당 약 0.30달러."
+          }
+        },
+        {
+          "src": "/reveng/img/wix/airbot-pull-requests.webp",
+          "caption": "**AirBot 이 낸 PR 목록** — 경보마다 고칠 PR 을 만들고, 머지된 것과 닫힌 것이 함께 남는다",
+          "source": {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "데이터 파이프라인 경보를 받아 원인을 조사하고 PR 까지 만드는 슬랙 에이전트 AirBot — 월 675 엔지니어 시간 절약, 워크플로당 약 0.30달러."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "경보(웹훅)를 받아 슬랙 스레드를 여는 봇",
+          "로그 조회 도구 셋(Airflow 작업 로그 · 쿠버네티스 파드 로그 · 최근 커밋)을 LLM 도구로 노출",
+          "싼 모델로 로그 분류, 큰 모델로 원인 요약",
+          "고칠 코드가 보이면 PR 만 만든다 — 머지는 사람",
+          "답마다 👍/👎 를 받아 기록"
+        ],
+        "needs": [
+          "Slack Bolt",
+          "LLM API(두 등급)",
+          "Airflow REST API",
+          "GitHub API",
+          "MCP"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "LINE 은 장애 알림 원인을 스스로 찾는 'SRE Observer'와 'SRELens'를, 쏘카는 장애를 스스로 복구하는 AI 에이전트를, 요기요는 n8n 온콜 자동화를 공개했다. 비브라늄랩스 '바이브 AI'도 국내에 진출했다.",
+          "examples": [
+            "LINE",
+            "쏘카",
+            "요기요"
+          ]
+        },
+        "decide": [
+          "에이전트에게 줄 권한 범위 — 읽기 전용 토큰",
+          "한 워크플로당 비용 상한",
+          "어느 경보부터 맡길지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "멈추지 않고 갈아 끼운다",
@@ -216,7 +294,72 @@
       "features": [
         "read-first-then-write",
         "chatroom-by-chatroom"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wix/db-mover.webp",
+          "caption": "**DB Mover** — 원본 클러스터의 변경을 CDC 로 Kafka 에 흘려 대상 클러스터에 쓰고, ProxySQL 이 연결을 넘긴다",
+          "source": {
+            "title": "How We Built a Zero-Downtime Database Migration Service at Wix",
+            "url": "https://www.wix.engineering/post/how-we-built-a-zero-downtime-database-migration-service-at-wix",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "약 200개 MySQL 클러스터를 CDC(Debezium · Kafka)로 멈추지 않고 옮기는 사내 서비스 — 읽기를 먼저 옮기고 쓰기를 나중에 옮긴다."
+          }
+        },
+        {
+          "src": "/reveng/img/wix/db-migration-state-machine.webp",
+          "caption": "**이관 서비스의 단계** — 초기화 → 변경 흐름 주 루프 → 읽기 전용으로 바꿔 무중단 전환",
+          "source": {
+            "title": "How We Built a Zero-Downtime Database Migration Service at Wix",
+            "url": "https://www.wix.engineering/post/how-we-built-a-zero-downtime-database-migration-service-at-wix",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "약 200개 MySQL 클러스터를 CDC(Debezium · Kafka)로 멈추지 않고 옮기는 사내 서비스 — 읽기를 먼저 옮기고 쓰기를 나중에 옮긴다."
+          }
+        },
+        {
+          "src": "/reveng/img/wix/inbox-migration-approach.jpg",
+          "caption": "**Inbox 챗룸 이관** — Cassandra 와 DynamoDB 에 함께 쓰며 단계별로 읽기를 넘긴다",
+          "source": {
+            "title": "Wix Inbox Journey: 3 Approaches for Zero Downtime Database Migration",
+            "url": "https://www.wix.engineering/post/wix-inbox-journey-3-approaches-for-zero-downtime-database-migration",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "Wix Inbox 의 챗룸 데이터를 Cassandra 에서 DynamoDB 로 옮긴 세 가지 방식 — 데이터 성질마다 이관 방법을 달리했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 MySQL 복제본에서 Debezium 으로 CDC 를 Kafka 에 흘리기",
+          "대상 DB 에 스키마 먼저 만들고 소비자가 적용",
+          "행 수 · 체크섬으로 원본 · 대상 대조",
+          "읽기를 대상으로 먼저 옮기고, 짧은 읽기 전용 창 뒤 쓰기 전환(ProxySQL)",
+          "되돌리기 절차를 문서로"
+        ],
+        "needs": [
+          "MySQL",
+          "Debezium",
+          "Kafka(또는 Redpanda)",
+          "ProxySQL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "알투비솔루션 '엑스로그'가 무중단 데이터 이관·CDC 복제 솔루션을 삼성닷컴 등에 공급하고, 리멤버앤컴퍼니는 CDC 로 S3 Tables 데이터 레이크를 만들었다.",
+          "examples": [
+            "알투비솔루션 엑스로그",
+            "리멤버앤컴퍼니"
+          ]
+        },
+        "decide": [
+          "Kafka 파티션 수 — 시작 뒤 못 바꾼다",
+          "읽기 전용 창의 길이",
+          "기본 키 쏠림을 어떻게 나눌지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트가 들어올 수 있게 집을 고친다",
@@ -271,7 +414,35 @@
       "features": [
         "agent-ready-org",
         "compile-then-publish"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "주요 저장소에 AGENTS.md(최소 맥락) 하나",
+          "도메인별 문서를 링크로 이어 필요할 때만 읽게",
+          "아키텍처 결정 기록(ADR) 폴더",
+          "CI 실패 출력을 에이전트에게 넘겨 원인 가설을 PR 댓글로",
+          "일괄 수정은 컴파일 · 테스트를 통과한 것만 내보내기"
+        ],
+        "needs": [
+          "Claude Code 또는 Codex",
+          "GitHub Actions",
+          "ADR 템플릿"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "우아한형제들은 'AI에게 일머리 가르치기' 연재에서 지식저장소와 에이전틱 코딩 도입을 공개했다. 국내 IT 서비스 회사의 AI 코딩 현장 투입도 디지털데일리가 다뤘다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "어떤 저장소부터 표준화할지",
+          "에이전트 하네스 설정을 누가 관리할지",
+          "자동 리뷰를 필수로 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사진 한 장을 요청마다 다시 그린다",
@@ -325,7 +496,36 @@
       ],
       "features": [
         "media-on-the-fly"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 이미지를 S3 에 두고 /w_400,h_300,fmt_avif 같은 조작 URL 을 받는 서버",
+          "조작을 정규 순서로 바꿔 캐시 키 하나로",
+          "libvips(또는 sharp)로 요청 크기보다 큰 가장 가까운 사본에서 줄이기",
+          "CDN 앞단 캐시",
+          "서명 토큰으로 허용 조작만 통과"
+        ],
+        "needs": [
+          "Go 또는 Node.js",
+          "libvips / sharp",
+          "S3",
+          "CloudFront 또는 Cloudflare"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "직방은 lambda@edge 로 요청 때 이미지에 워터마크를 넣는 방식을 공개했다. 조작 URL 을 정규화하고 libvips 로 매번 다시 그리는 범용 이미지 변환 서비스까지 갖춘 국내 사례는 찾지 못했다.",
+          "examples": [
+            "직방"
+          ]
+        },
+        "decide": [
+          "미리 만들어 둘 사본 크기 단계",
+          "AVIF 인코딩 비용 — 실시간 경로에서 감당되는지",
+          "캐시 TTL"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -412,6 +612,13 @@
       "publisher": "Wix Engineering",
       "date": "2026-09-08",
       "summary": "사이트 3억 개, 하루 미디어 요청 60억 건을 수십 페타바이트 위에서 처리하는 미디어 플랫폼의 다섯 문제와 답. WebP→AVIF 전환의 Cgo 복사 비용을 unsafe 포인터로 우회, 원본 대신 중간 크기 'Masters' 에서 축소, 같은 결과의 URL 을 정규화해 CDN 캐시 키를 하나로, 인코더 교체 때 바이트 비교가 깨지면 SSIM·VMAF 로 대신 확인, 서명 토큰으로 같은 파일의 미리보기·원본을 나눈다. 팟캐스트를 요약한 짧은 글이라 대가는 거의 적지 않는다."
+    },
+    {
+      "title": "Base44 Pricing — Plans from first idea to full scale",
+      "url": "https://base44.com/pricing",
+      "publisher": "Base44 (Wix)",
+      "date": "2026-12-23",
+      "summary": "앱 생성 플랫폼 Base44 의 요금표. Pro 월 80달러(연간 결제, 메시지 크레딧 월 500 · 통합 크레딧 월 2만), Elite 월 160달러(메시지 크레딧 월 1,200 · 통합 크레딧 월 5만). 상위 요금제에 AI 모델 선택 기능이 붙는다."
     }
   ],
   "features": [
@@ -4276,6 +4483,359 @@
           "summary": "2013년 Tomcat WAR 모놀리스에서 약 2년에 걸쳐 마이크로서비스로 간 경로와 그때 옮긴 것들을 적었다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "사내 장애 조사 봇 AirBot 은 GPT-4o Mini 와 Claude 4.5 Opus 를 일의 무게에 따라 나눠 부르고, 코딩 자동화는 Claude Code · Codex 같은 남의 하네스 위에 회사 표준을 얹었다 — 사내 쪽 모델은 전부 빌려 쓴다.",
+    "agent": {
+      "type": "당번 장애 조사 슬랙 에이전트(AirBot)",
+      "loop": "경보 → 로그 분류(작은 모델) → 원인 분석과 수정 코드 생성(큰 모델) → PR 생성 또는 담당 팀 호출",
+      "harness": "자체 — Slack Socket Mode 로 바깥에서 들어오는 길을 막고, 출력은 타입이 정해진 구조로만 받는다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+          "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+          "publisher": "Wix Engineering",
+          "date": "2026-08-29",
+          "summary": "당번 엔지니어의 조사 과정을 에이전트가 대신한다. 규모가 문제를 만든다 — Apache Airflow 파이프라인 3,500개에 하루 40억 HTTP 트랜잭션이고, 경보가 오면 사람이 Airflow, Spark, and Kubernetes logs to locate root causes 를 손으로 뒤져야 했다(경보 수신 → 수동 조사 → 로그 파싱 → 머릿속 종합). 그래서 high cognitive load 와 긴 평균 복구 시간이 남았다. AirBot 은 an AI-powered slack agent designed specifically for the Wix ecosystem 이고 경보를 from static notifications into active investigations 로 바꾼다 — 원인 분석 · 조치(PR 생성 포함) · 담당 팀으로의 에스컬레이션.\n\n결정마다 '무엇을 안 주는가' 가 붙어 있다(이 관찰은 이 사이트의 것이다). Socket Mode 를 쓴 이유 — 연결이 바깥으로 나가므로 there is no need to open inbound firewall ports 이고 punch holes in the firewall 을 피한다. Airflow REST API 대신 자체 MCP 를 만든 이유 — Avoiding 'God Mode' API user 이고 IAM 역할로 S3 를 직접 읽어 respecting least-privilege principles 한다. 출력에 가드레일 — LLMs are inherently non-deterministic, but SRE automation demands reliability 라 Pydantic 으로 엄격한 타입 JSON 만 받고 자유 텍스트 해법을 안 받는다. 모델도 계층으로 나눈다 — 로그 분류 같은 대량 작업은 GPT-4o Mini, 큰 맥락이 필요한 복잡한 원인 분석은 Claude 4.5 Opus.\n\n버린 대안 — 하드코딩한 통합은 brittle and unscalable 이었고 Standard automation breaks down in our heterogeneous stack 였다.\n\n수치가 풍부하고 자동화율을 솔직히 적는다 — 월 675 엔지니어 시간 절감(~4 full-time engineers) · PR 후보 180개 중 28개가 직접 병합 = 완전 자동화율 15% · 성공 흐름 4,200건 중 유의미한 개입 2,700건 · 긍정 피드백 66% · 워크플로당 평균 약 0.30달러 · 팀 채널 30개 · 데이터 엔지니어 60명. 15% 라는 것은 85% 가 사람 손을 거친다는 뜻이고, 회사는 병합 안 된 PR 도 acting as a 'Blueprint' 로 값이 있다고 적는다. 오탐률이나 실패 사례는 따로 없다(이 지적은 이 사이트의 것이다). 스택 — Slack Bolt Python · FastAPI · MCP · LangChain · Pydantic · GitHub API · Trino · Spark · Kubernetes · Docker · Vault · OpenMetadata."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT-4o Mini",
+        "role": "로그 오류 종류 분류 같은 대량 작업",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "당번 엔지니어의 조사 과정을 에이전트가 대신한다. 규모가 문제를 만든다 — Apache Airflow 파이프라인 3,500개에 하루 40억 HTTP 트랜잭션이고, 경보가 오면 사람이 Airflow, Spark, and Kubernetes logs to locate root causes 를 손으로 뒤져야 했다(경보 수신 → 수동 조사 → 로그 파싱 → 머릿속 종합). 그래서 high cognitive load 와 긴 평균 복구 시간이 남았다. AirBot 은 an AI-powered slack agent designed specifically for the Wix ecosystem 이고 경보를 from static notifications into active investigations 로 바꾼다 — 원인 분석 · 조치(PR 생성 포함) · 담당 팀으로의 에스컬레이션.\n\n결정마다 '무엇을 안 주는가' 가 붙어 있다(이 관찰은 이 사이트의 것이다). Socket Mode 를 쓴 이유 — 연결이 바깥으로 나가므로 there is no need to open inbound firewall ports 이고 punch holes in the firewall 을 피한다. Airflow REST API 대신 자체 MCP 를 만든 이유 — Avoiding 'God Mode' API user 이고 IAM 역할로 S3 를 직접 읽어 respecting least-privilege principles 한다. 출력에 가드레일 — LLMs are inherently non-deterministic, but SRE automation demands reliability 라 Pydantic 으로 엄격한 타입 JSON 만 받고 자유 텍스트 해법을 안 받는다. 모델도 계층으로 나눈다 — 로그 분류 같은 대량 작업은 GPT-4o Mini, 큰 맥락이 필요한 복잡한 원인 분석은 Claude 4.5 Opus.\n\n버린 대안 — 하드코딩한 통합은 brittle and unscalable 이었고 Standard automation breaks down in our heterogeneous stack 였다.\n\n수치가 풍부하고 자동화율을 솔직히 적는다 — 월 675 엔지니어 시간 절감(~4 full-time engineers) · PR 후보 180개 중 28개가 직접 병합 = 완전 자동화율 15% · 성공 흐름 4,200건 중 유의미한 개입 2,700건 · 긍정 피드백 66% · 워크플로당 평균 약 0.30달러 · 팀 채널 30개 · 데이터 엔지니어 60명. 15% 라는 것은 85% 가 사람 손을 거친다는 뜻이고, 회사는 병합 안 된 PR 도 acting as a 'Blueprint' 로 값이 있다고 적는다. 오탐률이나 실패 사례는 따로 없다(이 지적은 이 사이트의 것이다). 스택 — Slack Bolt Python · FastAPI · MCP · LangChain · Pydantic · GitHub API · Trino · Spark · Kubernetes · Docker · Vault · OpenMetadata."
+          }
+        ]
+      },
+      {
+        "name": "Claude 4.5 Opus",
+        "role": "긴 맥락이 필요한 원인 분석과 PR 코드 생성",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "당번 엔지니어의 조사 과정을 에이전트가 대신한다. 규모가 문제를 만든다 — Apache Airflow 파이프라인 3,500개에 하루 40억 HTTP 트랜잭션이고, 경보가 오면 사람이 Airflow, Spark, and Kubernetes logs to locate root causes 를 손으로 뒤져야 했다(경보 수신 → 수동 조사 → 로그 파싱 → 머릿속 종합). 그래서 high cognitive load 와 긴 평균 복구 시간이 남았다. AirBot 은 an AI-powered slack agent designed specifically for the Wix ecosystem 이고 경보를 from static notifications into active investigations 로 바꾼다 — 원인 분석 · 조치(PR 생성 포함) · 담당 팀으로의 에스컬레이션.\n\n결정마다 '무엇을 안 주는가' 가 붙어 있다(이 관찰은 이 사이트의 것이다). Socket Mode 를 쓴 이유 — 연결이 바깥으로 나가므로 there is no need to open inbound firewall ports 이고 punch holes in the firewall 을 피한다. Airflow REST API 대신 자체 MCP 를 만든 이유 — Avoiding 'God Mode' API user 이고 IAM 역할로 S3 를 직접 읽어 respecting least-privilege principles 한다. 출력에 가드레일 — LLMs are inherently non-deterministic, but SRE automation demands reliability 라 Pydantic 으로 엄격한 타입 JSON 만 받고 자유 텍스트 해법을 안 받는다. 모델도 계층으로 나눈다 — 로그 분류 같은 대량 작업은 GPT-4o Mini, 큰 맥락이 필요한 복잡한 원인 분석은 Claude 4.5 Opus.\n\n버린 대안 — 하드코딩한 통합은 brittle and unscalable 이었고 Standard automation breaks down in our heterogeneous stack 였다.\n\n수치가 풍부하고 자동화율을 솔직히 적는다 — 월 675 엔지니어 시간 절감(~4 full-time engineers) · PR 후보 180개 중 28개가 직접 병합 = 완전 자동화율 15% · 성공 흐름 4,200건 중 유의미한 개입 2,700건 · 긍정 피드백 66% · 워크플로당 평균 약 0.30달러 · 팀 채널 30개 · 데이터 엔지니어 60명. 15% 라는 것은 85% 가 사람 손을 거친다는 뜻이고, 회사는 병합 안 된 PR 도 acting as a 'Blueprint' 로 값이 있다고 적는다. 오탐률이나 실패 사례는 따로 없다(이 지적은 이 사이트의 것이다). 스택 — Slack Bolt Python · FastAPI · MCP · LangChain · Pydantic · GitHub API · Trino · Spark · Kubernetes · Docker · Vault · OpenMetadata."
+          }
+        ]
+      },
+      {
+        "name": "GPT-4 · GPT-3.5 turbo",
+        "role": "API 문서 코드 샘플 2,000개 이상의 판정(GPT-4)과 변환(GPT-3.5 turbo)",
+        "origin": "외부 모델 — 변환 모델은 실험으로 골랐다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Manual Nightmare to AI Automation: Fixing 2,000 Code Samples",
+            "url": "https://www.wix.engineering/post/docs-automating-bulk-api-reference-rewrites-with-ai",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "앞의 조직 이야기가 원칙이라면 이 글은 그 원칙을 한 번 실제로 돌려 본 기록이다(재구성). 문법이 바뀌어 Velo API 레퍼런스의 코드 샘플 2,000여 개가 한꺼번에 낡았다. 어려운 이유가 셋이고 셋 다 '모른다' 다 — 어느 샘플이 대상인지 We had no programmatic way of knowing which specific samples we needed to change · 형식이 제각각이라 We couldn't expect them all to have the same structure · 파일이 여러 저장소에 흩어져 There was no straightforward way (that we could find) to identify the source file for any given code sample.\n\n그래서 판정과 변환을 둘 다 LLM 에 맡기되 컴파일러를 문 앞에 세운다. 분류는 GPT-4 로 하는데 근거가 솔직하다 — We reasoned that it might not be worse than human error if we could write a prompt that performed well on a testing data set. 변환은 실험해서 GPT-3.5 turbo 를 골랐다(produced the best results out of the models we had available at the time). 그리고 검증 — Converting the code samples with AI meant that a certain percentage of the conversions might be wrong. We couldn't publish bad code in the reference 라서, Velo API 의 타입 정의를 받아 TypeScript 컴파일러로 컴파일해 confirm that the new code was valid JavaScript and used the Velo APIs correctly 했다.\n\n결과가 뜻밖이다 — In practice, we never saw a single example of the LLM failing to convert the code properly. The only errors we encountered were cut-offs where the LLM hit the return token limit before completing the sample. 거기에 타입 정의가 API 와 어긋난 경우가 몇 건 있었다. 즉 검증 장치가 잡아낸 것은 모델의 실수가 아니라 주변의 문제였다(재구성).\n\n흩어진 파일은 규칙으로 찾는다 — Each Velo API has a unique identifier and the file structure for the sample files is consistent in every source repo 라 GitHub 검색으로 모으고 매핑 파일에 원래 자리를 적어 뒀다가 마지막에 되돌려 PR 목록을 낸다. 다섯 단계 — 찾기 · 분류 · 변환과 검증 · 오류 처리 · 되돌려 넣기. 수치 — 샘플 2,000개 이상 · 검증 오류 처리에 작성자 6명이 한나절. 분류 정확도와 변환 건수의 실제 숫자는 없다."
+          }
+        ]
+      },
+      {
+        "name": "Codex",
+        "role": "모든 PR 에 줄 단위 자동 리뷰",
+        "origin": "외부 모델(GitHub Actions 에 붙였다)",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Co-Pilot to Full Automation: How Wix Is Embedding AI Agents Across an Engineering Org at Scale",
+            "url": "https://www.wix.engineering/post/from-co-pilot-to-full-automation-how-wix-is-embedding-ai-agents-across-an-engineering-org-at-scale",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "앞의 두 글이 에이전트를 만드는 이야기라면 이 글은 회사를 고치는 이야기다. 문제를 첫 줄에 적는다 — When you have over 2,500 microservices and thousands of engineers working across a massive multi-product platform, 'just use AI coding tools' is not a strategy.\n\n도구를 세 층으로 갈라 놓고 둘을 버린다 — 클라우드 에이전트는 Stateless per task… no codebase awareness, no iteration loop, no project context 이고, 컴퓨터를 통째로 주는 에이전트는 The action space is unbounded. More capability, more autonomy, more risk 다. 가운데인 하네스를 고르며 The industry is converging on the harness tier as the practical sweet spot 라고 적는다.\n\n그리고 에이전트가 아니라 저장소를 고친다 — Agent Ready Repositories 는 a standard for structuring a codebase so that an AI agent can contribute to it reliably 이고, AGENTS.md(always-loaded minimal context) · Progressive disclosure through linked domain-specific markdown files · Markdown Design Logs that keep agents aligned with architectural decisions 로 이뤄진다. 근거가 분명하다 — An agent dropped into an unprepared codebase will produce unreliable results.\n\n하네스를 팀에 맡기지 않는다 — Treat the harness as a platform responsibility, not a team decision 이고 이유는 having every team independently configure their agent setup creates inconsistency and drift 다. 그리고 순서를 못 박는다 — Invest in the review layer before pushing for higher automation rates upstream.\n\n개발 주기 다섯 단계에 각각 심는다 — 트리거(Reduce the distance between 'something needs to happen' and 'an agent starts working on it', Fix My Bug 는 routes bug reports directly into an automated coding flow) · 코드(Agent Ready Repositories) · 리뷰(automated line-by-line review on every PR, 구글 코드 리뷰 기준) · 빌드(Fix My Build 가 실패 출력을 분석해 원인 가설을 낸다) · 관측(모니터링 도구에 MCP 를 붙였다). 사람 쪽도 바꾼다 — xEngineer 는 an AI native engineer that has at least one domain expertise who owns an entire feature end-to-end 다.\n\n한계를 유난히 솔직하게 적는다 — The most honest thing we can say is that this is still in motion. We don't have a tidy case study with a before/after graph. 그리고 AI-generated code tends to over-engineer… An unused abstraction that passes all tests is still a liability · Fix My Build 는 It's not always right, but it's right enough often enough · 도입 현황도 Most of our engineers are somewhere in the first two stages 다. 수치 — 마이크로서비스 2,500개 이상 · 원인 지목 정확도 85%(WildMoose 연동) · 경보 P90 평균 복구 시간 17% 개선. 스택 — Claude Code · Cursor · GitHub Copilot · Codex · N8N · MCP · GitHub Actions · WildMoose."
+          }
+        ]
+      },
+      {
+        "name": "Base 1",
+        "role": "Base44 의 앱 생성",
+        "origin": "자체 LLM 이라고 회사가 밝혔다(이번 사이클에 발표 본문을 다시 읽지 못했다)",
+        "kind": "own",
+        "provider": "Wix(Base44)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Wix Reports Second Quarter 2026 Results",
+            "url": "https://www.wix.com/press-room/home/post/wix-reports-second-quarter-2026-results",
+            "publisher": "Wix.com Ltd.",
+            "date": "2026-08-29",
+            "summary": "나스닥 상장사(WIX)라 실적이 공개된다. 2026년 2분기 — 매출 5억 6,300만 달러로 전년 대비 15% 성장, 부킹은 5억 6,900만 달러로 12% 성장. 성장 동력으로 Base44 의 강한 실적과 기존 Wix 성장을 든다. Base44 가 자체 LLM Base 1 을 출시했고 회사는 the first app-creation platform to do so 라고 적는다. 하반기 Base44 의 비GAAP 총이익률을 약 60% 로 본다. 잉여현금흐름 등 나머지 지표는 이 요약에서 확인하지 못했다(이 표시는 이 사이트의 것이다)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "경보 하나를 받아 로그를 분류하는 작은 모델과 원인을 쓰는 큰 모델을 나눠 부르는 봇부터 만든다",
+      "봇에게는 읽기 권한만 주고 출력은 타입이 정해진 구조로 받는다 — 자유 텍스트를 그대로 실행하지 않는다",
+      "코딩 에이전트를 팀마다 따로 고르게 두지 말고 저장소에 AGENTS.md 와 도메인 문서를 먼저 깐다",
+      "자동 수정보다 리뷰 층(PR 마다 자동 리뷰)을 먼저 세운다"
+    ],
+    "process": {
+      "summary": "저장소를 에이전트가 읽게 표준화하고 → 하네스를 플랫폼이 정하고 → 모든 PR 에 자동 리뷰를 깔고 → 버그 신고와 빌드 실패에서 에이전트가 바로 일을 시작하게 한다",
+      "kind": "플랫폼 회사(사내 엔지니어링 조직)",
+      "steps": [
+        {
+          "name": "저장소 준비",
+          "what": "Agent Ready Repositories — AGENTS.md(늘 읽는 최소 맥락), 링크로 이은 도메인 문서, 설계 로그",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Co-Pilot to Full Automation: How Wix Is Embedding AI Agents Across an Engineering Org at Scale",
+              "url": "https://www.wix.engineering/post/from-co-pilot-to-full-automation-how-wix-is-embedding-ai-agents-across-an-engineering-org-at-scale",
+              "publisher": "Wix Engineering",
+              "date": "2026-08-29",
+              "summary": "앞의 두 글이 에이전트를 만드는 이야기라면 이 글은 회사를 고치는 이야기다. 문제를 첫 줄에 적는다 — When you have over 2,500 microservices and thousands of engineers working across a massive multi-product platform, 'just use AI coding tools' is not a strategy.\n\n도구를 세 층으로 갈라 놓고 둘을 버린다 — 클라우드 에이전트는 Stateless per task… no codebase awareness, no iteration loop, no project context 이고, 컴퓨터를 통째로 주는 에이전트는 The action space is unbounded. More capability, more autonomy, more risk 다. 가운데인 하네스를 고르며 The industry is converging on the harness tier as the practical sweet spot 라고 적는다.\n\n그리고 에이전트가 아니라 저장소를 고친다 — Agent Ready Repositories 는 a standard for structuring a codebase so that an AI agent can contribute to it reliably 이고, AGENTS.md(always-loaded minimal context) · Progressive disclosure through linked domain-specific markdown files · Markdown Design Logs that keep agents aligned with architectural decisions 로 이뤄진다. 근거가 분명하다 — An agent dropped into an unprepared codebase will produce unreliable results.\n\n하네스를 팀에 맡기지 않는다 — Treat the harness as a platform responsibility, not a team decision 이고 이유는 having every team independently configure their agent setup creates inconsistency and drift 다. 그리고 순서를 못 박는다 — Invest in the review layer before pushing for higher automation rates upstream.\n\n개발 주기 다섯 단계에 각각 심는다 — 트리거(Reduce the distance between 'something needs to happen' and 'an agent starts working on it', Fix My Bug 는 routes bug reports directly into an automated coding flow) · 코드(Agent Ready Repositories) · 리뷰(automated line-by-line review on every PR, 구글 코드 리뷰 기준) · 빌드(Fix My Build 가 실패 출력을 분석해 원인 가설을 낸다) · 관측(모니터링 도구에 MCP 를 붙였다). 사람 쪽도 바꾼다 — xEngineer 는 an AI native engineer that has at least one domain expertise who owns an entire feature end-to-end 다.\n\n한계를 유난히 솔직하게 적는다 — The most honest thing we can say is that this is still in motion. We don't have a tidy case study with a before/after graph. 그리고 AI-generated code tends to over-engineer… An unused abstraction that passes all tests is still a liability · Fix My Build 는 It's not always right, but it's right enough often enough · 도입 현황도 Most of our engineers are somewhere in the first two stages 다. 수치 — 마이크로서비스 2,500개 이상 · 원인 지목 정확도 85%(WildMoose 연동) · 경보 P90 평균 복구 시간 17% 개선. 스택 — Claude Code · Cursor · GitHub Copilot · Codex · N8N · MCP · GitHub Actions · WildMoose."
+            }
+          ]
+        },
+        {
+          "name": "하네스 통일",
+          "what": "팀마다 에이전트 설정을 따로 하지 않고 플랫폼이 책임진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Co-Pilot to Full Automation: How Wix Is Embedding AI Agents Across an Engineering Org at Scale",
+              "url": "https://www.wix.engineering/post/from-co-pilot-to-full-automation-how-wix-is-embedding-ai-agents-across-an-engineering-org-at-scale",
+              "publisher": "Wix Engineering",
+              "date": "2026-08-29",
+              "summary": "앞의 두 글이 에이전트를 만드는 이야기라면 이 글은 회사를 고치는 이야기다. 문제를 첫 줄에 적는다 — When you have over 2,500 microservices and thousands of engineers working across a massive multi-product platform, 'just use AI coding tools' is not a strategy.\n\n도구를 세 층으로 갈라 놓고 둘을 버린다 — 클라우드 에이전트는 Stateless per task… no codebase awareness, no iteration loop, no project context 이고, 컴퓨터를 통째로 주는 에이전트는 The action space is unbounded. More capability, more autonomy, more risk 다. 가운데인 하네스를 고르며 The industry is converging on the harness tier as the practical sweet spot 라고 적는다.\n\n그리고 에이전트가 아니라 저장소를 고친다 — Agent Ready Repositories 는 a standard for structuring a codebase so that an AI agent can contribute to it reliably 이고, AGENTS.md(always-loaded minimal context) · Progressive disclosure through linked domain-specific markdown files · Markdown Design Logs that keep agents aligned with architectural decisions 로 이뤄진다. 근거가 분명하다 — An agent dropped into an unprepared codebase will produce unreliable results.\n\n하네스를 팀에 맡기지 않는다 — Treat the harness as a platform responsibility, not a team decision 이고 이유는 having every team independently configure their agent setup creates inconsistency and drift 다. 그리고 순서를 못 박는다 — Invest in the review layer before pushing for higher automation rates upstream.\n\n개발 주기 다섯 단계에 각각 심는다 — 트리거(Reduce the distance between 'something needs to happen' and 'an agent starts working on it', Fix My Bug 는 routes bug reports directly into an automated coding flow) · 코드(Agent Ready Repositories) · 리뷰(automated line-by-line review on every PR, 구글 코드 리뷰 기준) · 빌드(Fix My Build 가 실패 출력을 분석해 원인 가설을 낸다) · 관측(모니터링 도구에 MCP 를 붙였다). 사람 쪽도 바꾼다 — xEngineer 는 an AI native engineer that has at least one domain expertise who owns an entire feature end-to-end 다.\n\n한계를 유난히 솔직하게 적는다 — The most honest thing we can say is that this is still in motion. We don't have a tidy case study with a before/after graph. 그리고 AI-generated code tends to over-engineer… An unused abstraction that passes all tests is still a liability · Fix My Build 는 It's not always right, but it's right enough often enough · 도입 현황도 Most of our engineers are somewhere in the first two stages 다. 수치 — 마이크로서비스 2,500개 이상 · 원인 지목 정확도 85%(WildMoose 연동) · 경보 P90 평균 복구 시간 17% 개선. 스택 — Claude Code · Cursor · GitHub Copilot · Codex · N8N · MCP · GitHub Actions · WildMoose."
+            }
+          ]
+        },
+        {
+          "name": "리뷰 층",
+          "what": "GitHub Actions 에 Codex 를 붙여 모든 PR 을 구글 코드 리뷰 기준으로 줄 단위 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Co-Pilot to Full Automation: How Wix Is Embedding AI Agents Across an Engineering Org at Scale",
+              "url": "https://www.wix.engineering/post/from-co-pilot-to-full-automation-how-wix-is-embedding-ai-agents-across-an-engineering-org-at-scale",
+              "publisher": "Wix Engineering",
+              "date": "2026-08-29",
+              "summary": "앞의 두 글이 에이전트를 만드는 이야기라면 이 글은 회사를 고치는 이야기다. 문제를 첫 줄에 적는다 — When you have over 2,500 microservices and thousands of engineers working across a massive multi-product platform, 'just use AI coding tools' is not a strategy.\n\n도구를 세 층으로 갈라 놓고 둘을 버린다 — 클라우드 에이전트는 Stateless per task… no codebase awareness, no iteration loop, no project context 이고, 컴퓨터를 통째로 주는 에이전트는 The action space is unbounded. More capability, more autonomy, more risk 다. 가운데인 하네스를 고르며 The industry is converging on the harness tier as the practical sweet spot 라고 적는다.\n\n그리고 에이전트가 아니라 저장소를 고친다 — Agent Ready Repositories 는 a standard for structuring a codebase so that an AI agent can contribute to it reliably 이고, AGENTS.md(always-loaded minimal context) · Progressive disclosure through linked domain-specific markdown files · Markdown Design Logs that keep agents aligned with architectural decisions 로 이뤄진다. 근거가 분명하다 — An agent dropped into an unprepared codebase will produce unreliable results.\n\n하네스를 팀에 맡기지 않는다 — Treat the harness as a platform responsibility, not a team decision 이고 이유는 having every team independently configure their agent setup creates inconsistency and drift 다. 그리고 순서를 못 박는다 — Invest in the review layer before pushing for higher automation rates upstream.\n\n개발 주기 다섯 단계에 각각 심는다 — 트리거(Reduce the distance between 'something needs to happen' and 'an agent starts working on it', Fix My Bug 는 routes bug reports directly into an automated coding flow) · 코드(Agent Ready Repositories) · 리뷰(automated line-by-line review on every PR, 구글 코드 리뷰 기준) · 빌드(Fix My Build 가 실패 출력을 분석해 원인 가설을 낸다) · 관측(모니터링 도구에 MCP 를 붙였다). 사람 쪽도 바꾼다 — xEngineer 는 an AI native engineer that has at least one domain expertise who owns an entire feature end-to-end 다.\n\n한계를 유난히 솔직하게 적는다 — The most honest thing we can say is that this is still in motion. We don't have a tidy case study with a before/after graph. 그리고 AI-generated code tends to over-engineer… An unused abstraction that passes all tests is still a liability · Fix My Build 는 It's not always right, but it's right enough often enough · 도입 현황도 Most of our engineers are somewhere in the first two stages 다. 수치 — 마이크로서비스 2,500개 이상 · 원인 지목 정확도 85%(WildMoose 연동) · 경보 P90 평균 복구 시간 17% 개선. 스택 — Claude Code · Cursor · GitHub Copilot · Codex · N8N · MCP · GitHub Actions · WildMoose."
+            }
+          ],
+          "gate": "리뷰 층이 자동화보다 먼저 선다"
+        },
+        {
+          "name": "트리거",
+          "what": "Fix My Bug 가 버그 신고를 자동 코딩 흐름으로 보내고, Fix My Build 가 CI 실패 원인 가설을 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Co-Pilot to Full Automation: How Wix Is Embedding AI Agents Across an Engineering Org at Scale",
+              "url": "https://www.wix.engineering/post/from-co-pilot-to-full-automation-how-wix-is-embedding-ai-agents-across-an-engineering-org-at-scale",
+              "publisher": "Wix Engineering",
+              "date": "2026-08-29",
+              "summary": "앞의 두 글이 에이전트를 만드는 이야기라면 이 글은 회사를 고치는 이야기다. 문제를 첫 줄에 적는다 — When you have over 2,500 microservices and thousands of engineers working across a massive multi-product platform, 'just use AI coding tools' is not a strategy.\n\n도구를 세 층으로 갈라 놓고 둘을 버린다 — 클라우드 에이전트는 Stateless per task… no codebase awareness, no iteration loop, no project context 이고, 컴퓨터를 통째로 주는 에이전트는 The action space is unbounded. More capability, more autonomy, more risk 다. 가운데인 하네스를 고르며 The industry is converging on the harness tier as the practical sweet spot 라고 적는다.\n\n그리고 에이전트가 아니라 저장소를 고친다 — Agent Ready Repositories 는 a standard for structuring a codebase so that an AI agent can contribute to it reliably 이고, AGENTS.md(always-loaded minimal context) · Progressive disclosure through linked domain-specific markdown files · Markdown Design Logs that keep agents aligned with architectural decisions 로 이뤄진다. 근거가 분명하다 — An agent dropped into an unprepared codebase will produce unreliable results.\n\n하네스를 팀에 맡기지 않는다 — Treat the harness as a platform responsibility, not a team decision 이고 이유는 having every team independently configure their agent setup creates inconsistency and drift 다. 그리고 순서를 못 박는다 — Invest in the review layer before pushing for higher automation rates upstream.\n\n개발 주기 다섯 단계에 각각 심는다 — 트리거(Reduce the distance between 'something needs to happen' and 'an agent starts working on it', Fix My Bug 는 routes bug reports directly into an automated coding flow) · 코드(Agent Ready Repositories) · 리뷰(automated line-by-line review on every PR, 구글 코드 리뷰 기준) · 빌드(Fix My Build 가 실패 출력을 분석해 원인 가설을 낸다) · 관측(모니터링 도구에 MCP 를 붙였다). 사람 쪽도 바꾼다 — xEngineer 는 an AI native engineer that has at least one domain expertise who owns an entire feature end-to-end 다.\n\n한계를 유난히 솔직하게 적는다 — The most honest thing we can say is that this is still in motion. We don't have a tidy case study with a before/after graph. 그리고 AI-generated code tends to over-engineer… An unused abstraction that passes all tests is still a liability · Fix My Build 는 It's not always right, but it's right enough often enough · 도입 현황도 Most of our engineers are somewhere in the first two stages 다. 수치 — 마이크로서비스 2,500개 이상 · 원인 지목 정확도 85%(WildMoose 연동) · 경보 P90 평균 복구 시간 17% 개선. 스택 — Claude Code · Cursor · GitHub Copilot · Codex · N8N · MCP · GitHub Actions · WildMoose."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 기능 하나를 끝까지 맡는 엔지니어로 바뀌고, 에이전트는 조사 · 초안 · 리뷰를 맡는다",
+      "cadence": ""
+    },
+    "money": {
+      "unit": "사내 도구는 과금이 없다 — 고객에게 파는 AI 는 Base44 월 구독(메시지 크레딧)",
+      "price": [
+        {
+          "text": "Base44 Pro 월 80달러(연간 결제) — 메시지 크레딧 월 500, 통합 크레딧 월 2만",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Base44 Pricing — Plans from first idea to full scale",
+              "url": "https://base44.com/pricing",
+              "publisher": "Base44 (Wix)",
+              "date": "2026-12-23",
+              "summary": "앱 생성 플랫폼 Base44 의 요금표. Pro 월 80달러(연간 결제, 메시지 크레딧 월 500 · 통합 크레딧 월 2만), Elite 월 160달러(메시지 크레딧 월 1,200 · 통합 크레딧 월 5만). 상위 요금제에 AI 모델 선택 기능이 붙는다."
+            }
+          ]
+        },
+        {
+          "text": "Base44 Elite 월 160달러(연간 결제) — 메시지 크레딧 월 1,200, 통합 크레딧 월 5만",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Base44 Pricing — Plans from first idea to full scale",
+              "url": "https://base44.com/pricing",
+              "publisher": "Base44 (Wix)",
+              "date": "2026-12-23",
+              "summary": "앱 생성 플랫폼 Base44 의 요금표. Pro 월 80달러(연간 결제, 메시지 크레딧 월 500 · 통합 크레딧 월 2만), Elite 월 160달러(메시지 크레딧 월 1,200 · 통합 크레딧 월 5만). 상위 요금제에 AI 모델 선택 기능이 붙는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AirBot 워크플로 한 번에 평균 약 0.30달러(모델 API 호출)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+              "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+              "publisher": "Wix Engineering",
+              "date": "2026-08-29",
+              "summary": "당번 엔지니어의 조사 과정을 에이전트가 대신한다. 규모가 문제를 만든다 — Apache Airflow 파이프라인 3,500개에 하루 40억 HTTP 트랜잭션이고, 경보가 오면 사람이 Airflow, Spark, and Kubernetes logs to locate root causes 를 손으로 뒤져야 했다(경보 수신 → 수동 조사 → 로그 파싱 → 머릿속 종합). 그래서 high cognitive load 와 긴 평균 복구 시간이 남았다. AirBot 은 an AI-powered slack agent designed specifically for the Wix ecosystem 이고 경보를 from static notifications into active investigations 로 바꾼다 — 원인 분석 · 조치(PR 생성 포함) · 담당 팀으로의 에스컬레이션.\n\n결정마다 '무엇을 안 주는가' 가 붙어 있다(이 관찰은 이 사이트의 것이다). Socket Mode 를 쓴 이유 — 연결이 바깥으로 나가므로 there is no need to open inbound firewall ports 이고 punch holes in the firewall 을 피한다. Airflow REST API 대신 자체 MCP 를 만든 이유 — Avoiding 'God Mode' API user 이고 IAM 역할로 S3 를 직접 읽어 respecting least-privilege principles 한다. 출력에 가드레일 — LLMs are inherently non-deterministic, but SRE automation demands reliability 라 Pydantic 으로 엄격한 타입 JSON 만 받고 자유 텍스트 해법을 안 받는다. 모델도 계층으로 나눈다 — 로그 분류 같은 대량 작업은 GPT-4o Mini, 큰 맥락이 필요한 복잡한 원인 분석은 Claude 4.5 Opus.\n\n버린 대안 — 하드코딩한 통합은 brittle and unscalable 이었고 Standard automation breaks down in our heterogeneous stack 였다.\n\n수치가 풍부하고 자동화율을 솔직히 적는다 — 월 675 엔지니어 시간 절감(~4 full-time engineers) · PR 후보 180개 중 28개가 직접 병합 = 완전 자동화율 15% · 성공 흐름 4,200건 중 유의미한 개입 2,700건 · 긍정 피드백 66% · 워크플로당 평균 약 0.30달러 · 팀 채널 30개 · 데이터 엔지니어 60명. 15% 라는 것은 85% 가 사람 손을 거친다는 뜻이고, 회사는 병합 안 된 PR 도 acting as a 'Blueprint' 로 값이 있다고 적는다. 오탐률이나 실패 사례는 따로 없다(이 지적은 이 사이트의 것이다). 스택 — Slack Bolt Python · FastAPI · MCP · LangChain · Pydantic · GitHub API · Trino · Spark · Kubernetes · Docker · Vault · OpenMetadata."
+            }
+          ]
+        },
+        {
+          "text": "Base44 의 원가는 앱 생성 때 도는 모델 추론이다 — 금액은 공개되지 않았다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Wix Reports Second Quarter 2026 Results",
+              "url": "https://www.wix.com/press-room/home/post/wix-reports-second-quarter-2026-results",
+              "publisher": "Wix.com Ltd.",
+              "date": "2026-08-29",
+              "summary": "나스닥 상장사(WIX)라 실적이 공개된다. 2026년 2분기 — 매출 5억 6,300만 달러로 전년 대비 15% 성장, 부킹은 5억 6,900만 달러로 12% 성장. 성장 동력으로 Base44 의 강한 실적과 기존 Wix 성장을 든다. Base44 가 자체 LLM Base 1 을 출시했고 회사는 the first app-creation platform to do so 라고 적는다. 하반기 Base44 의 비GAAP 총이익률을 약 60% 로 본다. 잉여현금흐름 등 나머지 지표는 이 요약에서 확인하지 못했다(이 표시는 이 사이트의 것이다)."
+            }
+          ]
+        }
+      ],
+      "margin": "AirBot 은 엔지니어 시간을 아끼는 사내 비용이고, 돈이 남는 쪽은 Base44 다 — 회사는 Base44 하반기 비GAAP 총이익률을 약 60% 로 본다(이전 사이클에 읽은 발표 요약).",
+      "calc": [
+        {
+          "text": "Base44 Pro 80달러 ÷ 메시지 크레딧 500 = 크레딧 하나에 약 0.16달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Base44 Pricing — Plans from first idea to full scale",
+              "url": "https://base44.com/pricing",
+              "publisher": "Base44 (Wix)",
+              "date": "2026-12-23",
+              "summary": "앱 생성 플랫폼 Base44 의 요금표. Pro 월 80달러(연간 결제, 메시지 크레딧 월 500 · 통합 크레딧 월 2만), Elite 월 160달러(메시지 크레딧 월 1,200 · 통합 크레딧 월 5만). 상위 요금제에 AI 모델 선택 기능이 붙는다."
+            }
+          ]
+        },
+        {
+          "text": "Base44 Elite 160달러 ÷ 메시지 크레딧 1,200 = 크레딧 하나에 약 0.13달러 — 많이 살수록 싸진다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Base44 Pricing — Plans from first idea to full scale",
+              "url": "https://base44.com/pricing",
+              "publisher": "Base44 (Wix)",
+              "date": "2026-12-23",
+              "summary": "앱 생성 플랫폼 Base44 의 요금표. Pro 월 80달러(연간 결제, 메시지 크레딧 월 500 · 통합 크레딧 월 2만), Elite 월 160달러(메시지 크레딧 월 1,200 · 통합 크레딧 월 5만). 상위 요금제에 AI 모델 선택 기능이 붙는다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사내 봇은 건당 비용(0.3달러)과 아낀 엔지니어 시간을 맞대어 값을 따진다",
+        "고객용이면 메시지 크레딧 단위로 팔고 상위 요금제에 모델 선택을 묶는다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "경보를 받아 원인을 찾고 PR 까지 내는 당번 에이전트 (AirBot)",
+    "what": "Airflow · Spark · 쿠버네티스 로그를 사람이 손으로 잇던 당번 조사를 슬랙 에이전트가 대신한다 — 원인 분석, 고칠 PR, 담당 팀 호출까지. 하루 40억 HTTP 트랜잭션의 데이터 파이프라인이 멈추지 않아야 분석 · 과금이 돌므로 돈을 지키는 쪽의 기술이다.",
+    "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다",
+    "proof": [
+      {
+        "text": "**월 675 엔지니어 시간**(전임 엔지니어 약 4명분) 절약, 워크플로당 평균 약 **0.30달러**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When AI Becomes Your On-Call Teammate: Inside Wix's AirBot That Saves 675 Engineering Hours a Month",
+            "url": "https://www.wix.engineering/post/when-ai-becomes-your-on-call-teammate-inside-wix-s-airbot-that-saves-675-engineering-hours-a-month",
+            "publisher": "Wix Engineering",
+            "date": "2026-08-29",
+            "summary": "데이터 파이프라인 경보를 받아 원인을 조사하고 PR 까지 만드는 슬랙 에이전트 AirBot — 월 675 엔지니어 시간 절약, 워크플로당 약 0.30달러."
+          }
+        ]
+      },
+      {
+        "text": "파이프라인 장애가 줄어 매출이 **얼마나** 지켜졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "대량 작업과 추론을 다른 모델에",
+        "detail": "로그 분류는 GPT-4o Mini, 큰 맥락의 원인 분석은 Claude Opus",
+        "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다"
+      },
+      {
+        "name": "경보 → 조사 → 조치의 사슬",
+        "detail": "원인 분석 · PR 생성 · 담당 팀 에스컬레이션을 한 스레드에서",
+        "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다"
+      },
+      {
+        "name": "도구를 부르기 전에 이유를 적게 한다",
+        "detail": "겉 낱말만 맞추는 조사를 막는다",
+        "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다"
+      },
+      {
+        "name": "고치는 일은 PR 로만",
+        "detail": "에이전트가 직접 바꾸지 않고 사람이 머지한다 — 열쇠는 안 준다",
+        "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다"
+      }
+    ],
+    "point": "일은 맡기되 **열쇠는 안 준다** — 조사는 에이전트가, 바꾸는 결정은 사람이 PR 로 한다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트에게 당번을 맡기되 열쇠는 안 준다",
+      "problem": "파이프라인 3,500개의 경보를 사람이 로그를 이어 조사한다",
+      "solution": "AirBot 이 원인 분석 · PR · 에스컬레이션",
+      "change": "월 675 엔지니어 시간 절약",
+      "revenue": "운영 비용 절감 · 데이터 파이프라인 안정",
+      "stream": "구독과 거래 (추정)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "멈추지 않고 갈아 끼운다",
+      "problem": "약 200개 MySQL 클러스터를 옮기려면 서비스를 멈춰야 한다",
+      "solution": "CDC 로 흘리고 읽기 → 쓰기 순서로 옮기는 이관 서비스",
+      "change": "사용자 사이트가 멈추지 않은 채 인프라를 바꾼다",
+      "revenue": "구독 사이트의 가용성 유지 · 인프라 비용 절감",
+      "stream": "구독과 거래 (추정)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트가 들어올 수 있게 집을 고친다",
+      "problem": "2,500개 넘는 마이크로서비스에서 \"AI 코딩 도구를 쓰라\" 는 전략이 아니다",
+      "solution": "에이전트가 읽을 수 있는 저장소 표준 · 플랫폼이 정한 하네스 · 개발 주기 다섯 곳의 트리거",
+      "change": "버그 수정 · 빌드 실패 · 이관을 에이전트가 시작한다",
+      "revenue": "개발 생산성 — Base44 같은 신사업에 사람을 돌린다",
+      "stream": "Base44 (앱 생성 플랫폼)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "사진 한 장을 요청마다 다시 그린다",
+      "problem": "사이트 3억 개가 저마다 다른 크기 · 포맷의 이미지를 요청한다",
+      "solution": "미리 만들지 않고 요청마다 그리되 CDN 캐시 · 정규 URL · AVIF 로 비용을 누른다",
+      "change": "저장 · 전송 비용 감소, 페이지가 빨라진다",
+      "revenue": "사이트 빌더 구독의 품질 · 원가",
+      "stream": "구독과 거래 (추정)",
+      "confidence": "inferred"
     }
   ]
 }

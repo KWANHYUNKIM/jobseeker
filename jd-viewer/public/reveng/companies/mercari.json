@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "mercari.com",
   "one_liner": "일본에서 자란 C2C 마켓 — 수수료 10.1% 위에 여신 3,582억 엔을 얹고, 그다음에 국경으로 나간다",
   "business_model": "**개인이 개인에게 파는 자리에서 수수료를 받고, 그 위에 결제와 여신을 얹는다.** 회사가 상장사(도쿄증권거래소)라 **분기별 데이터시트로 각 수익원의 크기를 직접 확인할 수 있다** — 아래 수치는 전부 그 데이터시트의 것이다(FY2026.6 = 2025년 7월~2026년 6월, **금액 단위는 백만 엔**).\n\n**연결 매출 229,293**(+19.0%), **영업이익 43,905**(+57.7%). 갈래는 넷이다.\n\n- **일본 마켓플레이스** — 매출 **129,526**(+16.5%), **GMV 1,285,675**(+14.7%), **테이크레이트 10.1%**, Q4 기준 **MAU 2,419만 명**.\n- **일본 핀테크(Merpay)** — 매출 **65,129**(+29.2%). **내역이 나와 있다: 여신 39,519(60.7%) · 결제 20,329(31.2%) · 기타 5,205(8.0%).** 즉 **이 회사의 핀테크는 결제 회사라기보다 여신 회사에 가깝다.** Q4 **여신 잔액 358,162**(+44.4%), **회수율 99.4%**, 이용자 **2,109만 명** 중 본인확인 완료 **2,047만 명(97.1%)**.\n- **미국** — 매출 **40,782**(+12.0%), **GMV 810백만 달러**(+11.2%), US GAAP 기준 매출 **263백만 달러**, **테이크레이트 32.6%**.\n- **기타** — **10,167**(+23.9%). **무엇이 들어가는지는 데이터시트에 나오지 않는다.**\n\n**같은 회사인데 테이크레이트가 세 배 다르다** — 일본 **10.1%**, 미국 **32.6%**. **이유는 1차 자료에서 확인하지 못했다**(미국 쪽은 US GAAP 기준으로 따로 적혀 있어 산정 기준이 다를 가능성이 있으나, 데이터시트가 그것을 설명하지 않는다). `open_questions` 에 남긴다.\n\n**이 사이트의 다른 중고·마켓플레이스들과 자리가 다르다**(아래 비교는 이 사이트의 정리다).\n\n- **당근** 은 같은 C2C 인데 거래에서 수수료를 받지 않는다. 메르카리는 **테이크레이트 10.1%** 를 받는 쪽이다.\n- **Vinted** 는 처음부터 여러 나라에 걸쳐 있고 배송·결제를 플랫폼 안에 두지만 **여신은 없다.** 메르카리는 **여신 잔액만 3,582억 엔**을 들고 있고, 그 여신이 핀테크 매출의 **6할**이다.\n- **Allegro** 는 전문 판매자 마켓에 Allegro Pay 를 붙인 쪽이고, **LY** 는 같은 일본이지만 메시징에서 출발했다.\n- 그래서 이 회사의 자리는 **\"국내에서 먼저 다 자란 C2C 가, 자기 결제·자기 여신을 갖춘 다음에 국경으로 나가는\"** 쪽이다 — Vinted 와 방향이 반대다(이 관찰은 이 사이트의 것이다).\n\n⚠️ **엔화 금액에는 데이터시트에 단위 표기가 없다.** 달러 행에만 `百万ドル` 이 붙어 있어, 엔 행은 **규모로 미루어 백만 엔으로 읽었다**(GMV 1,285,675 → 약 1.29조 엔). 이 판단도 `open_questions` 에 남긴다.",
@@ -144,7 +144,72 @@
       ],
       "features": [
         "asset-exchange"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercari/credit-usage-states.webp",
+          "caption": "**여신 사용의 상태** — CREATED → AUTHORIZED → CAPTURED 또는 CANCELED, 즉시 확정 경로도 있다",
+          "source": {
+            "title": "Designing a Credit-Management Microservice for Partner Invoice Payment",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260608-partner-credit-service/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-06-08",
+            "summary": "파트너 청구(선지급 후 청구)의 여신 한도를 다룬다. 불변식은 **\"모든 상품에 걸친 미수금 합계 < 파트너 여신 한도\"**. 설계 넷 — 여신 지식을 **한 서비스에 모으고**, **여신 단위(`CreditLine`)와 청구 단위(`InvoiceAccount`)를 독립**시키고, 파트너당 **여러 여신 한도**를 두되 **실효 가용액 = min(CreditLine 가용액, 파트너 CreditLimit 가용액)**, 사용은 **Authorize / Capture / Cancel 3단계**(예약 정책 `PROVISIONAL` · `CHECK_THEN_CAPTURE` · `IMMEDIATE`). **버린 대안 셋** — 외부 후불 서비스(상품 요구에 맞추기 어려움) · 외부 청구 대행(**여신 한도를 내부에서 강제하지 못함**) · 법인카드 결제(**실패가 정산 단계에서야 드러나 고객 경험이 나쁨**). ⚠️ **수치가 거의 없는 글이다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/credit-authorize-sequence.webp",
+          "caption": "**여신 확인 순서** — 결제 서비스가 여신 서비스에 묻고, 여신 서비스가 파트너 단위 가용액과 상품 횡단 불변식을 확인한 뒤 Debt 를 만든다",
+          "source": {
+            "title": "Designing a Credit-Management Microservice for Partner Invoice Payment",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260608-partner-credit-service/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-06-08",
+            "summary": "파트너 청구(선지급 후 청구)의 여신 한도를 다룬다. 불변식은 **\"모든 상품에 걸친 미수금 합계 < 파트너 여신 한도\"**. 설계 넷 — 여신 지식을 **한 서비스에 모으고**, **여신 단위(`CreditLine`)와 청구 단위(`InvoiceAccount`)를 독립**시키고, 파트너당 **여러 여신 한도**를 두되 **실효 가용액 = min(CreditLine 가용액, 파트너 CreditLimit 가용액)**, 사용은 **Authorize / Capture / Cancel 3단계**(예약 정책 `PROVISIONAL` · `CHECK_THEN_CAPTURE` · `IMMEDIATE`). **버린 대안 셋** — 외부 후불 서비스(상품 요구에 맞추기 어려움) · 외부 청구 대행(**여신 한도를 내부에서 강제하지 못함**) · 법인카드 결제(**실패가 정산 단계에서야 드러나 고객 경험이 나쁨**). ⚠️ **수치가 거의 없는 글이다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/credit-services-overview.webp",
+          "caption": "**서비스 사이 관계** — 정산 · 청구 · 결제 · 여신 · 채무 서비스가 미수금 등록과 가용액 계산을 나눠 맡는다",
+          "source": {
+            "title": "Designing a Credit-Management Microservice for Partner Invoice Payment",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260608-partner-credit-service/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-06-08",
+            "summary": "파트너 청구(선지급 후 청구)의 여신 한도를 다룬다. 불변식은 **\"모든 상품에 걸친 미수금 합계 < 파트너 여신 한도\"**. 설계 넷 — 여신 지식을 **한 서비스에 모으고**, **여신 단위(`CreditLine`)와 청구 단위(`InvoiceAccount`)를 독립**시키고, 파트너당 **여러 여신 한도**를 두되 **실효 가용액 = min(CreditLine 가용액, 파트너 CreditLimit 가용액)**, 사용은 **Authorize / Capture / Cancel 3단계**(예약 정책 `PROVISIONAL` · `CHECK_THEN_CAPTURE` · `IMMEDIATE`). **버린 대안 셋** — 외부 후불 서비스(상품 요구에 맞추기 어려움) · 외부 청구 대행(**여신 한도를 내부에서 강제하지 못함**) · 법인카드 결제(**실패가 정산 단계에서야 드러나 고객 경험이 나쁨**). ⚠️ **수치가 거의 없는 글이다.**"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "잔액 · 여신 한도를 계정(source/destination)으로 둔 복식 원장 테이블",
+          "이동 API 하나 — authorize(예약) · capture(확정) · cancel",
+          "여신 한도는 한 서비스에서만 계산: 가용액 = min(라인 가용액, 파트너 한도 가용액)",
+          "청구서 단위는 여신 단위와 따로 둔다",
+          "역방향 이동(환불)은 reversal 로 분리"
+        ],
+        "needs": [
+          "Go 또는 Kotlin",
+          "PostgreSQL (트랜잭션 · 행 잠금)",
+          "gRPC 또는 REST"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 잔액 · 후불결제 서비스가 있다. 네이버 · 쿠팡 · 토스가 후불결제를 하고, 한도 정책이 서로 다르다는 보도(뉴시스)도 있다. 하지만 잔액과 여신 한도를 한 복식 원장의 authorize/capture 로 추상화한 설계는 공개된 글을 찾지 못했다.",
+          "examples": [
+            "네이버페이",
+            "토스"
+          ]
+        },
+        "decide": [
+          "예약이 만료되는 시간",
+          "동시 authorize 경합 처리(잠금 · 낙관적 버전)",
+          "한국 여신 상품은 인허가 필요 — 처음엔 포인트 · 선불 잔액으로",
+          "회계 정보 필드 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "비밀번호를 없앤 다음에 남는 문제",
@@ -183,7 +248,85 @@
       ],
       "features": [
         "credential-spectrum"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercari/passkey-one-account.webp",
+          "caption": "**계정 하나에 세 서비스** — 메르카리 · 메르페이 · 메르코인이 한 계정을 써서 탈취되면 돈이 바로 걸린다",
+          "source": {
+            "title": "Mercari's Phishing-Resistant Accounts with Passkey",
+            "url": "https://engineering.mercari.com/en/blog/entry/20251106-mercari-phishing-resistant-accounts-with-passkey/",
+            "publisher": "Mercari Engineering",
+            "date": "2025-11-06",
+            "summary": "패스키를 **선택지 하나로 더하는 것이 아니라**, **패스키를 등록하면 그 뒤로는 비밀번호와 SMS OTP 로 인증할 수 없게** 만든다. 복구에서 **이메일 매직링크도 뺐다** — 그 자체가 피싱 경로이기 때문이고, 그러면 **남는 복구 경로는 고객센터의 수동 신원 확인뿐** 이 된다. 그래서 **일본의 마이넘버 카드로 본인이 스스로 신원을 증명하는 복구**를 붙였다. **버린 것들** — 로그인 직후 즉시 패스키 등록을 권하는 화면(**공격자가 그 흐름을 계정 탈취에 악용했다**), 대대적 프로모션(효과가 제한적). **효과가 있었던 것은 계정 화면의 TODO 목록**이었다. **2025년 9월 기준 패스키 계정 1,090만 개**로 **월간 활성 이용자의 약 절반**, 로그인 중 **패스키 31.6% · 비밀번호 44.3%**."
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/passkey-mynumber-recovery.webp",
+          "caption": "**마이넘버 카드 복구 화면** — 패스키를 잃어도 고객센터 없이 카드를 읽혀 스스로 본인을 증명한다",
+          "source": {
+            "title": "Mercari's Phishing-Resistant Accounts with Passkey",
+            "url": "https://engineering.mercari.com/en/blog/entry/20251106-mercari-phishing-resistant-accounts-with-passkey/",
+            "publisher": "Mercari Engineering",
+            "date": "2025-11-06",
+            "summary": "패스키를 **선택지 하나로 더하는 것이 아니라**, **패스키를 등록하면 그 뒤로는 비밀번호와 SMS OTP 로 인증할 수 없게** 만든다. 복구에서 **이메일 매직링크도 뺐다** — 그 자체가 피싱 경로이기 때문이고, 그러면 **남는 복구 경로는 고객센터의 수동 신원 확인뿐** 이 된다. 그래서 **일본의 마이넘버 카드로 본인이 스스로 신원을 증명하는 복구**를 붙였다. **버린 것들** — 로그인 직후 즉시 패스키 등록을 권하는 화면(**공격자가 그 흐름을 계정 탈취에 악용했다**), 대대적 프로모션(효과가 제한적). **효과가 있었던 것은 계정 화면의 TODO 목록**이었다. **2025년 9월 기준 패스키 계정 1,090만 개**로 **월간 활성 이용자의 약 절반**, 로그인 중 **패스키 31.6% · 비밀번호 44.3%**."
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/passkey-spectrum.webp",
+          "caption": "**전: 비밀번호 사용자와 패스키 전용 사용자 사이의 큰 틈** — 이메일 링크 인증과 위험 기반 인증으로 다리를 놓는다",
+          "source": {
+            "title": "Bridging the Gap Between Passwords and Passkeys with Risk-Based Authentication",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260730-bridging-the-gap-between-passwords-and-passkeys-with-risk-based-authentication/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-07-30",
+            "summary": "**약 1,300만 명이 패스키를 등록**했고, 패스키를 요구한 자리에서는 **대규모 피싱 금전 피해가 사실상 0** 이다. 그런데도 **순수 패스키 강제를 거절한다** — 이탈과 잠김이 **곧바로 문의로 이어진다**. 대신 **자격증명을 네 단계 스펙트럼**(비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용)으로 두고 **단계를 올릴 때마다 위험을 평가**한다. 가중치를 **의도적으로 비대칭**으로 둔다 — **세션 자세**(기기 무결성·네트워크 평판·기기/UA 속성)는 **비밀번호 제거** 판단에, **계정 자세**(인증 수단·신원 확인 이력·행동 패턴)는 **이메일 링크 제한** 판단에 더 무겁게 쓴다."
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/rba-upgrade-flow.webp",
+          "caption": "**단계 올리기 흐름** — 로그인 · 복구 때 위험 평가로 비밀번호 · 이메일 링크를 제한하고 패스키 자동 업그레이드를 권한다",
+          "source": {
+            "title": "Bridging the Gap Between Passwords and Passkeys with Risk-Based Authentication",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260730-bridging-the-gap-between-passwords-and-passkeys-with-risk-based-authentication/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-07-30",
+            "summary": "**약 1,300만 명이 패스키를 등록**했고, 패스키를 요구한 자리에서는 **대규모 피싱 금전 피해가 사실상 0** 이다. 그런데도 **순수 패스키 강제를 거절한다** — 이탈과 잠김이 **곧바로 문의로 이어진다**. 대신 **자격증명을 네 단계 스펙트럼**(비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용)으로 두고 **단계를 올릴 때마다 위험을 평가**한다. 가중치를 **의도적으로 비대칭**으로 둔다 — **세션 자세**(기기 무결성·네트워크 평판·기기/UA 속성)는 **비밀번호 제거** 판단에, **계정 자세**(인증 수단·신원 확인 이력·행동 패턴)는 **이메일 링크 제한** 판단에 더 무겁게 쓴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "WebAuthn 라이브러리로 패스키 등록 · 로그인",
+          "계정에 credential_level(비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용) 칸",
+          "패스키 전용이 되면 비밀번호 · OTP 로그인 경로를 서버에서 거부",
+          "복구는 본인확인 서비스(PASS 등) 결과로만 새 패스키 등록",
+          "기기 · IP 평판으로 단계 상승을 권할지 막을지 정하는 간단한 점수"
+        ],
+        "needs": [
+          "SimpleWebAuthn 또는 webauthn4j",
+          "Node.js 또는 Java",
+          "PostgreSQL",
+          "본인확인 API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "구글 · 삼성 · 네이버 · 쿠팡이 패스키 도입 사례를 공유하는 세미나를 열었고(이데일리), SKT 도 비밀번호 없는 인증 체계를 추진한다. 패스키 전용 계정이 된 뒤 옛 로그인 경로를 막는 단계 설계까지 공개됐는지는 확인하지 못했다.",
+          "examples": [
+            "네이버",
+            "쿠팡",
+            "SK텔레콤"
+          ]
+        },
+        "decide": [
+          "한국의 복구 수단 — 마이넘버 대신 PASS · 휴대폰 본인확인을 쓸지",
+          "강제 vs 권유의 경계와 이탈 · 문의 허용선",
+          "위험 점수 신호와 가중치",
+          "여러 기기 패스키 동기화 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "국내용으로 만든 것을 국경 밖으로",
@@ -229,7 +372,73 @@
       ],
       "features": [
         "expand-without-forking"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercari/fork-vs-global-backend.webp",
+          "caption": "**나라별 포크 vs 글로벌 백엔드** — JP · US · UK 시스템을 따로 두는 포크를 버리고 공통 글로벌 BE 로 간다",
+          "source": {
+            "title": "Rebuilding App and Foundation for Global Expansion",
+            "url": "https://engineering.mercari.com/en/blog/entry/20251007-a09afcd49b/",
+            "publisher": "Mercari Engineering",
+            "date": "2025-10-07",
+            "summary": "일본용 시스템이 **단일 통화·단일 언어를 가정**하고 있었다 — **거래 관리가 일본 엔만 가정한다**, **배송 시스템도 일본 국내 택배사 시스템과 강하게 결합돼 있다** — 그래서 **근본적인 재구축** 없이는 여러 나라를 못 받는다. **크로스보더 GMV 는 지난 3년간 15배**, 목표는 **3년 내 50개국**, 클라우드로 옮긴 서비스는 **100개 이상**, 크로스보더 프로그램은 **2019년 시작**. **버린 것 셋** — 나라별 포크(**많은 마이크로서비스 시스템을 복제하는 것은 현실적이지 않다**) · 처음부터 완전 재구축(**비용과 효율 관점에서 이 선택지를 제외했다**) · 기존 마이크로서비스 방식 확장(잦은 오너십 이전과 온보딩 비용, **구현이 조금씩 다른 작은 마이크로서비스가 많아** 운영비가 매우 높다). 남은 문제도 적는다 — **분리된 마이크로서비스를 전부 모놀리스로 되돌리는 것은 쉽지 않다**."
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/modular-monolith-deploy.webp",
+          "caption": "**모듈러 모놀리스** — 한 바이너리의 모듈을 배포 단위로 갈라 띄울 수 있다(필요하면 gRPC 로 분리)",
+          "source": {
+            "title": "Behind the Infrastructure Powering Global Expansion",
+            "url": "https://engineering.mercari.com/en/blog/entry/20251007-behind-the-infrastructure-powering-global-expansion/",
+            "publisher": "Mercari Engineering",
+            "date": "2025-10-07",
+            "summary": "기존 생태계가 커지면서 **마이크로서비스 하나를 띄우는 데 최소 3개월**이 걸리게 됐는데, 새 사업은 **작은 팀으로 시작하면서도 수십 개의 마이크로서비스를 띄워야** 한다. 그래서 **단순 모놀리스가 아니라 '특별한 모듈러 모놀리스'** 를 설계했다 — **기존 생태계를 최대한 활용하면서 마이크로서비스처럼 운영할 수 있게**. **2025년 10월 기준 모듈 18개**, 의존 구조는 **5계층**(BFF/Gateway + Tier 1~4), 기존 마이크로서비스는 마켓플레이스·Merpay 합쳐 **수백 개**. 저장소는 **모노레포**로 모았다 — 별도 저장소는 **이런 컨텍스트 전환이 잦으면 개발자에게 극심한 스트레스** 라서. 대가도 적혀 있다 — **우리가 만든 모노레포는 초기 구축 비용이 상당히 높다** 그리고 **이 방식은 main 브랜치로 릴리스하는 GitHub Flow 와 맞지 않는다**. 도구: AlloyDB · CUE lang · Protocol Buffers/gRPC · Terraform · mirrord · air · GKE."
+          }
+        },
+        {
+          "src": "/reveng/img/mercari/module-tiers.webp",
+          "caption": "**모듈 계층** — BFF/Gateway 아래 Tier 1~4 로 의존 방향을 한쪽으로만 둔다",
+          "source": {
+            "title": "Behind the Infrastructure Powering Global Expansion",
+            "url": "https://engineering.mercari.com/en/blog/entry/20251007-behind-the-infrastructure-powering-global-expansion/",
+            "publisher": "Mercari Engineering",
+            "date": "2025-10-07",
+            "summary": "기존 생태계가 커지면서 **마이크로서비스 하나를 띄우는 데 최소 3개월**이 걸리게 됐는데, 새 사업은 **작은 팀으로 시작하면서도 수십 개의 마이크로서비스를 띄워야** 한다. 그래서 **단순 모놀리스가 아니라 '특별한 모듈러 모놀리스'** 를 설계했다 — **기존 생태계를 최대한 활용하면서 마이크로서비스처럼 운영할 수 있게**. **2025년 10월 기준 모듈 18개**, 의존 구조는 **5계층**(BFF/Gateway + Tier 1~4), 기존 마이크로서비스는 마켓플레이스·Merpay 합쳐 **수백 개**. 저장소는 **모노레포**로 모았다 — 별도 저장소는 **이런 컨텍스트 전환이 잦으면 개발자에게 극심한 스트레스** 라서. 대가도 적혀 있다 — **우리가 만든 모노레포는 초기 구축 비용이 상당히 높다** 그리고 **이 방식은 main 브랜치로 릴리스하는 GitHub Flow 와 맞지 않는다**. 도구: AlloyDB · CUE lang · Protocol Buffers/gRPC · Terraform · mirrord · air · GKE."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "모노레포 하나에 모듈(주문 · 상품 · 결제)을 패키지로 나눈 모놀리스",
+          "모듈 사이 의존 방향을 계층으로 정하고 린터로 강제",
+          "금액은 정수 최소 단위 + 통화 코드 + 지역 코드로 저장",
+          "환율 적용은 이동 시점에 한 번만, 반올림 규칙을 한 곳에",
+          "배송사 연동을 인터페이스 뒤로 숨겨 나라별 구현을 끼운다"
+        ],
+        "needs": [
+          "Go",
+          "모노레포 도구 (Bazel 또는 Go workspace)",
+          "PostgreSQL",
+          "환율 API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "번개장터는 해외 거래가 56% 늘었다며 글로벌 사업을 키우고 있고, 당근은 캐나다 등으로 나갔다. 하지만 다중 통화 · 지역 코드를 모놀리스 모듈 구조에 넣은 설계를 공개한 국내 글은 찾지 못했다.",
+          "examples": [
+            "번개장터",
+            "당근"
+          ]
+        },
+        "decide": [
+          "어느 모듈부터 배포를 분리할지",
+          "반올림 규칙과 환차 처리",
+          "나라별 세금 · 관세 계산 위치",
+          "처음 열 나라"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -2050,6 +2259,187 @@
           "summary": "나라를 늘리려니 모놀리스가 일본 전용이었다는 사실과, 포크·전면 재구축을 왜 버렸는지 밝혔다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "랜딩 페이지 편집기 EGP Code 의 에이전트 루프는 직접 짜고 모델은 OpenAI API 로 부른다 — 뼈대는 자체, 모델은 외부(모델 이름 비공개)",
+    "agent": {
+      "type": "랜딩 페이지를 만드는 사내 AI 편집 에이전트(EGP Code)",
+      "loop": "시스템 프롬프트 · 선택 요소와 현재 HTML · 대화 기록 · 도구 목록을 묶어 LLM 에 보냄 → 모델이 도구(HTML 패치 · 파일 읽기 · Lint · 테스트) 선택 · 실행 → 결과를 기록에 붙여 다시 추론 → 도구가 필요 없으면 답. 편집은 Firestore 로 미리보기에 동기화",
+      "harness": "자체 — 재귀 루프 · 브라우저 안 테스트 러너 · 미리보기와 HTML 대응표",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Four Mechanisms Behind EGP Code, an AI-Powered Landing Page Editor",
+          "url": "https://engineering.mercari.com/en/blog/entry/20260610-how-egp-code-works/",
+          "publisher": "Mercari Engineering",
+          "date": "2026-06-10",
+          "summary": "사내 랜딩페이지 편집기의 구조 넷(에이전트 루프 · Firestore 실시간 동기화 · 브라우저 안 테스트 러너 · `data-egp-src-id` 매핑 표)을 설명한다. **버린 대안도 수치도 없다** — 회사 전체의 Zero Data Retention 방침 때문에 대화 이력을 자기 쪽에서 들고 매 요청에 실어 보내게 됐다는 대가 하나만 적혀 있다. **이 사이트가 이 묶음을 도메인으로 열지 않은 근거다.**"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI API 의 모델(이름 비공개)",
+        "role": "편집 지시 해석과 도구 선택",
+        "origin": "외부 모델 — 데이터 무보존(ZDR)을 켠 뒤 대화 기록은 직접 들고 간다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Four Mechanisms Behind EGP Code, an AI-Powered Landing Page Editor",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260610-how-egp-code-works/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-06-10",
+            "summary": "사내 랜딩페이지 편집기의 구조 넷(에이전트 루프 · Firestore 실시간 동기화 · 브라우저 안 테스트 러너 · `data-egp-src-id` 매핑 표)을 설명한다. **버린 대안도 수치도 없다** — 회사 전체의 Zero Data Retention 방침 때문에 대화 이력을 자기 쪽에서 들고 매 요청에 실어 보내게 됐다는 대가 하나만 적혀 있다. **이 사이트가 이 묶음을 도메인으로 열지 않은 근거다.**"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "도구 실패(패치 불일치 · Lint 오류 · 테스트 실패)를 루프를 멈추는 사유가 아니라 다음 추론의 입력으로 돌려준다",
+      "페이지 상태(HTML · 명세 · 테스트)를 종류마다 XML 태그로 감싸 보낸다",
+      "무보존 설정을 쓰면 대화 기록을 서버가 직접 쥐어야 한다"
+    ],
+    "money": {
+      "unit": "마켓플레이스 거래 수수료 — EGP Code 는 판촉 페이지를 만드는 사내 도구다",
+      "price": [
+        {
+          "text": "일본 마켓플레이스 매출 129,526백만 엔, GMV 1,285,675백만 엔, 테이크레이트 10.1%(FY2026.6)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FY2026.6 Q4 決算データシート (Data Sheet, CSV)",
+              "url": "https://pdf.irpocket.com/C4385/xoA3/ieAo/YOsY/Kz3T.csv",
+              "publisher": "메르카리 IR",
+              "date": "",
+              "summary": "회사가 IR 페이지에 올린 **분기별 실적 데이터시트**다(FY2024.6 Q1 ~ FY2026.6 Q4). **FY2026.6 연간 연결 매출 229,293 · 영업이익 43,905**(+57.7%). 세그먼트는 **일본 마켓플레이스**(매출 129,526 · GMV 1,285,675 · **테이크레이트 10.1%** · Q4 MAU 2,419만 명), **일본 핀테크**(매출 65,129 — **여신 39,519(60.7%) · 결제 20,329(31.2%) · 기타 5,205(8.0%)**, Q4 여신 잔액 358,162(+44.4%) · **회수율 99.4%** · 이용자 2,109만 명 중 본인확인 2,047만 명 = **97.1%**), **미국**(매출 40,782 · GMV **810백만 달러** · US GAAP 매출 263백만 달러 · **테이크레이트 32.6%** · Q4 MAU 420만 명), **기타**(10,167). Q4 종업원 **2,065명**. **엔화 행에는 단위 표기가 없다**(달러 행에만 `百万ドル` 이 붙는다) — 규모로 미루어 **백만 엔**으로 읽었다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "OpenAI API 사용료 — 금액은 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 캠페인 페이지 제작 인력을 줄이는 쪽이다. 수수료 매출 위의 운영비 절감으로 들어온다",
+      "calc": [
+        {
+          "text": "129,526 ÷ 1,285,675 ≈ 10.07% — 데이터시트의 테이크레이트 10.1% 와 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "FY2026.6 Q4 決算データシート (Data Sheet, CSV)",
+              "url": "https://pdf.irpocket.com/C4385/xoA3/ieAo/YOsY/Kz3T.csv",
+              "publisher": "메르카리 IR",
+              "date": "",
+              "summary": "회사가 IR 페이지에 올린 **분기별 실적 데이터시트**다(FY2024.6 Q1 ~ FY2026.6 Q4). **FY2026.6 연간 연결 매출 229,293 · 영업이익 43,905**(+57.7%). 세그먼트는 **일본 마켓플레이스**(매출 129,526 · GMV 1,285,675 · **테이크레이트 10.1%** · Q4 MAU 2,419만 명), **일본 핀테크**(매출 65,129 — **여신 39,519(60.7%) · 결제 20,329(31.2%) · 기타 5,205(8.0%)**, Q4 여신 잔액 358,162(+44.4%) · **회수율 99.4%** · 이용자 2,109만 명 중 본인확인 2,047만 명 = **97.1%**), **미국**(매출 40,782 · GMV **810백만 달러** · US GAAP 매출 263백만 달러 · **테이크레이트 32.6%** · Q4 MAU 420만 명), **기타**(10,167). Q4 종업원 **2,065명**. **엔화 행에는 단위 표기가 없다**(달러 행에만 `百万ドル` 이 붙는다) — 규모로 미루어 **백만 엔**으로 읽었다."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "signature": {
+    "name": "패스키를 등록하면 비밀번호를 막는다 — 피싱에 강한 계정",
+    "what": "패스키를 선택지 하나로 더하지 않고, 등록하면 비밀번호 · SMS OTP 를 쓸 수 없게 했다. 복구는 마이넘버 카드로 본인이 스스로 한다. 결제 · 여신이 앱 안에 있어 계정 탈취가 곧 금전 피해이므로, 이 기술이 Merpay 의 돈에 가장 가까이 닿아 있다.",
+    "domain": "비밀번호를 없앤 다음에 남는 문제",
+    "proof": [
+      {
+        "text": "약 **1,300만 명**이 패스키를 등록했고, 패스키를 요구한 자리에서 **대규모 피싱 금전 피해가 사실상 0**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Bridging the Gap Between Passwords and Passkeys with Risk-Based Authentication",
+            "url": "https://engineering.mercari.com/en/blog/entry/20260730-bridging-the-gap-between-passwords-and-passkeys-with-risk-based-authentication/",
+            "publisher": "Mercari Engineering",
+            "date": "2026-07-30",
+            "summary": "**약 1,300만 명이 패스키를 등록**했고, 패스키를 요구한 자리에서는 **대규모 피싱 금전 피해가 사실상 0** 이다. 그런데도 **순수 패스키 강제를 거절한다** — 이탈과 잠김이 **곧바로 문의로 이어진다**. 대신 **자격증명을 네 단계 스펙트럼**(비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용)으로 두고 **단계를 올릴 때마다 위험을 평가**한다. 가중치를 **의도적으로 비대칭**으로 둔다 — **세션 자세**(기기 무결성·네트워크 평판·기기/UA 속성)는 **비밀번호 제거** 판단에, **계정 자세**(인증 수단·신원 확인 이력·행동 패턴)는 **이메일 링크 제한** 판단에 더 무겁게 쓴다."
+          }
+        ]
+      },
+      {
+        "text": "지키는 돈의 크기 — 핀테크 매출 **65,129 백만 엔** 중 여신 **60.7%**, 여신 잔액 **358,162 백만 엔**(FY2026.6)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FY2026.6 Q4 決算データシート (Data Sheet, CSV)",
+            "url": "https://pdf.irpocket.com/C4385/xoA3/ieAo/YOsY/Kz3T.csv",
+            "publisher": "메르카리 IR",
+            "date": "",
+            "summary": "회사가 IR 페이지에 올린 **분기별 실적 데이터시트**다(FY2024.6 Q1 ~ FY2026.6 Q4). **FY2026.6 연간 연결 매출 229,293 · 영업이익 43,905**(+57.7%). 세그먼트는 **일본 마켓플레이스**(매출 129,526 · GMV 1,285,675 · **테이크레이트 10.1%** · Q4 MAU 2,419만 명), **일본 핀테크**(매출 65,129 — **여신 39,519(60.7%) · 결제 20,329(31.2%) · 기타 5,205(8.0%)**, Q4 여신 잔액 358,162(+44.4%) · **회수율 99.4%** · 이용자 2,109만 명 중 본인확인 2,047만 명 = **97.1%**), **미국**(매출 40,782 · GMV **810백만 달러** · US GAAP 매출 263백만 달러 · **테이크레이트 32.6%** · Q4 MAU 420만 명), **기타**(10,167). Q4 종업원 **2,065명**. **엔화 행에는 단위 표기가 없다**(달러 행에만 `百万ドル` 이 붙는다) — 규모로 미루어 **백만 엔**으로 읽었다."
+          }
+        ]
+      },
+      {
+        "text": "피해가 줄어 **얼마를 아꼈는지**는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "패스키 등록 = 비밀번호 · SMS OTP 차단",
+        "detail": "남겨 두면 공격자가 그쪽으로 들어온다 (WebAuthn)",
+        "domain": "비밀번호를 없앤 다음에 남는 문제"
+      },
+      {
+        "name": "이메일 매직링크도 복구에서 뺀다",
+        "detail": "그 자체가 피싱 경로라서",
+        "domain": "비밀번호를 없앤 다음에 남는 문제"
+      },
+      {
+        "name": "마이넘버 카드 셀프 복구",
+        "detail": "고객센터 수동 확인만 남는 문제를 공적 신분증 NFC 로 푼다",
+        "domain": "비밀번호를 없앤 다음에 남는 문제"
+      },
+      {
+        "name": "자격증명 스펙트럼 네 단계 + 위험 기반 인증",
+        "detail": "비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용, 올릴 때마다 세션 · 계정 자세를 비대칭으로 잰다",
+        "domain": "비밀번호를 없앤 다음에 남는 문제"
+      }
+    ],
+    "point": "패스키는 **더하는 것이 아니라 비밀번호를 빼야** 효과가 난다. 다만 한 번에 강제하지 않고 **단계로 올린다**는 것이 2026년의 보정이다."
+  },
+  "money_chain": [
+    {
+      "domain": "잔액과 여신의 추상",
+      "problem": "결제 · 충전 · 이체 API 가 갈려 같은 잔액이 이름 둘로 갈리고, 상품마다 여신 한도를 따로 세 합계를 아무도 강제하지 못한다",
+      "solution": "Exchange(자산의 이동 하나 · Authorize/Capture) · 여신 지식을 한 서비스에 모은 CreditLine/InvoiceAccount",
+      "change": "미수금 합계 < 파트너 여신 한도 불변식을 한 곳에서 지킨다",
+      "revenue": "여신 상품을 안전하게 늘린다",
+      "stream": "Merpay — 여신",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "비밀번호를 없앤 다음에 남는 문제",
+      "problem": "결제 · 여신이 앱 안에 있어 계정 탈취가 곧 금전 피해다",
+      "solution": "패스키 전용 계정 · 마이넘버 셀프 복구 · 위험 기반 단계 상승",
+      "change": "약 1,300만 명 등록 · 패스키 요구 자리 피싱 금전 피해 사실상 0",
+      "revenue": "결제 신뢰 유지 · 피해 보상 비용 ↓",
+      "stream": "Merpay — 결제",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Bridging the Gap Between Passwords and Passkeys with Risk-Based Authentication",
+          "url": "https://engineering.mercari.com/en/blog/entry/20260730-bridging-the-gap-between-passwords-and-passkeys-with-risk-based-authentication/",
+          "publisher": "Mercari Engineering",
+          "date": "2026-07-30",
+          "summary": "**약 1,300만 명이 패스키를 등록**했고, 패스키를 요구한 자리에서는 **대규모 피싱 금전 피해가 사실상 0** 이다. 그런데도 **순수 패스키 강제를 거절한다** — 이탈과 잠김이 **곧바로 문의로 이어진다**. 대신 **자격증명을 네 단계 스펙트럼**(비밀번호 → 이메일 링크 → 패스키+이메일 → 패스키 전용)으로 두고 **단계를 올릴 때마다 위험을 평가**한다. 가중치를 **의도적으로 비대칭**으로 둔다 — **세션 자세**(기기 무결성·네트워크 평판·기기/UA 속성)는 **비밀번호 제거** 판단에, **계정 자세**(인증 수단·신원 확인 이력·행동 패턴)는 **이메일 링크 제한** 판단에 더 무겁게 쓴다."
+        }
+      ]
+    },
+    {
+      "domain": "국내용으로 만든 것을 국경 밖으로",
+      "problem": "일본 엔 · 일본 택배를 가정한 시스템이라 나라마다 포크할 수 없고, 마이크로서비스 하나에 3개월이 걸린다",
+      "solution": "모듈러 모놀리스 + 모노레포 · 원장에 Region 차원 추가",
+      "change": "크로스보더 GMV 3년간 15배 · 목표 3년 내 50개국",
+      "revenue": "해외 구매자 거래 수수료",
+      "stream": "기타",
+      "confidence": "inferred"
     }
   ]
 }

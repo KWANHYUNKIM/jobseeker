@@ -136,7 +136,13 @@ GAP_KINDS = {
     "thinking":  (3, "결론 앞의 생각을 남긴다 (STYLE.md 5번)"),
     "tech":      (5, "도메인을 무슨 기술로 풀었는지까지 내린다 (STYLE.md 2번)"),
     "sources":   (6, "링크를 찾거나 등급을 inferred 로 내린다"),
+    "playbook":  (7, "대표 기술 · 해결→수익 · 다시 만들기를 채운다 (PROMPT.md 4′단계)"),
 }
+
+DIFFICULTY = {"하", "중", "상"}
+KOREA_STATUS = {"none", "partial", "exists", "unknown"}
+AI_MODEL_KIND = {"own", "tuned", "external", "unknown"}
+SHOT_RE = re.compile(r"^/reveng/img/([a-z0-9][a-z0-9-]*)/[^/]+\.(png|jpe?g|gif|webp|svg)$")
 
 
 class Report:
@@ -408,6 +414,128 @@ def _check_plain_text(data: dict, w: str, r: Report) -> None:
                 break
 
 
+def _check_playbook(data: dict, w: str, r: Report, domain_names: set) -> None:
+    """대표 기술 · 해결→수익 · 실제 캡처 · 다시 만들기 — 화면이 이 값들을 도메인 이름으로 잇는다.
+
+    이름이 어긋나면 상자가 엉뚱한 문제에 붙거나 조용히 사라지므로 여기서 막는다.
+    캡처는 파일이 실제로 있어야 한다 — 원본 핫링크는 원본이 지워지는 날 화면을 깨뜨린다.
+    """
+    slug = data.get("slug")
+    streams = {s.get("name") for s in (data.get("revenue_streams") or [])}
+
+    sig = data.get("signature")
+    if sig:
+        sw = f"{w}.signature"
+        for f in ("name", "what"):
+            if not sig.get(f):
+                r.err(sw, f"{f} 없음")
+        if sig.get("domain") and sig["domain"] not in domain_names:
+            r.err(sw, f"domains 에 없는 도메인: {sig['domain']!r}")
+        for i, p in enumerate(sig.get("proof") or []):
+            if not p.get("text"):
+                r.err(f"{sw}.proof[{i}]", "text 없음")
+            _check_sources(p, f"{sw}.proof[{i}]", r)
+        for i, rc in enumerate(sig.get("recipe") or []):
+            if not rc.get("name"):
+                r.err(f"{sw}.recipe[{i}]", "name 없음")
+            if rc.get("domain") and rc["domain"] not in domain_names:
+                r.err(f"{sw}.recipe[{i}]", f"domains 에 없는 도메인: {rc['domain']!r}")
+
+    for i, m in enumerate(data.get("money_chain") or []):
+        mw = f"{w}.money_chain[{i}]"
+        for f in ("domain", "problem", "solution", "revenue"):
+            if not m.get(f):
+                r.err(mw, f"{f} 없음")
+        if m.get("domain") and m["domain"] not in domain_names:
+            r.err(mw, f"domains 에 없는 도메인: {m['domain']!r}")
+        if m.get("stream") and m["stream"] not in streams:
+            r.err(mw, f"revenue_streams 에 없는 수익원: {m['stream']!r}")
+        _check_sources(m, mw, r)
+
+    ai = data.get("ai_build")
+    if ai:
+        aw = f"{w}.ai_build"
+        if not ai.get("summary"):
+            r.err(aw, "summary 없음")
+        agent = ai.get("agent") or {}
+        for f in ("type", "loop", "harness"):
+            if not agent.get(f):
+                r.err(f"{aw}.agent", f"{f} 없음")
+        _check_sources(agent, f"{aw}.agent", r)
+        if not ai.get("models"):
+            r.err(aw, "models 없음 — 무슨 모델을 누가 만들었는지가 이 칸의 본체다")
+        for i, m in enumerate(ai.get("models") or []):
+            mw = f"{aw}.models[{i}]"
+            for f in ("name", "role", "origin", "provider"):
+                if not m.get(f):
+                    r.err(mw, f"{f} 없음")
+            if m.get("kind") not in AI_MODEL_KIND:
+                r.err(mw, f"kind 값이 이상하다({'|'.join(sorted(AI_MODEL_KIND))}): {m.get('kind')!r}")
+            _check_sources(m, mw, r)
+        proc = ai.get("process")
+        if proc:
+            pw_ = f"{aw}.process"
+            if not proc.get("summary"):
+                r.err(pw_, "summary 없음")
+            if not proc.get("steps"):
+                r.err(pw_, "steps 없음 — 단계가 이 칸의 본체다")
+            for i, st in enumerate(proc.get("steps") or []):
+                for f in ("name", "what"):
+                    if not st.get(f):
+                        r.err(f"{pw_}.steps[{i}]", f"{f} 없음")
+                _check_sources(st, f"{pw_}.steps[{i}]", r)
+        money = ai.get("money")
+        if money:
+            ow = f"{aw}.money"
+            for f in ("unit", "price", "cost", "margin"):
+                if not money.get(f):
+                    r.err(ow, f"{f} 없음")
+            for part in ("price", "cost", "calc"):
+                for i, it in enumerate(money.get(part) or []):
+                    if not it.get("text"):
+                        r.err(f"{ow}.{part}[{i}]", "text 없음")
+                    _check_sources(it, f"{ow}.{part}[{i}]", r)
+
+    for dom in data.get("domains") or []:
+        dw = f"{w}.domains[{dom.get('name')}]"
+        for j, s in enumerate(dom.get("shots") or []):
+            pw = f"{dw}.shots[{j}]"
+            m = SHOT_RE.match(str(s.get("src", "")))
+            if not m:
+                r.err(pw, f"src 형식 위반(/reveng/img/<slug>/<파일>): {s.get('src')!r}")
+            elif m.group(1) != slug:
+                r.err(pw, f"다른 회사 폴더의 이미지다: {s['src']!r}")
+            elif not (REVENG.parent / s["src"].lstrip("/")).exists():
+                r.err(pw, f"이미지 파일이 없다: {s['src']}")
+            if not s.get("caption"):
+                r.err(pw, "caption 없음")
+            if not (s.get("source") or {}).get("url"):
+                r.err(pw, "source.url 없음 — 출처 없는 캡처는 올리지 않는다")
+        rb = dom.get("rebuild")
+        if rb:
+            bw = f"{dw}.rebuild"
+            if not rb.get("mvp"):
+                r.err(bw, "mvp 없음 — 최소 버전에서 만들 것이 이 칸의 본체다")
+            if rb.get("difficulty") not in DIFFICULTY:
+                r.err(bw, f"difficulty 값이 이상하다(하|중|상): {rb.get('difficulty')!r}")
+            ks = (rb.get("korea") or {}).get("status")
+            if ks not in KOREA_STATUS:
+                r.err(bw, f"korea.status 값이 이상하다: {ks!r}")
+            if rb.get("confidence") not in (None, "inferred"):
+                r.err(bw, "다시 만들기는 사이트의 해석이라 confidence 는 inferred 다")
+
+    if data.get("domains") and data.get("features"):
+        missing = []
+        if not sig:
+            missing.append("대표 기술")
+        if not data.get("money_chain"):
+            missing.append("해결→수익")
+        if not any(d.get("rebuild") for d in data["domains"]):
+            missing.append("다시 만들기")
+        if missing:
+            r.gap("playbook", w, " · ".join(missing) + " 없음")
+
+
 def check_company(data: dict, r: Report) -> None:
     slug = data.get("slug", "?")
     w = f"companies/{slug}.json"
@@ -476,6 +604,8 @@ def check_company(data: dict, r: Report) -> None:
                 r.err(tw, "limits 없음 — 그 기술이 못 하는 것을 함께 쓴다(STYLE.md 2번)")
             _check_sources(t, tw, r)
 
+    _check_playbook(data, w, r, domain_names)
+
     era_ids = {str(e.get("id")) for e in (data.get("eras") or []) if e.get("id")}
 
     keys: set[str] = set()
@@ -509,6 +639,8 @@ def check_company(data: dict, r: Report) -> None:
             dw = f"{fw}.decisions[{j}]"
             if not d.get("tradeoff"):
                 r.err(dw, "tradeoff 없음 (품질 규칙: 트레이드오프 없는 설명 금지)")
+            if "alternatives" in d and not isinstance(d["alternatives"], list):
+                r.err(dw, "alternatives 가 목록이 아니다 — 화면이 .filter 로 읽다가 페이지 전체가 멈춘다")
             _check_sources(d, dw, r)
         for j, s in enumerate(impl.get("stack") or []):
             sw = f"{fw}.stack[{j}]"

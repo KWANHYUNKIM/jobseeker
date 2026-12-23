@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 '스마트 리폼(합작)'·'DX 솔루션·컨설팅' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편 / Zenn 검색 API 'estie'·'エスティ'·'リフォーム'·'コンサル'·'修繕'·'CRE' — estie 글은 창간 글 1편뿐). 합작 회사 서비스와 사람이 하는 컨설팅이라 기술 글이 안 나올 수도 있다. 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 그쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "estie.jp",
   "one_liner": "상업용 부동산 데이터의 estie — 고객이 맡긴 데이터를 모든 서비스가 한 DB 에 두게 하고 권한은 일부러 원시적으로 남겨 '정하지 않음' 으로 버티며, PR 마다 Aurora copy-on-write 클론으로 전용 DB 를 띄웠다 지운다",
   "business_model": "수년에 걸쳐 직접 만든 **상업용 부동산 데이터베이스**(오피스 전국 8만 동·40만 플로어 등) 위에 오피스·물류·임대주택·J-REIT·소유자 **리서치**(데이터 제공) 서비스를 여럿 내고, **안건 관리** 같은 업무 소프트웨어, 리노베이션 합작(스마트 리폼), DX 컨설팅까지 편다 — 스스로 '데이터베이스도 소프트웨어도 거래의 장도 전부 만든다' 고 말한다. 과금 구조·매출 비중은 1차 자료로 확인하지 못했다.\n\n'제공하는 데이터' 에서 고객이 입력한 **'맡는 데이터'** 로 넓히는 국면이라, 데이터 기반이 제품 수만큼 늘어나는 것을 막는 쪽으로 설계가 모인다(이 사이트의 해석).",
@@ -134,7 +134,71 @@
       ],
       "features": [
         "private-data-platform"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/estie/private-db-fig3.webp",
+          "caption": "**보안 요건 지도** — 테넌트 분리 · 조작 기록 · 변경 이력 · 삭제 · 권한을 미들웨어 · API · 테이블 어디서 지키나",
+          "source": {
+            "title": "複数のサービスを支える集約データベースの設計と未来",
+            "url": "https://zenn.dev/estie/articles/c6ab2270eaab31",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-08",
+            "summary": "컴파운드 스타트업(Rippling 처럼 한 DB 위에 여러 제품)을 참조해, '제공하는 데이터' 에 더해 고객에게서 **'맡는 데이터'** 서비스를 많이 세우려는 국면. 서비스마다 유출 대책 수준을 보증하기 어려워 **고객 데이터를 전부 담는 단일 DB 를 사내 API 로** — **프라이빗 데이터 기반**. 요건: 테넌트 분리·조작 기록·변경 이력·탈퇴 시 일괄 삭제·데이터별 권한. 기반은 전담 팀이 아니라 각 팀이 테이블·API 를 올리는 '두는 곳' 이라 규약만으론 안 된다 → 메타데이터는 ID 를 전 테이블 유일로 해 **단일 테이블**, 실데이터 테이블은 **틀(복붙)**(좋은 방법 못 찾음 — 리뷰 부하), API 내부는 **Rust 매크로로 sea-orm 래퍼**(`find_visible_and_latest`·`create_object`, update 는 새 버전 insert), 미들웨어는 한 번만. 권한은 **데이터마다 볼 수 있는 기업·부서·사용자 ID 를 적는 원시 모델** — 부동산 데이터(빌딩→구획→모집→상담→계약)는 뿌리 있는 나무가 아니고 간선 종류도 하나로 안 끝나 파일 시스템식 상속이 안 맞는다; '정하지 않음' 으로 유연성 유지, 실례를 모아 나중에 추상화 — 자기 루프처럼 보인다. 스택: Rust 2024·sea-orm·tracing·PostgreSQL 17."
+          }
+        },
+        {
+          "src": "/reveng/img/estie/private-db-fig4.webp",
+          "caption": "**권한 상속 문제(폴더)** — 공유 설정이 걸린 폴더 아래 파일들이 권한을 어떻게 물려받나",
+          "source": {
+            "title": "複数のサービスを支える集約データベースの設計と未来",
+            "url": "https://zenn.dev/estie/articles/c6ab2270eaab31",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-08",
+            "summary": "컴파운드 스타트업(Rippling 처럼 한 DB 위에 여러 제품)을 참조해, '제공하는 데이터' 에 더해 고객에게서 **'맡는 데이터'** 서비스를 많이 세우려는 국면. 서비스마다 유출 대책 수준을 보증하기 어려워 **고객 데이터를 전부 담는 단일 DB 를 사내 API 로** — **프라이빗 데이터 기반**. 요건: 테넌트 분리·조작 기록·변경 이력·탈퇴 시 일괄 삭제·데이터별 권한. 기반은 전담 팀이 아니라 각 팀이 테이블·API 를 올리는 '두는 곳' 이라 규약만으론 안 된다 → 메타데이터는 ID 를 전 테이블 유일로 해 **단일 테이블**, 실데이터 테이블은 **틀(복붙)**(좋은 방법 못 찾음 — 리뷰 부하), API 내부는 **Rust 매크로로 sea-orm 래퍼**(`find_visible_and_latest`·`create_object`, update 는 새 버전 insert), 미들웨어는 한 번만. 권한은 **데이터마다 볼 수 있는 기업·부서·사용자 ID 를 적는 원시 모델** — 부동산 데이터(빌딩→구획→모집→상담→계약)는 뿌리 있는 나무가 아니고 간선 종류도 하나로 안 끝나 파일 시스템식 상속이 안 맞는다; '정하지 않음' 으로 유연성 유지, 실례를 모아 나중에 추상화 — 자기 루프처럼 보인다. 스택: Rust 2024·sea-orm·tracing·PostgreSQL 17."
+          }
+        },
+        {
+          "src": "/reveng/img/estie/private-db-fig5.webp",
+          "caption": "**권한 상속 문제(부동산)** — 빌딩 · 구획 · 모집 · 상담 · 계약 사이에 권한이 어디로 이어지는지 정하지 못한 자리(?)",
+          "source": {
+            "title": "複数のサービスを支える集約データベースの設計と未来",
+            "url": "https://zenn.dev/estie/articles/c6ab2270eaab31",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-08",
+            "summary": "컴파운드 스타트업(Rippling 처럼 한 DB 위에 여러 제품)을 참조해, '제공하는 데이터' 에 더해 고객에게서 **'맡는 데이터'** 서비스를 많이 세우려는 국면. 서비스마다 유출 대책 수준을 보증하기 어려워 **고객 데이터를 전부 담는 단일 DB 를 사내 API 로** — **프라이빗 데이터 기반**. 요건: 테넌트 분리·조작 기록·변경 이력·탈퇴 시 일괄 삭제·데이터별 권한. 기반은 전담 팀이 아니라 각 팀이 테이블·API 를 올리는 '두는 곳' 이라 규약만으론 안 된다 → 메타데이터는 ID 를 전 테이블 유일로 해 **단일 테이블**, 실데이터 테이블은 **틀(복붙)**(좋은 방법 못 찾음 — 리뷰 부하), API 내부는 **Rust 매크로로 sea-orm 래퍼**(`find_visible_and_latest`·`create_object`, update 는 새 버전 insert), 미들웨어는 한 번만. 권한은 **데이터마다 볼 수 있는 기업·부서·사용자 ID 를 적는 원시 모델** — 부동산 데이터(빌딩→구획→모집→상담→계약)는 뿌리 있는 나무가 아니고 간선 종류도 하나로 안 끝나 파일 시스템식 상속이 안 맞는다; '정하지 않음' 으로 유연성 유지, 실례를 모아 나중에 추상화 — 자기 루프처럼 보인다. 스택: Rust 2024·sea-orm·tracing·PostgreSQL 17."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "tenant_id 가 모든 테이블에 붙은 PostgreSQL 스키마 + RLS",
+          "변경은 새 버전 insert, 최신판 뷰",
+          "모든 쓰기를 남기는 조작 로그 테이블",
+          "ORM 래퍼(또는 매크로)로 테넌트 · 최신판 조건 강제",
+          "테넌트 일괄 삭제 작업"
+        ],
+        "needs": [
+          "PostgreSQL (RLS)",
+          "Rust sea-orm 또는 TypeScript Prisma",
+          "사내 API 프레임워크"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "알스퀘어가 상업용 부동산 데이터 솔루션(기업 분석 기능 추가)을 팔아 같은 시장이지만, 고객 데이터를 여러 서비스가 테넌트별로 한 곳에 두는 구조는 공개되지 않았다.",
+          "examples": [
+            "알스퀘어"
+          ]
+        },
+        "decide": [
+          "권한 상속 모델(폴더식 · 역할식)",
+          "이력 보존 기간",
+          "서비스 간 ID 규칙",
+          "실데이터 테이블 틀을 어떻게 강제할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "PR 마다 운영에 가까운 DB 를 빌려 쓰고 버린다",
@@ -158,7 +222,34 @@
       ],
       "features": [
         "preview-with-db-aurora-clone"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "PR 라벨 이벤트로 도는 GitHub Actions 워크플로",
+          "Aurora restore-db-cluster-to-point-in-time(copy-on-write) 로 클론",
+          "클론에 마이그레이션 → Preview 앱에 접속 정보 주입",
+          "PR 닫힘 · 라벨 제거 · 5일 유휴에 삭제",
+          "`Env=preview` 태그로 비용 대시보드"
+        ],
+        "needs": [
+          "AWS Aurora",
+          "GitHub Actions(OIDC)",
+          "Terraform 또는 AWS CLI",
+          "Preview 배포 환경"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "PR 마다 운영 DB 를 클론해 프리뷰 환경을 띄우는 국내 회사 사례는 찾지 못했다. Aurora PostgreSQL 브랜칭 소개 같은 개인 블로그 글만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "클론 원본(스테이징 · 마스킹 운영 스냅숏)",
+          "동시에 둘 클론 수 상한",
+          "개인정보 마스킹"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -891,6 +982,352 @@
       "publisher": "estie Tech Blog (Zenn)",
       "date": "2026-07-01",
       "summary": "10개 이상 제품의 PR 에 `Preview` 라벨만 달면 전용 URL — 리뷰·스테이징 연동 확인·PM/영업 프로토타입·AI(Devin·Claude Code+Playwright) 검증에 일상적으로 쓴다. 기존 Preview 는 **Staging DB 를 참조**(읽기 중심이면 충분). 큰 마이그레이션 검증·쓰기가 잦은 제품·AI 프로토타이핑·스키마 변경 리뷰에는 PR 전용 DB 가 필요 → 비교: 같은 인스턴스에 별도 DB(엔진마다 방식이 달라 통일 어렵고 복사 I/O) · 스냅숏 복원(수십 분·전량 요금) · **Aurora copy-on-write 클론**(빠르고 접속 설정 그대로, Aurora 전용·인스턴스 요금 별도) — RDS 가 Aurora 로 통일돼 있어 채택. `Preview with DB` 라벨 → 클론 → 마이그레이션 → 배포, PR 닫힘·라벨 제거·**5일 유휴**면 함께 삭제, `Env=preview` 태그로 비용 감시. 걸림돌: 인스턴스 식별자 63자 상한, 최소 `db.t4g.medium`. 쓰임: PoC 실험장, **Rust 이행 신구 비교**, 상설 dev 환경 대체. Reusable Workflow 가 수백 줄이 돼 Rust CLI 로 분리 중."
+    },
+    {
+      "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+      "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+      "publisher": "estie (Zenn)",
+      "date": "",
+      "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+    },
+    {
+      "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+      "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+      "publisher": "estie (Zenn)",
+      "date": "",
+      "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "프라이빗 데이터 기반 — 고객이 맡긴 데이터를 단일 DB 와 사내 API 로",
+    "what": "고객이 입력한 데이터를 서비스마다 따로 두지 않고 한 DB 에 모아, 테넌트 분리 · 조작 기록 · 변경 이력 · 일괄 삭제 · 권한을 기반이 대신 지킨다. 업무 소프트웨어를 여러 개 빨리 내야 '맡는 데이터' 매출이 늘어나는 국면이라 돈에 가장 가까이 닿은 기술이다.",
+    "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다",
+    "proof": [
+      {
+        "text": "각 팀이 테이블 · API 를 올리기만 하면 보안 수준이 통일되어 **새 서비스 개발이 가속했다**는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "複数のサービスを支える集約データベースの設計と未来",
+            "url": "https://zenn.dev/estie/articles/c6ab2270eaab31",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-08",
+            "summary": "컴파운드 스타트업(Rippling 처럼 한 DB 위에 여러 제품)을 참조해, '제공하는 데이터' 에 더해 고객에게서 **'맡는 데이터'** 서비스를 많이 세우려는 국면. 서비스마다 유출 대책 수준을 보증하기 어려워 **고객 데이터를 전부 담는 단일 DB 를 사내 API 로** — **프라이빗 데이터 기반**. 요건: 테넌트 분리·조작 기록·변경 이력·탈퇴 시 일괄 삭제·데이터별 권한. 기반은 전담 팀이 아니라 각 팀이 테이블·API 를 올리는 '두는 곳' 이라 규약만으론 안 된다 → 메타데이터는 ID 를 전 테이블 유일로 해 **단일 테이블**, 실데이터 테이블은 **틀(복붙)**(좋은 방법 못 찾음 — 리뷰 부하), API 내부는 **Rust 매크로로 sea-orm 래퍼**(`find_visible_and_latest`·`create_object`, update 는 새 버전 insert), 미들웨어는 한 번만. 권한은 **데이터마다 볼 수 있는 기업·부서·사용자 ID 를 적는 원시 모델** — 부동산 데이터(빌딩→구획→모집→상담→계약)는 뿌리 있는 나무가 아니고 간선 종류도 하나로 안 끝나 파일 시스템식 상속이 안 맞는다; '정하지 않음' 으로 유연성 유지, 실례를 모아 나중에 추상화 — 자기 루프처럼 보인다. 스택: Rust 2024·sea-orm·tracing·PostgreSQL 17."
+          }
+        ]
+      },
+      {
+        "text": "몇 개 서비스가 얼마나 빨리 나왔는지, 매출 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "고객 데이터는 단일 DB + 사내 API",
+        "detail": "서비스마다 유출 대책 수준을 따로 보증하지 않는다",
+        "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다"
+      },
+      {
+        "name": "update 대신 새 버전 insert",
+        "detail": "변경 이력이 저절로 남는다",
+        "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다"
+      },
+      {
+        "name": "Rust 매크로로 sea-orm 래퍼",
+        "detail": "`find_visible_and_latest` 같은 함수로 테넌트 · 최신판 조건을 빠뜨릴 수 없게",
+        "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다"
+      },
+      {
+        "name": "권한은 원시 ID 목록",
+        "detail": "기업 · 부서 · 사용자 ID 를 데이터마다 적고 상속 모델은 아직 정하지 않는다",
+        "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다"
+      }
+    ],
+    "point": "**보안 규약을 문서가 아니라 코드(매크로)로 강제한다.** 기반을 '두는 곳' 으로 열어 둔 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "고객이 맡긴 데이터를 여러 서비스가 한 곳에 둔다",
+      "problem": "고객 데이터를 맡는 서비스를 여럿 세우는데 서비스마다 유출 대책 수준을 보증하기 어렵다",
+      "solution": "단일 DB · 사내 API · 매크로 ORM 래퍼로 보안 요건을 기반이 대신 지킨다",
+      "change": "새 서비스 개발이 가속 (회사 발표, 수치 없음)",
+      "revenue": "업무 소프트웨어 출시 ↑",
+      "stream": "업무 소프트웨어(안건 관리 등 — 고객 데이터를 맡는 서비스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "PR 마다 운영에 가까운 DB 를 빌려 쓰고 버린다",
+      "problem": "Preview 가 Staging DB 를 같이 써서 큰 마이그레이션 · 쓰기 검증을 못 한다",
+      "solution": "라벨 하나로 Aurora copy-on-write 클론 → 마이그레이션 → 배포, 닫히면 삭제",
+      "change": "PR 마다 전용 DB · 상설 dev 환경 대체",
+      "revenue": "개발 속도 ↑ · 인프라 비용 관리",
+      "stream": "업무 소프트웨어(안건 관리 등 — 고객 데이터를 맡는 서비스)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품은 업계 특화 AI 를 내세우지만 어떤 모델인지는 밝히지 않았고, 개발 · 운영에는 Claude Code · Devin · DevOps Agent 같은 남의 에이전트에 자기 리뷰 규약과 경보 흐름을 붙인다 — 제품 모델 비공개, 개발은 외부 에이전트형",
+    "agent": {
+      "type": "개발 · 운영 보조 에이전트(사내 AI 리뷰어, 장애 1차 조사, Preview 환경 UI 자동 검증)",
+      "loop": "경보 수신 → Lambda 가 정형화 → DynamoDB 로 중복 확인 → DevOps Agent 에 조사 의뢰 → 결과를 원래 Slack 스레드에 게시 / PR → Preview 환경 → Devin · Claude Code 가 UI 동작 확인 → 규약 기반 AI 리뷰 → 사람 리뷰",
+      "harness": "외부 에이전트(Claude Code · Devin · GitHub Copilot · DevOps Agent) 위에 자체 스킬 · 리뷰 규약 · 이벤트 배선",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+          "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+          "publisher": "estie (Zenn)",
+          "date": "",
+          "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+        },
+        {
+          "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+          "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+          "publisher": "estie (Zenn)",
+          "date": "",
+          "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
+        },
+        {
+          "title": "Preview環境でPRごとに専用DBを使えるようにした話",
+          "url": "https://zenn.dev/estie/articles/59ec0ae59c3199",
+          "publisher": "estie Tech Blog (Zenn)",
+          "date": "2026-07-01",
+          "summary": "10개 이상 제품의 PR 에 `Preview` 라벨만 달면 전용 URL — 리뷰·스테이징 연동 확인·PM/영업 프로토타입·AI(Devin·Claude Code+Playwright) 검증에 일상적으로 쓴다. 기존 Preview 는 **Staging DB 를 참조**(읽기 중심이면 충분). 큰 마이그레이션 검증·쓰기가 잦은 제품·AI 프로토타이핑·스키마 변경 리뷰에는 PR 전용 DB 가 필요 → 비교: 같은 인스턴스에 별도 DB(엔진마다 방식이 달라 통일 어렵고 복사 I/O) · 스냅숏 복원(수십 분·전량 요금) · **Aurora copy-on-write 클론**(빠르고 접속 설정 그대로, Aurora 전용·인스턴스 요금 별도) — RDS 가 Aurora 로 통일돼 있어 채택. `Preview with DB` 라벨 → 클론 → 마이그레이션 → 배포, PR 닫힘·라벨 제거·**5일 유휴**면 함께 삭제, `Env=preview` 태그로 비용 감시. 걸림돌: 인스턴스 식별자 63자 상한, 최소 `db.t4g.medium`. 쓰임: PoC 실험장, **Rust 이행 신구 비교**, 상설 dev 환경 대체. Reusable Workflow 가 수백 줄이 돼 Rust CLI 로 분리 중."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "업계 특화 AI(모델 비공개)",
+        "role": "상업용 부동산 데이터 기반 의사결정 지원",
+        "origin": "회사가 독자 데이터 × AI 라고만 적고 모델 · 제공사 · 학습 여부는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "事業内容｜株式会社estie（エスティ）",
+            "url": "https://www.estie.jp/products/",
+            "publisher": "株式会社estie",
+            "date": "2026-09-26",
+            "summary": "일본 최대급 상업용 부동산 데이터와 업계 특화 AI 로 의사결정을 돕는 서비스들. **오피스 리서치**(전국 8만 동·40만 플로어, 모집·임대료·입주 테넌트), **물류 리서치**, **레지 리서치**(임대주택), **안건 관리**(물건 개요서 업로드로 등록·지도·상태 관리), **J-REIT**(캡레이트·감정 평가액 시계열), **소유자 리서치**(소유자·거래 정보로 안건 창출), **스마트 리폼**(스마트 수선과의 합작, 리노베이션 일괄). 그 밖에 DX 솔루션·컨설팅, 업계 학습·교류의 장."
+          },
+          {
+            "title": "estie は「よくばりな会社」です 〜315兆円産業に、データベースもソフトウェアも取引の場もつくって向き合う〜",
+            "url": "https://www.estie.jp/blog/entry/2026/07/27/155256",
+            "publisher": "estie Blog",
+            "date": "2026-07-27",
+            "summary": "CTO 가 쓴 회사 소개. 상업용 부동산 자산 규모 **315조 엔** — 정보가 분산돼 옆 빌딩이 지금 비었는지·얼마인지도 쉽게 모른다. 그래서 **데이터베이스**를 수년에 걸쳐 직접 만들고, 그 위에 **소프트웨어·AI** 를, 거래가 생기는 **접점**까지 — '필요한 것은 전부 만든다'. 부동산 업무의 1할도 못 했다고 스스로 적는다. 소수 인원으로 스코프가 커서 사람마다 역할을 넘나든다(스태프 엔지니어·사업부 CTO)."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code(Opus · Sonnet)",
+        "role": "리뷰 코멘트 분석 · 규약 증류, Preview UI 자동 검증",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+            "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+            "publisher": "estie (Zenn)",
+            "date": "",
+            "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+          },
+          {
+            "title": "Preview環境でPRごとに専用DBを使えるようにした話",
+            "url": "https://zenn.dev/estie/articles/59ec0ae59c3199",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-01",
+            "summary": "10개 이상 제품의 PR 에 `Preview` 라벨만 달면 전용 URL — 리뷰·스테이징 연동 확인·PM/영업 프로토타입·AI(Devin·Claude Code+Playwright) 검증에 일상적으로 쓴다. 기존 Preview 는 **Staging DB 를 참조**(읽기 중심이면 충분). 큰 마이그레이션 검증·쓰기가 잦은 제품·AI 프로토타이핑·스키마 변경 리뷰에는 PR 전용 DB 가 필요 → 비교: 같은 인스턴스에 별도 DB(엔진마다 방식이 달라 통일 어렵고 복사 I/O) · 스냅숏 복원(수십 분·전량 요금) · **Aurora copy-on-write 클론**(빠르고 접속 설정 그대로, Aurora 전용·인스턴스 요금 별도) — RDS 가 Aurora 로 통일돼 있어 채택. `Preview with DB` 라벨 → 클론 → 마이그레이션 → 배포, PR 닫힘·라벨 제거·**5일 유휴**면 함께 삭제, `Env=preview` 태그로 비용 감시. 걸림돌: 인스턴스 식별자 63자 상한, 최소 `db.t4g.medium`. 쓰임: PoC 실험장, **Rust 이행 신구 비교**, 상설 dev 환경 대체. Reusable Workflow 가 수백 줄이 돼 Rust CLI 로 분리 중."
+          }
+        ]
+      },
+      {
+        "name": "Devin · GitHub Copilot · CodeRabbit",
+        "role": "Preview 배포 후 녹화 동작 확인, 범용 코드 리뷰",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "Cognition · GitHub · CodeRabbit",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Preview環境でPRごとに専用DBを使えるようにした話",
+            "url": "https://zenn.dev/estie/articles/59ec0ae59c3199",
+            "publisher": "estie Tech Blog (Zenn)",
+            "date": "2026-07-01",
+            "summary": "10개 이상 제품의 PR 에 `Preview` 라벨만 달면 전용 URL — 리뷰·스테이징 연동 확인·PM/영업 프로토타입·AI(Devin·Claude Code+Playwright) 검증에 일상적으로 쓴다. 기존 Preview 는 **Staging DB 를 참조**(읽기 중심이면 충분). 큰 마이그레이션 검증·쓰기가 잦은 제품·AI 프로토타이핑·스키마 변경 리뷰에는 PR 전용 DB 가 필요 → 비교: 같은 인스턴스에 별도 DB(엔진마다 방식이 달라 통일 어렵고 복사 I/O) · 스냅숏 복원(수십 분·전량 요금) · **Aurora copy-on-write 클론**(빠르고 접속 설정 그대로, Aurora 전용·인스턴스 요금 별도) — RDS 가 Aurora 로 통일돼 있어 채택. `Preview with DB` 라벨 → 클론 → 마이그레이션 → 배포, PR 닫힘·라벨 제거·**5일 유휴**면 함께 삭제, `Env=preview` 태그로 비용 감시. 걸림돌: 인스턴스 식별자 63자 상한, 최소 `db.t4g.medium`. 쓰임: PoC 실험장, **Rust 이행 신구 비교**, 상설 dev 환경 대체. Reusable Workflow 가 수백 줄이 돼 Rust CLI 로 분리 중."
+          },
+          {
+            "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+            "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+            "publisher": "estie (Zenn)",
+            "date": "",
+            "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+          },
+          {
+            "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+            "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+            "publisher": "estie (Zenn)",
+            "date": "",
+            "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "DevOps Agent",
+        "role": "경보 계기 장애 1차 조사",
+        "origin": "외부 관리형 에이전트(제공사는 글 맥락상 AWS 로 보인다)",
+        "kind": "external",
+        "provider": "AWS(추정)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+            "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+            "publisher": "estie (Zenn)",
+            "date": "",
+            "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "범용 AI 리뷰어로 못 잡는 회사다운 지적은 과거 리뷰 코멘트를 모아 근거 건수가 붙은 규약 파일로 만들어 준다",
+      "처음엔 한 저장소 · 몇 달 치로 좁혀 시험하고, 나온 규약은 사람이 읽고 고친다",
+      "장애 조사는 경보를 계기로 에이전트를 자동으로 띄우되 같은 경보는 한 번만 조사하게 중복을 거른다",
+      "PR 마다 Preview 환경을 띄워 에이전트가 직접 UI 를 눌러 보게 한다"
+    ],
+    "process": {
+      "summary": "리뷰 코멘트 수집 → 집계 · AI 의미 분석 → 규약 증류 → 사람이 검토 → AI 리뷰어 적용",
+      "kind": "데이터 · 소프트웨어 회사(앱 회사)",
+      "steps": [
+        {
+          "name": "수집",
+          "what": "7년치 PR 리뷰 코멘트를 모으고 봇 · 자기 리뷰 · LGTM 을 뺀다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+              "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "분석",
+          "what": "집계로 범주 · 강도를 세고, AI 에 본문을 읽혀 언어별 반복 지적을 뽑는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+              "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "증류",
+          "what": "Claude Code 스킬로 근거 건수가 붙은 규약 7개 파일로 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+              "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "사람 검토",
+          "what": "나온 규약을 사람이 읽고 고친다",
+          "gate": "사람이 쓸 만하다고 판단",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "7年分のレビューコメントから自分たちらしいAIレビュアーを作る",
+              "url": "https://zenn.dev/estie/articles/f0f114389662ba",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "CTO 가 창업 이래 7년치 PR 리뷰 코멘트를 모아(봇 · 자기 리뷰 · LGTM 제외) 집계 · AI 의미 분석으로 자주 나온 지적을 뽑고, Claude Code 스킬로 근거 건수를 붙인 언어별 리뷰 규약 7개로 증류해 회사다운 지적을 하는 AI 리뷰어를 시험했다. CodeRabbit · Copilot 같은 범용 도구도 함께 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "운영 1차 대응",
+          "what": "경보 → DevOps Agent 자동 조사 → Slack 스레드 게시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+              "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
+            }
+          ]
+        }
+      ],
+      "people": "규약을 쓸지 판단하고 최종 리뷰하는 것은 사람이다. PM · 영업도 Preview 환경으로 시제품을 직접 보여 준다."
+    },
+    "money": {
+      "unit": "부동산 데이터 리서치 · 업무 소프트웨어 계약(가격 비공개)",
+      "price": [
+        {
+          "text": "오피스 · 주거 · 물류 · 호텔 · 소유자 리서치, J-REIT, 안건 관리, 스마트 리폼 등을 내지만 가격은 공개 페이지에 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業内容｜株式会社estie（エスティ）",
+              "url": "https://www.estie.jp/products/",
+              "publisher": "株式会社estie",
+              "date": "2026-09-26",
+              "summary": "일본 최대급 상업용 부동산 데이터와 업계 특화 AI 로 의사결정을 돕는 서비스들. **오피스 리서치**(전국 8만 동·40만 플로어, 모집·임대료·입주 테넌트), **물류 리서치**, **레지 리서치**(임대주택), **안건 관리**(물건 개요서 업로드로 등록·지도·상태 관리), **J-REIT**(캡레이트·감정 평가액 시계열), **소유자 리서치**(소유자·거래 정보로 안건 창출), **스마트 리폼**(스마트 수선과의 합작, 리노베이션 일괄). 그 밖에 DX 솔루션·컨설팅, 업계 학습·교류의 장."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 코딩 · 운영 에이전트 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "アラートを起点にDevOps Agentで障害の一次切り分けを自動化する",
+              "url": "https://zenn.dev/estie/articles/29a0968c00b8d3",
+              "publisher": "estie (Zenn)",
+              "date": "",
+              "summary": "기존 경보를 계기로 DevOps Agent 를 자동으로 띄워 장애 1차 조사 결과를 Slack 스레드에 올리는 구조 — dispatcher Lambda 가 정형화, DynamoDB 로 같은 경보 중복을 걸러 처음 것만 조사 의뢰. 사내에는 Claude Code · GitHub Copilot · Devin 이 이미 갖춰져 있다고 적는다."
+            }
+          ]
+        },
+        {
+          "text": "수년에 걸쳐 직접 만든 부동산 데이터베이스 구축비 — 회사가 데이터를 스스로 만들었다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "estie は「よくばりな会社」です 〜315兆円産業に、データベースもソフトウェアも取引の場もつくって向き合う〜",
+              "url": "https://www.estie.jp/blog/entry/2026/07/27/155256",
+              "publisher": "estie Blog",
+              "date": "2026-07-27",
+              "summary": "CTO 가 쓴 회사 소개. 상업용 부동산 자산 규모 **315조 엔** — 정보가 분산돼 옆 빌딩이 지금 비었는지·얼마인지도 쉽게 모른다. 그래서 **데이터베이스**를 수년에 걸쳐 직접 만들고, 그 위에 **소프트웨어·AI** 를, 거래가 생기는 **접점**까지 — '필요한 것은 전부 만든다'. 부동산 업무의 1할도 못 했다고 스스로 적는다. 소수 인원으로 스코프가 커서 사람마다 역할을 넘나든다(스태프 엔지니어·사업부 CTO)."
+            }
+          ]
+        }
+      ],
+      "margin": "가격 구조를 공개하지 않아 확인하지 못했다. 경쟁력은 모델이 아니라 직접 쌓은 데이터에 있다고 회사가 말한다.",
+      "calc": [],
+      "build": [
+        "데이터 열람 좌석 수 기준 연 구독으로 받고, AI 분석은 상위 플랜에 묶는다(사이트의 해석)"
+      ]
+    }
+  }
 }

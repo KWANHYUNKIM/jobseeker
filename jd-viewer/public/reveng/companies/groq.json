@@ -1,0 +1,2532 @@
+{
+  "slug": "groq",
+  "name": "그록",
+  "name_en": "Groq",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "groq.com",
+  "one_liner": "추론 전용 칩(LPU)을 직접 만들어 남의 공개 모델을 토큰으로 파는 회사 — 컴파일러가 클럭 단위로 시간표를 짜고 가중치는 칩 안 SRAM 에 둔다",
+  "business_model": "Groq 는 모델을 만들지 않는다. 자기 칩 LPU 에 OpenAI · Meta · Qwen 같은 회사의 공개 가중치 모델을 올려 GroqCloud API 로 토큰을 판다. 값을 정하는 것은 칩이 얼마나 빨리, 얼마나 고르게 토큰을 내느냐다. 앞서 본 Fireworks 가 남의 모델을 GPU 위에서 빠르게 돌려 팔았다면, Groq 는 같은 장사를 자기 칩으로 한다. 앞서 본 Cerebras 와는 칩 안 메모리에 가중치를 두는 철학이 같다.\n\n2025 년 12 월 Groq 는 추론 기술을 NVIDIA 에 비독점 라이선스했고 창업자 등 일부가 NVIDIA 로 옮겼다. 회사 발표로는 이전 회사가 170 억 달러로 넘어갔고, 남은 새 Groq 는 2026 년 10 억 달러를 모아 추론 클라우드 하나에 집중한다. 13 개 데이터센터 약 54MW 를 운영하며 2027 년부터 NVIDIA Groq 3 LPX 를 들인다.\n\n**요금** — gpt-oss-120b 100 만 토큰당 입력 $0.33 · 출력 $0.71, gpt-oss-20b $0.17 · $0.36, Qwen3.8 27B $0.80 · $4.00, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Orpheus 음성 100 만 자당 $22~$40. 캐시된 입력 50% 할인, 배치 50% 할인, Llama 3.x 와 일부 새 모델은 영업 문의.",
+  "products": [
+    "GroqCloud(API · 콘솔)",
+    "LPU(GroqChip)",
+    "GroqMetal · GroqCore · GroqAssured",
+    "Batch · Flex 처리"
+  ],
+  "revenue_streams": [
+    {
+      "name": "토큰 종량제(GroqCloud API)",
+      "how": "모델별 100 만 토큰당 값 — gpt-oss-120b $0.33 / $0.71, gpt-oss-20b $0.17 / $0.36, Qwen3.8 27B $0.80 / $4.00, Whisper 시간당 $0.04~$0.111. 캐시된 입력 · 배치 50% 할인, 플렉스는 같은 값.",
+      "amount": "100 만 토큰당 $0.17~$4.00",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Supported Models - GroqDocs",
+          "url": "https://console.groq.com/docs/models",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+        },
+        {
+          "title": "Prompt Caching - GroqDocs",
+          "url": "https://console.groq.com/docs/prompt-caching",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+        },
+        {
+          "title": "Batch API - GroqDocs",
+          "url": "https://console.groq.com/docs/batch",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+        }
+      ]
+    },
+    {
+      "name": "전용 용량 · 엔터프라이즈",
+      "how": "베어메탈(GroqMetal)부터 모델 서비스까지, 짧은 계약부터 장기 물량 계약까지. Llama 3.x · Muse Spark Open · MiniMax M2.7 은 영업 문의. 값은 공개하지 않는다.",
+      "amount": "맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Groq Pricing",
+          "url": "https://groq.com/pricing",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "베어메탈부터 모델 서비스까지, 짧은 계약부터 장기 물량 계약까지 고르는 소비 방식. SOC 2 Type II, 13 개 데이터센터 약 54MW. 원래 LPU 에 NVIDIA Groq 3 LPX · Vera Rubin 을 더한다."
+        },
+        {
+          "title": "Letter from the CEO: Building the new Groq as the fast AI cloud",
+          "url": "https://groq.com/blog/letter-from-the-ceo-building-the-new-groq-as-the-fast-ai-cloud",
+          "publisher": "Groq",
+          "date": "2026-12-02",
+          "summary": "새 CEO Sachin Gupta(전 Google Cloud 인프라). 원래 LPU 를 운영 클라우드에서 돌리고 있고 2027 년에 NVIDIA Groq 3 LPX · Vera Rubin 으로 넓힌다. 부채 없이 10 억 달러 지분 투자, 약 54MW 가동 용량, 베어메탈부터 모델 서비스까지 계약 기간 무관."
+        },
+        {
+          "title": "Supported Models - GroqDocs",
+          "url": "https://console.groq.com/docs/models",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+        }
+      ]
+    },
+    {
+      "name": "추론 기술 라이선스(NVIDIA)",
+      "how": "2025-12 NVIDIA 와 비독점 추론 기술 라이선스. 조건은 공개되지 않았고, 회사 발표는 이전 회사가 170 억 달러로 NVIDIA 에 넘어갔다고만 적는다.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+          "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+          "publisher": "Groq",
+          "date": "2025-12-24",
+          "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+        },
+        {
+          "title": "Groq raises $1 billion to build the world's leading AI inference cloud",
+          "url": "https://groq.com/newsroom/groq-closes-usd350-million-series-a-building-the-world-s-leading-ai-inference-cloud",
+          "publisher": "Groq",
+          "date": "2026-08-17",
+          "summary": "2026 년 여름 10 억 달러(6 월 6.5 억 + 시리즈 A 3.5 억, NVIDIA 참여 예정). 새 Groq 의 기업가치 35 억 달러 — 이전 회사는 2025 년 4 분기 NVIDIA 에 170 억 달러로 넘어갔다. NVIDIA Cloud Partner."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "칩에서 토큰 청구서까지",
+    "question": "남의 모델이 Groq 의 매출이 되기까지 무엇을 지나나?",
+    "code": "flowchart LR\n  O[\"<b>남의 공개 모델</b>\"] --> C[\"<b>컴파일러</b><br/>• 정적 스케줄\"]:::list\n  C --> L[\"<b>LPU 묶음</b><br/>• 온칩 SRAM\"]:::list\n  L --> G[\"<b>GroqCloud</b><br/>• 토큰 요금<br/>• 모델 수명\"]:::list\n  G --> B[\"<b>청구</b>\"]\n  N[\"<b>NVIDIA Groq 3 LPX</b>\"]:::quiet --> L\n  class L accent"
+  },
+  "signature": {
+    "name": "결정론적 LPU — 컴파일러가 짠 시간표와 칩 안 SRAM",
+    "what": "Groq 의 대표 기술은 가중치를 칩 안 SRAM 에 두고 모든 데이터 이동을 컴파일 때 정하는 LPU 다. 이 덕에 같은 공개 모델을 남보다 빠르고 고르게 돌렸고, 그 기술은 NVIDIA 가 라이선스해 다음 세대 랙(LPX)에 넣을 만큼 값을 인정받았다.",
+    "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM",
+    "proof": [
+      {
+        "text": "2024 년 Llama 2 70B 에서 초당 241 토큰 — 다른 업체의 두 배가 넘었다(Artificial Analysis)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+            "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+            "publisher": "Groq",
+            "date": "2024-02-08",
+            "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+          }
+        ]
+      },
+      {
+        "text": "NVIDIA 가 Groq 의 추론 기술을 비독점 라이선스했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+            "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+            "publisher": "Groq",
+            "date": "2025-12-24",
+            "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+          }
+        ]
+      },
+      {
+        "text": "NVIDIA 가 GTC 에서 Groq 추론 기술을 담은 LPX 를 발표했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Groq raises $650M to scale its AI inference cloud business",
+            "url": "https://groq.com/newsroom/groq-raises-usd650m-to-scale-its-ai-inference-cloud-business",
+            "publisher": "Groq",
+            "date": "2026-06-22",
+            "summary": "6.5 억 달러 성장 자금. 13 개 데이터센터, 500 만 명 넘는 개발자, 매주 수조 토큰. NVIDIA 가 GTC 에서 Groq 추론 기술을 담은 LPX 를 발표했고, Groq 는 추론 클라우드 하나에 집중하기로 했다. 2027 년 말까지 200MW 로."
+          }
+        ]
+      },
+      {
+        "text": "GroqCloud 토큰 매출 규모는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "정적 스케줄 컴파일러",
+        "detail": "칩 설계 전에 먼저",
+        "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM"
+      },
+      {
+        "name": "온칩 SRAM",
+        "detail": "80TB/s 이상",
+        "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM"
+      },
+      {
+        "name": "RealScale 칩 간 연결",
+        "detail": "라우터 없이",
+        "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM"
+      },
+      {
+        "name": "캐시 · 배치 요금",
+        "detail": "같은 칩을 더 바쁘게",
+        "domain": "토큰을 파는 구름 — GroqCloud 의 요금과 모델 수명"
+      }
+    ],
+    "point": "= 칩을 팔지 않고 칩이 낸 토큰을 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM",
+      "problem": "GPU 는 HBM 대역폭과 실행 중 스케줄 때문에 토큰 속도가 느리고 흔들린다",
+      "solution": "가중치를 칩 안 SRAM 에, 실행 순서는 컴파일 때 정하는 LPU",
+      "change": "같은 공개 모델을 남보다 빠르게 낸다 — 그 기술을 NVIDIA 가 라이선스",
+      "revenue": "라이선스 · 토큰 매출",
+      "stream": "추론 기술 라이선스(NVIDIA)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "What is a Language Processing Unit?",
+          "url": "https://groq.com/blog/the-groq-lpu-explained",
+          "publisher": "Groq",
+          "date": "2025-03-07",
+          "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+        },
+        {
+          "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+          "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+          "publisher": "Groq",
+          "date": "2025-12-24",
+          "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+        }
+      ]
+    },
+    {
+      "domain": "토큰을 파는 구름 — GroqCloud 의 요금과 모델 수명",
+      "problem": "모델마다 고정된 칩 묶음이 쉬면 그대로 손실이다",
+      "solution": "캐시 · 배치 · 플렉스로 급한 정도에 따라 나눠 팔고, 수요 없는 모델은 내린다",
+      "change": "같은 칩이 더 오래 바쁘다",
+      "revenue": "100 만 토큰당 요금",
+      "stream": "토큰 종량제(GroqCloud API)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Prompt Caching - GroqDocs",
+          "url": "https://console.groq.com/docs/prompt-caching",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+        },
+        {
+          "title": "Batch API - GroqDocs",
+          "url": "https://console.groq.com/docs/batch",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+        },
+        {
+          "title": "Deprecations - GroqDocs",
+          "url": "https://console.groq.com/docs/deprecations",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM",
+      "why": "정적 스케줄과 온칩 SRAM 은 서로 다른 결정이지만, 회사 자료에서 한 쌍으로 설명된다 — SRAM 의 고정된 접근 시간이 있어야 컴파일러가 클럭 단위로 시간표를 짤 수 있다. 그래서 둘을 한 경계에 두고, NVIDIA 라이선스와 LPX 도 이 칩의 다음 세대 이야기로 함께 둔다.",
+      "tech": [
+        {
+          "tech": "정적 스케줄 컴파일러",
+          "solves": "실행 중 흔들림 없는 토큰 속도",
+          "limits": "컴파일러가 못 다루는 새 연산은 늦게 들인다 — 모델과 무관한 범용 컴파일러로 줄인다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "What is a Language Processing Unit?",
+              "url": "https://groq.com/blog/the-groq-lpu-explained",
+              "publisher": "Groq",
+              "date": "2025-03-07",
+              "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+            }
+          ]
+        },
+        {
+          "tech": "온칩 SRAM + RealScale",
+          "solves": "HBM 보다 열 배 가까운 대역폭",
+          "limits": "SRAM 이 작아 모델 하나에 칩이 많이 든다 — 칩 묶음과 LPX 의 Vera Rubin 짝짓기로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "What is a Language Processing Unit?",
+              "url": "https://groq.com/blog/the-groq-lpu-explained",
+              "publisher": "Groq",
+              "date": "2025-03-07",
+              "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+            },
+            {
+              "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+              "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+              "publisher": "Groq",
+              "date": "2025-05-27",
+              "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+            },
+            {
+              "title": "Groq LPU architecture / InferenceCloud",
+              "url": "https://groq.com/lpu-architecture",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "static-schedule",
+        "sram-scale-out"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/groq/lpu-assembly-line.webp",
+          "caption": "**LPU 조립 라인** — 칩 여러 개가 한 줄로 이어져 입력 토큰을 받아 출력 토큰을 내는 그림, 가중치는 각 칩 안에 있다",
+          "source": {
+            "title": "What is a Language Processing Unit?",
+            "url": "https://groq.com/blog/the-groq-lpu-explained",
+            "publisher": "Groq",
+            "date": "2025-03-07",
+            "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+          }
+        },
+        {
+          "src": "/reveng/img/groq/gpu-hub-and-spoke.webp",
+          "caption": "**GPU 의 허브와 바큇살** — 연산 칩마다 칩 밖 HBM 이 붙고 칩 사이를 스위치가 잇는다, 같은 문장을 만드는 데 더 오래 걸리는 비교 그림",
+          "source": {
+            "title": "What is a Language Processing Unit?",
+            "url": "https://groq.com/blog/the-groq-lpu-explained",
+            "publisher": "Groq",
+            "date": "2025-03-07",
+            "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 행렬 곱 연산 그래프를 받는 장난감 컴파일러를 만든다",
+          "가상의 \"SRAM 만 있는 칩\" 시뮬레이터에 연산과 데이터 이동을 클럭 단위로 미리 배치한다",
+          "같은 그래프를 칩 2 · 4 개에 나눠 싣고 칩 간 전송도 시간표에 넣는다",
+          "실행 시간이 매번 같은지, GPU 식 동적 스케줄 시뮬레이션과 지연 분포를 비교한다"
+        ],
+        "needs": [
+          "파이썬 · MLIR 기초",
+          "간단한 사이클 단위 시뮬레이터",
+          "행렬 곱 그래프"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "리벨리온 · 퓨리오사AI 가 추론 전용 NPU 를 만든다. 컴파일러 정적 스케줄과 온칩 SRAM 위주 설계인지는 이번에 비교하지 못했다.",
+          "examples": [
+            "리벨리온",
+            "퓨리오사AI"
+          ]
+        },
+        "decide": [
+          "칩 하나의 SRAM 크기를 얼마로 가정할지",
+          "칩 간 대역폭 모델",
+          "동적 요청 길이를 컴파일 시간표에 어떻게 맞출지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "토큰을 파는 구름 — GroqCloud 의 요금과 모델 수명",
+      "why": "요금과 모델 수명은 공개 자료에서 같은 문서 묶음(모델 표 · 캐시 · 배치 · 폐기)으로 나온다. 어느 모델을 올리고 내릴지가 곧 그 모델의 토큰을 얼마에 팔지와 같은 칩 배분 결정이라 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "프롬프트 캐시 · 배치 · 플렉스",
+          "solves": "고정된 칩 묶음의 빈 시간 줄이기",
+          "limits": "캐시 적중을 보장하지 않고 배치는 최대 7 일 걸린다 — 고객이 급한 정도에 맞춰 고른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Prompt Caching - GroqDocs",
+              "url": "https://console.groq.com/docs/prompt-caching",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+            },
+            {
+              "title": "Batch API - GroqDocs",
+              "url": "https://console.groq.com/docs/batch",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+            },
+            {
+              "title": "Flex Processing - GroqDocs",
+              "url": "https://console.groq.com/docs/flex-processing",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+            }
+          ]
+        },
+        {
+          "tech": "프리뷰 · 프로덕션 · 폐기 절차",
+          "solves": "한정된 칩에 새 모델 올리기",
+          "limits": "고객은 몇 달마다 모델 id 를 바꿔야 한다 — 공지 · 전환 · 자동 업그레이드로 완충한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Deprecations - GroqDocs",
+              "url": "https://console.groq.com/docs/deprecations",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "token-pricing",
+        "model-lifecycle"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/groq/groqcloud-speed-insights.webp",
+          "caption": "**GroqCloud 플레이그라운드** — 답을 만든 뒤 입력 · 출력 토큰 수, 걸린 시간, 초당 토큰을 바로 보여 주는 속도 창",
+          "source": {
+            "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+            "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+            "publisher": "Groq",
+            "date": "2025-05-27",
+            "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+          }
+        },
+        {
+          "src": "/reveng/img/groq/aa-latency-throughput.webp",
+          "caption": "**지연 대 처리량(2024)** — Artificial Analysis 의 Llama 2 70B 비교에서 Groq 가 오른쪽 아래 끝에 홀로 찍혀 있다",
+          "source": {
+            "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+            "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+            "publisher": "Groq",
+            "date": "2024-02-08",
+            "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+          }
+        },
+        {
+          "src": "/reveng/img/groq/aa-throughput.webp",
+          "caption": "**출력 속도 비교(2024)** — 같은 모델에서 Groq 초당 241 토큰, 다음 업체 115 토큰",
+          "source": {
+            "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+            "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+            "publisher": "Groq",
+            "date": "2024-02-08",
+            "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "vLLM 같은 오픈 서빙 엔진으로 공개 모델 하나를 OpenAI 호환 API 로 연다",
+          "조직 단위 RPM · TPM 한도와 입력 · 출력 · 캐시 토큰 따로 세는 청구",
+          "같은 앞부분을 재사용하는 접두 캐시(서빙 엔진 기능)와 할인",
+          "급하지 않은 요청을 파일로 받는 배치 큐(밤에 처리)",
+          "프리뷰 · 프로덕션 표시와 폐기 공지 메일"
+        ],
+        "needs": [
+          "vLLM · SGLang",
+          "GPU 서버",
+          "결제 · 사용량 집계"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "프렌들리AI 가 공개 모델을 API 로 서빙하는 추론 서비스를 운영한다. 자체 칩이 아니라 GPU 위의 소프트웨어 최적화다.",
+          "examples": [
+            "프렌들리AI"
+          ]
+        },
+        "decide": [
+          "캐시 할인 폭",
+          "배치 처리 창 길이",
+          "모델을 몇 주 예고로 내릴지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "static-schedule",
+      "name": "결정론적 실행 — 컴파일러가 클럭 단위로 시간표를 짠다",
+      "short": "정적 스케줄",
+      "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 작업은 모델 호출이 줄줄이 이어지고 각 단계가 앞 단계를 기다린다. 토큰이 나오는 속도와 그 속도가 흔들리지 않는 것이 곧 고객이 기다리는 시간이다. Groq 는 칩이 실행 중에 무엇을 할지 고민하지 않게, 컴파일러가 모든 데이터 이동을 미리 정해 두는 쪽을 택했다. 앞서 본 Fireworks 가 GPU 위에서 커널을 깎아 속도를 팔았다면, Groq 는 커널이 필요 없는 칩을 만들었다.",
+        "metrics": [
+          {
+            "label": "2024 년 Llama 2 70B 처리량",
+            "value": "초당 241 토큰, 100 토큰 응답 0.8 초(Artificial Analysis)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+                "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+                "publisher": "Groq",
+                "date": "2024-02-08",
+                "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+              }
+            ]
+          },
+          {
+            "label": "2026 년 gpt-oss-20b 출력 속도",
+            "value": "초당 1,000 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              }
+            ]
+          },
+          {
+            "label": "칩 공정",
+            "value": "현재 14nm, 4nm 로 이동 예정(2025 글 기준)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "칩을 설계하기 전",
+          "thought": "GPU 는 모델마다 커널을 새로 짜야 하드웨어를 다 쓴다. 추론은 결국 행렬 곱 몇 가지의 반복이니, 하드웨어를 단순하게 두고 컴파일러가 전부 통제하면 모델이 바뀌어도 커널을 다시 짤 필요가 없다고 본 것으로 보인다. 회사는 컴파일러 구조를 정하기 전에는 칩 설계에 손대지 않았다고 밝혔다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "칩을 여러 개 이을 때",
+          "thought": "칩 하나 안의 시간표가 아무리 정확해도 칩 사이 네트워크가 흔들리면 전체가 흔들린다. 그래서 칩 사이 연결도 같은 컨베이어로 보고 컴파일 때 같이 스케줄해야 했다고 추정된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "프로그램",
+            "what": "컴파일러가 만든 결과물 — 실행 중의 모든 데이터 이동이 이미 적혀 있다."
+          },
+          {
+            "name": "컨베이어(데이터 스트림)",
+            "what": "명령과 데이터를 기능 유닛 사이로, 칩과 칩 사이로 옮기는 길."
+          },
+          {
+            "name": "기능 유닛",
+            "what": "SIMD 연산 유닛. 컨베이어에서 받은 명령대로 어디서 읽고 무엇을 하고 어디에 쓸지 정한다."
+          }
+        ],
+        "invariants": [
+          "같은 프로그램은 매번 같은 클럭에 같은 일을 한다.",
+          "칩 안에서 하드웨어 동기화를 하지 않는다 — 소프트웨어가 정한다.",
+          "자원 다툼이 없게 대역폭과 연산을 넉넉히 둔다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "여러 프레임워크의 모델을 컴파일러가 받는다",
+            "why": "모델마다 손으로 커널을 짜지 않는다."
+          },
+          {
+            "step": "컴파일러가 연산을 한 칩 또는 여러 칩에 나눠 싣고 시간표를 짠다",
+            "why": "모든 데이터 이동을 미리 정한다."
+          },
+          {
+            "step": "명령과 데이터가 컨베이어를 타고 기능 유닛에 도착한다",
+            "why": "유닛은 받은 대로 읽고 계산하고 쓴다."
+          },
+          {
+            "step": "칩 사이도 같은 컨베이어로 이어 큰 조립 라인을 만든다",
+            "why": "라우터 · 컨트롤러 없이 칩을 늘린다."
+          },
+          {
+            "step": "실행은 컴파일 때 정한 그대로 매번 같은 시간에 끝난다",
+            "why": "토큰 속도가 요청마다 흔들리지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇부터 설계할까?",
+            "chosen": "컴파일러 구조를 먼저 정하고 그다음 칩을 설계(소프트웨어 먼저)",
+            "alternatives": [
+              "칩을 먼저 만들고 소프트웨어를 맞춘다"
+            ],
+            "tradeoff": "하드웨어가 컴파일러가 다룰 수 있는 것으로 좁혀진다 — 범용 계산에는 GPU 만큼 쓸 수 없다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "question": "실행 순서를 누가 정하나?",
+            "chosen": "컴파일 때 정적 스케줄, 실행 중 하드웨어 동기화 없음",
+            "alternatives": [
+              "GPU 처럼 실행 중 스케줄러 · 캐시 · 프리페처가 맞춘다"
+            ],
+            "tradeoff": "실행 중에 생긴 변화(요청 길이 차이 등)에 칩이 스스로 적응하지 못한다 — 그 몫은 컴파일러와 서빙 계층이 진다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "question": "흔들림을 어떻게 없앨까?",
+            "chosen": "연산 · 데이터 대역폭을 넉넉히 둬 자원 다툼 자체를 없앤다",
+            "alternatives": [
+              "다툼이 생기면 중재기로 푼다"
+            ],
+            "tradeoff": "남는 자원을 칩에 미리 깔아야 해서 칩당 면적 효율이 떨어질 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "question": "모델마다 커널을 짤까?",
+            "chosen": "모델과 무관한 범용 컴파일러",
+            "alternatives": [
+              "GPU 식 모델별 맞춤 커널"
+            ],
+            "tradeoff": "컴파일러가 못 다루는 새 연산이 나오면 모델을 늦게 들이게 된다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "question": "칩끼리 어떻게 이을까?",
+            "chosen": "칩 사이도 컨베이어로 직접 — 라우터 · 컨트롤러 없음(RealScale)",
+            "alternatives": [
+              "GPU 처럼 여러 층의 스위치 · 네트워크 칩"
+            ],
+            "tradeoff": "칩 묶음이 컴파일 때 정해져 여러 고객 작업을 유연하게 나눠 쓰기 어렵다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              },
+              {
+                "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+                "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+                "publisher": "Groq",
+                "date": "2025-05-27",
+                "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+              }
+            ]
+          },
+          {
+            "question": "공정은?",
+            "chosen": "14nm 첫 칩으로 시작해 4nm 로",
+            "alternatives": [
+              "처음부터 최신 공정"
+            ],
+            "tradeoff": "공정이 오래돼 칩당 SRAM · 연산 밀도가 낮다 — 칩을 더 많이 묶어 메운다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Groq Compiler",
+            "role": "모델과 무관한 정적 스케줄 컴파일러",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              },
+              {
+                "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+                "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+                "publisher": "Groq",
+                "date": "2025-05-27",
+                "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+              }
+            ]
+          },
+          {
+            "tech": "LPU(GroqChip)",
+            "role": "결정론적 SIMD 기능 유닛 · 데이터 컨베이어",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "tech": "RealScale",
+            "role": "칩 간 직접 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+                "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+                "publisher": "Groq",
+                "date": "2025-05-27",
+                "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "sram-scale-out",
+          "via": "시간표가 가정하는 메모리",
+          "contract": "정적 스케줄은 데이터가 칩 안 SRAM 에 있어 접근 시간이 일정하다는 전제 위에 선다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "token-pricing",
+          "via": "출력 속도",
+          "contract": "모델 표의 초당 토큰이 이 실행 방식의 결과로 고객에게 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "컴파일에서 실행까지",
+          "question": "실행 중에 결정되는 것이 왜 하나도 없나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  M[\"<b>모델</b><br/>• 여러 프레임워크\"]:::list --> C[\"<b>Groq Compiler</b><br/>• 칩에 나눠 싣기<br/>• 시간표\"]:::list\n  C --> P[\"<b>프로그램</b><br/>• 모든 데이터 이동\"]:::list\n  P --> L[\"<b>LPU 조립 라인</b><br/>• 컨베이어<br/>• 기능 유닛\"]:::list\n  class C accent"
+        },
+        {
+          "title": "한 요청의 실행 상태",
+          "question": "요청 하나는 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 컴파일됨: 모델 배포 때 한 번\n  컴파일됨 --> 실행중: 요청\n  실행중 --> 실행중: 클럭마다 정해진 일\n  실행중 --> 토큰출력\n  토큰출력 --> 실행중: 다음 토큰\n  토큰출력 --> [*]"
+        },
+        {
+          "title": "컴파일러가 못 다루는 모델",
+          "question": "정적 스케줄 바깥의 일이 생기면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>새 모델</b>\"] --> B{\"컴파일러가 다루나?\"}\n  B -->|\"예\"| D[\"<b>컴파일 · 배포</b>\"]\n  B -->|\"아니오\"| E[\"<b>컴파일러 지원 추가</b>\"]:::accent\n  E --> F[\"<b>그동안 모델을 못 들임</b>\"]\n  E -->|\"지원 후 다시\"| B"
+        }
+      ],
+      "sources": [
+        {
+          "title": "What is a Language Processing Unit?",
+          "url": "https://groq.com/blog/the-groq-lpu-explained",
+          "publisher": "Groq",
+          "date": "2025-03-07",
+          "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+        },
+        {
+          "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+          "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+          "publisher": "Groq",
+          "date": "2025-05-27",
+          "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+        },
+        {
+          "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+          "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+          "publisher": "Groq",
+          "date": "2024-02-08",
+          "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+        }
+      ]
+    },
+    {
+      "key": "sram-scale-out",
+      "name": "온칩 SRAM — 가중치를 칩 수백 개에 나눠 싣는다",
+      "short": "온칩 SRAM",
+      "domain": "칩 안의 조립 라인 — 컴파일러가 짠 시간표와 온칩 SRAM",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "토큰 하나를 만들 때마다 모델 가중치를 메모리에서 읽어야 해서, 한 사용자에게 나오는 토큰 속도는 메모리 대역폭이 정한다. Groq 는 가중치를 칩 밖 HBM 이 아니라 칩 안 SRAM 에 두어 대역폭을 열 배 가까이 얻었다. 앞서 본 Cerebras 가 웨이퍼 한 장을 칩 하나로 써서 가중치를 옮기지 않았다면, Groq 는 작은 칩 수백 개를 이어 같은 효과를 낸다.",
+        "metrics": [
+          {
+            "label": "메모리 대역폭",
+            "value": "온칩 SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "label": "NVIDIA Groq 3 LPX 랙",
+            "value": "LPU 256 개 · SRAM 128GB · 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq LPU architecture / InferenceCloud",
+                "url": "https://groq.com/lpu-architecture",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+              }
+            ]
+          },
+          {
+            "label": "LPX 성능 발표",
+            "value": "Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+                "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+                "publisher": "Groq",
+                "date": "2026-08-24",
+                "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "메모리를 정할 때",
+          "thought": "HBM 은 용량이 크지만 칩 밖에 있어 접근 시간이 흔들리고 대역폭이 모자란다. SRAM 은 빠르고 시간이 일정하지만 작다. 속도와 결정론을 얻으려면 작은 용량을 칩 수로 메우는 수밖에 없다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "모델이 수천억 파라미터로 커졌을 때",
+          "thought": "MoE 모델은 전체 가중치가 크지만 토큰마다 일부만 쓴다. 칩을 많이 이어 하나의 자원처럼 쓰면 큰 모델도 속도를 잃지 않는다는 것이 회사의 답이었고, 긴 컨텍스트는 Vera Rubin 과 짝을 지어 푼다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "가중치 조각",
+            "what": "칩 하나의 SRAM 에 올라가는 모델의 일부."
+          },
+          {
+            "name": "칩 묶음",
+            "what": "RealScale 로 이어 한 모델을 함께 싣는 LPU 들. LPX 랙은 256 개."
+          },
+          {
+            "name": "컨텍스트",
+            "what": "긴 입력의 KV 상태. LPX 는 Vera Rubin 과 짝을 지어 다룬다."
+          }
+        ],
+        "invariants": [
+          "가중치는 칩 안 SRAM 에서 읽는다.",
+          "모델이 칩 하나보다 크면 여러 칩에 나눠 싣는다.",
+          "칩 사이 데이터 이동도 컴파일 때 정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "모델 크기를 칩당 SRAM 으로 나눠 몇 칩이 필요한지 정한다",
+            "why": "SRAM 이 작아 큰 모델은 칩 수십 ~ 수백 개가 든다."
+          },
+          {
+            "step": "컴파일러가 가중치 조각을 칩마다 싣는다",
+            "why": "토큰마다 가중치를 칩 밖에서 읽지 않는다."
+          },
+          {
+            "step": "RealScale 로 칩 묶음을 하나의 자원처럼 잇는다",
+            "why": "MoE 처럼 큰 모델도 출력 속도를 지킨다."
+          },
+          {
+            "step": "긴 컨텍스트가 필요한 작업은 LPX 를 Vera Rubin 과 짝지어 돌린다",
+            "why": "SRAM 만으로는 긴 KV 를 담기 어렵다(추정)."
+          },
+          {
+            "step": "용량을 데이터센터 단위로 늘린다(약 54MW → 2027 년 말 200MW 목표)",
+            "why": "칩 수가 곧 서빙할 수 있는 모델 크기와 사용자 수다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "가중치를 어디에 둘까?",
+            "chosen": "칩 안 SRAM",
+            "alternatives": [
+              "칩 밖 HBM(GPU 방식)"
+            ],
+            "tradeoff": "SRAM 은 작아서 모델 하나에 칩이 많이 든다 — 칩 수 · 랙 수 · 전력이 모델 크기를 따라 커진다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "question": "큰 모델을 어떻게 돌릴까?",
+            "chosen": "칩 여러 개를 컴파일러와 RealScale 로 묶어 하나처럼",
+            "alternatives": [
+              "큰 HBM 을 단 칩 하나에 몰아 싣기"
+            ],
+            "tradeoff": "칩 묶음을 고정해 두면 그 묶음은 그 모델 전용이 된다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+                "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+                "publisher": "Groq",
+                "date": "2025-05-27",
+                "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+              }
+            ]
+          },
+          {
+            "question": "다음 세대 칩을 혼자 만들까?",
+            "chosen": "추론 기술을 NVIDIA 에 비독점 라이선스하고, NVIDIA 가 만든 Groq 3 LPX 를 들여 쓴다",
+            "alternatives": [
+              "독자 칩 세대를 계속 직접 개발"
+            ],
+            "tradeoff": "칩 로드맵을 NVIDIA 일정에 맡기게 된다. 창업자 등 일부 인력이 NVIDIA 로 옮겼다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+                "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+                "publisher": "Groq",
+                "date": "2025-12-24",
+                "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+              },
+              {
+                "title": "Groq raises $650M to scale its AI inference cloud business",
+                "url": "https://groq.com/newsroom/groq-raises-usd650m-to-scale-its-ai-inference-cloud-business",
+                "publisher": "Groq",
+                "date": "2026-06-22",
+                "summary": "6.5 억 달러 성장 자금. 13 개 데이터센터, 500 만 명 넘는 개발자, 매주 수조 토큰. NVIDIA 가 GTC 에서 Groq 추론 기술을 담은 LPX 를 발표했고, Groq 는 추론 클라우드 하나에 집중하기로 했다. 2027 년 말까지 200MW 로."
+              },
+              {
+                "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+                "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+                "publisher": "Groq",
+                "date": "2026-08-24",
+                "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+              }
+            ]
+          },
+          {
+            "question": "긴 컨텍스트는?",
+            "chosen": "LPX 를 Vera Rubin NVL72 와 짝지어 토큰 생성을 빠르게",
+            "alternatives": [
+              "LPU 만으로 처리"
+            ],
+            "tradeoff": "GPU 와 LPU 두 종류를 같이 운영해야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+                "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+                "publisher": "Groq",
+                "date": "2026-08-24",
+                "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+              },
+              {
+                "title": "Groq LPU architecture / InferenceCloud",
+                "url": "https://groq.com/lpu-architecture",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+              }
+            ]
+          },
+          {
+            "question": "구형 LPU 를 어떻게 할까?",
+            "chosen": "원래 LPU 를 운영 클라우드에서 계속 돌리고 2027 년부터 LPX 로 넓힌다",
+            "alternatives": [
+              "한 번에 새 칩으로 교체"
+            ],
+            "tradeoff": "세대가 다른 두 하드웨어의 컴파일러 · 운영 경로를 함께 지켜야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Letter from the CEO: Building the new Groq as the fast AI cloud",
+                "url": "https://groq.com/blog/letter-from-the-ceo-building-the-new-groq-as-the-fast-ai-cloud",
+                "publisher": "Groq",
+                "date": "2026-12-02",
+                "summary": "새 CEO Sachin Gupta(전 Google Cloud 인프라). 원래 LPU 를 운영 클라우드에서 돌리고 있고 2027 년에 NVIDIA Groq 3 LPX · Vera Rubin 으로 넓힌다. 부채 없이 10 억 달러 지분 투자, 약 54MW 가동 용량, 베어메탈부터 모델 서비스까지 계약 기간 무관."
+              }
+            ]
+          },
+          {
+            "question": "용량은 어떻게 늘릴까?",
+            "chosen": "Equinix 등과 지역 데이터센터(영국 · 시드니 · 헬싱키 등), 13 곳 약 54MW",
+            "alternatives": [
+              "한두 곳의 거대 데이터센터"
+            ],
+            "tradeoff": "지역마다 칩을 깔아야 해서 한 곳의 이용률이 낮아질 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GroqCloud: expanding to meet demand",
+                "url": "https://groq.com/blog/groqcloud-expanding-to-meet-demand",
+                "publisher": "Groq",
+                "date": "2026-02-16",
+                "summary": "개발자 350 만 명 돌파, Equinix 와 영국 데이터센터. 결정론적이고 예측 가능한 성능을 사용자 가까이에서."
+              },
+              {
+                "title": "Groq LPU architecture / InferenceCloud",
+                "url": "https://groq.com/lpu-architecture",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "온칩 SRAM",
+            "role": "가중치 저장 · 80TB/s 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "What is a Language Processing Unit?",
+                "url": "https://groq.com/blog/the-groq-lpu-explained",
+                "publisher": "Groq",
+                "date": "2025-03-07",
+                "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+              }
+            ]
+          },
+          {
+            "tech": "RealScale",
+            "role": "칩 묶음 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+                "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+                "publisher": "Groq",
+                "date": "2025-05-27",
+                "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA Groq 3 LPX + Vera Rubin NVL72",
+            "role": "다음 세대 랙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+                "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+                "publisher": "Groq",
+                "date": "2026-08-24",
+                "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+              },
+              {
+                "title": "Groq LPU architecture / InferenceCloud",
+                "url": "https://groq.com/lpu-architecture",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "static-schedule",
+          "via": "일정한 접근 시간",
+          "contract": "SRAM 의 고정된 접근 시간이 정적 스케줄을 가능하게 한다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "model-lifecycle",
+          "via": "칩 묶음 배치",
+          "contract": "새 모델을 들이려면 칩 묶음을 새로 잡아야 해서 오래된 모델을 내리는 결정과 이어진다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "가중치를 어디서 읽나",
+          "question": "LPU 와 GPU 는 토큰 하나마다 가중치를 어디서 읽나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  subgraph LPU[\"LPU 묶음\"]\n    A1[\"<b>칩 1</b><br/>• SRAM 조각\"]:::list --> A2[\"<b>칩 2</b><br/>• SRAM 조각\"]:::list\n    A2 --> A3[\"<b>칩 N</b><br/>• SRAM 조각\"]:::list\n  end\n  subgraph GPU[\"GPU\"]\n    H[\"<b>HBM</b>\"]:::quiet --> G[\"<b>연산</b>\"]\n  end\n  class LPU accent"
+        },
+        {
+          "title": "모델 하나를 싣는 상태",
+          "question": "모델은 칩에 어떻게 올라가 내려오나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 크기계산: 모델 ÷ 칩당 SRAM\n  크기계산 --> 칩할당\n  칩할당 --> 서빙중: 컴파일 · 적재\n  서빙중 --> 회수: 모델 폐기\n  회수 --> [*]"
+        },
+        {
+          "title": "칩이 모자랄 때",
+          "question": "모델이 남은 SRAM 보다 크면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>새 모델</b>\"] --> B{\"남은 칩으로 SRAM 이 되나?\"}\n  B -->|\"예\"| C[\"<b>적재 · 서빙</b>\"]\n  B -->|\"아니오\"| D[\"<b>다른 모델의 칩 회수</b>\"]:::accent\n  D --> E[\"<b>오래된 모델 폐기 공지</b>\"]\n  D -->|\"칩이 생김\"| B\n  B -->|\"그래도 모자람\"| F[\"<b>데이터센터 증설</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "What is a Language Processing Unit?",
+          "url": "https://groq.com/blog/the-groq-lpu-explained",
+          "publisher": "Groq",
+          "date": "2025-03-07",
+          "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+        },
+        {
+          "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+          "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+          "publisher": "Groq",
+          "date": "2025-05-27",
+          "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+        },
+        {
+          "title": "Groq LPU architecture / InferenceCloud",
+          "url": "https://groq.com/lpu-architecture",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+        },
+        {
+          "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+          "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+          "publisher": "Groq",
+          "date": "2026-08-24",
+          "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+        },
+        {
+          "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+          "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+          "publisher": "Groq",
+          "date": "2025-12-24",
+          "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+        }
+      ]
+    },
+    {
+      "key": "token-pricing",
+      "name": "토큰 요금 — 캐시 · 배치 · 플렉스로 같은 칩을 세 번 판다",
+      "short": "토큰 요금",
+      "domain": "토큰을 파는 구름 — GroqCloud 의 요금과 모델 수명",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Groq 는 모델을 만들지 않는다. 남의 공개 가중치 모델을 자기 칩에서 돌려 토큰 단위로 파는 것이 GroqCloud 의 매출이다. 칩 묶음은 모델마다 고정되므로 쉬는 시간이 곧 손실이고, 급하지 않은 일과 반복되는 앞부분을 따로 값을 매겨 같은 칩을 더 오래 바쁘게 만든다. 앞서 본 Runway 가 크레딧이라는 한 화폐로 여러 모델을 묶었다면, Groq 는 한 모델의 토큰을 급한 정도에 따라 나눠 판다.",
+        "metrics": [
+          {
+            "label": "gpt-oss-120b",
+            "value": "입력 $0.33 · 출력 $0.71(100 만 토큰), 초당 500 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              }
+            ]
+          },
+          {
+            "label": "캐시 · 배치 할인",
+            "value": "캐시된 입력 50%, 배치 50%(24 시간~7 일)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt Caching - GroqDocs",
+                "url": "https://console.groq.com/docs/prompt-caching",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+              },
+              {
+                "title": "Batch API - GroqDocs",
+                "url": "https://console.groq.com/docs/batch",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+              }
+            ]
+          },
+          {
+            "label": "플렉스",
+            "value": "값은 같고 속도 제한 10 배, 가끔 실패",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Flex Processing - GroqDocs",
+                "url": "https://console.groq.com/docs/flex-processing",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "배치를 처음 낼 때(2025)",
+          "thought": "처음 배치는 24 시간 안 처리에 25% 할인이었고, 지금은 24 시간~7 일 창에 50% 할인이다. 처리 창을 길게 열수록 빈 칩 시간에 끼워 넣기 쉬워져 할인 폭을 키울 수 있었던 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "에이전트 고객이 늘었을 때",
+          "thought": "에이전트는 같은 시스템 프롬프트와 도구 정의를 매 호출 다시 보낸다. 앞부분을 다시 계산하지 않으면 칩 시간이 남으니, 그 몫을 고객에게 돌려줘도 남는다고 판단한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "토큰 요율",
+            "what": "모델마다 입력 · 출력 100 만 토큰당 값. 음성은 시간당, TTS 는 100 만 자당."
+          },
+          {
+            "name": "서비스 등급",
+            "what": "온디맨드 · 플렉스(같은 값, 한도 10 배, 가끔 실패) · 배치(50% 할인, 24 시간~7 일)."
+          },
+          {
+            "name": "속도 제한",
+            "what": "조직 단위 RPM · TPM · ASH 등. 어느 것이든 먼저 닿으면 막힌다."
+          },
+          {
+            "name": "프롬프트 캐시",
+            "what": "같은 앞부분의 계산을 휘발성 메모리에 2 시간 둔다."
+          }
+        ],
+        "invariants": [
+          "캐시 할인은 실제 적중한 부분에만 준다.",
+          "캐시된 토큰은 속도 제한에 세지 않는다(처리 후에는 빠진다).",
+          "배치 작업은 표준 속도 제한을 쓰지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "OpenAI 호환 API 로 요청이 온다(service_tier 로 등급 선택)",
+            "why": "다른 회사 API 에서 옮겨 오기 쉽게."
+          },
+          {
+            "step": "조직의 속도 제한을 확인한다",
+            "why": "고정된 칩 묶음을 여러 고객이 나눠 쓴다."
+          },
+          {
+            "step": "앞부분이 최근 요청과 같으면 캐시된 계산을 재사용한다",
+            "why": "반복되는 시스템 프롬프트 · 도구 정의를 다시 계산하지 않는다."
+          },
+          {
+            "step": "플렉스는 한도를 넓혀 받되 붐비면 실패시킨다",
+            "why": "남는 용량을 같은 값에 판다."
+          },
+          {
+            "step": "배치는 파일로 받아 24 시간~7 일 안에 처리한다",
+            "why": "빈 칩 시간에 끼워 넣는다."
+          },
+          {
+            "step": "입력 · 출력 · 캐시 토큰을 따로 세어 청구한다",
+            "why": "할인은 적중한 부분에만."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "캐시를 고객이 켜야 하나?",
+            "chosen": "모든 요청에 자동, 코드 변경 · 추가 요금 없음",
+            "alternatives": [
+              "고객이 캐시 구간을 표시하고 저장료를 낸다"
+            ],
+            "tradeoff": "적중을 보장하지 않아 고객이 할인을 미리 계산하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt Caching - GroqDocs",
+                "url": "https://console.groq.com/docs/prompt-caching",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+              }
+            ]
+          },
+          {
+            "question": "캐시를 어디에 얼마나 둘까?",
+            "chosen": "휘발성 메모리에만, 2 시간 안 쓰면 만료",
+            "alternatives": [
+              "디스크에 오래 저장"
+            ],
+            "tradeoff": "오래 쉬었다 오는 고객은 다시 처음부터 계산된다 — 대신 데이터가 남지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt Caching - GroqDocs",
+                "url": "https://console.groq.com/docs/prompt-caching",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+              }
+            ]
+          },
+          {
+            "question": "급하지 않은 일은?",
+            "chosen": "배치 50% 할인, 24 시간~7 일 창, 표준 한도와 별개",
+            "alternatives": [
+              "온디맨드와 같은 값"
+            ],
+            "tradeoff": "결과를 길게는 7 일 기다려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Batch API - GroqDocs",
+                "url": "https://console.groq.com/docs/batch",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+              }
+            ]
+          },
+          {
+            "question": "남는 용량을 어떻게 팔까?",
+            "chosen": "플렉스 — 같은 값에 한도 10 배, 가끔 실패",
+            "alternatives": [
+              "붐빌 때도 보장하는 고가 등급"
+            ],
+            "tradeoff": "고객이 실패한 요청을 다시 보내는 코드를 짜야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Flex Processing - GroqDocs",
+                "url": "https://console.groq.com/docs/flex-processing",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+              }
+            ]
+          },
+          {
+            "question": "한도를 어떻게 셀까?",
+            "chosen": "조직 단위로 요청 · 토큰 · 음성 초를 분 · 일별로, 일부는 입력 · 출력 따로",
+            "alternatives": [
+              "사용자별 한도",
+              "토큰 하나로만"
+            ],
+            "tradeoff": "작은 요청을 많이 보내면 토큰이 남아도 요청 수에서 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rate Limits - GroqDocs",
+                "url": "https://console.groq.com/docs/rate-limits",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "속도 제한은 조직 단위로 RPM · RPD · TPM · TPD · ASH · ASD, 일부 조직은 입력 · 출력 토큰 분당 한도를 따로 둔다. 어느 한도든 먼저 닿으면 막힌다."
+              }
+            ]
+          },
+          {
+            "question": "작은 오래된 모델은?",
+            "chosen": "Llama 3.1 8B · 3.3 70B 를 Enterprise(영업 문의)로 옮겼다",
+            "alternatives": [
+              "모든 모델을 공개 요금표에 둔다"
+            ],
+            "tradeoff": "셀프 서비스 개발자는 그 모델을 바로 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "OpenAI 호환 API",
+            "role": "요청 받기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Flex Processing - GroqDocs",
+                "url": "https://console.groq.com/docs/flex-processing",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+              }
+            ]
+          },
+          {
+            "tech": "프롬프트 캐시",
+            "role": "앞부분 계산 재사용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt Caching - GroqDocs",
+                "url": "https://console.groq.com/docs/prompt-caching",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+              }
+            ]
+          },
+          {
+            "tech": "Batch API",
+            "role": "비동기 대량 처리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Batch API - GroqDocs",
+                "url": "https://console.groq.com/docs/batch",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+              }
+            ]
+          },
+          {
+            "tech": "service_tier: flex",
+            "role": "남는 용량 판매",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Flex Processing - GroqDocs",
+                "url": "https://console.groq.com/docs/flex-processing",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-lifecycle",
+          "via": "요금표의 모델 목록",
+          "contract": "요금은 프로덕션 · 프리뷰 모델 목록에 붙고, 폐기된 모델은 요금표에서 빠진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            },
+            {
+              "title": "Deprecations - GroqDocs",
+              "url": "https://console.groq.com/docs/deprecations",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+            }
+          ]
+        },
+        {
+          "to": "static-schedule",
+          "via": "초당 토큰",
+          "contract": "요금표 옆의 출력 속도가 칩 실행 방식에서 나온다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 요청의 값이 정해지는 길",
+          "question": "같은 토큰이 왜 값이 다르게 청구되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>요청</b><br/>• service_tier\"]:::list --> L{\"속도 제한 안인가?\"}\n  L -->|\"예\"| K[\"<b>캐시 확인</b><br/>• 같은 앞부분 50%\"]:::list\n  K --> T{\"등급\"}\n  T -->|\"온디맨드 · 플렉스\"| N[\"<b>정가</b>\"]\n  T -->|\"배치\"| B[\"<b>50% 할인</b>\"]\n  class K accent"
+        },
+        {
+          "title": "배치 작업의 상태",
+          "question": "배치 파일은 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 접수\n  접수 --> 처리중: 빈 칩 시간\n  처리중 --> 완료: 24 시간~7 일 안\n  처리중 --> 만료: 창을 넘김\n  완료 --> [*]\n  만료 --> [*]"
+        },
+        {
+          "title": "한도에 닿거나 플렉스가 실패할 때",
+          "question": "요청이 막히면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>요청</b>\"] --> B{\"어디서 막혔나?\"}\n  B -->|\"속도 제한\"| C[\"<b>429 · 대기 후 재시도</b>\"]\n  B -->|\"플렉스 혼잡\"| D[\"<b>요청 실패</b>\"]:::accent\n  D -->|\"재시도\"| A\n  C -->|\"재시도\"| A\n  B -->|\"급하지 않음\"| E[\"<b>배치로 옮김</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Supported Models - GroqDocs",
+          "url": "https://console.groq.com/docs/models",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+        },
+        {
+          "title": "Prompt Caching - GroqDocs",
+          "url": "https://console.groq.com/docs/prompt-caching",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+        },
+        {
+          "title": "Batch API - GroqDocs",
+          "url": "https://console.groq.com/docs/batch",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+        },
+        {
+          "title": "Flex Processing - GroqDocs",
+          "url": "https://console.groq.com/docs/flex-processing",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+        },
+        {
+          "title": "Rate Limits - GroqDocs",
+          "url": "https://console.groq.com/docs/rate-limits",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "속도 제한은 조직 단위로 RPM · RPD · TPM · TPD · ASH · ASD, 일부 조직은 입력 · 출력 토큰 분당 한도를 따로 둔다. 어느 한도든 먼저 닿으면 막힌다."
+        },
+        {
+          "title": "Batch processing with GroqCloud for AI inference workloads",
+          "url": "https://groq.com/blog/batch-processing-with-groqcloud-for-ai-inference-workloads",
+          "publisher": "Groq",
+          "date": "2025-03-13",
+          "summary": "배치 처리 출시 — 급하지 않은 요청을 24 시간 안에 처리, 온디맨드 대비 25% 할인(4 월까지 50%), 속도 제한에 영향 없음."
+        }
+      ]
+    },
+    {
+      "key": "model-lifecycle",
+      "name": "모델 수명 — 프리뷰에서 폐기까지, 남의 모델을 빌려 파는 대가",
+      "short": "모델 수명",
+      "domain": "토큰을 파는 구름 — GroqCloud 의 요금과 모델 수명",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "GroqCloud 의 진열대는 남이 만든 공개 가중치 모델로 채워진다. 새 모델이 나오는 날 바로 올려야 개발자가 오고, 칩 묶음이 한정돼 있으니 오래된 모델은 내려야 새 모델을 올린다. 그래서 모델을 언제 올리고 언제 내릴지가 곧 칩을 어디에 쓸지의 결정이다(추정).",
+        "metrics": [
+          {
+            "label": "출시 당일 프리뷰",
+            "value": "Meta Muse Spark Open(816B · 토큰당 42B 활성), 사용자당 초당 350 토큰 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+                "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+                "publisher": "Groq",
+                "date": "2026-10-15",
+                "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+              }
+            ]
+          },
+          {
+            "label": "자체 시스템 폐기",
+            "value": "groq/compound · compound-mini — 2026-08-24 공지, 2026-09-21 종료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "label": "개발자 수",
+            "value": "600 만 명 이상(2026-08)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+                "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+                "publisher": "Groq",
+                "date": "2026-08-24",
+                "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+              },
+              {
+                "title": "Groq raises $1 billion to build the world's leading AI inference cloud",
+                "url": "https://groq.com/newsroom/groq-closes-usd350-million-series-a-building-the-world-s-leading-ai-inference-cloud",
+                "publisher": "Groq",
+                "date": "2026-08-17",
+                "summary": "2026 년 여름 10 억 달러(6 월 6.5 억 + 시리즈 A 3.5 억, NVIDIA 참여 예정). 새 Groq 의 기업가치 35 억 달러 — 이전 회사는 2025 년 4 분기 NVIDIA 에 170 억 달러로 넘어갔다. NVIDIA Cloud Partner."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "새 모델이 나올 때마다",
+          "thought": "출시 당일 올리지 못하면 개발자는 다른 추론 업체로 간다. 그러나 수요가 없을 모델에 칩 묶음을 오래 묶어 둘 수는 없다. 그래서 프리뷰로 먼저 올리고 수요를 보고 프로덕션으로 올리거나 바꾸는 절차를 둔 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "Compound 를 접을 때",
+          "thought": "남의 모델 위에 도구 사용을 얹은 자체 시스템도 결국 진열대의 한 칸이었다. 2026 년 회사가 추론 클라우드 하나에 집중한다고 밝힌 시기와 Compound 폐기가 겹친다(연결은 추정).",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "프리뷰 모델",
+            "what": "평가용. 짧은 예고로 내릴 수 있다."
+          },
+          {
+            "name": "프로덕션 모델",
+            "what": "속도 · 품질 · 안정성 기준을 넘은 모델. 내릴 때는 대체 모델과 이전 경로를 준다."
+          },
+          {
+            "name": "폐기 공지",
+            "what": "이메일 · 문서 공지 → 전환 → (경우에 따라) 자동 업그레이드 → 종료."
+          }
+        ],
+        "invariants": [
+          "프로덕션 모델을 내릴 때는 대체 모델을 함께 알린다.",
+          "종료일 뒤 폐기된 모델 id 요청은 오류를 돌려준다.",
+          "전환 기간에는 모델이 정상 동작한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "새 공개 가중치 모델을 출시 당일 프리뷰로 올린다",
+            "why": "개발자가 가장 빨리 써 보는 곳이 되려고."
+          },
+          {
+            "step": "수요 · 속도 · 품질 · 안정성을 보고 프로덕션으로 올리거나 비슷한 다른 모델로 바꾼다",
+            "why": "칩 묶음을 오래 묶을 가치가 있는지 본다."
+          },
+          {
+            "step": "내릴 모델은 이메일과 문서로 공지하고 대체 모델을 권한다",
+            "why": "고객 앱이 하루아침에 깨지지 않게."
+          },
+          {
+            "step": "전환 기간 동안 정상 동작, 일부는 대체 모델로 자동 업그레이드",
+            "why": "이전을 끝내지 못한 고객을 잇는다."
+          },
+          {
+            "step": "종료일 뒤에는 요청이 오류를 돌려준다",
+            "why": "칩 묶음을 회수한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 직접 만들까?",
+            "chosen": "만들지 않는다 — OpenAI · Meta · Qwen · MiniMax 등의 공개 가중치 모델을 들인다",
+            "alternatives": [
+              "자체 LLM 학습"
+            ],
+            "tradeoff": "진열대가 남의 출시 일정에 묶이고, 같은 모델을 파는 다른 추론 업체와 속도 · 값으로만 겨룬다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              },
+              {
+                "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+                "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+                "publisher": "Groq",
+                "date": "2026-10-15",
+                "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+              }
+            ]
+          },
+          {
+            "question": "새 모델을 언제 올릴까?",
+            "chosen": "출시 당일 제한 프리뷰",
+            "alternatives": [
+              "충분히 검증한 뒤 프로덕션으로"
+            ],
+            "tradeoff": "프리뷰는 짧은 예고로 내려갈 수 있어 고객이 그 위에 제품을 짓기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+                "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+                "publisher": "Groq",
+                "date": "2026-10-15",
+                "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+              },
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 프로덕션에 올리나?",
+            "chosen": "수요와 속도 · 품질 · 안정성 기준",
+            "alternatives": [
+              "올린 모델은 전부 프로덕션"
+            ],
+            "tradeoff": "수요가 적은 모델은 좋더라도 바뀔 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 내릴까?",
+            "chosen": "공지 → 전환 → 자동 업그레이드(해당 시) → 종료",
+            "alternatives": [
+              "예고 없이 교체",
+              "영구 유지"
+            ],
+            "tradeoff": "고객은 몇 주마다 모델 id 를 바꾸는 일을 떠안는다 — 문서도 모델과 무관하게 설계하라고 권한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "question": "자체 도구 시스템(Compound)을 유지할까?",
+            "chosen": "2026-09-21 폐기",
+            "alternatives": [
+              "웹 검색 · 코드 실행 시스템을 계속 운영"
+            ],
+            "tradeoff": "Groq 이름이 붙은 에이전트 제품이 사라져 진열대가 다시 남의 모델만 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              },
+              {
+                "title": "Compound (GroqDocs, historical)",
+                "url": "https://console.groq.com/docs/compound/systems/compound",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "Groq 의 도구 사용 시스템 Compound — 실시간 웹 검색과 E2B 기반 코드 실행을 엮었다. 2026-09-21 폐기. 자체 벤치마크 RealtimeEval 공개."
+              }
+            ]
+          },
+          {
+            "question": "안전 분류 모델은?",
+            "chosen": "Llama Prompt Guard 2 · gpt-oss-safeguard 같은 남의 분류 모델도 요금표에 올린다",
+            "alternatives": [
+              "자체 안전 필터를 만든다"
+            ],
+            "tradeoff": "안전 판단의 품질도 외부 모델에 기댄다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "프리뷰 · 프로덕션 등급",
+            "role": "모델 수명 관리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "tech": "폐기 공지 · 자동 업그레이드",
+            "role": "이전 경로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Deprecations - GroqDocs",
+                "url": "https://console.groq.com/docs/deprecations",
+                "publisher": "Groq",
+                "date": "",
+                "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+              }
+            ]
+          },
+          {
+            "tech": "공개 가중치 모델(gpt-oss · Llama · Qwen · Muse Spark Open 등)",
+            "role": "진열대",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Supported Models - GroqDocs",
+                "url": "https://console.groq.com/docs/models",
+                "publisher": "Groq",
+                "date": "2026-12-23",
+                "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+              },
+              {
+                "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+                "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+                "publisher": "Groq",
+                "date": "2026-10-15",
+                "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "token-pricing",
+          "via": "요금표",
+          "contract": "올라간 모델에 요율이 붙고 내려간 모델은 요금표에서 빠진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            },
+            {
+              "title": "Deprecations - GroqDocs",
+              "url": "https://console.groq.com/docs/deprecations",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+            }
+          ]
+        },
+        {
+          "to": "sram-scale-out",
+          "via": "칩 묶음 회수",
+          "contract": "모델을 내리면 그 모델이 쓰던 칩 묶음이 새 모델에 돌아간다(추정).",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "모델 하나의 일생",
+          "question": "남의 모델은 GroqCloud 에 어떻게 올라가 내려오나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 프리뷰: 출시 당일\n  프리뷰 --> 프로덕션: 수요 · 기준 통과\n  프리뷰 --> 교체: 더 나은 모델\n  프로덕션 --> 폐기공지\n  폐기공지 --> 전환\n  전환 --> 자동업그레이드: 해당 시\n  전환 --> 종료\n  자동업그레이드 --> 종료\n  교체 --> [*]\n  종료 --> [*]"
+        },
+        {
+          "title": "진열대를 채우는 흐름",
+          "question": "Groq 의 진열대는 누가 채우나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  O[\"<b>외부 모델 제작사</b><br/>• OpenAI · Meta<br/>• Qwen · MiniMax\"]:::list --> C[\"<b>컴파일 · 칩 배치</b>\"]\n  C --> P[\"<b>GroqCloud 진열대</b><br/>• 프리뷰<br/>• 프로덕션\"]:::list\n  P --> D[\"<b>개발자 API</b>\"]\n  class P accent"
+        },
+        {
+          "title": "고객이 이전을 못 끝냈을 때",
+          "question": "종료일까지 모델을 안 바꾼 고객은?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>폐기 공지</b>\"] --> B{\"고객이 이전했나?\"}\n  B -->|\"예\"| C[\"<b>대체 모델로 정상</b>\"]\n  B -->|\"아니오\"| D{\"자동 업그레이드 대상인가?\"}\n  D -->|\"예\"| E[\"<b>대체 모델로 자동 전환</b>\"]\n  D -->|\"아니오\"| F[\"<b>종료일 뒤 오류</b>\"]:::accent\n  F -->|\"모델 id 교체\"| C"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Deprecations - GroqDocs",
+          "url": "https://console.groq.com/docs/deprecations",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+        },
+        {
+          "title": "Supported Models - GroqDocs",
+          "url": "https://console.groq.com/docs/models",
+          "publisher": "Groq",
+          "date": "2026-12-23",
+          "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+        },
+        {
+          "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+          "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+          "publisher": "Groq",
+          "date": "2026-10-15",
+          "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+        },
+        {
+          "title": "Compound (GroqDocs, historical)",
+          "url": "https://console.groq.com/docs/compound/systems/compound",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "Groq 의 도구 사용 시스템 Compound — 실시간 웹 검색과 E2B 기반 코드 실행을 엮었다. 2026-09-21 폐기. 자체 벤치마크 RealtimeEval 공개."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "GroqCloud 의 토큰 매출 · 이용률은 공개되지 않았다.",
+    "NVIDIA 라이선스의 조건과 Groq 가 받는 돈의 구조는 공개되지 않았다.",
+    "현재 GroqCloud 가 원래 LPU 와 다른 하드웨어를 얼마나 섞어 쓰는지 확인하지 못했다.",
+    "Compound 안에서 어떤 모델이 돌았는지는 이번에 연 자료에 없다.",
+    "CEO 가 2025-12 Simon Edwards, 2026-06 발표에는 Adam Winter, 2026-12 Sachin Gupta 로 바뀌어 나온다 — 교체 시점과 사정은 확인하지 못했다.",
+    "기존 LPU 공식 기술 글(Inside the LPU)은 지금 블로그 목록으로 넘어가 열리지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "What is a Language Processing Unit?",
+      "url": "https://groq.com/blog/the-groq-lpu-explained",
+      "publisher": "Groq",
+      "date": "2025-03-07",
+      "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+    },
+    {
+      "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+      "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+      "publisher": "Groq",
+      "date": "2025-05-27",
+      "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+    },
+    {
+      "title": "Groq LPU architecture / InferenceCloud",
+      "url": "https://groq.com/lpu-architecture",
+      "publisher": "Groq",
+      "date": "2026-12-23",
+      "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+    },
+    {
+      "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+      "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+      "publisher": "Groq",
+      "date": "2026-08-24",
+      "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+    },
+    {
+      "title": "Groq and Nvidia enter non-exclusive inference technology licensing agreement",
+      "url": "https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale",
+      "publisher": "Groq",
+      "date": "2025-12-24",
+      "summary": "Groq 의 추론 기술을 NVIDIA 에 비독점 라이선스. 창업자 Jonathan Ross · 사장 Sunny Madra 등은 NVIDIA 로 옮기고 Groq 는 독립 회사로 남으며 GroqCloud 는 중단 없이 운영."
+    },
+    {
+      "title": "Groq raises $650M to scale its AI inference cloud business",
+      "url": "https://groq.com/newsroom/groq-raises-usd650m-to-scale-its-ai-inference-cloud-business",
+      "publisher": "Groq",
+      "date": "2026-06-22",
+      "summary": "6.5 억 달러 성장 자금. 13 개 데이터센터, 500 만 명 넘는 개발자, 매주 수조 토큰. NVIDIA 가 GTC 에서 Groq 추론 기술을 담은 LPX 를 발표했고, Groq 는 추론 클라우드 하나에 집중하기로 했다. 2027 년 말까지 200MW 로."
+    },
+    {
+      "title": "Groq raises $1 billion to build the world's leading AI inference cloud",
+      "url": "https://groq.com/newsroom/groq-closes-usd350-million-series-a-building-the-world-s-leading-ai-inference-cloud",
+      "publisher": "Groq",
+      "date": "2026-08-17",
+      "summary": "2026 년 여름 10 억 달러(6 월 6.5 억 + 시리즈 A 3.5 억, NVIDIA 참여 예정). 새 Groq 의 기업가치 35 억 달러 — 이전 회사는 2025 년 4 분기 NVIDIA 에 170 억 달러로 넘어갔다. NVIDIA Cloud Partner."
+    },
+    {
+      "title": "Letter from the CEO: Building the new Groq as the fast AI cloud",
+      "url": "https://groq.com/blog/letter-from-the-ceo-building-the-new-groq-as-the-fast-ai-cloud",
+      "publisher": "Groq",
+      "date": "2026-12-02",
+      "summary": "새 CEO Sachin Gupta(전 Google Cloud 인프라). 원래 LPU 를 운영 클라우드에서 돌리고 있고 2027 년에 NVIDIA Groq 3 LPX · Vera Rubin 으로 넓힌다. 부채 없이 10 억 달러 지분 투자, 약 54MW 가동 용량, 베어메탈부터 모델 서비스까지 계약 기간 무관."
+    },
+    {
+      "title": "GroqCloud: expanding to meet demand",
+      "url": "https://groq.com/blog/groqcloud-expanding-to-meet-demand",
+      "publisher": "Groq",
+      "date": "2026-02-16",
+      "summary": "개발자 350 만 명 돌파, Equinix 와 영국 데이터센터. 결정론적이고 예측 가능한 성능을 사용자 가까이에서."
+    },
+    {
+      "title": "Supported Models - GroqDocs",
+      "url": "https://console.groq.com/docs/models",
+      "publisher": "Groq",
+      "date": "2026-12-23",
+      "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+    },
+    {
+      "title": "Prompt Caching - GroqDocs",
+      "url": "https://console.groq.com/docs/prompt-caching",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+    },
+    {
+      "title": "Batch API - GroqDocs",
+      "url": "https://console.groq.com/docs/batch",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+    },
+    {
+      "title": "Batch processing with GroqCloud for AI inference workloads",
+      "url": "https://groq.com/blog/batch-processing-with-groqcloud-for-ai-inference-workloads",
+      "publisher": "Groq",
+      "date": "2025-03-13",
+      "summary": "배치 처리 출시 — 급하지 않은 요청을 24 시간 안에 처리, 온디맨드 대비 25% 할인(4 월까지 50%), 속도 제한에 영향 없음."
+    },
+    {
+      "title": "Flex Processing - GroqDocs",
+      "url": "https://console.groq.com/docs/flex-processing",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+    },
+    {
+      "title": "Rate Limits - GroqDocs",
+      "url": "https://console.groq.com/docs/rate-limits",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "속도 제한은 조직 단위로 RPM · RPD · TPM · TPD · ASH · ASD, 일부 조직은 입력 · 출력 토큰 분당 한도를 따로 둔다. 어느 한도든 먼저 닿으면 막힌다."
+    },
+    {
+      "title": "Deprecations - GroqDocs",
+      "url": "https://console.groq.com/docs/deprecations",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+    },
+    {
+      "title": "Compound (GroqDocs, historical)",
+      "url": "https://console.groq.com/docs/compound/systems/compound",
+      "publisher": "Groq",
+      "date": "",
+      "summary": "Groq 의 도구 사용 시스템 Compound — 실시간 웹 검색과 E2B 기반 코드 실행을 엮었다. 2026-09-21 폐기. 자체 벤치마크 RealtimeEval 공개."
+    },
+    {
+      "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+      "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+      "publisher": "Groq",
+      "date": "2026-10-15",
+      "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+    },
+    {
+      "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+      "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+      "publisher": "Groq",
+      "date": "2024-02-08",
+      "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+    },
+    {
+      "title": "Groq Pricing",
+      "url": "https://groq.com/pricing",
+      "publisher": "Groq",
+      "date": "2026-12-23",
+      "summary": "베어메탈부터 모델 서비스까지, 짧은 계약부터 장기 물량 계약까지 고르는 소비 방식. SOC 2 Type II, 13 개 데이터센터 약 54MW. 원래 LPU 에 NVIDIA Groq 3 LPX · Vera Rubin 을 더한다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 하나도 직접 만들지 않는다 — 남의 공개 가중치 모델을 자기 칩(LPU)에 컴파일해 토큰으로 판다. 직접 만든 것은 칩 · 컴파일러 · 클라우드다.",
+    "agent": {
+      "type": "자체 에이전트 제품 없음 — 고객의 에이전트가 매 단계 호출하는 추론 바닥(한때 웹 검색 · 코드 실행 시스템 Compound 를 운영, 2026-09 폐기)",
+      "loop": "고객 에이전트 → OpenAI 호환 API 호출 → LPU 에서 토큰 생성 → 고객 쪽 도구 실행 → 다음 호출. 호출이 줄줄이 이어져 토큰 속도가 작업 완료 시간을 정한다",
+      "harness": "고객 쪽 하네스. Groq 쪽은 API · 캐시 · 배치 같은 서빙 계층만",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+          "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+          "publisher": "Groq",
+          "date": "2026-10-15",
+          "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+        },
+        {
+          "title": "Flex Processing - GroqDocs",
+          "url": "https://console.groq.com/docs/flex-processing",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+        },
+        {
+          "title": "Compound (GroqDocs, historical)",
+          "url": "https://console.groq.com/docs/compound/systems/compound",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "Groq 의 도구 사용 시스템 Compound — 실시간 웹 검색과 E2B 기반 코드 실행을 엮었다. 2026-09-21 폐기. 자체 벤치마크 RealtimeEval 공개."
+        },
+        {
+          "title": "Deprecations - GroqDocs",
+          "url": "https://console.groq.com/docs/deprecations",
+          "publisher": "Groq",
+          "date": "",
+          "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gpt-oss-120b · gpt-oss-20b · gpt-oss-safeguard-20b",
+        "role": "범용 LLM · 안전 분류",
+        "origin": "공개 가중치 외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Supported Models - GroqDocs",
+            "url": "https://console.groq.com/docs/models",
+            "publisher": "Groq",
+            "date": "2026-12-23",
+            "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+          }
+        ]
+      },
+      {
+        "name": "Llama 3.1 8B · 3.3 70B · Prompt Guard 2",
+        "role": "범용 LLM(Enterprise) · 프롬프트 공격 분류",
+        "origin": "공개 가중치 외부 모델",
+        "kind": "external",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Supported Models - GroqDocs",
+            "url": "https://console.groq.com/docs/models",
+            "publisher": "Groq",
+            "date": "2026-12-23",
+            "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+          }
+        ]
+      },
+      {
+        "name": "Muse Spark Open",
+        "role": "에이전트 코딩(제한 프리뷰)",
+        "origin": "공개 가중치 외부 모델, 출시 당일 탑재",
+        "kind": "external",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+            "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+            "publisher": "Groq",
+            "date": "2026-10-15",
+            "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+          }
+        ]
+      },
+      {
+        "name": "Qwen3.8 27B · MiniMax M2.7",
+        "role": "범용 LLM(프리뷰)",
+        "origin": "공개 가중치 외부 모델",
+        "kind": "external",
+        "provider": "Qwen · MiniMax",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Supported Models - GroqDocs",
+            "url": "https://console.groq.com/docs/models",
+            "publisher": "Groq",
+            "date": "2026-12-23",
+            "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+          }
+        ]
+      },
+      {
+        "name": "Whisper Large V3 · V3 Turbo",
+        "role": "음성 인식",
+        "origin": "공개 가중치 외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Supported Models - GroqDocs",
+            "url": "https://console.groq.com/docs/models",
+            "publisher": "Groq",
+            "date": "2026-12-23",
+            "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+          }
+        ]
+      },
+      {
+        "name": "Orpheus(영어 · 사우디 아랍어)",
+        "role": "음성 합성",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Canopy Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Supported Models - GroqDocs",
+            "url": "https://console.groq.com/docs/models",
+            "publisher": "Groq",
+            "date": "2026-12-23",
+            "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+          }
+        ]
+      },
+      {
+        "name": "Compound · Compound Mini",
+        "role": "웹 검색 · 코드 실행을 엮은 도구 사용 시스템(2026-09-21 폐기)",
+        "origin": "Groq 가 만든 시스템 — 안쪽 모델은 이번 자료에서 확인 못 함",
+        "kind": "own",
+        "provider": "Groq",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Compound (GroqDocs, historical)",
+            "url": "https://console.groq.com/docs/compound/systems/compound",
+            "publisher": "Groq",
+            "date": "",
+            "summary": "Groq 의 도구 사용 시스템 Compound — 실시간 웹 검색과 E2B 기반 코드 실행을 엮었다. 2026-09-21 폐기. 자체 벤치마크 RealtimeEval 공개."
+          },
+          {
+            "title": "Deprecations - GroqDocs",
+            "url": "https://console.groq.com/docs/deprecations",
+            "publisher": "Groq",
+            "date": "",
+            "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "GPU 위에서 vLLM 으로 공개 모델 하나를 OpenAI 호환 API 로 연다",
+      "토큰 속도(초당 토큰)와 첫 토큰 시간을 요청마다 잰다",
+      "접두 캐시 · 배치 큐로 같은 GPU 를 더 바쁘게 만들고 그만큼 할인한다",
+      "모델은 프리뷰로 올리고 수요를 보고 남기거나 내린다"
+    ],
+    "process": {
+      "summary": "남이 공개한 모델을 출시 당일 들여 → 컴파일러가 LPU 묶음에 정적 스케줄로 싣고 → 프리뷰로 열어 수요 · 속도 · 품질 · 안정성을 보고 → 프로덕션으로 올리거나 바꾸며 → 내릴 때는 공지 · 전환 · 자동 업그레이드를 거쳐 칩을 회수한다.",
+      "kind": "추론 클라우드(칩 회사)",
+      "steps": [
+        {
+          "name": "모델 들이기",
+          "what": "OpenAI · Meta · Qwen 등의 공개 가중치 모델을 출시 당일 제한 프리뷰로 올린다(Muse Spark Open)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meta's Muse Spark open-weight release is now in limited preview on GroqCloud",
+              "url": "https://groq.com/blog/meta-s-muse-spark-open-release-is-now-in-limited-preview-on-groqcloud",
+              "publisher": "Groq",
+              "date": "2026-10-15",
+              "summary": "Meta 의 공개 가중치 코딩 에이전트 모델 Muse Spark Open(816B 중 토큰당 42B 활성, 전문가 256 개)을 출시 당일 제한 프리뷰로. 131,072 토큰 컨텍스트, 사용자당 초당 350 토큰 이상. 에이전트 작업은 호출이 줄줄이 이어져 추론 속도가 완료 시간을 정한다."
+            }
+          ]
+        },
+        {
+          "name": "컴파일 · 칩 배치",
+          "what": "모델과 무관한 컴파일러가 여러 LPU 에 가중치를 나눠 싣고 모든 데이터 이동을 미리 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "What is a Language Processing Unit?",
+              "url": "https://groq.com/blog/the-groq-lpu-explained",
+              "publisher": "Groq",
+              "date": "2025-03-07",
+              "summary": "LPU 의 네 원칙 — 소프트웨어 먼저(칩 설계 전에 컴파일러 구조부터, 모델과 무관한 컴파일러), 프로그래머블 조립 라인(데이터 컨베이어가 칩 안팎을 잇고 라우터 없이 칩끼리 연결), 결정론적 연산 · 네트워크(컴파일 때 정적 스케줄, 클럭 단위로 예측), 온칩 메모리(SRAM 80TB/s 이상 대 GPU HBM 약 8TB/s). 현재 칩은 14nm, 4nm 로 간다."
+            },
+            {
+              "title": "From speed to scale: how Groq is optimized for MoE & other large models",
+              "url": "https://groq.com/blog/from-speed-to-scale-how-groq-is-optimized-for-moe-other-large-models",
+              "publisher": "Groq",
+              "date": "2025-05-27",
+              "summary": "칩 여러 개를 Groq Compiler 와 RealScale 칩 간 연결로 하나의 자원 묶음처럼 써서 MoE 같은 큰 모델도 출력 속도를 떨어뜨리지 않고 돌린다. 토큰 값 · 지연 · 출력 속도 · 컨텍스트 · 기능(스트리밍 · 도구 · JSON)을 고르는 기준으로 든다."
+            }
+          ]
+        },
+        {
+          "name": "프리뷰 → 프로덕션",
+          "what": "수요에 따라 프로덕션으로 올리거나 비슷한 다른 모델로 바꾼다",
+          "gate": "속도 · 품질 · 안정성 기준",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Deprecations - GroqDocs",
+              "url": "https://console.groq.com/docs/deprecations",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+            }
+          ]
+        },
+        {
+          "name": "폐기",
+          "what": "이메일 · 문서 공지 → 전환 기간 → 해당 시 자동 업그레이드 → 종료 후 오류",
+          "gate": "대체 모델 공지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Deprecations - GroqDocs",
+              "url": "https://console.groq.com/docs/deprecations",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "모델은 프리뷰로 시작해 수요에 따라 프로덕션으로 올라가거나 더 나은 모델로 바뀐다. 폐기 절차: 이메일 공지 · 문서 갱신 → 전환 기간(정상 동작) → 경우에 따라 자동 업그레이드 → 종료 후 오류. groq/compound · compound-mini 는 2026-08-24 공지, 2026-09-21 종료."
+            }
+          ]
+        },
+        {
+          "name": "용량 늘리기",
+          "what": "지역 데이터센터(13 곳 약 54MW)를 늘리고 2027 년부터 NVIDIA Groq 3 LPX · Vera Rubin 을 들인다, 2027 년 말 200MW 목표",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Letter from the CEO: Building the new Groq as the fast AI cloud",
+              "url": "https://groq.com/blog/letter-from-the-ceo-building-the-new-groq-as-the-fast-ai-cloud",
+              "publisher": "Groq",
+              "date": "2026-12-02",
+              "summary": "새 CEO Sachin Gupta(전 Google Cloud 인프라). 원래 LPU 를 운영 클라우드에서 돌리고 있고 2027 년에 NVIDIA Groq 3 LPX · Vera Rubin 으로 넓힌다. 부채 없이 10 억 달러 지분 투자, 약 54MW 가동 용량, 베어메탈부터 모델 서비스까지 계약 기간 무관."
+            },
+            {
+              "title": "Groq raises $650M to scale its AI inference cloud business",
+              "url": "https://groq.com/newsroom/groq-raises-usd650m-to-scale-its-ai-inference-cloud-business",
+              "publisher": "Groq",
+              "date": "2026-06-22",
+              "summary": "6.5 억 달러 성장 자금. 13 개 데이터센터, 500 만 명 넘는 개발자, 매주 수조 토큰. NVIDIA 가 GTC 에서 Groq 추론 기술을 담은 LPX 를 발표했고, Groq 는 추론 클라우드 하나에 집중하기로 했다. 2027 년 말까지 200MW 로."
+            },
+            {
+              "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+              "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+              "publisher": "Groq",
+              "date": "2026-08-24",
+              "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+            }
+          ]
+        }
+      ],
+      "people": "Groq 는 모델을 학습하지 않는다. 사람의 일은 칩 · 컴파일러 · 데이터센터 운영과 어떤 남의 모델을 올릴지 고르는 것이다.",
+      "cadence": "새 공개 모델은 출시 당일 프리뷰, 폐기는 공지부터 종료까지 약 4 주(Compound: 2026-08-24 → 09-21)"
+    },
+    "money": {
+      "unit": "100 만 토큰(입력 · 출력 따로), 음성은 시간 · 100 만 자, 기업은 전용 용량 계약",
+      "price": [
+        {
+          "text": "gpt-oss-120b 입력 $0.33 · 출력 $0.71, gpt-oss-20b $0.17 · $0.36, Qwen3.8 27B $0.80 · $4.00",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            }
+          ]
+        },
+        {
+          "text": "캐시된 입력 50% 할인 · 배치 50% 할인 · 플렉스는 같은 값",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Prompt Caching - GroqDocs",
+              "url": "https://console.groq.com/docs/prompt-caching",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "같은 앞부분(시스템 프롬프트 · 도구 정의 등)을 가진 요청은 자동으로 계산을 재사용 — 코드 변경 · 추가 요금 없이 캐시된 부분 50% 할인, 휘발성 메모리에만 두고 2 시간 안 쓰면 만료. 적중은 보장하지 않는다. 캐시된 토큰은 속도 제한에 세지 않지만 처리 뒤에 빠진다."
+            },
+            {
+              "title": "Batch API - GroqDocs",
+              "url": "https://console.groq.com/docs/batch",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+            },
+            {
+              "title": "Flex Processing - GroqDocs",
+              "url": "https://console.groq.com/docs/flex-processing",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "유료 고객용 서비스 등급 — 가격은 온디맨드와 같고 속도 제한은 10 배, 가끔 요청 실패를 감수하는 대량 작업용. service_tier: flex."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LPU 와 데이터센터 전력 · 공간 — 13 곳 약 54MW",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Groq LPU architecture / InferenceCloud",
+              "url": "https://groq.com/lpu-architecture",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+            },
+            {
+              "title": "Letter from the CEO: Building the new Groq as the fast AI cloud",
+              "url": "https://groq.com/blog/letter-from-the-ceo-building-the-new-groq-as-the-fast-ai-cloud",
+              "publisher": "Groq",
+              "date": "2026-12-02",
+              "summary": "새 CEO Sachin Gupta(전 Google Cloud 인프라). 원래 LPU 를 운영 클라우드에서 돌리고 있고 2027 년에 NVIDIA Groq 3 LPX · Vera Rubin 으로 넓힌다. 부채 없이 10 억 달러 지분 투자, 약 54MW 가동 용량, 베어메탈부터 모델 서비스까지 계약 기간 무관."
+            }
+          ]
+        },
+        {
+          "text": "모델 값은 들지 않는다 — 공개 가중치 모델을 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            }
+          ]
+        },
+        {
+          "text": "다음 세대 칩은 NVIDIA 에서 산다(Groq 3 LPX · Vera Rubin, Dell 과 배치)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Groq among the first to bring NVIDIA Groq 3 LPX and Vera Rubin NVL72 to market",
+              "url": "https://groq.com/blog/groq-among-the-first-to-bring-nvidia-groq-3-lpx-and-vera-rubin-nvl72-to-market",
+              "publisher": "Groq",
+              "date": "2026-08-24",
+              "summary": "Dell 과 함께 NVIDIA Groq 3 LPX 와 Vera Rubin NVL72 를 들인다. LPX 는 Vera Rubin 의 토큰 생성 속도를 높여 긴 컨텍스트 작업을 빠르게 한다 — Gemma 4 31B · 100K 컨텍스트에서 초당 3,400 출력 토큰(Artificial Analysis). 600 만 명이 넘는 개발자, 매주 수조 토큰."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 사용료가 없으니 토큰 값에서 칩 · 전력 · 데이터센터 원가만 빠진다. 대신 같은 공개 모델을 다른 업체도 팔 수 있어 값은 속도로만 지켜야 한다. 남는 돈은 칩 묶음이 얼마나 쉬지 않고 도느냐에 달려 있다(추정).",
+      "calc": [
+        {
+          "text": "gpt-oss-120b 로 입력 100 만 · 출력 100 만 토큰 = $0.33 + $0.71 = $1.04, 배치로 보내면 $0.52",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            },
+            {
+              "title": "Batch API - GroqDocs",
+              "url": "https://console.groq.com/docs/batch",
+              "publisher": "Groq",
+              "date": "",
+              "summary": "비동기 배치 — 동기 API 대비 50% 할인, 표준 속도 제한에 영향 없음, 처리 창 24 시간~7 일. 채팅 · 음성 전사 · 번역."
+            }
+          ]
+        },
+        {
+          "text": "gpt-oss-120b 한 사용자 스트림이 초당 500 토큰으로 1 시간 = 180 만 출력 토큰 = 약 $1.28",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            }
+          ]
+        },
+        {
+          "text": "LPX 랙 SRAM 128GB ÷ LPU 256 개 = LPU 하나에 0.5GB",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Groq LPU architecture / InferenceCloud",
+              "url": "https://groq.com/lpu-architecture",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "GroqMetal(전용 베어메탈) · GroqCore(검증된 추론 스택) · GroqAssured(SOC 2 Type II 보안) 세 층. NVIDIA Groq 3 LPX 랙은 차세대 LPU 256 개를 Vera Rubin 에 잇는다 — 랙당 SRAM 128GB · SRAM 대역폭 40PB/s · FP8 315PFLOPS · 사용자당 초당 1,000 토큰. 13 개 데이터센터 약 54MW."
+            }
+          ]
+        },
+        {
+          "text": "2024 년 241 토큰/초 → 2026 년 gpt-oss-20b 1,000 토큰/초 — 모델이 달라 직접 비교는 아니다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ArtificialAnalysis.ai LLM Benchmark Doubles Axis To Fit New Groq LPU Inference Engine Performance Results",
+              "url": "https://groq.com/blog/artificialanalysis-ai-llm-benchmark-doubles-axis-to-fit-new-groq-lpu-inference-engine-performance-results",
+              "publisher": "Groq",
+              "date": "2024-02-08",
+              "summary": "Llama 2 Chat 70B 에서 초당 241 토큰 — 다른 호스팅 업체의 두 배 넘게, 100 토큰 응답까지 0.8 초. 지연 대 처리량 그래프의 축을 늘려야 했다."
+            },
+            {
+              "title": "Supported Models - GroqDocs",
+              "url": "https://console.groq.com/docs/models",
+              "publisher": "Groq",
+              "date": "2026-12-23",
+              "summary": "프로덕션: gpt-oss-120b 초당 500 토큰 · 입력 $0.33 / 출력 $0.71(100 만 토큰), gpt-oss-20b 초당 1,000 · $0.17 / $0.36, Whisper Large V3 시간당 $0.111 · Turbo $0.04, Llama 3.1 8B · 3.3 70B 는 Enterprise(영업 문의). 프리뷰: Qwen3.8 27B $0.80 / $4.00, Muse Spark Open · MiniMax M2.7(영업 문의), Orpheus 음성 100 만 자당 $22~$40."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "GPU 위에서 같은 공개 모델을 팔면 값 경쟁이 되므로, 캐시 · 배치 같은 등급으로 급한 정도에 따라 나눠 받는다",
+        "모델 사용료가 없는 대신 GPU 이용률이 마진이다 — 수요 없는 모델은 빨리 내린다",
+        "기업에는 토큰이 아니라 전용 용량으로 판다"
+      ]
+    }
+  }
+}

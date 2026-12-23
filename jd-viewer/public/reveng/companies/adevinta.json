@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "유럽 분류광고 마켓플레이스 그룹",
   "one_liner": "나라마다 다른 중고 장터 열몇 개를 한 조직이 돌린다 — 그리고 도구를 살 때 자기 업무로 직접 재 본다",
   "business_model": "유럽 중심의 온라인 분류광고 마켓플레이스 그룹이다. 한 브랜드가 아니라 나라마다 다른 이름의 장터를 여럿 갖고 있다 — leboncoin(프랑스)·Marktplaats(네덜란드)·Kleinanzeigen(독일)·Subito(이탈리아)·Kijiji(캐나다)·OLX 등. 다루는 것은 소비재·모빌리티·부동산·휴가 임대·일자리다. 회사가 내건 수치는 장터들이 다 합쳐 매달 1억 2천만 명 넘는 사용자와 백만 곳 넘는 사업체를 끌어들인다는 것이다.\n\n매출 실액을 확인할 길이 없다 — 2024년에 컨소시엄이 전량 공개매수해 상장폐지됐다.\n\n**이 회사에서 기술 조직의 자리가 특이하다**(재구성). 브랜드가 열 개를 넘고 나라가 다르니 공통의 플랫폼 팀이 남의 장터를 떠받치는 구조가 되고, 그래서 이 회사의 글은 무엇을 만들었느냐보다 **남의 것을 어떻게 고르고 어떻게 떠받치느냐**에 있다.\n\n도메인 셋을 브랜드나 사업으로 자르지 않고 그 성격으로 잘랐다. 남이 만든 도구를 자기 업무로 재는 자리, 나라마다 따로 자란 계정을 한 벌의 규칙으로 돌리는 자리, 그리고 한 장터 안에서 흩어진 데이터를 모으는 자리다(재구성).",
@@ -212,7 +212,73 @@
       "features": [
         "pilot-with-real-work",
         "fork-and-strip"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/adevinta/ai-task-tracker.jpg",
+          "caption": "**시작 전에 적는 작업표** — 검은 머리 칸은 시작 전(추정 시간 · 난이도), 초록 머리 칸은 끝난 뒤(실제 시간 · PR 수 · 평가)에 채운다",
+          "source": {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/ai-results-table.webp",
+          "caption": "**도구별 결과 한 장** — 생산성 · 완료율 · 평점 · 작업 수 · 팀 · 엔지니어 수를 나란히 놓았다. 합계 165건 · 14팀 · 77명",
+          "source": {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/ai-results-violin.webp",
+          "caption": "**평균만 보지 않는다** — 생산성 · 완료율 · 평점의 분포를 도구별로 그려 편차가 얼마나 큰지 보여 준다",
+          "source": {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "팀 백로그에서 원래 하려던 과제 20~30건을 고르는 시트",
+          "시작 전 칸(추정 시간 · 난이도 · 맥락)을 잠그는 양식",
+          "팀마다 AI 코딩 도구 하나를 배정해 2~4주 실제 업무에 쓰기",
+          "끝난 뒤 실제 시간 · PR 수 · 완료 등급 · 만족도 입력",
+          "추정 대비 절감률과 분포를 도구별로 그리는 노트북"
+        ],
+        "needs": [
+          "Google Sheets 또는 Airtable",
+          "Python",
+          "pandas",
+          "matplotlib",
+          "AI 코딩 도구 2~3종 체험 계정"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "채널코퍼레이션 기술블로그 'Cursor 전사 도입 6개월'이 사내 AI 코딩 도구 도입 뒤 변화를 정리했다. 시작 전 추정을 잠그고 팀별로 도구를 나눠 절감률을 재는 통제 실험은 아니다.",
+          "examples": [
+            "채널코퍼레이션"
+          ]
+        },
+        "decide": [
+          "추정 시간을 누가 매기나 — 같은 사람이 매기면 편향이 생긴다",
+          "완료 등급의 기준",
+          "도구를 팀 단위로 나눌지 사람 단위로 나눌지",
+          "표본이 작을 때 신뢰 구간을 어떻게 볼지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다",
@@ -268,7 +334,86 @@
         "account-metadata-spine",
         "policy-inventory-cost",
         "dns-hunt"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/adevinta/cloud-accounts-growth.webp",
+          "caption": "**계정이 사람보다 빨리 늘었다** — 2019년 150개 미만이던 AWS 계정이 700개를 넘고, 2022년부터 GCP 프로젝트가 더해졌다",
+          "source": {
+            "title": "Multi-cloud governance at scale",
+            "url": "https://adevinta.com/techblog/multi-cloud-governance-at-scale/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2024-12-17",
+            "summary": "AWS 계정 732개와 GCP 프로젝트 425개를 12명이 돌린다. 2019년에는 계정이 150개 미만이었고 팀이 3명이었다. 처음에는 Confluence 표에 계정 담당자를 적었는데 isn't a scalable solution when you have hundreds of accounts 였다. 구조 — Catalogue API(400줄에서 7,000줄 넘는 파이썬으로 자랐다)가 a homogeneous interface of primitives… abstracting the details between the different cloud providers 를 준다 · Organisations API 가 조직 계층을 영구 ID 로 들고 이름·비용센터·상위 노드를 추상화한다 · Cloud Management Portal 이 승인 흐름을 붙인 셀프서비스 입구다 · Notifications API 는 AWS Health Aware 로 라우팅하고 일간·주간 다이제스트 메일을 보낸다. 권한은 네 층으로 쌓았다(일반 권한 집합 → 팀이 IaC 로 관리하는 집합 → 역할 전환을 쓰는 ABAC → 계정별 고객 관리 정책). 버린 대안이 셋이고 이유가 각각 다르다 — HR 서비스 포털 API: was not being properly maintained, and their data was not curated nor updated 이고 HR hierarchy does not always replicate functional structure · ABAC 만으로 가기: requires to switch roles after authenticating, which might be a burden for non-tech savvy users · AWS 기본 알림에 기대기: 루트 계정 메일함을 봐야 하는데 Most of our engineers don't access it regularly. 대가도 적는다 — ABAC 속성은 can only be used in the trust policy of the role which the user is jumping to 이고, 일반 역할 방식은 We cannot identify a job role given that attributes are sent within the same team, so we cannot effectively manage subgroups of people 다. 권한 집합의 소프트 쿼터가 500개라 그 자체가 병목이 된다. 스택 — AWS(SSO·IAM·Health Aware) · GCP · Datadog · Grafana Cloud · PagerDuty · Selenium(대량 온보딩 스크립트). 275·276 에서 두 번 더 읽어 나온 것. 철학을 한 줄로 적는다 — You build it, you run it (and you pay for it) 이고, 중심 문장은 having proper (meta)data is key to properly governing the cloud 다. 자동화하는 이유도 적는다 — In order to avoid being a blocker for a company of such scale and agility, we need to automate as much as possible. 계정 생성이 승인 흐름이다 — 팀이 포털에서 요청하면 예산에 연결되고 예산 담당자가 승인·거부하며, 원하면 IPAM 이 전 계정의 CIDR 를 훑어 겹치지 않는 대역으로 VPC 를 자동 배포한다(scanning all CIDR within cloud accounts to avoid conflicts). 효과는 keeping the ownership information up to date 다. 접근 관리의 역사가 따로 있다 — 2019년 이전엔 IAM 사용자를 직접 관리했고(규모에서 유지 불가), 2019년엔 AWS 에 외부 IdP 지원도 SSO API 도 없어 Selenium 스크립트로 대량 온보딩했으며, 2020년 이후 SSO API 가 나오자 Catalogue API 가 glue between AWS SSO, IdP user groups and Permission Sets 가 됐다. 권한 폭발은 두 단계로 풀었다 — 일반 권한 집합으로 시작 → 팀이 PR 로 커스텀을 요청하며 소프트 쿼터 500개에 부딪힘 → ABAC → 고객 관리 정책(빈 역할에 명시적 거부를 걸어 auditor·finance·developer 등으로 두고, 팀이 completely manage their permissions within their own AWS accounts 하게 한다. 부족하면 권한 집합으로 역할 전환하는 대비책이 있다). 팀은 셋(일반 역할·ABAC·자체 정책)을 따로 쓰거나 섞어 쓸 수 있다. 276 의 3회차 재독에서 확인한 것 — 이 글은 여러 항목을 이름만 대고 설명하지 않는다. ROLFP(보안 위험 평가 프레임워크)는 Catalogue API 가 계정에 잇는다고만 하고 무엇인지도 어디에 쓰는지도 안 적는다 · FinOps 와 GovOps 두 스쿼드로 나뉘어 있다고만 하고 분담을 안 적는다 · 예산은 승인자만 나오고 배분 방식도 초과 시 처리도 없다 · 보안 연락처도 추적한다고만 한다 · 계정 폐기·정리 절차가 통째로 없다 · 사고나 실패 사례가 하나도 없다(이 관찰은 이 사이트의 것이다)."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/cloud-management-view.jpg",
+          "caption": "**계정 담당자 화면** — 지난달 비용 · 탄소 배출 · 알림 · 사용자 수와 조직 · 비용센터를 한 장에 모았다",
+          "source": {
+            "title": "Multi-cloud governance at scale",
+            "url": "https://adevinta.com/techblog/multi-cloud-governance-at-scale/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2024-12-17",
+            "summary": "AWS 계정 732개와 GCP 프로젝트 425개를 12명이 돌린다. 2019년에는 계정이 150개 미만이었고 팀이 3명이었다. 처음에는 Confluence 표에 계정 담당자를 적었는데 isn't a scalable solution when you have hundreds of accounts 였다. 구조 — Catalogue API(400줄에서 7,000줄 넘는 파이썬으로 자랐다)가 a homogeneous interface of primitives… abstracting the details between the different cloud providers 를 준다 · Organisations API 가 조직 계층을 영구 ID 로 들고 이름·비용센터·상위 노드를 추상화한다 · Cloud Management Portal 이 승인 흐름을 붙인 셀프서비스 입구다 · Notifications API 는 AWS Health Aware 로 라우팅하고 일간·주간 다이제스트 메일을 보낸다. 권한은 네 층으로 쌓았다(일반 권한 집합 → 팀이 IaC 로 관리하는 집합 → 역할 전환을 쓰는 ABAC → 계정별 고객 관리 정책). 버린 대안이 셋이고 이유가 각각 다르다 — HR 서비스 포털 API: was not being properly maintained, and their data was not curated nor updated 이고 HR hierarchy does not always replicate functional structure · ABAC 만으로 가기: requires to switch roles after authenticating, which might be a burden for non-tech savvy users · AWS 기본 알림에 기대기: 루트 계정 메일함을 봐야 하는데 Most of our engineers don't access it regularly. 대가도 적는다 — ABAC 속성은 can only be used in the trust policy of the role which the user is jumping to 이고, 일반 역할 방식은 We cannot identify a job role given that attributes are sent within the same team, so we cannot effectively manage subgroups of people 다. 권한 집합의 소프트 쿼터가 500개라 그 자체가 병목이 된다. 스택 — AWS(SSO·IAM·Health Aware) · GCP · Datadog · Grafana Cloud · PagerDuty · Selenium(대량 온보딩 스크립트). 275·276 에서 두 번 더 읽어 나온 것. 철학을 한 줄로 적는다 — You build it, you run it (and you pay for it) 이고, 중심 문장은 having proper (meta)data is key to properly governing the cloud 다. 자동화하는 이유도 적는다 — In order to avoid being a blocker for a company of such scale and agility, we need to automate as much as possible. 계정 생성이 승인 흐름이다 — 팀이 포털에서 요청하면 예산에 연결되고 예산 담당자가 승인·거부하며, 원하면 IPAM 이 전 계정의 CIDR 를 훑어 겹치지 않는 대역으로 VPC 를 자동 배포한다(scanning all CIDR within cloud accounts to avoid conflicts). 효과는 keeping the ownership information up to date 다. 접근 관리의 역사가 따로 있다 — 2019년 이전엔 IAM 사용자를 직접 관리했고(규모에서 유지 불가), 2019년엔 AWS 에 외부 IdP 지원도 SSO API 도 없어 Selenium 스크립트로 대량 온보딩했으며, 2020년 이후 SSO API 가 나오자 Catalogue API 가 glue between AWS SSO, IdP user groups and Permission Sets 가 됐다. 권한 폭발은 두 단계로 풀었다 — 일반 권한 집합으로 시작 → 팀이 PR 로 커스텀을 요청하며 소프트 쿼터 500개에 부딪힘 → ABAC → 고객 관리 정책(빈 역할에 명시적 거부를 걸어 auditor·finance·developer 등으로 두고, 팀이 completely manage their permissions within their own AWS accounts 하게 한다. 부족하면 권한 집합으로 역할 전환하는 대비책이 있다). 팀은 셋(일반 역할·ABAC·자체 정책)을 따로 쓰거나 섞어 쓸 수 있다. 276 의 3회차 재독에서 확인한 것 — 이 글은 여러 항목을 이름만 대고 설명하지 않는다. ROLFP(보안 위험 평가 프레임워크)는 Catalogue API 가 계정에 잇는다고만 하고 무엇인지도 어디에 쓰는지도 안 적는다 · FinOps 와 GovOps 두 스쿼드로 나뉘어 있다고만 하고 분담을 안 적는다 · 예산은 승인자만 나오고 배분 방식도 초과 시 처리도 없다 · 보안 연락처도 추적한다고만 한다 · 계정 폐기·정리 절차가 통째로 없다 · 사고나 실패 사례가 하나도 없다(이 관찰은 이 사이트의 것이다)."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/cloud-digest.jpg",
+          "caption": "**알림 다이제스트 메일** — 계정마다 AWS 알림을 모아 담당자에게 하루 한 번 보낸다",
+          "source": {
+            "title": "Multi-cloud governance at scale",
+            "url": "https://adevinta.com/techblog/multi-cloud-governance-at-scale/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2024-12-17",
+            "summary": "AWS 계정 732개와 GCP 프로젝트 425개를 12명이 돌린다. 2019년에는 계정이 150개 미만이었고 팀이 3명이었다. 처음에는 Confluence 표에 계정 담당자를 적었는데 isn't a scalable solution when you have hundreds of accounts 였다. 구조 — Catalogue API(400줄에서 7,000줄 넘는 파이썬으로 자랐다)가 a homogeneous interface of primitives… abstracting the details between the different cloud providers 를 준다 · Organisations API 가 조직 계층을 영구 ID 로 들고 이름·비용센터·상위 노드를 추상화한다 · Cloud Management Portal 이 승인 흐름을 붙인 셀프서비스 입구다 · Notifications API 는 AWS Health Aware 로 라우팅하고 일간·주간 다이제스트 메일을 보낸다. 권한은 네 층으로 쌓았다(일반 권한 집합 → 팀이 IaC 로 관리하는 집합 → 역할 전환을 쓰는 ABAC → 계정별 고객 관리 정책). 버린 대안이 셋이고 이유가 각각 다르다 — HR 서비스 포털 API: was not being properly maintained, and their data was not curated nor updated 이고 HR hierarchy does not always replicate functional structure · ABAC 만으로 가기: requires to switch roles after authenticating, which might be a burden for non-tech savvy users · AWS 기본 알림에 기대기: 루트 계정 메일함을 봐야 하는데 Most of our engineers don't access it regularly. 대가도 적는다 — ABAC 속성은 can only be used in the trust policy of the role which the user is jumping to 이고, 일반 역할 방식은 We cannot identify a job role given that attributes are sent within the same team, so we cannot effectively manage subgroups of people 다. 권한 집합의 소프트 쿼터가 500개라 그 자체가 병목이 된다. 스택 — AWS(SSO·IAM·Health Aware) · GCP · Datadog · Grafana Cloud · PagerDuty · Selenium(대량 온보딩 스크립트). 275·276 에서 두 번 더 읽어 나온 것. 철학을 한 줄로 적는다 — You build it, you run it (and you pay for it) 이고, 중심 문장은 having proper (meta)data is key to properly governing the cloud 다. 자동화하는 이유도 적는다 — In order to avoid being a blocker for a company of such scale and agility, we need to automate as much as possible. 계정 생성이 승인 흐름이다 — 팀이 포털에서 요청하면 예산에 연결되고 예산 담당자가 승인·거부하며, 원하면 IPAM 이 전 계정의 CIDR 를 훑어 겹치지 않는 대역으로 VPC 를 자동 배포한다(scanning all CIDR within cloud accounts to avoid conflicts). 효과는 keeping the ownership information up to date 다. 접근 관리의 역사가 따로 있다 — 2019년 이전엔 IAM 사용자를 직접 관리했고(규모에서 유지 불가), 2019년엔 AWS 에 외부 IdP 지원도 SSO API 도 없어 Selenium 스크립트로 대량 온보딩했으며, 2020년 이후 SSO API 가 나오자 Catalogue API 가 glue between AWS SSO, IdP user groups and Permission Sets 가 됐다. 권한 폭발은 두 단계로 풀었다 — 일반 권한 집합으로 시작 → 팀이 PR 로 커스텀을 요청하며 소프트 쿼터 500개에 부딪힘 → ABAC → 고객 관리 정책(빈 역할에 명시적 거부를 걸어 auditor·finance·developer 등으로 두고, 팀이 completely manage their permissions within their own AWS accounts 하게 한다. 부족하면 권한 집합으로 역할 전환하는 대비책이 있다). 팀은 셋(일반 역할·ABAC·자체 정책)을 따로 쓰거나 섞어 쓸 수 있다. 276 의 3회차 재독에서 확인한 것 — 이 글은 여러 항목을 이름만 대고 설명하지 않는다. ROLFP(보안 위험 평가 프레임워크)는 Catalogue API 가 계정에 잇는다고만 하고 무엇인지도 어디에 쓰는지도 안 적는다 · FinOps 와 GovOps 두 스쿼드로 나뉘어 있다고만 하고 분담을 안 적는다 · 예산은 승인자만 나오고 배분 방식도 초과 시 처리도 없다 · 보안 연락처도 추적한다고만 한다 · 계정 폐기·정리 절차가 통째로 없다 · 사고나 실패 사례가 하나도 없다(이 관찰은 이 사이트의 것이다)."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/opa-memory-drop.webp",
+          "caption": "**전: 수 GB 씩 출렁이던 정책 엔진 메모리** — 동기화 대상에서 파드를 빼자 8GB 에서 2.7GB 로 떨어졌다",
+          "source": {
+            "title": "OPA memory usage considerations and lessons from our transition to Kyverno",
+            "url": "https://adevinta.com/techblog/opa-memory-usage-considerations-and-lessons-from-our-transition-to-kyverno/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2025-02-12",
+            "summary": "정책 엔진이 클러스터마다 메모리를 먹는 문제. 30개 넘는 클러스터에 각각 3개 이상의 컨트롤러 파드가 돈다. OPA/Gatekeeper 는 판단에 쓸 자원을 동기화해 메모리에 들고 있어야 하는데, 파드 변동이 심한 클러스터에서 메모리가 수 기가바이트씩 출렁였다. 동기화 대상에서 파드를 빼자 메모리가 8GB 에서 2.7GB 로 떨어졌다(약 65% 감소). 그 뒤 Kyverno 로 옮겼는데 대가를 명확히 적는다 — This approach reduces memory consumption but increases the load on the Kubernetes API server. 메모리를 아낀 값을 API 서버가 대신 낸다는 뜻이다(재구성). 277 에서 원문을 다시 읽어 사고 기록이 나왔다. 왜 동기화를 켰는지 — real-world policies often require access to other objects in the cluster 라 Gatekeeper 의 Sync Configuration 으로 네임스페이스·파드·인그레스·롤바인딩을 클라이언트 캐시에 넣고 data.inventory 로 참조했다(예: 클러스터 전체의 유일성 검사). 그러자 실제로 터졌다 — OPA started experiencing performance degradation and sporadic OOMKills 이고 OOMKill 이 배포와 파드 생성을 막았다. VerticalPodAutoscaler 로도 못 잡았다 — Although our VerticalPodAutoscaler helped adjust resource allocation dynamically, the alerts became noisy and disruptive. 주범은 파드 변동이 심한 클러스터였다 — 개발 클러스터와 CronJob 이 많은 클러스터이고, The number of pods doubled in a short time 이면 메모리가 기가바이트 단위로 출렁였다. 원인을 한 문장으로 적는다 — We were syncing pod data into Gatekeeper's inventory, causing excessive memory consumption when pod counts surged. 고친 순서는 셋 — ① data.inventory 를 쓰는 정책 중 파드 같은 대용량 객체를 다루는 것부터 골라내고 ② Gatekeeper 동기화 설정에서 파드를 빼고(8GB → 2.7GB) ③ 그 정책들을 Kyverno 의 동적 API 호출 + jmesPath 필터링으로 다시 썼다. Kyverno 가 다른 점 — Kyverno does not rely on a pre-synced inventory, it instead fetches data dynamically using API calls. 대가를 그 자리에서 적는다 — This approach reduces memory consumption but increases the load on the Kubernetes API server 이고, 완화책으로 API 서버 부하 관측과 precondition 을 권한다. 그리고 버린 도구를 비난하지 않는다 — This article does not aim to criticise Gatekeeper's inventory sync feature—which remains extremely useful 라 주의해서 쓰라고만 한다. 다른 정책 엔진(Kubewarden 등)과 비교한 서술은 없고, 옮긴 정책이 몇 개인지도 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "팀 · 예산 · 계정을 잇는 작은 표(PostgreSQL)",
+          "계정 요청 폼 → 예산 담당자 승인 → AWS Organizations API 로 계정 생성",
+          "계정마다 태그로 비용센터를 달고 Cost Explorer 로 월 비용 모으기",
+          "계정 담당자 화면 — 지난달 비용 · 사용자 수",
+          "AWS Health 알림을 담당자에게 하루 한 번 메일로 묶어 보내기"
+        ],
+        "needs": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "AWS Organizations API",
+          "AWS Cost Explorer API",
+          "Amazon EventBridge",
+          "메일 발송(SES 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "AWS 한국 블로그의 Organizations 태그 정책 글과 GS리테일 'AI Gateway 구축 사례'(수백 개 팀 계정 자동화)가 있다. 여러 나라 장터를 예산 승인 → 계정 발급 → 비용센터 태그로 묶는 국내 사례는 보지 못했다.",
+          "examples": [
+            "GS리테일"
+          ]
+        },
+        "decide": [
+          "처음엔 AWS 하나만 — GCP 등 제공자 추상화는 두 번째 제공자가 생길 때",
+          "승인 단계 수와 거절 사유 양식",
+          "조직 계층의 영구 ID 규칙",
+          "IPAM(주소 대역 배정)을 넣을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "한 장터 안에서 흩어진 데이터를 하나로 모은다",
@@ -307,7 +452,63 @@
       ],
       "features": [
         "three-sources-one-object"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/adevinta/cdc-denormalisation.webp",
+          "caption": "**전: 한 사용자의 값이 세 곳에** — 원천 JSON 셋을 하나의 객체로 합치는 것이 목표다",
+          "source": {
+            "title": "Make data migration easy with Debezium and Apache Kafka",
+            "url": "https://adevinta.com/techblog/make-data-migration-easy-with-debezium-and-apache-kafka/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2025-01-28",
+            "summary": "개별 장터(Kleinanzeigen)의 실제 시스템 이야기다. 문제는 흩어진 셋을 하나로 모으는 것 — MySQL 테이블 둘과 외부 HTTP 서비스 하나를 합쳐 하나의 객체로 만들되, 실시간 변경을 놓치지 않아야 한다. 결정 ① CDC 로 흘린다 — Debezium 커넥터로 MySQL 변경을 스트림한다: Debezium is durable and fast, so your apps can respond quickly and never miss an event. 수동 폴링이나 스냅샷은 연속 변경을 못 잡아 버렸다. 결정 ② Kafka Streams 를 쓰지 않는다 — 이벤트를 듣고 MySQL 에 직접 질의해 조인한다. 이유는 simplicity of this setup was its biggest advantage 이고, Kafka Streams 와 RocksDB 를 들이는 것은 불필요한 구조 복잡도로 봤다. 대가를 그대로 적는다 — 직접 질의는 고부하에서 병목이 될 수 있다. 결정 ③ 압축 토픽에 최신 스냅샷을 둔다 — 3자 서비스가 바뀌어 전량 재처리해야 할 때를 위해, most recent event is always available and stored indefinitely. 결정 ④ 코드 대신 설정으로 한다 — 커스텀 로직을 안 쓰는 대신 유연성이 준다. Debezium 의 대가도 적는다 — troubleshooting can be challenging because issues often arise at the infrastructure level rather than in the application code. 수치가 계단처럼 떨어진다 — Debezium(MySQL→Kafka) 최대 초당 5만 건 · 조인 집계 최대 초당 1만 건 · 외부 서비스 호출 최대 초당 3천 건. 최종 산출이 초당 3천 건이다. 스택 — Debezium · Apache Kafka · Kafka Connect · MySQL · 압축 토픽 · MirrorMaker. 실패나 사고 기록은 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/adevinta/cdc-final-architecture.webp",
+          "caption": "**세 단계 파이프라인** — MySQL 을 Debezium 으로 흘리고, 두 토픽을 DB 질의로 합쳐 압축 토픽에 두고, 외부 API 값을 붙여 최종 토픽으로 낸다",
+          "source": {
+            "title": "Make data migration easy with Debezium and Apache Kafka",
+            "url": "https://adevinta.com/techblog/make-data-migration-easy-with-debezium-and-apache-kafka/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2025-01-28",
+            "summary": "개별 장터(Kleinanzeigen)의 실제 시스템 이야기다. 문제는 흩어진 셋을 하나로 모으는 것 — MySQL 테이블 둘과 외부 HTTP 서비스 하나를 합쳐 하나의 객체로 만들되, 실시간 변경을 놓치지 않아야 한다. 결정 ① CDC 로 흘린다 — Debezium 커넥터로 MySQL 변경을 스트림한다: Debezium is durable and fast, so your apps can respond quickly and never miss an event. 수동 폴링이나 스냅샷은 연속 변경을 못 잡아 버렸다. 결정 ② Kafka Streams 를 쓰지 않는다 — 이벤트를 듣고 MySQL 에 직접 질의해 조인한다. 이유는 simplicity of this setup was its biggest advantage 이고, Kafka Streams 와 RocksDB 를 들이는 것은 불필요한 구조 복잡도로 봤다. 대가를 그대로 적는다 — 직접 질의는 고부하에서 병목이 될 수 있다. 결정 ③ 압축 토픽에 최신 스냅샷을 둔다 — 3자 서비스가 바뀌어 전량 재처리해야 할 때를 위해, most recent event is always available and stored indefinitely. 결정 ④ 코드 대신 설정으로 한다 — 커스텀 로직을 안 쓰는 대신 유연성이 준다. Debezium 의 대가도 적는다 — troubleshooting can be challenging because issues often arise at the infrastructure level rather than in the application code. 수치가 계단처럼 떨어진다 — Debezium(MySQL→Kafka) 최대 초당 5만 건 · 조인 집계 최대 초당 1만 건 · 외부 서비스 호출 최대 초당 3천 건. 최종 산출이 초당 3천 건이다. 스택 — Debezium · Apache Kafka · Kafka Connect · MySQL · 압축 토픽 · MirrorMaker. 실패나 사고 기록은 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL binlog 를 켜고 Debezium 커넥터로 두 표를 Kafka 토픽에 흘리기",
+          "소비자 하나가 두 토픽 이벤트를 듣고 MySQL 에 직접 질의해 합치기",
+          "합친 결과를 키 기준 압축(compacted) 토픽에 쓰기",
+          "외부 HTTP 서비스 값을 붙이는 단계 — 재시도 · 타임아웃 포함",
+          "압축 토픽을 처음부터 다시 읽어 전량 재처리하는 스크립트"
+        ],
+        "needs": [
+          "MySQL",
+          "Debezium",
+          "Apache Kafka",
+          "Kafka Connect",
+          "Java 또는 Kotlin",
+          "Docker Compose"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오 '대용량 데이터베이스 동기화를 위한 최적의 CDC 시스템 구축기'가 Debezium·Kafka Connect 기반 CDC 파이프라인과 정합성 검사를 공개했다.",
+          "examples": [
+            "카카오"
+          ]
+        },
+        "decide": [
+          "직접 질의 조인이 병목이 될 때 Kafka Streams 로 옮길 기준",
+          "외부 서비스가 느릴 때의 배치 · 캐시 정책",
+          "토픽 보관 · 압축 설정",
+          "장애 시 어디서부터 다시 읽을지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -4663,5 +4864,315 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "계정마다 예산을 붙이는 클라우드 셀프서비스 (Cloud Management · Catalogue API)",
+    "what": "팀이 포털에서 클라우드 계정을 요청하면 그 요청이 예산에 묶이고, 예산 담당자가 승인한 뒤에야 계정이 만들어진다. 매출을 확인할 수 없는 회사라 매출 쪽 기술은 고를 수 없고, 열 개 넘는 장터의 클라우드 비용을 누가 내는지를 인프라로 쥐는 이 얼개가 돈에 가장 가까이 닿아 있다(이 판단은 이 사이트의 것이다).",
+    "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다",
+    "proof": [
+      {
+        "text": "AWS 계정 **732개** · GCP 프로젝트 **425개**를 **12명**이 돌린다 — 2019년에는 계정 150개 미만 · 3명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Multi-cloud governance at scale",
+            "url": "https://adevinta.com/techblog/multi-cloud-governance-at-scale/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2024-12-17",
+            "summary": "AWS 계정 732개와 GCP 프로젝트 425개를 12명이 돌린다. 2019년에는 계정이 150개 미만이었고 팀이 3명이었다. 처음에는 Confluence 표에 계정 담당자를 적었는데 isn't a scalable solution when you have hundreds of accounts 였다. 구조 — Catalogue API(400줄에서 7,000줄 넘는 파이썬으로 자랐다)가 a homogeneous interface of primitives… abstracting the details between the different cloud providers 를 준다 · Organisations API 가 조직 계층을 영구 ID 로 들고 이름·비용센터·상위 노드를 추상화한다 · Cloud Management Portal 이 승인 흐름을 붙인 셀프서비스 입구다 · Notifications API 는 AWS Health Aware 로 라우팅하고 일간·주간 다이제스트 메일을 보낸다. 권한은 네 층으로 쌓았다(일반 권한 집합 → 팀이 IaC 로 관리하는 집합 → 역할 전환을 쓰는 ABAC → 계정별 고객 관리 정책). 버린 대안이 셋이고 이유가 각각 다르다 — HR 서비스 포털 API: was not being properly maintained, and their data was not curated nor updated 이고 HR hierarchy does not always replicate functional structure · ABAC 만으로 가기: requires to switch roles after authenticating, which might be a burden for non-tech savvy users · AWS 기본 알림에 기대기: 루트 계정 메일함을 봐야 하는데 Most of our engineers don't access it regularly. 대가도 적는다 — ABAC 속성은 can only be used in the trust policy of the role which the user is jumping to 이고, 일반 역할 방식은 We cannot identify a job role given that attributes are sent within the same team, so we cannot effectively manage subgroups of people 다. 권한 집합의 소프트 쿼터가 500개라 그 자체가 병목이 된다. 스택 — AWS(SSO·IAM·Health Aware) · GCP · Datadog · Grafana Cloud · PagerDuty · Selenium(대량 온보딩 스크립트). 275·276 에서 두 번 더 읽어 나온 것. 철학을 한 줄로 적는다 — You build it, you run it (and you pay for it) 이고, 중심 문장은 having proper (meta)data is key to properly governing the cloud 다. 자동화하는 이유도 적는다 — In order to avoid being a blocker for a company of such scale and agility, we need to automate as much as possible. 계정 생성이 승인 흐름이다 — 팀이 포털에서 요청하면 예산에 연결되고 예산 담당자가 승인·거부하며, 원하면 IPAM 이 전 계정의 CIDR 를 훑어 겹치지 않는 대역으로 VPC 를 자동 배포한다(scanning all CIDR within cloud accounts to avoid conflicts). 효과는 keeping the ownership information up to date 다. 접근 관리의 역사가 따로 있다 — 2019년 이전엔 IAM 사용자를 직접 관리했고(규모에서 유지 불가), 2019년엔 AWS 에 외부 IdP 지원도 SSO API 도 없어 Selenium 스크립트로 대량 온보딩했으며, 2020년 이후 SSO API 가 나오자 Catalogue API 가 glue between AWS SSO, IdP user groups and Permission Sets 가 됐다. 권한 폭발은 두 단계로 풀었다 — 일반 권한 집합으로 시작 → 팀이 PR 로 커스텀을 요청하며 소프트 쿼터 500개에 부딪힘 → ABAC → 고객 관리 정책(빈 역할에 명시적 거부를 걸어 auditor·finance·developer 등으로 두고, 팀이 completely manage their permissions within their own AWS accounts 하게 한다. 부족하면 권한 집합으로 역할 전환하는 대비책이 있다). 팀은 셋(일반 역할·ABAC·자체 정책)을 따로 쓰거나 섞어 쓸 수 있다. 276 의 3회차 재독에서 확인한 것 — 이 글은 여러 항목을 이름만 대고 설명하지 않는다. ROLFP(보안 위험 평가 프레임워크)는 Catalogue API 가 계정에 잇는다고만 하고 무엇인지도 어디에 쓰는지도 안 적는다 · FinOps 와 GovOps 두 스쿼드로 나뉘어 있다고만 하고 분담을 안 적는다 · 예산은 승인자만 나오고 배분 방식도 초과 시 처리도 없다 · 보안 연락처도 추적한다고만 한다 · 계정 폐기·정리 절차가 통째로 없다 · 사고나 실패 사례가 하나도 없다(이 관찰은 이 사이트의 것이다)."
+          }
+        ]
+      },
+      {
+        "text": "정책 엔진 동기화 대상에서 파드를 빼 컨트롤러 메모리를 **8GB → 2.7GB** 로 줄였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OPA memory usage considerations and lessons from our transition to Kyverno",
+            "url": "https://adevinta.com/techblog/opa-memory-usage-considerations-and-lessons-from-our-transition-to-kyverno/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2025-02-12",
+            "summary": "정책 엔진이 클러스터마다 메모리를 먹는 문제. 30개 넘는 클러스터에 각각 3개 이상의 컨트롤러 파드가 돈다. OPA/Gatekeeper 는 판단에 쓸 자원을 동기화해 메모리에 들고 있어야 하는데, 파드 변동이 심한 클러스터에서 메모리가 수 기가바이트씩 출렁였다. 동기화 대상에서 파드를 빼자 메모리가 8GB 에서 2.7GB 로 떨어졌다(약 65% 감소). 그 뒤 Kyverno 로 옮겼는데 대가를 명확히 적는다 — This approach reduces memory consumption but increases the load on the Kubernetes API server. 메모리를 아낀 값을 API 서버가 대신 낸다는 뜻이다(재구성). 277 에서 원문을 다시 읽어 사고 기록이 나왔다. 왜 동기화를 켰는지 — real-world policies often require access to other objects in the cluster 라 Gatekeeper 의 Sync Configuration 으로 네임스페이스·파드·인그레스·롤바인딩을 클라이언트 캐시에 넣고 data.inventory 로 참조했다(예: 클러스터 전체의 유일성 검사). 그러자 실제로 터졌다 — OPA started experiencing performance degradation and sporadic OOMKills 이고 OOMKill 이 배포와 파드 생성을 막았다. VerticalPodAutoscaler 로도 못 잡았다 — Although our VerticalPodAutoscaler helped adjust resource allocation dynamically, the alerts became noisy and disruptive. 주범은 파드 변동이 심한 클러스터였다 — 개발 클러스터와 CronJob 이 많은 클러스터이고, The number of pods doubled in a short time 이면 메모리가 기가바이트 단위로 출렁였다. 원인을 한 문장으로 적는다 — We were syncing pod data into Gatekeeper's inventory, causing excessive memory consumption when pod counts surged. 고친 순서는 셋 — ① data.inventory 를 쓰는 정책 중 파드 같은 대용량 객체를 다루는 것부터 골라내고 ② Gatekeeper 동기화 설정에서 파드를 빼고(8GB → 2.7GB) ③ 그 정책들을 Kyverno 의 동적 API 호출 + jmesPath 필터링으로 다시 썼다. Kyverno 가 다른 점 — Kyverno does not rely on a pre-synced inventory, it instead fetches data dynamically using API calls. 대가를 그 자리에서 적는다 — This approach reduces memory consumption but increases the load on the Kubernetes API server 이고, 완화책으로 API 서버 부하 관측과 precondition 을 권한다. 그리고 버린 도구를 비난하지 않는다 — This article does not aim to criticise Gatekeeper's inventory sync feature—which remains extremely useful 라 주의해서 쓰라고만 한다. 다른 정책 엔진(Kubewarden 등)과 비교한 서술은 없고, 옮긴 정책이 몇 개인지도 없다."
+          }
+        ]
+      },
+      {
+        "text": "이 얼개로 클라우드 비용이 **얼마나** 줄었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "제공자 차이를 감추는 Catalogue API",
+        "detail": "AWS · GCP · Datadog · Grafana · PagerDuty 계정을 같은 방식으로 만든다 (파이썬, 400줄 → 7,000줄)",
+        "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다"
+      },
+      {
+        "name": "조직 계층을 영구 ID 로 드는 Organisations API",
+        "detail": "이름 · 비용센터 · 상위 노드가 바뀌어도 계정 소유가 끊기지 않는다",
+        "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다"
+      },
+      {
+        "name": "요청 → 예산 연결 → 승인 → 생성의 관문",
+        "detail": "위키 표 대신 반드시 지나야 하는 포털이라 소유 정보가 늘 최신이다",
+        "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다"
+      },
+      {
+        "name": "Notifications API 다이제스트",
+        "detail": "AWS Health 알림을 계정 담당자에게 일간 · 주간 메일로 모아 보낸다",
+        "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다"
+      }
+    ],
+    "point": "계정이 사람보다 빨리 늘 때, **누가 쓰고 누가 내는지를 관문 하나에 묶어 둔 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "남이 만든 도구를 자기 업무로 재본다",
+      "problem": "AI 코딩 도구를 사야 하는데 공개 벤치마크가 자기 업무에서의 효과를 말해 주지 않는다",
+      "solution": "엔지니어 77명 · 실제 업무 165건 · 4주로 도구 셋을 견준 사내 연구",
+      "change": "도구 구매 판단의 근거가 생긴다 (추정 대비 약 43% / 24% / 1%)",
+      "revenue": "도구 비용 낭비 ↓",
+      "stream": "분류광고 게재와 사업자 구독 (추정)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "나라마다 다른 장터를 한 벌의 규칙으로 돌린다",
+      "problem": "열 개 넘는 장터의 클라우드 계정이 사람보다 빨리 늘어 누가 쓰고 누가 내는지 놓친다",
+      "solution": "예산 승인을 거쳐야 계정이 생기는 셀프서비스 포털 + 제공자 공통 API",
+      "change": "계정 1,100여 개를 12명이 관리 · 쓰는 팀이 비용을 낸다",
+      "revenue": "인프라 원가 통제",
+      "stream": "분류광고 게재와 사업자 구독 (추정)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "한 장터 안에서 흩어진 데이터를 하나로 모은다",
+      "problem": "광고 데이터가 MySQL 두 표와 외부 서비스에 흩어져 실시간 변경을 놓친다",
+      "solution": "Debezium CDC → Kafka → 집계 → 압축 토픽 스냅샷",
+      "change": "한 장터 안 데이터가 하나의 객체로 실시간 합쳐진다",
+      "revenue": "장터 서비스 품질 유지",
+      "stream": "분류광고 게재와 사업자 구독 (추정)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 속 AI 는 사내 ML 플랫폼(Kubeflow · MLflow)에서 직접 만들고, 개발자용 코딩 AI 는 남의 도구를 실제 업무로 재서 골랐다 — 사내 플랫폼 + 외부 도구 구매형.",
+    "agent": {
+      "type": "개발자용 코딩 에이전트(외부 도구 Claude Code 를 사서 배포)",
+      "loop": "엔지니어가 실제 업무를 맡긴다 → 도구가 작업 난이도에 따라 모델을 스스로 고른다 → 결과를 작업 기록표(추정 시간 · 실제 시간 · PR · 완료 정도 · 평점)에 남긴다",
+      "harness": "외부 도구(Claude Code). 회사가 만든 것은 도구를 재는 평가 틀이다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "A pragmatic evaluation of software engineering AI tooling",
+          "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+          "publisher": "Adevinta Tech Blog",
+          "date": "2026-03-09",
+          "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code 가 고르는 Anthropic 모델",
+        "role": "사내 개발자 코딩 보조",
+        "origin": "외부 도구를 구매해 2,000명 넘는 엔지니어에게 배포",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          }
+        ]
+      },
+      {
+        "name": "GitHub Copilot",
+        "role": "먼저 깔았던 코딩 보조(제안 수락률 약 20%)",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "GitHub",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Measuring the Impact of Generative AI on Developer Productivity",
+            "url": "https://adevinta.com/techblog/measuring-the-impact-of-generative-ai-on-developer-productivity/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2024-05-07",
+            "summary": "2년 전 편 — GitHub Copilot 하나를 도입하고 쓰이는지 관측한 기록이다. 고른 이유가 성능이 아니다: our previously close relationship with GitHub and the ease with which we could get started from a product and billing perspective. 대신 we evaluated Copilot from multiple angles such as security and legal, far beyond our standard purchasing process 를 했다. 관측 자체가 문제였다 — At this time, GitHub did not offer usage statistics for Copilot. We had to find another way to monitor how our developers were doing. 그래서 2023년 말 베타 100여 명에 설문으로 시작했고, 2024년 2월 전사 발표 뒤 셀프서비스로 라이선스를 열었으며, 4월에 GitHub 사용량 API 가 나온 뒤에야 실측을 붙였다. 수치 — 제안 수락률 약 20%. 회사의 해석: The fact that every fifth suggestion is accepted by our developers is not insignificant. However, it's far away from the idea that AIs can or will replace developers entirely. 가장 큰 발견이 휴면 라이선스였다 — The biggest takeaway for us was the amount of dormant licences 이고 활동은 대부분 개발자에게서 나왔다(엔지니어링 매니저·PO·비기술 직군이 가장 낮았다). 그래서 30일 미사용 시 라이선스를 자동 해제하기로 했다. 위험도 적는다 — We've seen (junior) developers put too much trust in Copilot and then having to ask for help from senior colleagues 이고, 한 문장으로 정리한다: Copilot is a tool that is as smart as the engineer using it. It seems to be most beneficial to those that need it the least and least beneficial to those that need it the most. 결론은 유지였다 — For us, Copilot looks like it's going to stay… it's just a tool to accomplish the task at hand. 그런데 2026 년 파일럿에서 이 도구가 추정 대비 1% 로 나오고, 회사는 Claude Code 로 갈아탄다(이 대조는 이 사이트의 것이다)."
+          },
+          {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          }
+        ]
+      },
+      {
+        "name": "장터 안의 ML 모델(이름 비공개)",
+        "role": "10년 넘게 쌓은 250개 넘는 사용 사례",
+        "origin": "사내 ML 플랫폼(Kubeflow Pipelines · MLflow 모델 저장소)에서 직접 학습 · 배포",
+        "kind": "own",
+        "provider": "Adevinta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A pragmatic evaluation of software engineering AI tooling",
+            "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-03-09",
+            "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+          },
+          {
+            "title": "Adevinta's Machine Learning Golden Path",
+            "url": "https://adevinta.com/techblog/adevintas-machine-learning-golden-path/",
+            "publisher": "Adevinta Tech Blog",
+            "date": "2026-08-28",
+            "summary": "여러 나라 팀의 ML 도구를 한 벌로 다시 만든 기록. 문제 — The coupling between the Machine Learning code and the engineering & infrastructure related code made our tooling — especially the template — too complex to use 였고, 사용자가 개념과 기술을 다 이해하지 못해 filled their workspace with black boxes that they couldn't debug 였다. 구조적 한계도 있었다 — 템플릿이 프로젝트당 Kubeflow 파이프라인 하나, 모든 단계가 컨테이너 하나를 공유하는 전제였는데 leboncoin 과 Marktplaats 의 작업 방식은 다중 파이프라인·다중 컨테이너가 필요했다. 그리고 Teams had developed their own tooling to address these pain points, which had led to an heterogeneous ML community which was difficult to support. 고친 방향 — 코어와 바깥 층을 나눠 점진적 복잡도를 만들고, ML 업무 로직(컴포넌트)과 오케스트레이션 코드(파이프라인)를 분리하고, KFP-Unicron CLI 로 Hide all this code behind a powerful and flexible CLI 했다. 예제 파이프라인을 코어에서 뺀 이유가 구체적이다 — The whole point of using Copier for the templating was its update flow 인데 내장 예제가 Copier 갱신을 엄청나게 복잡하게 만들었다. 검토한 대안 셋 — 기존 KFP 최소 템플릿 · leboncoin 의 구조 · Google Cloud Vertex AI 템플릿. 스페인·프랑스·네덜란드·이탈리아 팀이 참여했고 One of these discussions took 16 hours over the course of 3 days 였다. 스택 — Kubeflow Pipelines · MLflow · Copier · Backstage · Typer · Spark · PyTorch · TensorFlow · Diátaxis. 한계나 대가를 명시하지 않는다 — 문제를 다 풀었다는 서술로 끝나고 채택률·사용자 수 같은 수치도 없다(이 관찰은 이 사이트의 것이다)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "코딩 도구를 고를 때 회사 자기 업무 수십 건을 작업 기록표로 잡고 몇 주 동안 도구 셋을 나란히 잰다(이 사이트의 해석)",
+      "지표는 추정 시간 대비 절감률로 두고 긴 과제에 가중치를 더 준다",
+      "도구의 기본 설정과 요금 방식(정액 대 종량)이 어떤 모델을 쓰게 하는지까지 같이 본다",
+      "제품용 모델은 공통 템플릿(Kubeflow 파이프라인 + MLflow 등록)으로 팀마다 같은 길을 밟게 한다"
+    ],
+    "money": {
+      "unit": "사내 도구 비용 — 고객에게 따로 받는 AI 요금은 없다",
+      "price": [
+        {
+          "text": "회사가 도구 회사에 낸 값 — 파일럿 당시 Cursor 와 GitHub Copilot 은 사용자당 월 40달러 안팎의 정액이었고, Claude Code 는 쓴 만큼 내는 방식이었다. 가장 많이 쓴 10명이 한 달에 쓴 금액이 202달러였다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "종량제 도구의 토큰 사용료 — 가장 센 모델을 더 자주 고르는 만큼 비용도 커진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        },
+        {
+          "text": "사내 ML 플랫폼 운영(쿠버네티스 클러스터 위 Kubeflow · MLflow)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Adevinta's Machine Learning Golden Path",
+              "url": "https://adevinta.com/techblog/adevintas-machine-learning-golden-path/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-08-28",
+              "summary": "여러 나라 팀의 ML 도구를 한 벌로 다시 만든 기록. 문제 — The coupling between the Machine Learning code and the engineering & infrastructure related code made our tooling — especially the template — too complex to use 였고, 사용자가 개념과 기술을 다 이해하지 못해 filled their workspace with black boxes that they couldn't debug 였다. 구조적 한계도 있었다 — 템플릿이 프로젝트당 Kubeflow 파이프라인 하나, 모든 단계가 컨테이너 하나를 공유하는 전제였는데 leboncoin 과 Marktplaats 의 작업 방식은 다중 파이프라인·다중 컨테이너가 필요했다. 그리고 Teams had developed their own tooling to address these pain points, which had led to an heterogeneous ML community which was difficult to support. 고친 방향 — 코어와 바깥 층을 나눠 점진적 복잡도를 만들고, ML 업무 로직(컴포넌트)과 오케스트레이션 코드(파이프라인)를 분리하고, KFP-Unicron CLI 로 Hide all this code behind a powerful and flexible CLI 했다. 예제 파이프라인을 코어에서 뺀 이유가 구체적이다 — The whole point of using Copier for the templating was its update flow 인데 내장 예제가 Copier 갱신을 엄청나게 복잡하게 만들었다. 검토한 대안 셋 — 기존 KFP 최소 템플릿 · leboncoin 의 구조 · Google Cloud Vertex AI 템플릿. 스페인·프랑스·네덜란드·이탈리아 팀이 참여했고 One of these discussions took 16 hours over the course of 3 days 였다. 스택 — Kubeflow Pipelines · MLflow · Copier · Backstage · Typer · Spark · PyTorch · TensorFlow · Diátaxis. 한계나 대가를 명시하지 않는다 — 문제를 다 풀었다는 서술로 끝나고 채택률·사용자 수 같은 수치도 없다(이 관찰은 이 사이트의 것이다)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 로 직접 돈을 받지 않는다. 남는 것은 엔지니어 시간이다 — 도구 값보다 줄어든 작업 시간이 크면 이긴다는 계산으로 ROI 를 냈다.",
+      "calc": [
+        {
+          "text": "가장 많이 쓴 10명의 한 달 202달러는 정액 도구 월 40달러의 약 5배다(202 ÷ 40 ≈ 5.1). 그래도 회사는 Claude Code 가 ROI 가 가장 좋다고 적는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사내 도구로 들일 때는 정액보다 종량이 비싸 보여도 같은 업무 기준으로 시간당 값을 다시 계산해 본다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "도구 후보를 고르고 → 엔지니어 77명이 4주 동안 실제 업무 165건을 작업 기록표에 적고 → 설문 · 포커스 그룹 · 사용량 · 비용을 모아 비교하고 → 이긴 도구를 전사에 배포하고 → 주기적으로 다시 잰다",
+      "kind": "앱 회사(사내 도구 평가)",
+      "steps": [
+        {
+          "name": "후보 선정",
+          "what": "당시 업계 선두이고 사내 비공식 시험에서 반응이 좋았던 셋(Cursor · Claude Code · GitHub Copilot)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        },
+        {
+          "name": "실제 업무 기록",
+          "what": "과제마다 추정 시간 · 실제 시간 · PR · 결과(전부 AI / 절반 / 수동 / 미완료) · 1~5점 평가를 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        },
+        {
+          "name": "비교",
+          "what": "설문 두 번 · 포커스 그룹 세 번 · 팀장 회의 네 번 · 도구의 사용량과 비용 자료를 묶어 본다",
+          "gate": "추정 대비 절감률 · 완료율 · 사용자 평점",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        },
+        {
+          "name": "배포와 재평가",
+          "what": "Claude Code 를 엔지니어 2,000명 넘는 조직에 배포하고 같은 방식의 평가를 주기적으로 하겠다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A pragmatic evaluation of software engineering AI tooling",
+              "url": "https://adevinta.com/techblog/a-pragmatic-evaluation-of-software-engineering-ai-tooling/",
+              "publisher": "Adevinta Tech Blog",
+              "date": "2026-03-09",
+              "summary": "남이 만든 AI 코딩 도구 셋을 자기 엔지니어의 실제 업무에 붙여 재고, 자의 한계를 첫머리에 적는다. 규모 — 소프트웨어 엔지니어 77명 · 실제 업무 165건 · 2025년 5~6월 4주간. 대상 셋을 고른 이유는 they were industry leaders at the time and had received positive feedback from many informal tests run by our engineers 다. 결과 — 추정 시간 대비 Claude Code 약 43% · Cursor 약 24% · GitHub Copilot 약 1%, 사용자 평가는 5점 만점에 4.2 / 3.6 / 2.8. 한계를 먼저 적는다 — Our results are based on assessment of experienced software engineers on how long a task should last, which can be subjective 이고 The study lasted only 1 month, hence long term effects are not measured. 그리고 요금제가 결과에 섞였다고 밝힌다 — Cursor and Github Copilot had a flat rate close to 40$ per user and month, while Claude Code consumption model was a 'pay as you go' 이고, 그래서 Claude Code will select which model to use depending on the complexity of the task while for Cursor and Github Copilot selects the less powerful models by default. 비교한 것이 도구인지 요금제인지가 섞여 있다는 뜻이다(재구성). 275 에서 원문을 다시 읽어 훨씬 많은 것이 나왔다. 규모가 더 구체적이다 — 엔지니어 77명 · 교차기능 스쿼드 14개, Each team was assigned to one of the three AI tools for the whole period. 과제는 만든 것이 아니라 원래 있던 것이다 — These tasks were pre-existing in the teams' backlogs, integrated into their plans, and not specifically chosen for the pilot. 사전에 적은 것 — 과제 설명과 유형(버그 수정·리팩터링·기능 개발·이관·문서·계획·도구) · 그 도구를 써 본 경험 수준 · 영역(백엔드·프런트·안드로이드·iOS·인프라·풀스택) · AI 없이 걸릴 것으로 본 시간 · 예상 PR 수정 횟수. 사후에 적은 것 — 실제 시간 · 실제 PR 수 · 결과(100% AI 완료 / 절반 / 수동 / 미완료) · 1~5점 평가. 지표는 추정 대비 절감률이고 긴 과제에 가중치를 더 준다. 전체 결과 — Claude Code 43% · 과제 44건 · 완료율 74% · 4.2점 / Cursor 24% · 59건 · 59% · 3.6점 / GitHub Copilot 1% · 54건 · 44% · 2.8점. 예상과 반대인 결과 — Large (>3 days) and medium (>1) tasks got the most benefit(각각 약 30%·24%). 경험이 이득을 가른다 — 중급 사용자가 첫 사용자보다 11배(47% 대 4%), 다만 Claude Code 만 그 격차가 없다. 주관과 객관이 어긋난 기록을 그대로 적는다 — Engineers that had Github Copilot assigned mentioned that the productivity result of ~1% did not reflect their experience, and that the tool actually was very helpful for them. 결과의 원인까지 파고든다 — Claude Code selected the most powerful models 60 times more than the other tools 이고 토큰 소비도 60배였다. 실제 비용 — Our 10 users with the highest consumption spent $202 in Claude Code during the month. 마찰도 적는다 — 엔지니어의 50% 넘게가 IntelliJ·Xcode 를 쓰는데 Cursor 는 VSCode 포크라 temporary learning curve 가 생겼고, Claude Code 는 CLI 뿐이라 Many users did not want to use Claude Code in the beginning 였다가 써 보고 만족했다. 오차 원인을 부록에 다섯 개 적는다 — 계획 오류와 추정 편향이 이득을 부풀린다 · 코드 리뷰·권한·빌드 같은 비코딩 오버헤드가 지표를 왜곡한다 · 과제 이질성 · 팀 구성 차이 · 긴 과제 가중. 완화책도 적는다 — 63% 가 이미 갖고 있던 GitHub Copilot 을 대조군으로 두고, 과제 유형·영역·경험별로 층화 분석하고, 상위 5% 긴 과제를 빼고도 방향이 같은지 확인했다. 결정 — Claude Code had the best ROI and integrates best within Adevinta workflows 라 엔지니어 2,000명 넘는 조직에 배포하기로 했다. 그리고 이 파일럿의 진짜 값을 스스로 적는다 — Building the capability to independently and rapidly evaluate, first hand, emerging AI tooling and generate reliable, evidence based results is ultimately more valuable than identifying a short term winner."
+            }
+          ]
+        }
+      ],
+      "people": "사람이 업무를 고르고 결과를 판정한다. AI 도구는 작업을 대신하고 그 몫이 기록표로 재진다.",
+      "cadence": "파일럿 4주, 이후 주기적 재평가"
+    }
+  }
 }

@@ -5,7 +5,113 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "FASTALERT · NewsDigest 의 판단 모델은 여전히 공개되지 않았고, 사내 도구에서는 Workers AI 의 gpt-oss-120b 로 기사 관련성을 판정하고 업무에는 Claude 를 쓴다",
+    "agent": {
+      "type": "리스크 정보 검지(FASTALERT) + 속보 가치 판단(NewsDigest)",
+      "loop": "SNS·공개 데이터 수집 → AI 가 재해·사건 여부와 보도 가치를 판단 → 법인 고객과 앱 사용자에게 보낸다",
+      "harness": "공개 안 됨",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "JX通信社 - JX PRESS Corp.",
+          "url": "https://jxpress.net/",
+          "publisher": "JX通信社",
+          "summary": "'빅데이터와 테크놀로지로 만드는 새로운 보도 기관' — 전국 대부분의 보도 기관에 속보 · 데이터 저널리즘 솔루션, 소비자에게 뉴스 속보 앱. FASTALERT: 빅데이터(SNS 등)에서 재해 · 사고 · 사건 리스크 정보를 실시간 검지 · 배신하는 법인 SaaS(보도 기관 점유율 No.1, 기업 · 정부 · 지자체, 1 개월 무료 데모). NewsDigest: AI 가 보도 가치를 판단해 속보 · 사건 · 재해 정보를 보내는 앱(500 만 DL+). 정세 조사: 독자 '클라우드 RDD 방식' 자동 전화 조사. API · 시스템 통합 고객용 긴급 연락 창구."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "공개 안 됨",
+        "role": "리스크 검지 · 보도 가치 판단(제품 핵심) — 모델은 공개되지 않았다",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "gpt-oss-120b(Cloudflare Workers AI)",
+        "role": "사내 Slack 봇에서 자사 관련 기사인지 판정 · 도구 호출",
+        "origin": "OpenAI 의 공개 가중치 모델을 Cloudflare Workers AI 로 부른다. llama-3.3-70b 에서 정확도 문제로 옮겼다",
+        "kind": "external",
+        "provider": "OpenAI(모델) · Cloudflare(실행)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Cloudflare Workers は AI 搭載の Slack ボットを簡単に作れていいぞ",
+            "url": "https://tech.jxpress.net/entry/2026/07/13/113000",
+            "publisher": "JX通信社エンジニアブログ",
+            "date": "2026-07-13",
+            "summary": "RSS 로 들어오는 자사 관련 기사 알림의 61% 가 오검지여서, Cloudflare Workers 위에 LLM 으로 기사 관련성을 판정한 뒤 Slack 에 올리는 봇을 만들었다. Workers AI 에서 처음엔 llama-3.3-70b 를 썼지만 도구 호출 정확도가 낮아(간이 검증 합격률 13%) gpt-oss-120b(87%, 중앙값 2.2초)로 옮겼다. qwen3-30b 는 치명적 실패 1회로, kimi-k2.6 은 비싸서(100만 토큰당 0.95/4.00달러) 쓰지 않았다."
+          }
+        ]
+      },
+      {
+        "name": "Claude",
+        "role": "업무 전반 — MCP 로 사내 CMS 기사 갱신 등",
+        "origin": "Anthropic 의 Claude 를 쓴다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Cloudflare AccessとClaude Artifactで作る、AI時代のCMSを考えてみた",
+            "url": "https://tech.jxpress.net/entry/2026/08/28/122255",
+            "publisher": "JX通信社エンジニアブログ",
+            "date": "2026-08-28",
+            "summary": "NewsDigest 앱 공지용 WordPress 를 자체 헤드리스 CMS 로 바꿨다. 요건에 Claude 같은 AI 도구에서 MCP 로 접근할 수 있을 것을 넣었다. JX通信社는 업무에 Claude 를 쓰고 있어, 사람이 관리 화면을 열지 않고 AI 가 기사를 고치게 하는 구조를 노렸다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "수집 → 분류 → 사람 확인 → 배신 순으로 두고 모델은 분류 자리에 둔다(사이트의 해석)",
+      "작은 사내 봇은 서버리스 LLM 실행(예: Workers AI)으로 만들고, 모델은 도구 호출 합격률 · 지연 · 값을 직접 재서 고른다"
+    ],
+    "money": {
+      "unit": "법인 구독 + 앱",
+      "price": [
+        {
+          "text": "FASTALERT 를 보도 기관·기업·정부·지자체에 구독으로 판다(1개월 무료 데모). 요금은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "JX通信社 - JX PRESS Corp.",
+              "url": "https://jxpress.net/",
+              "publisher": "JX通信社",
+              "summary": "'빅데이터와 테크놀로지로 만드는 새로운 보도 기관' — 전국 대부분의 보도 기관에 속보 · 데이터 저널리즘 솔루션, 소비자에게 뉴스 속보 앱. FASTALERT: 빅데이터(SNS 등)에서 재해 · 사고 · 사건 리스크 정보를 실시간 검지 · 배신하는 법인 SaaS(보도 기관 점유율 No.1, 기업 · 정부 · 지자체, 1 개월 무료 데모). NewsDigest: AI 가 보도 가치를 판단해 속보 · 사건 · 재해 정보를 보내는 앱(500 만 DL+). 정세 조사: 독자 '클라우드 RDD 방식' 자동 전화 조사. API · 시스템 통합 고객용 긴급 연락 창구."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "수집·분류 인프라",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "사내 봇에서 검토한 kimi-k2.6 은 100만 토큰당 입력 0.95달러 · 출력 4.00달러라 비싸서 뺐다. Workers AI 는 무료 범위가 있다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cloudflare Workers は AI 搭載の Slack ボットを簡単に作れていいぞ",
+              "url": "https://tech.jxpress.net/entry/2026/07/13/113000",
+              "publisher": "JX通信社エンジニアブログ",
+              "date": "2026-07-13",
+              "summary": "RSS 로 들어오는 자사 관련 기사 알림의 61% 가 오검지여서, Cloudflare Workers 위에 LLM 으로 기사 관련성을 판정한 뒤 Slack 에 올리는 봇을 만들었다. Workers AI 에서 처음엔 llama-3.3-70b 를 썼지만 도구 호출 정확도가 낮아(간이 검증 합격률 13%) gpt-oss-120b(87%, 중앙값 2.2초)로 옮겼다. qwen3-30b 는 치명적 실패 1회로, kimi-k2.6 은 비싸서(100만 토큰당 0.95/4.00달러) 쓰지 않았다."
+            }
+          ]
+        }
+      ],
+      "margin": "공개 자료로는 판단할 수 없다.",
+      "calc": [],
+      "build": []
+    }
+  },
   "domain": "jxpress.net",
   "one_liner": "'보도의 기계화' 를 내건 보도 벤처 — 재해 · 사건 리스크 검지 SaaS FASTALERT 와 속보 앱 NewsDigest. 쌓인 BigQuery · 감시 비용을 숫자로 줄이고, 앱을 멈추지 않고 AWS 에서 GCP 로 옮기고, 기상청 XML 의 EventID · 취소 전문을 틀리지 않게 다룬다",
   "business_model": "JX通信社 는 **'빅데이터와 테크놀로지로 만드는 새로운 보도 기관'** 을 내건 보도 벤처다. 사람 손으로 하던 정보 수집 · 취재를 기계화해 **보도 기관 · 기업 · 정부 · 지자체**에 판다. 주력은 **FASTALERT** — SNS 등 빅데이터에서 **재해 · 사고 · 사건 리스크 정보를 실시간 검지 · 배신**하는 법인 SaaS 로, 보도 기관 점유율 No.1 을 내건다(1 개월 무료 데모 → 계약). 소비자 쪽은 AI 가 보도 가치를 판단해 속보 · 재해 정보를 보내는 앱 **NewsDigest**(500 만 DL+), 그리고 자동 전화로 여론을 조사하는 **정세 조사**(클라우드 RDD 방식). 기상청 XML 을 가공해 돌려주는 **API · 시스템 통합**도 한다(日本テレビ 와 공동 개발한 기상 · 방재 사이트).\n\n기술 블로그는 **적은 인원으로 여러 클라우드를 싸고 안전하게 굴리는 법**이 두드러진다. Datalake/DWH/Datamart 3 층으로 중복 보관해 불어난 **BigQuery 스토리지를 물리 바이트 과금으로** 데이터셋별 손익을 따져 바꾸고, AWS · Google Cloud 를 횡단 감시하는 **Datadog 비용을 지표 수집 쪽까지 합쳐 60% 이상** 줄이고, NewsDigest API 를 **도메인 · 앱 수정 없이 무중단으로 AWS → GCP** 로 옮겼다. 재해 정보 쪽에서는 **기상청 XML 의 EventID · 발표 순서 · 취소 전문**을 정확히 다루는 것이 핵심이다.",
@@ -143,7 +249,72 @@
       ],
       "features": [
         "cloud-cost-program"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/jxpress/datadog-cost-breakdown.webp",
+          "caption": "**전: 비용 내역** — Datadog 청구서 밖의 CloudWatch · Cloud Monitoring 지표 수집 비용이 절반 넘게 차지했다",
+          "source": {
+            "title": "Datadogとクラウドの費用を見直し、60%以上費用を削減した話",
+            "url": "https://tech.jxpress.net/entry/2025/02/03/150719",
+            "publisher": "JX通信社",
+            "date": "2025-02-03",
+            "summary": "FASTALERT 등을 AWS · Google Cloud 로 구축, Datadog 은 양쪽 횡단 감시가 주용도. 엔저 · 시스템 증가로 비용 증가. Datadog 청구서만이 아니라 지표를 끌어오는 클라우드 비용까지 합산: 서버리스 과금 30%(Invocations 16 · App Instances 14), CloudWatch GetMetricData 29%, Cloud Monitoring API 24%, Synthetics 11%. 대책: 감시할 Cloud Run 서비스만 service_name 필터, CloudWatch 폴링(10 분) 대상을 일본 리전 · 중요 서비스 · datadog:enabled 태그로 한정, Cloud Monitoring(5 분 폴링, 프로젝트당 약 1 만 엔/월) 서비스 · 프로젝트 한정. 60% 이상 절감."
+          }
+        },
+        {
+          "src": "/reveng/img/jxpress/datadog-serverless-cost-drop.webp",
+          "caption": "**후: 서버리스 감시 비용** — 11월 설정 변경 뒤 10~12월 월액이 계단식으로 줄었다",
+          "source": {
+            "title": "Datadogとクラウドの費用を見直し、60%以上費用を削減した話",
+            "url": "https://tech.jxpress.net/entry/2025/02/03/150719",
+            "publisher": "JX通信社",
+            "date": "2025-02-03",
+            "summary": "FASTALERT 등을 AWS · Google Cloud 로 구축, Datadog 은 양쪽 횡단 감시가 주용도. 엔저 · 시스템 증가로 비용 증가. Datadog 청구서만이 아니라 지표를 끌어오는 클라우드 비용까지 합산: 서버리스 과금 30%(Invocations 16 · App Instances 14), CloudWatch GetMetricData 29%, Cloud Monitoring API 24%, Synthetics 11%. 대책: 감시할 Cloud Run 서비스만 service_name 필터, CloudWatch 폴링(10 분) 대상을 일본 리전 · 중요 서비스 · datadog:enabled 태그로 한정, Cloud Monitoring(5 분 폴링, 프로젝트당 약 1 만 엔/월) 서비스 · 프로젝트 한정. 60% 이상 절감."
+          }
+        },
+        {
+          "src": "/reveng/img/jxpress/aws-gmd-metrics-drop.webp",
+          "caption": "**AWS 지표 수 일별** — 안 쓰는 리전 · 취득 대상 지표를 지우자 GMD-Metrics 사용량이 크게 떨어졌다",
+          "source": {
+            "title": "Datadogとクラウドの費用を見直し、60%以上費用を削減した話",
+            "url": "https://tech.jxpress.net/entry/2025/02/03/150719",
+            "publisher": "JX通信社",
+            "date": "2025-02-03",
+            "summary": "FASTALERT 등을 AWS · Google Cloud 로 구축, Datadog 은 양쪽 횡단 감시가 주용도. 엔저 · 시스템 증가로 비용 증가. Datadog 청구서만이 아니라 지표를 끌어오는 클라우드 비용까지 합산: 서버리스 과금 30%(Invocations 16 · App Instances 14), CloudWatch GetMetricData 29%, Cloud Monitoring API 24%, Synthetics 11%. 대책: 감시할 Cloud Run 서비스만 service_name 필터, CloudWatch 폴링(10 분) 대상을 일본 리전 · 중요 서비스 · datadog:enabled 태그로 한정, Cloud Monitoring(5 분 폴링, 프로젝트당 약 1 만 엔/월) 서비스 · 프로젝트 한정. 60% 이상 절감."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "AWS · GCP 청구 내보내기를 BigQuery 한 곳에 모음",
+          "SKU 마다 기능 · 사업 주석을 단 표로 일별 집계 → Slack 알림",
+          "데이터셋별 논리/물리 바이트를 INFORMATION_SCHEMA 로 비교해 전환 손익 시산",
+          "이득인 데이터셋만 ALTER SCHEMA 로 물리 과금 전환 · 타임트래블 단축",
+          "Datadog 연동의 수집 대상 서비스 · 지표를 필요한 것만 남김"
+        ],
+        "needs": [
+          "BigQuery",
+          "Cloud Billing export",
+          "AWS CUR",
+          "Datadog",
+          "Slack Webhook"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 BigQuery 비용 계산 · 파티션으로 스캔을 줄이는 글(개인 블로그 · 메가존소프트)이 있다. 그러나 논리 → 물리 스토리지 과금 전환 손익을 데이터셋별로 시산한 공개 사례는 찾지 못했다.",
+          "examples": [
+            "메가존소프트"
+          ]
+        },
+        "decide": [
+          "주석 체계(기능 · 사업 축)",
+          "전환 기준 압축률",
+          "14일 재변경 불가를 감안한 전환 순서"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "앱을 멈추지 않고 AWS 에서 Google Cloud 로 — API · DB 무중단 이행",
@@ -189,7 +360,84 @@
       ],
       "features": [
         "aws-to-gcp-no-downtime"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/jxpress/gcp-clb-infra.png",
+          "caption": "**이행 뒤 구성** — 앱 요청을 Cloud Load Balancing 이 받아 백엔드로 보낸다",
+          "source": {
+            "title": "APIをダウンタイムなしでAWSからGCPに引越しました",
+            "url": "https://tech.jxpress.net/entry/2023/03/09/112758",
+            "publisher": "JX通信社",
+            "date": "2023-03-09",
+            "summary": "NewsDigest 모바일 앱 API 를 AWS → GCP(회사 방침 · 관리형 서비스). 제약: 도메인 불변 · 무중단 · 앱 수정 없음 · 서버 팀이 낮에 완결. Cloud Load Balancing 앞단 — Google 관리형 인증서는 트래픽을 받아야 활성화되므로 먼저 셀프 관리형(Let's Encrypt · Certbot TXT 검증)을 붙여 전환하고 뒤에서 관리형을 활성화한 뒤 셀프 관리형 제거. /etc/hosts 로 사전 HTTPS 확인. 기존 도메인이 CloudFront 로 CNAME 이라 A 레코드를 못 두므로 새 도메인에 A 레코드 → 기존 도메인에 가중 CNAME(초기 10%) — 문제 시 0 으로 되돌림. 실제로 이행 뒤 비용이 커 한 번 AWS 로 되돌리기도."
+          }
+        },
+        {
+          "src": "/reveng/img/jxpress/domain-before.webp",
+          "caption": "**전: 도메인 구성** — 앱은 Route53 → CloudFront 로 api 도메인을 부른다",
+          "source": {
+            "title": "APIをダウンタイムなしでAWSからGCPに引越しました",
+            "url": "https://tech.jxpress.net/entry/2023/03/09/112758",
+            "publisher": "JX通信社",
+            "date": "2023-03-09",
+            "summary": "NewsDigest 모바일 앱 API 를 AWS → GCP(회사 방침 · 관리형 서비스). 제약: 도메인 불변 · 무중단 · 앱 수정 없음 · 서버 팀이 낮에 완결. Cloud Load Balancing 앞단 — Google 관리형 인증서는 트래픽을 받아야 활성화되므로 먼저 셀프 관리형(Let's Encrypt · Certbot TXT 검증)을 붙여 전환하고 뒤에서 관리형을 활성화한 뒤 셀프 관리형 제거. /etc/hosts 로 사전 HTTPS 확인. 기존 도메인이 CloudFront 로 CNAME 이라 A 레코드를 못 두므로 새 도메인에 A 레코드 → 기존 도메인에 가중 CNAME(초기 10%) — 문제 시 0 으로 되돌림. 실제로 이행 뒤 비용이 커 한 번 AWS 로 되돌리기도."
+          }
+        },
+        {
+          "src": "/reveng/img/jxpress/weighted-cname.webp",
+          "caption": "**가중 CNAME** — 기존 도메인 아래 CloudFront 와 GCP 새 도메인을 가중치로 나눠 조금씩 옮긴다",
+          "source": {
+            "title": "APIをダウンタイムなしでAWSからGCPに引越しました",
+            "url": "https://tech.jxpress.net/entry/2023/03/09/112758",
+            "publisher": "JX通信社",
+            "date": "2023-03-09",
+            "summary": "NewsDigest 모바일 앱 API 를 AWS → GCP(회사 방침 · 관리형 서비스). 제약: 도메인 불변 · 무중단 · 앱 수정 없음 · 서버 팀이 낮에 완결. Cloud Load Balancing 앞단 — Google 관리형 인증서는 트래픽을 받아야 활성화되므로 먼저 셀프 관리형(Let's Encrypt · Certbot TXT 검증)을 붙여 전환하고 뒤에서 관리형을 활성화한 뒤 셀프 관리형 제거. /etc/hosts 로 사전 HTTPS 확인. 기존 도메인이 CloudFront 로 CNAME 이라 A 레코드를 못 두므로 새 도메인에 A 레코드 → 기존 도메인에 가중 CNAME(초기 10%) — 문제 시 0 으로 되돌림. 실제로 이행 뒤 비용이 커 한 번 AWS 로 되돌리기도."
+          }
+        },
+        {
+          "src": "/reveng/img/jxpress/db-dms-start.webp",
+          "caption": "**DB 이행** — DMS 로 GCP 쪽 레플리카를 만들어 읽기부터 옮기고 쓰기는 공지한 짧은 정지로",
+          "source": {
+            "title": "ダウンタイムを抑えてAWSからGoogle Cloudにデータベースを移行したはなし",
+            "url": "https://tech.jxpress.net/entry/gcp_database_migration",
+            "publisher": "JX通信社",
+            "date": "2023-07-13",
+            "summary": "Aurora MySQL 5.7 글로벌 DB(리전 장애 대비) → Cloud SQL 핫 스탠바이 멀티 리전. 이유는 비용 중심의 종합 판단 + BigQuery 데이터 기반과의 연계. 성능이 걱정돼 기존 Locust 시나리오로 Aurora 대 Cloud SQL 응답 시간 비교(손색없음) · 복제 지연도 허용 범위. 전제: 리스크 정보 서비스라 다운타임 최소, 초당 쓰기가 많아 짧은 쓰기 정지는 허용(뉴스 수집은 큐 경유라 누락 없음), 주 기능은 읽기 레플리카에서, DB 수백 GB, 앱은 AWS VPC 에 남김. 방침: DMS 로 Cloud SQL 레플리카 → 읽기 계통 먼저 무중단 전환 → 공지한 점검 시간에 쓰기 계통 전환, AWS↔GCP HA VPN(Terraform). Route 53 에 읽기 · 쓰기용 도메인(CNAME)을 두어 재배포 없이 전환(연결 유지 시 주기적 재접속 필요). DMS: dump 시작 때 약 5 분 쓰기 정지, 약 100GB/시간, 접속 사용자는 동기화 안 돼 콘솔에서 이식(root 권한 수정 필요), 프로모트 때 약 5 분. DMS 관리 중엔 레플리카를 못 만들어 이행 뒤 구축, 다른 리전 레플리카도."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Locust 로 옛 DB 와 새 DB 응답 · 복제 지연 비교",
+          "AWS ↔ GCP VPN(Terraform)과 읽기/쓰기 DB 도메인 분리",
+          "DMS 레플리카로 읽기 계통 먼저 전환",
+          "새 도메인 A 레코드 + 기존 도메인 가중 CNAME 10% → 100%",
+          "되돌리기 절차(가중치 0)를 먼저 연습"
+        ],
+        "needs": [
+          "Route 53",
+          "Cloud Load Balancing",
+          "AWS DMS",
+          "Cloud SQL",
+          "Terraform",
+          "Locust"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "LG CNS 가 대한항공 전사 IT 시스템을 퍼블릭 클라우드로 전환했고(지디넷코리아), CDC 기반 무중단 데이터 이행 기고(데이터넷)도 있다. 다만 AWS → Google Cloud 로 앱 · DB 를 가중 DNS 로 무중단 이행한 국내 공개 사례는 못 봤다.",
+          "examples": [
+            "LG CNS"
+          ]
+        },
+        "decide": [
+          "쓰기 정지 시간과 공지 방법",
+          "인증서를 셀프 관리형으로 둘 기간",
+          "이행 뒤 비용이 커질 때 되돌릴 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소",
@@ -213,7 +461,38 @@
       ],
       "features": [
         "jma-xml-event-cancel"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "기상청 고빈도(지진 · 화산) Atom 피드 PULL 수집기",
+          "진원 · 진도 정보 등 2~3종 전문 파서부터",
+          "EventID 로 전문을 묶는 테이블과 최신판 뷰",
+          "취소 전문이 오면 그 EventID 를 되돌리는 처리",
+          "묶인 결과를 JSON API · Webhook 으로 제공"
+        ],
+        "needs": [
+          "Python 또는 Go",
+          "PostgreSQL",
+          "XML 파서",
+          "기상청 방재정보 XML"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "한국은 기상청이 지진 통보를 공공데이터포털 API 로 주고, 기상청 '날씨알리미' 앱과 행정안전부 '안전디딤돌' 앱이 재난 정보를 전한다. 다만 민간 뉴스 앱이 전문을 EventID 로 묶고 취소 전문을 되돌리는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "기상청 날씨알리미",
+            "안전디딤돌"
+          ]
+        },
+        "decide": [
+          "어느 전문 종류부터 다룰지",
+          "취소 뒤 고객에게 알리는 방식",
+          "재처리 · 순서 뒤바뀜 처리 — 글에 세부 없음"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1531,6 +1810,95 @@
       "url": "https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml",
       "publisher": "気象庁",
       "summary": "지진 · 화산 고빈도 Atom 피드 — 항목마다 전문 종류 제목(예: 津波警報・注意報・予報a), 전문 XML 링크, 갱신 시각, 한 줄 내용. 이용 규약 링크 포함."
+    },
+    {
+      "title": "Cloudflare Workers は AI 搭載の Slack ボットを簡単に作れていいぞ",
+      "url": "https://tech.jxpress.net/entry/2026/07/13/113000",
+      "publisher": "JX通信社エンジニアブログ",
+      "date": "2026-07-13",
+      "summary": "RSS 로 들어오는 자사 관련 기사 알림의 61% 가 오검지여서, Cloudflare Workers 위에 LLM 으로 기사 관련성을 판정한 뒤 Slack 에 올리는 봇을 만들었다. Workers AI 에서 처음엔 llama-3.3-70b 를 썼지만 도구 호출 정확도가 낮아(간이 검증 합격률 13%) gpt-oss-120b(87%, 중앙값 2.2초)로 옮겼다. qwen3-30b 는 치명적 실패 1회로, kimi-k2.6 은 비싸서(100만 토큰당 0.95/4.00달러) 쓰지 않았다."
+    },
+    {
+      "title": "Cloudflare AccessとClaude Artifactで作る、AI時代のCMSを考えてみた",
+      "url": "https://tech.jxpress.net/entry/2026/08/28/122255",
+      "publisher": "JX通信社エンジニアブログ",
+      "date": "2026-08-28",
+      "summary": "NewsDigest 앱 공지용 WordPress 를 자체 헤드리스 CMS 로 바꿨다. 요건에 Claude 같은 AI 도구에서 MCP 로 접근할 수 있을 것을 넣었다. JX通信社는 업무에 Claude 를 쓰고 있어, 사람이 관리 화면을 열지 않고 AI 가 기사를 고치게 하는 구조를 노렸다."
+    }
+  ],
+  "signature": {
+    "name": "틀리면 안 되는 재해 전문을 다루기 쉬운 API 로 (기상청 XML 묶음 · 취소)",
+    "what": "기상청 방재 XML 을 받아 종류별로 읽고, 14자리 EventID 로 같은 지진의 전문을 묶고, 오보 취소 전문은 DB 롤백으로 되돌려 가공 API 로 내보낸다. 방송사 방재 사이트와 자사 서비스가 이 결과를 그대로 쓰므로 'API · 시스템 통합' 매출에 직접 닿는다.",
+    "domain": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소",
+    "proof": [
+      {
+        "text": "방송사 방재 사이트와 사내 서비스가 이 가공 전문을 쓴다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "気象庁XMLを正しく扱いたい！",
+            "url": "https://tech.jxpress.net/entry/2024/07/29/090000",
+            "publisher": "JX通信社",
+            "date": "2024-07-29",
+            "summary": "日本テレビ와 공동 개발한 '日テレ気象・防災サイト' 등 사내에서 기상청 방재 정보 XML(PULL 형)을 폭넓게 사용. 수십 종 전문마다 형식 · 사양 · 발표 조건 · 순서가 다르다 — 지진 · 쓰나미만 13 종(쓰나미 경보 · 진도 속보 · 진원 · 진원진도 · 장주기 지진동 등). 같은 지진은 14 자리 EventID 로 묶는다(전진 · 본진 · 여진은 다른 ID, 쓰나미 정보는 여러 ID). 드물게 오보 → 취소 전문(2024-01-01 노토 진도 7 오보 취소 사례) — DB 에 저장했다면 롤백 처리 필요. 기상청 XML 을 다루기 쉬운 형식으로 가공해 돌려주는 API 를 제공."
+          }
+        ]
+      },
+      {
+        "text": "이 API 로 얼마를 버는지 · 고객 수는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "PUSH 종료 뒤 고빈도 Atom 피드를 PULL",
+        "detail": "새 전문 링크를 놓치지 않게 주기적으로 받는다",
+        "domain": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소"
+      },
+      {
+        "name": "전문 종류별 파서",
+        "detail": "수십 종 XML 의 형식 · 발표 조건 · 순서 차이를 종류마다 따로 다룬다",
+        "domain": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소"
+      },
+      {
+        "name": "EventID 로 묶기 · 취소 전문은 롤백",
+        "detail": "한 지진의 여러 전문을 하나로 보고 오보(2024-01-01 노토 진도 7)를 되돌린다",
+        "domain": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소"
+      },
+      {
+        "name": "다루기 쉬운 가공 API",
+        "detail": "방송사 · 자사 서비스가 XML 사양을 몰라도 되게"
+      }
+    ],
+    "point": "속보의 값은 **빠름보다 틀리지 않음**이다 — 취소까지 설계에 넣은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "쌓이기만 하는 데이터와 감시 비용을 줄인다 — BigQuery 물리 과금 · Datadog 지표 수집",
+      "problem": "데이터 3층 중복 보관과 Datadog 지표 수집 비용이 엔저와 함께 불어났다",
+      "solution": "BigQuery 물리 바이트 과금 전환 · 타임트래블 단축, Datadog 지표 수집 범위 축소",
+      "change": "Datadog · 클라우드 비용 60% 이상 절감 (회사 글)",
+      "revenue": "이익률 ↑",
+      "stream": "FASTALERT 구독(법인)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "앱을 멈추지 않고 AWS 에서 Google Cloud 로 — API · DB 무중단 이행",
+      "problem": "배포된 앱의 API 도메인을 못 바꾸는 채 AWS 에서 GCP 로 옮겨야 한다",
+      "solution": "셀프 관리형 인증서 + 가중 CNAME 10% 단계 이행, DB 는 DMS 레플리카로",
+      "change": "무중단 이행 · 즉시 되돌림 가능",
+      "revenue": "NewsDigest 이용 유지",
+      "stream": "NewsDigest(소비자 앱)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "기상청 전문을 틀리지 않게 — 지진 · 쓰나미 XML 의 묶음과 취소",
+      "problem": "기상청 XML 은 수십 종에 취소 전문까지 있어 틀리기 쉽다",
+      "solution": "EventID 묶기 · 취소 롤백 · 가공 API",
+      "change": "방송사 방재 사이트가 그대로 쓰는 신뢰할 수 있는 재해 정보",
+      "revenue": "API · 시스템 통합 매출",
+      "stream": "API · 시스템 통합 · 정세 조사",
+      "confidence": "inferred"
     }
   ]
 }

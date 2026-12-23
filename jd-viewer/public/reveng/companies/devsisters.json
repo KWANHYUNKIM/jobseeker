@@ -6,7 +6,7 @@
   "category": "게임",
   "status": "in_progress",
   "hold_reason": "수익원 '애니메이션·라이선싱' 에 이을 시스템 자료를 두 번 찾아 두 번 다 없었다(2026-09-26 — tech.devsisters.com RSS 전체 약 70편, 다시 웹 검색에서 채용·기업 소개 페이지뿐). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 라이선싱·굿즈·IP 관리 시스템 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "devsisters.com",
   "one_liner": "쿠키런 IP 하나로 게임 열 개를 굴리는 회사 — 게임별로 가른 로그를 lag 으로 늘려 흘려보내고, 지표는 쿼리가 아니라 정의를 고친다",
   "business_model": "**2007년 설립**, **쿠키런 IP** 하나를 중심으로 게임 열 개 가까이를 서비스한다 — 오븐브레이크·킹덤·마녀의 성·모험의 탑·클래식·브레이버스 카드 게임·다키스트 나이트(VR)·퍼즐 월드·오븐스매시·크럼블. **누적 이용자 3억 명 이상**, 글로벌 오피스 4개, 개발 스튜디오 3개.\n\n돈은 **게임에서** 번다. **영업수익**이 게임 한 편으로 크게 흔들린다 — 2020년 약 705억 원에서 **쿠키런: 킹덤**이 나온 **2021년 약 3,693억 원**으로 뛰었고, 2023년 약 1,611억 원까지 내려갔다가 **2025년 약 2,956억 원**으로 올라왔다. 게임별·결제 방식별 비중은 공개 표에 없다.\n\n모바일에서 **PC·콘솔·VR** 로, 그리고 **애니메이션·라이선싱**으로 넓히는 중이다(로블록스 '쿠키런: 카드 컬렉션', 카드 게임 유럽 진출).",
@@ -106,7 +106,35 @@
       ],
       "features": [
         "lag-not-cpu"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 topic 하나를 읽어 검증 · 게임별 topic 으로 가르는 Kafka Streams 앱",
+          "쿠버네티스 Deployment 로 배포",
+          "KEDA Kafka scaler 를 consumer lag 기준으로",
+          "예고된 급증 시각에 cron trigger",
+          "lag · 처리량 대시보드"
+        ],
+        "needs": [
+          "Kafka",
+          "Kafka Streams(Java/Kotlin)",
+          "Kubernetes",
+          "KEDA",
+          "Prometheus · Grafana"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "lagThreshold 값",
+          "partition 수와 최대 replica(나누어떨어지게)",
+          "급증 시각과 미리 늘릴 크기"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "데브시스터즈 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "지표 정의를 한곳에 둔다",
@@ -145,7 +173,32 @@
       ],
       "features": [
         "metric-view-over-silver"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본을 정제한 Silver 테이블 + 정상 유저 같은 flag",
+          "핵심 지표 5개를 measure · dimension 으로 YAML 정의",
+          "대시보드를 그 정의만 읽게 바꾼다",
+          "자주 쓰는 조합 미리 집계",
+          "에이전트 · SQL 도 같은 정의를 읽게"
+        ],
+        "needs": [
+          "Databricks Unity Catalog Metric View 또는 dbt Semantic Layer",
+          "SQL 웨어하우스"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "어떤 지표부터 옮길지",
+          "정의 변경 리뷰 절차",
+          "잘못된 합산을 막는 규칙"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "데브시스터즈 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23).",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -938,5 +991,199 @@
       "date": "2026-09-18",
       "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "밀린 양으로 늘고 줄어드는 게임 로그 파이프라인 (Kafka Streams + KEDA)",
+    "what": "쿠키런 게임들의 로그를 검증 · 변환해 게임별 topic 으로 가르는 Log Transformer 를 EC2 72대 고정에서 쿠버네티스로 옮겼다. CPU 가 아니라 consumer lag 총량으로 replica 를 정하고, 자정 급증은 cron 으로 미리 늘린다. 게임 매출 분석 · 운영의 바탕이 되는 로그를 피크 고정비 없이 받아 내므로 데브시스터즈 기술 가운데 돈에 가장 가깝다.",
+    "domain": "게임 로그를 게임별로 갈라 흘려보낸다",
+    "proof": [
+      {
+        "text": "쿠버네티스로 옮기며 **비용 80% 절감**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Kafka Streams를 k8s로 옮기며 얻은 스케일링 설계: 비용 80% 절감까지",
+            "url": "https://tech.devsisters.com/posts/kafka-streams-keda-scaling",
+            "publisher": "데브시스터즈",
+            "date": "2026-09-03",
+            "summary": "데이터엔지니어링셀이 **Log Transformer**(여러 Kafka topic 의 원본 로그를 검증·변환해 **게임별 topic 으로 다시 produce** 하는 Kafka Streams 앱)를 EC2 에서 쿠버네티스로 옮긴 기록이다. 전에는 **c6g.2xlarge 72대** — ASG 에 cron 스케줄로 36↔72대를 오가게 했지만 **불안정해 피크 기준 72대로 고정**했고, 바꾸려면 사람이 ASG 를 고쳤고, Spinnaker 배포는 단계가 많아 느렸다. 먼저 **source topic 별로 앱을 나눠** 스케일·장애·배포를 topic 단위로 격리했다. **첫 시도(CPU 기반 HPA)는 실패했다** — Kafka Streams 는 partition 을 task 로 묶어 스레드 수에 비례해 나누는데, **task 수가 스레드 수로 나누어떨어지지 않으면** 일부 consumer 가 더 받아 CPU 100% 인데 **평균은 목표 아래**라 HPA 가 반응하지 않는다(어떤 할당 전략에도 남는 편차). CPU 평균은 부하가 고르게 퍼진다는 전제에서만 맞는 지표다. 그래서 **consumer lag** 으로 스케일한다 — HPA external metric 은 **lag 을 내보내는 metrics adapter 를 따로 운영**해야 해 **KEDA** 를 들였다(lagThreshold 로 replica 당 몫, replica 는 partition 수를 넘지 않는다). 개발 환경 topic 은 **scale-to-zero** 로 유휴 비용을 없애고 운영은 최소 replica 를 둔다. 특정 partition 에 몰리면 replica 로는 안 풀리니 partition 설계를 다시 봐야 한다고 적는다. **자정**에 일일 미션·출석 초기화로 로그가 한꺼번에 쏟아지면 lag 기반은 늦는다(pod ready·rebalance·JVM 워밍업) — **cron trigger 로 미리** 늘린다. **pod 당 스레드를 늘려** JVM 오버헤드와 rebalance 를 줄였다. 결과: EC2 대비 **인프라 비용 80% 이상 절감.** **pod 당 스레드를 늘린다** — pod 1대에 스레드 1개면 JVM 기동 오버헤드가 pod 수만큼 늘고 재시작·롤링 배포·축출이 곧 rebalance 가 된다. `num.stream.threads` 로 전체 consumer 스레드 수는 그대로 두고 pod 수만 줄인다. 대가로 **pod 1대의 장애 영향이 커져** 스레드 수를 무한정 늘리지 않고 **스레드당 CPU 1코어**(보수적)로 맞춘다 — 그래야 'pod 1대가 흡수하는 lag' 이 예측 가능해진다. 결과 표: 스케일링 72대 고정 → 자동(lag + cron), 비용 24시간 고정 → 트래픽 비례(**새벽에는 2대까지** 준다), 게임 추가는 인스턴스 증설 → **Helm 값 추가**, 배포는 Spinnaker → **ArgoCD**. '80% 는 현재 트래픽 패턴의 결과이고 핵심은 리소스가 패턴을 따라 움직인다는 것.' **남은 과제**: KEDA 의 `ensureEvenDistributionOfPartitions` 는 partition÷replica 만 보는데 실제로 partition 을 나눠 갖는 것은 **스레드**라 partition÷(replica×스레드)가 정수여야 한다(24 partition·pod 당 4스레드면 replica 4 에서 스레드 간 처리량 2배 차, 8 이상이면 일감 없는 스레드). 그래서 KEDA 에 **`threadsPerConsumer` 옵션 이슈를 올렸고 구현 PR 이 리뷰 중**이다. 더 근본적으로는 **Scala 로 짠 Log Transformer 를 Rust 로 대체**하는 작업이 진행 중이다(JVM 기동·GC 지연·자원 절감 기대). 글의 YAML 에 나온 replica 수·임계값은 **설명용 예시 값**이라고 밝힌다."
+          }
+        ]
+      },
+      {
+        "text": "그 절감이 게임 매출 · 이익률에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "source topic 별로 앱을 나눈다",
+        "detail": "트래픽 모양이 달라 스케일 · 장애 · 배포를 따로",
+        "domain": "게임 로그를 게임별로 갈라 흘려보낸다"
+      },
+      {
+        "name": "lag 총량 ÷ lagThreshold 로 replica",
+        "detail": "KEDA Kafka scaler — 불균등 할당에도 반응",
+        "domain": "게임 로그를 게임별로 갈라 흘려보낸다"
+      },
+      {
+        "name": "자정 직전 cron 으로 미리 늘린다",
+        "detail": "일일 초기화 같은 예고된 급증",
+        "domain": "게임 로그를 게임별로 갈라 흘려보낸다"
+      },
+      {
+        "name": "개발 topic 은 scale-to-zero",
+        "detail": "쓰지 않는 시간엔 0",
+        "domain": "게임 로그를 게임별로 갈라 흘려보낸다"
+      }
+    ],
+    "point": "피크에 맞춰 고정하던 것을 **밀린 양을 신호로** 바꾼 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "게임 로그를 게임별로 갈라 흘려보낸다",
+      "problem": "로그 변환을 EC2 72대 피크 고정으로 돌려 한가한 시간에도 같은 비용이 든다",
+      "solution": "topic 별 Kafka Streams 앱 + KEDA lag · cron 스케일링",
+      "change": "비용 80% 절감",
+      "revenue": "운영비 ↓ → 게임 이익률 ↑",
+      "stream": "쿠키런 게임 매출",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "지표 정의를 한곳에 둔다",
+      "problem": "지표 조건을 사람 · 에이전트가 매번 다르게 정해 숫자가 어긋난다",
+      "solution": "Silver 위 Unity Catalog Metric View 한 곳에 measure · dimension 정의 + materialization",
+      "change": "대시보드 · SQL · 에이전트가 같은 숫자",
+      "revenue": "운영 · 과금 판단의 정확도",
+      "stream": "쿠키런 게임 매출",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "사내 분석 에이전트가 지표를 제멋대로 정의하지 않도록 Metric View 로 정의를 한곳에 모았다 — 에이전트가 쓰는 모델은 밝히지 않았다",
+    "agent": {
+      "type": "사내 데이터 분석 에이전트",
+      "loop": "질문 → 스킬 문서 · Metric View 정의를 읽음 → SQL 작성 · 실행 → 답",
+      "harness": "비공개(스킬 문서를 읽는 에이전트)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+          "url": "https://tech.devsisters.com/posts/metric-view",
+          "publisher": "데브시스터즈",
+          "date": "2026-09-18",
+          "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 LLM",
+        "role": "분석 질의 · SQL 작성",
+        "origin": "공개 자료에 모델 · 제공사 없음",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+            "url": "https://tech.devsisters.com/posts/metric-view",
+            "publisher": "데브시스터즈",
+            "date": "2026-09-18",
+            "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트가 원본 로그에서 지표를 새로 만들지 않게 의미 계층(Metric View)을 먼저 둔다",
+      "합산 주의는 comment 태그로 적고 같은 설명을 에이전트 가이드에 넣는다"
+    ],
+    "money": {
+      "unit": "게임 매출 · IP 라이선싱",
+      "price": [
+        {
+          "text": "쿠키런 IP 로 게임과 서비스를 내고 애니메이션 · 라이선싱으로 넓힌다. 분석 에이전트는 사내 도구라 값을 받지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DEVSISTERS — About",
+              "url": "https://www.devsisters.com/about",
+              "publisher": "데브시스터즈",
+              "summary": "**2007년 설립**, 쿠키런 IP 를 중심으로 **전 세계 3억 명 이상**의 누적 이용자에게 게임을 서비스해 왔다. 대한민국 본사를 포함한 **글로벌 오피스 4개, 개발 스튜디오 3개(오븐게임즈·스튜디오 킹덤·프레스에이), 투자 전문 자회사 1개**로 이뤄진다. 모바일에서 **PC·콘솔·VR** 로 넓히고, **애니메이션·라이선싱** 같은 새 사업으로도 나간다. 미션은 **'세상을 즐겁게! 더 넓은 곳에서, 더 많은 사람들에게, 더 오랜 시간 동안'**. 게임 목록: 쿠키런: 오븐브레이크 · 쿠키런: 킹덤 · 마녀의 성 · 모험의 탑 · 쿠키런(클래식) · 브레이버스 카드 게임 · 더 다키스트 나이트(VR) · 퍼즐 월드 · 오븐스매시 · 쿠키런 키우기(크럼블). 2026년에는 쿠키런 클래식 해외 서비스와 오븐스매시 글로벌 출시를 적는다. 뉴스에는 **크럼블 누적 매출 200억 원 돌파**, 로블록스 '쿠키런: 카드 컬렉션' 사전 등록, 카드 게임의 유럽 진출이 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Metric View 재집계 연산과 에이전트 호출",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+              "url": "https://tech.devsisters.com/posts/metric-view",
+              "publisher": "데브시스터즈",
+              "date": "2026-09-18",
+              "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+            }
+          ]
+        }
+      ],
+      "margin": "사내 분석 속도를 올리는 도구라 따로 남는 몫은 없다.",
+      "calc": [],
+      "build": [
+        "사내 도구로 둔다"
+      ]
+    },
+    "process": {
+      "summary": "지표 정의를 Metric View 에 모으고 → comment 태그로 합산 주의를 적고 → 에이전트 가이드를 그 정의 위주로 다시 쓴다",
+      "kind": "게임 회사",
+      "steps": [
+        {
+          "name": "정의 집중",
+          "what": "measure · dimension 을 YAML 에 한 번 정의",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+              "url": "https://tech.devsisters.com/posts/metric-view",
+              "publisher": "데브시스터즈",
+              "date": "2026-09-18",
+              "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+            }
+          ]
+        },
+        {
+          "name": "주의 표시",
+          "what": "비가산 · LOD 태그를 comment 에 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+              "url": "https://tech.devsisters.com/posts/metric-view",
+              "publisher": "데브시스터즈",
+              "date": "2026-09-18",
+              "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+            }
+          ]
+        },
+        {
+          "name": "가이드 개정",
+          "what": "분석 에이전트의 도메인 지식을 Metric View 위주로 바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "쿼리가 아니라 정의를 고치기로 했습니다: Databricks Metric View 도입기",
+              "url": "https://tech.devsisters.com/posts/metric-view",
+              "publisher": "데브시스터즈",
+              "date": "2026-09-18",
+              "summary": "데이터인텔리전스셀이 **신규 런칭 게임**의 파이프라인에 Databricks Unity Catalog **Metric View**(의미 계층)를 들인 기록이다. 런칭 직후 대시보드와 분석 요청이 쏟아지며 조건(어떤 유저를 뺄지, 봇이 섞인 게임, 어느 시점의 값)이 **대시보드마다·adhoc 쿼리마다 따로** 정의됐다. 몇 주 뒤 문제 셋 — **같은 지표가 데이터셋마다 다른 산출식**(승률의 '승부가 결정된 게임' 조건, 운영 계정·비정상 유저 제외 기준이 제각각이라 차트끼리 숫자가 어긋남), **집계 전 정제 비용**(중첩 필드를 펼치고 소스를 합치고 중복을 거르는 일)이 **대시보드를 열 때마다** 반복, 그리고 **사내 분석 에이전트가 지표를 매번 스스로 정의**했다(스킬 문서에 조건을 적어도 길어지기만 하고 요청마다 조금씩 달라졌다). 앞의 둘은 사람의 노력으로 어느 정도 풀리지만 **셋째는 기존 환경으로는 풀 수 없었다.** Metric View 는 measure·dimension 을 YAML 로 한 번 정의해 두고 소비자가 `measure()` 로 부르며 group by 만 바꾼다 — 일반 뷰는 집계 단위가 고정돼 **일별 승률을 avg 하면 월 승률이 틀리지만** Metric View 는 그 달의 행 전체로 다시 계산한다. BI 도구가 아니라 **데이터 카탈로그**에 있어 대시보드·SQL·노트북·외부 BI·에이전트가 같은 정의를 읽고 권한도 카탈로그에서 관리한다. **설계**: 메달리온(Bronze·Silver·Gold) 위에 Metric View 를 **Silver 를 읽는 view** 로 두고 **Semantic 레이어**로 따로 분류해 Gold 와 나란히 놓았다 — Bronze 를 읽으면 중첩 필드 처리 비용을 조회마다 다시 낸다. Silver 는 정합성(펼치기·합치기·중복 제거·정제 flag, 지표는 계산 안 함), Gold 는 **비가산 지표를 고정 단위로 빠르게 봐야 할 때만** 만드는 물리 테이블, Semantic 은 산식과 dimension. **materialization**: 자주 쓰는 dimension 조합을 **aggregated** 로 미리 계산해 대시보드 대부분이 충분히 빨라졌고, 고유 유저 수·분위수 같은 **비가산** measure 는 개별 row 를 담은 **unaggregated** 에서 매번 다시 계산된다. **규칙**: 평균은 `avg()` 대신 **합 measure·건수 measure·둘을 나눈 measure** 로 쪼갠다(avg 는 캐시가 안 먹는다). 픽률 같은 점유율은 **window measure** 로 분모에서 쿠키 축을 뺀다 — 그 축이 group by 에 없으면 **에러 없이 조용히 100%** 가 된다. measure comment 에는 무엇을 세는지·모집단 조건·태그(`[non-additive]`, `[LOD:exclude=<dim>]`)만 적고 **태그가 없으면 합쳐도 안전**하다는 뜻이다 — Metric View(YAML 스펙 1.1)는 잘못된 합산을 막지 못한다(dbt 는 `non_additive_dimension` 으로 막는다). 같은 태그 설명을 에이전트 가이드에도 넣었다. **결과**: 가장 무거운 대시보드가 1회 cold 실행 기준 **compute 41% 감소·스캔량 6.7배 감소**(데이터셋별 0.3~0.8배), 분석 에이전트는 같은 질문 세트에서 **토큰·비용 약 절반, 턴 수 30% 감소**하고 대시보드와 같은 승률을 낸다. **석 달 운영에서 배운 것**: 소비자가 늘 거는 정상 유저 flag 가 aggregated 의 dimension 에 없어 **캐시가 전혀 안 쓰였다**(`explain extended` 로 발견), dimension 을 바꾸면 **전 기간을 다시 계산**한다, 비가산 measure 를 하나라도 부르면 쿼리 전체가 unaggregated 로 간다(대시보드는 차트를 나눴지만 에이전트는 못 나눈다), measure 에 '봇 없는 매칭만' 을 고정했더니 봇 포함 값을 볼 수 없었다. **남은 과제**: 대시보드 결과 컬럼과 1:1 일치를 완료 조건으로 삼아 조건마다 measure 가 생겨 **measure 가 너무 많아졌다** — 기본 measure 와 비가산 measure 만 남기려 하고, 규칙 검사를 **코딩 에이전트 스킬**로 옮기는 중이다."
+            }
+          ]
+        }
+      ],
+      "people": "정의는 데이터 엔지니어가, 질의는 에이전트가 한다"
+    }
+  }
 }

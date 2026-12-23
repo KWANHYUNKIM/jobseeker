@@ -1,0 +1,2603 @@
+{
+  "slug": "thinking-machines-lab",
+  "name": "씽킹 머신즈 랩",
+  "name_en": "Thinking Machines Lab",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "thinkingmachines.ai",
+  "one_liner": "남이 고칠 수 있는 모델을 만드는 연구소 — 후학습 API Tinker 로 고객 루프를 남의 GPU 에서 돌리고, 자기 모델 Inkling 은 4 비트로 학습해 단계를 밟아 연다",
+  "business_model": "Thinking Machines Lab 은 모델을 파는 회사가 아니라 모델을 고치는 일을 파는 회사에 가깝다. 주력 상품 Tinker 는 고객이 자기 컴퓨터에서 짠 학습 루프를 그대로 둔 채 sample · forward_backward · optim_step · save_state 네 함수만 원격 GPU 에서 돌려 주는 후학습 API 이고, 값은 GPU 시간이 아니라 처리한 토큰으로 받는다. 2026 년 12 월에는 학습한 모델을 그대로 운영 API 로 쓰는 Tinker Serving 베타를 붙여 학습에서 추론까지 한곳에서 받게 됐다.\n\n앞서 본 Mistral 처럼 모델을 처음부터 학습해 가중치를 여는 연구소이기도 하다. Inkling(975B) · Inkling-Small · Inkling 2 Small · Inkling 2 Mini 를 직접 학습했고, 공개한 모델은 곧 Tinker 의 기반 모델 목록 맨 위에 올라 학습 · 추론 토큰으로 돈이 된다. **모델은 공짜로 풀고 고치는 일에서 번다**는 것이 이 회사의 구조로 보인다(추정). 매출 숫자는 공개하지 않았다.\n\n**요금** — Tinker 는 100 만 토큰당 prefill · 캐시 prefill · sample · train 을 따로 받는다(2026-10-19 기준). Inkling 2 Mini(64K)는 prefill $0.15 · 캐시 $0.015 · sample $0.50 · train $0.75, 256K 문맥은 train $1.50 이고, 속도 제한이 걸린 무료 등급이 따로 있다. Inkling 2 Small(64K)은 $0.30 · $0.03 · $1.00 · $1.50, Qwen3.5-4B 는 train $0.737, 가장 비싼 Kimi-K3.1-Pro 는 sample · train 모두 $15.00 이다. MoE 는 활성 파라미터로 값을 매긴다. 체크포인트 저장은 GB 당 월 $0.10. Tinker Serving 베타는 샘플링과 같은 값으로, Inkling 2 Small 은 입력 $0.30 · 출력 $1.00, GLM-5.3 은 입력 $3.78 · 출력 $12.15 다.",
+  "products": [
+    "Tinker(후학습 API)",
+    "Tinker Serving(베타)",
+    "Tinker Cookbook",
+    "Inkling · Inkling-Small · Inkling 2 Small · Inkling 2 Mini(공개 가중치 모델)",
+    "Inkling Interaction(실시간 상호작용 모델, 플레이그라운드)"
+  ],
+  "revenue_streams": [
+    {
+      "name": "Tinker 학습 · 샘플링(토큰당)",
+      "how": "100 만 토큰당 prefill · sample · train 별도 과금 — Inkling 2 Mini train $0.75(64K) · Inkling 2 Small $1.50 · Qwen3.5-4B $0.737 · Kimi-K3.1-Pro $15.00, 저장 GB 당 월 $0.10",
+      "amount": "100 만 토큰당 train $0~$15.40",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Tinker Pricing",
+          "url": "https://thinkingmachines.ai/tinker/pricing/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-19",
+          "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+        },
+        {
+          "title": "Tinker",
+          "url": "https://thinkingmachines.ai/tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "",
+          "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+        }
+      ]
+    },
+    {
+      "name": "Tinker Serving(베타)",
+      "how": "학습한 체크포인트를 운영 API 로 — 샘플링과 같은 값, Inkling 2 Mini 입력 $0.15 · 출력 $0.50, Inkling 2 Small $0.30 · $1.00, GLM-5.3 $3.78 · $12.15",
+      "amount": "100 만 토큰당 출력 $0.50~$12.15",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Tinker Pricing",
+          "url": "https://thinkingmachines.ai/tinker/pricing/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-19",
+          "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+        },
+        {
+          "title": "Tinker Serving: Public Beta",
+          "url": "https://thinkingmachines.ai/news/tinker-serving/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-12-09",
+          "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델이 고객의 것이 되기까지",
+    "question": "직접 학습한 모델과 고객의 학습 루프는 어디서 만나나?",
+    "code": "flowchart LR\n  subgraph LAB[\"연구소\"]\n    PT[\"<b>Inkling 사전학습</b><br/>• NVFP4 순전파\"]:::list --> RL[\"<b>RL · 평가</b>\"]\n    RL --> GATE[\"<b>공개 단계</b>\"]\n  end\n  GATE -->|\"닫힌 가중치 먼저\"| TK\n  GATE -->|\"검증 뒤\"| HF[\"<b>가중치 공개</b>\"]:::quiet\n  OSS[\"<b>남의 공개 모델</b><br/>• Qwen · Kimi · GLM\"]:::list --> TK\n  subgraph PLAT[\"Tinker\"]\n    TK[\"<b>학습 루프 API</b>\"]:::accent --> SV[\"<b>Serving</b>\"]\n  end\n  C[\"<b>고객 루프</b><br/>• 데이터 · 보상\"]:::list --> TK\n  SV --> APP[\"<b>고객 제품</b>\"]"
+  },
+  "signature": {
+    "name": "고객 루프는 그대로, GPU 만 빌려주는 후학습 API",
+    "what": "Tinker 는 데이터 · 보상 · 루프를 고객 코드에 남기고 네 함수만 원격으로 돌린다. 여러 고객의 LoRA 를 한 GPU 묶음에서 함께 학습해 작은 배치도 GPU 를 놀리지 않고, 그래서 쉬는 시간이 아니라 토큰만 받을 수 있다. 고객이 작은 공개 모델을 자기 일에 맞춰 프런티어 모델보다 싸고 정확하게 만든 사례가 이 회사의 판매 근거다.",
+    "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API",
+    "proof": [
+      {
+        "text": "Bridgewater 가 Tinker 로 Qwen3-235B 를 학습해 금융 정보 걸러내기 6 개 과제에서 84.66%(GPT-5.5 78.2%), 추론비 약 14 분의 1",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Tinker",
+            "url": "https://thinkingmachines.ai/tinker/",
+            "publisher": "Thinking Machines Lab",
+            "date": "",
+            "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+          }
+        ]
+      },
+      {
+        "text": "TinkerBench 에서 최고 에이전트가 $250 크레딧으로 미세조정한 모델이 과제 성능을 평균 30% 올리고, 프런티어 모델 추론비의 1% 수준으로 과제를 푼다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks",
+            "url": "https://thinkingmachines.ai/news/tinkerbench/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-12-18",
+            "summary": "에이전트가 Tinker 로 모델을 끝까지 미세조정하는 능력을 재는 20 개 과제. 최고 에이전트는 성능을 평균 30% 올리고, 결과 모델은 프런티어 모델 추론비의 1% 수준. 과제당 $250 크레딧."
+          }
+        ]
+      },
+      {
+        "text": "Tinker 매출 · 고객 수는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "LoRA 멀티테넌트 워커 풀",
+        "detail": "여러 고객 어댑터를 한 학습처럼 시분할",
+        "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API"
+      },
+      {
+        "name": "KL0",
+        "detail": "학습기 · 샘플러 비트 단위 일치로 RL 버그를 드러냄",
+        "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API"
+      },
+      {
+        "name": "Inkling 기반 모델",
+        "detail": "직접 학습한 멀티모달 MoE 를 맞춤화용으로",
+        "domain": "처음부터 직접 — Inkling 학습과 가중치 공개"
+      },
+      {
+        "name": "Tinker Cookbook",
+        "detail": "RL · 증류 · 검색 에이전트 레시피, 코딩 에이전트용 문서까지",
+        "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API"
+      }
+    ],
+    "point": "= 고치는 사람이 루프를 쥐어야 고친 모델이 그 사람의 것이 된다."
+  },
+  "money_chain": [
+    {
+      "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API",
+      "problem": "후학습에 GPU · 분산 학습 · 장애 복구 인프라 팀이 필요했다",
+      "solution": "네 함수 API, 멀티테넌트 LoRA 워커 풀, KL0",
+      "change": "연구자 · 기업이 자기 데이터와 보상으로 큰 모델을 직접 학습",
+      "revenue": "학습 · 샘플링 토큰 과금",
+      "stream": "Tinker 학습 · 샘플링(토큰당)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+          "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-15",
+          "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+        },
+        {
+          "title": "Tinker",
+          "url": "https://thinkingmachines.ai/tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "",
+          "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+        }
+      ]
+    },
+    {
+      "domain": "처음부터 직접 — Inkling 학습과 가중치 공개",
+      "problem": "맞춤화하기 좋은 멀티모달 공개 기반 모델이 부족했다",
+      "solution": "Inkling 계열을 직접 학습하고 Tinker 에 먼저 올린 뒤 단계적으로 공개",
+      "change": "Inkling 을 기반으로 학습한 모델을 가중치 반출 없이 바로 운영",
+      "revenue": "Inkling 추론 · 학습 토큰",
+      "stream": "Tinker Serving(베타)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing Inkling 2 Small",
+          "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-11-05",
+          "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+        },
+        {
+          "title": "Tinker Serving: Public Beta",
+          "url": "https://thinkingmachines.ai/news/tinker-serving/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-12-09",
+          "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+        },
+        {
+          "title": "Inkling: Our Open-Weights Model",
+          "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-07-15",
+          "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API",
+      "why": "Tinker 의 학습 루프, 학습기 · 샘플러 일치, Serving 은 모두 같은 GPU 묶음과 같은 체크포인트를 공유한다. Serving 을 따로 떼어 볼 수도 있었지만 공개 자료에서 샘플링 인프라의 연장으로 다뤄지고 요금도 샘플링과 같아 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "멀티테넌트 LoRA 워커 풀",
+          "solves": "작은 배치 고객이 많아도 GPU 가 놀지 않게",
+          "limits": "작은 배치도 큰 배치와 같은 step 시간을 기다린다 — 비동기 SDK 와 요청 겹치기로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Under the Hood (Tinker docs)",
+              "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+              "publisher": "Thinking Machines Lab",
+              "date": "",
+              "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+            }
+          ]
+        },
+        {
+          "tech": "배치 불변 커널(KL0)",
+          "solves": "학습기 · 샘플러의 logprob 을 비트 단위로 같게",
+          "limits": "MLA · 슬라이딩 윈도우 모델과 재시작 순간에는 기본으로 못 켠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zero Train-Inference Mismatch on Tinker",
+              "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-12-14",
+              "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+            },
+            {
+              "title": "Defeating Nondeterminism in LLM Inference",
+              "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2025-09-10",
+              "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+            }
+          ]
+        },
+        {
+          "tech": "OpenAI · Anthropic 호환 샘플링 · Serving",
+          "solves": "학습한 체크포인트를 기존 도구에서 바로 호출",
+          "limits": "베타라 기본 동시 요청 한도가 있다 — 전용 엔드포인트로 학습 트래픽과 떼어 놓았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tinker: General Availability and Vision Input",
+              "url": "https://thinkingmachines.ai/news/tinker-general-availability/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2025-12-12",
+              "summary": "대기열 해제, Kimi K2 Thinking 추가, 학습 중인 체크포인트를 tinker:// 경로로 부르는 OpenAI 호환 샘플링, Qwen3-VL 비전 입력."
+            },
+            {
+              "title": "Tinker Serving: Public Beta",
+              "url": "https://thinkingmachines.ai/news/tinker-serving/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-12-09",
+              "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "tinker-clock-cycle",
+        "kl0-bitwise"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/thinking-machines-lab/lora-rank-vs-full.webp",
+          "caption": "**LoRA rank 와 전체 미세조정** — rank 를 키울수록 테스트 손실이 전체 미세조정(주황) 곡선에 붙는다. Tinker 가 LoRA 를 기본으로 삼은 근거 실험이다",
+          "source": {
+            "title": "LoRA Without Regret",
+            "url": "https://thinkingmachines.ai/blog/lora/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2025-09-29",
+            "summary": "일반적인 후학습 데이터 크기에서 LoRA 는 전체 미세조정과 같게 학습한다. 모든 층(특히 MLP · MoE)에 붙여야 하고, 최적 학습률은 약 10 배, RL 은 낮은 rank 로도 충분. 여러 어댑터를 한 서버에 올리는 멀티테넌트 이점."
+          }
+        },
+        {
+          "src": "/reveng/img/thinking-machines-lab/nondeterminism-batch.webp",
+          "caption": "**같은 모델, 다른 결과** — 모델 자체는 결정론적이어도 함께 묶인 다른 사용자 요청 때문에 출력이 달라진다는 구조도",
+          "source": {
+            "title": "Defeating Nondeterminism in LLM Inference",
+            "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2025-09-10",
+            "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+          }
+        },
+        {
+          "src": "/reveng/img/thinking-machines-lab/on-policy-distillation.webp",
+          "caption": "**토큰마다 채점하는 증류** — 학생이 쓴 풀이의 각 토큰에 교사가 매긴 확률. 틀린 자리가 진하게 드러난다. Tinker Cookbook 레시피로 제공된다",
+          "source": {
+            "title": "On-Policy Distillation",
+            "url": "https://thinkingmachines.ai/blog/on-policy-distillation/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2025-10-27",
+            "summary": "학생이 스스로 만든 답을 교사가 토큰마다 채점하는 on-policy distillation — RL 의 희소한 보상과 off-policy 모방의 단점을 함께 줄인다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 소형 모델(예: Qwen 4B)에 PEFT 로 LoRA 를 붙이고 GPU 한 장 위에 sample · forward_backward · optim_step · save_state 네 엔드포인트를 연다",
+          "요청은 큐에 넣어 일정 간격(클럭)마다 여러 어댑터 배치를 함께 처리한다",
+          "처리한 토큰을 사용자별로 세어 기록한다",
+          "체크포인트를 객체 저장소에 두고 내려받기 · 이어 학습을 연다",
+          "같은 프롬프트로 학습기와 샘플러 logprob 을 비교하는 점검 스크립트를 붙인다"
+        ],
+        "needs": [
+          "PyTorch",
+          "PEFT(LoRA)",
+          "vLLM 또는 SGLang 멀티 LoRA",
+          "객체 저장소(S3 호환)",
+          "비동기 HTTP 서버"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드 CLOVA Studio 가 HyperCLOVA X 튜닝을 제공하지만 데이터를 올려 맡기는 관리형 방식이다. 고객 코드가 보상 · 손실을 쥐고 한 걸음씩 원격 학습하는 API 는 국내에서 찾지 못했다.",
+          "examples": [
+            "네이버클라우드 CLOVA Studio"
+          ]
+        },
+        "decide": [
+          "몇 ms 마다 클럭을 돌릴지(지연과 GPU 사용률의 거래)",
+          "어느 기반 모델을 몇 개 올릴지",
+          "학습 · 샘플 토큰 단가",
+          "체크포인트를 며칠 보관할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "처음부터 직접 — Inkling 학습과 가중치 공개",
+      "why": "사전학습 · 숫자 형식 · 안전 평가 · 공개 절차는 고객이 보지 않는 연구소 안쪽 일이라 Tinker 와 떼어 둔다. 두 도메인은 '공개 전 단계로서의 Tinker' 한 지점에서 만난다.",
+      "tech": [
+        {
+          "tech": "NVFP4 순전파 + MXFP8 역전파",
+          "solves": "사전학습 8% · RL 20% 가속",
+          "limits": "역전파는 아직 8 비트 — 4 비트 역전파는 연구 중이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "End-to-End 4-Bit Training",
+              "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-13",
+              "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+            }
+          ]
+        },
+        {
+          "tech": "Looped transformer(Inkling 2 Mini)",
+          "solves": "가운데 층을 세 번 돌려 작은 모델로 더 깊이 추론",
+          "limits": "루프가 늘면 사고를 글로 덜 적어 감독이 어려워질 수 있다 — 사고 과정 가독성과 방해 행동을 따로 쟀다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Inkling 2 Mini",
+              "url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-20",
+              "summary": "가운데 층을 토큰마다 세 번 도는 looped transformer, 26.4B 총 · 3.4B 활성(루프 포함 5.4B), 노트북에서 돈다. 루프가 늘어도 사고 과정은 읽을 수 있게 남았다."
+            }
+          ]
+        },
+        {
+          "tech": "단계적 공개 + 적대적 미세조정 평가",
+          "solves": "되돌릴 수 없는 공개 전에 최악의 경우를 확인",
+          "limits": "단계를 넘는 정량 기준은 아직 공개하지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A Safe Path to Open Weights",
+              "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-07-31",
+              "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "nvfp4-training",
+        "staged-open-weights"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/thinking-machines-lab/nvfp4-outlier-tile.webp",
+          "caption": "**이상값 하나와 4 비트** — 16 개씩 따로 스케일을 잡으면 이상값이 있는 줄만 0 으로 뭉개지고 나머지는 살아남는다. 16×16 타일 스케일을 버린 이유",
+          "source": {
+            "title": "End-to-End 4-Bit Training",
+            "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-13",
+            "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+          }
+        },
+        {
+          "src": "/reveng/img/thinking-machines-lab/looped-transformer.webp",
+          "caption": "**Inkling 2 Mini 의 루프 구조** — 앞단은 한 번, 가운데 두 블록은 가중치를 공유하며 세 번, 마지막 블록은 한 번 돈다. 저장한 24 층으로 토큰당 48 번 층을 적용한다",
+          "source": {
+            "title": "Introducing Inkling 2 Mini",
+            "url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-20",
+            "summary": "가운데 층을 토큰마다 세 번 도는 looped transformer, 26.4B 총 · 3.4B 활성(루프 포함 5.4B), 노트북에서 돈다. 루프가 늘어도 사고 과정은 읽을 수 있게 남았다."
+          }
+        },
+        {
+          "src": "/reveng/img/thinking-machines-lab/tinkerbench-run.webp",
+          "caption": "**Inkling 2 Small 이 직접 미세조정하는 장면** — 에이전트가 $500 예산 안에서 SFT · RL 을 여러 번 돌리며 시계열 예측 점수를 올려 가는 기록",
+          "source": {
+            "title": "Introducing Inkling 2 Small",
+            "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-05",
+            "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 MoE 언어 모델을 GPU 한두 장에서 BF16 으로 먼저 학습해 기준 손실을 잡는다",
+          "전문가 층 순전파만 FP8(가능하면 FP4)로 내리고 같은 손실까지 드는 step 수를 비교한다",
+          "역전파 양자화에 확률적 반올림을 켜고 끈 두 경우를 비교한다",
+          "공개 전 점검표를 만든다 — 유해 요청 세트, 안전장치를 벗긴 미세조정 변형, 기존 공개 모델과의 비교",
+          "최소 버전에서 1GW 급 인프라 · 외부 레드팀은 뺀다"
+        ],
+        "needs": [
+          "PyTorch",
+          "Transformer Engine 또는 torchao(저정밀)",
+          "Blackwell 세대 GPU(FP4)",
+          "평가 하네스(lm-eval 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "LG AI연구원 EXAONE, 업스테이지 Solar, 네이버 HyperCLOVA X SEED 가 자체 학습 모델의 가중치를 공개했다. 4 비트 학습이나 단계적 공개 절차를 이만큼 공개한 자료는 찾지 못했다.",
+          "examples": [
+            "LG AI연구원 EXAONE",
+            "업스테이지 Solar",
+            "네이버 HyperCLOVA X SEED"
+          ]
+        },
+        "decide": [
+          "어느 층까지 저정밀로 내릴지",
+          "계산 효율 손실을 몇 %까지 받아들일지",
+          "어떤 평가 결과면 공개를 멈출지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "tinker-clock-cycle",
+      "name": "Tinker 학습 루프 — 루프는 내 컴퓨터에, GPU 는 남과 나눠 쓴다",
+      "short": "Tinker 학습 루프",
+      "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "후학습을 하려면 GPU 를 구하고, 분산 학습 라이브러리를 맞추고, 죽은 학습을 되살리는 인프라 팀이 있어야 했다. Thinking Machines 는 미세조정의 가치가 없어서가 아니라 쓸 만한 플랫폼이 없어서 시장이 작았다고 보고, 큰 연구소가 안에서 쓰는 후학습 API 를 밖에 팔기로 했다. 앞서 본 Fireworks AI 가 남의 모델을 빠르게 돌려 추론을 판다면, Tinker 는 학습 한 걸음을 판다. 고객이 보상 · 손실 · 데이터를 쥔 채 큰 모델을 고칠 수 있어야 Bridgewater 처럼 자기 판단을 모델에 심는 일이 가능해진다.",
+        "metrics": [
+          {
+            "label": "모델 범위",
+            "value": "공개 가중치 4B~1T(밀집 · MoE)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "label": "출시 1 년",
+            "value": "14 개 모델로 시작해 20 개 넘게 추가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+                "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-10-15",
+                "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "label": "고객 사례",
+            "value": "Bridgewater 가 Qwen3-235B 를 학습해 정확도 84.66%(GPT-5.5 78.2%), 추론비 약 14 분의 1",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "시장을 정할 때",
+          "thought": "미세조정 시장이 작은 이유를 가치 부족이 아니라 플랫폼 부족으로 읽었다. 다재다능하고 믿을 만하고 빠르고 싸야 성립한다는 네 조건이 이후 제품 방향이 됐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "LoRA 로만 열지 정할 때",
+          "thought": "여러 고객을 한 GPU 묶음에 태우려면 가중치 전체가 아니라 작은 어댑터만 바꿔야 한다. 그런데 LoRA 가 전체 미세조정보다 못하다는 통념이 있었고, 그걸 먼저 실험으로 깨야 고객이 LoRA 전용 API 를 믿을 것이라 본 것으로 보인다. LoRA Without Regret 글이 출시 직전에 나온 것이 그 정황이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "학습 클라이언트",
+            "what": "기반 모델 위의 LoRA 어댑터 하나. create_lora_training_client 로 만든다."
+          },
+          {
+            "name": "워커 풀",
+            "what": "여러 사용자의 LoRA 를 함께 학습하는 GPU 묶음. 하나의 큰 학습을 시분할한다고 보면 된다."
+          },
+          {
+            "name": "클럭 사이클",
+            "what": "워커 풀이 forward-backward 와 optimizer step 을 한 번 도는 단위."
+          },
+          {
+            "name": "체크포인트",
+            "what": "가중치와 옵티마이저 상태. 학습을 이어 가거나, 샘플러용 가중치로 바로 불러 쓴다."
+          }
+        ],
+        "invariants": [
+          "데이터 · 보상 · 루프는 고객 코드가 쥐고, Tinker 는 네 함수만 원격으로 실행한다.",
+          "forward_backward 는 기울기만 쌓고 가중치를 바꾸지 않는다. 가중치는 optim_step 에서만 바뀐다.",
+          "쉬는 시간이 아니라 처리한 토큰만 과금한다.",
+          "고객 데이터로 Thinking Machines 의 모델을 학습하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "기반 모델을 골라 LoRA 학습 클라이언트를 만들면 워커 풀에 배정된다",
+            "why": "같은 기반 모델을 쓰는 고객끼리 GPU 를 나눠 쓰게 하려고."
+          },
+          {
+            "step": "sample 로 현재 가중치 스냅샷에서 답을 뽑는다",
+            "why": "RL 롤아웃 · 평가 · 대화를 같은 함수로."
+          },
+          {
+            "step": "고객 코드가 보상이나 손실을 계산해 forward_backward 로 보낸다",
+            "why": "보상 설계는 고객의 몫이라 서버가 대신하지 않는다."
+          },
+          {
+            "step": "optim_step 을 같은 클럭 사이클에 겹쳐 제출한다",
+            "why": "기다렸다 보내면 한 걸음에 3 사이클이 든다."
+          },
+          {
+            "step": "save_state 로 가중치 · 옵티마이저 상태를 저장하고 샘플러 가중치를 새로 고친다",
+            "why": "다음 배치는 고친 모델로 뽑고, 끊겨도 이어 간다."
+          },
+          {
+            "step": "저장한 체크포인트를 tinker:// 경로로 OpenAI 호환 API 나 Tinker Serving 에서 바로 부른다",
+            "why": "가중치를 내보내 따로 배포하지 않아도 되게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "학습 루프를 누가 쥐나?",
+            "chosen": "고객 컴퓨터의 코드가 루프를 돌리고, sample · forward_backward · optim_step · save_state 네 함수만 원격 GPU 에서 실행",
+            "alternatives": [
+              "데이터를 올리면 끝나는 관리형 미세조정 작업; GPU 를 통째로 빌려주는 방식"
+            ],
+            "tradeoff": "요청마다 네트워크 왕복을 기다려야 하고, 루프를 서툴게 짜면 클럭 사이클을 놓쳐 느려진다. 그래서 모든 호출이 future 를 돌려주는 비동기 SDK 를 함께 줘야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              },
+              {
+                "title": "Under the Hood (Tinker docs)",
+                "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+              }
+            ]
+          },
+          {
+            "question": "전체 미세조정을 열까, LoRA 만 열까?",
+            "chosen": "LoRA 를 기본으로 하고 전체 미세조정은 베타로만",
+            "alternatives": [
+              "처음부터 전체 미세조정"
+            ],
+            "tradeoff": "LoRA 용량을 넘는 아주 큰 데이터셋에서는 전체 미세조정보다 못할 수 있다. 고객은 모든 층에 붙이고 학습률을 약 10 배로 잡는 등 LoRA 식 설정을 따라야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "LoRA Without Regret",
+                "url": "https://thinkingmachines.ai/blog/lora/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-09-29",
+                "summary": "일반적인 후학습 데이터 크기에서 LoRA 는 전체 미세조정과 같게 학습한다. 모든 층(특히 MLP · MoE)에 붙여야 하고, 최적 학습률은 약 10 배, RL 은 낮은 rank 로도 충분. 여러 어댑터를 한 서버에 올리는 멀티테넌트 이점."
+              },
+              {
+                "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+                "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-10-15",
+                "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "question": "GPU 를 고객마다 따로 줄까?",
+            "chosen": "같은 기반 모델의 여러 고객 LoRA 를 한 워커 풀에서 함께 학습(multi-tenancy)",
+            "alternatives": [
+              "고객별 전용 GPU 묶음"
+            ],
+            "tradeoff": "작은 배치로 학습해도 큰 배치와 같은 step 시간을 기다린다. 지연이 늘어나는 대신 GPU 가 놀지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Under the Hood (Tinker docs)",
+                "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+              }
+            ]
+          },
+          {
+            "question": "무엇에 값을 매기나?",
+            "chosen": "GPU 시간이 아니라 처리한 토큰, MoE 는 활성 파라미터 기준",
+            "alternatives": [
+              "GPU 시간 임대"
+            ],
+            "tradeoff": "GPU 가 노는 위험을 Thinking Machines 가 진다. 모델 · 문맥 길이 · prefill · sample · train 마다 가격이 달라 요금표가 길어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              },
+              {
+                "title": "Tinker Pricing",
+                "url": "https://thinkingmachines.ai/tinker/pricing/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-10-19",
+                "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+              }
+            ]
+          },
+          {
+            "question": "GPU 가 죽으면 누가 처리하나?",
+            "chosen": "Tinker 가 건강한 GPU 에서 상태를 복구해 다시 돌리고, SDK 도 일시 오류를 재시도",
+            "alternatives": [
+              "오류를 고객에게 돌려주고 고객이 재시작"
+            ],
+            "tradeoff": "고객 쪽 요청이 길게 기다릴 수 있어 클라이언트 시간 제한을 조심해야 한다고 문서가 따로 경고한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              },
+              {
+                "title": "Under the Hood (Tinker docs)",
+                "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+              }
+            ]
+          },
+          {
+            "question": "학습한 모델을 어떻게 쓰게 하나?",
+            "chosen": "체크포인트를 학습 도중에도 OpenAI 호환 경로로 바로 샘플링, 이후 전용 Serving 베타",
+            "alternatives": [
+              "가중치를 내려받아 고객이 직접 배포"
+            ],
+            "tradeoff": "운영 트래픽을 받으려면 학습의 몰리는 트래픽과 떼어 놓은 전용 엔드포인트가 따로 필요했고, 베타는 기본 동시 요청 한도를 건다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker: General Availability and Vision Input",
+                "url": "https://thinkingmachines.ai/news/tinker-general-availability/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-12-12",
+                "summary": "대기열 해제, Kimi K2 Thinking 추가, 학습 중인 체크포인트를 tinker:// 경로로 부르는 OpenAI 호환 샘플링, Qwen3-VL 비전 입력."
+              },
+              {
+                "title": "Tinker Serving: Public Beta",
+                "url": "https://thinkingmachines.ai/news/tinker-serving/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-09",
+                "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+              }
+            ]
+          },
+          {
+            "question": "가중치를 가둬 둘까?",
+            "chosen": "저장한 체크포인트는 언제든 내려받게 한다",
+            "alternatives": [
+              "Tinker 안에서만 쓰게 묶기"
+            ],
+            "tradeoff": "고객이 다른 곳에서 서빙하면 Serving 매출을 놓친다. 대신 데이터와 결과물이 고객 것이라는 약속이 보안에 예민한 기업 고객을 끈다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              },
+              {
+                "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+                "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-10-15",
+                "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Tinker Python SDK(비동기 future)",
+            "role": "루프 쪽 클라이언트, 동시 요청 수천 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "tech": "LoRA 어댑터",
+            "role": "여러 고객을 한 기반 모델 위에 올리는 단위",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "LoRA Without Regret",
+                "url": "https://thinkingmachines.ai/blog/lora/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-09-29",
+                "summary": "일반적인 후학습 데이터 크기에서 LoRA 는 전체 미세조정과 같게 학습한다. 모든 층(특히 MLP · MoE)에 붙여야 하고, 최적 학습률은 약 10 배, RL 은 낮은 rank 로도 충분. 여러 어댑터를 한 서버에 올리는 멀티테넌트 이점."
+              },
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "tech": "워커 풀 · 클럭 사이클 스케줄러",
+            "role": "여러 LoRA 를 한 학습처럼 시분할",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Under the Hood (Tinker docs)",
+                "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+              }
+            ]
+          },
+          {
+            "tech": "Perfetto 트레이스 · 세션 지표",
+            "role": "요청별 지연과 대기 원인을 고객에게 보여 줌",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker",
+                "url": "https://thinkingmachines.ai/tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "",
+                "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+              },
+              {
+                "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+                "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-10-15",
+                "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI · Anthropic 호환 API",
+            "role": "학습 중 체크포인트를 기존 도구에서 바로 호출",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tinker: General Availability and Vision Input",
+                "url": "https://thinkingmachines.ai/news/tinker-general-availability/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-12-12",
+                "summary": "대기열 해제, Kimi K2 Thinking 추가, 학습 중인 체크포인트를 tinker:// 경로로 부르는 OpenAI 호환 샘플링, Qwen3-VL 비전 입력."
+              },
+              {
+                "title": "Tinker Serving: Public Beta",
+                "url": "https://thinkingmachines.ai/news/tinker-serving/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-09",
+                "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "kl0-bitwise",
+          "via": "같은 학습기 · 샘플러",
+          "contract": "sample 과 forward_backward 가 같은 토큰에 같은 logprob 을 내야 RL 이 안정된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "staged-open-weights",
+          "via": "호스팅 미세조정 단계",
+          "contract": "Inkling 2 Small 은 닫힌 가중치로 Tinker 에 먼저 올라간 뒤 공개됐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nvfp4-training",
+          "via": "Inkling 기반 모델",
+          "contract": "자체 학습한 Inkling 계열이 Tinker 의 기반 모델 목록 맨 위에 선다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Punica: Multi-Tenant LoRA Serving",
+            "authors": "Chen, Ye et al.",
+            "year": "2023",
+            "venue": "arXiv 2310.18547",
+            "url": "https://arxiv.org/abs/2310.18547",
+            "takeaway": "한 서버가 여러 LoRA 어댑터를 묶어 동시에 돌릴 수 있다는 점을 LoRA 를 고른 운영상 이유로 든다. Tinker 는 이를 추론뿐 아니라 학습 워커 풀의 시분할로까지 넓혔다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "diagrams": [
+        {
+          "title": "RL 한 걸음",
+          "question": "고객 코드와 Tinker 는 한 걸음에 무엇을 주고받나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as <b>고객 루프</b>\n  participant S as 샘플링 GPU\n  participant T as <b>학습 GPU</b>\n  participant K as 체크포인트\n  C->>S: sample(프롬프트 배치)\n  S-->>C: 응답 · logprob\n  Note over C: 보상 계산\n  C->>T: forward_backward + optim_step 겹쳐 제출\n  T-->>C: future 완료\n  C->>K: save_state\n  K-->>S: 샘플러 가중치 새로 고침\n  C->>S: 다음 배치 sample"
+        },
+        {
+          "title": "워커 풀의 시분할",
+          "question": "작은 배치 고객이 왜 GPU 를 놀리지 않나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>고객 A LoRA</b>\"] --> P\n  B[\"<b>고객 B LoRA</b>\"] --> P\n  C[\"<b>고객 C LoRA</b>\"] --> P\n  P[\"<b>워커 풀</b><br/>• 같은 기반 모델<br/>• 클럭 사이클마다 함께 계산\"]:::accent\n  P --> O[\"<b>각자의 어댑터 갱신</b>\"]\n  P -.->|\"사이클 놓침\"| W[\"<b>다음 사이클까지 대기</b>\"]:::quiet\n  W -.->|\"다시 제출\"| P"
+        },
+        {
+          "title": "GPU 가 죽었을 때",
+          "question": "고객 코드는 장애를 어디까지 알아야 하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>forward_backward 요청</b>\"] --> G{\"학습 GPU 응답?\"}\n  G -->|\"정상\"| OK[\"<b>결과 반환</b>\"]\n  G -->|\"멈춤\"| H[\"<b>건강한 GPU 로 이동</b><br/>• 학습 상태 복구<br/>• 작업 재시도\"]:::accent\n  H --> OK\n  R -.->|\"일시 네트워크 오류\"| SDK[\"<b>SDK 자동 재시도</b>\"]:::quiet\n  SDK -.-> R\n  OK --> TO{\"고객 쪽 시간 제한?\"}\n  TO -->|\"너무 짧음\"| X[\"<b>고객이 중복 제출</b><br/>• 불필요한 재시도\"]:::list\n  X -.->|\"문서 권고: 제한 늘리기\"| R"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Tinker",
+          "url": "https://thinkingmachines.ai/tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "",
+          "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+        },
+        {
+          "title": "Under the Hood (Tinker docs)",
+          "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+          "publisher": "Thinking Machines Lab",
+          "date": "",
+          "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+        },
+        {
+          "title": "LoRA Without Regret",
+          "url": "https://thinkingmachines.ai/blog/lora/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2025-09-29",
+          "summary": "일반적인 후학습 데이터 크기에서 LoRA 는 전체 미세조정과 같게 학습한다. 모든 층(특히 MLP · MoE)에 붙여야 하고, 최적 학습률은 약 10 배, RL 은 낮은 rank 로도 충분. 여러 어댑터를 한 서버에 올리는 멀티테넌트 이점."
+        },
+        {
+          "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+          "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-15",
+          "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+        },
+        {
+          "title": "Tinker: General Availability and Vision Input",
+          "url": "https://thinkingmachines.ai/news/tinker-general-availability/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2025-12-12",
+          "summary": "대기열 해제, Kimi K2 Thinking 추가, 학습 중인 체크포인트를 tinker:// 경로로 부르는 OpenAI 호환 샘플링, Qwen3-VL 비전 입력."
+        },
+        {
+          "title": "Tinker Serving: Public Beta",
+          "url": "https://thinkingmachines.ai/news/tinker-serving/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-12-09",
+          "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+        },
+        {
+          "title": "Tinker Pricing",
+          "url": "https://thinkingmachines.ai/tinker/pricing/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-19",
+          "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+        }
+      ]
+    },
+    {
+      "key": "kl0-bitwise",
+      "name": "KL0 — 학습기와 샘플러가 비트 하나까지 같아야 버그가 보인다",
+      "short": "KL0",
+      "domain": "남의 GPU 로 내 학습 루프 — Tinker 후학습 API",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "RL 에서는 샘플러가 뽑은 답을 학습기가 다시 계산해 가중치를 고친다. 샘플러는 작은 배치의 지연을, 학습기는 큰 배치의 처리량을 노려 서로 다른 커널을 쓰기 때문에 같은 모델이 같은 토큰에 다른 확률을 낸다. 이 차이는 보통 잡음으로 보고 보정하지만, 그 안에 버그가 섞이면 고객은 자기 학습이 왜 무너지는지 알 길이 없다. 남의 GPU 에서 학습하는 고객이 인프라를 의심하지 않게 하는 것이 Tinker 의 신뢰 문제이고, 앞서 본 Modal 이 놀지 않는 GPU 시간을 판다면, Tinker 는 그 위에서 도는 숫자가 맞는지까지 상품에 넣었다.",
+        "metrics": [
+          {
+            "label": "KL0 끈 상태의 평균 KL",
+            "value": "Qwen3.6-35B-A3B 0.00112 · Qwen3.8-27B 0.00019(DeepMath, rank 32, 100 step)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "label": "추가 요금",
+            "value": "없음, 처리량 영향은 무시할 수준",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "label": "배치 불변 추론 속도(2025 실험)",
+            "value": "vLLM 기본 26 초 · 결정론 55 초 · 개선 후 42 초(1000 개 응답)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Defeating Nondeterminism in LLM Inference",
+                "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-09-10",
+                "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "잡음이냐 버그냐",
+          "thought": "학습기 · 샘플러 차이는 흔히 치우침 없는 잡음으로 보고 importance sampling 과 clipping 으로 덮는다. 문제는 여러 step 에 걸쳐 쌓이는 치우친 오류이고, 그건 대개 버그에서 온다. 차이가 0 이 아니면 잡음과 버그를 가를 수 없다는 것이 출발점이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "2025 년 결정론 글 이후",
+          "thought": "temperature 0 인데도 답이 갈리는 원인을 배치 크기로 짚어 둔 연구가 이미 있었다. 그 연구를 제품 기능으로 바꾸는 데 1 년이 걸린 것은 모델마다 커널을 다시 맞춰야 했기 때문으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "샘플러",
+            "what": "롤아웃을 뽑는 추론 엔진. 지연과 처리량을 같이 맞춘다."
+          },
+          {
+            "name": "학습기",
+            "what": "같은 토큰으로 순전파 · 역전파를 하는 엔진. 큰 배치 처리량만 본다."
+          },
+          {
+            "name": "logprob",
+            "what": "토큰마다 모델이 매긴 로그 확률. 두 엔진의 값이 비교 대상이다."
+          },
+          {
+            "name": "KL",
+            "what": "두 엔진의 확률 분포 차이. 0 이면 비트 단위로 같다."
+          }
+        ],
+        "invariants": [
+          "같은 입력과 같은 가중치라면 학습기와 샘플러의 logprob 은 비트 단위로 같다.",
+          "0 이 아닌 KL 은 비동기 RL 의 정책 지연을 빼면 버그 신호로 다룬다.",
+          "배치에 다른 사용자의 요청이 섞여도 내 요청의 결과는 바뀌지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "샘플러가 롤아웃과 토큰별 logprob 을 만든다",
+            "why": "RL 의 데이터."
+          },
+          {
+            "step": "학습기가 같은 토큰으로 순전파해 logprob 을 다시 계산한다",
+            "why": "정책 기울기를 구하려면 학습기 쪽 확률이 필요하다."
+          },
+          {
+            "step": "두 값을 비교해 KL 을 잰다",
+            "why": "0 이 아니면 어디선가 연산이 다르다."
+          },
+          {
+            "step": "차이가 나면 스케줄러 · 커널 · 체크포인트 순으로 원인을 좁힌다",
+            "why": "백만 토큰에 한 번 나는 경쟁 상태도 즉시 신호가 된다."
+          },
+          {
+            "step": "찾은 버그는 SGLang 같은 오픈소스에 고쳐 올린다",
+            "why": "같은 엔진을 쓰는 모두가 같은 버그를 안고 있다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "학습기 · 샘플러 차이를 보정할까, 없앨까?",
+            "chosen": "비트 단위로 같게 만든다(KL0)",
+            "alternatives": [
+              "importance sampling · clipping 으로 잡음처럼 보정"
+            ],
+            "tradeoff": "두 엔진의 커널 · 연산 순서를 하나하나 맞추는 엔지니어링이 든다. 그 대신 버그가 숨을 곳이 없어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "question": "배치 크기에 따라 결과가 바뀌는 문제를 어떻게 막나?",
+            "chosen": "RMSNorm · matmul · attention 을 배치 불변 커널로",
+            "alternatives": [
+              "배치 크기를 고정; 동시성 탓으로 보고 방치"
+            ],
+            "tradeoff": "커널 최적화를 일부 포기한다. 2025 년 실험에서 결정론 모드는 기본보다 느렸고(26 초 → 42 초), 이후 처리량 영향은 무시할 수준까지 줄였다고 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Defeating Nondeterminism in LLM Inference",
+                "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-09-10",
+                "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+              },
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "question": "모든 모델에 기본으로 켤까?",
+            "chosen": "효율적으로 맞출 수 있는 모델만 기본으로 켠다",
+            "alternatives": [
+              "전 모델 일괄 적용"
+            ],
+            "tradeoff": "MLA · 슬라이딩 윈도우 구조처럼 맞추기 비싼 모델의 고객은 KL0 없이 학습한다. 내부에서는 정확성 점검용으로 계속 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "question": "돈을 더 받을까?",
+            "chosen": "추가 요금 없이 제공",
+            "alternatives": [
+              "정확도 옵션으로 따로 과금"
+            ],
+            "tradeoff": "맞추는 비용을 Thinking Machines 가 흡수한다. 대신 자기 Inkling RL 도 같은 스택을 쓰므로 그 비용이 내부 학습에도 돌아온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "question": "비동기 RL 은 어떻게 하나?",
+            "chosen": "정책 지연에 따른 KL 은 허용하고, 의도된 off-policy 는 StableReinforce 로 안정화",
+            "alternatives": [
+              "동기 RL 만 지원"
+            ],
+            "tradeoff": "비동기에서는 KL 이 0 이 될 수 없어 버그 탐지력이 약해진다. 그래도 비트 일치가 기본값보다 같거나 낫다고 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "question": "찾은 버그를 어디서 고칠까?",
+            "chosen": "SGLang 등 업스트림에 PR 로 고친다",
+            "alternatives": [
+              "내부 포크에서만 고침"
+            ],
+            "tradeoff": "남의 프로젝트 일정에 맞춰야 하고, 고쳐도 관리자가 KL0 환경 없이는 확신하지 못해 그 환경을 함께 꾸려 줘야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "배치 불변 커널(batch_invariant_ops)",
+            "role": "배치 크기와 무관한 연산 순서",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Defeating Nondeterminism in LLM Inference",
+                "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2025-09-10",
+                "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+              }
+            ]
+          },
+          {
+            "tech": "SGLang",
+            "role": "샘플러 쪽 추론 엔진, 버그를 업스트림에 고침",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "tech": "FlashAttention",
+            "role": "슬라이딩 윈도우 크기를 W-1 로 넘겨야 하는 함정을 KL0 로 찾음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          },
+          {
+            "tech": "StableReinforce",
+            "role": "학습기 · 샘플러를 같게 못 만들 때의 RL 안정화 손실",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "tinker-clock-cycle",
+          "via": "sample · forward_backward",
+          "contract": "고객이 부르는 두 함수의 logprob 이 같다는 보증.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nvfp4-training",
+          "via": "Inkling RL 스택",
+          "contract": "Inkling 을 학습하며 LM head 정밀도 · 체크포인트 정밀도 버그를 KL0 로 찾았다. 저정밀 학습 커널도 결정론을 지킨다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "비동기 RL 에서 정책 지연과 버그를 어떻게 가르나",
+            "why_hard": "샘플러가 롤아웃을 뽑는 동안 학습기는 이미 다음 가중치로 넘어가 있다. 차이가 구조적으로 0 이 될 수 없으니 기준점이 사라진다.",
+            "current_best": "동기 모드에서 KL0 로 스택을 먼저 검증하고, 비동기에서는 importance sampling 이나 StableReinforce 로 보정한다. 그 대가로 비동기 구간의 미세한 버그는 다시 잡음 속에 숨는다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Zero Train-Inference Mismatch on Tinker",
+                "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-12-14",
+                "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "KL0 점검 흐름",
+          "question": "두 엔진의 차이는 어디서 재나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>프롬프트</b>\"] --> SM[\"<b>샘플러</b><br/>• 작은 배치 · 지연<br/>• logprob 기록\"]:::list\n  SM --> R[\"<b>롤아웃</b>\"]\n  R --> TR[\"<b>학습기</b><br/>• 큰 배치 · 처리량<br/>• logprob 재계산\"]:::list\n  SM --> CMP\n  TR --> CMP[\"<b>비트 단위 비교</b>\"]:::accent\n  CMP -->|\"같음\"| G[\"<b>기울기 계산</b>\"]"
+        },
+        {
+          "title": "KL 이 0 이 아닐 때",
+          "question": "차이가 보이면 어디부터 의심하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  K{\"KL ≠ 0\"} -->|\"비동기 RL\"| L[\"<b>정책 지연</b><br/>• 정상 범위<br/>• StableReinforce\"]:::list\n  K -->|\"동기 · 같은 가중치\"| B[\"<b>버그로 본다</b>\"]:::accent\n  B --> S1[\"<b>스케줄러 경쟁</b><br/>• KV · prefix 캐시 오염\"]:::list\n  B --> S2[\"<b>커널 차이</b><br/>• 윈도우 W-1<br/>• LM head BF16 절삭\"]:::list\n  B --> S3[\"<b>체크포인트</b><br/>• FP32 자리에 BF16\"]:::list\n  S1 --> FIX[\"<b>업스트림 PR</b>\"]\n  S2 --> FIX\n  S3 --> FIX\n  FIX -.->|\"다시 측정\"| K\n  K -->|\"재시작 · 롤링 업데이트\"| T[\"<b>잠시 불일치</b><br/>• 알려진 한계\"]:::quiet"
+        },
+        {
+          "title": "배치가 결과를 바꾸는 이유",
+          "question": "temperature 0 인데 왜 답이 갈리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 요청도착\n  요청도착 --> 배치구성: 다른 사용자 요청과 묶임\n  배치구성 --> 커널선택: 배치 크기에 따라\n  커널선택 --> 연산순서변경: 배치 불변 아님\n  커널선택 --> 같은순서: 배치 불변 커널\n  연산순서변경 --> 다른결과: 부동소수 결합법칙 깨짐\n  같은순서 --> 같은결과\n  다른결과 --> [*]\n  같은결과 --> [*]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Zero Train-Inference Mismatch on Tinker",
+          "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-12-14",
+          "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+        },
+        {
+          "title": "Defeating Nondeterminism in LLM Inference",
+          "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2025-09-10",
+          "summary": "temperature 0 에서도 결과가 갈리는 원인은 동시성이 아니라 배치 크기에 따라 연산 순서가 바뀌는 batch invariance 부재. 배치 불변 커널로 1000 개 응답이 모두 같아졌고, 속도는 26 초 → 55 초 → 개선 후 42 초."
+        }
+      ]
+    },
+    {
+      "key": "nvfp4-training",
+      "name": "NVFP4 학습 — 앞으로 갈 때는 4 비트, 돌아올 때는 8 비트",
+      "short": "4 비트 학습",
+      "domain": "처음부터 직접 — Inkling 학습과 가중치 공개",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델 회사의 원가는 학습 GPU 시간이다. GB300 에서 NVFP4 행렬곱은 BF16 보다 6 배, MXFP8 보다 3 배 빠르지만, 4 비트는 표현할 수 있는 수가 16 개뿐이라 반올림 오차가 커진다. 그 오차를 학습이 견디게 만들면 같은 GPU 로 더 빨리 사전학습하고, RL 샘플링도 싸진다. 앞서 본 Mistral 이 서빙 원가를 커널까지 내려가 지킨다면, Thinking Machines 는 학습 원가를 숫자 형식까지 내려가 지킨다.",
+        "metrics": [
+          {
+            "label": "속도",
+            "value": "전부 MXFP8 대비 사전학습 8% · RL 20% 빨라짐",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "label": "계산 효율 손실",
+            "value": "사전학습에서 약 2%(같은 손실에 약 2% FLOPs 더)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "label": "사전학습 시간",
+            "value": "Inkling 2 Small 68 시간(GB300 NVL72)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "label": "GB300 성능",
+            "value": "NVFP4 15 · MXFP8 5 · BF16 2.5 PFLOPS",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 실험",
+          "thought": "전부 NVFP4 로 학습해 보니 계산 효율이 받아들일 수 없을 만큼 떨어졌다. 순전파와 역전파를 떼어 보니 순전파만 4 비트로 하는 쪽이 속도와 정확도의 거래가 낫다는 것이 보였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "계산을 빠르게 한 뒤",
+          "thought": "행렬곱이 세 배 빨라지자 이번에는 전문가끼리 토큰을 주고받는 통신이 병목이 됐다. 한 곳을 줄이면 다음 병목이 드러나는 일이 반복됐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "NVFP4 블록",
+            "what": "16 개 값 + E4M3 스케일, 텐서 전체에 FP32 바깥 스케일 하나."
+          },
+          {
+            "name": "MXFP8 블록",
+            "what": "32 개 값 + E8M0 스케일. 범위가 넓고 정밀도는 낮다."
+          },
+          {
+            "name": "계산 효율(CE)",
+            "what": "새 기법이 같은 손실에 닿는 데 드는 FLOPs 비율."
+          }
+        ],
+        "invariants": [
+          "순전파와 역전파에 쓰는 텐서는 비트 단위가 아니라 기댓값으로 같아야 한다.",
+          "사전학습 첫 step 부터 마지막 RL 롤아웃까지 같은 숫자 형식을 쓴다.",
+          "저정밀 커널도 결정론을 지킨다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "BF16 활성값을 토큰별로 NVFP4 로 양자화한다(Four Over Six 로 두 스케일 중 고름)",
+            "why": "양자화 오차를 줄이려고."
+          },
+          {
+            "step": "FP32 가중치를 전문가별로 NVFP4 로 양자화해 순전파 행렬곱을 한다",
+            "why": "MoE 전문가 층이 계산은 크고 양자화에 덜 민감하다."
+          },
+          {
+            "step": "역전파에서는 저장한 값을 풀어 전치한 뒤 확률적 반올림으로 MXFP8 로 다시 양자화한다",
+            "why": "전치하면 블록이 바뀌어 순전파와 값이 어긋나기 때문."
+          },
+          {
+            "step": "전문가 결과를 모을 때 무작위 Hadamard 변환 후 8 비트 S2F6 로 보낸다",
+            "why": "NVLink 통신량을 16 비트에서 8.25 비트로."
+          },
+          {
+            "step": "마지막 16.6% 층은 MXFP8 로 둔다",
+            "why": "출력 가까운 층은 더 높은 정밀도가 필요하다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어느 층을 4 비트로 내리나?",
+            "chosen": "MoE 전문가 층만",
+            "alternatives": [
+              "모든 층"
+            ],
+            "tradeoff": "나머지 층은 그대로라 전체 속도 이득에 한계가 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "순전파와 역전파 중 어디를?",
+            "chosen": "순전파는 NVFP4, 역전파는 MXFP8",
+            "alternatives": [
+              "순전파 · 역전파 모두 NVFP4"
+            ],
+            "tradeoff": "역전파의 속도 이득을 포기했다. 역전파는 치우친 반올림이 층 · step 을 넘어 쌓이기 쉬워서다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "전치할 때 어긋나는 스케일을 어떻게 하나?",
+            "chosen": "1×16 스케일을 유지하고 역전파에서 확률적 반올림으로 다시 양자화",
+            "alternatives": [
+              "NVIDIA 가 제안한 16×16 타일 스케일"
+            ],
+            "tradeoff": "다시 양자화하는 ALU 계산이 늘고, 두 텐서가 비트 단위로는 같지 않다. 16×16 타일은 이상값 하나에 나머지가 0 으로 사라져 계산 효율 손실이 컸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "언제부터 적용하나?",
+            "chosen": "사전학습 처음부터 마지막 RL 까지 같은 숫자 형식",
+            "alternatives": [
+              "높은 정밀도로 학습한 뒤 양자화하고 보정"
+            ],
+            "tradeoff": "처음부터 약 2% 계산 효율을 내준다. 대신 끝에 보정 단계가 없고 양자화된 체크포인트를 바로 낸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "통신 병목을 어떻게 푸나?",
+            "chosen": "combine 데이터를 Hadamard 변환 후 S2F6 8 비트로",
+            "alternatives": [
+              "MXFP8 로 양자화; 16 비트 그대로"
+            ],
+            "tradeoff": "변환 · 역변환 계산이 붙는다. MXFP8 은 이상값 표현이 나빠 성능을 해쳐서 버렸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "커널을 어디서 구하나?",
+            "chosen": "MoE 융합 커널 BBBK 를 직접 작성",
+            "alternatives": [
+              "오픈소스 · 벤더 커널"
+            ],
+            "tradeoff": "GB300 전용 명령(2SM UMMA, S2F6 변환)에 묶인다. 하드웨어가 바뀌면 다시 짜야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "question": "어떤 하드웨어에 걸까?",
+            "chosen": "NVIDIA GB300, 다음은 Vera Rubin 1GW 협력",
+            "alternatives": [
+              "하드웨어 중립 학습 스택"
+            ],
+            "tradeoff": "레시피가 NVIDIA 의 숫자 형식과 명령어에 깊이 묶인다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              },
+              {
+                "title": "Thinking Machines Lab and NVIDIA Announce Long-Term Gigawatt-Scale Strategic Partnership",
+                "url": "https://thinkingmachines.ai/news/nvidia-partnership/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-03-10",
+                "summary": "최소 1GW 규모 NVIDIA Vera Rubin 시스템을 여러 해에 걸쳐 들이는 협력, NVIDIA 의 대규모 투자."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NVIDIA GB300 NVL72",
+            "role": "학습 하드웨어, NVLink 방향당 900GB/s",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "tech": "NVFP4 · MXFP8 · S2F6",
+            "role": "순전파 · 역전파 · 통신 숫자 형식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "tech": "BBBK(MoE 융합 커널)",
+            "role": "Tensor Core · ALU · NVLink 를 함께 채움, 결정론",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          },
+          {
+            "tech": "확률적 반올림 · 무작위 Hadamard 변환",
+            "role": "기울기 치우침과 이상값 오차 줄이기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "staged-open-weights",
+          "via": "Inkling 2 Small 체크포인트",
+          "contract": "보정 없이 나온 양자화 체크포인트가 공개 절차로 넘어간다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "kl0-bitwise",
+          "via": "결정론 커널",
+          "contract": "저정밀 커널도 결정론을 지켜 학습기 · 샘플러 일치를 깨지 않는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "tinker-clock-cycle",
+          "via": "sampling-nvfp4 모델",
+          "contract": "Tinker 요금표에 Inkling 2 Small 의 NVFP4 샘플링 모델 ID 가 따로 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Pretraining Large Language Models with NVFP4",
+            "authors": "NVIDIA",
+            "year": "2025",
+            "venue": "arXiv 2509.25149",
+            "url": "https://arxiv.org/abs/2509.25149",
+            "takeaway": "16×16 타일 스케일로 전치 불일치를 없애는 NVIDIA 방식을 해 보고 버렸다. 대신 1×16 스케일 + 확률적 재양자화를 골랐고, 층 비율(15%)은 자기 설정에 맞게 1/6 로 바꿨다.",
+            "confidence": "confirmed"
+          },
+          {
+            "title": "OCP Microscaling Formats (MX) Specification",
+            "authors": "Rouhani et al.",
+            "year": "2023",
+            "venue": "OCP 표준",
+            "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf/",
+            "takeaway": "역전파의 MXFP8 이 이 표준 형식이다. 스케일이 E8M0 이라 범위는 넓고 정밀도는 낮다는 성질이 역전파 쪽 선택의 근거가 됐다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "역전파까지 4 비트로 할 수 있나",
+            "why_hard": "역전파는 많은 토큰을 평균하므로 무작위 오차는 희석되지만, 한쪽으로 치우친 반올림은 층과 step 을 넘어 쌓인다. 16 개 값으로는 치우침 없이 표현할 여유가 거의 없다.",
+            "current_best": "역전파를 MXFP8 로 두고 확률적 반올림으로 치우침을 줄인다. 그 대가로 학습 시간의 절반 가까운 역전파에서 4 비트 속도를 못 쓴다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "End-to-End 4-Bit Training",
+                "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-13",
+                "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "양자화된 선형층",
+          "question": "한 층에서 어느 계산이 몇 비트인가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  X[\"<b>활성값 BF16</b>\"] --> QX[\"<b>토큰별 NVFP4</b>\"]\n  W[\"<b>가중치 FP32</b>\"] --> QW[\"<b>전문가별 NVFP4</b>\"]\n  QX --> F[\"<b>순전파 NVFP4 GEMM</b>\"]:::accent\n  QW --> F\n  F --> NX[\"<b>다음 층</b>\"]\n  QX -.-> RQ[\"<b>역전파 준비</b><br/>• 풀기 · 전치<br/>• MXFP8 확률적 반올림\"]:::list\n  QW -.-> RQ\n  RQ --> B[\"<b>DGRAD · WGRAD MXFP8</b>\"]\n  B --> OPT[\"<b>옵티마이저</b>\"]\n  OPT -->|\"다음 step\"| W"
+        },
+        {
+          "title": "정확도가 무너질 때",
+          "question": "계산 효율이 떨어지면 어디로 물러서나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>새 저정밀 설정</b>\"] --> CE{\"계산 효율 손실?\"}\n  CE -->|\"허용 범위\"| GO[\"<b>사전학습부터 적용</b>\"]\n  CE -->|\"너무 큼\"| WHY{\"어디서?\"}:::accent\n  WHY -->|\"역전파 치우침\"| BW[\"<b>역전파는 MXFP8</b><br/>• 확률적 반올림\"]:::list\n  WHY -->|\"이상값에 값 소실\"| TL[\"<b>16×16 타일 버림</b><br/>• 1×16 유지\"]:::list\n  WHY -->|\"출력층 민감\"| LL[\"<b>마지막 1/6 층 MXFP8</b>\"]\n  BW -.->|\"다시 측정\"| CE\n  TL -.->|\"다시 측정\"| CE\n  LL -.->|\"다시 측정\"| CE\n  GO --> NB{\"새 병목?\"}\n  NB -->|\"통신\"| CM[\"<b>combine 8 비트</b><br/>• Hadamard 변환\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "End-to-End 4-Bit Training",
+          "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-11-13",
+          "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+        },
+        {
+          "title": "Thinking Machines Lab and NVIDIA Announce Long-Term Gigawatt-Scale Strategic Partnership",
+          "url": "https://thinkingmachines.ai/news/nvidia-partnership/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-03-10",
+          "summary": "최소 1GW 규모 NVIDIA Vera Rubin 시스템을 여러 해에 걸쳐 들이는 협력, NVIDIA 의 대규모 투자."
+        }
+      ]
+    },
+    {
+      "key": "staged-open-weights",
+      "name": "가중치 공개 — 되돌릴 수 없으니 단계를 밟는다",
+      "short": "단계적 공개",
+      "domain": "처음부터 직접 — Inkling 학습과 가중치 공개",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Thinking Machines 는 누구나 소유하고 고칠 수 있는 모델을 사명으로 내세우고, 공개한 Inkling 이 곧 Tinker 의 기반 모델이 된다. 그런데 가중치는 한 번 풀면 회수할 수 없고, 거부하도록 학습한 안전장치는 미세조정 몇 번으로 벗겨진다. 앞서 본 Mistral 처럼 가중치를 여는 연구소는 많지만, Thinking Machines 는 자기 미세조정 API 를 공개와 비공개 사이의 중간 단계로 쓴다는 점이 다르다.",
+        "metrics": [
+          {
+            "label": "Inkling 규모",
+            "value": "MoE 975B 총 · 41B 활성, 45 조 토큰, 문맥 1M",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inkling: Our Open-Weights Model",
+                "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-15",
+                "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+              }
+            ]
+          },
+          {
+            "label": "외부 레드팀",
+            "value": "4 개 기관(Scale AI · Handshake AI · FAR.AI · Apollo Research)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "label": "멀티모달 평가",
+            "value": "17 개 언어 · 텍스트 · 이미지 · 오디오 입력",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "label": "Inkling 2 Small 공개 시차",
+            "value": "11 월 5 일 Tinker 닫힌 가중치 → 11 월 12 일 HuggingFace",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Inkling 2 Small",
+                "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-05",
+                "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "안전장치를 믿을 수 있나",
+          "thought": "가중치가 공개되면 거부 학습은 지워질 수 있으니 오래가는 안전장치로 볼 수 없다. 그래서 안전장치를 일부러 벗긴 변형을 만들어 최악의 경우를 쟀다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "무엇과 비교할까",
+          "thought": "Inkling 은 최전선 모델이 아니다. 그래서 질문을 '위험한가'에서 '이미 받을 수 있는 공개 모델보다 위험을 더하나'로 바꿨다. 다만 모델이 최전선에 가까워지면 이 기준도 바뀌어야 한다고 스스로 적었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "공개 단계",
+            "what": "제한된 추론 API → 감시된 일반 공개 → 호스팅 미세조정 → 가중치 공개."
+          },
+          {
+            "name": "평가 트랙",
+            "what": "내부 3 트랙(이중 용도 · 오용 · 멀티모달), 외부 레드팀, 적대적 미세조정."
+          },
+          {
+            "name": "증분 위험",
+            "what": "기존 공개 모델이 이미 주는 위험 위에 더해지는 몫."
+          }
+        ],
+        "invariants": [
+          "각 단계는 증거가 받쳐 줄 때만 접근을 넓힌다.",
+          "공개는 되돌릴 수 없으므로 가장 마지막 단계다.",
+          "단계는 자동으로 가중치 공개로 끝나지 않는다. 증거가 없으면 멈춘다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "내부 평가 3 트랙을 돌린다",
+            "why": "이중 용도 지식 · 에이전트 오용 · 다국어 멀티모달 유해 입력."
+          },
+          {
+            "step": "외부 4 기관에 출시 전 접근을 주어 레드팀을 맡긴다",
+            "why": "일반 오용 · 취약 사용자 · CBRN · 사이버 · 통제 상실을 각자 전문 영역에서."
+          },
+          {
+            "step": "안전장치를 벗긴 helpful-only 변형을 미세조정해 같은 평가를 돌린다",
+            "why": "누군가 거부를 지웠을 때의 최악을 미리 본다."
+          },
+          {
+            "step": "Tinker 에 닫힌 가중치로 먼저 올린다",
+            "why": "사용 감시 · 접근 회수가 가능한 상태에서 맞춤화를 연다."
+          },
+          {
+            "step": "외부 안전 테스트가 끝나면 Apache 2.0 으로 가중치를 공개하고 vLLM · SGLang 등에 붙인다",
+            "why": "생태계가 바로 쓸 수 있게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇을 공개 기준으로 삼나?",
+            "chosen": "기존 공개 모델 대비 증분 위험",
+            "alternatives": [
+              "절대적인 위험 수준; 벤치마크 점수 문턱"
+            ],
+            "tradeoff": "모델이 최전선에 다가가면 기준이 흔들린다. 언제 다음 단계로 넘어갈지의 세부 기준은 아직 공개하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "question": "거부 학습을 안전장치로 셀까?",
+            "chosen": "안전장치를 벗긴 변형을 직접 만들어 평가",
+            "alternatives": [
+              "거부율만 재기"
+            ],
+            "tradeoff": "위험한 변형을 스스로 만들어 다뤄야 하고 평가 비용이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "question": "누가 평가하나?",
+            "chosen": "내부 평가 + 외부 4 기관 레드팀",
+            "alternatives": [
+              "내부 평가만"
+            ],
+            "tradeoff": "출시 전에 외부에 모델을 먼저 넘겨야 하고, 일정이 그들의 테스트에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 순서로 푸나?",
+            "chosen": "호스팅 미세조정(Tinker)을 API 와 가중치 공개 사이에 둔다",
+            "alternatives": [
+              "곧바로 가중치 공개; API 로만 제공"
+            ],
+            "tradeoff": "공개가 늦어지고(Inkling 2 Small 은 약 1 주), 그 사이에는 Tinker 고객만 쓸 수 있다. 회사로서는 그 기간의 수요가 Tinker 로 모인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              },
+              {
+                "title": "Introducing Inkling 2 Small",
+                "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-05",
+                "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+              }
+            ]
+          },
+          {
+            "question": "위험한 지식을 어디서 덜어 낼까?",
+            "chosen": "사전학습 데이터 필터링으로 특정 지식을 빼는 연구를 밀어 본다",
+            "alternatives": [
+              "후학습 거부에만 기대기"
+            ],
+            "tradeoff": "일반 추론으로 빠진 지식을 다시 끌어낼 수 있고, 위험한 지식과 평범한 기술 지식의 경계가 흐려 아직 연구 질문이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 라이선스로 여나?",
+            "chosen": "Apache 2.0(Inkling 2 Small)",
+            "alternatives": [
+              "사용 제한 라이선스"
+            ],
+            "tradeoff": "공개 뒤에는 누가 무엇에 쓰는지 통제할 수단이 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Inkling 2 Small",
+                "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-05",
+                "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Tinker(호스팅 미세조정)",
+            "role": "공개 전 단계 — 감시 · 접근 회수 가능",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              },
+              {
+                "title": "Introducing Inkling 2 Small",
+                "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-05",
+                "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+              }
+            ]
+          },
+          {
+            "tech": "내부 평가 세트(17 개 언어 멀티모달 포함)",
+            "role": "이중 용도 · 오용 · 유해 입력",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          },
+          {
+            "tech": "HuggingFace · vLLM · SGLang · Unsloth",
+            "role": "공개 후 배포 · 추론 · 미세조정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Inkling 2 Small",
+                "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-11-05",
+                "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "tinker-clock-cycle",
+          "via": "공개 전 단계",
+          "contract": "닫힌 가중치 모델을 Tinker 에서만 미세조정 · 샘플링.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nvfp4-training",
+          "via": "같은 모델",
+          "contract": "학습을 마친 Inkling 2 Small 이 평가와 공개를 거친다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Refusal in Language Models Is Mediated by a Single Direction",
+            "authors": "Arditi et al.",
+            "year": "2024",
+            "venue": "arXiv 2406.11717",
+            "url": "https://arxiv.org/abs/2406.11717",
+            "takeaway": "거부가 활성 공간의 방향 하나로 지워질 수 있다는 결과를, 공개 모델에서 거부 학습을 오래가는 안전장치로 셀 수 없는 근거로 들었다. 그래서 안전장치를 벗긴 변형을 평가한다.",
+            "confidence": "confirmed"
+          },
+          {
+            "title": "Model Tampering Attacks Enable More Rigorous Evaluations of LLM Capabilities",
+            "authors": "Che et al.",
+            "year": "2025",
+            "venue": "arXiv 2502.05209",
+            "url": "https://arxiv.org/abs/2502.05209",
+            "takeaway": "미세조정 API 가 추론 API 보다 오용 상한을 높인다는 근거로 쓰였다. 그래서 Tinker 를 API 와 공개 사이 '중간' 단계로 둔다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "위험한 능력만 떼어 내고 일반 지능은 남길 수 있나",
+            "why_hard": "생물학 같은 분야의 위험 지식 일부는 특정 문서에서 오지만, 모델이 일반 추론으로 다시 끌어낼 수 있다. 위험 지식과 평범한 기술 지식의 경계도 데이터 안에서 깔끔하게 갈리지 않는다.",
+            "current_best": "사전학습 데이터를 문서 단위로 걸러 위험 평가 점수를 낮춘다. 그 대가로 경계에 걸친 정상 지식까지 빠질 수 있고, 빠진 것을 추론으로 되찾는지는 아직 모른다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "A Safe Path to Open Weights",
+                "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+                "publisher": "Thinking Machines Lab",
+                "date": "2026-07-31",
+                "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "공개 단계",
+          "question": "모델은 어떤 순서로 열리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 내부평가\n  내부평가 --> 외부레드팀: 3 트랙 통과\n  외부레드팀 --> 적대적미세조정\n  적대적미세조정 --> Tinker닫힌가중치: 증분 위험 없음\n  Tinker닫힌가중치 --> 가중치공개: 외부 안전 테스트 완료\n  Tinker닫힌가중치 --> Tinker닫힌가중치: 증거 부족 · 머무름\n  가중치공개 --> [*]"
+        },
+        {
+          "title": "평가에서 위험이 보이면",
+          "question": "증거가 받쳐 주지 않을 때 어디서 멈추나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  E[\"<b>평가 결과</b>\"] --> Q{\"기존 공개 모델보다 위험?\"}\n  Q -->|\"아니오\"| N[\"<b>다음 단계로</b>\"]\n  Q -->|\"예\"| H[\"<b>현재 단계에 머문다</b><br/>• API · 호스팅 미세조정만<br/>• 감시 · 접근 회수\"]:::accent\n  H --> D[\"<b>방어자 먼저</b><br/>• 조기 추론 접근<br/>• 검증된 미세조정 접근\"]:::list\n  D -.->|\"생태계 준비 후 재평가\"| E\n  N --> R{\"되돌릴 수 있나?\"}\n  R -->|\"가중치 공개는 불가\"| L[\"<b>마지막 단계</b>\"]:::quiet"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A Safe Path to Open Weights",
+          "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-07-31",
+          "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+        },
+        {
+          "title": "Introducing Inkling 2 Small",
+          "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-11-05",
+          "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+        },
+        {
+          "title": "Inkling: Our Open-Weights Model",
+          "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-07-15",
+          "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Tinker 매출 · 고객 수 · GPU 사용률은 공개하지 않았다.",
+    "Inkling 의 RL 데이터 구성과 보상 설계는 공개 자료에서 찾지 못했다.",
+    "공개 단계를 넘어가는 정량 기준(평가 문턱 · 중단 조건)은 회사가 추후 공개하겠다고만 했다.",
+    "Inkling Interaction 이 Inkling 계열 위에 만든 것인지 별도 모델인지는 이번 출처로 확인하지 못했다.",
+    "Tinker 의 기반 GPU 가 자체 보유인지 클라우드 임대인지는 공개되지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Thinking Machines Lab",
+      "url": "https://thinkingmachines.ai",
+      "publisher": "Thinking Machines Lab",
+      "date": "",
+      "summary": "AI 연구 · 제품 회사. 사람과 협업하는 멀티모달 시스템, 맞춤화, 연구 공유, 연구와 제품의 공동 설계, 레드팀 · 배포 후 모니터링을 원칙으로 든다."
+    },
+    {
+      "title": "Tinker",
+      "url": "https://thinkingmachines.ai/tinker/",
+      "publisher": "Thinking Machines Lab",
+      "date": "",
+      "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+    },
+    {
+      "title": "Tinker Pricing",
+      "url": "https://thinkingmachines.ai/tinker/pricing/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-10-19",
+      "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+    },
+    {
+      "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+      "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-10-15",
+      "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+    },
+    {
+      "title": "Inkling: Our Open-Weights Model",
+      "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-07-15",
+      "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+    },
+    {
+      "title": "Introducing Inkling 2 Small",
+      "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-11-05",
+      "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+    },
+    {
+      "title": "A Safe Path to Open Weights",
+      "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-07-31",
+      "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+    },
+    {
+      "title": "End-to-End 4-Bit Training",
+      "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-11-13",
+      "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+    },
+    {
+      "title": "Thinking Machines Lab and NVIDIA Announce Long-Term Gigawatt-Scale Strategic Partnership",
+      "url": "https://thinkingmachines.ai/news/nvidia-partnership/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-03-10",
+      "summary": "최소 1GW 규모 NVIDIA Vera Rubin 시스템을 여러 해에 걸쳐 들이는 협력, NVIDIA 의 대규모 투자."
+    },
+    {
+      "title": "Tinker Serving: Public Beta",
+      "url": "https://thinkingmachines.ai/news/tinker-serving/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-12-09",
+      "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+    },
+    {
+      "title": "TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks",
+      "url": "https://thinkingmachines.ai/news/tinkerbench/",
+      "publisher": "Thinking Machines Lab",
+      "date": "2026-12-18",
+      "summary": "에이전트가 Tinker 로 모델을 끝까지 미세조정하는 능력을 재는 20 개 과제. 최고 에이전트는 성능을 평균 30% 올리고, 결과 모델은 프런티어 모델 추론비의 1% 수준. 과제당 $250 크레딧."
+    }
+  ],
+  "ai_build": {
+    "summary": "Inkling 계열은 처음부터 직접 학습했고, Tinker 에는 남의 공개 모델(Qwen · Kimi · GLM · DeepSeek · Nemotron · gpt-oss)을 함께 올려 고객이 고친다 — 자체 + 호스팅 혼합형",
+    "agent": {
+      "type": "에이전트를 파는 회사가 아니다 — 고객(또는 고객의 코딩 에이전트)이 짠 학습 루프를 원격 GPU 에서 돌리는 후학습 API",
+      "loop": "sample(롤아웃) → 고객 코드가 보상 계산 → forward_backward → optim_step → save_state → 샘플러 가중치 새로 고침 → 다음 배치",
+      "harness": "루프는 고객 코드, 실행은 자체 Tinker 인프라. Cookbook 은 코딩 에이전트용 AGENTS.md 와 스킬까지 함께 준다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Tinker",
+          "url": "https://thinkingmachines.ai/tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "",
+          "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+        },
+        {
+          "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+          "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+          "publisher": "Thinking Machines Lab",
+          "date": "2026-10-15",
+          "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Inkling",
+        "role": "맞춤화용 멀티모달 기반 모델(975B 총 · 41B 활성, 문맥 1M)",
+        "origin": "처음부터 자체 학습, 45 조 토큰",
+        "kind": "own",
+        "provider": "Thinking Machines Lab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Inkling: Our Open-Weights Model",
+            "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-07-15",
+            "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+          }
+        ]
+      },
+      {
+        "name": "Inkling 2 Small",
+        "role": "2 세대 주력(594B · 17B 활성), 이미지 입력",
+        "origin": "자체 학습, NVFP4 순전파로 사전학습부터 RL 까지",
+        "kind": "own",
+        "provider": "Thinking Machines Lab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Inkling 2 Small",
+            "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-05",
+            "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+          },
+          {
+            "title": "End-to-End 4-Bit Training",
+            "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-13",
+            "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+          }
+        ]
+      },
+      {
+        "name": "Inkling 2 Mini",
+        "role": "노트북에서 도는 소형(26.4B · 루프 포함 5.4B), 무료 등급",
+        "origin": "자체 학습 looped transformer",
+        "kind": "own",
+        "provider": "Thinking Machines Lab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Inkling 2 Mini",
+            "url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-11-20",
+            "summary": "가운데 층을 토큰마다 세 번 도는 looped transformer, 26.4B 총 · 3.4B 활성(루프 포함 5.4B), 노트북에서 돈다. 루프가 늘어도 사고 과정은 읽을 수 있게 남았다."
+          },
+          {
+            "title": "Tinker Pricing",
+            "url": "https://thinkingmachines.ai/tinker/pricing/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-10-19",
+            "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+          }
+        ]
+      },
+      {
+        "name": "Inkling Interaction",
+        "role": "보고 듣고 실시간으로 끼어드는 상호작용 모델",
+        "origin": "상호작용 모델을 처음부터 학습(5 월 연구 미리보기)",
+        "kind": "own",
+        "provider": "Thinking Machines Lab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Inkling Interaction",
+            "url": "https://thinkingmachines.ai/news/inkling-interaction/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-12-17",
+            "summary": "항상 켜져 보고 듣는 실시간 상호작용 모델 Inkling Interaction 을 플레이그라운드로 공개, 에이전트 작업은 별도 흐름으로 갈라 돌리고 결과를 합친다. Interaction API 는 대기 명단."
+          },
+          {
+            "title": "Interaction Models: A Scalable Approach to Human-AI Collaboration",
+            "url": "https://thinkingmachines.ai/blog/interaction-models/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-05-11",
+            "summary": "상호작용을 바깥 뼈대가 아니라 모델 안에서 — 오디오 · 영상 · 텍스트를 계속 받아 실시간으로 생각하고 답하는 모델을 처음부터 학습, multi-stream · micro-turn 설계."
+          }
+        ]
+      },
+      {
+        "name": "Qwen · Kimi · GLM · DeepSeek · Nemotron · gpt-oss",
+        "role": "고객이 고르는 기반 모델(4B~2.8T)",
+        "origin": "남의 공개 가중치를 Tinker 에 올려 학습 · 샘플링 제공",
+        "kind": "external",
+        "provider": "Alibaba Qwen · Moonshot · Z.ai · DeepSeek · NVIDIA · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Tinker Pricing",
+            "url": "https://thinkingmachines.ai/tinker/pricing/",
+            "publisher": "Thinking Machines Lab",
+            "date": "2026-10-19",
+            "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 모델 하나에 LoRA 학습 · 샘플 네 함수를 API 로 감싼다",
+      "여러 사용자의 어댑터를 한 배치로 묶는 스케줄러를 붙인다",
+      "학습기 · 샘플러 logprob 비교로 수치 버그부터 잡는다",
+      "토큰 미터링과 체크포인트 저장 · 다운로드를 붙인다",
+      "마지막에 체크포인트를 OpenAI 호환 추론 엔드포인트로 연다"
+    ],
+    "process": {
+      "summary": "처음부터 사전학습하고 → 하나로 묶은 큰 RL 을 KL0 로 검증하며 돌리고 → 내부 · 외부 · 적대적 미세조정으로 평가해 → Tinker 에 닫힌 가중치로 먼저 내고 → 검증 뒤 가중치를 연다",
+      "kind": "모델 연구소 + 후학습 플랫폼",
+      "steps": [
+        {
+          "name": "사전학습",
+          "what": "텍스트 · 이미지 · 오디오 · 영상 45 조 토큰(Inkling). Inkling 2 Small 은 NVFP4 순전파로 GB300 에서 68 시간",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inkling: Our Open-Weights Model",
+              "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-07-15",
+              "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+            },
+            {
+              "title": "End-to-End 4-Bit Training",
+              "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-13",
+              "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+            }
+          ]
+        },
+        {
+          "name": "RL 후학습",
+          "what": "하나로 묶은 큰 RL 실행(Inkling 2 Small), 학습기 · 샘플러 비트 일치로 스택 버그를 찾으며",
+          "gate": "KL 이 0 이 아니면 버그로 보고 원인부터 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Inkling 2 Small",
+              "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-05",
+              "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+            },
+            {
+              "title": "Zero Train-Inference Mismatch on Tinker",
+              "url": "https://thinkingmachines.ai/news/zero-train-inference-mismatch/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-12-14",
+              "summary": "학습기와 샘플러가 비트 단위로 같은 logprob 을 내는 KL0 를 추가 요금 없이 제공. 덕분에 스케줄러 경쟁 상태, FlashAttention 창 크기, LM head 정밀도, 체크포인트 정밀도 버그를 찾았다. MLA · SWA 모델과 재시작 순간은 예외."
+            }
+          ]
+        },
+        {
+          "name": "안전 평가",
+          "what": "내부 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 변형으로 최악 평가",
+          "gate": "기존 공개 모델보다 위험을 더하지 않아야 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A Safe Path to Open Weights",
+              "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-07-31",
+              "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+            }
+          ]
+        },
+        {
+          "name": "Tinker 선출시",
+          "what": "닫힌 가중치로 Tinker 에서 미세조정 · 샘플링 · 플레이그라운드부터",
+          "gate": "외부 안전 테스트 · 레드팀 완료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Inkling 2 Small",
+              "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-05",
+              "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+            }
+          ]
+        },
+        {
+          "name": "가중치 공개 · 공유",
+          "what": "HuggingFace 공개, vLLM · SGLang 등 통합, 연구 글 · 코드 · Cookbook 레시피 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Inkling 2 Small",
+              "url": "https://thinkingmachines.ai/news/inkling-2-small/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-05",
+              "summary": "594B 총 · 17B 활성 MoE, Artificial Analysis 지수 31. 처음에는 닫힌 가중치로 Tinker 에만, 외부 안전 테스트 · 레드팀 뒤 Apache 2.0 으로 공개(11 월 12 일 HuggingFace 공개)."
+            },
+            {
+              "title": "Thinking Machines Lab",
+              "url": "https://thinkingmachines.ai",
+              "publisher": "Thinking Machines Lab",
+              "date": "",
+              "summary": "AI 연구 · 제품 회사. 사람과 협업하는 멀티모달 시스템, 맞춤화, 연구 공유, 연구와 제품의 공동 설계, 레드팀 · 배포 후 모니터링을 원칙으로 든다."
+            },
+            {
+              "title": "One Year of Tinker: Turning Your Expertise into Custom Models",
+              "url": "https://thinkingmachines.ai/news/one-year-of-tinker/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-15",
+              "summary": "출시 1 년 회고 — 14 개 텍스트 모델로 시작해 20 개 넘게 추가, 오토스케일링 · LoRA 전용 커널 · 무중단 배포 · GPU 세대 두 번 이전, 절감분을 가격 인하로, 전체 미세조정 베타, 고객 데이터로 학습하지 않음."
+            }
+          ]
+        }
+      ],
+      "people": "연구와 제품을 같이 설계한다고 밝힌다. 고객 · 연구 지원 대상의 방법이 Cookbook 레시피로 들어오고, 이제는 에이전트가 미세조정을 맡는 것을 TinkerBench 로 잰다.",
+      "cadence": "2026 년 7~12 월에 자체 모델 다섯 종(Inkling · Inkling-Small · Inkling 2 Small · Inkling 2 Mini · Mini Base) 공개"
+    },
+    "money": {
+      "unit": "100 만 토큰(prefill · 캐시 prefill · sample · train 별도) + 체크포인트 저장 GB · 월",
+      "price": [
+        {
+          "text": "Inkling 2 Mini(64K) prefill $0.15 · sample $0.50 · train $0.75, 무료 등급 별도 · Inkling 2 Small train $1.50 · Kimi-K3.1-Pro train $15.00",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        },
+        {
+          "text": "Serving 베타는 샘플링과 같은 값 — Inkling 2 Small 입력 $0.30 · 출력 $1.00",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tinker Serving: Public Beta",
+              "url": "https://thinkingmachines.ai/news/tinker-serving/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-12-09",
+              "summary": "학습한 모델을 가중치 반출 없이 바로 운영 API 로 — 전용 엔드포인트, 학습 트래픽과 격리, 가동률 99.9% 목표, 요금은 샘플링과 같음, OpenAI · Anthropic 호환."
+            },
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        },
+        {
+          "text": "체크포인트 저장 GB 당 월 $0.10",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "학습 · 샘플링 GPU — GB300 NVL72 에서 학습, NVIDIA 와 최소 1GW Vera Rubin 협력",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "End-to-End 4-Bit Training",
+              "url": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-11-13",
+              "summary": "Inkling 2 Small 을 사전학습부터 RL 까지 NVFP4 순전파로 학습 — MoE 전문가 층만, 역전파는 확률적 반올림 MXFP8, combine 통신은 RHT + S2F6 8 비트. 전부 MXFP8 대비 사전학습 8%, RL 20% 빨라졌고, 계산 효율 손실은 약 2%. 68 시간 사전학습."
+            },
+            {
+              "title": "Thinking Machines Lab and NVIDIA Announce Long-Term Gigawatt-Scale Strategic Partnership",
+              "url": "https://thinkingmachines.ai/news/nvidia-partnership/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-03-10",
+              "summary": "최소 1GW 규모 NVIDIA Vera Rubin 시스템을 여러 해에 걸쳐 들이는 협력, NVIDIA 의 대규모 투자."
+            }
+          ]
+        },
+        {
+          "text": "고객이 쉬는 시간은 받지 않으므로 GPU 유휴 위험은 회사가 진다 — 멀티테넌트 워커 풀로 줄인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tinker",
+              "url": "https://thinkingmachines.ai/tinker/",
+              "publisher": "Thinking Machines Lab",
+              "date": "",
+              "summary": "후학습 API — sample · forward_backward · optim_step · save_state 네 함수, 고객 루프는 고객 컴퓨터에서, GPU 장애는 Tinker 가 재시도, 쓴 토큰만 과금, 4B~1T 공개 가중치 모델, 체크포인트 다운로드 가능, 고객 데이터로 학습하지 않음."
+            },
+            {
+              "title": "Under the Hood (Tinker docs)",
+              "url": "https://tinker-docs.thinkingmachines.ai/tinker/under-the-hood/",
+              "publisher": "Thinking Machines Lab",
+              "date": "",
+              "summary": "학습 작업은 워커 풀에 배정되고, 풀은 clock cycle 마다 여러 사용자의 LoRA 를 함께 forward-backward · optimizer step 한다. 작은 배치도 큰 배치와 같은 step 시간. forward_backward 와 optim_step 을 겹쳐 제출하지 않으면 3 사이클이 든다."
+            }
+          ]
+        },
+        {
+          "text": "자체 모델 사전학습 · 외부 레드팀 비용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "A Safe Path to Open Weights",
+              "url": "https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-07-31",
+              "summary": "공개는 되돌릴 수 없으니 모델과 생태계를 함께 본다 — 내부 평가 3 트랙, 외부 4 기관 레드팀, 안전장치를 벗긴 미세조정 변형 평가. 기준은 기존 공개 모델 대비 추가 위험. 호스팅 미세조정(Tinker)을 API 와 공개 사이 단계로 둔다."
+            },
+            {
+              "title": "Inkling: Our Open-Weights Model",
+              "url": "https://thinkingmachines.ai/news/introducing-inkling/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-07-15",
+              "summary": "처음부터 학습한 MoE 975B 총 · 41B 활성, 문맥 1M, 텍스트 · 이미지 · 오디오 · 영상 45 조 토큰 사전학습. 최강 모델이 아니라 맞춤화용 기반을 목표로 하고, Tinker 에서 바로 미세조정."
+            }
+          ]
+        }
+      ],
+      "margin": "남는 몫은 GPU 를 얼마나 꽉 채우느냐에 달렸다. 여러 고객의 LoRA 를 한 풀에 태우고 4 비트 · 전용 커널로 같은 GPU 에서 더 많은 토큰을 처리할수록 토큰당 원가가 내려가고, 회사는 절감분을 가격 인하로 돌려 왔다고 밝혔다. 자체 모델은 모델료를 따로 받지 않고 남의 모델과 비슷한 토큰 값으로 받으므로, 직접 학습한 모델이 주는 이점은 라이선스 수입이 아니라 Tinker 로 사람을 끄는 데 있는 것으로 보인다(추정).",
+      "calc": [
+        {
+          "text": "Inkling 2 Mini(64K)로 1 억 토큰 학습 = 100 × $0.75 = $75",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        },
+        {
+          "text": "TinkerBench 과제 예산 $250 은 Inkling 2 Mini 학습 토큰 약 3.3 억 개($250 ÷ $0.75 × 100 만)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "TinkerBench: Measuring Agent Performance on Fine-Tuning Tasks",
+              "url": "https://thinkingmachines.ai/news/tinkerbench/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-12-18",
+              "summary": "에이전트가 Tinker 로 모델을 끝까지 미세조정하는 능력을 재는 20 개 과제. 최고 에이전트는 성능을 평균 30% 올리고, 결과 모델은 프런티어 모델 추론비의 1% 수준. 과제당 $250 크레딧."
+            },
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        },
+        {
+          "text": "학습 단가 차이 Kimi-K3.1-Pro $15.00 ÷ Qwen3.5-4B $0.737 ≈ 20 배",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        },
+        {
+          "text": "캐시 prefill 은 일반 prefill 의 10 분의 1(Inkling 2 Mini $0.015 ÷ $0.15)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Tinker Pricing",
+              "url": "https://thinkingmachines.ai/tinker/pricing/",
+              "publisher": "Thinking Machines Lab",
+              "date": "2026-10-19",
+              "summary": "100만 토큰당 prefill · cached prefill · sample · train 요금(모델 · 문맥 길이별), MoE 는 활성 파라미터로 가격, 체크포인트 저장 GB 당 월 $0.10, Inkling 2 Mini 무료 등급, Serving 베타 요금표."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 GPU 시간이 아니라 토큰으로 받되, 클럭마다 여러 사용자를 묶을 수 있을 때만 그 값이 남는다",
+        "작은 모델 하나에 무료 등급을 두고 속도 제한으로 손해를 막는다",
+        "학습한 모델을 바로 추론에 쓰게 해 학습 고객을 추론 매출로 잇는다"
+      ]
+    }
+  }
+}

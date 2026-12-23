@@ -6,7 +6,7 @@
   "category": "커머스",
   "status": "in_progress",
   "hold_reason": "수익원 넷(브랜드 지원 · @cosme 매장/EC 는 도메인 연결이 inferred 뿐, 해외 · 인재/투자는 도메인 없음)을 기술 자료로 잇지 못했다(2026-09-27 — 첫째 Zenn Publication `istyle` 공개 글 26편 제목 전수: 광고 · EC · 매장 관련은 없고 '검색 엔진에도 사용자와 같은 체험을'(Bot 용 · 사용자용 서버 공용화 — 검색 유입 안정, 사업 연결은 없음) · @cosme 앱 KMP 두 편뿐. 둘째 Zenn 검색 6낱말(관련 0) · WebSearch → 회사 기술 블로그 `techblog.istyle.co.jp/feed` 10편(행사 · TypeScript 추천 언어 · 클라우드 이행 팀 · 앱 개발, 광고 · EC 없음), @cosme for BUSINESS 에 @cosme 데이터 DSP 가 있다는 것까지만). 광고 DSP · EC 기술 글이 나오면 다시.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "istyle.co.jp",
   "one_liner": "화장품 리뷰 사이트 '@cosme' 로 시작해 광고 · 매장 · EC 로 넓힌 뷰티 플랫폼 회사(2026 년 6 월기 매출 818 억 엔) — EOL 이 된 Nuxt2 페이지는 NuxtBridge 없이 대표 페이지부터 3 으로 다시 쓰고, 흩어진 데이터 파이프라인은 가공 전에 Great Expectations 로 책임 분계점을 둔다",
   "business_model": "アイスタイル는 1999 년 설립해 화장품 리뷰 사이트 **@cosme** 를 운영한다 — 생활자와 기업의 마음을 데이터베이스로 만들어 사용자 기점의 마케팅을 한다는 발상이다. 화장품을 고른 건 광고 선전비 비중이 크고 인터넷으로 가장 크게 바뀌는 업계라서다.\n\n지금은 **브랜드 지원**(광고 · 마케팅 지원 · PR), **@cosme 매장 · EC**, **해외**(광고 · EC · 매장 · 도매), 기타(인재 서비스 · 투자 육성)로 2026 년 6 월기 매출 818 억 엔이다.\n\n기술 글은 매일 많이 읽히는 @cosme 페이지의 프레임워크 이행과, 흩어진 데이터 파이프라인의 품질 관리에 모여 있다.",
@@ -134,7 +134,39 @@
       ],
       "features": [
         "nuxt2-to-3-direct-migration"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "가장 많이 읽히는 페이지 하나를 범위로 정하기",
+          "Nuxt3 + TypeScript 로 그 페이지만 새로 만들기(Composition API)",
+          "Vuex 를 Pinia 로, API 호출은 $fetch",
+          "리버스 프록시에서 경로별로 새 · 옛 앱을 나눠 출시",
+          "Vitest 로 컴포넌트 테스트"
+        ],
+        "needs": [
+          "Nuxt 3",
+          "Vue 3",
+          "TypeScript",
+          "Pinia",
+          "Vitest",
+          "Nginx 또는 CDN 경로 분기"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "@cosme 에 견줄 국내 서비스는 화장품 리뷰 앱 화해다. 우아한형제들은 '월 천만 명 방문 페이지, AI와 마이그레이션하기' 에서 대규모 트래픽 페이지를 옮긴 경험을 공개했지만, Nuxt2 → Nuxt3 를 경로별로 나눠 무중단 이행한 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "화해",
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "어디까지 다시 쓰고 무엇을 뒤로 미룰지",
+          "SSR 캐시 정책",
+          "빌드 · 배포 파이프라인 분리 여부"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 곳에서 흘러드는 데이터를, 가공 전에 품질부터 막는다",
@@ -158,7 +190,72 @@
       ],
       "features": [
         "gx-data-contract-before-transform"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/istyle/gx-data-platform.png",
+          "caption": "**새 데이터 기반 구조** — 데이터 소스 → 수집 기반 → 접수 · 정제 · DWH · 데이터 마트, 가공은 dbt, 잡은 Prefect, 그 사이에 great_expectations 검증이 끼어 있다",
+          "source": {
+            "title": "新しいデータ基盤におけるGreat Expectationsの導入経緯と開発フロー",
+            "url": "https://zenn.dev/sugato/articles/214cac2199c3ca",
+            "publisher": "アイスタイル",
+            "date": "2023-12-25",
+            "summary": "Modern Data Stack 의 새 데이터 기반을 구축 중. 데이터 파이프라인이 분산되고 관리자도 여럿이라 생성 데이터의 품질이 들쭉날쭉하고, 소스 시스템 쪽과 소통이 부족해 들어오는 데이터 품질을 담보 못 했다. dbt 도 도입 예정이라 dbt test 로도 어느 정도 가능했지만, **책임 분계점**을 두려고 가공 전 들어오는 데이터의 품질을 여러 Metrics 로 보는 **Great Expectations(GX)** 를 채택 — 테이블마다 기대(Expectation) JSON 으로 검증. 스키마 변경 감지는 GX 로 어려워 별도 검토. 연동된 테이블 · 컬럼을 소스 쪽과 충분히 소통 못 해 컬럼 추가 · 삭제나 1~5 로 정의된 컬럼에 새 값이 들어와도 몰라 **리포트에 영향**을 준 일이 있었다 → 소스 쪽과 무엇을 이상으로 볼지 **데이터 계약**. GX 의 책임은 명확한 규칙을 정의할 수 있는 것(알려진 미지)으로 한정하고, 평균 · 레코드 수 같은 통계 값(시간에 따라 이상 조건이 바뀜)은 **Data Observability(re-data 검토 중)** 의 책임으로. 파이프라인은 Prefect, 잡은 **도메인 단위**, GX 도 도메인 템플릿 폴더 복제 · checkpoints 한 파일. CLI · Jupyter 는 번거로워 파일 복사로(CLI 는 폐지 예정). 환경은 환경 변수로 전환, 데이터 소스는 GCP 프로젝트가 환경별이라 한 파일에 dev · stg · prd. sqlalchemy < 2.0 고정."
+          }
+        },
+        {
+          "src": "/reveng/img/istyle/gx-checkpoint-flow.png",
+          "caption": "**Checkpoint 흐름** — 트리거 → 배치 요청 → 데이터 소스 → Validator → 필요하면 Action(통지 등)",
+          "source": {
+            "title": "新しいデータ基盤におけるGreat Expectationsの導入経緯と開発フロー",
+            "url": "https://zenn.dev/sugato/articles/214cac2199c3ca",
+            "publisher": "アイスタイル",
+            "date": "2023-12-25",
+            "summary": "Modern Data Stack 의 새 데이터 기반을 구축 중. 데이터 파이프라인이 분산되고 관리자도 여럿이라 생성 데이터의 품질이 들쭉날쭉하고, 소스 시스템 쪽과 소통이 부족해 들어오는 데이터 품질을 담보 못 했다. dbt 도 도입 예정이라 dbt test 로도 어느 정도 가능했지만, **책임 분계점**을 두려고 가공 전 들어오는 데이터의 품질을 여러 Metrics 로 보는 **Great Expectations(GX)** 를 채택 — 테이블마다 기대(Expectation) JSON 으로 검증. 스키마 변경 감지는 GX 로 어려워 별도 검토. 연동된 테이블 · 컬럼을 소스 쪽과 충분히 소통 못 해 컬럼 추가 · 삭제나 1~5 로 정의된 컬럼에 새 값이 들어와도 몰라 **리포트에 영향**을 준 일이 있었다 → 소스 쪽과 무엇을 이상으로 볼지 **데이터 계약**. GX 의 책임은 명확한 규칙을 정의할 수 있는 것(알려진 미지)으로 한정하고, 평균 · 레코드 수 같은 통계 값(시간에 따라 이상 조건이 바뀜)은 **Data Observability(re-data 검토 중)** 의 책임으로. 파이프라인은 Prefect, 잡은 **도메인 단위**, GX 도 도메인 템플릿 폴더 복제 · checkpoints 한 파일. CLI · Jupyter 는 번거로워 파일 복사로(CLI 는 폐지 예정). 환경은 환경 변수로 전환, 데이터 소스는 GCP 프로젝트가 환경별이라 한 파일에 dev · stg · prd. sqlalchemy < 2.0 고정."
+          }
+        },
+        {
+          "src": "/reveng/img/istyle/gx-validation-results.png",
+          "caption": "**검증 결과 화면** — 실행마다 테이블별 Expectation 의 성공 · 실패가 줄지어 쌓인다",
+          "source": {
+            "title": "新しいデータ基盤におけるGreat Expectationsの導入経緯と開発フロー",
+            "url": "https://zenn.dev/sugato/articles/214cac2199c3ca",
+            "publisher": "アイスタイル",
+            "date": "2023-12-25",
+            "summary": "Modern Data Stack 의 새 데이터 기반을 구축 중. 데이터 파이프라인이 분산되고 관리자도 여럿이라 생성 데이터의 품질이 들쭉날쭉하고, 소스 시스템 쪽과 소통이 부족해 들어오는 데이터 품질을 담보 못 했다. dbt 도 도입 예정이라 dbt test 로도 어느 정도 가능했지만, **책임 분계점**을 두려고 가공 전 들어오는 데이터의 품질을 여러 Metrics 로 보는 **Great Expectations(GX)** 를 채택 — 테이블마다 기대(Expectation) JSON 으로 검증. 스키마 변경 감지는 GX 로 어려워 별도 검토. 연동된 테이블 · 컬럼을 소스 쪽과 충분히 소통 못 해 컬럼 추가 · 삭제나 1~5 로 정의된 컬럼에 새 값이 들어와도 몰라 **리포트에 영향**을 준 일이 있었다 → 소스 쪽과 무엇을 이상으로 볼지 **데이터 계약**. GX 의 책임은 명확한 규칙을 정의할 수 있는 것(알려진 미지)으로 한정하고, 평균 · 레코드 수 같은 통계 값(시간에 따라 이상 조건이 바뀜)은 **Data Observability(re-data 검토 중)** 의 책임으로. 파이프라인은 Prefect, 잡은 **도메인 단위**, GX 도 도메인 템플릿 폴더 복제 · checkpoints 한 파일. CLI · Jupyter 는 번거로워 파일 복사로(CLI 는 폐지 예정). 환경은 환경 변수로 전환, 데이터 소스는 GCP 프로젝트가 환경별이라 한 파일에 dev · stg · prd. sqlalchemy < 2.0 고정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "소스별로 \"이상\"의 정의를 문서로 합의",
+          "테이블마다 Expectation(널 · 범위 · 행 수) JSON 작성",
+          "가공 잡 앞에서 Checkpoint 실행",
+          "실패 시 Slack 통지하고 가공 중단"
+        ],
+        "needs": [
+          "Great Expectations",
+          "dbt",
+          "Prefect",
+          "BigQuery"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "당근이 '누구나 만들 수 있는 데이터 모니터링 시스템 구축기' 에서 데이터 이상을 가공 전에 잡는 체계를 공개했다. 비투엔 SDQ · 위세아이텍 같은 국내 데이터 품질 솔루션도 있다. Great Expectations + Airflow 적용기는 개인 블로그에도 있다.",
+          "examples": [
+            "당근",
+            "비투엔",
+            "위세아이텍"
+          ]
+        },
+        "decide": [
+          "실패 시 멈출지 경고만 할지",
+          "누가 Expectation 을 고치나",
+          "검증 결과 보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -896,6 +993,222 @@
       "publisher": "アイスタイル",
       "date": "2025-12-22",
       "summary": "Nuxt3 의 실행 시 환경 변수(runtimeConfig) — NUXT_ · NUXT_PUBLIC_ 접두어로 자동 매핑, 'Build Once, Run Anywhere'(빌드는 한 번, 환경별 변수는 실행 시 주입). 그러나 ① Nuxt2 시절 온프레미스 → 클라우드 이행 때 **빌드와 배포(런)를 한 파이프라인**에 태워 둬 혜택을 받으려면 파이프라인부터 다시 만들어야 했다 → 자동 매핑만 채택하고 파이프라인은 일체화한 채로 타협 ② nuxt.config 안에서 process.env 로 분기 · 대입(예: CDN URL)하는 처리가 있어 빌드 시 값이 굳는다 → 프로젝트 중반에야 이해했고 plugin 도 이미 완성돼 수정 포기. '지금은 포기하고 나중에 고친다'. AI 코딩은 Nuxt2/Next.js 정보와 섞어 private 속성을 써 온다 — 설정은 공식 문서로 재확인."
+    },
+    {
+      "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+      "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+      "publisher": "アイスタイル",
+      "date": "2026-07-24",
+      "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "매일 많이 읽히는 @cosme SSR 페이지를 멈추지 않고 Nuxt3 로",
+    "what": "브랜드 지원(광고 · 마케팅 · PR)은 @cosme 에 사람이 모여야 팔린다. 분당 적지 않은 접근이 있는 SSR 페이지를 EOL 된 Nuxt2 에서 NuxtBridge 없이 Nuxt3 로 다시 써, 페이지를 멈추지 않고 계속 고칠 수 있게 했다. istyle 의 공개 기술 글 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "매일 많이 읽히는 @cosme 페이지를, 멈추지 않고 EOL 프레임워크에서 옮긴다",
+    "proof": [
+      {
+        "text": "화장품을 고른 이유가 **광고 선전비 비중이 큰 업계**라서이고, 사업의 첫 축이 지원 사업(광고 · 마케팅 · PR)이라는 회사 IR — 2026 년 6 월기 매출 818 억 엔",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "株主・投資家の皆様へ | 株式会社アイスタイル",
+            "url": "https://www.istyle.co.jp/ir/shareholders/",
+            "publisher": "アイスタイル",
+            "summary": "1999 년 설립, '생활자 중심의 시장 창조' — 생활자와 기업의 마음을 데이터베이스화해 사용자 기점의 마케팅을. 화장품에 주목한 이유는 광고 선전비 비중이 크고 인터넷으로 가장 크게 변하는 업계라서. **2026 년 6 월기 매출 818 억 엔**. 사업: **지원 사업**(광고 · 마케팅 지원 · PR 등) · **매장 · EC** · **해외**(광고 · 마케팅 지원 · EC · 매장 · 도매) · 기타(인재 서비스 · 투자 육성). 주주 우대로 그룹 EC · 매장 10% 할인권."
+          }
+        ]
+      },
+      {
+        "text": "이 이행이 페이지 속도 · 광고 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "대표 페이지만 범위로 — 반년~1년 · 3~5명",
+        "domain": "매일 많이 읽히는 @cosme 페이지를, 멈추지 않고 EOL 프레임워크에서 옮긴다"
+      },
+      {
+        "name": "NuxtBridge 없이 한 번에 Nuxt3 로 다시 쓰기",
+        "detail": "Composition API · Fetch API · TypeScript · Pinia · Vitest",
+        "domain": "매일 많이 읽히는 @cosme 페이지를, 멈추지 않고 EOL 프레임워크에서 옮긴다"
+      },
+      {
+        "name": "\"버전 업 완료\"를 먼저, 더 나은 구조는 뒤로",
+        "detail": "runtimeConfig 는 자동 매핑만 채택",
+        "domain": "매일 많이 읽히는 @cosme 페이지를, 멈추지 않고 EOL 프레임워크에서 옮긴다"
+      },
+      {
+        "name": "가공 전 데이터에 Great Expectations 로 계약 걸기",
+        "detail": "브랜드에 내는 데이터의 품질을 지킨다",
+        "domain": "여러 곳에서 흘러드는 데이터를, 가공 전에 품질부터 막는다"
+      }
+    ],
+    "point": "**범위를 좁혀 끝낸 이행**이 핵심이다. 많이 읽히는 페이지일수록 한 번에 다 하려다 좌초하는 것이 가장 비싸다."
+  },
+  "money_chain": [
+    {
+      "domain": "매일 많이 읽히는 @cosme 페이지를, 멈추지 않고 EOL 프레임워크에서 옮긴다",
+      "problem": "매일 많이 읽히는 SSR 페이지가 EOL 된 Nuxt2 위에 있다",
+      "solution": "대표 페이지부터 Nuxt3 로 직접 다시 쓰기",
+      "change": "지원되는 프레임워크에서 페이지를 계속 고칠 수 있음",
+      "revenue": "@cosme 방문을 지켜 광고 · 마케팅 지원 판매 유지",
+      "stream": "브랜드 지원(광고 · 마케팅 · PR)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 곳에서 흘러드는 데이터를, 가공 전에 품질부터 막는다",
+      "problem": "여러 파이프라인에서 오는 데이터의 품질이 들쭉날쭉하다",
+      "solution": "가공 전 Great Expectations 검증 + dbt",
+      "change": "책임 분계점에서 이상 데이터를 막음",
+      "revenue": "데이터 기반 마케팅 지원의 질 유지",
+      "stream": "브랜드 지원(광고 · 마케팅 · PR)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "@cosme 안의 AI 기능은 이번에 확인하지 못했다 — 확인된 것은 사내 개발에 GitHub Copilot 을 쓰는 생성 AI 활용 추진 프로젝트다.",
+    "agent": {
+      "type": "사내 코딩 보조(GitHub Copilot)",
+      "loop": "요건 정의 프롬프트로 AI 가 1문1답 역질문 → 구현 지시서 → 구현 프롬프트로 200~300줄 단위 구현 → AI 셀프 리뷰 → 사람 리뷰",
+      "harness": "외부 도구 GitHub Copilot 에 사내 프롬프트 틀을 얹는다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+          "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+          "publisher": "アイスタイル",
+          "date": "2026-07-24",
+          "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GitHub Copilot",
+        "role": "사내 코드 작성 보조",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "GitHub",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+            "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+            "publisher": "アイスタイル",
+            "date": "2026-07-24",
+            "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+          }
+        ]
+      },
+      {
+        "name": "@cosme 안 AI 기능",
+        "role": "확인 못 함",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "AI 에게 바로 코드를 쓰게 하지 않고, 먼저 역질문으로 구현 지시서를 만든다",
+      "한 번에 200~300줄로 나누고 범위 밖 작업과 완료 조건을 적는다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 브랜드 지원 · 매장 · EC 매출",
+      "price": [
+        {
+          "text": "AI 기능에 따로 매긴 가격은 확인하지 못했다.",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 AI 도구 사용료(금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+              "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+              "publisher": "アイスタイル",
+              "date": "2026-07-24",
+              "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 매출원이 아니라 개발 생산성 도구로 쓰인다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "사내 활용부터 — 공부 모임과 프롬프트 틀로 팀 전체 수준을 맞춘다"
+      ]
+    },
+    "process": {
+      "summary": "요건 정의(역질문) → 구현 지시서 → 분할 구현 → 셀프 리뷰 → 사람 리뷰",
+      "kind": "플랫폼 회사(개발에 AI)",
+      "steps": [
+        {
+          "name": "요건 정의",
+          "what": "AI 가 비즈니스 목표 → 기존 시스템 충돌 → 예외 · 경계 → 비기능 순으로 한 번에 하나씩 묻고 추천 답을 함께 낸다",
+          "gate": "이 단계에서는 코드를 쓰지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+              "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+              "publisher": "アイスタイル",
+              "date": "2026-07-24",
+              "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+            }
+          ]
+        },
+        {
+          "name": "구현 지시",
+          "what": "목적 · 참조 파일 · 단계 · 범위 밖 · 사양 · 완료 조건을 적은 지시서",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+              "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+              "publisher": "アイスタイル",
+              "date": "2026-07-24",
+              "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+            }
+          ]
+        },
+        {
+          "name": "분할 구현",
+          "what": "변경을 200~300줄 단위로 나눈다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+              "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+              "publisher": "アイスタイル",
+              "date": "2026-07-24",
+              "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+            }
+          ]
+        },
+        {
+          "name": "셀프 리뷰",
+          "what": "완료 조건 목록에 AI 셀프 리뷰를 넣는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "プロダクトコード作成のAI活用支援（要件定義から実装までの二段階プロンプト術）",
+              "url": "https://zenn.dev/istyle/articles/80874a53f671ec",
+              "publisher": "アイスタイル",
+              "date": "2026-07-24",
+              "summary": "테크놀로지 센터가 생성 AI 활용 추진 프로젝트를 진행하며 연 공부 모임 자료. GitHub Copilot 을 전제로 한 두 단계 프롬프트 — 먼저 AI 가 1문1답으로 역질문하며 구현 지시서를 만들고(코드는 아직 쓰지 않는다), 그 지시서로 200~300줄 단위로 나눈 구현과 범위 밖 작업·완료 조건·셀프 리뷰를 지시한다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 질문하고 쓰고, 사람은 답하고 리뷰한다."
+    }
+  }
 }

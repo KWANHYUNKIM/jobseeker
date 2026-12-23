@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "socar.kr",
   "one_liner": "차를 직접 사서 시간 단위로 빌려주는 회사 — 이익의 단위가 거래 한 건이 아니라 차 한 대의 생애다",
   "business_model": "**차를 직접 사서 굴린다.** 남의 차를 태워 주는 사람과 태울 사람을 잇는 것이 아니라, **차량을 자기가 소유해 시간 단위로 빌려준다.** FY2025(2026년 2월 25일 발표) 연결 기준 **매출액 4,707억 원(+9.0%)**, **매출총이익 1,020억 원(+26.7%)**, **영업이익 232억 원**(전년 대비 **330억 원 개선**), **조정 당기순이익 64억 원**이다. 4분기 영업이익은 **132억 원**으로 전년 동기 30억 원의 네 배가 넘고, **6개 분기 연속 영업흑자**다.\n\n**이 구조가 기술의 무게를 정한다**(이 해석은 이 사이트의 것이다). 차가 자산이므로 **이익의 단위가 거래 한 건이 아니라 차 한 대의 생애**가 된다. 회사도 그것을 지표로 쓴다 — **차량 1대당 생애주기 매출총이익이 1,420만 원**(2024~2025년)으로 **'쏘카 2.0' 도입 이전(2022~2023년) 대비 약 40% 상승**했고, **연간 가동률은 37.8%**(전년 대비 +3.1%p)다. '쏘카 2.0' 을 회사는 **\"데이터 기반 수요 예측과 카셰어링과 쏘카플랜간 차량 운영을 최적화한\"** 전략이라고 적는다.\n\n**앞서 판 모빌리티들과 자리가 다르다**(아래 대비는 이 사이트의 정리다). 우버는 **태울 사람과 태워 줄 사람을 잇는 배차**가 문제였고, 카림은 **인프라 비용이 새는 자리**였고, 배달의민족은 **주문을 놓치지 않는 일**이었다. 여기는 **자기 자산을 굴리는 쪽**이라 **가동률과 차량 생애**가 지표가 되고, **차를 세워 둘 자리와 그 자리를 남이 운영한다는 사실**이 기술 문제로 올라온다.",
@@ -94,7 +94,91 @@
       ],
       "features": [
         "discount-self-heal"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/socar/discount-batch-overview.svg",
+          "caption": "**할인 적용 배치** — 결제 뒤 배치가 50여 장비사 관리자 웹에 들어가 할인권을 넣어야 현장에서 출차된다",
+          "source": {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/discount-flow-before.svg",
+          "caption": "**전: 전부 사람이** — 실패 → 뒤늦은 인지 → 확인 요청 → 코드 수정 → 배포, 평균 4시간",
+          "source": {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/discount-agent-workflow.svg",
+          "caption": "**고정된 다섯 단계** — login → search → discount → check → compare 를 차례로 밟는다",
+          "source": {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/discount-flow-after.svg",
+          "caption": "**후: 에이전트가 먼저** — 즉시 재적용과 원인 분석, 코드 변경은 Draft PR 로 사람이 확인",
+          "source": {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/discount-agent-pr.webp",
+          "caption": "**에이전트가 쓴 PR** — 변경 원인 · API 변경 내용 · 확신도 95% 를 적어 병합됐다",
+          "source": {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "장비사 관리자 웹 하나를 골라 Playwright 로 로그인 → 차량 조회 → 할인 적용 스크립트",
+          "적용 뒤 결과 화면을 다시 읽어 성공 여부 확인",
+          "실패하면 LLM 에이전트가 접근성 스냅샷을 보고 같은 단계를 다시 밟는다",
+          "비밀번호는 도구 안에만 두고 LLM 에는 입력칸 ref 만 넘긴다",
+          "바뀐 셀렉터를 Draft PR 로 올리고 사람이 병합"
+        ],
+        "needs": [
+          "Playwright",
+          "Playwright MCP",
+          "LLM API(Gemini 등)",
+          "Python 또는 TypeScript",
+          "GitHub API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쏘카 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23)."
+        },
+        "decide": [
+          "장비사 사이트 이용 허락과 계정 관리",
+          "에이전트가 혼자 해도 되는 일과 사람 승인이 필요한 일의 경계",
+          "실패 원인 분류 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "차 한 대의 생애를 얼마로 만들 것인가",
@@ -148,7 +232,79 @@
       ],
       "features": [
         "reservation-tetris"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/socar/tetris-reserve-fail.webp",
+          "caption": "**전: 빈 시간은 있는데 예약 실패** — 두 차에 시간이 흩어져 0~24시 예약을 못 받는다",
+          "source": {
+            "title": "쏘카 예약을 효율적으로 — 수학적 모델링을 활용한 쏘카 예약 테트리스",
+            "url": "https://tech.socar.kr/data/2022/06/10/reservation-tetris",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2022-06-10",
+            "summary": "같은 쏘카존·같은 차종의 예약을 어느 차에 붙일지 정수 선형 계획법으로 푼 기록. 2020년에 완성해 지금까지 돌고 있고, 버린 대안(맞춤형 알고리즘·휴리스틱·실시간)과 대가(선점형 회수, 최적화 여지)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/tetris-reserve-success.webp",
+          "caption": "**배정을 바꾸면 성공** — 예약 A · B 를 한 차로 모으자 다른 차가 하루 통째로 빈다",
+          "source": {
+            "title": "쏘카 예약을 효율적으로 — 수학적 모델링을 활용한 쏘카 예약 테트리스",
+            "url": "https://tech.socar.kr/data/2022/06/10/reservation-tetris",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2022-06-10",
+            "summary": "같은 쏘카존·같은 차종의 예약을 어느 차에 붙일지 정수 선형 계획법으로 푼 기록. 2020년에 완성해 지금까지 돌고 있고, 버린 대안(맞춤형 알고리즘·휴리스틱·실시간)과 대가(선점형 회수, 최적화 여지)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/tetris-architecture.webp",
+          "caption": "**솔버 구조** — 서버가 Pub/Sub 로 요청을 넣으면 선점형 Compute Engine 이 풀고 결과를 돌려준다",
+          "source": {
+            "title": "쏘카 예약을 효율적으로 — 수학적 모델링을 활용한 쏘카 예약 테트리스",
+            "url": "https://tech.socar.kr/data/2022/06/10/reservation-tetris",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2022-06-10",
+            "summary": "같은 쏘카존·같은 차종의 예약을 어느 차에 붙일지 정수 선형 계획법으로 푼 기록. 2020년에 완성해 지금까지 돌고 있고, 버린 대안(맞춤형 알고리즘·휴리스틱·실시간)과 대가(선점형 회수, 최적화 여지)를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/socar/tetris-result-graph.webp",
+          "caption": "**적용 전후** — 같은 차량 사용 비율에서 가동률이 더 높다",
+          "source": {
+            "title": "쏘카 예약을 효율적으로 — 수학적 모델링을 활용한 쏘카 예약 테트리스",
+            "url": "https://tech.socar.kr/data/2022/06/10/reservation-tetris",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2022-06-10",
+            "summary": "같은 쏘카존·같은 차종의 예약을 어느 차에 붙일지 정수 선형 계획법으로 푼 기록. 2020년에 완성해 지금까지 돌고 있고, 버린 대안(맞춤형 알고리즘·휴리스틱·실시간)과 대가(선점형 회수, 최적화 여지)를 함께 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한 지점 · 한 차종의 예약과 차를 표로 읽는다",
+          "예약 ↔ 차 배정을 CP-SAT 로 풀어 겹침 없이, 이미 시작한 예약은 고정",
+          "목적함수: 남는 시간을 긴 덩어리로 모으기(가상 예약 수 최대)",
+          "1시간마다 다시 풀고 바뀐 배정만 반영",
+          "적용 전후 가동률을 같은 기간으로 비교"
+        ],
+        "needs": [
+          "Python",
+          "Google OR-Tools",
+          "PostgreSQL",
+          "cron 또는 Cloud Scheduler"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쏘카 자체가 한국 서비스다. 다른 국내 사례와의 비교는 아직 못 했다(웹 검색 막힘, 2026-12-23)."
+        },
+        "decide": [
+          "고객에게 차가 바뀐다고 언제 알릴지",
+          "풀이 시간 상한",
+          "가상 예약의 길이 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -1209,6 +1365,275 @@
       "publisher": "SOCAR 테크 블로그",
       "date": "2026-07-22",
       "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+    }
+  ],
+  "ai_build": {
+    "summary": "주차권 할인 적용이 실패하면 단계형 에이전트가 장비사 관리자 웹을 직접 조작해 복구하고 바뀐 화면을 찾아 Draft PR 까지 올린다 — 모델은 남의 것(Gemini 3.1 Pro)을 쓰고 뼈대는 LangGraph 위에 직접 짰다.",
+    "agent": {
+      "type": "장애 복구 브라우저 에이전트(모두의주차장 할인권 적용)",
+      "loop": "실패 이벤트 → 사이트 접근 → login → search → discount → check → compare 를 코드가 정한 순서로 → 단계가 실패하면 analyze 가 원인을 나눠 다시 시도(3회 · 3분 · 확신도 0.5 초과 중 하나면 멈춤) → 변경이 확정되면 배치 코드를 고친 Draft PR",
+      "harness": "LangGraph(StateGraph) 위에 자체 구성, 브라우저는 Playwright MCP. OpenAI Agents SDK 와 Claude Agent SDK 는 벤더에 묶이고 상태 · 라우팅을 쥐기 어려워 접었다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "장애를 스스로 복구하는 AI 에이전트",
+          "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+          "publisher": "SOCAR 테크 블로그",
+          "date": "2026-07-22",
+          "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini 3.1 Pro",
+        "role": "화면 스냅샷을 읽고 다음 행동 · 원인 분류 · 변경점 비교 · PR 작성",
+        "origin": "외부 모델 API",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "장애를 스스로 복구하는 AI 에이전트",
+            "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2026-07-22",
+            "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM 이 큰 방향을 정하지 않게 단계 순서를 코드(StateGraph)로 고정하고, LLM 은 노드 안에서만 판단하게 한다",
+      "나누는 축은 장애 원인이 아니라 사람이 실제로 밟는 대응 순서(로그인 → 조회 → 적용 → 검증 → 비교)로 잡는다",
+      "비밀번호는 도구 안에서만 주입하고 LLM 에게는 입력창의 참조만 넘긴다",
+      "검증 에이전트에는 읽기 도구 하나만 주고, 실행한 쪽의 자기 보고를 믿지 않는다",
+      "모든 응답을 Zod 스키마로 받아 라우팅을 불리언 · 숫자로 하고, 변경 없음 예시를 반드시 넣어 오탐을 줄인다"
+    ],
+    "money": {
+      "unit": "차량 이용료 · 주차권 판매 — 이 에이전트는 사내 운영 도구다",
+      "price": [
+        {
+          "text": "이 에이전트를 따로 파는 값은 없다. 회사 매출은 2025년 4,707억 원이고 차량 1대당 생애주기 매출총이익은 1,420만 원이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "쏘카, 2025년 영업이익 232억 원… '구조적 흑자' 안착",
+              "url": "https://www.socarcorp.kr/blog/689",
+              "publisher": "쏘카",
+              "date": "2026-02-25",
+              "summary": "FY2025 연결 실적과 함께 **차량 1대당 생애주기 매출총이익**·**가동률**을 회사가 스스로 핵심 지표로 내건 발표문."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "복구 한 건의 LLM 비용은 몇백 원 수준이고, 복구 시간의 대부분도 LLM 호출이 차지한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        },
+        {
+          "text": "프롬프트 한 줄을 고칠 때마다 수동 회귀 검증 20~30분",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        }
+      ],
+      "margin": "할인 적용 실패가 연 30만 건, 그중 16.5만 건이 환불이었다. 고객 영향 차단을 평균 4시간에서 5분 안으로 줄인 만큼 환불이 덜 나가는 것이 남는 몫이다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "2025년 할인 적용 실패 30만 건 중 16.5만 건, 약 55%가 환불로 이어졌다(16.5 ÷ 30). 실패 한 건이 매출 손실로 바뀔 확률이 절반을 넘었다는 뜻이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사내 복구 에이전트는 건당 LLM 비용을 환불 · 고객 영향 시간과 나란히 놓고 정당화한다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "실패 이벤트가 에이전트를 깨우고 → 단계별로 다시 밟아 복구하고 → 기준선 스키마와 비교해 바뀐 곳을 찾고 → Draft PR 을 올리고 → 사람이 검토해 머지한다",
+      "kind": "앱 회사(운영 자동화)",
+      "steps": [
+        {
+          "name": "기준선 만들기",
+          "what": "장비사별 정상 화면 구조 · API 명세를 LLM 으로 초안 뽑고 사람이 검토해 커밋",
+          "gate": "개발자 검토",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        },
+        {
+          "name": "단계별 복구",
+          "what": "login · search · discount · check 를 순서대로, 실패하면 analyze 가 최대 3회 · 3분",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        },
+        {
+          "name": "변경점 비교",
+          "what": "도구 wrapper 가 기록한 실제 값과 기준선을 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        },
+        {
+          "name": "Draft PR",
+          "what": "배치 코드를 고친 PR 을 전용 GitHub App 으로 올린다",
+          "gate": "사람의 리뷰와 머지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        },
+        {
+          "name": "복구 실패 인계",
+          "what": "원인 분류 · 분석 코멘트 · 트레이스 링크를 어드민 케이스로 남겨 담당자가 이어받는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "장애를 스스로 복구하는 AI 에이전트",
+              "url": "https://tech.socar.kr/dev/2026/07/22/agentic-engineering-in-production",
+              "publisher": "SOCAR 테크 블로그",
+              "date": "2026-07-22",
+              "summary": "주차 할인권 적용 실패를 사람이 평균 4시간에 고치던 것을 단계형 에이전트로 5분 이내로 줄인 기록. 버린 대안(벤더 SDK·원인별 에이전트 분리)과 대가(건당 LLM 비용, 프롬프트 한 줄에 검증 30분, 아직 못 잡는 것)를 함께 적었다."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 복구 · 감지 · 코드 수정까지 하고, 기준선 갱신과 PR 머지는 사람이 한다.",
+      "cadence": "PoC 2주(장비사 한 곳, 186건) 뒤 50여 곳 전체로 확대"
+    }
+  },
+  "signature": {
+    "name": "예약 테트리스 — 예약을 어느 차에 붙일지 정수 계획법으로 다시 푼다",
+    "what": "같은 쏘카존 · 같은 차종의 예약을 차마다 다시 배정해 남는 시간을 이어 붙이고, 예약 가능한 가상 예약 수를 최대로 만든다. 차를 직접 소유해 시간 단위로 빌려주는 회사라 가동률이 곧 매출이므로, 이 회사의 기술 가운데 돈에 가장 가까이 닿아 있다(재구성).",
+    "domain": "차 한 대의 생애를 얼마로 만들 것인가",
+    "proof": [
+      {
+        "text": "평균적인 차량 사용 비율 대비 **가동률 약 4% 증분** — 2020년에 완성해 지금까지 돈다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "쏘카 예약을 효율적으로 — 수학적 모델링을 활용한 쏘카 예약 테트리스",
+            "url": "https://tech.socar.kr/data/2022/06/10/reservation-tetris",
+            "publisher": "SOCAR 테크 블로그",
+            "date": "2022-06-10",
+            "summary": "같은 쏘카존·같은 차종의 예약을 어느 차에 붙일지 정수 선형 계획법으로 푼 기록. 2020년에 완성해 지금까지 돌고 있고, 버린 대안(맞춤형 알고리즘·휴리스틱·실시간)과 대가(선점형 회수, 최적화 여지)를 함께 적었다."
+          }
+        ]
+      },
+      {
+        "text": "회사는 이익 단위를 차 한 대의 생애로 잡는다 — **1대당 생애주기 매출총이익 1,420만 원**, 쏘카 2.0 이전 대비 약 40% 상승",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "쏘카, 2025년 영업이익 232억 원… '구조적 흑자' 안착",
+            "url": "https://www.socarcorp.kr/blog/689",
+            "publisher": "쏘카",
+            "date": "2026-02-25",
+            "summary": "FY2025 연결 실적과 함께 **차량 1대당 생애주기 매출총이익**·**가동률**을 회사가 스스로 핵심 지표로 내건 발표문."
+          }
+        ]
+      },
+      {
+        "text": "예약 테트리스가 그 매출총이익 상승에 **얼마나** 기여했는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "차의 빈 시간을 가상 예약으로 바꾼다",
+        "detail": "목적함수 = 예약 가능한 가상 예약건수 최대화",
+        "domain": "차 한 대의 생애를 얼마로 만들 것인가"
+      },
+      {
+        "name": "정수 선형 계획법 + OR-Tools CP-SAT",
+        "detail": "같은 존 · 같은 차종 안에서 예약 ↔ 차 배정",
+        "domain": "차 한 대의 생애를 얼마로 만들 것인가"
+      },
+      {
+        "name": "성수기 1시간마다 다시 푸는 배치",
+        "detail": "새 예약이 들어오면 어제의 최적이 깨지므로 계속 따라잡는다",
+        "domain": "차 한 대의 생애를 얼마로 만들 것인가"
+      },
+      {
+        "name": "선점형 대형 인스턴스 + Pub/Sub",
+        "detail": "시간당 1.69달러로 솔버를 돌린다",
+        "domain": "차 한 대의 생애를 얼마로 만들 것인가"
+      }
+    ],
+    "point": "차가 자산인 회사에서 **같은 차로 예약을 더 받는 것**이 가장 싼 성장이다 — 실시간이 아니라 1시간 배치로도 충분했다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "남의 화면이 바뀌면 우리가 환불한다",
+      "problem": "남의 주차장 장비사가 화면을 바꾸면 할인권 자동 적용이 깨진다 — 연간 실패 약 30만 건, 환불 약 16.5만 건",
+      "solution": "사람이 하던 다섯 단계를 그대로 밟는 AI 에이전트(Playwright MCP + Gemini)가 즉시 재적용 · 원인 분석 · Draft PR",
+      "change": "고객 영향 차단 약 4시간 → 5분 이내 · 2개월 7,267건 복구",
+      "revenue": "주차비 환불 · 운영 인건비 ↓",
+      "stream": "차량을 빌려주고 받는 이용료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "차 한 대의 생애를 얼마로 만들 것인가",
+      "problem": "예약이 차마다 띄엄띄엄 붙어 빈 시간이 남고 새 예약을 못 받는다",
+      "solution": "예약 테트리스 — 정수 계획법으로 1시간마다 예약 ↔ 차를 다시 배정",
+      "change": "가동률 약 4% 증분",
+      "revenue": "같은 차로 이용료 ↑",
+      "stream": "차량을 빌려주고 받는 이용료",
+      "confidence": "inferred"
     }
   ]
 }

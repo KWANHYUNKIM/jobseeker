@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 'Hacobu Strategy(물류 DX 컨설팅)'·'Hacobu Solution Studio(SI·AI 도입)'·'Hacobu Career(인재 소개)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편 / Zenn 검색 API 'Hacobu'·'ハコブ'·'MOVO'·'Solution Studio'·'物流DX' — hacobu 글 9편 제목에 없음). 셋 다 사람이 하는 서비스라 기술 글이 안 나올 수도 있다. 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 그쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "hacobu.jp",
   "one_liner": "물류 DX 의 Hacobu(MOVO) — 로그인 화면의 장애 배너는 자작 대신 Datadog 폼으로 비개발자에게 넘기고 S3 파일 하나를 최후의 수단으로 남기며, 트럭 예약 화면의 프런트엔드는 기능 간 의존을 규약 문서가 아니라 CI 가 막는다",
   "business_model": "트럭 예약 접수(**MOVO Berth**)·동태 관리(**MOVO Fleet**)·배차 수발주 관리(**MOVO Vista**) 등 클라우드 물류 관리 SaaS **MOVO** 가 중심이고, 물류 DX 컨설팅(**Hacobu Strategy**), 시스템 구축·AI 도입 지원(**Hacobu Solution Studio**), 물류 특화 인재 소개(**Hacobu Career**)를 곁에 둔다. 과금 구조·매출 비중은 1차 자료로 확인하지 못했다.\n\n'수배송 데이터를 가시화해 최적화로' 를 내건다 — SaaS 로 모은 데이터를 컨설팅·SI 로 현장에 심는 구조로 읽힌다(이 사이트의 해석).",
@@ -117,7 +117,68 @@
       ],
       "features": [
         "maintenance-banner-datadog-forms"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/hacobu/banner-form.webp",
+          "caption": "**스위치 폼** — 운영 환경 로그인 화면의 점검 배너를 Yes / No 하나로 켜고 끈다",
+          "source": {
+            "title": "Datadog FormsとWorkflow Automationでログイン画面のメンテナンスバナーを簡単にON/OFFできるようにしました",
+            "url": "https://zenn.dev/hacobu/articles/87f8459315bc8c",
+            "publisher": "Hacobu Tech Blog (Zenn)",
+            "date": "2026-07-19",
+            "summary": "프로덕트 기반부가 로그인 화면의 **점검·장애 배너**를 엔지니어가 아닌 비즈니스 멤버도 켜고 끄게 했다. 요건 7(조작성 — PR 없이, 반영 속도, 상태 저장, **인증 없이** 프런트가 읽기, 권한, Slack 통지, 조작 이력)을 자작 대신 **Datadog Forms**(UI·권한·응답 이력) + **Workflow Automation**(S3 에 상태 JSON PUT → CloudFront 캐시 무효화 → Slack 통지)으로. 반영 약 **25초**. Workflow 실패 시 Slack 통지(바꾼 줄 알았는데 안 바뀐 상태 방지), 작성자 퇴직·권한 변경에 안 흔들리게 **Service Account** 로 실행, AWS 는 Connection(IAM Role 의 Trust Policy·Resolver 권한이 걸림돌). 권한은 Okta SAML Group Mapping — 전용 Okta 그룹. **Datadog 이 불안정하면 S3 파일을 손으로 고친다**(프런트는 S3 JSON 만 본다). Form 무료, Workflow 100회당 $14 — 거의 무료."
+          }
+        },
+        {
+          "src": "/reveng/img/hacobu/banner-workflow.webp",
+          "caption": "**워크플로 설정** — 폼 송신이 워크플로를 깨우고, 실패하면 Slack 으로 알린다",
+          "source": {
+            "title": "Datadog FormsとWorkflow Automationでログイン画面のメンテナンスバナーを簡単にON/OFFできるようにしました",
+            "url": "https://zenn.dev/hacobu/articles/87f8459315bc8c",
+            "publisher": "Hacobu Tech Blog (Zenn)",
+            "date": "2026-07-19",
+            "summary": "프로덕트 기반부가 로그인 화면의 **점검·장애 배너**를 엔지니어가 아닌 비즈니스 멤버도 켜고 끄게 했다. 요건 7(조작성 — PR 없이, 반영 속도, 상태 저장, **인증 없이** 프런트가 읽기, 권한, Slack 통지, 조작 이력)을 자작 대신 **Datadog Forms**(UI·권한·응답 이력) + **Workflow Automation**(S3 에 상태 JSON PUT → CloudFront 캐시 무효화 → Slack 통지)으로. 반영 약 **25초**. Workflow 실패 시 Slack 통지(바꾼 줄 알았는데 안 바뀐 상태 방지), 작성자 퇴직·권한 변경에 안 흔들리게 **Service Account** 로 실행, AWS 는 Connection(IAM Role 의 Trust Policy·Resolver 권한이 걸림돌). 권한은 Okta SAML Group Mapping — 전용 Okta 그룹. **Datadog 이 불안정하면 S3 파일을 손으로 고친다**(프런트는 S3 JSON 만 본다). Form 무료, Workflow 100회당 $14 — 거의 무료."
+          }
+        },
+        {
+          "src": "/reveng/img/hacobu/form-permissions.webp",
+          "caption": "**권한 나누기** — 폼을 고치는 권한과 응답을 보는 권한을 따로 제한한다",
+          "source": {
+            "title": "Datadog FormsとWorkflow Automationでログイン画面のメンテナンスバナーを簡単にON/OFFできるようにしました",
+            "url": "https://zenn.dev/hacobu/articles/87f8459315bc8c",
+            "publisher": "Hacobu Tech Blog (Zenn)",
+            "date": "2026-07-19",
+            "summary": "프로덕트 기반부가 로그인 화면의 **점검·장애 배너**를 엔지니어가 아닌 비즈니스 멤버도 켜고 끄게 했다. 요건 7(조작성 — PR 없이, 반영 속도, 상태 저장, **인증 없이** 프런트가 읽기, 권한, Slack 통지, 조작 이력)을 자작 대신 **Datadog Forms**(UI·권한·응답 이력) + **Workflow Automation**(S3 에 상태 JSON PUT → CloudFront 캐시 무효화 → Slack 통지)으로. 반영 약 **25초**. Workflow 실패 시 Slack 통지(바꾼 줄 알았는데 안 바뀐 상태 방지), 작성자 퇴직·권한 변경에 안 흔들리게 **Service Account** 로 실행, AWS 는 Connection(IAM Role 의 Trust Policy·Resolver 권한이 걸림돌). 권한은 Okta SAML Group Mapping — 전용 Okta 그룹. **Datadog 이 불안정하면 S3 파일을 손으로 고친다**(프런트는 S3 JSON 만 본다). Form 무료, Workflow 100회당 $14 — 거의 무료."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 에 status.json 하나({\"banner\": true, \"message\": \"...\"})",
+          "로그인 화면이 인증 없이 그 파일만 읽어 배너를 띄운다",
+          "관리자용 폼(Google Forms · Datadog Forms 등)에서 켜고 끈다",
+          "폼 송신 → 함수가 파일을 PUT 하고 CDN 캐시를 지운다 → Slack 알림",
+          "폼 도구가 죽으면 콘솔에서 파일을 손으로 고치는 절차를 적어 둔다"
+        ],
+        "needs": [
+          "S3 · CloudFront",
+          "Datadog Workflow Automation 또는 AWS Lambda",
+          "Slack Webhook"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "'서비스 장애 공지 상태 페이지'·'상태 페이지 서비스 스타트업'·'장애 알림 솔루션 국산'으로 찾았지만 해외 장애 보도와 와탭랩스 같은 모니터링 제품만 나왔다. 비개발자가 폼으로 장애 배너를 켜는 국내 서비스나 사례는 보지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "누가 켤 수 있는지(그룹)",
+          "배너 문구를 고를 수 있게 할지",
+          "캐시 TTL"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기능 패키지의 경계를 규약 대신 CI 가 지킨다",
@@ -141,7 +202,34 @@
       ],
       "features": [
         "frontend-template-dependency-ci"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "src 를 app · features · shared 등 층으로 나누고 디렉터리 이름을 고정한다",
+          "dependency-cruiser 로 역방향 · feature 간 import 금지 규칙을 쓴다",
+          "PR CI 에서 위반이면 머지를 막는다",
+          "기존 위반은 baseline 파일에 적어 두고 줄어들기만 하게 한다"
+        ],
+        "needs": [
+          "TypeScript",
+          "dependency-cruiser",
+          "GitHub Actions"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "카카오페이 'FSD 아키텍처 적용기'는 프런트엔드 코드를 층으로 나눠 놓을 자리를 정했지만, dependency-cruiser 같은 규칙을 PR CI 로 강제하고 baseline 으로 기존 위반을 묶는 부분은 확인하지 못했다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "층 구분과 이름",
+          "예외를 여는 방법(allowlist)",
+          "테스트 파일 공존 규칙"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -852,6 +940,270 @@
       "publisher": "Hacobu Tech Blog (Zenn)",
       "date": "2026-06-18",
       "summary": "**MOVO Berth** 설계·개발 담당이 사내 공통 프런트엔드 템플릿(웹 React · 네이티브 React Native/Expo)을 설명한다. 아키텍처 규약은 쓰는 순간 썩기 시작한다 — 사람도 **AI 에이전트**도 규약을 모르거나 잊는다 → **CI 로 0-tolerance 강제**(위반이면 머지 불가). src 를 5층(routes/app · features · components · shared · 기반)으로 나누고 하위 → 상위 역류·**feature 간 직접 의존**·순환을 금지. 2층 강제: ① **dependency-cruiser**(의존 **엣지** 검사, 13 규칙 — 정규식 후방 참조 `$1` 로 N×N 의 feature 간 금지를 1 규칙에, 미해결·phantom 의존·devDep·prod→test 금지, 최상위 디렉터리 allowlist) ② 자작 **check-structure.mjs**(파일 **존재** 검사 — import 없는 고립 파일은 엣지 규칙이 발화하지 않는다; 테스트·스토리·타입 테스트 **공존** 강제). 도피로: baseline(기존 위반 grandfather)·allowlist 갱신 — 반드시 diff 와 리뷰에 의도가 남는다. 네이티브 판에 이름만 바꿔 이식. AI 가 cross-feature import 를 쓰면 CI 가 떨어져 '공유는 하위층으로 추출' 로 되돌린다."
+    },
+    {
+      "title": "現場の細かい制約まで聞いてくれる発注最適化AIエージェントを作ろう",
+      "url": "https://zenn.dev/hacobu/articles/11623f9624b2ba",
+      "publisher": "Hacobu テックブログ (Zenn)",
+      "date": "2026-12-05",
+      "summary": "발주 계획 최적화 서비스 개발자가 만든 검증용 데모. 담당자의 말을 LLM 이 정해진 부품(변수 · 일차식 · 대상 날짜 · 강도)의 제약으로 바꾸고 PuLP 가 최적화를 푼다. Pydantic 으로 정한 형을 Claude API 의 구조화 출력에 넘겨 형대로의 JSON 만 받는다. 모호하면 되묻고, 제약이 부딪히면 벌금을 건 소프트 제약으로 계획을 낸다. 데이터는 가공의 것이다."
+    },
+    {
+      "title": "AI と進める、社内システムの開発をビジネス部門へ移管する取り組み",
+      "url": "https://zenn.dev/hacobu/articles/fee60ff26b86d1",
+      "publisher": "Hacobu テックブログ (Zenn)",
+      "date": "2026-12-03",
+      "summary": "Claude Managed Agents 위의 사내 데이터 분석 시스템 개발을 비즈니스 부문으로 옮긴 이야기. 스킬 변경은 Slack 봇에 부탁하면 봇이 PR 을 만들고, 그 밖의 변경은 Biz 오너가 Claude Code 등에 맡겨 AI 가 구현과 PR 까지 한다. PR 마다 검증 환경과 Slack 채널을 붙여 AI 가 스스로 동작을 확인한다. CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI 와 AI 코드 리뷰를 통과하면 Biz 오너가 머지, 층 3 은 엔지니어 승인이 더 필요하다."
+    },
+    {
+      "title": "Claude Managed Agents で構築する、Slack から使える業務データ分析基盤",
+      "url": "https://zenn.dev/hacobu/articles/3e16e7d1ae3b9a",
+      "publisher": "Hacobu テックブログ (Zenn)",
+      "date": "2026-08-31",
+      "summary": "비즈니스 부문에도 Claude Code 등 AI 도구를 준다. 각자 단말에서 스킬을 돌리는 위험(공급망 공격 · 통제 어려움) 때문에 Anthropic 의 Claude Managed Agents 를 실행 기반으로 삼아, Slack 에서 봇을 부르면 Salesforce 등과 이어 분석하고 결과와 CSV 를 스레드에 남긴다. 자격 증명은 Vault 로 관리한다."
+    },
+    {
+      "title": "AIにマネジメントを任せないために、AIを活用する",
+      "url": "https://zenn.dev/hacobu/articles/e7e97b1813fcea",
+      "publisher": "Hacobu テックブログ (Zenn)",
+      "date": "2026-12-16",
+      "summary": "개발 매니저가 ChatGPT 로 Slack 등을 참조해 전날 팀 활동을 정리하는 Daily Briefing 을 쓴다. 팀마다 ChatGPT Skills 를 만들어 모을 범위와 볼 관점을 정한다."
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 AI 는 아직 데모 단계(Claude API 로 말을 최적화 제약으로 바꾸는 발주 에이전트)이고, 사내에서는 Claude Code · Claude Managed Agents · ChatGPT 를 쓰며 AI 가 낸 PR 을 층별 승인으로 받는다",
+    "agent": {
+      "type": "코드 · 사내 분석을 하는 AI 에이전트(Claude Code · Claude Managed Agents)와 발주 최적화 AI 에이전트 데모",
+      "loop": "Biz 오너 · 엔지니어가 Issue 를 AI 와 다듬음 → Claude Code 등이 구현 · PR → PR 별 검증 환경에서 AI 가 동작 확인 → CI · AI 코드 리뷰 → 층에 따라 본인 · Biz 오너 · 엔지니어 승인 후 머지",
+      "harness": "Claude Code · Claude Managed Agents(Anthropic 의 실행 샌드박스) 위에 자체 규칙(AGENTS.md) · CI · CODEOWNERS",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "アーキテクチャを“規約”ではなく“CI”で守る — 依存方向を機械強制するフロントエンドテンプレートの設計",
+          "url": "https://zenn.dev/hacobu/articles/5717458ca99f9b",
+          "publisher": "Hacobu Tech Blog (Zenn)",
+          "date": "2026-06-18",
+          "summary": "**MOVO Berth** 설계·개발 담당이 사내 공통 프런트엔드 템플릿(웹 React · 네이티브 React Native/Expo)을 설명한다. 아키텍처 규약은 쓰는 순간 썩기 시작한다 — 사람도 **AI 에이전트**도 규약을 모르거나 잊는다 → **CI 로 0-tolerance 강제**(위반이면 머지 불가). src 를 5층(routes/app · features · components · shared · 기반)으로 나누고 하위 → 상위 역류·**feature 간 직접 의존**·순환을 금지. 2층 강제: ① **dependency-cruiser**(의존 **엣지** 검사, 13 규칙 — 정규식 후방 참조 `$1` 로 N×N 의 feature 간 금지를 1 규칙에, 미해결·phantom 의존·devDep·prod→test 금지, 최상위 디렉터리 allowlist) ② 자작 **check-structure.mjs**(파일 **존재** 검사 — import 없는 고립 파일은 엣지 규칙이 발화하지 않는다; 테스트·스토리·타입 테스트 **공존** 강제). 도피로: baseline(기존 위반 grandfather)·allowlist 갱신 — 반드시 diff 와 리뷰에 의도가 남는다. 네이티브 판에 이름만 바꿔 이식. AI 가 cross-feature import 를 쓰면 CI 가 떨어져 '공유는 하위층으로 추출' 로 되돌린다."
+        },
+        {
+          "title": "AI と進める、社内システムの開発をビジネス部門へ移管する取り組み",
+          "url": "https://zenn.dev/hacobu/articles/fee60ff26b86d1",
+          "publisher": "Hacobu テックブログ (Zenn)",
+          "date": "2026-12-03",
+          "summary": "Claude Managed Agents 위의 사내 데이터 분석 시스템 개발을 비즈니스 부문으로 옮긴 이야기. 스킬 변경은 Slack 봇에 부탁하면 봇이 PR 을 만들고, 그 밖의 변경은 Biz 오너가 Claude Code 등에 맡겨 AI 가 구현과 PR 까지 한다. PR 마다 검증 환경과 Slack 채널을 붙여 AI 가 스스로 동작을 확인한다. CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI 와 AI 코드 리뷰를 통과하면 Biz 오너가 머지, 층 3 은 엔지니어 승인이 더 필요하다."
+        },
+        {
+          "title": "Claude Managed Agents で構築する、Slack から使える業務データ分析基盤",
+          "url": "https://zenn.dev/hacobu/articles/3e16e7d1ae3b9a",
+          "publisher": "Hacobu テックブログ (Zenn)",
+          "date": "2026-08-31",
+          "summary": "비즈니스 부문에도 Claude Code 등 AI 도구를 준다. 각자 단말에서 스킬을 돌리는 위험(공급망 공격 · 통제 어려움) 때문에 Anthropic 의 Claude Managed Agents 를 실행 기반으로 삼아, Slack 에서 봇을 부르면 Salesforce 등과 이어 분석하고 결과와 CSV 를 스레드에 남긴다. 자격 증명은 Vault 로 관리한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude(API 구조화 출력)",
+        "role": "발주 최적화 데모에서 담당자의 말을 정해진 형의 제약 JSON 으로 바꾸고, 계획 변화를 한두 문장으로 설명",
+        "origin": "Anthropic 의 Claude API 를 부른다. 최적화 계산은 PuLP 가 맡는다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "現場の細かい制約まで聞いてくれる発注最適化AIエージェントを作ろう",
+            "url": "https://zenn.dev/hacobu/articles/11623f9624b2ba",
+            "publisher": "Hacobu テックブログ (Zenn)",
+            "date": "2026-12-05",
+            "summary": "발주 계획 최적화 서비스 개발자가 만든 검증용 데모. 담당자의 말을 LLM 이 정해진 부품(변수 · 일차식 · 대상 날짜 · 강도)의 제약으로 바꾸고 PuLP 가 최적화를 푼다. Pydantic 으로 정한 형을 Claude API 의 구조화 출력에 넘겨 형대로의 JSON 만 받는다. 모호하면 되묻고, 제약이 부딪히면 벌금을 건 소프트 제약으로 계획을 낸다. 데이터는 가공의 것이다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code · Claude Managed Agents",
+        "role": "사내 분석 시스템의 구현 · PR 작성 · Slack 에서 분석 스킬 실행",
+        "origin": "Anthropic 의 에이전트 도구와 관리형 실행 기반을 쓴다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI と進める、社内システムの開発をビジネス部門へ移管する取り組み",
+            "url": "https://zenn.dev/hacobu/articles/fee60ff26b86d1",
+            "publisher": "Hacobu テックブログ (Zenn)",
+            "date": "2026-12-03",
+            "summary": "Claude Managed Agents 위의 사내 데이터 분석 시스템 개발을 비즈니스 부문으로 옮긴 이야기. 스킬 변경은 Slack 봇에 부탁하면 봇이 PR 을 만들고, 그 밖의 변경은 Biz 오너가 Claude Code 등에 맡겨 AI 가 구현과 PR 까지 한다. PR 마다 검증 환경과 Slack 채널을 붙여 AI 가 스스로 동작을 확인한다. CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI 와 AI 코드 리뷰를 통과하면 Biz 오너가 머지, 층 3 은 엔지니어 승인이 더 필요하다."
+          },
+          {
+            "title": "Claude Managed Agents で構築する、Slack から使える業務データ分析基盤",
+            "url": "https://zenn.dev/hacobu/articles/3e16e7d1ae3b9a",
+            "publisher": "Hacobu テックブログ (Zenn)",
+            "date": "2026-08-31",
+            "summary": "비즈니스 부문에도 Claude Code 등 AI 도구를 준다. 각자 단말에서 스킬을 돌리는 위험(공급망 공격 · 통제 어려움) 때문에 Anthropic 의 Claude Managed Agents 를 실행 기반으로 삼아, Slack 에서 봇을 부르면 Salesforce 등과 이어 분석하고 결과와 CSV 를 스레드에 남긴다. 자격 증명은 Vault 로 관리한다."
+          }
+        ]
+      },
+      {
+        "name": "ChatGPT(Skills)",
+        "role": "매니저용 Daily Briefing — Slack 정보를 모아 팀 상황 정리",
+        "origin": "OpenAI 의 ChatGPT 를 쓴다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIにマネジメントを任せないために、AIを活用する",
+            "url": "https://zenn.dev/hacobu/articles/e7e97b1813fcea",
+            "publisher": "Hacobu テックブログ (Zenn)",
+            "date": "2026-12-16",
+            "summary": "개발 매니저가 ChatGPT 로 Slack 등을 참조해 전날 팀 활동을 정리하는 Daily Briefing 을 쓴다. 팀마다 ChatGPT Skills 를 만들어 모을 범위와 볼 관점을 정한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "규약은 문서가 아니라 실행 가능한 검사로 둔다 — 사람에게도 AI 에게도 같은 가드레일이 걸린다",
+      "예외는 allowlist 를 명시적으로 고쳐야만 허용해 의도가 기록에 남게 한다",
+      "LLM 에게 식이나 코드를 쓰게 하지 말고 형으로 고정한 부품(변수 · 일차식 · 날짜)만 고르게 한 뒤 계산은 최적화 라이브러리에 맡긴다",
+      "AI 가 쓰는 변경은 디렉터리별 층으로 나눠 위험한 층에만 엔지니어 승인을 건다"
+    ],
+    "process": {
+      "summary": "Issue 를 AI 와 다듬음 → AI 가 구현 · PR → PR 별 검증 환경에서 AI 가 확인 → CI · AI 리뷰 · 구조 검사 → 층별 승인 → 머지",
+      "kind": "앱 회사(물류 SaaS)",
+      "steps": [
+        {
+          "name": "작성",
+          "what": "사람 · 업무 위탁 · AI 에이전트가 코드를 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "アーキテクチャを“規約”ではなく“CI”で守る — 依存方向を機械強制するフロントエンドテンプレートの設計",
+              "url": "https://zenn.dev/hacobu/articles/5717458ca99f9b",
+              "publisher": "Hacobu Tech Blog (Zenn)",
+              "date": "2026-06-18",
+              "summary": "**MOVO Berth** 설계·개발 담당이 사내 공통 프런트엔드 템플릿(웹 React · 네이티브 React Native/Expo)을 설명한다. 아키텍처 규약은 쓰는 순간 썩기 시작한다 — 사람도 **AI 에이전트**도 규약을 모르거나 잊는다 → **CI 로 0-tolerance 강제**(위반이면 머지 불가). src 를 5층(routes/app · features · components · shared · 기반)으로 나누고 하위 → 상위 역류·**feature 간 직접 의존**·순환을 금지. 2층 강제: ① **dependency-cruiser**(의존 **엣지** 검사, 13 규칙 — 정규식 후방 참조 `$1` 로 N×N 의 feature 간 금지를 1 규칙에, 미해결·phantom 의존·devDep·prod→test 금지, 최상위 디렉터리 allowlist) ② 자작 **check-structure.mjs**(파일 **존재** 검사 — import 없는 고립 파일은 엣지 규칙이 발화하지 않는다; 테스트·스토리·타입 테스트 **공존** 강제). 도피로: baseline(기존 위반 grandfather)·allowlist 갱신 — 반드시 diff 와 리뷰에 의도가 남는다. 네이티브 판에 이름만 바꿔 이식. AI 가 cross-feature import 를 쓰면 CI 가 떨어져 '공유는 하위층으로 추출' 로 되돌린다."
+            }
+          ]
+        },
+        {
+          "name": "CI 강제",
+          "what": "의존 방향 · 구조 · 테스트 공존을 기계가 검사한다",
+          "gate": "위반이면 머지 불가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "アーキテクチャを“規約”ではなく“CI”で守る — 依存方向を機械強制するフロントエンドテンプレートの設計",
+              "url": "https://zenn.dev/hacobu/articles/5717458ca99f9b",
+              "publisher": "Hacobu Tech Blog (Zenn)",
+              "date": "2026-06-18",
+              "summary": "**MOVO Berth** 설계·개발 담당이 사내 공통 프런트엔드 템플릿(웹 React · 네이티브 React Native/Expo)을 설명한다. 아키텍처 규약은 쓰는 순간 썩기 시작한다 — 사람도 **AI 에이전트**도 규약을 모르거나 잊는다 → **CI 로 0-tolerance 강제**(위반이면 머지 불가). src 를 5층(routes/app · features · components · shared · 기반)으로 나누고 하위 → 상위 역류·**feature 간 직접 의존**·순환을 금지. 2층 강제: ① **dependency-cruiser**(의존 **엣지** 검사, 13 규칙 — 정규식 후방 참조 `$1` 로 N×N 의 feature 간 금지를 1 규칙에, 미해결·phantom 의존·devDep·prod→test 금지, 최상위 디렉터리 allowlist) ② 자작 **check-structure.mjs**(파일 **존재** 검사 — import 없는 고립 파일은 엣지 규칙이 발화하지 않는다; 테스트·스토리·타입 테스트 **공존** 강제). 도피로: baseline(기존 위반 grandfather)·allowlist 갱신 — 반드시 diff 와 리뷰에 의도가 남는다. 네이티브 판에 이름만 바꿔 이식. AI 가 cross-feature import 를 쓰면 CI 가 떨어져 '공유는 하위층으로 추출' 로 되돌린다."
+            }
+          ]
+        },
+        {
+          "name": "리뷰",
+          "what": "사람 리뷰어는 설계 판단에 집중한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "アーキテクチャを“規約”ではなく“CI”で守る — 依存方向を機械強制するフロントエンドテンプレートの設計",
+              "url": "https://zenn.dev/hacobu/articles/5717458ca99f9b",
+              "publisher": "Hacobu Tech Blog (Zenn)",
+              "date": "2026-06-18",
+              "summary": "**MOVO Berth** 설계·개발 담당이 사내 공통 프런트엔드 템플릿(웹 React · 네이티브 React Native/Expo)을 설명한다. 아키텍처 규약은 쓰는 순간 썩기 시작한다 — 사람도 **AI 에이전트**도 규약을 모르거나 잊는다 → **CI 로 0-tolerance 강제**(위반이면 머지 불가). src 를 5층(routes/app · features · components · shared · 기반)으로 나누고 하위 → 상위 역류·**feature 간 직접 의존**·순환을 금지. 2층 강제: ① **dependency-cruiser**(의존 **엣지** 검사, 13 규칙 — 정규식 후방 참조 `$1` 로 N×N 의 feature 간 금지를 1 규칙에, 미해결·phantom 의존·devDep·prod→test 금지, 최상위 디렉터리 allowlist) ② 자작 **check-structure.mjs**(파일 **존재** 검사 — import 없는 고립 파일은 엣지 규칙이 발화하지 않는다; 테스트·스토리·타입 테스트 **공존** 강제). 도피로: baseline(기존 위반 grandfather)·allowlist 갱신 — 반드시 diff 와 리뷰에 의도가 남는다. 네이티브 판에 이름만 바꿔 이식. AI 가 cross-feature import 를 쓰면 CI 가 떨어져 '공유는 하위층으로 추출' 로 되돌린다."
+            }
+          ]
+        },
+        {
+          "name": "PR 별 검증",
+          "what": "Slack 동작이 걸린 변경은 PR 마다 별도 환경과 채널에 배포하고 AI 가 스스로 동작을 확인한다. 증거로 Slack 링크를 PR 에 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI と進める、社内システムの開発をビジネス部門へ移管する取り組み",
+              "url": "https://zenn.dev/hacobu/articles/fee60ff26b86d1",
+              "publisher": "Hacobu テックブログ (Zenn)",
+              "date": "2026-12-03",
+              "summary": "Claude Managed Agents 위의 사내 데이터 분석 시스템 개발을 비즈니스 부문으로 옮긴 이야기. 스킬 변경은 Slack 봇에 부탁하면 봇이 PR 을 만들고, 그 밖의 변경은 Biz 오너가 Claude Code 등에 맡겨 AI 가 구현과 PR 까지 한다. PR 마다 검증 환경과 Slack 채널을 붙여 AI 가 스스로 동작을 확인한다. CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI 와 AI 코드 리뷰를 통과하면 Biz 오너가 머지, 층 3 은 엔지니어 승인이 더 필요하다."
+            }
+          ]
+        },
+        {
+          "name": "층별 승인",
+          "what": "CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI · AI 코드 리뷰 뒤 Biz 오너가 머지, 층 3(본체 코드 · 권한 · AGENTS.md · CI 설정)은 엔지니어 승인까지 받는다",
+          "gate": "층에 맞는 승인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI と進める、社内システムの開発をビジネス部門へ移管する取り組み",
+              "url": "https://zenn.dev/hacobu/articles/fee60ff26b86d1",
+              "publisher": "Hacobu テックブログ (Zenn)",
+              "date": "2026-12-03",
+              "summary": "Claude Managed Agents 위의 사내 데이터 분석 시스템 개발을 비즈니스 부문으로 옮긴 이야기. 스킬 변경은 Slack 봇에 부탁하면 봇이 PR 을 만들고, 그 밖의 변경은 Biz 오너가 Claude Code 등에 맡겨 AI 가 구현과 PR 까지 한다. PR 마다 검증 환경과 Slack 채널을 붙여 AI 가 스스로 동작을 확인한다. CODEOWNERS 로 층을 나눠 층 1 은 본인 승인 + CI 로 자동 머지, 층 2 는 CI 와 AI 코드 리뷰를 통과하면 Biz 오너가 머지, 층 3 은 엔지니어 승인이 더 필요하다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 구현과 검증을, Biz 오너가 우선순위와 받아들일지를, 엔지니어가 권한과 기반을 맡는다. 기계 검사가 규약을 지킨다"
+    },
+    "money": {
+      "unit": "MOVO SaaS 이용료 · 컨설팅 · 시스템 구축과 AI 도입 지원 계약",
+      "price": [
+        {
+          "text": "Hacobu Solution Studio — 물류 DX 특화 시스템 구축과 AI 도입 지원. 요금은 공개 안 됨",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "物流の課題を解決するDXパートナー｜株式会社Hacobu",
+              "url": "https://hacobu.jp/",
+              "publisher": "株式会社Hacobu",
+              "date": "2026-09-26",
+              "summary": "'데이터로 운반을 혁신한다' — 수배송 데이터를 가시화해 최적화로(Data-Driven Logistics®). 서비스: **MOVO**(클라우드 물류 관리 SaaS — 점유율 1위라 주장하는 트럭 예약 접수 **MOVO Berth**, 동태 관리 **MOVO Fleet**, 배차 수발주·관리 **MOVO Vista** 등), **Hacobu Strategy**(물류 DX 컨설팅), **Hacobu Solution Studio**(물류 DX 특화 시스템 구축·AI 도입 지원), **Hacobu Career**(물류 특화 인재 소개)."
+            }
+          ]
+        },
+        {
+          "text": "MOVO — 트럭 예약 · 동태 · 배차 관리 SaaS. 과금 구조는 확인 못 함",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "物流の課題を解決するDXパートナー｜株式会社Hacobu",
+              "url": "https://hacobu.jp/",
+              "publisher": "株式会社Hacobu",
+              "date": "2026-09-26",
+              "summary": "'데이터로 운반을 혁신한다' — 수배송 데이터를 가시화해 최적화로(Data-Driven Logistics®). 서비스: **MOVO**(클라우드 물류 관리 SaaS — 점유율 1위라 주장하는 트럭 예약 접수 **MOVO Berth**, 동태 관리 **MOVO Fleet**, 배차 수발주·관리 **MOVO Vista** 등), **Hacobu Strategy**(물류 DX 컨설팅), **Hacobu Solution Studio**(물류 DX 특화 시스템 구축·AI 도입 지원), **Hacobu Career**(물류 특화 인재 소개)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 사용료 — 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 도입 지원이라는 용역 매출과 개발 생산성으로 들어온다. 요금 · 원가가 공개되지 않아 남는 몫은 알 수 없다"
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "장애 공지 스위치를 비개발자 손에 쥐여 준다",
+      "problem": "장애 때 로그인 화면에 공지를 빨리 띄워야 하는데 PR 절차로는 늦고, 손이 비는 사람은 비개발자일 수 있다",
+      "solution": "Datadog Forms + Workflow Automation 이 S3 상태 JSON 을 바꾸고 CloudFront 를 무효화",
+      "change": "자작 UI 없이 약 25초 만에 반영, 거의 무료",
+      "revenue": "장애 때 고객 혼란 ↓ → 구독 유지",
+      "stream": "MOVO(클라우드 물류 관리 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "기능 패키지의 경계를 규약 대신 CI 가 지킨다",
+      "problem": "규약 문서는 안 지켜지고 반년 뒤엔 feature 끼리 엉킨다",
+      "solution": "dependency-cruiser 13 규칙 + check-structure.mjs 로 CI 가 0-tolerance 강제",
+      "change": "사람이 쓰든 AI 가 쓰든 골격이 유지되고 리뷰가 설계 판단에 집중",
+      "revenue": "화면 개발 속도 유지 → 제품 개선",
+      "stream": "MOVO(클라우드 물류 관리 SaaS)",
+      "confidence": "inferred"
     }
   ]
 }

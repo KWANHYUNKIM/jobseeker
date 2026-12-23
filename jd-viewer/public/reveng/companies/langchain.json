@@ -1,0 +1,2482 @@
+{
+  "slug": "langchain",
+  "name": "랭체인",
+  "name_en": "LangChain",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "langchain.com",
+  "one_liner": "에이전트 프레임워크는 공짜로 주고 그 에이전트를 띄우고 들여다보는 값을 받는 회사 — 그래서 트레이스를 판정하는 모델은 직접 다듬고, 고치는 일까지 에이전트에게 맡겼다",
+  "products": [
+    "LangChain · LangGraph · Deep Agents(오픈소스)",
+    "LangSmith Observability & Evaluation",
+    "LangSmith Agent Server · Managed Agents",
+    "LangSmith Engine",
+    "LangSmith Fleet",
+    "LangSmith Sandboxes · LLM Gateway"
+  ],
+  "business_model": "오픈소스 프레임워크(LangChain · LangGraph · Deep Agents)로 개발자를 모으고, 그 위에서 만든 에이전트를 추적 · 평가 · 배포 · 개선하는 LangSmith 를 판다. 돈은 세 겹으로 들어온다. 사람 수에 붙는 좌석 요금, 트레이스 수에 붙는 관찰 · 평가 사용량, 그리고 Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기를 하나의 단위(LSU, 1 LSU = $1)로 재는 사용량이다. 큰 조직은 자체 호스팅 · 하이브리드를 포함한 Enterprise 연간 계약으로 산다.\n\n앞서 본 Temporal 이 멈췄다 이어지는 실행을 팔면서 상태를 이벤트 이력으로 두고 재생해 되살린다면, LangChain 은 바로 그 방식이 단계 사이 지연과 이력 길이에 따른 성능 저하를 낳는다며 버리고 최신 체크포인트 하나만 읽는 런타임을 지었다. 또 앞서 본 Intercom 이 LLM 점수로 작은 재정렬기를 증류해 해결 건 원가를 낮췄듯, LangChain 도 트레이스 판정 · 문서 답변처럼 매일 대량으로 부르는 자리를 미세조정한 공개 모델로 바꿔 원가를 내렸다.\n\n**요금** — Developer 는 좌석 1 개 무료에 기본 트레이스 월 5 천 건, Plus 는 좌석당 월 $39 에 기본 트레이스 월 1 만 건과 작은 서버리스 Agent Server 1 개가 들어 있고, Enterprise 는 별도 견적 · 연간 청구다. 사용량은 LSU 로 받는다 — Agent Server 실행 vCPU 시간당 0.0675 LSU · 메모리 GiB 시간당 0.0090 LSU(DB 는 0.177 · 0.025), 샌드박스 vCPU 시간당 0.0576 LSU(초 단위), Engine 1 회 약 7~45 LSU(6 시간마다), 튜닝 평가기 Perceived Error 평가 1 회 0.015 LSU. Fleet 은 Developer 7 LSU · Plus 37 LSU 가 매달 포함된다. 기본 트레이스는 14 일, 확장 트레이스는 180 일 보관된다. 벤처 투자를 받은 스타트업에는 최대 $10,000 크레딧을 준다.",
+  "revenue_streams": [
+    {
+      "name": "LangSmith 좌석",
+      "how": "Plus 좌석당 월 $39(좌석 무제한 추가), Developer 는 좌석 1 개 무료. 매달 1 일 청구, 중간 추가는 일할.",
+      "amount": "좌석당 월 $39",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    },
+    {
+      "name": "트레이스 사용량(관찰 · 평가)",
+      "how": "Developer 월 5k · Plus 월 10k 기본 트레이스 포함, 넘으면 사용량 후불. 기본 14 일 · 확장 180 일 보관으로 값이 갈린다(초과 단가는 요금 페이지 본문에 없다).",
+      "amount": "월 5k~10k 포함 후 종량",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    },
+    {
+      "name": "LSU 사용량(Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기)",
+      "how": "1 LSU = $1. Agent Server vCPU 시간당 0.0675 LSU, 샌드박스 vCPU 시간당 0.0576 LSU, Engine 1 회 약 7~45 LSU, Perceived Error 평가 1 회 0.015 LSU. Plus 에서는 월 라이선스 위에 따로 붙는다.",
+      "amount": "1 LSU = $1",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    },
+    {
+      "name": "Enterprise 계약",
+      "how": "자체 호스팅 · 하이브리드, 사용자 정의 SSO · RBAC · ABAC, 지원 SLA. 연간 선청구, LSU 는 약정 크레딧에서 차감.",
+      "amount": "별도 견적",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "공짜 프레임워크에서 유료 사용량까지",
+    "question": "LangChain 의 두 도메인은 어떻게 맞물려 돈이 되나?",
+    "code": "flowchart LR\n  OSS[\"<b>오픈소스</b><br/>• LangGraph<br/>• Deep Agents\"]:::list --> RT\n  subgraph RT[\"에이전트 런타임\"]\n    PG[\"<b>슈퍼스텝 · 체크포인트</b>\"]\n    FT[\"<b>결함 허용</b>\"]\n  end\n  RT -->|\"배포\"| AS[\"<b>Agent Server</b>\"]\n  RT -->|\"실행 기록\"| TR[\"<b>트레이스</b>\"]\n  subgraph IM[\"평가와 개선\"]\n    JD[\"<b>판정 모델</b>\"]\n    EN[\"<b>Engine</b>\"]:::accent\n  end\n  TR --> IM\n  IM -.->|\"PR · 평가기\"| RT\n  AS -->|\"LSU\"| M[\"<b>사용량 요금</b>\"]\n  TR -->|\"트레이스 수\"| M\n  IM -->|\"LSU\"| M"
+  },
+  "signature": {
+    "name": "트레이스가 고침이 되는 순환 — 싼 판정 모델과 Engine",
+    "what": "LangChain 의 돈은 트레이스가 쌓일수록 커지는 쪽에 있다. 트레이스마다 붙는 판정은 미세조정한 공개 모델로 원가를 수십~수백 분의 일로 낮춰 평가 1 회 0.015 LSU 에 팔고, 그 판정 결과를 Engine 이 묶어 PR · 평가기 · 데이터셋으로 돌려준다. 프레임워크를 공짜로 줘도 실행 기록과 그 기록을 다루는 일은 돈이 된다.",
+    "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine",
+    "proof": [
+      {
+        "text": "미세조정 Qwen 판정기가 Fleet 에서 Opus · GPT-5.5 보다 정확하고 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building a 100x cheaper trace judge with Fireworks",
+            "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+            "publisher": "LangChain Blog",
+            "date": "2026-06-15",
+            "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+          }
+        ]
+      },
+      {
+        "text": "Perceived Error 평가 1 회 0.015 LSU, Engine 1 회 약 7~45 LSU 로 요금표에 올라 있다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing | LangChain",
+            "url": "https://www.langchain.com/pricing",
+            "publisher": "LangChain",
+            "date": "2026-12-23",
+            "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+          }
+        ]
+      },
+      {
+        "text": "이 상품들의 매출 비중은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "BSP/Pregel 슈퍼스텝 런타임",
+        "detail": "스텝마다 끊긴 실행이 곧 읽기 좋은 트레이스가 된다(LangGraph)",
+        "domain": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server"
+      },
+      {
+        "name": "모델 패널 + 사람 라벨링",
+        "detail": "엇갈린 것만 사람이 보는 정답 라벨 만들기",
+        "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine"
+      },
+      {
+        "name": "공개 모델 LoRA · DPO 미세조정",
+        "detail": "Qwen3.5-35B-A3B(Fireworks) · GLM 5.3 Flash",
+        "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine"
+      },
+      {
+        "name": "Deep Agents 하네스",
+        "detail": "Engine 본체이자 고객이 쓰는 같은 오픈소스 하네스",
+        "domain": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server"
+      },
+      {
+        "name": "온라인 평가 3 분할",
+        "detail": "운영 트래픽을 나눠 새 모델을 실제 사용자로 판정"
+      }
+    ],
+    "point": "= 프레임워크는 입구이고, 돈은 그 위에서 쌓이는 트레이스를 싸게 판정하고 고침으로 돌려주는 데서 난다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server",
+      "problem": "몇 분 · 몇 시간 도는 에이전트는 중간에 죽고, 사람 승인을 기다리며, 처음부터 다시 돌리기 비싸다",
+      "solution": "체크포인트 · 사람 개입 · 결함 허용을 갖춘 런타임과 그것을 띄우는 Agent Server",
+      "change": "긴 작업이 죽어도 마지막 스텝부터 이어지고, 며칠 기다려도 자원을 붙잡지 않는다",
+      "revenue": "Agent Server · 샌드박스 LSU ↑",
+      "stream": "LSU 사용량(Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+          "url": "https://www.langchain.com/blog/building-langgraph",
+          "publisher": "LangChain Blog",
+          "date": "2025-09-04",
+          "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+        },
+        {
+          "title": "Introducing LangSmith Managed Agents",
+          "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+          "publisher": "LangChain Blog",
+          "date": "2026-12-10",
+          "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+        },
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    },
+    {
+      "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine",
+      "problem": "트레이스를 사람이 읽어서는 패턴이 안 보이고, 프런티어 모델로 다 판정하기엔 비싸다",
+      "solution": "미세조정 공개 모델 판정기 + 실패를 이슈로 묶어 PR · 평가기를 내는 Engine",
+      "change": "모든 트레이스에 판정이 붙고, 실패가 고침과 회귀 시험으로 돌아온다",
+      "revenue": "트레이스 보관 · 평가 · Engine 사용량 ↑",
+      "stream": "트레이스 사용량(관찰 · 평가)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Building a 100x cheaper trace judge with Fireworks",
+          "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+          "publisher": "LangChain Blog",
+          "date": "2026-06-15",
+          "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+        },
+        {
+          "title": "Introducing LangSmith Engine",
+          "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+          "publisher": "LangChain Blog",
+          "date": "2026-05-13",
+          "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server",
+      "why": "LangGraph 런타임과 결함 허용은 같은 슈퍼스텝 · 체크포인트 위의 기능이고, 회사가 '작업 큐는 라이브러리 범위 밖'이라고 한 몫을 Agent Server 가 받는다. 그래서 오픈소스 런타임과 유료 배포를 한 경계로 둔다. Managed Agents 는 이 둘에 메모리 · 채널 · 샌드박스를 묶은 상품이라 그림만 이 도메인에 싣고 따로 기능으로 세우지 않았다.",
+      "tech": [
+        {
+          "tech": "BSP/Pregel 슈퍼스텝 + 버전 붙은 채널",
+          "solves": "루프가 있는 에이전트를 데이터 경쟁 없이 병렬로, 결과는 결정적으로",
+          "limits": "스텝 안의 가장 느린 노드가 스텝 시간을 정하고, 모델 자체의 비결정성은 막지 못한다. 시간 여행 재실행과 추적으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+              "url": "https://www.langchain.com/blog/building-langgraph",
+              "publisher": "LangChain Blog",
+              "date": "2025-09-04",
+              "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+            }
+          ]
+        },
+        {
+          "tech": "최신 값만 담는 체크포인트(MsgPack)",
+          "solves": "이력 길이와 무관한 재개 · 사람 승인 대기 · 다른 기계에서 이어 돌리기",
+          "limits": "채널 수에 비례하는 직렬화를 스텝마다 치른다. 작업 큐 · 크론 · 수평 확장은 라이브러리가 못 해 Agent Server 가 맡는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+              "url": "https://www.langchain.com/blog/building-langgraph",
+              "publisher": "LangChain Blog",
+              "date": "2025-09-04",
+              "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+            },
+            {
+              "title": "Introducing LangSmith Managed Agents",
+              "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-10",
+              "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+            }
+          ]
+        },
+        {
+          "tech": "노드 단위 RetryPolicy · TimeoutPolicy · error_handler",
+          "solves": "일시 오류 재시도, 멈춘 호출 취소, 소진 후 원자적 보상 경로",
+          "limits": "노드를 통째로 재실행하므로 노드 안 부작용의 멱등성은 개발자 몫이고, 보상 로직도 직접 쓴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fault tolerance in LangGraph",
+              "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+              "publisher": "LangChain Blog",
+              "date": "2026-06-04",
+              "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "langgraph-runtime",
+        "fault-tolerance"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/langchain/managed-bundle.webp",
+          "caption": "**Managed Agents 가 묶는 것** — 채널 → 실행 API · 트리거 → 큐 · 조향 → 내구 실행 안의 Deep Agents 하네스 → 스트리밍, 옆으로 메모리 · 도구 연결 · 샌드박스가 붙은 Agent Server 구조.",
+          "source": {
+            "title": "Introducing LangSmith Managed Agents",
+            "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+            "publisher": "LangChain Blog",
+            "date": "2026-12-10",
+            "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/agent-triggers.webp",
+          "caption": "**에이전트를 깨우는 세 가지** — 바깥 사건(새 메일 · PR), 개발자가 정한 일정(밤마다 메모리 갱신), 에이전트가 스스로 잡은 일정(내일 다시 확인).",
+          "source": {
+            "title": "Introducing LangSmith Managed Agents",
+            "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+            "publisher": "LangChain Blog",
+            "date": "2026-12-10",
+            "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/managed-sandbox.webp",
+          "caption": "**샌드박스와 자격 증명 프록시** — 에이전트가 쓴 코드는 마이크로VM 안에서 돌고, 바깥 API 호출에는 프록시가 자격 증명을 붙인다. 상태는 에이전트 쪽에 남고 샌드박스는 스냅숏으로 다음 실행에 이어진다.",
+          "source": {
+            "title": "Introducing LangSmith Managed Agents",
+            "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+            "publisher": "LangChain Blog",
+            "date": "2026-12-10",
+            "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "노드 · 채널 · 슈퍼스텝만 있는 작은 실행기를 짠다(스텝마다 사본 실행 → 정렬된 병합)",
+          "스텝마다 채널 값과 버전을 SQLite 에 JSON 으로 저장하고, 스레드 id 로 최신 하나만 읽어 재개한다",
+          "interrupt() 를 만나면 체크포인트만 남기고 프로세스를 끝내는 사람 승인 흐름을 붙인다",
+          "노드에 재시도 · 타임아웃 · 소진 후 핸들러를 달고, 핸들러 전환을 같은 트랜잭션으로 기록한다",
+          "큐 · 수평 확장 · 크론은 최소 버전에서 뺀다 — 단일 프로세스로 충분하다"
+        ],
+        "needs": [
+          "Python asyncio",
+          "SQLite 또는 PostgreSQL",
+          "msgpack",
+          "LLM API 하나",
+          "OpenTelemetry(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "메타빌드 LLaMON 같은 AI 에이전트 통합 플랫폼은 있지만, 체크포인트·중단·재개를 갖춘 오픈소스 에이전트 런타임은 국내에서 못 봤다.",
+          "examples": [
+            "메타빌드"
+          ]
+        },
+        "decide": [
+          "체크포인트를 스텝마다 쓸지 몇 스텝마다 쓸지(지연 대 손실)",
+          "병렬 노드 쓰기를 어떤 순서로 합칠지(노드 이름 순 · 등록 순)",
+          "노드 안 외부 호출의 멱등 키를 어떻게 만들지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine",
+      "why": "판정 모델과 Engine 은 한 순환의 앞뒤다 — 판정 결과가 Engine 의 입력이고, Engine 이 만든 평가기가 다시 판정으로 돈다. 문서 에이전트를 미세조정한 일도 같은 '트레이스 → 벤치 → 학습 → 온라인 평가' 순서라서, 별도 기능으로 세우지 않고 이 경계의 그림과 ai_build 로 다룬다.",
+      "tech": [
+        {
+          "tech": "미세조정 공개 모델 판정기(Qwen3.5-35B-A3B + LoRA)",
+          "solves": "프런티어 수준 판정을 트레이스마다 붙일 수 있는 원가로",
+          "limits": "앱 맥락이 필요한 오류는 못 보고, 도구 호출을 뺀 입력이라 도구발 실패 신호를 놓칠 수 있다. 앱별 추가 학습 여지를 남겨 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building a 100x cheaper trace judge with Fireworks",
+              "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+              "publisher": "LangChain Blog",
+              "date": "2026-06-15",
+              "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+            }
+          ]
+        },
+        {
+          "tech": "딥 에이전트 Engine(이슈 묶기 · 코드 진단 · PR · 평가기 생성)",
+          "solves": "사람이 하던 트레이스 분류 · 정답 데이터 · 회귀 평가 만들기를 자동으로",
+          "limits": "고침은 사람이 머지해야 들어가고, 목표 밖 문제는 늦게 보인다. 조사 안내를 너무 적게도 많게도 주지 않는 균형을 아직 맞추는 중이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing LangSmith Engine",
+              "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+              "publisher": "LangChain Blog",
+              "date": "2026-05-13",
+              "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+            },
+            {
+              "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+              "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-03",
+              "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "perceived-error-judge",
+        "langsmith-engine"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/langchain/judge-lift.webp",
+          "caption": "**미세조정이 올린 판정 정확도** — 같은 Qwen 기본 모델에서 LoRA SFT 로 chat-langchain 은 5.6 점, Fleet 은 8.1 점 올라 Opus · GPT-5.5 와 겨루는 자리로 간다.",
+          "source": {
+            "title": "Building a 100x cheaper trace judge with Fireworks",
+            "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+            "publisher": "LangChain Blog",
+            "date": "2026-06-15",
+            "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/judge-cost.webp",
+          "caption": "**비용과 정확도의 경계** — 하루 1 만 트레이스 기준 미세조정 Qwen 은 약 4 달러, Sonnet · Opus · GPT-5.5 는 수백 달러인데 정확도는 미세조정 쪽이 가장 높다.",
+          "source": {
+            "title": "Building a 100x cheaper trace judge with Fireworks",
+            "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+            "publisher": "LangChain Blog",
+            "date": "2026-06-15",
+            "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/engine-issue.webp",
+          "caption": "**Engine 이슈 화면** — 이름 붙은 이슈 목록, 날짜별 발생 막대, 근거 트레이스, 그리고 시스템 프롬프트를 고치는 제안 PR 차이(diff)가 한 화면에 있다.",
+          "source": {
+            "title": "Introducing LangSmith Engine",
+            "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+            "publisher": "LangChain Blog",
+            "date": "2026-05-13",
+            "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/engine-cycle.webp",
+          "caption": "**Engine 이 도는 순환** — 감시(이슈 묶기 · 진단) → 만들기(PR) → 시험(평가 추가) → 배포가 다시 감시로 돌아간다.",
+          "source": {
+            "title": "Introducing LangSmith Engine",
+            "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+            "publisher": "LangChain Blog",
+            "date": "2026-05-13",
+            "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+          }
+        },
+        {
+          "src": "/reveng/img/langchain/docs-finetune.webp",
+          "caption": "**문서 에이전트 모델 고르기** — 1,000 문항당 비용(로그 축)과 보류 점수. 미세조정 GLM 5.3 Flash 가 훨씬 비싼 닫힌 모델들 가까이 올라온다.",
+          "source": {
+            "title": "Fine-tuning an open model on our docs agent's traces",
+            "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+            "publisher": "LangChain Blog",
+            "date": "2026-12-02",
+            "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자기 챗봇의 대화 로그를 다중 턴만 골라 모은다",
+          "LLM 두세 개로 '사용자가 틀렸다고 느꼈나'를 판정시키고, 엇갈린 것만 직접 라벨링한다",
+          "공개 모델(7B~30B)에 LoRA SFT 로 판정기를 학습하고 보류 세트로 닫힌 모델과 견준다",
+          "판정 실패 트레이스를 LLM 으로 묶어 이슈 목록과 근거 트레이스를 만든다",
+          "PR 자동 생성은 최소 버전에서 빼고, 이슈마다 회귀 데이터셋 예제만 쌓는다"
+        ],
+        "needs": [
+          "LangSmith 또는 Langfuse 같은 트레이스 저장소",
+          "Hugging Face PEFT(LoRA)",
+          "GPU 시간 대여 또는 관리형 미세조정 API",
+          "LLM API(라벨 패널)",
+          "임베딩 · 군집(이슈 묶기)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "에이아이웍스 에이전트리거(신뢰성 검증), LG유플러스와 Arize AI 의 에이전트 품질 관리가 있지만, 대화 로그에서 실패 지점을 찾는 판정기를 학습해 파는 제품과는 다르다.",
+          "examples": [
+            "에이아이웍스",
+            "LG유플러스"
+          ]
+        },
+        "decide": [
+          "판정 기준을 일반용으로 둘지 앱 전용으로 둘지",
+          "라벨 패널에 쓸 모델 조합과 사람 검토 비율",
+          "이슈로 묶을 최소 트레이스 수와 심각도 계산식"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "langgraph-runtime",
+      "name": "LangGraph 런타임 — 루프를 허락하면서도 결정적인 병렬",
+      "short": "LangGraph 런타임",
+      "domain": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 실행은 밀리초가 아니라 초 · 분 · 시간 단위다. 10 분짜리 작업이 9 분째에 죽으면 처음부터 다시 돌리는 값이 비싸고, LLM 이 비결정적이라 중간에 사람이 승인하거나 고칠 자리도 필요하다. 이 런타임이 없으면 LangSmith 의 배포 · 추적 상품이 올라설 실행 단위 자체가 없다.",
+        "metrics": [
+          {
+            "label": "회사가 꼽은 필수 기능",
+            "value": "병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지(작업 큐는 라이브러리 밖, 플랫폼이 맡는다)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "label": "스트림 모드",
+            "value": "values · updates · messages · tasks · checkpoints · custom 여섯 가지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "label": "실행 이력 길이에 따른 비용",
+            "value": "시작 · 계획 · 실행 · 마무리 모두 O(1) — 최신 체크포인트만 읽는다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "label": "운영 사용처(회사 발표)",
+            "value": "LinkedIn · Uber · Klarna · Elastic 등",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "원래 langchain 라이브러리의 피드백을 모을 때",
+          "thought": "시작은 쉬운데 손보고 키우기가 어렵다는 말을 가장 많이 들었다. 그래서 새로 시작하면서 시작의 쉬움보다 운영 준비를 앞에 두기로 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "API 를 설계할 때",
+          "thought": "프레임워크의 가장 큰 경쟁자는 늘 프레임워크를 안 쓰는 것이다. 개발자 코드에 거는 요구는 하나하나 값비싼 기능으로 정당화돼야 한다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "기존 엔진을 검토할 때",
+          "thought": "내구 실행 엔진은 가까웠지만 단계 사이 지연이 챗봇 개발자에게 보일 정도였고, 이력이 길어질수록 느려지는 구조였다. 에이전트가 점점 길어질 텐데 그쪽에 거는 것은 나쁜 내기라고 판단했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "채널(channel)",
+            "what": "이름 · 값 · 단조 증가하는 버전을 가진 상태 칸."
+          },
+          {
+            "name": "노드(node)",
+            "what": "하나 이상의 채널을 구독하고, 그 채널이 바뀌면 도는 함수."
+          },
+          {
+            "name": "슈퍼스텝(superstep)",
+            "what": "실행할 노드를 고르고 → 병렬로 돌리고 → 쓰기를 한꺼번에 반영하는 한 바퀴."
+          },
+          {
+            "name": "체크포인트",
+            "what": "직렬화된 채널 값(기본 MsgPack, 선택 암호화) · 버전 · 노드별로 마지막에 본 버전."
+          },
+          {
+            "name": "스레드(thread)",
+            "what": "서로 독립된 한 번의 대화 · 실행. 체크포인트는 스레드마다 쌓인다."
+          }
+        ],
+        "invariants": [
+          "같은 스텝의 노드는 서로의 쓰기를 보지 않는다 — 각자 상태 사본에서 돈다.",
+          "쓰기는 누가 먼저 끝났는지와 무관한 정해진 순서로 반영된다. 실행 순서와 지연이 최종 출력을 바꾸지 않는다.",
+          "재개는 최신 체크포인트 하나로 충분하다 — 이전 스텝을 다시 재생하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "입력을 입력 채널에 쓴다",
+            "why": "그 채널을 구독한 노드가 깨어난다."
+          },
+          {
+            "step": "채널 버전과 노드가 마지막에 본 버전을 비교해 이번 스텝에 돌 노드를 고른다",
+            "why": "바뀐 채널 목록만 보므로 노드 수와 무관하게 계획한다."
+          },
+          {
+            "step": "고른 노드들을 각자의 상태 사본으로 병렬 실행하고, 그동안 나오는 출력을 스트리밍한다",
+            "why": "데이터 경쟁 없이 실제 지연과 체감 지연을 둘 다 줄인다."
+          },
+          {
+            "step": "모든 노드가 끝나면 쓰기를 정해진 순서로 채널에 반영하고 버전을 올린다",
+            "why": "병렬이어도 결과가 결정적이다."
+          },
+          {
+            "step": "스텝마다 체크포인트를 저장한다",
+            "why": "어느 기계에서든, 며칠 뒤에도 이어서 돌릴 수 있게."
+          },
+          {
+            "step": "더 돌 노드가 없거나 스텝 한도에 닿으면 멈춘다. interrupt() 를 부르면 체크포인트를 남기고 사람 입력을 기다린다",
+            "why": "기다리는 동안 프로세스를 붙잡지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "기존 엔진을 쓸까, 새로 만들까?",
+            "chosen": "새 런타임을 만든다",
+            "alternatives": [
+              "Airflow 같은 DAG 프레임워크 — 루프를 못 그린다",
+              "Temporal 같은 내구 실행 엔진 — 스트리밍이 없고 단계 사이 지연, 이력이 길수록 느려진다"
+            ],
+            "tradeoff": "실행 엔진을 직접 유지해야 하고, 작업 큐는 파이썬 라이브러리 범위를 넘어 별도 플랫폼(지금의 Agent Server)을 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "여러 노드를 어떤 규칙으로 돌릴까?",
+            "chosen": "BSP/Pregel — 스텝 단위로 모으고 한꺼번에 반영",
+            "alternatives": [
+              "규칙 없이 그때그때 실행(전신 버전은 동시 노드에서 비결정적이었다)",
+              "위상 정렬(루프가 안 된다)"
+            ],
+            "tradeoff": "스텝 안의 모든 노드가 끝나야 다음 스텝으로 넘어가므로 가장 느린 노드가 스텝 시간을 정한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "병렬 노드가 같은 상태를 건드리면?",
+            "chosen": "노드마다 독립 사본을 주고 끝난 뒤 정해진 순서로 합친다",
+            "alternatives": [
+              "공유 상태를 락으로 보호"
+            ],
+            "tradeoff": "같은 스텝 안에서는 서로의 결과를 못 본다. 대신 출력 변동이 프레임워크 탓일 가능성을 없앴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "체크포인트에 무엇을 남기나?",
+            "chosen": "최신 채널 값 · 버전 · 노드별 마지막 본 버전만",
+            "alternatives": [
+              "이벤트 이력을 쌓고 재생해서 되살리기"
+            ],
+            "tradeoff": "채널 수에 비례하는 값을 스텝마다 직렬화해 저장해야 한다. 대신 이력 길이와 무관하게 시작 · 재개가 상수 시간이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "사람 입력을 어떻게 기다리나?",
+            "chosen": "체크포인트를 남기고 실제로 멈췄다가 재개한다",
+            "alternatives": [
+              "에이전트를 띄워 둔 채 기다리기"
+            ],
+            "tradeoff": "재개할 때마다 체크포인트를 불러 역직렬화해야 한다. 대신 수많은 에이전트가 며칠 · 몇 달을 기다려도 자원을 붙잡지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "개발자 API 와 실행기를 한 몸으로 둘까?",
+            "chosen": "SDK(StateGraph · 함수형 API)와 런타임(PregelLoop)을 분리한다",
+            "alternatives": [
+              "API 와 실행기를 한 덩어리로"
+            ],
+            "tradeoff": "두 층을 따로 유지해야 하고, 공유 상태가 없던 첫 Graph SDK 는 폐기했다. 대신 런타임 성능 개선과 새 SDK 추가가 서로를 묶지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "question": "추상화를 얼마나 높일까?",
+            "chosen": "여섯 기능을 골라 쓰는 저수준 부품으로 둔다",
+            "alternatives": [
+              "유행하는 고수준 에이전트 추상화"
+            ],
+            "tradeoff": "처음 쓰는 사람이 바로 결과를 보기는 어렵다. 회사는 이 저울에서 운영 준비를 택했다고 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LangGraph(PregelLoop 런타임)",
+            "role": "BSP/Pregel 슈퍼스텝 실행기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "tech": "StateGraph · 함수형 API",
+            "role": "개발자 SDK",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "tech": "MsgPack 직렬화(선택 암호화)",
+            "role": "체크포인트 저장 형식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "tech": "LangSmith · OTEL",
+            "role": "스텝 단위 추적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          },
+          {
+            "tech": "LangSmith Agent Server",
+            "role": "라이브러리 밖의 작업 큐 · 영속 상태 · 스트리밍 API",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              },
+              {
+                "title": "Introducing LangSmith Managed Agents",
+                "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+                "publisher": "LangChain Blog",
+                "date": "2026-12-10",
+                "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fault-tolerance",
+          "via": "같은 체크포인트",
+          "contract": "노드 실패는 ERROR 쓰기로 체크포인트에 남고, 핸들러는 같은 슈퍼스텝의 새 작업으로 잡힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "langsmith-engine",
+          "via": "LangSmith 추적",
+          "contract": "스텝마다 끊어진 실행이 트레이스가 되고, Engine 은 그 트레이스를 읽어 이슈를 묶는다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "LangSmith Agent Server",
+          "via": "배포",
+          "contract": "작업 큐 · 크론 · 영속 상태 · 수평 확장은 Agent Server 가 맡고, 그 위에서 LangGraph 런타임이 돈다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Pregel: A System for Large-Scale Graph Processing",
+            "authors": "Grzegorz Malewicz 외(Google)",
+            "year": "2010",
+            "venue": "SIGMOD 2010",
+            "url": "https://dl.acm.org/doi/10.1145/1807167.1807184",
+            "takeaway": "그래프 정점이 슈퍼스텝마다 메시지를 받고 한꺼번에 갱신하는 모델을 가져와, 정점 대신 LLM · 도구 노드를, 메시지 대신 버전 붙은 채널을 놓았다. 그래서 루프가 있어도 병렬이 결정적이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "결정적인 실행 위에서 비결정적인 모델을 재현 가능하게 디버깅하는 것",
+            "why_hard": "런타임이 순서를 고정해도 같은 입력에 LLM 이 다른 출력을 내므로, 체크포인트에서 재개한 실행이 처음과 같은 길을 간다는 보장이 없다. 정답이 실행 엔진 밖에 있다.",
+            "current_best": "체크포인트에서 시간 여행(time travel)으로 다시 돌리고 트레이스를 비교한다. 대가로 같은 결과를 원하면 모델 출력까지 기록해 재사용해야 한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+                "url": "https://www.langchain.com/blog/building-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2025-09-04",
+                "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "슈퍼스텝 한 바퀴",
+          "question": "병렬로 도는 노드들의 쓰기는 언제 어떻게 합쳐지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  IN[\"<b>입력 채널 쓰기</b>\"] --> PLAN[\"<b>계획</b><br/>• 바뀐 채널 확인<br/>• 깨어날 노드 선택\"]:::list\n  PLAN --> N1[\"<b>노드 A</b><br/>• 상태 사본\"]:::list\n  PLAN --> N2[\"<b>노드 B</b><br/>• 상태 사본\"]:::list\n  N1 --> MERGE[\"<b>정해진 순서로 반영</b><br/>• 버전 올림\"]:::list\n  N2 --> MERGE\n  MERGE --> CK[\"<b>체크포인트 저장</b>\"]:::accent\n  CK -->|\"돌 노드 남음 · 반복\"| PLAN\n  CK -->|\"없음\"| OUT[\"<b>출력 채널</b>\"]"
+        },
+        {
+          "title": "스레드의 상태",
+          "question": "사람 승인을 기다리는 에이전트는 어디에 있나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 실행중\n  실행중 --> 실행중: 슈퍼스텝 · 체크포인트\n  실행중 --> 중단됨: interrupt()\n  중단됨 --> 실행중: 사람 입력으로 재개\n  실행중 --> 완료: 돌 노드 없음\n  실행중 --> 실패: 오류\n  실패 --> 실행중: 최신 체크포인트에서 재개\n  완료 --> [*]"
+        },
+        {
+          "title": "9 분째에 죽었을 때",
+          "question": "프로세스가 죽으면 무엇을 다시 하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  RUN[\"<b>긴 실행</b>\"] --> CRASH{\"프로세스 죽음?\"}\n  CRASH -->|\"예\"| LOAD[\"<b>최신 체크포인트 로드</b><br/>• 다른 기계여도 됨\"]:::list\n  LOAD --> RESUME[\"<b>그 스텝부터 재개</b>\"]:::accent\n  RESUME --> RUN\n  CRASH -->|\"아니오\"| DONE[\"<b>완료</b>\"]\n  LOST[\"<b>마지막 스텝 안의 진행</b>\"]:::quiet -.->|\"다시 실행\"| RESUME"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+          "url": "https://www.langchain.com/blog/building-langgraph",
+          "publisher": "LangChain Blog",
+          "date": "2025-09-04",
+          "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+        }
+      ]
+    },
+    {
+      "key": "fault-tolerance",
+      "name": "결함 허용 — 재시도가 다 떨어진 뒤에 무엇을 하나",
+      "short": "결함 허용",
+      "domain": "에이전트를 오래 돌린다 — LangGraph 런타임과 Agent Server",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트는 시제품에서 못 보던 오류(네트워크 끊김 · 도구 호출 오류 · LLM 속도 제한)를 운영에서 만난다. 몇 시간 돈 작업이 중간에 되돌릴 수 없는 오류를 만나면 처음부터 다시 할 수는 없다. 결제 · 예약처럼 바깥 세상을 바꾸는 단계가 섞이면, 실패를 다루는 방식이 곧 에이전트에 일을 맡길 수 있는지를 정한다.",
+        "metrics": [
+          {
+            "label": "회사가 지적한 반복 코드",
+            "value": "노드마다 '5xx 만 백오프 재시도 · 4xx 는 안 함 · 시도마다 로그 · 지터' 래퍼 약 25 줄",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "label": "기본 장치",
+            "value": "RetryPolicy · TimeoutPolicy · error_handler 세 가지, 노드에 직접 붙는다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "오류 처리 코드를 다시 볼 때",
+          "thought": "정상 경로를 쓰는 것은 쉬운 편이고, 운영에서 살아남게 하는 재시도 · 타임아웃 · 대체 경로가 비즈니스 로직보다 길어지곤 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "에러 핸들러를 설계할 때",
+          "thought": "모든 예외에 걸리는 핸들러라면 노드 안의 try/except 와 다를 게 없다. 쓸모는 '재시도가 다 떨어진 뒤'라는 시점에서 나온다고 봤다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "RetryPolicy",
+            "what": "노드 시도 단위의 지수 백오프 · 지터 · 재시도 대상 판별."
+          },
+          {
+            "name": "TimeoutPolicy",
+            "what": "시도 하나의 벽시계 상한(run_timeout)과 진행 신호 없는 시간 상한(idle_timeout)."
+          },
+          {
+            "name": "error_handler",
+            "what": "재시도가 소진된 뒤 실패 맥락(NodeError)을 받아 도는 노드."
+          },
+          {
+            "name": "completed 목록",
+            "what": "SAGA 보상을 위해 실제로 끝난 단계(실패 단계 포함)를 상태에 누적한 기록."
+          }
+        ],
+        "invariants": [
+          "error_handler 는 재시도가 모두 소진된 뒤에만 돈다.",
+          "실패 노드의 ERROR 쓰기와 핸들러 예약은 한 체크포인트 안에서 함께 일어난다 — 재개하면 실패 노드가 아니라 핸들러가 다시 잡힌다.",
+          "에러 핸들러에는 다시 에러 핸들러를 달 수 없다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "노드 시도가 실패하면 retry_on 판별로 일시 오류인지 본다",
+            "why": "프로그래밍 오류까지 재시도하면 시간만 버린다."
+          },
+          {
+            "step": "일시 오류면 백오프 · 지터를 두고 다시 시도한다",
+            "why": "5xx · 연결 끊김은 잠시 뒤 대개 풀린다."
+          },
+          {
+            "step": "시도가 멈춰 있으면 run_timeout 또는 idle_timeout 이 시도를 취소하고 NodeTimeoutError 를 낸다",
+            "why": "멈춘 HTTP 호출이 실행 전체를 붙잡지 않게."
+          },
+          {
+            "step": "재시도가 다 떨어지면 ERROR 를 체크포인트에 커밋하고 같은 슈퍼스텝에 error_handler 를 새 작업으로 잡는다",
+            "why": "핸들러 도중 죽어도 핸들러부터 다시 시작한다."
+          },
+          {
+            "step": "핸들러는 상태를 고치거나 Command 로 보상 노드 등 다른 곳으로 보낸다",
+            "why": "정리 · 알림 · 데드레터 · 싼 모델로 대체 등 다음 행동을 정한다."
+          },
+          {
+            "step": "보상 노드는 completed 목록을 보고 실제로 끝난 단계만 역순으로 되돌린다",
+            "why": "좌석 예약 · 결제 · 발권을 전부 아니면 전무로 맞춘다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "재시도를 어디에 둘까?",
+            "chosen": "노드 시도 단위로 엔진에 둔다",
+            "alternatives": [
+              "노드 안에 각자 재시도 래퍼 작성",
+              "실행 전체를 처음부터 재시도"
+            ],
+            "tradeoff": "노드 하나를 통째로 다시 돌리므로, 노드 안에서 이미 일어난 부작용이 다시 실행될 수 있다. 노드 안의 외부 호출은 멱등이어야 한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 재시도할까?",
+            "chosen": "보수적인 기본값 — ConnectionError · httpx/requests 의 5xx · 일반 일시 오류만",
+            "alternatives": [
+              "모든 예외를 재시도"
+            ],
+            "tradeoff": "ValueError · TypeError 같은 오류는 재시도하지 않으므로, 그런 타입으로 오는 일시 오류는 개발자가 retry_on 에 직접 넣어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "멈춘 시도를 어떻게 알아보나?",
+            "chosen": "벽시계 상한과 진행 신호 기반 상한 두 가지",
+            "alternatives": [
+              "벽시계 상한 하나"
+            ],
+            "tradeoff": "스트리밍하지 않는 긴 작업은 진행 신호가 없어 idle_timeout 에 걸린다. 그런 작업은 runtime.heartbeat() 를 직접 불러야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "에러 핸들러는 언제 도나?",
+            "chosen": "재시도가 소진된 뒤에만",
+            "alternatives": [
+              "예외가 날 때마다"
+            ],
+            "tradeoff": "첫 실패에 바로 반응하고 싶으면 노드 안에서 try/except 를 따로 써야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "실패에서 핸들러로 넘어가는 순간을 어떻게 지키나?",
+            "chosen": "ERROR 쓰기와 핸들러 예약을 한 체크포인트로 커밋",
+            "alternatives": [
+              "핸들러를 실패 직후 별도 트랜잭션으로 실행"
+            ],
+            "tradeoff": "한번 핸들러 경로에 들어가면 정상 단계로 되돌아갈 수 없다. 결제처럼 되돌아가면 안 되는 흐름에서는 이것이 오히려 필요한 성질이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "핸들러가 다른 노드를 기다리나?",
+            "chosen": "같은 슈퍼스텝의 다른 노드와 나란히 바로 잡힌다",
+            "alternatives": [
+              "스텝이 끝날 때까지 기다린 뒤 실행"
+            ],
+            "tradeoff": "핸들러와 이미 돌던 노드가 동시에 상태를 건드릴 수 있어, 핸들러 쓰기도 같은 반영 규칙을 따라야 한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "question": "여러 단계에 걸친 부작용은?",
+            "chosen": "SAGA — 단계별 재시도 후 소진되면 끝난 단계만 역순 보상",
+            "alternatives": [
+              "실행 전체를 다시 시도",
+              "하나의 DB 트랜잭션으로 묶기"
+            ],
+            "tradeoff": "보상 로직(환불 · 좌석 해제 · 발권 취소)은 개발자가 직접 쓴다. 실패한 단계도 성공 여부를 모르므로 보상 대상에 넣어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "RetryPolicy",
+            "role": "지수 백오프 · 지터 · retry_on 판별",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "tech": "TimeoutPolicy · runtime.heartbeat()",
+            "role": "벽시계 · 무진행 타임아웃",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "tech": "error_handler · NodeError · Command",
+            "role": "재시도 소진 후 경로 전환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          },
+          {
+            "tech": "체크포인터",
+            "role": "ERROR 쓰기와 핸들러 예약의 원자적 기록",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Fault tolerance in LangGraph",
+                "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-04",
+                "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "langgraph-runtime",
+          "via": "슈퍼스텝 · 체크포인트",
+          "contract": "결함 허용은 런타임의 스텝 경계와 체크포인트 위에서만 원자적이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "langsmith-engine",
+          "via": "트레이스의 오류 신호",
+          "contract": "재시도 소진 · 타임아웃 같은 명시적 오류가 Engine 이 지켜보는 신호 중 하나다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Sagas",
+            "authors": "Hector Garcia-Molina, Kenneth Salem",
+            "year": "1987",
+            "venue": "SIGMOD 1987",
+            "url": "https://dl.acm.org/doi/10.1145/38713.38742",
+            "takeaway": "긴 트랜잭션을 단계로 쪼개고 단계마다 보상 동작을 두는 생각을 그대로 가져와, 보상 대상을 상태의 completed 목록으로 기록하고 체크포인트로 지켰다.",
+            "confidence": "inferred"
+          }
+        ],
+        "hard_problems": []
+      },
+      "diagrams": [
+        {
+          "title": "실패 하나가 지나는 세 관문",
+          "question": "노드가 실패하면 재시도 · 타임아웃 · 핸들러 중 어디로 가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>노드 시도</b>\"] --> T{\"멈춤?\"}\n  T -->|\"idle · run 초과\"| E[\"<b>NodeTimeoutError</b>\"]\n  T -->|\"아니오\"| R{\"실패?\"}\n  R -->|\"아니오\"| OK[\"<b>다음 노드</b>\"]\n  R -->|\"예\"| E\n  E --> P{\"retry_on 해당 · 시도 남음?\"}\n  P -->|\"예 · 백오프\"| A\n  P -->|\"아니오\"| H[\"<b>error_handler</b><br/>• ERROR 커밋<br/>• 같은 스텝 예약\"]:::accent"
+        },
+        {
+          "title": "노드 시도의 상태",
+          "question": "노드 하나는 어떤 상태를 지나 핸들러에 이르나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 시도중\n  시도중 --> 성공\n  시도중 --> 대기: 일시 오류 · 백오프\n  대기 --> 시도중\n  시도중 --> 소진: 시도 끝 · 재시도 불가 오류\n  소진 --> 핸들러: ERROR 체크포인트\n  핸들러 --> [*]\n  성공 --> [*]"
+        },
+        {
+          "title": "예약은 됐는데 결제가 막혔을 때",
+          "question": "여러 단계 중 하나가 끝내 실패하면 무엇을 되돌리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S1[\"<b>좌석 예약</b>\"] --> S2[\"<b>결제</b>\"]\n  S2 -->|\"재시도 소진\"| C[\"<b>보상 노드</b><br/>• completed 목록 확인\"]:::accent\n  S2 --> S3[\"<b>발권</b>\"]\n  S3 -->|\"재시도 소진\"| C\n  C --> U1[\"<b>발권 취소</b>\"]\n  U1 --> U2[\"<b>환불</b>\"]\n  U2 --> U3[\"<b>좌석 해제</b>\"]\n  U3 --> END[\"<b>종료</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Fault tolerance in LangGraph",
+          "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+          "publisher": "LangChain Blog",
+          "date": "2026-06-04",
+          "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+        }
+      ]
+    },
+    {
+      "key": "perceived-error-judge",
+      "name": "Perceived Error 판정기 — 프런티어 정확도를 백 분의 일 값에",
+      "short": "트레이스 판정 모델",
+      "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "운영 에이전트가 쌓는 트레이스는 사용자가 실제로 무엇에 막혔는지를 담은 가장 풍부한 자료다. 그런데 모든 트레이스를 프런티어 모델로 판정하면 판정 비용이 에이전트 비용만큼 커진다. 싸고 정확한 판정기가 있어야 '트레이스마다 평가'를 상품으로 팔 수 있다 — 요금표에는 튜닝 평가기 Perceived Error 가 평가 1 회 0.015 LSU 로 올라 있다.",
+        "metrics": [
+          {
+            "label": "정확도(chat-langchain / Fleet 보류 세트)",
+            "value": "기본 Qwen 90.5% / 83.2% → chat-langchain SFT 96.1% / 90.8%. Claude Opus 91.6% / 90.2%, GPT-5.5 98.9% / 89.1%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "label": "하루 1 만 트레이스 판정 비용",
+            "value": "미세조정 Qwen 약 $4/일, Sonnet $248, Opus $412, GPT-5.5 $415(온디맨드)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "label": "데이터",
+            "value": "chat-langchain 885 건 · Fleet 911 건, 오류 라벨 비율 24% · 18%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "label": "판매 가격",
+            "value": "Perceived Error 평가 1 회 0.015 LSU($0.015), 성공한 평가만 과금",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing | LangChain",
+                "url": "https://www.langchain.com/pricing",
+                "publisher": "LangChain",
+                "date": "2026-12-23",
+                "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "평가기를 일반용으로 만들지 정할 때",
+          "thought": "보통은 팀마다 앱 전용 평가기를 만들라고 권한다. 그런데 사용자가 바로잡거나 같은 요청을 반복하는 신호는 어느 앱에서나 같을 것이라고 봤고, 그 일반성 자체를 실험으로 확인하기로 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "기본 모델을 고를 때",
+          "thought": "훨씬 작은 모델은 다중 턴 트레이스를 추론하지 못해 오류가 많았다. 싸면서도 미세조정으로 프런티어에 닿을 여지가 있는 크기가 필요했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "작은 닫힌 모델을 견줄 때",
+          "thought": "대량 · 저비용 추론의 흔한 답은 가장 작은 프런티어 모델(Haiku)인데, 강한 공개 모델이 손대기 전부터 더 낫고 더 쌌다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Perceived Error",
+            "what": "사용자가 '어시스턴트가 틀렸다 · 고쳐야 한다'고 느낀 순간. 객관적 정답 여부나 만족도와 다르다."
+          },
+          {
+            "name": "판정 결과",
+            "what": "perceived_error 참 · 거짓과 짧은 이유를 트레이스에 붙인 기록."
+          },
+          {
+            "name": "라벨 패널",
+            "what": "여러 모델이 판정하고, 엇갈리면 두 번째 패널, 그래도 엇갈리면 사람이 붙이는 정답 라벨."
+          },
+          {
+            "name": "LoRA 어댑터",
+            "what": "Qwen3.5-35B-A3B 위에 SFT 로 학습한 판정기 가중치."
+          }
+        ],
+        "invariants": [
+          "판정은 사람의 반응이 있어야 하므로 다중 턴 트레이스만 대상이다.",
+          "학습은 한 데이터셋(chat-langchain)으로만 하고 다른 데이터셋(Fleet)은 전이 시험에 남긴다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "운영 트레이스 두 곳(문서 Q&A chat-langchain, 노코드 에이전트 Fleet)에서 다중 턴만 고른다",
+            "why": "사람의 정정 · 거절 · 반복 요청이 있어야 판정할 수 있다."
+          },
+          {
+            "step": "사람 · AI 메시지만 남기고 도구 호출은 뺀다, 긴 내용은 자르지 않는다",
+            "why": "찾는 신호가 대화에 있다고 가정했다."
+          },
+          {
+            "step": "모델 패널 → 두 번째 패널 → 사람 순으로 라벨과 이유를 붙인다",
+            "why": "사람 손을 엇갈린 것에만 쓴다."
+          },
+          {
+            "step": "Fireworks 관리형 SFT 로 Qwen3.5-35B-A3B 에 LoRA 를 학습한다(chat-langchain 만)",
+            "why": "다른 영역으로 옮겨지는지 보려고."
+          },
+          {
+            "step": "보류 세트로 기본 · 미세조정 · 프런티어 모델을 견주고, Fleet 으로 전이를 확인한다",
+            "why": "일반 평가기로 팔 수 있는지가 여기서 갈린다."
+          },
+          {
+            "step": "판정 결과를 트레이스에 붙여 온라인 평가 · 이슈 탐지의 입력으로 쓴다",
+            "why": "Engine 같은 상위 기능이 이 신호를 먹는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "앱마다 평가기를 만들까, 하나를 일반용으로 팔까?",
+            "chosen": "Perceived Error 는 일반용으로 만든다",
+            "alternatives": [
+              "앱 전용 평가기만 권장"
+            ],
+            "tradeoff": "앱 맥락이 있어야 알 수 있는 오류는 이 판정기가 못 본다. 그래서 일반성을 다른 데이터셋 전이로 따로 검증해야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "판정기에 무엇을 보여 줄까?",
+            "chosen": "사람 · AI 메시지만, 도구 호출 제외, 자르지 않음",
+            "alternatives": [
+              "도구 호출까지 전부",
+              "긴 메시지를 잘라 넣기"
+            ],
+            "tradeoff": "도구 실패에서 시작된 오류 신호를 놓칠 수 있다. 회사도 다음에 실험할 손잡이로 남겼다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "정답 라벨을 어떻게 만드나?",
+            "chosen": "모델 패널 합의 → 엇갈리면 두 번째 패널 → 그래도 엇갈리면 사람",
+            "alternatives": [
+              "전부 사람 라벨",
+              "모델 하나의 판정"
+            ],
+            "tradeoff": "패널 모델들이 함께 가진 편향은 합의를 통과해 라벨에 남는다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "어떤 크기에서 출발하나?",
+            "chosen": "Qwen3.5-35B-A3B(공개 모델)",
+            "alternatives": [
+              "훨씬 작은 공개 모델 — 다중 턴 추론에서 오류가 많았다",
+              "가장 작은 닫힌 모델(Haiku)"
+            ],
+            "tradeoff": "아주 작은 모델보다 서빙이 무겁다. 대신 미세조정으로 프런티어에 닿았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 학습하나?",
+            "chosen": "chat-langchain 한 곳만",
+            "alternatives": [
+              "두 데이터셋을 섞기"
+            ],
+            "tradeoff": "Fleet 에서는 Fleet 전용 학습(91.3%)보다 조금 낮다(90.8%). 대신 처음 보는 영역에서도 프런티어를 넘는다는 증거를 얻었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "학습 · 서빙을 어디서 하나?",
+            "chosen": "Fireworks 의 관리형 LoRA SFT",
+            "alternatives": [
+              "직접 GPU 를 빌려 전체 미세조정"
+            ],
+            "tradeoff": "학습 · 서빙이 한 외부 업체에 묶인다. 이 의존은 회사가 언급하지 않았다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "question": "판정기를 얼마에 파나?",
+            "chosen": "성공한 평가 1 회당 0.015 LSU, 건너뛰거나 실패한 평가는 무료",
+            "alternatives": [
+              "좌석 요금에 포함",
+              "트레이스 수에 묶어 일괄 과금"
+            ],
+            "tradeoff": "판정을 켜는 범위를 고객이 정하므로 매출이 고객 설정에 따라 출렁인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing | LangChain",
+                "url": "https://www.langchain.com/pricing",
+                "publisher": "LangChain",
+                "date": "2026-12-23",
+                "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Qwen3.5-35B-A3B + LoRA",
+            "role": "판정기 본체",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "tech": "Fireworks 관리형 SFT",
+            "role": "미세조정 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "tech": "LangSmith 트레이스 데이터셋",
+            "role": "학습 · 보류 세트의 원천",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          },
+          {
+            "tech": "LangSmith Tuned Evaluators",
+            "role": "판매 단위(평가 1 회 0.015 LSU)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing | LangChain",
+                "url": "https://www.langchain.com/pricing",
+                "publisher": "LangChain",
+                "date": "2026-12-23",
+                "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "langsmith-engine",
+          "via": "온라인 평가 결과",
+          "contract": "판정 결과가 트레이스에 붙으면 Engine 은 그 평가 실패를 이슈 탐지의 신호로 쓴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "langgraph-runtime",
+          "via": "트레이스",
+          "contract": "판정 대상은 LangGraph · Deep Agents 로 돈 실행의 트레이스다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+            "authors": "Edward J. Hu 외",
+            "year": "2021",
+            "venue": "ICLR 2022",
+            "url": "https://arxiv.org/abs/2106.09685",
+            "takeaway": "기본 모델은 얼려 두고 작은 저랭크 어댑터만 학습했다. 그래서 판정기 하나를 기본 모델 서빙 위에 얹어 싸게 돌릴 수 있다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "사람이 느낀 오류를 사람 없이 대량으로 재는 것",
+            "why_hard": "같은 정답에도 사용자가 정보 자체에 짜증을 낼 수 있어, 오류는 출력 안이 아니라 사람의 반응 안에 있다. 반응이 없는 단일 턴에서는 정답이 데이터에 없다.",
+            "current_best": "정정 · 거절 · 반복 요청 같은 대화 신호로 추정한다. 대가로 사용자가 말없이 떠난 실패는 잡지 못한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Building a 100x cheaper trace judge with Fireworks",
+                "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+                "publisher": "LangChain Blog",
+                "date": "2026-06-15",
+                "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "트레이스에서 판정기까지",
+          "question": "운영 트레이스가 어떻게 싼 판정 모델이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  TR[\"<b>운영 트레이스</b><br/>• chat-langchain<br/>• Fleet\"]:::list --> MT[\"<b>다중 턴만 선택</b>\"]\n  MT --> LB[\"<b>라벨 패널</b><br/>• 모델 합의<br/>• 사람 검토\"]:::list\n  LB --> SFT[\"<b>LoRA SFT</b><br/>• Qwen3.5-35B-A3B<br/>• Fireworks\"]:::list\n  SFT --> J[\"<b>Perceived Error 판정기</b>\"]:::accent\n  J --> EV[\"<b>보류 · 전이 평가</b>\"]\n  EV -->|\"실패 유형 보고 프롬프트 조정\"| SFT"
+        },
+        {
+          "title": "라벨이 엇갈릴 때",
+          "question": "모델들이 서로 다른 판정을 내면 정답은 누가 정하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P1[\"<b>1차 모델 패널</b>\"] --> A{\"모두 일치?\"}\n  A -->|\"예\"| GT[\"<b>정답 라벨</b>\"]:::accent\n  A -->|\"아니오\"| P2[\"<b>2차 패널</b><br/>• 1차 판정 · 이유 검토\"]:::list\n  P2 --> B{\"일치?\"}\n  B -->|\"예\"| GT\n  B -->|\"아니오\"| H[\"<b>사람 주석</b>\"]\n  H --> GT"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building a 100x cheaper trace judge with Fireworks",
+          "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+          "publisher": "LangChain Blog",
+          "date": "2026-06-15",
+          "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+        },
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    },
+    {
+      "key": "langsmith-engine",
+      "name": "LangSmith Engine — 실패를 이슈로 묶고, 고침과 평가를 같이 낸다",
+      "short": "LangSmith Engine",
+      "domain": "에이전트가 어디서 틀렸는지 찾는다 — LangSmith 평가와 Engine",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 개선은 트레이스 읽기 → 패턴 찾기 → 고치기 → 정답 데이터 만들기 → 실험 → 배포를 사람이 반복하는 일이었다. 트레이스 하나만 봐서는 패턴이 안 보이고, 정답 데이터 만들기는 지겨워 건너뛰기 쉽고, 고친 뒤에는 같은 문제를 잡을 평가기가 없다. Engine 은 이 순환을 에이전트에게 맡기고 실행 1 회당 LSU 를 받는다.",
+        "metrics": [
+          {
+            "label": "실행 주기 · 값",
+            "value": "6 시간마다 1 회, 1 회 약 7~45 LSU(모델 사용료 포함)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing | LangChain",
+                "url": "https://www.langchain.com/pricing",
+                "publisher": "LangChain",
+                "date": "2026-12-23",
+                "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+              }
+            ]
+          },
+          {
+            "label": "출시",
+            "value": "2026-05 공개 베타, 2026-12 Goals 추가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              },
+              {
+                "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+                "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-12-03",
+                "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+              }
+            ]
+          },
+          {
+            "label": "회사가 든 예시 이슈",
+            "value": "구독 해지 문의 처리 실패 — 이번 주 지원 세션의 12%, 4 일 전 배포와 시기가 겹침",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "고객 마찰을 모을 때",
+          "thought": "고칠 것을 아는 것 자체가 어렵고, 같은 오류가 얼마나 자주 나는지 규모에서 보기 어렵고, 운영 데이터로 정답 예제를 만드는 일은 건너뛰기 쉽다는 말을 반복해서 들었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Engine 에 얼마나 지시할지 정할 때",
+          "thought": "안내가 너무 적으면 몇 가지 분석 방법에만 기대 좁은 추천만 나오고, 너무 많으면 효율적이지만 지시 밖의 기회를 놓친다. 그 사이의 구조를 찾는 것이 과제였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Goals 를 붙일 때",
+          "thought": "발견 목록이 길어질수록 무엇이 중요한지 고르는 일이 다시 사람에게 돌아온다. 그래서 결과 지표를 먼저 정하고 조사를 그쪽에 모으게 한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "신호",
+            "what": "명시적 오류 · 온라인 평가 실패 · 이상(지연 급증 · 토큰 폭주 · 예상 밖 단계 수) · 부정 피드백 · 범위 밖 질문."
+          },
+          {
+            "name": "이슈",
+            "what": "여러 트레이스에 걸친 같은 실패를 묶은 이름 붙은 단위. 심각도 · 시작 시점 · 근거 트레이스를 가진다."
+          },
+          {
+            "name": "해결 동작",
+            "what": "PR · 이슈 전용 온라인 평가기 · 오프라인 평가 데이터셋 예제 세 가지."
+          },
+          {
+            "name": "Goal",
+            "what": "자연어 목표와 그것을 재는 트레이스 단위 지표."
+          }
+        ],
+        "invariants": [
+          "코드 · 프롬프트 변경은 PR 로만 나가고 사람이 검토 · 머지한다.",
+          "해결한 이슈마다 그 실패를 다시 잡을 평가기 또는 데이터셋 예제가 남는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "연결된 트레이스 프로젝트의 신호를 6 시간마다 훑는다",
+            "why": "사람이 트리거하지 않아도 돈다."
+          },
+          {
+            "step": "여러 트레이스에 걸친 패턴을 하나의 이름 붙은 이슈로 묶고 심각도 · 시점 · 근거를 단다",
+            "why": "실패 하나하나를 알리면 다시 사람이 패턴을 찾아야 한다."
+          },
+          {
+            "step": "저장소가 연결돼 있으면 관련 코드를 읽어 원인을 찾는다",
+            "why": "'도구 설명이 모호하다' 같은 원인은 코드에 있다."
+          },
+          {
+            "step": "PR · 이슈 전용 온라인 평가기 · 오프라인 데이터셋 예제를 제안한다",
+            "why": "고침과 재발 방지를 한 번에."
+          },
+          {
+            "step": "사람이 검토해 머지하고, 회귀 데이터셋 전체로 고침을 평가한 뒤 배포한다",
+            "why": "고침이 다른 사례를 깨지 않게."
+          },
+          {
+            "step": "Goal 이 있으면 그 지표로 조사 범위를 좁히고 진척을 추적한다, 지표가 트레이스에 없으면 그 기록을 심는 PR 부터 낸다",
+            "why": "결과와 이어진 추천만 남긴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "실패를 하나씩 알릴까, 묶어서 알릴까?",
+            "chosen": "여러 트레이스의 패턴을 이름 붙은 이슈 하나로 묶는다",
+            "alternatives": [
+              "실패 트레이스를 하나씩 알림"
+            ],
+            "tradeoff": "묶는 기준이 틀리면 원인이 다른 실패가 한 이슈로 합쳐지거나 한 원인이 여러 이슈로 흩어진다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "question": "어떤 신호를 볼까?",
+            "chosen": "명시적 오류 · 평가 실패 · 이상 지표 · 부정 피드백 · 범위 밖 질문까지",
+            "alternatives": [
+              "오류 로그만"
+            ],
+            "tradeoff": "신호가 넓을수록 오탐도 는다. 대신 지연이 정상이라 어떤 시스템 알람도 울리지 않은 품질 실패를 잡는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 결과물로 낼까?",
+            "chosen": "PR · 온라인 평가기 · 오프라인 데이터셋 셋 다",
+            "alternatives": [
+              "보고서만"
+            ],
+            "tradeoff": "PR 을 내려면 고객이 저장소 접근을 열어 줘야 한다. 연결하지 않으면 원인 진단과 PR 이 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "question": "고침을 자동으로 넣을까?",
+            "chosen": "사람이 검토하고 머지한다",
+            "alternatives": [
+              "잘 아는 유형은 자동 머지"
+            ],
+            "tradeoff": "고침이 사람 검토 속도에 묶인다. 회사는 잘 이해된 유형은 사람 검토 없이 풀리는 쪽으로 가겠다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "question": "무엇에 조사를 집중할까?",
+            "chosen": "Goal 지표 쪽에 대부분을 쓰고, 넓은 분석은 덜 자주",
+            "alternatives": [
+              "모든 발견을 같은 비중으로"
+            ],
+            "tradeoff": "목표 밖의 중요한 문제는 더 늦게 드러난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+                "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-12-03",
+                "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+              }
+            ]
+          },
+          {
+            "question": "결과 지표가 트레이스에 없으면?",
+            "chosen": "그 결과를 트레이스 피드백으로 기록하는 PR 부터 연다",
+            "alternatives": [
+              "지표 없이 추측으로 조사"
+            ],
+            "tradeoff": "Engine 이 고객 에이전트의 계측 코드까지 건드리게 된다. Content Studio 에서는 게시 여부를 트레이스에 붙이는 PR 이 첫 일이었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+                "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-12-03",
+                "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+              }
+            ]
+          },
+          {
+            "question": "얼마나 자주, 얼마에 돌릴까?",
+            "chosen": "6 시간마다, 1 회 약 7~45 LSU(모델 사용료 포함)",
+            "alternatives": [
+              "실시간 상시 분석",
+              "고객이 누를 때만"
+            ],
+            "tradeoff": "문제가 생기고 최대 몇 시간 뒤에야 이슈로 보인다. 대신 비용이 실행 횟수로 예측된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing | LangChain",
+                "url": "https://www.langchain.com/pricing",
+                "publisher": "LangChain",
+                "date": "2026-12-23",
+                "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Deep Agents 기반 딥 에이전트",
+            "role": "트레이스 · 평가 결과 · 소스 코드를 읽고 조사하는 Engine 본체",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "tech": "LangSmith 추적 · 평가 인프라",
+            "role": "Engine 의 입력(기존 평가 결과)과 출력(새 평가기 · 데이터셋)이 사는 곳",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "tech": "저장소 연동 · PR",
+            "role": "코드 · 프롬프트 고침 전달",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing LangSmith Engine",
+                "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-05-13",
+                "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+              }
+            ]
+          },
+          {
+            "tech": "Slack",
+            "role": "Goal 생성 · 대화 창구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+                "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+                "publisher": "LangChain Blog",
+                "date": "2026-12-03",
+                "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+              }
+            ]
+          },
+          {
+            "tech": "Engine 이 쓰는 LLM",
+            "role": "분석 · 고침 생성 — 모델 이름은 밝히지 않았다",
+            "confidence": "unknown",
+            "sources": []
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "perceived-error-judge",
+          "via": "온라인 평가 결과",
+          "contract": "판정기 · 평가기의 실패가 Engine 이슈 탐지의 입력이 되고, Engine 이 만든 평가기가 다시 온라인 평가로 돈다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "langgraph-runtime",
+          "via": "운영 트레이스 · 같은 하네스",
+          "contract": "Engine 은 Managed Agents 제품 글에서 회사의 지속형 사내 에이전트 중 하나로 소개된다 — 같은 런타임 위에서 도는 것으로 추정된다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "고객 저장소",
+          "via": "PR",
+          "contract": "원인 진단과 고침 제안을 PR 로 보내고 머지를 기다린다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Engine 의 한 바퀴",
+          "question": "운영 신호가 머지된 고침과 평가가 되기까지 무엇을 거치나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  SIG[\"<b>신호</b><br/>• 오류 · 평가 실패<br/>• 이상 · 부정 피드백\"]:::list --> CL[\"<b>이슈로 묶기</b>\"]\n  CL --> DX[\"<b>원인 진단</b><br/>• 저장소 코드\"]:::list\n  DX --> PR[\"<b>PR</b>\"]\n  DX --> OE[\"<b>전용 온라인 평가기</b>\"]\n  DX --> DS[\"<b>오프라인 데이터셋</b>\"]\n  PR --> RV[\"<b>사람 검토 · 머지</b>\"]:::accent\n  DS --> RV\n  RV --> DEP[\"<b>배포</b>\"]\n  DEP -.->|\"6 시간마다 반복\"| SIG"
+        },
+        {
+          "title": "이슈의 상태",
+          "question": "이슈 하나는 언제 닫히고 언제 다시 열리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 감지: 패턴 발견\n  감지 --> 진단: 근거 트레이스 연결\n  진단 --> 제안: PR · 평가기 · 데이터셋\n  제안 --> 해결: 머지 · 회귀 통과\n  해결 --> 재발: 전용 평가기 발동\n  재발 --> 진단\n  해결 --> [*]"
+        },
+        {
+          "title": "고침이 다른 것을 깰 때",
+          "question": "PR 이 새 문제를 만들면 어디서 걸리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  FIX[\"<b>제안된 고침</b>\"] --> REG{\"회귀 데이터셋 전체 통과?\"}\n  REG -->|\"아니오\"| BACK[\"<b>고침 수정</b>\"]\n  BACK --> FIX\n  REG -->|\"예\"| SHIP[\"<b>머지 · 배포</b>\"]\n  SHIP --> MON{\"전용 평가기 다시 발동?\"}\n  MON -->|\"예\"| RE[\"<b>이슈 자동 재개</b><br/>• 최신 근거 갱신\"]:::accent\n  MON -->|\"아니오\"| DONE[\"<b>닫힘</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing LangSmith Engine",
+          "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+          "publisher": "LangChain Blog",
+          "date": "2026-05-13",
+          "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+        },
+        {
+          "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+          "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+          "publisher": "LangChain Blog",
+          "date": "2026-12-03",
+          "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+        },
+        {
+          "title": "Pricing | LangChain",
+          "url": "https://www.langchain.com/pricing",
+          "publisher": "LangChain",
+          "date": "2026-12-23",
+          "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "고객 에이전트는 어떤 모델이든 쓰게 두고, 자기가 매일 대량으로 부르는 자리(트레이스 판정 · 문서 답변)만 공개 모델을 미세조정해 바꿨다 — 혼합형.",
+    "agent": {
+      "type": "에이전트를 고치는 에이전트(LangSmith Engine) — 운영 트레이스를 조사해 이슈 · PR · 평가기를 내는 지속형 딥 에이전트",
+      "loop": "6 시간마다 신호 수집 → 패턴을 이슈로 묶기 → 저장소 코드로 원인 진단 → PR · 온라인 평가기 · 오프라인 데이터셋 제안 → 사람 검토 · 머지 → 회귀 데이터셋 평가 → 배포, Goal 이 있으면 그 지표로 조사 범위를 좁힌다",
+      "harness": "자체(오픈소스 Deep Agents 하네스, LangSmith Agent Server 위)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing LangSmith Engine",
+          "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+          "publisher": "LangChain Blog",
+          "date": "2026-05-13",
+          "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+        },
+        {
+          "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+          "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+          "publisher": "LangChain Blog",
+          "date": "2026-12-03",
+          "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+        },
+        {
+          "title": "Introducing LangSmith Managed Agents",
+          "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+          "publisher": "LangChain Blog",
+          "date": "2026-12-10",
+          "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Perceived Error 판정기(Qwen3.5-35B-A3B + LoRA SFT)",
+        "role": "트레이스마다 사용자가 느낀 오류를 판정",
+        "origin": "Alibaba Qwen 공개 모델을 Fireworks 관리형 SFT 로 미세조정",
+        "kind": "tuned",
+        "provider": "Alibaba(Qwen) · 학습 Fireworks",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building a 100x cheaper trace judge with Fireworks",
+            "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+            "publisher": "LangChain Blog",
+            "date": "2026-06-15",
+            "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+          }
+        ]
+      },
+      {
+        "name": "미세조정 GLM 5.3 Flash",
+        "role": "Chat LangChain(문서 Q&A 에이전트)의 주 모델",
+        "origin": "Z.ai 의 GLM 5.3 Flash 를 운영 트레이스 과제로 답변만 DPO 학습",
+        "kind": "tuned",
+        "provider": "Z.ai",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fine-tuning an open model on our docs agent's traces",
+            "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+            "publisher": "LangChain Blog",
+            "date": "2026-12-02",
+            "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+          }
+        ]
+      },
+      {
+        "name": "raven-1",
+        "role": "에이전트 궤적 평가 모델(블로그 제목 기준)",
+        "origin": "LangChain Labs 글이 목록에 있으나 본문을 열지 못해 학습 방식은 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "LangChain Labs(블로그 목록 기준)",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Engine · Fleet(Fast · Pro · Max) 기반 모델",
+        "role": "Engine 분석 · 고침 생성, Fleet 에이전트 실행",
+        "origin": "요금에 모델 사용료가 포함되고 Fleet 은 등급별로 LangChain 이 모델을 고른다고만 밝혔다",
+        "kind": "unknown",
+        "provider": "공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "LangGraph 로 에이전트를 만들고 모든 실행을 트레이스로 남긴다",
+      "트레이스를 사용 패턴별로 묶어 정답 키가 있는 과제 벤치를 만들고, 강한 모델이 위로 오는지 · 같은 실행에 같은 점수가 나오는지로 벤치를 보정한다",
+      "가장 많이 부르는 자리(판정 · 답변)부터 공개 모델을 LoRA · DPO 로 다듬는다",
+      "운영 트래픽을 나눠 온라인 평가로 새 모델을 판정하고, 실패는 Engine 같은 에이전트로 이슈 · 회귀 시험이 되게 한다"
+    ],
+    "process": {
+      "summary": "운영 트레이스를 모아 → 사용 패턴으로 묶은 과제 벤치를 만들고 보정한 뒤 → 공개 모델을 미세조정해 → 트래픽을 나눈 온라인 평가로 판정해 바꾸고 → Engine 이 실패를 이슈 · PR · 평가로 돌려준다.",
+      "kind": "에이전트 플랫폼 회사",
+      "steps": [
+        {
+          "name": "트레이스 수집",
+          "what": "자사 에이전트(Chat LangChain · Fleet · Content Studio 등)의 운영 실행을 LangSmith 에 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building a 100x cheaper trace judge with Fireworks",
+              "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+              "publisher": "LangChain Blog",
+              "date": "2026-06-15",
+              "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+            },
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            },
+            {
+              "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+              "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-03",
+              "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+            }
+          ]
+        },
+        {
+          "name": "벤치 만들기",
+          "what": "사내 에이전트가 트레이스를 사용 패턴으로 묶어 정답 키 · 검증기가 있는 과제를 만들고, 운영 설정을 흉내 낸 목(mock) 환경에서 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            }
+          ]
+        },
+        {
+          "name": "벤치 보정",
+          "what": "강한 모델이 약한 모델보다 높게 나오는지, 같은 실행을 두 번 채점해도 같은지, 모델이 검증기 판정을 검토해 오류가 안 나올 때까지 고친다",
+          "gate": "재채점 일치 · 순위 정합",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            }
+          ]
+        },
+        {
+          "name": "학습",
+          "what": "SFT(교사 GLM 5.3) · GRPO · 답변만 DPO 를 견주고 점수 대비 도구 호출 증가가 가장 적은 DPO 를 배포 후보로",
+          "gate": "보류 128 문항 점수",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            }
+          ]
+        },
+        {
+          "name": "온라인 평가",
+          "what": "운영 트래픽을 새 모델 · 기본 모델 · 기존 모델로 3 등분해 근거성 · 후속 질문 비율 · 지연을 잰다",
+          "gate": "근거성 · 30 초 초과 비율 등 온라인 지표",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            }
+          ]
+        },
+        {
+          "name": "Engine 순환",
+          "what": "운영 실패를 이슈로 묶어 PR · 전용 평가기 · 회귀 데이터셋을 내고, 회귀 데이터셋 전체로 고침을 평가한 뒤 배포",
+          "gate": "사람 검토 · 머지 + 회귀 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing LangSmith Engine",
+              "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+              "publisher": "LangChain Blog",
+              "date": "2026-05-13",
+              "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+            },
+            {
+              "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+              "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-03",
+              "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 트레이스 분류 · 벤치 작성 · 고침 초안을 맡고, 사람은 엇갈린 라벨 주석, 벤치 보정 확인, PR 머지를 맡는다.",
+      "cadence": "Engine 은 6 시간마다, 문서 모델은 새 운영 트레이스 · 온라인 평가 결과를 계속 학습 데이터로 되먹인다"
+    },
+    "money": {
+      "unit": "좌석(월) + 트레이스 수 + LSU(1 LSU = $1)",
+      "price": [
+        {
+          "text": "Plus 좌석당 월 $39, 기본 트레이스 월 1 만 건 포함",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        },
+        {
+          "text": "Engine 1 회 약 7~45 LSU(모델 사용료 포함), 6 시간마다 실행",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        },
+        {
+          "text": "Perceived Error 평가 1 회 0.015 LSU, 성공한 평가만 과금",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "판정 · 분석에 드는 LLM 추론 — 미세조정 판정기는 하루 1 만 트레이스에 약 $4(온디맨드 추정)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building a 100x cheaper trace judge with Fireworks",
+              "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+              "publisher": "LangChain Blog",
+              "date": "2026-06-15",
+              "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+            }
+          ]
+        },
+        {
+          "text": "Engine · Fleet 의 모델 사용료 — 요금에 포함되며 어떤 모델인지는 공개하지 않았다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        },
+        {
+          "text": "Agent Server · 샌드박스의 컴퓨트 · 메모리 · DB",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        }
+      ],
+      "margin": "프레임워크는 공짜라 원가가 거의 없고, 돈은 트레이스 · 실행 · 판정의 사용량에서 난다. 모델 원가가 큰 판정 · 답변 자리를 미세조정 공개 모델로 바꿔, 같은 사용량 단가에서 남는 몫을 키운다.",
+      "calc": [
+        {
+          "text": "하루 1 만 트레이스에 Perceived Error 를 모두 켜면 0.015 LSU × 1 만 = 하루 $150. 회사 글의 미세조정 판정기 추론비 추정 약 $4/일과 견주면 판매가가 약 37 배다(인프라 · 저장 · 운영비는 빠진 비교).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            },
+            {
+              "title": "Building a 100x cheaper trace judge with Fireworks",
+              "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+              "publisher": "LangChain Blog",
+              "date": "2026-06-15",
+              "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+            }
+          ]
+        },
+        {
+          "text": "Engine 이 6 시간마다 돌면 한 달 약 120 회 × 7~45 LSU ≈ 월 $840~$5,400",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing | LangChain",
+              "url": "https://www.langchain.com/pricing",
+              "publisher": "LangChain",
+              "date": "2026-12-23",
+              "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+            }
+          ]
+        },
+        {
+          "text": "문서 에이전트 모델 교체로 1,000 문항당 $20 → $12, 약 40% 절감",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Fine-tuning an open model on our docs agent's traces",
+              "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+              "publisher": "LangChain Blog",
+              "date": "2026-12-02",
+              "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "처음에는 좌석 + 트레이스 포함량으로 받고, 넘는 몫만 종량으로",
+        "모델 원가가 붙는 기능(판정 · 분석 에이전트)은 실행 1 회 단위로 따로 값을 매긴다",
+        "원가를 줄이는 미세조정은 가장 많이 호출되는 자리부터 한다"
+      ]
+    }
+  },
+  "open_questions": [
+    "트레이스 초과 단가(1 천 건당 값)는 요금 페이지 본문에 나오지 않고 도움말 말풍선에만 있어 확인하지 못했다.",
+    "raven-1 글 두 편은 블로그 목록에 있으나 주소를 찾지 못해 본문을 읽지 못했다(웹 검색도 막혀 있었다).",
+    "판매 중인 Perceived Error 튜닝 평가기가 글의 미세조정 Qwen 판정기와 같은 모델인지는 회사가 직접 말하지 않았다.",
+    "Engine · Fleet 이 쓰는 모델 이름은 공개되지 않았다.",
+    "매출 · ARR 수치는 이번에 연 공식 자료에 없다."
+  ],
+  "sources": [
+    {
+      "title": "Pricing | LangChain",
+      "url": "https://www.langchain.com/pricing",
+      "publisher": "LangChain",
+      "date": "2026-12-23",
+      "summary": "Developer $0(좌석 1, 기본 트레이스 5k/월) · Plus 좌석당 $39(10k/월, 작은 서버리스 Agent Server 1 개) · Enterprise 별도. 사용량은 LSU(1 LSU = $1)로 — Agent Server · Fleet · Engine · 샌드박스 · 튜닝 평가기."
+    },
+    {
+      "title": "Building LangGraph: Designing an Agent Runtime from first principles",
+      "url": "https://www.langchain.com/blog/building-langgraph",
+      "publisher": "LangChain Blog",
+      "date": "2025-09-04",
+      "summary": "에이전트는 느리고 불안정하고 열려 있다 — 병렬 · 스트리밍 · 작업 큐 · 체크포인트 · 사람 개입 · 추적 여섯 가지를 위해 BSP/Pregel 위에 런타임을 짓고, DAG 프레임워크와 내구 실행 엔진은 버렸다."
+    },
+    {
+      "title": "Fault tolerance in LangGraph",
+      "url": "https://www.langchain.com/blog/fault-tolerance-in-langgraph",
+      "publisher": "LangChain Blog",
+      "date": "2026-06-04",
+      "summary": "노드에 붙는 RetryPolicy · TimeoutPolicy · error_handler 세 가지. 핸들러는 재시도 소진 뒤에만, 체크포인트에 원자적으로 넘어가며, SAGA 보상으로 이어진다."
+    },
+    {
+      "title": "Building a 100x cheaper trace judge with Fireworks",
+      "url": "https://www.langchain.com/blog/building-a-100x-cheaper-trace-judge-with-fireworks",
+      "publisher": "LangChain Blog",
+      "date": "2026-06-15",
+      "summary": "Qwen3.5-35B-A3B 를 Fireworks 에서 LoRA SFT 해 'Perceived Error' 판정기로. 프런티어 수준 정확도, 하루 1 만 트레이스 기준 약 $4/일(Opus 약 $412/일)."
+    },
+    {
+      "title": "Fine-tuning an open model on our docs agent's traces",
+      "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+      "publisher": "LangChain Blog",
+      "date": "2026-12-02",
+      "summary": "Chat LangChain 운영 트레이스로 만든 128 문항 벤치에서 GLM 5.3 Flash 를 답변만 DPO 로 학습(0.679 → 0.735), 운영 3 분할 온라인 평가 후 주 모델로 교체. 1,000 문항당 $12(Gemini $20)."
+    },
+    {
+      "title": "Introducing LangSmith Engine",
+      "url": "https://www.langchain.com/blog/introducing-langsmith-engine",
+      "publisher": "LangChain Blog",
+      "date": "2026-05-13",
+      "summary": "운영 트레이스를 지켜보다 실패를 이름 붙은 이슈로 묶고, 코드와 대조해 원인을 찾고, PR · 온라인 평가기 · 오프라인 데이터셋 세 가지를 제안하는 딥 에이전트."
+    },
+    {
+      "title": "Toward goal-oriented agent improvement with LangSmith Engine",
+      "url": "https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine",
+      "publisher": "LangChain Blog",
+      "date": "2026-12-03",
+      "summary": "Engine Goals — 목표를 자연어로 주면 측정 지표를 함께 정하고, 지표가 트레이스에 없으면 PR 로 심는다. Content Studio 의 영상 재생성 문제를 찾아 고친 사례."
+    },
+    {
+      "title": "Introducing LangSmith Managed Agents",
+      "url": "https://www.langchain.com/blog/langsmith-managed-agents",
+      "publisher": "LangChain Blog",
+      "date": "2026-12-10",
+      "summary": "Deep Agents 하네스 + LangSmith Agent Server 에 메모리 · 일정 · 인증 · 샌드박스 · 채널을 묶은 지속형 에이전트 배포 제품. LangSmith Cloud · BYOC · 자체 호스팅."
+    },
+    {
+      "title": "LangChain Blog",
+      "url": "https://blog.langchain.com/",
+      "publisher": "LangChain",
+      "date": "2026-12-23",
+      "summary": "최근 글 목록. LangChain Labs 의 'raven-1: a model for evaluating agent trajectories'(2026-12-16) 등이 올라 있다."
+    }
+  ]
+}

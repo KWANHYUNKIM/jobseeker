@@ -1,0 +1,1748 @@
+{
+  "slug": "replit",
+  "name": "레플릿",
+  "name_en": "Replit",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "replit.com",
+  "one_liner": "말로 앱을 만드는 Replit Agent — 코드와 DB 를 함께 되돌리는 스냅샷 저장소로 사고를 무르고, 브라우저 자가 테스트로 '겉만 된 앱'을 잡아 자율 시간을 200 분으로 늘렸다",
+  "business_model": "Core · Pro 구독에 매달 크레딧이 들어오고, 에이전트 작업과 공개한 앱 실행 비용이 그 크레딧에서 나간다. 회사용 Cloud Agents 는 Pro · Enterprise 에 들어 있다. 앞서 본 OpenAI · Cognition 이 개발자에게 에이전트를 판다면, Replit 은 개발자가 아닌 사람이 주 고객이라 '망쳐도 되돌릴 수 있다'와 '눌러 보면 정말 된다'가 먼저다.\n\n**요금** — Core 는 월 크레딧 $20 을 포함(연 $204), Pro 는 월 $100 에 최대 15 명 · 크레딧 2 개월 이월. 에이전트가 쓰는 Claude · ChatGPT · Gemini 같은 외부 모델 비용은 제공사 공개 API 요금 그대로 크레딧에서 빠진다 — 모델 원가를 사용자에게 그대로 넘기고 Replit 은 구독 · 플랫폼 · 배포로 번다.",
+  "products": [
+    "Replit Agent",
+    "Deployments",
+    "Cloud Agents",
+    "Agent Habitat"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "구독 + 사용량 크레딧",
+      "how": "Core $20(월 크레딧 $20 포함) · Pro $100(계단식 크레딧, 2 개월 이월). 에이전트 작업 · 배포 · DB 저장이 크레딧을 쓰고, 외부 모델은 제공사 요금으로 차감.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing and plans (Replit Docs)",
+          "url": "https://docs.replit.com/help/pricing-and-plans",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "Core 는 월 크레딧 $20 포함(연 $204), Pro 는 월 $100 · 최대 15 명 · 크레딧 2 개월 이월. Auto 를 고르면 Replit 이 작업마다 모델을 고른다."
+        },
+        {
+          "title": "Replit AI Billing",
+          "url": "https://docs.replit.com/billing/ai-billing",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+        }
+      ],
+      "amount": "월 $20 · $100 + 추가 크레딧"
+    },
+    {
+      "name": "기업 계약(Enterprise)",
+      "how": "Cloud Agents · 보안 · 관리 기능을 포함한 기업 계약.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Cloud Agents to accelerate software development",
+          "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+          "publisher": "Replit",
+          "date": "2026-10-27",
+          "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+        },
+        {
+          "title": "Replit's Architecture Behind Secure Agent Work",
+          "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+          "publisher": "Replit",
+          "date": "2026-10-28",
+          "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+        }
+      ],
+      "amount": "별도 계약"
+    }
+  ],
+  "domain_map": {
+    "title": "Replit Agent 한 세션",
+    "question": "사용자의 요청은 어디를 지나 실제 앱이 되나?",
+    "code": "flowchart LR\n  U[\"<b>사용자</b>\"] --> AG[\"<b>Agent</b><br/>• 샌드박스 밖\"]:::list\n  AG --> VM[\"<b>microVM 샌드박스</b>\"]\n  VM --> FS[\"<b>CoW 저장소</b><br/>• 코드(git)<br/>• 개발 DB\"]:::list\n  AG --> TS[\"<b>테스트 하위 에이전트</b>\"]:::accent\n  TS --> VM\n  AG --> BR[\"<b>자격 증명 중개자</b>\"]\n  FS -->|\"배포\"| PROD[\"<b>운영 앱 · 운영 DB</b>\"]"
+  },
+  "signature": {
+    "name": "되돌릴 수 있는 에이전트 — 코드와 DB 를 함께 체크포인트",
+    "what": "에이전트가 작업 단위마다 git 커밋과 DB 매니페스트 사본을 함께 남겨, 사용자는 언제든 코드와 데이터를 같은 시점으로 되돌린다. 비개발자가 '망칠까 봐' 망설이지 않고 크레딧을 쓰게 만드는 장치다.",
+    "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리",
+    "proof": [
+      {
+        "text": "체크포인트에 코드(git)와 DB 상태를 함께 넣고, 에이전트는 개발 DB 에만 접근한다고 회사가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Inside Replit's Snapshot Engine",
+            "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+          }
+        ]
+      },
+      {
+        "text": "이 기능이 매출 · 유지율에 준 효과는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "불변 청크 + 매니페스트 복사(CoW)",
+        "detail": "크기와 상관없이 상수 시간 복사 (NBD · GCS)",
+        "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리"
+      },
+      {
+        "name": "그냥 PostgreSQL 을 CoW 디스크 위에",
+        "detail": "DB 엔진을 고치지 않고 분기 · 복원",
+        "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리"
+      },
+      {
+        "name": "코드로 하는 브라우저 테스트 하위 에이전트",
+        "detail": "포템킨 화면 적발 (Playwright · REPL)",
+        "domain": "겉만 그럴듯한 앱을 잡아낸다 — 자가 테스트와 클라우드 에이전트"
+      },
+      {
+        "name": "microVM + 자격 증명 중개자",
+        "detail": "실패 격리와 비밀값 보호",
+        "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리"
+      }
+    ],
+    "point": "= 맡기게 하려면 먼저 무를 수 있게 하고, 그다음 스스로 확인하게 한다."
+  },
+  "money_chain": [
+    {
+      "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리",
+      "problem": "에이전트가 코드 · DB 를 망칠까 봐 비개발자가 맡기지 못한다",
+      "solution": "코드 + DB 체크포인트, 개발/운영 분리, microVM · 중개자",
+      "change": "망쳐도 한 번에 되돌린다 · 기업이 사내 시스템을 연결한다",
+      "revenue": "크레딧 사용 · 기업 계약",
+      "stream": "기업 계약(Enterprise)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Inside Replit's Snapshot Engine",
+          "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+        },
+        {
+          "title": "Replit's Architecture Behind Secure Agent Work",
+          "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+          "publisher": "Replit",
+          "date": "2026-10-28",
+          "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+        }
+      ]
+    },
+    {
+      "domain": "겉만 그럴듯한 앱을 잡아낸다 — 자가 테스트와 클라우드 에이전트",
+      "problem": "겉만 된 기능 위에 실수가 쌓여 오래 맡길 수 없다",
+      "solution": "코드 실행형 브라우저 테스트 하위 에이전트, 영상 붙은 PR",
+      "change": "자율 작업 20 분 → 200 분 이상",
+      "revenue": "한 세션에 맡기는 일이 커져 크레딧 사용 ↑",
+      "stream": "구독 + 사용량 크레딧",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+          "url": "https://replit.com/blog/automated-self-testing",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+        },
+        {
+          "title": "Introducing Cloud Agents to accelerate software development",
+          "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+          "publisher": "Replit",
+          "date": "2026-10-27",
+          "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리",
+      "why": "되돌리기(스냅샷)와 가두기(격리)는 둘 다 '에이전트 실수의 피해를 줄이는' 장치다. 회사도 보안 글에서 개발 · 운영 DB 분리와 격리를 같은 원칙(실패 격리) 아래 설명해 한 경계로 묶었다.",
+      "tech": [
+        {
+          "tech": "CoW 블록 저장소(NBD + GCS)",
+          "solves": "파일시스템 · DB 를 상수 시간에 복사 · 체크포인트",
+          "limits": "디스크 단위라 DB 트랜잭션 의미를 모른다 — 작업 단위가 끝난 시점에만 찍어 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside Replit's Snapshot Engine",
+              "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+            }
+          ]
+        },
+        {
+          "tech": "microVM + 자격 증명 중개자",
+          "solves": "오염된 실행이 다른 작업 · 비밀값에 닿지 않게",
+          "limits": "취약 의존성은 격리로 못 막는다 — 플랫폼 패치 · WAF · Auto-Protect 로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Replit's Architecture Behind Secure Agent Work",
+              "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+              "publisher": "Replit",
+              "date": "2026-10-28",
+              "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "snapshot-checkpoint",
+        "secure-habitat"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/replit/snap-cow.webp",
+          "caption": "**쓰기 시 복사 저장소** — 원본 매니페스트를 복제하면 포인터만 복사되고, 새로 쓴 블록만 따로 생긴다",
+          "source": {
+            "title": "Inside Replit's Snapshot Engine",
+            "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작업 단위마다 git 커밋을 자동으로 남기는 에이전트 루프",
+          "PostgreSQL 을 ZFS 또는 Btrfs 스냅샷 볼륨에 두고 커밋과 같은 이름으로 스냅샷",
+          "'되돌리기' 버튼 = git reset + 스냅샷 롤백",
+          "에이전트용 DB 계정은 개발 DB 에만",
+          "외부 API 키는 프록시가 붙이고 에이전트 환경에는 넣지 않기"
+        ],
+        "needs": [
+          "ZFS · Btrfs 또는 Neon 같은 분기 DB",
+          "Docker 또는 Firecracker",
+          "간단한 HTTP 프록시"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "스페이스플로 '젠카우'와 식스샵 '제작 에이전트'가 대화로 앱·웹사이트를 만드는 국내 서비스지만, 작업마다 코드와 DB 를 같이 스냅샷해 되돌리는 구조는 확인하지 못했다.",
+          "examples": [
+            "스페이스플로",
+            "식스샵"
+          ]
+        },
+        "decide": [
+          "체크포인트를 얼마나 자주, 얼마나 오래 보관할지",
+          "되돌리기를 사용자에게 어떤 단위로 보여 줄지",
+          "운영 DB 를 에이전트에게 아예 안 보여 줄지, 읽기만 허용할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "겉만 그럴듯한 앱을 잡아낸다 — 자가 테스트와 클라우드 에이전트",
+      "why": "자가 테스트와 클라우드 에이전트는 '사람이 직접 띄워 보지 않아도 동작을 믿게 하는' 같은 문제를 다룬다. 클라우드 에이전트가 PR 에 붙이는 영상이 자가 테스트의 결과물이라 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "Playwright 코드 실행(노트북형)",
+          "solves": "적은 모델 호출로 복잡한 사용자 흐름 시험",
+          "limits": "코드가 DOM 과 안 맞으면 헤맨다 — 축소 DOM 과 테스트 속성으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+              "url": "https://replit.com/blog/automated-self-testing",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+            }
+          ]
+        },
+        {
+          "tech": "공유 환경 VM + 기술(skill) 기억",
+          "solves": "비개발자도 바로 실행 중인 앱에서 시작",
+          "limits": "기술은 엔지니어 승인 전 적용 안 된다 — 초기 접근 단계.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Cloud Agents to accelerate software development",
+              "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+              "publisher": "Replit",
+              "date": "2026-10-27",
+              "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "self-testing",
+        "cloud-agents-pr"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/replit/potemkin.webp",
+          "caption": "**포템킨 화면** — 대시보드는 그럴듯하지만 데이터는 가짜이고 버튼 핸들러는 비어 있다. 개별 기능의 30% 넘게 고장, 거의 모든 앱에 가짜 기능이 하나는 있었다",
+          "source": {
+            "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+            "url": "https://replit.com/blog/automated-self-testing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+          }
+        },
+        {
+          "src": "/reveng/img/replit/verify-spectrum.webp",
+          "caption": "**검증의 스펙트럼** — 왼쪽(LSP · 단위 테스트)은 빠르고 싸고, 오른쪽(브라우저 · 컴퓨터 사용)은 느리고 비싸다",
+          "source": {
+            "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+            "url": "https://replit.com/blog/automated-self-testing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+          }
+        },
+        {
+          "src": "/reveng/img/replit/code-use.webp",
+          "caption": "**도구 대신 코드** — 기존 방식은 새 탭 · 클릭 · 입력을 도구 하나씩, Agent 3 는 Playwright 코드 한 번",
+          "source": {
+            "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+            "url": "https://replit.com/blog/automated-self-testing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+          }
+        },
+        {
+          "src": "/reveng/img/replit/test-subagent.webp",
+          "caption": "**테스트 하위 에이전트** — 브라우저 조작 기록을 메인 루프에서 떼어 내 문맥을 지킨다",
+          "source": {
+            "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+            "url": "https://replit.com/blog/automated-self-testing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+          }
+        },
+        {
+          "src": "/reveng/img/replit/workspace-memory.webp",
+          "caption": "**작업공간 기억** — 에이전트가 최근 작업에서 배운 것을 기술 개선안으로 내고, 관리자가 승인 · 거절한다",
+          "source": {
+            "title": "Introducing Cloud Agents to accelerate software development",
+            "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+            "publisher": "Replit",
+            "date": "2026-10-27",
+            "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Playwright 를 띄워 둔 Node 프로세스에 코드를 보내 실행하는 작은 서버(변수 유지)",
+          "DOM 을 ARIA 라벨 중심으로 줄여 돌려주는 함수",
+          "테스트 계획 → 실행 → 요약을 하는 별도 에이전트 호출",
+          "결과를 메인 에이전트에 '되는 것 / 안 되는 것' 두 줄로",
+          "영상 녹화(Playwright video)를 PR 에 첨부"
+        ],
+        "needs": [
+          "Playwright",
+          "Node.js vm 모듈 또는 Deno",
+          "모델 API",
+          "GitHub API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "당근 'Slipper'가 에이전트로 모바일 앱을 직접 띄워 테스트하는 사내 도구다. 생성한 웹 앱을 브라우저로 스스로 검증하는 제품 기능으로 낸 국내 서비스는 보지 못했다.",
+          "examples": [
+            "당근"
+          ]
+        },
+        "decide": [
+          "테스트를 언제 돌릴지(기능마다 · 끝날 때)",
+          "한 세션 테스트 비용 상한",
+          "실패 몇 번이면 사람에게 넘길지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "snapshot-checkpoint",
+      "name": "체크포인트 — 코드와 DB 를 함께 시간 여행",
+      "short": "체크포인트",
+      "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "비개발자가 에이전트에게 앱을 통째로 맡기려면, 에이전트가 망쳐도 되돌릴 수 있어야 한다. 특히 DB 를 지우거나 바꾸는 사고는 코드 되돌리기로 안 돌아온다.",
+        "metrics": [
+          {
+            "label": "저장소 청크 크기",
+            "value": "16 MiB(GCS 에 불변 저장)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "label": "병렬 샘플링 효과(외부 보고 인용)",
+            "value": "SWE-bench 72% → 80%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Agent 를 처음 만든 2024 년",
+          "thought": "에이전트에게 코드와 DB 를 직접 주는 것은 위험하다. 마음에 안 드는 변경, 되돌릴 수 없는 DB 삭제가 일어날 수 있다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "git 이 깨지면?",
+          "thought": "에이전트가 git 상태 자체를 망칠 수도 있다. 그래서 git 바깥에 한 겹 더 필요했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "매니페스트",
+            "what": "한 버전의 블록 장치를 이루는 청크 포인터 목록."
+          },
+          {
+            "name": "청크",
+            "what": "16 MiB 불변 블록. 여러 매니페스트가 공유한다."
+          },
+          {
+            "name": "체크포인트",
+            "what": "git 커밋 + 매니페스트 사본(DB 포함)."
+          },
+          {
+            "name": "개발 DB / 운영 DB",
+            "what": "에이전트는 개발 DB 에만 접근."
+          }
+        ],
+        "invariants": [
+          "청크는 한 번 쓰면 바뀌지 않는다 — 쓰기는 새 청크를 만든다.",
+          "체크포인트에는 코드와 DB 상태가 함께 들어간다.",
+          "에이전트는 운영 DB 에 닿지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "블록 장치를 NBD 로 붙이고 청크를 GCS 에서 게으르게 읽어 VM 옆 저장 서버에 캐시",
+            "why": "지연 시간을 줄인다."
+          },
+          {
+            "step": "에이전트가 작업 단위를 끝내면 git 커밋",
+            "why": "코드 되돌리기 · 에이전트 스스로 기록 탐색."
+          },
+          {
+            "step": "같은 순간 DB(그냥 PostgreSQL)의 매니페스트를 새 이름으로 복사",
+            "why": "복사는 크기와 상관없이 상수 시간."
+          },
+          {
+            "step": "되돌리기는 현재 매니페스트를 이전 것으로 교체",
+            "why": "코드 · DB 가 같은 시점으로."
+          },
+          {
+            "step": "git 기록은 추가 전용 원격 · 별도 볼륨에도 보관",
+            "why": "파일시스템을 통째로 잃어도 기록은 남는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "DB 를 어떻게 버전 관리하나?",
+            "chosen": "수정하지 않은 PostgreSQL 을 CoW 파일시스템 위에서 돌린다",
+            "alternatives": [
+              "DB 엔진 자체의 분기 기능 개발",
+              "덤프 · 복원"
+            ],
+            "tradeoff": "DB 단위 의미(트랜잭션 경계)가 아니라 디스크 단위 스냅샷이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "question": "복사를 어떻게 싸게 하나?",
+            "chosen": "불변 청크 + 매니페스트 복사(쓰기 시 복사)",
+            "alternatives": [
+              "전체 디스크 복사"
+            ],
+            "tradeoff": "쓰지 않는 청크를 지우는 가비지 컬렉션이 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "question": "코드 버전은?",
+            "chosen": "git — 모델이 학습 데이터에서 많이 본 도구",
+            "alternatives": [
+              "자체 버전 형식"
+            ],
+            "tradeoff": "에이전트가 git 상태를 망칠 수 있어 별도 보관이 더 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "question": "에이전트에게 어떤 DB 를 주나?",
+            "chosen": "개발 DB 만 — 개발 · 운영 완전 분리",
+            "alternatives": [
+              "운영 DB 에 권한 제한을 걸어 허용"
+            ],
+            "tradeoff": "운영 데이터에서만 나는 문제를 에이전트가 직접 못 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              },
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "격리된 분기를 어디에 더 쓰나?",
+            "chosen": "가드레일을 풀어 둔 실험용 샌드박스와 병렬 시도(여럿 돌리고 가장 좋은 것을 원자적으로 적용)",
+            "alternatives": [
+              "한 번에 한 시도"
+            ],
+            "tradeoff": "분기마다 계산 비용이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NBD + GCS 청크 저장",
+            "role": "바닥 없는 블록 저장소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "tech": "PostgreSQL",
+            "role": "앱 DB(분기 가능)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          },
+          {
+            "tech": "git(추가 전용 원격)",
+            "role": "코드 기록 · 복구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Replit's Snapshot Engine",
+                "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "self-testing",
+          "via": "개발 DB 읽기 전용 질의",
+          "contract": "테스트 하위 에이전트가 앱 DB 를 읽어 확인한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "체크포인트와 복원",
+          "question": "코드와 DB 를 어떻게 같은 시점으로 되돌리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>작업 단위 완료</b>\"] --> G[\"<b>git 커밋</b>\"]\n  A --> M[\"<b>매니페스트 복사</b><br/>• 파일시스템<br/>• PostgreSQL\"]:::list\n  G --> C[\"<b>체크포인트</b>\"]:::accent\n  M --> C\n  C -->|\"되돌리기\"| R[\"<b>매니페스트 교체 + git 되돌림</b>\"]"
+        },
+        {
+          "title": "망가졌을 때의 겹겹",
+          "question": "에이전트가 git 까지 망치면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  X[\"<b>에이전트 실수</b>\"] --> A{\"무엇이 망가졌나\"}\n  A -->|\"코드\"| B[\"<b>git 체크포인트로</b>\"]\n  A -->|\"git 상태\"| C[\"<b>이전 파일시스템에서 git 객체만 복구</b>\"]\n  A -->|\"파일시스템 전체\"| D[\"<b>추가 전용 git 원격</b>\"]:::accent\n  A -->|\"DB\"| E[\"<b>DB 매니페스트 복원</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Inside Replit's Snapshot Engine",
+          "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+        }
+      ]
+    },
+    {
+      "key": "secure-habitat",
+      "name": "Agent Habitat — 비밀값은 에이전트 문맥 밖에, 실행은 microVM 안에",
+      "short": "보안 구조",
+      "domain": "되돌릴 수 있어야 맡긴다 — 스냅샷 저장소와 격리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "기업이 에이전트에게 사내 시스템을 연결하려면 '실수나 프롬프트 주입이 나도 피해가 작업 범위를 넘지 않는다'는 보장이 필요하다. 이것이 Enterprise 계약의 조건이다.",
+        "metrics": [
+          {
+            "label": "상시 AI 레드팀",
+            "value": "수백 개 에이전트(프런티어 + 오픈소스 모델)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "커널 취약점 공개 때",
+          "thought": "공개 전에 내린 아키텍처 결정(microVM · 강화 커널) 덕분에 고객이 아무것도 안 해도 됐다. 격리는 사고가 난 다음이 아니라 미리 정하는 것이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "자격 증명 중개자",
+            "what": "요청마다 승인한 뒤 금고에서 비밀값을 꺼내 바깥 요청에 붙인다."
+          },
+          {
+            "name": "커넥터",
+            "what": "사내 시스템 연결 — 그룹별 사용 권한 · OAuth 범위."
+          },
+          {
+            "name": "microVM",
+            "what": "실행 환경마다 자기 최소 커널."
+          }
+        ],
+        "invariants": [
+          "재사용 가능한 비밀값은 에이전트 문맥 · 코드 · 로그에 나타나지 않는다.",
+          "에이전트는 코드가 실행되는 샌드박스 바깥에서 돈다.",
+          "운영 반영은 엔지니어 검토를 거친다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "관리자가 커넥터별 사용 그룹 · 범위를 정한다(SAML SSO · SCIM · 역할)",
+            "why": "필요한 권한만."
+          },
+          {
+            "step": "에이전트가 외부 요청을 내면 중개자가 승인 후 금고 비밀값을 붙여 보낸다",
+            "why": "비밀값 유출 경로 차단."
+          },
+          {
+            "step": "코드는 microVM 샌드박스에서, 개발 · 운영 DB 분리",
+            "why": "실패 격리."
+          },
+          {
+            "step": "취약점이 나오면 플랫폼이 런타임을 패치하고 WAF 규칙 배포, Auto-Protect 가 의존성 패치를 만들어 테스트",
+            "why": "개발자 몫을 줄인다."
+          },
+          {
+            "step": "레드팀 에이전트가 가설 생성 → 중복 제거 → 검증 → 수정",
+            "why": "플랫폼 자체를 계속 시험."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트에게 비밀값을 어떻게 쓰게 하나?",
+            "chosen": "중개자가 요청 단위로 붙인다 — 에이전트는 비밀값을 못 본다",
+            "alternatives": [
+              "환경 변수로 전달"
+            ],
+            "tradeoff": "모든 외부 호출이 중개자를 거쳐 지연과 장애점이 하나 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "격리 단위는?",
+            "chosen": "실행 환경마다 최소 커널의 microVM",
+            "alternatives": [
+              "컨테이너 공유 커널"
+            ],
+            "tradeoff": "VM 기동 · 메모리 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "에이전트를 어디서 돌리나?",
+            "chosen": "샌드박스 바깥 — 코드 실행 환경과 분리",
+            "alternatives": [
+              "샌드박스 안에서 함께"
+            ],
+            "tradeoff": "에이전트와 샌드박스 사이 통신 계층이 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "권한 범위는?",
+            "chosen": "OAuth 범위보다 더 잘게 — 커넥터 · 그룹 · 동작별 승인",
+            "alternatives": [
+              "OAuth 범위 그대로"
+            ],
+            "tradeoff": "관리자가 정책을 정해야 하는 일이 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "보안 시험은?",
+            "chosen": "상시 AI 레드팀 + 외부 침투 시험 · 버그 바운티",
+            "alternatives": [
+              "연 1 회 외부 점검"
+            ],
+            "tradeoff": "수백 개 에이전트를 상시 돌리는 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "microVM + 강화 커널",
+            "role": "실행 격리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "tech": "자격 증명 중개자 + 금고",
+            "role": "비밀값 주입",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "tech": "WAF · Auto-Protect · Security Center",
+            "role": "취약점 대응",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cloud-agents-pr",
+          "via": "공유 환경의 자격 증명",
+          "contract": "클라우드 에이전트도 외부 비밀값을 중개자로 받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "비밀값이 지나는 길",
+          "question": "에이전트는 비밀값 없이 어떻게 사내 API 를 부르나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant A as 에이전트(샌드박스 밖)\n  participant B as 자격 증명 중개자\n  participant V as 금고\n  participant X as 외부 서비스\n  A->>B: 요청(비밀값 없음)\n  B->>B: 정책으로 승인\n  B->>V: 비밀값 꺼냄\n  B->>X: 비밀값 붙여 전송\n  X-->>A: 결과"
+        },
+        {
+          "title": "뚫렸을 때",
+          "question": "에이전트나 코드가 오염되면 어디까지 번지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>프롬프트 주입 · 악성 코드</b>\"] --> V[\"<b>microVM 안에 갇힘</b>\"]:::accent\n  P --> S[\"<b>비밀값 탈취 시도</b>\"]\n  S -->|\"문맥에 없음\"| N[\"<b>실패</b>\"]\n  P --> D[\"<b>DB 파괴 시도</b>\"]\n  D -->|\"개발 DB 만\"| R[\"<b>체크포인트 복원</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Replit's Architecture Behind Secure Agent Work",
+          "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+          "publisher": "Replit",
+          "date": "2026-10-28",
+          "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+        }
+      ]
+    },
+    {
+      "key": "self-testing",
+      "name": "자가 테스트 — 버튼은 있는데 아무것도 안 되는 '포템킨 화면' 잡기",
+      "short": "자가 테스트",
+      "domain": "겉만 그럴듯한 앱을 잡아낸다 — 자가 테스트와 클라우드 에이전트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트가 혼자 오래 일할수록 겉만 맞춘 기능 위에 다음 기능을 쌓아 실수가 불어난다. 스스로 검증해야 자율 시간을 늘릴 수 있고, 자율 시간이 곧 사용자가 맡기는 일의 크기다.",
+        "metrics": [
+          {
+            "label": "자율 작업 시간",
+            "value": "20 분 → 200 분 이상(Agent 3)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "label": "테스트 비용",
+            "value": "세션당 중앙값 0.20 달러",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "label": "메인 에이전트 문맥",
+            "value": "흔히 8 만~10 만 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Agent 3 개발 중",
+          "thought": "모델이 버튼은 그려 놓고 이벤트 핸들러는 비워 두는 화면을 자꾸 만들었다. 막으려면 그걸 잘 잡아내 지적하는 수밖에 없었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "화면 보고 조작하는 모델(CUA)을 검토하며",
+          "thought": "결과는 좋지만 다섯 칸 폼 하나에 약 0.5 달러, 30~90 초. 실제 서비스에 쓰기엔 비싸고 느렸다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "테스트 하위 에이전트",
+            "what": "메인 에이전트의 계획을 받아 브라우저로 확인하고 요약만 돌려준다."
+          },
+          {
+            "name": "노트북(REPL) 실행 환경",
+            "what": "변수 · 브라우저 세션이 실행 사이에 유지되는 JavaScript 샌드박스."
+          },
+          {
+            "name": "축소 DOM",
+            "what": "ARIA 라벨 · 테스트 속성을 붙인 간단한 DOM 표현."
+          }
+        ],
+        "invariants": [
+          "테스트 과정은 메인 에이전트 문맥에 들어가지 않는다 — 요약만 돌아온다.",
+          "에이전트는 중요한 입력 요소에 테스트용 속성을 붙여 만든다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "메인 에이전트가 높은 수준의 테스트 계획을 하위 에이전트에 넘긴다",
+            "why": "문맥 오염 방지."
+          },
+          {
+            "step": "하위 에이전트가 Playwright 코드를 노트북처럼 실행 — 탐색과 확인을 섞는다",
+            "why": "DOM 을 보면서 다음 행동을 정한다."
+          },
+          {
+            "step": "축소 DOM, 앱 DB 읽기 전용 질의, 직전 실행 이후의 클라이언트 · 서버 로그를 본다",
+            "why": "원인과 결과를 잇는다."
+          },
+          {
+            "step": "반복 조작은 반복문 한 번으로 — 모델 호출 수를 줄인다",
+            "why": "토큰 · 시간 절약."
+          },
+          {
+            "step": "되는 것 · 안 되는 것을 요약해 메인 에이전트에 돌려준다",
+            "why": "다음 수정의 근거."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "브라우저를 어떻게 조작하게 하나?",
+            "chosen": "도구 호출이 아니라 코드(Playwright) 실행",
+            "alternatives": [
+              "클릭 · 입력 같은 개별 도구(Playwright MCP 등)",
+              "화면 픽셀 기반 CUA"
+            ],
+            "tradeoff": "코드가 틀리면 디버깅이 한 단계 더 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "question": "실행 상태를 유지하나?",
+            "chosen": "노트북처럼 변수 · 브라우저 세션 유지",
+            "alternatives": [
+              "매번 새 스크립트"
+            ],
+            "tradeoff": "상태가 꼬이면 처음부터 다시 띄워야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "question": "테스트를 메인 루프에서?",
+            "chosen": "별도 하위 에이전트",
+            "alternatives": [
+              "메인 에이전트가 직접"
+            ],
+            "tradeoff": "하위가 메인의 의도를 일부 모른 채 시험한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "question": "검증 수준은?",
+            "chosen": "단위 · API 를 넘어 사용자 상호작용까지(시프트 레프트를 오른쪽 끝까지)",
+            "alternatives": [
+              "LSP · 단위 테스트까지만"
+            ],
+            "tradeoff": "테스트 시간 · 비용이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "question": "에이전트에게 무엇을 더 보여 주나?",
+            "chosen": "축소 DOM + DB 읽기 + 새 로그",
+            "alternatives": [
+              "스크린샷만"
+            ],
+            "tradeoff": "앱 구조에 맞춘 도우미 함수를 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Playwright",
+            "role": "브라우저 조작 코드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          },
+          {
+            "tech": "JavaScript 샌드박스(노트북형)",
+            "role": "테스트 실행 환경",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+                "url": "https://replit.com/blog/automated-self-testing",
+                "publisher": "Replit",
+                "date": "",
+                "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "snapshot-checkpoint",
+          "via": "개발 DB",
+          "contract": "DB 를 읽어 저장됐는지 확인한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "cloud-agents-pr",
+          "via": "같은 브라우저 테스트",
+          "contract": "클라우드 에이전트가 PR 에 영상을 붙인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "테스트 하위 에이전트",
+          "question": "메인 에이전트 문맥을 어떻게 지키나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant M as 메인 에이전트\n  participant T as 테스트 하위 에이전트\n  participant B as 노트북 + 브라우저\n  M->>T: 계획(/products → 가격 확인 → 장바구니)\n  loop 행동 · 관찰\n    T->>B: Playwright 코드\n    B-->>T: 축소 DOM · 로그 · DB\n  end\n  T-->>M: 요약(되는 것 / 안 되는 것)"
+        },
+        {
+          "title": "포템킨 화면을 잡는 길",
+          "question": "겉만 된 기능은 어디서 걸리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  F[\"<b>기능 완성 주장</b>\"] --> T[\"<b>클릭 · 입력 테스트</b>\"]:::accent\n  T -->|\"핸들러 없음 · 가짜 데이터\"| X[\"<b>실패 보고</b>\"]\n  X -->|\"수정\"| F\n  T -->|\"DB 에 저장 확인\"| OK[\"<b>통과</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+          "url": "https://replit.com/blog/automated-self-testing",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+        }
+      ]
+    },
+    {
+      "key": "cloud-agents-pr",
+      "name": "클라우드 에이전트 — 비개발자가 회사 코드에 영상 붙은 PR 을 낸다",
+      "short": "클라우드 에이전트",
+      "domain": "겉만 그럴듯한 앱을 잡아낸다 — 자가 테스트와 클라우드 에이전트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Replit 은 개인용 앱 만들기에서 회사 코드베이스로 넘어가고 있다. 디자이너 · 지원팀이 직접 고친 PR 을 내면 Pro · Enterprise 좌석이 엔지니어 밖으로 넓어진다.",
+        "metrics": [
+          {
+            "label": "작업공간 기억 효과(사내)",
+            "value": "토큰 51% 절감, 흔한 데이터 작업 16 분 → 1 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "label": "제공 대상",
+            "value": "Pro · Enterprise",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기능 설계",
+          "thought": "비개발자가 작은 수정을 보여 주려 해도 앱 띄우기 · 관례 익히기 · 동작 증명이 막는다. 그 셋을 에이전트와 공유 환경이 대신해야 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "리뷰가 늘었을 때",
+          "thought": "기여자가 늘면 같은 리뷰어가 같은 말을 반복한다. 그 말을 기술로 남기되 엔지니어가 승인해야 한다고 봤다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "공유 환경",
+            "what": "관리자가 한 번 만든 VM — 저장소 · 런타임 · 기술 · 의존성, 메인 브랜치에서 자동 갱신."
+          },
+          {
+            "name": "기술(skill)",
+            "what": "코드베이스에서 일하는 법을 적은 지시문."
+          },
+          {
+            "name": "PR / MR",
+            "what": "영상 · 스크린샷이 붙은 변경 제안."
+          }
+        ],
+        "invariants": [
+          "무엇을 내보낼지는 엔지니어가 정한다.",
+          "기술 변경은 엔지니어 승인 뒤에 적용된다.",
+          "모든 변경은 최신 메인 브랜치에서 시작한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "관리자가 공유 환경을 한 번 만든다 — 에이전트가 코드베이스를 탐색해 첫 VM 을 구성",
+            "why": "기여자마다 설정을 반복하지 않게."
+          },
+          {
+            "step": "사용자가 Replit · Slack · 모바일에서 바꾸고 싶은 것을 말한다",
+            "why": "대화가 곧 요청."
+          },
+          {
+            "step": "에이전트가 샌드박스에서 고치고 옆 미리보기로 사용자와 맞춘다",
+            "why": "리뷰 전에 의도를 맞춘다."
+          },
+          {
+            "step": "브라우저로 고객처럼 눌러 보고, 실패하면 고쳐 다시, 영상 · 스크린샷 첨부",
+            "why": "엔지니어가 앱을 직접 안 띄워도 된다."
+          },
+          {
+            "step": "GitHub PR · GitLab MR 을 열고 리뷰 지적을 반영, 지적은 기술 제안으로",
+            "why": "다음에 같은 지적이 없게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "누가 변경을 승인하나?",
+            "chosen": "제안은 누구나, 운영 반영은 엔지니어",
+            "alternatives": [
+              "비개발자도 병합"
+            ],
+            "tradeoff": "엔지니어 리뷰가 여전히 병목으로 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              },
+              {
+                "title": "Replit's Architecture Behind Secure Agent Work",
+                "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+                "publisher": "Replit",
+                "date": "2026-10-28",
+                "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+              }
+            ]
+          },
+          {
+            "question": "동작 증거는?",
+            "chosen": "영상 · 스크린샷 첨부",
+            "alternatives": [
+              "설명 문장"
+            ],
+            "tradeoff": "브라우저 테스트 시간 · 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "question": "환경 설정은?",
+            "chosen": "관리자가 한 번 만든 공유 VM, 메인에서 자동 갱신",
+            "alternatives": [
+              "기여자마다 설정"
+            ],
+            "tradeoff": "공유 환경이 실제 운영과 어긋날 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "question": "리뷰 지적을 어떻게 재사용하나?",
+            "chosen": "기술 제안으로 만들고 엔지니어가 승인",
+            "alternatives": [
+              "에이전트가 바로 학습"
+            ],
+            "tradeoff": "승인 대기가 생긴다(초기 접근 단계).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "question": "요청 창구는?",
+            "chosen": "Slack 스레드 · 모바일까지",
+            "alternatives": [
+              "Replit 화면에서만"
+            ],
+            "tradeoff": "스레드 문맥 정리를 에이전트가 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GitHub · GitLab",
+            "role": "PR · MR",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "tech": "Slack 연동",
+            "role": "요청 창구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          },
+          {
+            "tech": "외부 비밀 관리자 + 자격 증명 중개자",
+            "role": "공유 환경 비밀값",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Cloud Agents to accelerate software development",
+                "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+                "publisher": "Replit",
+                "date": "2026-10-27",
+                "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "secure-habitat",
+          "via": "중개자",
+          "contract": "공유 환경 비밀값은 중개자로만.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청에서 PR 까지",
+          "question": "비개발자의 한 줄 요청이 어떻게 검토 가능한 PR 이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  S[\"<b>Slack · Replit 요청</b>\"] --> E[\"<b>공유 환경 VM</b>\"]\n  E --> C[\"<b>수정 + 미리보기</b>\"]\n  C --> T[\"<b>브라우저 테스트</b>\"]:::accent\n  T -->|\"실패\"| C\n  T --> PR[\"<b>PR + 영상</b>\"]\n  PR -->|\"리뷰 지적\"| C\n  PR -->|\"지적\"| SK[\"<b>기술 제안 → 엔지니어 승인</b>\"]"
+        },
+        {
+          "title": "막히는 곳",
+          "question": "엔지니어가 거절하거나 환경이 낡으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>PR 거절</b>\"] --> B[\"<b>에이전트가 수정해 갱신</b>\"]\n  C[\"<b>낡은 코드에서 시작</b>\"] -->|\"방지\"| D[\"<b>메인 브랜치 자동 갱신</b>\"]:::accent\n  E[\"<b>기술 제안</b>\"] -->|\"미승인\"| F[\"<b>적용 안 됨</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Cloud Agents to accelerate software development",
+          "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+          "publisher": "Replit",
+          "date": "2026-10-27",
+          "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "스냅샷 엔진 · 자가 테스트 글의 정확한 게시일은 페이지에서 확인하지 못했다.",
+    "크레딧 단가와 구독 · 사용량 매출 비중은 공개되지 않았다.",
+    "병렬 샘플링을 실제 Agent 에 넣었는지는 글에 '앞으로' 로만 적혀 있다."
+  ],
+  "sources": [
+    {
+      "title": "Inside Replit's Snapshot Engine",
+      "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+      "publisher": "Replit",
+      "date": "",
+      "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+    },
+    {
+      "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+      "url": "https://replit.com/blog/automated-self-testing",
+      "publisher": "Replit",
+      "date": "",
+      "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+    },
+    {
+      "title": "Replit's Architecture Behind Secure Agent Work",
+      "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+      "publisher": "Replit",
+      "date": "2026-10-28",
+      "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+    },
+    {
+      "title": "Introducing Cloud Agents to accelerate software development",
+      "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+      "publisher": "Replit",
+      "date": "2026-10-27",
+      "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+    },
+    {
+      "title": "Pricing and plans (Replit Docs)",
+      "url": "https://docs.replit.com/help/pricing-and-plans",
+      "publisher": "Replit",
+      "date": "",
+      "summary": "Core 는 월 크레딧 $20 포함(연 $204), Pro 는 월 $100 · 최대 15 명 · 크레딧 2 개월 이월. Auto 를 고르면 Replit 이 작업마다 모델을 고른다."
+    },
+    {
+      "title": "Replit AI Billing",
+      "url": "https://docs.replit.com/billing/ai-billing",
+      "publisher": "Replit",
+      "date": "",
+      "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+    }
+  ],
+  "ai_build": {
+    "summary": "에이전트 · 체크포인트 · 테스트는 자체, 생각하는 LLM 은 Claude · ChatGPT · Gemini 같은 남의 모델을 API 로 빌려 쓴다.",
+    "agent": {
+      "type": "앱 빌더 에이전트(Replit Agent) + 브라우저 테스트 하위 에이전트",
+      "loop": "요청 → 코드 수정 → 테스트 하위 에이전트가 Playwright 코드로 확인 → 요약 → 다시 수정, 작업 단위마다 코드 + DB 체크포인트",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+          "url": "https://replit.com/blog/automated-self-testing",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+        },
+        {
+          "title": "Inside Replit's Snapshot Engine",
+          "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+          "publisher": "Replit",
+          "date": "",
+          "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude · ChatGPT · Gemini 등",
+        "role": "에이전트 작업 · 이미지 등",
+        "origin": "외부 유료 API(제공사 공개 요금으로 크레딧 차감)",
+        "provider": "Anthropic · OpenAI · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Replit AI Billing",
+            "url": "https://docs.replit.com/billing/ai-billing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "지능형 모델 라우팅(Auto)",
+        "role": "작업마다 모델 자동 선택",
+        "origin": "자체 라우터",
+        "provider": "Replit",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing and plans (Replit Docs)",
+            "url": "https://docs.replit.com/help/pricing-and-plans",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "Core 는 월 크레딧 $20 포함(연 $204), Pro 는 월 $100 · 최대 15 명 · 크레딧 2 개월 이월. Auto 를 고르면 Replit 이 작업마다 모델을 고른다."
+          },
+          {
+            "title": "Replit AI Billing",
+            "url": "https://docs.replit.com/billing/ai-billing",
+            "publisher": "Replit",
+            "date": "",
+            "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+          }
+        ],
+        "kind": "own"
+      }
+    ],
+    "dev": [
+      "주력 LLM 은 Claude · GPT API, 작업 난이도에 따라 고르는 라우터를 둔다",
+      "코드는 git, DB 는 스냅샷 볼륨으로 작업 단위마다 함께 체크포인트",
+      "Playwright 를 띄운 노트북형 테스트 하위 에이전트",
+      "외부 API 비용을 그대로 사용자 크레딧에서 차감하는 과금 구조"
+    ],
+    "money": {
+      "unit": "월 구독(크레딧 포함) + 크레딧 충전",
+      "price": [
+        {
+          "text": "Core $20(월 크레딧 $20 포함, 연 $204) · Pro $100(계단식 크레딧, 2 개월 이월)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing and plans (Replit Docs)",
+              "url": "https://docs.replit.com/help/pricing-and-plans",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "Core 는 월 크레딧 $20 포함(연 $204), Pro 는 월 $100 · 최대 15 명 · 크레딧 2 개월 이월. Auto 를 고르면 Replit 이 작업마다 모델을 고른다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude · ChatGPT · Gemini 같은 외부 모델 — 제공사 공개 API 요금 그대로 크레딧에서 차감",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Replit AI Billing",
+              "url": "https://docs.replit.com/billing/ai-billing",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+            }
+          ]
+        },
+        {
+          "text": "앱 배포 · 네트워크 · DB 저장 — 같은 크레딧에서 차감",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Replit AI Billing",
+              "url": "https://docs.replit.com/billing/ai-billing",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+            }
+          ]
+        },
+        {
+          "text": "체크포인트 저장소 · microVM 실행",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside Replit's Snapshot Engine",
+              "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+            },
+            {
+              "title": "Replit's Architecture Behind Secure Agent Work",
+              "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+              "publisher": "Replit",
+              "date": "2026-10-28",
+              "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가는 손님에게 그대로 넘긴다(공개 API 요금). 남는 것은 모델이 아니라 그 바깥 — 연간 결제 할인, 배포 · 저장 · 네트워크 같은 클라우드 사용, 팀 요금제에서 나오는 것으로 보인다.",
+      "calc": [
+        {
+          "text": "Core 는 내는 돈($20)과 같은 크레딧($20)을 돌려준다 → 모델을 쓰는 만큼은 거의 원가 판매",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing and plans (Replit Docs)",
+              "url": "https://docs.replit.com/help/pricing-and-plans",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "Core 는 월 크레딧 $20 포함(연 $204), Pro 는 월 $100 · 최대 15 명 · 크레딧 2 개월 이월. Auto 를 고르면 Replit 이 작업마다 모델을 고른다."
+            },
+            {
+              "title": "Replit AI Billing",
+              "url": "https://docs.replit.com/billing/ai-billing",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "일부 기능은 Claude · ChatGPT · Gemini 같은 외부 유료 API 를 쓰며, 제공사 공개 API 요금으로 크레딧에서 차감한다. 지능형 모델 라우팅은 Core · Pro."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "모델 비용은 '제공사 요금 그대로 차감'으로 투명하게",
+        "돈은 배포 · DB · 저장 같은 실행 환경에서 번다",
+        "크레딧 이월 · 연간 할인으로 해지를 막는다"
+      ]
+    },
+    "process": {
+      "summary": "에이전트가 작업 단위마다 코드 + DB 를 체크포인트하고 → 테스트 하위 에이전트가 직접 눌러 보고 → 비개발자의 변경은 영상 붙은 PR 로 엔지니어가 승인하고 → 리뷰 지적은 기술로 남긴다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "체크포인트",
+          "what": "작업 단위마다 git 커밋 + DB 스냅샷",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside Replit's Snapshot Engine",
+              "url": "https://replit.com/blog/inside-replits-snapshot-engine",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "16 MiB 청크를 GCS 에 불변으로 두고 매니페스트만 복사하는 쓰기 시 복사(CoW) 블록 저장소 — 파일시스템 · PostgreSQL 을 체크포인트 · 복원 · 분기. 에이전트는 개발 DB 에만 접근, git 기록은 별도 추가 전용 원격에도 보관."
+            }
+          ]
+        },
+        {
+          "name": "자가 테스트",
+          "what": "Playwright 코드로 브라우저 테스트하는 하위 에이전트",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automated self-testing in Agent 3 (Potemkin interfaces)",
+              "url": "https://replit.com/blog/automated-self-testing",
+              "publisher": "Replit",
+              "date": "",
+              "summary": "겉만 동작하는 '포템킨 화면'을 잡으려고 Playwright 코드를 노트북(REPL)처럼 실행하는 테스트 하위 에이전트를 만들었다. 자율 작업 20 분 → 200 분 이상, 세션당 테스트 비용 중앙값 0.20 달러."
+            }
+          ],
+          "gate": "테스트 통과"
+        },
+        {
+          "name": "변경 제안",
+          "what": "누구나 Cloud Agent 로 PR — 영상 · 스크린샷 첨부",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Cloud Agents to accelerate software development",
+              "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+              "publisher": "Replit",
+              "date": "2026-10-27",
+              "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+            }
+          ]
+        },
+        {
+          "name": "엔지니어 승인",
+          "what": "운영 반영은 엔지니어가 결정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Cloud Agents to accelerate software development",
+              "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+              "publisher": "Replit",
+              "date": "2026-10-27",
+              "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+            },
+            {
+              "title": "Replit's Architecture Behind Secure Agent Work",
+              "url": "https://replit.com/blog/architecture-behind-secure-agent-work",
+              "publisher": "Replit",
+              "date": "2026-10-28",
+              "summary": "Agent Habitat 보안 원칙 넷 — 필요한 권한만, 실패 격리(microVM · 개발/운영 DB 분리), 운영 변경은 엔지니어 검토, 활동 기록. 자격 증명 중개자가 요청마다 승인 후 금고에서 비밀값을 붙인다. 수백 개 에이전트 상시 레드팀."
+            }
+          ],
+          "gate": "엔지니어 리뷰"
+        },
+        {
+          "name": "기억으로 남기기",
+          "what": "리뷰 지적을 기술(skill) 제안으로, 엔지니어 승인 후 적용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Cloud Agents to accelerate software development",
+              "url": "https://replit.com/blog/anyone-can-bring-ideas-to-company-codebase",
+              "publisher": "Replit",
+              "date": "2026-10-27",
+              "summary": "엔지니어가 아닌 사람도 회사 코드베이스에 변경을 제안 — 클라우드 샌드박스에서 실행 · 브라우저로 클릭 테스트 · 영상 첨부 PR. 리뷰 지적을 기술(skill)로 바꾸는 작업공간 기억(토큰 51% 절감). Pro · Enterprise 제공."
+            }
+          ]
+        }
+      ],
+      "people": "제안은 누구나, 승인은 엔지니어. 레드팀도 수백 개 에이전트가 상시.",
+      "cadence": ""
+    }
+  }
+}

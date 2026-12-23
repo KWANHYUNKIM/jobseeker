@@ -5,7 +5,114 @@
   "country": "기타",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "AI 비서 Lumo 는 GLM 5.3·Apertus 1.5 같은 오픈 모델을 Proton 이 다듬어 자기 서버에서 돌린다 — 튜닝형",
+    "agent": {
+      "type": "개인정보 보호형 AI 비서(Lumo)",
+      "loop": "질문 → 요청에 가장 알맞은 모델로 보낸다 → (선택) 웹 검색 → 답. 대화는 기록하지 않고 저장 기록은 영지식 암호화",
+      "harness": "자체(코드 공개)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How Lumo protects your privacy",
+          "url": "https://proton.me/support/lumo-privacy",
+          "publisher": "Proton",
+          "summary": "Lumo 는 Proton 이 다듬은 오픈소스 LLM 들로 돌아가며 요청마다 가장 알맞은 모델로 보낸다. 지금 쓰는 모델은 GLM 5.3 Flash, GLM 5.3, Image-Turbo, FireRed-Image-Edit-1.1, Apertus 1.5 라고 적는다. 모델은 Proton 이 통제하는 서버에서 돌리고, 대화를 기록하지 않으며 학습에 쓰지 않는다(사용자가 동의한 Apertus 1.5 익명 피드백만 예외). 채팅 기록은 영지식 암호화로 저장한다. 웹 검색은 선택 사항이다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GLM 5.3 · GLM 5.3 Flash",
+        "role": "텍스트 답변",
+        "origin": "오픈 모델을 Proton 이 최적화",
+        "kind": "tuned",
+        "provider": "오픈 모델(원 개발사 표기 없음)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Lumo protects your privacy",
+            "url": "https://proton.me/support/lumo-privacy",
+            "publisher": "Proton",
+            "summary": "Lumo 는 Proton 이 다듬은 오픈소스 LLM 들로 돌아가며 요청마다 가장 알맞은 모델로 보낸다. 지금 쓰는 모델은 GLM 5.3 Flash, GLM 5.3, Image-Turbo, FireRed-Image-Edit-1.1, Apertus 1.5 라고 적는다. 모델은 Proton 이 통제하는 서버에서 돌리고, 대화를 기록하지 않으며 학습에 쓰지 않는다(사용자가 동의한 Apertus 1.5 익명 피드백만 예외). 채팅 기록은 영지식 암호화로 저장한다. 웹 검색은 선택 사항이다."
+          }
+        ]
+      },
+      {
+        "name": "Apertus 1.5",
+        "role": "텍스트 답변(동의한 익명 피드백으로 개선)",
+        "origin": "대학 연구팀의 오픈 모델",
+        "kind": "tuned",
+        "provider": "Apertus 연구팀",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Lumo protects your privacy",
+            "url": "https://proton.me/support/lumo-privacy",
+            "publisher": "Proton",
+            "summary": "Lumo 는 Proton 이 다듬은 오픈소스 LLM 들로 돌아가며 요청마다 가장 알맞은 모델로 보낸다. 지금 쓰는 모델은 GLM 5.3 Flash, GLM 5.3, Image-Turbo, FireRed-Image-Edit-1.1, Apertus 1.5 라고 적는다. 모델은 Proton 이 통제하는 서버에서 돌리고, 대화를 기록하지 않으며 학습에 쓰지 않는다(사용자가 동의한 Apertus 1.5 익명 피드백만 예외). 채팅 기록은 영지식 암호화로 저장한다. 웹 검색은 선택 사항이다."
+          }
+        ]
+      },
+      {
+        "name": "Image-Turbo · FireRed-Image-Edit-1.1",
+        "role": "이미지 생성·편집",
+        "origin": "오픈 모델",
+        "kind": "external",
+        "provider": "오픈 모델",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Lumo protects your privacy",
+            "url": "https://proton.me/support/lumo-privacy",
+            "publisher": "Proton",
+            "summary": "Lumo 는 Proton 이 다듬은 오픈소스 LLM 들로 돌아가며 요청마다 가장 알맞은 모델로 보낸다. 지금 쓰는 모델은 GLM 5.3 Flash, GLM 5.3, Image-Turbo, FireRed-Image-Edit-1.1, Apertus 1.5 라고 적는다. 모델은 Proton 이 통제하는 서버에서 돌리고, 대화를 기록하지 않으며 학습에 쓰지 않는다(사용자가 동의한 Apertus 1.5 익명 피드백만 예외). 채팅 기록은 영지식 암호화로 저장한다. 웹 검색은 선택 사항이다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오픈 모델을 자기 서버에서 돌려 데이터가 제3자에게 가지 않게 한다",
+      "요청마다 모델을 고르는 라우터를 둔다",
+      "대화 기록은 클라이언트 키로 암호화해 회사도 못 읽게 한다"
+    ],
+    "money": {
+      "unit": "구독",
+      "price": [
+        {
+          "text": "Free(저장 1GB)로 들이고 Mail Plus·Unlimited 로 올린다. 광고가 없고 데이터를 팔지 않는다. 가격 숫자는 페이지에서 받지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Proton — 요금제",
+              "url": "https://proton.me/pricing",
+              "publisher": "Proton",
+              "summary": "개인용은 **Free**(월 $0 · 저장 **1GB** · 암호화 메일 주소 1개 · Mail·Calendar·Drive·VPN 기본), **Mail Plus**(저장 **15GB** · 메일 주소 10개 · 사용자 도메인 1개 · 별칭 10개 · 우선 지원), **Unlimited**(저장 **500GB** · 메일 주소 15개 · 도메인 3개 · 별칭 무제한 · VPN·비밀번호 관리자·클라우드 저장·고급 계정 보호)로 나뉜다. 가족용과 업무용은 별도 페이지로 넘긴다. **가격 숫자는 이 페이지에서 받지 못했다** — 청구 주기와 통화를 고르기 전에는 값이 채워지지 않는다."
+            },
+            {
+              "title": "Proton — 무엇을 파나, 누가 가졌나",
+              "url": "https://proton.me/",
+              "publisher": "Proton",
+              "summary": "제품이 열넷이다 — Proton **Mail · Calendar · Drive · VPN · Pass · Wallet · Docs · Sheets · Authenticator · Meet**, AI 인 **Lumo**, 인수한 **Standard Notes** 와 **SimpleLogin**, 그리고 이들의 기업판인 **Proton for Business**. 돈은 **구독 상향**으로 번다 — '더 많은 기능이 붙는 유료 계정으로 올려 서비스를 도울 수 있다'고 쓰고, **광고가 없고 데이터를 팔지 않는다**고 명시한다. 소유 구조가 특이하다 — **최대 주주가 비영리 Proton Foundation** 이며 그 사명을 '표현의 자유와 정보의 자유를 북돋우는 열린 인터넷을 위해 싸우는 것'이라 적는다. 본사는 **스위스 제네바**(Route de la Galaise 32, 1228 Plan-les-Ouates)다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 GPU 서버 추론",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "외부 API 를 쓰지 않아 토큰당 사용료는 없고 대신 서버를 직접 진다.",
+      "calc": [],
+      "build": [
+        "무료 등급에 제한을 두고 구독 묶음에 AI 를 넣어 판다(사이트의 해석)"
+      ]
+    }
+  },
   "domain": "proton.me",
   "one_liner": "광고 대신 구독으로 버티는 암호화 제품군 — 그래서 자기 데이터센터가 끓을 때 무엇을 먼저 살릴지도 스스로 골라야 했다",
   "business_model": "제품 열넷(Mail · Calendar · Drive · VPN · Pass · Wallet · Docs · Sheets · Authenticator · Meet · Lumo · Standard Notes · SimpleLogin · Business)을 무료로 열고 **구독 상향**으로 번다. **광고가 없고 데이터를 팔지 않는다**고 명시한다 — 파는 것이 데이터가 아니라 **저장 용량과 기능**이다(Free 1GB → Mail Plus 15GB → Unlimited 500GB).\n\n소유 구조가 이 회사의 주장을 떠받친다 — **최대 주주가 비영리 Proton Foundation** 이다. 광고 모델을 쓰지 않겠다는 약속이 주주 구조에 박혀 있는 셈이다(재구성).\n\n본사는 **스위스 제네바**다. 스위스는 EU 회원국이 아니고, 그 사실 자체가 이 회사가 파는 것의 일부다 — 앞서 본 **Fastmail**(호주 법인이라 관할은 고를 수 없다고 적는 쪽)과 정확히 마주 보는 자리다.",
@@ -144,7 +251,35 @@
       ],
       "features": [
         "save-the-hardware-first"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "주 DB 와 다른 지역 복제본을 둔다(스트리밍 복제)",
+          "데이터센터 온도 · 냉각 센서를 알림에 연결",
+          "주 DB 넘기기는 사람이 승인하는 런북으로",
+          "\"서비스 먼저 vs 장비 먼저\" 판단표를 미리 정해 둔다",
+          "장애 뒤 공개 사후 보고서 템플릿"
+        ],
+        "needs": [
+          "PostgreSQL 또는 MySQL 복제",
+          "Prometheus · Alertmanager",
+          "런북 문서"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오 판교 데이터센터 화재와 국정자원 화재 뒤 재해복구·이중화가 공론화됐고, 카카오페이는 재해복구 시스템·매뉴얼을 강화했다(전자신문). 데이터센터 장애 때 무엇부터 살릴지 정하는 일은 같다.",
+          "examples": [
+            "카카오",
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "자동 페일오버를 안 하는 범위",
+          "온도 임계와 장비 보호 우선 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "암호 라이브러리를 자기가 만들어 남에게 내준다",
@@ -195,7 +330,37 @@
       ],
       "features": [
         "crypto-we-hand-out"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenPGP.js 로 브라우저에서 키 쌍을 만든다",
+          "개인키는 비밀번호에서 파생한 키로 암호화해 서버에 보관",
+          "메일(메모) 본문을 받는 사람 공개키로 암호화해 저장 · 전송",
+          "공개키 디렉터리(WKD)로 키를 찾는다",
+          "코드 공개와 외부 감사 계획을 문서로"
+        ],
+        "needs": [
+          "OpenPGP.js",
+          "GopenPGP",
+          "TypeScript",
+          "Go"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "판타그램 '크립톤 제로'가 종단간 암호화 SNS를, 카카오워크가 종단간 암호화 협업툴을 내세운다. 암호화 메일과 자체 OpenPGP 라이브러리를 공개·감사하는 국내 서비스는 찾지 못했다.",
+          "examples": [
+            "판타그램",
+            "카카오워크"
+          ]
+        },
+        "decide": [
+          "키 복구 방식(복구 코드 등)",
+          "메타데이터(제목 · 수신자)를 암호화할지",
+          "감사 범위와 업체"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1239,6 +1404,85 @@
       "url": "https://github.com/ProtonMail/gopenpgp",
       "publisher": "Proton",
       "summary": "**golang crypto 라이브러리의 포크 위에 얹은 고수준 OpenPGP 라이브러리**다(V3). 낮은 수준의 원시 함수를 감싸 암호화·복호화(비밀번호 또는 키), 서명 생성·검증, 키 생성을 쉬운 API 로 낸다. **Gomobile 로도 컴파일된다** — 저장소의 `build.sh` 가 **안드로이드와 iOS 를 함께** 빌드해 모바일 앱에서 같은 코어를 쓰게 한다. 규격은 **RFC 4880 과 RFC 9580** 프로파일을 지원하며 PGP 인스턴스를 만들 때 고른다. 분명한 단서가 하나 있다 — **V3 는 V2 와 하위 호환이 아니다.** 다만 V2 를 전용 브랜치로 계속 지원해 버그 수정과 작은 기능 갱신을 이어 간다고 적는다. **README 에는 감사 보고서나 제3자 검증 정보가 없다**(메인 브랜치 커밋 625개, 열린 이슈 26개)."
+    },
+    {
+      "title": "How Lumo protects your privacy",
+      "url": "https://proton.me/support/lumo-privacy",
+      "publisher": "Proton",
+      "summary": "Lumo 는 Proton 이 다듬은 오픈소스 LLM 들로 돌아가며 요청마다 가장 알맞은 모델로 보낸다. 지금 쓰는 모델은 GLM 5.3 Flash, GLM 5.3, Image-Turbo, FireRed-Image-Edit-1.1, Apertus 1.5 라고 적는다. 모델은 Proton 이 통제하는 서버에서 돌리고, 대화를 기록하지 않으며 학습에 쓰지 않는다(사용자가 동의한 Apertus 1.5 익명 피드백만 예외). 채팅 기록은 영지식 암호화로 저장한다. 웹 검색은 선택 사항이다."
+    }
+  ],
+  "signature": {
+    "name": "\"우리도 못 본다\"를 검증 가능하게 — 직접 만들어 내주는 OpenPGP.js · GopenPGP",
+    "what": "광고도 데이터 판매도 없이 구독으로만 버티므로 믿음이 곧 상품이다. 종단간 암호화를 떠받치는 암호 라이브러리를 직접 만들어 오픈소스로 내주고 앱에 감사 보고서를 붙이는 일이 구독 상향의 바닥이다.",
+    "domain": "암호 라이브러리를 자기가 만들어 남에게 내준다",
+    "proof": [
+      {
+        "text": "**광고가 없고 데이터를 팔지 않는다**고 명시 — 파는 것은 저장 용량과 기능",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Proton — 무엇을 파나, 누가 가졌나",
+            "url": "https://proton.me/",
+            "publisher": "Proton",
+            "summary": "제품이 열넷이다 — Proton **Mail · Calendar · Drive · VPN · Pass · Wallet · Docs · Sheets · Authenticator · Meet**, AI 인 **Lumo**, 인수한 **Standard Notes** 와 **SimpleLogin**, 그리고 이들의 기업판인 **Proton for Business**. 돈은 **구독 상향**으로 번다 — '더 많은 기능이 붙는 유료 계정으로 올려 서비스를 도울 수 있다'고 쓰고, **광고가 없고 데이터를 팔지 않는다**고 명시한다. 소유 구조가 특이하다 — **최대 주주가 비영리 Proton Foundation** 이며 그 사명을 '표현의 자유와 정보의 자유를 북돋우는 열린 인터넷을 위해 싸우는 것'이라 적는다. 본사는 **스위스 제네바**(Route de la Galaise 32, 1228 Plan-les-Ouates)다."
+          }
+        ]
+      },
+      {
+        "text": "Mail · Drive · VPN · Pass 에 **제3자 감사 보고서**, 나머지 앱은 저장소 공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Proton — 오픈소스와 감사",
+            "url": "https://proton.me/community/open-source",
+            "publisher": "Proton",
+            "summary": "자기들이 만들어 남에게 내주는 암호 라이브러리 둘을 앞세운다 — 자바스크립트용 **OpenPGP.js**(github.com/openpgpjs/openpgpjs, 보안 감사는 PR #691 에 붙어 있다)와 Go 용 **GopenPGP**(github.com/ProtonMail/gopenpgp, 감사 보고서 `Source_Code_Review_-_Proton_Crypto_Library.pdf`)다. 주요 앱을 전부 오픈소스로 내고 제3자 감사 보고서를 붙인다 — Mail(웹·데스크톱), Drive, VPN(여러 건), Pass 에 보고서가 있고 Calendar·Meet·Authenticator·Wallet·Lumo 는 저장소가 공개돼 있다. 다만 문구는 헐겁다 — **'전 세계 수천 명의 전문가가 독립적으로 보안을 감사했다'** 고만 쓰고 **이 페이지에는 감사 기관 이름도, 날짜도, 방법론도 없다.**"
+          }
+        ]
+      },
+      {
+        "text": "오픈소스 · 감사가 유료 전환에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "OpenPGP.js",
+        "detail": "브라우저에서 도는 종단간 암호화 라이브러리를 직접 유지",
+        "domain": "암호 라이브러리를 자기가 만들어 남에게 내준다"
+      },
+      {
+        "name": "GopenPGP",
+        "detail": "서버 · 모바일 쪽 Go 라이브러리",
+        "domain": "암호 라이브러리를 자기가 만들어 남에게 내준다"
+      },
+      {
+        "name": "앱 전면 오픈소스 + 제3자 감사",
+        "detail": "말이 아니라 코드와 보고서로 증명",
+        "domain": "암호 라이브러리를 자기가 만들어 남에게 내준다"
+      }
+    ],
+    "point": "코드를 감추면 팔 것이 없어진다 — **신뢰를 검증 가능한 산출물로** 만든 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "데이터센터가 끓을 때 무엇을 먼저 살릴지 고른다",
+      "problem": "자체 데이터센터 냉각이 죽어 30분 안에 21.8°C → 51.9°C",
+      "solution": "장비를 먼저 살리고 사람이 감독하는 주 DB 페일오버, 지역 간 복제",
+      "change": "하드웨어 보존, 대신 복구가 길어짐(회사 인정)",
+      "revenue": "업무용 고객 신뢰 · 계약 유지",
+      "stream": "가족·업무용 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "암호 라이브러리를 자기가 만들어 남에게 내준다",
+      "problem": "\"우리도 못 본다\"는 말을 고객이 검증할 수 없으면 팔 수 없다",
+      "solution": "암호 라이브러리 직접 개발 · 공개, 앱 오픈소스, 제3자 감사",
+      "change": "검증 가능한 프라이버시",
+      "revenue": "무료 → 유료 구독 상향",
+      "stream": "개인 구독",
+      "confidence": "inferred"
     }
   ]
 }

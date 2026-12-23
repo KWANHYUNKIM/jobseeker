@@ -5,7 +5,130 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "Notion AI 는 남의 LLM 여럿을 섞어 쓰고 임베딩 검색으로 워크스페이스를 근거로 붙인다 — 외부 모델 조립형",
+    "agent": {
+      "type": "워크스페이스 RAG 에이전트(Notion Agent·Custom Agents·데이터베이스 자동 채우기)",
+      "loop": "질문 → 메시지를 임베딩해 페이지 색인(Turbopuffer)에서 권한 안의 페이지를 찾는다 → 그 페이지와 요청을 LLM 에 보낸다 → 답",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Notion AI security & privacy practices",
+          "url": "https://www.notion.com/help/notion-ai-security-practices",
+          "publisher": "Notion",
+          "summary": "Notion AI 는 여러 LLM 을 섞어 쓴다. 일부는 모델을 만든 회사에서 직접, 일부는 추론 제공사를 거쳐 받는다. 제공사 목록은 하위 처리자 페이지에 있고 수시로 바뀐다. 기본값으로 고객 데이터를 학습에 쓰지 않는다. 답을 만들 때는 페이지의 임베딩 색인(벡터 DB 는 현재 Turbopuffer)에서 관련 페이지를 찾고, 그 페이지와 요청을 LLM 에 보내 답을 만든다. 임베딩은 보존하지 않는 LLM 으로 만든다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "여러 LLM(목록은 하위 처리자 페이지)",
+        "role": "답변 생성 · Auto 모델 고르기",
+        "origin": "외부 모델(직접 또는 추론 제공사 경유)",
+        "kind": "external",
+        "provider": "여러 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Notion AI security & privacy practices",
+            "url": "https://www.notion.com/help/notion-ai-security-practices",
+            "publisher": "Notion",
+            "summary": "Notion AI 는 여러 LLM 을 섞어 쓴다. 일부는 모델을 만든 회사에서 직접, 일부는 추론 제공사를 거쳐 받는다. 제공사 목록은 하위 처리자 페이지에 있고 수시로 바뀐다. 기본값으로 고객 데이터를 학습에 쓰지 않는다. 답을 만들 때는 페이지의 임베딩 색인(벡터 DB 는 현재 Turbopuffer)에서 관련 페이지를 찾고, 그 페이지와 요청을 LLM 에 보내 답을 만든다. 임베딩은 보존하지 않는 LLM 으로 만든다."
+          }
+        ]
+      },
+      {
+        "name": "비공개 임베딩 모델",
+        "role": "페이지 색인",
+        "origin": "외부(보존하지 않는 LLM 제공사)",
+        "kind": "external",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Notion AI security & privacy practices",
+            "url": "https://www.notion.com/help/notion-ai-security-practices",
+            "publisher": "Notion",
+            "summary": "Notion AI 는 여러 LLM 을 섞어 쓴다. 일부는 모델을 만든 회사에서 직접, 일부는 추론 제공사를 거쳐 받는다. 제공사 목록은 하위 처리자 페이지에 있고 수시로 바뀐다. 기본값으로 고객 데이터를 학습에 쓰지 않는다. 답을 만들 때는 페이지의 임베딩 색인(벡터 DB 는 현재 Turbopuffer)에서 관련 페이지를 찾고, 그 페이지와 요청을 LLM 에 보내 답을 만든다. 임베딩은 보존하지 않는 LLM 으로 만든다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "페이지를 임베딩해 워크스페이스별로 분리한 벡터 DB 에 둔다",
+      "답할 때 사용자 권한 안의 페이지만 찾아 모델에 넘긴다",
+      "모델은 바꿔 낄 수 있게 두고 Auto 로 회사가 고른다"
+    ],
+    "money": {
+      "unit": "좌석 구독 + AI 크레딧",
+      "price": [
+        {
+          "text": "Business 좌석마다 월 Standard 크레딧 1,500(Notion 이 모델을 고르는 일)과 Select 크레딧 500(사용자가 모델을 고르는 일과 Custom Agents)이 붙는다. Free·Plus 는 제한 체험, Enterprise 는 맞춤이다. 관리자는 크레딧을 더 살 수 있다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Notion — Pricing",
+              "url": "https://www.notion.com/pricing",
+              "publisher": "Notion",
+              "summary": "요금 비교표. Notion AI 는 무료·Plus 에서는 제한 체험이고 Business 는 좌석당 월 Standard 크레딧 1,500 과 Select 크레딧 500, Enterprise 는 맞춤이다. Standard 크레딧은 Notion 이 Auto 로 모델을 고르는 일(Notion Agent·데이터베이스 자동 채우기·작성·번역)에, Select 크레딧은 사용자가 모델을 고르는 일과 자기 Custom Agents 에 쓴다. 관리자는 워크스페이스용 크레딧을 따로 살 수 있다. 유료 등급은 멤버당 과금이고 게스트는 무료다. 화면에 달러 금액은 지역 설정 전에는 채워지지 않았다."
+            }
+          ]
+        },
+        {
+          "text": "ARR 의 50% 이상이 AI 를 쓰는 고객에서 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GIC, Sequoia, Index purchase Notion shares in private tender offer",
+              "url": "https://www.notion.com/blog/gic-sequoia-index-purchase-notion-shares",
+              "publisher": "Notion Blog",
+              "date": "2025",
+              "summary": "110억 달러 밸류에이션 · ARR 의 50% 이상이 AI 사용 고객에서 나온다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 추론비 — 크레딧으로 사용량을 묶는 이유",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "임베딩과 벡터 DB",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Notion AI security & privacy practices",
+              "url": "https://www.notion.com/help/notion-ai-security-practices",
+              "publisher": "Notion",
+              "summary": "Notion AI 는 여러 LLM 을 섞어 쓴다. 일부는 모델을 만든 회사에서 직접, 일부는 추론 제공사를 거쳐 받는다. 제공사 목록은 하위 처리자 페이지에 있고 수시로 바뀐다. 기본값으로 고객 데이터를 학습에 쓰지 않는다. 답을 만들 때는 페이지의 임베딩 색인(벡터 DB 는 현재 Turbopuffer)에서 관련 페이지를 찾고, 그 페이지와 요청을 LLM 에 보내 답을 만든다. 임베딩은 보존하지 않는 LLM 으로 만든다."
+            }
+          ]
+        }
+      ],
+      "margin": "싼 모델을 Auto 로 고르는 일은 Standard 크레딧에, 비싼 모델은 Select 크레딧과 추가 구매로 가른다 — 원가가 큰 쪽을 따로 값 매긴다.",
+      "calc": [
+        {
+          "text": "Business 좌석 한 개의 월 크레딧은 1,500 + 500 = 2,000 이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Notion — Pricing",
+              "url": "https://www.notion.com/pricing",
+              "publisher": "Notion",
+              "summary": "요금 비교표. Notion AI 는 무료·Plus 에서는 제한 체험이고 Business 는 좌석당 월 Standard 크레딧 1,500 과 Select 크레딧 500, Enterprise 는 맞춤이다. Standard 크레딧은 Notion 이 Auto 로 모델을 고르는 일(Notion Agent·데이터베이스 자동 채우기·작성·번역)에, Select 크레딧은 사용자가 모델을 고르는 일과 자기 Custom Agents 에 쓴다. 관리자는 워크스페이스용 크레딧을 따로 살 수 있다. 유료 등급은 멤버당 과금이고 게스트는 무료다. 화면에 달러 금액은 지역 설정 전에는 채워지지 않았다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "좌석 가격에 크레딧을 묶고 모델 선택권을 비싼 크레딧으로 판다(사이트의 해석)"
+      ]
+    }
+  },
   "one_liner": "글자 한 줄도 페이지도 DB 행도 전부 같은 것으로 만든 회사",
   "business_model": "팀 단위 좌석 구독으로 판다. 2025년 비공개 테일 오퍼에서 **110억 달러** 밸류에이션이 매겨졌고(총 약 2억 7천만 달러 규모, Sequoia·Index 재참여 + GIC 신규), **ARR 의 50% 이상이 AI 를 쓰는 고객에서 나온다** — 그 비중이 1년 만에 두 배 넘게 늘었다. 성장은 특히 아시아태평양에서 나서 싱가포르에 사무실을 열었다(도쿄·서울·시드니에 이어).\n\n**이 회사의 기술적 정체성은 '무엇을 파는가'보다 '무엇으로 만들어졌는가'에 있다.** 글자 한 줄, 이미지, 목록 항목, 데이터베이스의 행, 그리고 페이지 자체까지 **전부 같은 것(블록)** 이다. 이 하나의 선택이 제품의 자유로움과 시스템의 어려움을 동시에 만든다.",
   "products": [
@@ -119,7 +242,70 @@
       ],
       "features": [
         "block-model"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/notion/block-attributes.webp",
+          "caption": "**블록 하나의 모양** — id · type · properties · content(자식 ID 배열) · parent 로 할 일 블록 하나를 적는다",
+          "source": {
+            "title": "Exploring Notion's Data Model: A Block-Based Architecture",
+            "url": "https://www.notion.com/blog/data-model-behind-notion",
+            "publisher": "Notion Blog",
+            "date": "2021-05-18",
+            "summary": "Notion 의 모든 것이 블록 {ID, type, properties, content, parent} 하나로 표현되는 구조와 렌더 트리 · 권한 상속."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/block-content-order.webp",
+          "caption": "**content 배열이 순서를 정한다** — 자식 블록 ID 를 순서대로 들고 있어 끌어 옮기면 배열만 바뀐다",
+          "source": {
+            "title": "Exploring Notion's Data Model: A Block-Based Architecture",
+            "url": "https://www.notion.com/blog/data-model-behind-notion",
+            "publisher": "Notion Blog",
+            "date": "2021-05-18",
+            "summary": "Notion 의 모든 것이 블록 {ID, type, properties, content, parent} 하나로 표현되는 구조와 렌더 트리 · 권한 상속."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/page-tree.webp",
+          "caption": "**페이지도 블록이다** — content 는 아래로, parent 는 위로 가리켜 페이지 트리와 권한 상속이 된다",
+          "source": {
+            "title": "Exploring Notion's Data Model: A Block-Based Architecture",
+            "url": "https://www.notion.com/blog/data-model-behind-notion",
+            "publisher": "Notion Blog",
+            "date": "2021-05-18",
+            "summary": "Notion 의 모든 것이 블록 {ID, type, properties, content, parent} 하나로 표현되는 구조와 렌더 트리 · 권한 상속."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "blocks 테이블 하나(id · type · properties JSONB · content UUID[] · parent)",
+          "텍스트 · 할 일 · 제목 · 페이지 네 가지 type 만 렌더",
+          "끌어 옮기기 = 부모의 content 배열만 고치기",
+          "변경을 모아 한 번에 보내는 saveTransactions API",
+          "페이지 권한을 parent 를 타고 올라가 상속"
+        ],
+        "needs": [
+          "PostgreSQL(JSONB)",
+          "React",
+          "TypeScript"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "콜라비가 노션 대안 협업 문서로 소개되고 언틸 같은 블록 에디터 개발기가 있지만, blocks 테이블 하나로 모든 것을 다루는 데이터 모델을 공개한 국내 사례는 못 봤다.",
+          "examples": [
+            "콜라비"
+          ]
+        },
+        "decide": [
+          "블록 type 을 어디까지 둘지",
+          "content 배열과 parent 가 어긋났을 때 무엇을 믿을지",
+          "되돌리기(undo) 기록 단위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "저장·샤딩",
@@ -210,7 +396,67 @@
       ],
       "features": [
         "logical-shard-reshard"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/notion/reshard-32-to-96.webp",
+          "caption": "**논리 480 은 그대로, 물리만 32 → 96** — 인스턴스당 논리 스키마가 15 개에서 5 개로 줄 뿐 앱은 모른다",
+          "source": {
+            "title": "The Great Re-shard: adding Postgres capacity (again) with zero downtime",
+            "url": "https://www.notion.com/blog/the-great-re-shard",
+            "publisher": "Notion Blog",
+            "date": "2023",
+            "summary": "480 논리 샤드를 그대로 두고 물리 인스턴스를 32 → 96 으로 늘린 무중단 재샤딩 — 논리 복제 · PgBouncer 분할 · dark read."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/reshard-schema-move.webp",
+          "caption": "**스키마 단위로 옮긴다** — 옛 샤드의 스키마 1~15 를 새 샤드 세 대에 5 개씩 나눈다",
+          "source": {
+            "title": "The Great Re-shard: adding Postgres capacity (again) with zero downtime",
+            "url": "https://www.notion.com/blog/the-great-re-shard",
+            "publisher": "Notion Blog",
+            "date": "2023",
+            "summary": "480 논리 샤드를 그대로 두고 물리 인스턴스를 32 → 96 으로 늘린 무중단 재샤딩 — 논리 복제 · PgBouncer 분할 · dark read."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/pgbouncer-connections.webp",
+          "caption": "**전: 전환 순간 연결이 튄다** — PgBouncer 를 그대로 두면 Postgres 당 연결이 600 → 1,800. 그래서 먼저 쪼갰다",
+          "source": {
+            "title": "The Great Re-shard: adding Postgres capacity (again) with zero downtime",
+            "url": "https://www.notion.com/blog/the-great-re-shard",
+            "publisher": "Notion Blog",
+            "date": "2023",
+            "summary": "480 논리 샤드를 그대로 두고 물리 인스턴스를 32 → 96 으로 늘린 무중단 재샤딩 — 논리 복제 · PgBouncer 분할 · dark read."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "처음부터 workspace_id 로 나눌 키를 모든 테이블에 둔다",
+          "논리 샤드 수를 넉넉히 고정(예: 64 스키마)하고 물리 1 대에 모두 둔다",
+          "workspace_id → 논리 샤드 → 물리 호스트 라우팅 표",
+          "물리를 늘릴 때 논리 복제로 스키마 단위 이동 + dark read 비교"
+        ],
+        "needs": [
+          "PostgreSQL 논리 복제",
+          "PgBouncer",
+          "라우팅 설정 저장소"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "워크스페이스 키로 논리 샤드를 고정해 두고 물리 호스트를 늘리는 국내 공개 사례는 검색어를 바꿔도 찾지 못했다(PostgreSQL 파티션 · Citus 해설 글만 보였다).",
+          "examples": []
+        },
+        "decide": [
+          "논리 샤드 수(천장이 된다)",
+          "샤드를 넘는 조회를 어떻게 막을지",
+          "전환 순간 쓰기를 멈출 시간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "동시 편집·실시간",
@@ -317,7 +563,69 @@
       "features": [
         "offline-sync",
         "block-crdt"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/notion/crdt-insert-cool.webp",
+          "caption": "**끼워 넣기는 '어느 글자 뒤' 로** — \"Build things\" 사이에 다른 세션이 \"cool\" 을 넣으면 origin 을 가리키는 새 아이템이 붙는다",
+          "source": {
+            "title": "How Notion handles concurrent editing with CRDTs",
+            "url": "https://www.notion.com/blog/how-notion-handles-concurrent-editing-with-crdts",
+            "publisher": "Notion Blog · Angelique Nehmzow, Emma Guo, Fabricio Pontes Harsich, Stephan Boyer",
+            "date": "2026-09-18",
+            "summary": "블록 안의 동시 편집을 RGA 계열 CRDT 로 합치고, 블록이 나뉠 때 글자가 따라가게 한 설계."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/crdt-run-length.webp",
+          "caption": "**연속 글자는 한 아이템** — 같은 세션 · 같은 시계의 글자를 묶어 길이만 적어 저장을 줄인다",
+          "source": {
+            "title": "How Notion handles concurrent editing with CRDTs",
+            "url": "https://www.notion.com/blog/how-notion-handles-concurrent-editing-with-crdts",
+            "publisher": "Notion Blog · Angelique Nehmzow, Emma Guo, Fabricio Pontes Harsich, Stephan Boyer",
+            "date": "2026-09-18",
+            "summary": "블록 안의 동시 편집을 RGA 계열 CRDT 로 합치고, 블록이 나뉠 때 글자가 따라가게 한 설계."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/crdt-block-split.webp",
+          "caption": "**블록이 나뉘면 글자가 따라간다** — 블록 A 를 둘로 쪼개도 \"things\" 가 블록 B 로 옮겨 가며 동시 편집이 이어진다",
+          "source": {
+            "title": "How Notion handles concurrent editing with CRDTs",
+            "url": "https://www.notion.com/blog/how-notion-handles-concurrent-editing-with-crdts",
+            "publisher": "Notion Blog · Angelique Nehmzow, Emma Guo, Fabricio Pontes Harsich, Stephan Boyer",
+            "date": "2026-09-18",
+            "summary": "블록 안의 동시 편집을 RGA 계열 CRDT 로 합치고, 블록이 나뉠 때 글자가 따라가게 한 설계."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "WebSocket 으로 열린 페이지의 블록 변경을 구독 · 밀어 주기",
+          "블록 하나 안의 글자를 Yjs(CRDT)로 합치기",
+          "지우기는 묘비로 남기고 나중에 정리",
+          "오프라인용으로 고른 페이지를 IndexedDB · SQLite 에 받아 두기"
+        ],
+        "needs": [
+          "WebSocket",
+          "Yjs 또는 Automerge",
+          "SQLite(WASM) · IndexedDB"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "채널톡이 CRDT 와 Yjs 로 동시 편집 서버를 구축한 사례가 공개돼 있다. 오프라인 사본 저장까지 다룬 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "채널톡"
+          ]
+        },
+        "decide": [
+          "블록이 나뉘고 합쳐질 때 CRDT 상태를 어떻게 옮길지",
+          "오프라인으로 받아 둘 페이지 고르는 규칙",
+          "묘비 정리 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "검색·AI",
@@ -386,7 +694,72 @@
       ],
       "features": [
         "vector-search-cost"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/notion/vector-index-shards.webp",
+          "caption": "**처음: 인덱스 샤드 넷** — 읽기 · 쓰기를 동적 설정이 샤드로 나눴다",
+          "source": {
+            "title": "Two years of vector search at Notion: 10x scale, 1/10th cost",
+            "url": "https://www.notion.com/blog/two-years-of-vector-search-at-notion",
+            "publisher": "Notion Blog",
+            "date": "2026-02-19",
+            "summary": "벡터 검색 2 년 — 세대 샤딩에서 turbopuffer 로 옮기고 span 해시로 바뀐 부분만 다시 임베딩해 검색 엔진 비용 60% · EMR 35% 를 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/vector-generation-sharding.webp",
+          "caption": "**세대 샤딩** — 용량이 차자 새 세대를 더하고, 워크스페이스가 어느 세대에 있는지 Postgres · DynamoDB 로 찾는다",
+          "source": {
+            "title": "Two years of vector search at Notion: 10x scale, 1/10th cost",
+            "url": "https://www.notion.com/blog/two-years-of-vector-search-at-notion",
+            "publisher": "Notion Blog",
+            "date": "2026-02-19",
+            "summary": "벡터 검색 2 년 — 세대 샤딩에서 turbopuffer 로 옮기고 span 해시로 바뀐 부분만 다시 임베딩해 검색 엔진 비용 60% · EMR 35% 를 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/notion/vector-span-hash.webp",
+          "caption": "**span 별 해시** — 페이지마다 span 의 text_hash · metadata_hash 를 두어 무엇이 바뀌었는지 안다",
+          "source": {
+            "title": "Two years of vector search at Notion: 10x scale, 1/10th cost",
+            "url": "https://www.notion.com/blog/two-years-of-vector-search-at-notion",
+            "publisher": "Notion Blog",
+            "date": "2026-02-19",
+            "summary": "벡터 검색 2 년 — 세대 샤딩에서 turbopuffer 로 옮기고 span 해시로 바뀐 부분만 다시 임베딩해 검색 엔진 비용 60% · EMR 35% 를 줄였다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "페이지를 span(문단 묶음)으로 나눠 임베딩, 벡터 DB 에 저장",
+          "span 마다 text_hash 를 두고 바뀐 span 만 다시 임베딩",
+          "권한을 벡터 메타데이터로 넣어 검색 때 거르기",
+          "질문 → 벡터 검색 상위 k 개 → LLM 답변 + 출처 링크"
+        ],
+        "needs": [
+          "임베딩 API",
+          "벡터 DB(pgvector · turbopuffer)",
+          "xxHash",
+          "LLM API",
+          "작업 큐"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "컬리 기술블로그의 LLM Wiki + RAG 혼합기, 코레일의 사내 문서 AI 검색 '에어파인더' 도입이 같은 일을 한다. 권한을 벡터 메타데이터로 거르는 부분은 공개 범위가 다르다.",
+          "examples": [
+            "컬리",
+            "코레일"
+          ]
+        },
+        "decide": [
+          "span 을 자르는 기준(블록 수 · 토큰 수)",
+          "권한이 바뀌었을 때 반영 지연 허용치",
+          "재임베딩 배치 주기"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2620,6 +2993,18 @@
       "publisher": "Notion Blog · Angelique Nehmzow, Emma Guo, Fabricio Pontes Harsich, Stephan Boyer",
       "date": "2026-09-18",
       "summary": "블록 단위 마지막 쓰기 승리(LWW)로 같은 블록의 동시 편집이 사라지던 것을, RGA 계열 시퀀스 CRDT 와 Peritext 식 서식 연산으로 바꾼 기록. 블록을 나누는(엔터) 동시 편집을 위해 텍스트 슬라이스·텍스트 인스턴스·검색 라벨을 새로 만들었다. 2025년 7월 운영 배포, 분당 CRDT 연산 수백만 건."
+    },
+    {
+      "title": "Notion AI security & privacy practices",
+      "url": "https://www.notion.com/help/notion-ai-security-practices",
+      "publisher": "Notion",
+      "summary": "Notion AI 는 여러 LLM 을 섞어 쓴다. 일부는 모델을 만든 회사에서 직접, 일부는 추론 제공사를 거쳐 받는다. 제공사 목록은 하위 처리자 페이지에 있고 수시로 바뀐다. 기본값으로 고객 데이터를 학습에 쓰지 않는다. 답을 만들 때는 페이지의 임베딩 색인(벡터 DB 는 현재 Turbopuffer)에서 관련 페이지를 찾고, 그 페이지와 요청을 LLM 에 보내 답을 만든다. 임베딩은 보존하지 않는 LLM 으로 만든다."
+    },
+    {
+      "title": "Notion — Pricing",
+      "url": "https://www.notion.com/pricing",
+      "publisher": "Notion",
+      "summary": "요금 비교표. Notion AI 는 무료·Plus 에서는 제한 체험이고 Business 는 좌석당 월 Standard 크레딧 1,500 과 Select 크레딧 500, Enterprise 는 맞춤이다. Standard 크레딧은 Notion 이 Auto 로 모델을 고르는 일(Notion Agent·데이터베이스 자동 채우기·작성·번역)에, Select 크레딧은 사용자가 모델을 고르는 일과 자기 Custom Agents 에 쓴다. 관리자는 워크스페이스용 크레딧을 따로 살 수 있다. 유료 등급은 멤버당 과금이고 게스트는 무료다. 화면에 달러 금액은 지역 설정 전에는 채워지지 않았다."
     }
   ],
   "domain": "notion.com",
@@ -2744,6 +3129,119 @@
           "publisher": "Notion Blog",
           "date": "2023-07-17",
           "summary": "32개에서 96개로 다시 쪼개면서 무중단을 지키기 위해 PgBouncer 까지 쪼개야 했던 과정을 적었다."
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "name": "블록 단위 벡터 검색 — 바뀐 span 만 다시 임베딩해 AI 검색 · Q&A 를 싸게",
+    "what": "워크스페이스 전체를 AI 가 찾고 답하게 하려면 잘게 쪼개진 블록을 덩어리(span)로 묶어 임베딩해 두어야 한다. ARR 의 절반 이상이 AI 를 쓰는 고객에게서 나오므로, 이 검색 기반이 Notion 의 기술 가운데 돈에 가장 가까이 닿아 있다. 비용을 사용량에 맞춰야 AI 를 팔수록 남는다.",
+    "domain": "검색·AI",
+    "proof": [
+      {
+        "text": "**ARR 의 50% 이상**이 AI 를 쓰는 고객에서 나오고, 그 비중이 1 년 새 두 배 넘게 늘었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GIC, Sequoia, Index purchase Notion shares in private tender offer",
+            "url": "https://www.notion.com/blog/gic-sequoia-index-purchase-notion-shares",
+            "publisher": "Notion Blog",
+            "date": "2025",
+            "summary": "2025 비공개 테일 오퍼 — 110 억 달러 밸류에이션, ARR 의 50% 이상이 AI 를 쓰는 고객에서 나오고 그 비중이 1 년 새 두 배 넘게 늘었다."
+          }
+        ]
+      },
+      {
+        "text": "turbopuffer 이전 뒤 검색 엔진 비용 **60%** · EMR 컴퓨트 **35%** 감소, p50 지연 70~100ms → 50~70ms",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Two years of vector search at Notion: 10x scale, 1/10th cost",
+            "url": "https://www.notion.com/blog/two-years-of-vector-search-at-notion",
+            "publisher": "Notion Blog",
+            "date": "2026-02-19",
+            "summary": "벡터 검색 2 년 — 세대 샤딩에서 turbopuffer 로 옮기고 span 해시로 바뀐 부분만 다시 임베딩해 검색 엔진 비용 60% · EMR 35% 를 줄였다."
+          }
+        ]
+      },
+      {
+        "text": "AI 애드온 하나로 들어온 매출은 따로 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "span 별 xxHash 로 바뀐 부분 찾기",
+        "detail": "DynamoDB 의 이전 해시와 비교해 글자가 바뀐 span 만 다시 임베딩",
+        "domain": "검색·AI"
+      },
+      {
+        "name": "권한 · 메타데이터만 바뀌면 PATCH",
+        "detail": "임베딩을 건너뛰고 벡터의 메타데이터만 고친다",
+        "domain": "검색·AI"
+      },
+      {
+        "name": "세대 샤딩에서 객체 저장소 벡터 DB 로",
+        "detail": "가동 시간이 아니라 쓴 만큼 내는 turbopuffer",
+        "domain": "검색·AI"
+      },
+      {
+        "name": "Spark 대신 Ray 로 임베딩 파이프라인",
+        "detail": "CPU · GPU 를 한 파이프라인에서 나눠 쓴다"
+      }
+    ],
+    "point": "AI 기능의 비용은 **얼마나 자주 다시 임베딩하느냐**에서 갈린다 — 바뀐 것만 다시 하는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "블록 데이터 모델",
+      "problem": "글 · 표 · DB · 페이지를 따로 만들면 서로 옮기고 바꿀 수 없다",
+      "solution": "모든 것을 같은 블록 하나의 스키마로",
+      "change": "자유롭게 조합하는 제품 — 팀 전체가 쓰게 됨",
+      "revenue": "좌석 수 ↑",
+      "stream": "좌석 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "저장·샤딩",
+      "problem": "블록이 행이 되어 단일 Postgres 가 한계에 닿고, 늘릴 때 서비스가 멈출 수 있다",
+      "solution": "480 논리 샤드 고정 + 물리 32 → 96 무중단 재분배",
+      "change": "성장해도 멈추지 않음",
+      "revenue": "좌석 구독 유지 · 이탈 방지",
+      "stream": "좌석 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "동시 편집·실시간",
+      "problem": "여럿이 같은 블록을 고치고 오프라인에서도 써야 한다",
+      "solution": "레코드 구독 WebSocket + 블록 CRDT + 오프라인 SQLite",
+      "change": "팀 협업이 끊기지 않음",
+      "revenue": "팀 좌석 확대",
+      "stream": "좌석 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "검색·AI",
+      "problem": "AI 검색을 하려면 수십억 블록을 임베딩해야 하고 비용이 크다",
+      "solution": "span 해시로 바뀐 것만 임베딩 + turbopuffer",
+      "change": "검색 엔진 비용 60% · EMR 35% 감소(회사 발표)",
+      "revenue": "AI 기능 이익률 ↑ · AI 쓰는 고객 매출",
+      "stream": "AI 애드온",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Two years of vector search at Notion: 10x scale, 1/10th cost",
+          "url": "https://www.notion.com/blog/two-years-of-vector-search-at-notion",
+          "publisher": "Notion Blog",
+          "date": "2026-02-19",
+          "summary": "벡터 검색 2 년 — 세대 샤딩에서 turbopuffer 로 옮기고 span 해시로 바뀐 부분만 다시 임베딩해 검색 엔진 비용 60% · EMR 35% 를 줄였다."
+        },
+        {
+          "title": "GIC, Sequoia, Index purchase Notion shares in private tender offer",
+          "url": "https://www.notion.com/blog/gic-sequoia-index-purchase-notion-shares",
+          "publisher": "Notion Blog",
+          "date": "2025",
+          "summary": "2025 비공개 테일 오퍼 — 110 억 달러 밸류에이션, ARR 의 50% 이상이 AI 를 쓰는 고객에서 나오고 그 비중이 1 년 새 두 배 넘게 늘었다."
         }
       ]
     }

@@ -1,0 +1,2249 @@
+{
+  "slug": "mercor",
+  "name": "머코어",
+  "name_en": "Mercor",
+  "country": "US",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "mercor.com",
+  "one_liner": "전문가 500 만 명의 시간을 AI 연구소와 기업에 판다 — AI 면접으로 뽑아 매주 지급하고, 그들이 만든 과제로 모델을 대규모로 평가한다",
+  "business_model": "AI 연구소와 기업에 분야 전문가의 일을 판다. 전문가는 평가 과제 · 채점표 · 업무 환경을 만들고, 고객은 그것으로 모델을 평가하고 개선한다. 2026 년 11 월부터는 연구소에 쓰던 같은 역량(전문가 네트워크 · 평가 방법 · 후학습 인프라)을 일반 기업에도 판다고 밝혔다. 앞서 본 OpenEvidence 가 사용자에게 받지 않고 광고로 버는 것과 정반대로, Mercor 는 사람의 시간이 곧 원가이자 상품이다. 그래서 계약 · 시간 기록 · 지급 같은 인력 마켓플레이스의 뼈대가 모델 평가 인프라만큼 중요하다.\n\n**요금** — 고객 단가는 공개하지 않았다(영업 계약). 공개된 것은 원가 쪽이다: 전문가 공고 시급은 분야별 40~140 달러이고 일부 공고는 시간당 100 · 130 달러나 과제당 400 달러다. 하루 300 만 달러 이상을 전문가에게 지급한다(2026 년 5 월). 2026 년 11 월 시리즈 D 로 7 억 5 천만 달러(기업가치 200 억 달러)를 받았다.",
+  "products": [
+    "전문가 마켓플레이스(work.mercor.com)",
+    "Studio(과제 작성 · 평가 플랫폼)",
+    "APEX 벤치마크",
+    "Mercor Safety Index",
+    "기업용 평가 · 후학습"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "AI 연구소 대상 전문가 데이터 · 평가",
+      "how": "전문가가 만든 과제 · 채점표 · 평가 실행을 프런티어 연구소에 납품. 단가 비공개. 원가인 전문가 시급은 40~140 달러.",
+      "amount": "단가 비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Organizing human intelligence for the entire economy (Series D)",
+          "url": "https://www.mercor.com/blog/series-d/",
+          "publisher": "Mercor",
+          "date": "2026-11-10",
+          "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+        },
+        {
+          "title": "Mercor — Explore opportunities",
+          "url": "https://work.mercor.com/explore",
+          "publisher": "Mercor",
+          "date": "2026-12-23",
+          "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+        }
+      ]
+    },
+    {
+      "name": "기업 대상 평가 · 후학습",
+      "how": "기업의 실제 업무로 맞춤 평가를 만들고, 오픈 모델을 기업 용도에 맞게 후학습. 단가 비공개.",
+      "amount": "단가 비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Organizing human intelligence for the entire economy (Series D)",
+          "url": "https://www.mercor.com/blog/series-d/",
+          "publisher": "Mercor",
+          "date": "2026-11-10",
+          "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "전문가 한 시간이 모델 평가가 되기까지",
+    "question": "Mercor 의 두 도메인은 어디서 맞물리나?",
+    "code": "flowchart LR\n  subgraph A[\"인력 마켓플레이스\"]\n    L[\"<b>공고</b>\"] --> AI[\"<b>AI 면접</b>\"]\n    AI --> CT[\"<b>Contracts</b>\"]:::accent\n    CT --> PAY[\"<b>주간 지급</b>\"]\n  end\n  subgraph B[\"평가\"]\n    ST[\"<b>Studio 과제 작성</b>\"] --> SCH[\"<b>평가 스케줄러</b>\"]\n    SCH --> SC[\"<b>채점 · 벤치마크</b>\"]\n  end\n  CT -->|\"전문가 투입\"| ST\n  SC -->|\"납품\"| CUS[\"<b>연구소 · 기업</b>\"]"
+  },
+  "signature": {
+    "name": "전문가 시간을 믿을 만한 평가로 바꾸는 파이프라인 — 계약 장부와 평가 스케줄러",
+    "what": "돈은 전문가가 만든 과제가 고객에게 납품될 때 생긴다. 그 앞에는 수백만 명을 뽑고 계약하고 매주 지급하는 Contracts 가 있고, 뒤에는 그 과제를 수백 개 모델로 실제로 돌려 보는 평가 스케줄러가 있다. 둘 다 규모가 10 배로 뛰는 순간 무너졌고, 회사는 두 번 모두 기존 구조를 얼리고 그 위에 비동기 · 큐 층을 얹는 방식으로 풀었다.",
+    "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터",
+    "proof": [
+      {
+        "text": "평가 실행 주 250 만 건 · 241 개 모델, 바쁜 레인 처리량 6~20 배",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we 20x LLM eval throughput",
+            "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+            "publisher": "Mercor",
+            "date": "2026-09-30",
+            "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+          }
+        ]
+      },
+      {
+        "text": "Contracts 처리 능력 1 만 배 이상, 신뢰성 75 배, 하루 300 만 달러 이상 지급",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When volume grew 10x in a month and we had one week to fix it",
+            "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+            "publisher": "Mercor",
+            "date": "2026-05-22",
+            "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+          }
+        ]
+      },
+      {
+        "text": "고객 단가 · 매출은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "비동기 멱등 핸들러",
+        "detail": "EventExecution",
+        "domain": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스"
+      },
+      {
+        "name": "작업 단위 큐 + 적응형 한도",
+        "detail": "게이트웨이 대기열 깊이",
+        "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터"
+      },
+      {
+        "name": "치명 기준 루브릭",
+        "detail": "APEX-Agents Pro",
+        "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터"
+      },
+      {
+        "name": "AI 면접",
+        "detail": "첫 관문 자동화",
+        "domain": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스"
+      }
+    ],
+    "point": "= 사람의 시간을 파는 회사도, 결국 그 시간을 재고 나르는 시스템이 상품의 품질을 정한다."
+  },
+  "money_chain": [
+    {
+      "domain": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스",
+      "problem": "계약 수가 한 달에 9 배, 동기 호출 시스템이 시간 초과 · 부분 성공",
+      "solution": "비동기 멱등 핸들러 · 플래그 전환 · 세 층 동등성",
+      "change": "처리 능력 1 만 배, 엔지니어 유지보수 시간 60% → 거의 0",
+      "revenue": "전문가 투입 속도 ↑ → 납품 ↑",
+      "stream": "AI 연구소 대상 전문가 데이터 · 평가",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "When volume grew 10x in a month and we had one week to fix it",
+          "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+          "publisher": "Mercor",
+          "date": "2026-05-22",
+          "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+        }
+      ]
+    },
+    {
+      "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터",
+      "problem": "평가 작업이 시간의 82% 를 컨테이너 대기에 쓴다",
+      "solution": "작업 단위 스케줄러 · 공정 배정 · 치명 기준 벤치마크",
+      "change": "같은 공급사 용량으로 처리량 6~20 배, 작은 납품이 큰 배치에 묻히지 않음",
+      "revenue": "평가 납품 ↑ · 기업 평가 상품의 근거",
+      "stream": "기업 대상 평가 · 후학습",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we 20x LLM eval throughput",
+          "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+          "publisher": "Mercor",
+          "date": "2026-09-30",
+          "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+        },
+        {
+          "title": "Introducing APEX-Agents Pro",
+          "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+          "publisher": "Mercor",
+          "date": "2026-12-17",
+          "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+        },
+        {
+          "title": "Organizing human intelligence for the entire economy (Series D)",
+          "url": "https://www.mercor.com/blog/series-d/",
+          "publisher": "Mercor",
+          "date": "2026-11-10",
+          "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스",
+      "why": "AI 면접 · 계약 · 시간 기록 · 지급은 한 전문가가 들어와 돈을 받기까지의 한 줄이다. 지급 서비스는 Contracts 를 원천으로 읽으므로 따로 떼지 않고 같은 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "비동기 멱등 핸들러 틀(EventExecution)",
+          "solves": "외부 업체 장애 · 재시도 · 중복이 계약 상태를 깨뜨리는 문제",
+          "limits": "재작성 범위 밖의 경로에는 알려진 문제가 남아 있다고 회사가 밝혔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "When volume grew 10x in a month and we had one week to fix it",
+              "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+              "publisher": "Mercor",
+              "date": "2026-05-22",
+              "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+            }
+          ]
+        },
+        {
+          "tech": "Stripe Connect · Wise 주간 지급",
+          "solves": "여러 나라 전문가에게 USD 계약으로 지급",
+          "limits": "업체 규칙(첫 지급 7 일 보류 등)을 그대로 따른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Payments | Mercor Talent Docs",
+              "url": "https://talent.docs.mercor.com/how-to/payments.md",
+              "publisher": "Mercor",
+              "date": "",
+              "summary": "시급 전문가에게 매주 수요일(PST) 지급, 지난주(토~금, 인도 표준시 기준) 분. 계약은 모두 USD, Stripe Connect 가 기본이고 미지원 국가는 Wise."
+            },
+            {
+              "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+              "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+              "publisher": "Mercor",
+              "date": "",
+              "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "contracts-rewrite",
+        "hiring-payout"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercor/hire-request.webp",
+          "caption": "**고용 요청 하나가 건드리던 것** — 회사 규칙 · 자격 · 추천 · 신원조회 · 권한 · 지급 준비와 외부 업체까지 한 번에 동기로 불러 건당 약 100 초가 걸렸다",
+          "source": {
+            "title": "When volume grew 10x in a month and we had one week to fix it",
+            "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+            "publisher": "Mercor",
+            "date": "2026-05-22",
+            "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+          }
+        },
+        {
+          "src": "/reveng/img/mercor/contracts-architecture.webp",
+          "caption": "**새 구조** — 화면 층 → 변환 → 데이터 조회 → 검증 → 이벤트 시스템 → 작은 작업 단위 핸들러로 흩어진다",
+          "source": {
+            "title": "When volume grew 10x in a month and we had one week to fix it",
+            "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+            "publisher": "Mercor",
+            "date": "2026-05-22",
+            "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공고 · 지원 · 계약 세 테이블과 상태 머신부터",
+          "계약 변경의 부수 효과(메일 · 권한)를 작업 큐로 떼고, 작업마다 '이미 했나' 확인",
+          "주 단위 시간 기록 · 승인 화면",
+          "Stripe Connect 로 주간 지급",
+          "AI 면접 · 화면 캡처 시간 검증 · 다국가 지급은 뺀다"
+        ],
+        "needs": [
+          "Postgres",
+          "작업 큐(예: Celery · BullMQ)",
+          "Stripe Connect",
+          "기능 플래그"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "숨고가 AI 포트폴리오로 전문가·고객을 매칭하고 크라우드웍스가 라벨링 인력을 쓰지만, 전문가를 뽑아 계약하고 매주 지급하는 AI 학습용 인력 마켓과는 다르다.",
+          "examples": [
+            "숨고",
+            "크라우드웍스"
+          ]
+        },
+        "decide": [
+          "주 경계 시간대",
+          "시간 검증 방법",
+          "추천 보상 비율"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터",
+      "why": "평가 스케줄러와 APEX 벤치마크는 전문가가 Studio 에서 만든 과제를 모델에게 실제로 풀려 보고 채점하는 같은 과정의 두 면이다. 하나는 실행 용량, 하나는 채점 기준이므로 한 경계로 둔다. SRE 에이전트 오프라인 평가도 같은 방법이지만 사내 운영 사례라 출처로만 쓴다.",
+      "tech": [
+        {
+          "tech": "작업 단위 큐 + 적응형 동시 한도",
+          "solves": "컨테이너 대기 · 큰 배치의 독점",
+          "limits": "신호가 게이트웨이 대기열 깊이 하나뿐이고 게이트웨이 한도는 아직 손으로 설정한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we 20x LLM eval throughput",
+              "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+              "publisher": "Mercor",
+              "date": "2026-09-30",
+              "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+            }
+          ]
+        },
+        {
+          "tech": "치명 기준 루브릭",
+          "solves": "부분 점수가 쓸 수 없는 결과를 부풀리는 문제",
+          "limits": "전문가 판단 기준이 섞여 채점의 일부가 사람에 기댄다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing APEX-Agents Pro",
+              "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+              "publisher": "Mercor",
+              "date": "2026-12-17",
+              "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "eval-scheduler",
+        "apex-agents-pro"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercor/time-waiting.webp",
+          "caption": "**궤적의 시간이 어디로 갔나** — 최대 부하 p90 에서 궤적은 82%, 채점은 75% 를 컨테이너 대기에 썼다",
+          "source": {
+            "title": "How we 20x LLM eval throughput",
+            "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+            "publisher": "Mercor",
+            "date": "2026-09-30",
+            "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+          }
+        },
+        {
+          "src": "/reveng/img/mercor/compute-scheduler.webp",
+          "caption": "**새 스케줄러** — Postgres 큐를 10 초마다 읽고 게이트웨이 대기열 깊이를 받아 전역 작업자 풀에 배정한다",
+          "source": {
+            "title": "How we 20x LLM eval throughput",
+            "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+            "publisher": "Mercor",
+            "date": "2026-09-30",
+            "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+          }
+        },
+        {
+          "src": "/reveng/img/mercor/admission-rules.webp",
+          "caption": "**빈자리 나누기** — 우선순위 티어(80%) → 프로젝트 교대 → 오래된 순",
+          "source": {
+            "title": "How we 20x LLM eval throughput",
+            "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+            "publisher": "Mercor",
+            "date": "2026-09-30",
+            "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+          }
+        },
+        {
+          "src": "/reveng/img/mercor/critical-criteria.webp",
+          "caption": "**치명 기준의 효과** — 23 개 기준 중 20 개를 맞힌 실행은 87%, 19 개를 맞혔지만 치명 기준 하나를 놓친 실행은 0%",
+          "source": {
+            "title": "Introducing APEX-Agents Pro",
+            "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+            "publisher": "Mercor",
+            "date": "2026-12-17",
+            "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "과제 · 실행 · 채점 결과 테이블",
+          "실행 요청을 큐에 쌓고 모델별 동시 한도로 꺼내는 작업자",
+          "작은 루브릭(치명 기준 표시)으로 결과 채점",
+          "점수와 실행당 비용을 함께 보여 주는 표",
+          "241 개 모델 · 자동 한도 조절 · 비공개 과적합 세트는 뺀다"
+        ],
+        "needs": [
+          "Postgres",
+          "Docker",
+          "LLM API",
+          "작업 큐"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "플리토가 AI 에이전트 실무 평가 시장에 진출해 빅테크를 노리고, 크라우드웍스가 맞춤형 AI 데이터를 공급한다.",
+          "examples": [
+            "플리토",
+            "크라우드웍스"
+          ]
+        },
+        "decide": [
+          "치명 기준을 누가 정하나",
+          "동시 한도의 시작값",
+          "공개 · 비공개 과제 비율"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "contracts-rewrite",
+      "name": "Contracts — 모든 고용이 지나가는 관문을 일주일 만에 다시 쓰다",
+      "short": "계약 서비스",
+      "domain": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "전문가 고용 · 연장 · 이전 · 조건 변경이 전부 Contracts 를 지나고, 지급 서비스는 여기서 누구에게 얼마를 언제 줄지를 읽는다. 2025 년 8 월 계약 수가 한 달 만에 9 배로 뛰자, 운영팀은 제안을 보내 놓고 5 분을 기다리다 화면이 끊기고 같은 요청을 다시 눌렀다. 전문가는 자기가 고용됐는지 모르고, 고객사는 변경이 반영됐는지 몰랐다. 이 회사의 매출은 전문가 시간이므로, 계약이 멈추면 매출이 멈춘다.",
+        "metrics": [
+          {
+            "label": "처리 능력",
+            "value": "동시 20~50 건 · 건당 약 100 초 → 1 만 배 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "label": "신뢰성",
+            "value": "75 배 이상 개선, 실패율 0.4% 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "label": "유지보수에 쓰던 엔지니어 시간",
+            "value": "60% 이상 → 거의 0",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "label": "지급 규모",
+            "value": "하루 300 만 달러 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 이틀",
+          "thought": "제품 코드를 한 줄도 쓰지 않고 엔드포인트마다 공통 패턴과 외부 의존성을 정리했다. 각 외부 서비스가 죽으면 무슨 일이 생기는지부터 따져 본 것이 설계를 정했다고 글에서 밝힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "제약을 확인했을 때",
+          "thought": "Kafka 이전이 진행 중이었고 Temporal 은 없었으며 프런트엔드 API 계약은 바꿀 수 없었다. 흔한 해법(워크플로 엔진 도입)이 막혀 있어서 더 가벼운 자체 실행 틀을 택했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "계약",
+            "what": "회사와 전문가 사이의 관계 — 지급 조건 · 권한 · 자격."
+          },
+          {
+            "name": "작업(operation)",
+            "what": "고용 · 연장 · 수정 · 이전 · 해지 요청."
+          },
+          {
+            "name": "부수 효과 핸들러",
+            "what": "IAM 권한 · 추천 귀속 · 신원조회 · 온보딩 · 시간 기록 · 지급 준비 같은 뒷일 하나."
+          },
+          {
+            "name": "실행 결과",
+            "what": "ok · fail · skip 과 재시도 일정."
+          }
+        ],
+        "invariants": [
+          "모든 핸들러는 실행 전에 이미 했는지 확인한다(멱등).",
+          "API 가 돌려준 상태 · DB 에 남은 상태 · 외부 업체가 받은 호출이 서로 같아야 정답이다.",
+          "실패를 성공으로 응답하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "API 층에서 요청을 받고 즉시 응답(약 100ms)",
+            "why": "화면이 기다리지 않는다."
+          },
+          {
+            "step": "검증 층",
+            "why": "잘못된 요청을 DB 앞에서 막는다."
+          },
+          {
+            "step": "DB 쓰기(평균 O(1))",
+            "why": "핵심 상태만 동기로."
+          },
+          {
+            "step": "부수 효과를 이벤트로 흩뿌려 핸들러가 비동기로 처리",
+            "why": "외부 업체 장애가 요청을 붙잡지 않게."
+          },
+          {
+            "step": "핸들러마다 should_execute → execute → ok · fail · skip, 실패면 재시도 예약",
+            "why": "중복 · 재전송을 같은 길로 흡수."
+          },
+          {
+            "step": "모든 결과 · 시간 · 재시도 이력을 자동으로 기록해 대시보드에",
+            "why": "부분 성공 상태를 볼 수 있게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "부수 효과를 동기로 둘까, 비동기로 뗄까?",
+            "chosen": "핵심 쓰기만 동기, 나머지는 전부 비동기 핸들러",
+            "alternatives": [
+              "한 요청 안에서 모든 내부 · 외부 호출"
+            ],
+            "tradeoff": "요청은 빨리 끝나지만, 뒷일이 끝났는지는 따로 추적해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "중복 실행을 누가 막나?",
+            "chosen": "핸들러 기반 클래스의 should_execute 에서 이미 했는지 확인",
+            "alternatives": [
+              "큐 · 업체 쪽 중복 제거에 의존"
+            ],
+            "tradeoff": "모든 핸들러가 '했는지'를 판정할 상태를 가져야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "워크플로 엔진을 들일까?",
+            "chosen": "자체 EventExecution 틀(메서드 두 개)",
+            "alternatives": [
+              "Temporal 같은 워크플로 엔진"
+            ],
+            "tradeoff": "재시도 · 관측을 직접 만들어야 했다. 대신 이전 중이던 Kafka 와 충돌하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "관측을 어떻게 붙이나?",
+            "chosen": "기반 클래스가 결과 · 시간 · 재시도 · 식별 맥락을 자동 기록",
+            "alternatives": [
+              "핸들러마다 로그 · 지표를 나중에"
+            ],
+            "tradeoff": "틀을 벗어난 코드는 관측되지 않는다 — 틀 안에 들어오게 강제해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "범위를 어디까지?",
+            "chosen": "DB 스키마 · 프런트 API 계약을 얼리고 애플리케이션 층만",
+            "alternatives": [
+              "스키마 · API 도 함께 정리"
+            ],
+            "tradeoff": "옛 구조의 어색함을 그대로 물려받는다. 대신 협업 이전이 필요 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 바꿔 끼우나?",
+            "chosen": "엔드포인트마다 route_to_api 데코레이터 — 회사 · 사용자 · 프로젝트별 플래그, 새 코드가 실패하면 옛 코드로 폴백",
+            "alternatives": [
+              "한 번에 전환"
+            ],
+            "tradeoff": "두 경로를 한동안 함께 유지해야 한다. 되돌리기는 플래그 하나.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "question": "정답을 무엇으로 정하나?",
+            "chosen": "요청을 두 경로로 재생해 API 응답 · DB 상태 · 업체 호출 세 층을 비교",
+            "alternatives": [
+              "API 응답만 비교"
+            ],
+            "tradeoff": "재생 도구를 따로 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "MongoDB",
+            "role": "계약 상태(연결 풀 고갈이 옛 병목)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "tech": "EventExecution(자체)",
+            "role": "멱등 · 재시도 · 관측이 내장된 비동기 핸들러 틀",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "tech": "기능 플래그 라우팅",
+            "role": "점진 전환 · 폴백",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          },
+          {
+            "tech": "Kafka(이전 중)",
+            "role": "이벤트 전달",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "When volume grew 10x in a month and we had one week to fix it",
+                "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+                "publisher": "Mercor",
+                "date": "2026-05-22",
+                "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "hiring-payout",
+          "via": "계약 상태",
+          "contract": "Contracts 가 누구에게 얼마를 언제 줄지의 원천이고, 지급 서비스가 이를 읽는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청은 빨리 끝나고 뒷일은 뒤에서",
+          "question": "고용 요청 하나가 어떻게 처리되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  OPS[\"<b>운영팀 · 고객 요청</b>\"] --> API[\"<b>API</b>\"]\n  API --> VAL[\"<b>검증</b>\"]\n  VAL --> DB[\"<b>DB 쓰기</b>\"]\n  DB --> EV[\"<b>이벤트</b>\"]:::accent\n  API -->|\"약 100ms 응답\"| OPS\n  EV --> H1[\"<b>권한 · 온보딩</b>\"]\n  EV --> H2[\"<b>추천 · 신원조회</b>\"]\n  EV --> H3[\"<b>지급 준비 · 시간 기록</b>\"]"
+        },
+        {
+          "title": "핸들러 하나의 상태",
+          "question": "부수 효과는 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 판정: should_execute\n  판정 --> 건너뜀: 이미 함\n  판정 --> 실행: 아직 안 함\n  실행 --> 성공: ok\n  실행 --> 재시도대기: fail\n  재시도대기 --> 판정: 재시도\n  성공 --> [*]\n  건너뜀 --> [*]"
+        },
+        {
+          "title": "새 코드가 넘어질 때",
+          "question": "재작성한 경로가 실패하면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> F{\"플래그 켜짐?\"}\n  F -->|\"아니오\"| OLD[\"<b>옛 코드</b>\"]\n  F -->|\"예\"| NEW[\"<b>새 코드</b>\"]\n  NEW --> E{\"예외?\"}\n  E -->|\"예\"| FB[\"<b>옛 코드로 폴백 + 기록</b>\"]:::accent\n  E -->|\"아니오\"| OK[\"<b>응답</b>\"]\n  V[\"<b>외부 업체 실패</b>\"] --> RT[\"<b>핸들러 재시도</b>\"]\n  RT -->|\"반복\"| V"
+        }
+      ],
+      "sources": [
+        {
+          "title": "When volume grew 10x in a month and we had one week to fix it",
+          "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+          "publisher": "Mercor",
+          "date": "2026-05-22",
+          "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+        }
+      ]
+    },
+    {
+      "key": "hiring-payout",
+      "name": "전문가 채용과 주급 — AI 면접에서 수요일 지급까지",
+      "short": "채용 · 지급",
+      "domain": "전문가를 뽑고 계약하고 매주 돈을 준다 — 인력 마켓플레이스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Mercor 가 파는 것은 전문가의 시간이다. 공고를 보고 들어온 사람을 빨리 걸러 계약까지 보내야 하고, 일한 시간을 믿을 만하게 재서 매주 정확히 줘야 전문가가 떠나지 않는다. 네트워크가 500 만 명을 넘으므로 사람 면접관으로는 첫 관문을 감당할 수 없다. 앞서 본 Contracts 가 이 흐름의 가운데 있는 장부라면, 이 기능은 그 앞의 입구와 뒤의 출구다.",
+        "metrics": [
+          {
+            "label": "전문가 네트워크",
+            "value": "500 만 명 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Organizing human intelligence for the entire economy (Series D)",
+                "url": "https://www.mercor.com/blog/series-d/",
+                "publisher": "Mercor",
+                "date": "2026-11-10",
+                "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+              }
+            ]
+          },
+          {
+            "label": "공고 시급",
+            "value": "40~140 달러(분야별), 일부 100 · 130 달러",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mercor — Explore opportunities",
+                "url": "https://work.mercor.com/explore",
+                "publisher": "Mercor",
+                "date": "2026-12-23",
+                "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+              }
+            ]
+          },
+          {
+            "label": "AI 면접 길이",
+            "value": "보통 약 20 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Interview | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "면접 재응시를 정할 때",
+          "thought": "한 번 망친 사람에게 다시 기회를 주면 공정하지만, 무제한이면 면접이 연습장이 된다. 연습 면접은 무제한으로 따로 두고 공식 면접은 세 번, 그 횟수를 채용 담당자에게 보이게 한 것은 둘을 다 잡으려는 선택으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "지급 주기를 정할 때",
+          "thought": "전문가가 여러 나라에 흩어져 있어 '한 주'의 경계가 사람마다 다르다. 회사는 인도 표준시를 기준으로 못 박고, 미주 전문가가 금요일 오전에 넘긴 시간은 다음 주로 넘어간다고 경고문까지 붙였다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "공고(listing)",
+            "what": "분야 · 시급 또는 과제당 금액 · 추천 보상."
+          },
+          {
+            "name": "AI 면접",
+            "what": "직무별 질문, 녹취, 평가. 같은 면접은 여러 공고에 재사용."
+          },
+          {
+            "name": "제안 · 계약",
+            "what": "신원조회 · 서류 서명 · 지급 수단 설정을 거쳐 수락."
+          },
+          {
+            "name": "근무 시간",
+            "what": "Insightful 로 기록하고 화면 캡처로 확인."
+          },
+          {
+            "name": "주간 지급",
+            "what": "토~금(IST) 분을 다음 수요일(PST)에."
+          }
+        ],
+        "invariants": [
+          "계약은 모두 USD 로 매기고 현지 통화 환전은 지급 업체가 한다.",
+          "시간은 IST 주 경계에 속한다.",
+          "추천 보상은 피추천인 수입의 20%, 시급 계약은 시급의 4 배까지."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "공고에 지원 — 이력서 · 위치 · 평가",
+            "why": "분야 · 지역 자격."
+          },
+          {
+            "step": "AI 면접(약 20 분), 결과는 같은 면접을 쓰는 공고에 재사용",
+            "why": "같은 사람을 두 번 면접하지 않는다."
+          },
+          {
+            "step": "제안 수락 — 신원조회 · 서명 · 지급 수단(Stripe 또는 Wise)",
+            "why": "계약이 Contracts 에 생긴다."
+          },
+          {
+            "step": "Insightful 로 시간 기록, 금요일 IST 마감",
+            "why": "검증 가능한 시간."
+          },
+          {
+            "step": "기록 검토 → 수요일 PST 지급, 보너스 · 추천은 수 · 금 두 번",
+            "why": "주 단위 현금 흐름."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "첫 거르기를 누가 하나?",
+            "chosen": "AI 면접관이 질문 · 녹취 · 평가",
+            "alternatives": [
+              "사람 면접 · 서류 심사만"
+            ],
+            "tradeoff": "AI 면접이라는 경험 자체가 지원자에게 장벽이 된다 — 연습 면접 · 접근성 안내를 따로 둬야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Interview | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+              }
+            ]
+          },
+          {
+            "question": "같은 면접을 공고마다 볼까?",
+            "chosen": "한 번 본 면접 결과를 다른 공고에 재사용",
+            "alternatives": [
+              "공고마다 새 면접"
+            ],
+            "tradeoff": "공고별 맞춤 질문은 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Interview | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+              }
+            ]
+          },
+          {
+            "question": "재응시는?",
+            "chosen": "공식 면접 세 번, 횟수는 채용 담당자에게 공개, 연습 면접은 무제한",
+            "alternatives": [
+              "재응시 없음 · 무제한"
+            ],
+            "tradeoff": "재응시가 지원자 평가에 흔적으로 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Interview | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+              }
+            ]
+          },
+          {
+            "question": "일한 시간을 어떻게 믿나?",
+            "chosen": "Insightful 타이머 + 주기적 화면 캡처",
+            "alternatives": [
+              "자기 신고 · 결과물 기준만"
+            ],
+            "tradeoff": "전문가의 사생활 부담이 크고, 앱을 깔아야 일할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+              }
+            ]
+          },
+          {
+            "question": "주 경계를 어디로?",
+            "chosen": "인도 표준시 토~금 하나로 고정",
+            "alternatives": [
+              "전문가 현지 시간"
+            ],
+            "tradeoff": "미주 전문가는 금요일 오전 이후 시간을 다음 주로 넘겨 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+              }
+            ]
+          },
+          {
+            "question": "전 세계 지급을 어떻게?",
+            "chosen": "Stripe Connect 기본, 미지원 국가는 Wise, 계약은 USD",
+            "alternatives": [
+              "자체 송금 · 나라별 은행"
+            ],
+            "tradeoff": "Stripe 첫 지급 7 일 보류 같은 업체 규칙을 그대로 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Payments | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/how-to/payments.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시급 전문가에게 매주 수요일(PST) 지급, 지난주(토~금, 인도 표준시 기준) 분. 계약은 모두 USD, Stripe Connect 가 기본이고 미지원 국가는 Wise."
+              },
+              {
+                "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+              }
+            ]
+          },
+          {
+            "question": "사람을 어떻게 더 모으나?",
+            "chosen": "추천인에게 피추천인 수입의 20%(시급의 4 배까지)",
+            "alternatives": [
+              "광고 · 채용 대행"
+            ],
+            "tradeoff": "추천 보상이 전문가 원가에 얹힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Referral Policy and FAQs | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/policies/referrals.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "추천인은 추천한 전문가 수입의 20% 를 받되 시급 계약은 시급의 4 배까지. 일회성 지급 공고는 제외."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "AI 면접관(모델 비공개)",
+            "role": "지원자 평가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Interview | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+              }
+            ]
+          },
+          {
+            "tech": "Insightful",
+            "role": "시간 기록 · 화면 캡처",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+              }
+            ]
+          },
+          {
+            "tech": "Stripe Connect · Wise",
+            "role": "주간 지급",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Payments | Mercor Talent Docs",
+                "url": "https://talent.docs.mercor.com/how-to/payments.md",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "시급 전문가에게 매주 수요일(PST) 지급, 지난주(토~금, 인도 표준시 기준) 분. 계약은 모두 USD, Stripe Connect 가 기본이고 미지원 국가는 Wise."
+              }
+            ]
+          },
+          {
+            "tech": "Melvin(이메일 AI 비서)",
+            "role": "지급 · 계약 문의 응대",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mercor Talent Docs index (llms.txt)",
+                "url": "https://talent.docs.mercor.com/llms.txt",
+                "publisher": "Mercor",
+                "date": "",
+                "summary": "전문가용 도움말 목차 — 이메일 기반 AI 지원 비서 Melvin, Insightful 시간 기록, Stripe · Wise 지급 국가 안내 등."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "contracts-rewrite",
+          "via": "제안 수락 → 계약",
+          "contract": "수락한 제안이 Contracts 의 계약이 되고, 지급은 그 계약의 조건을 따른다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "apex-agents-pro",
+          "via": "전문가",
+          "contract": "뽑힌 전문가가 과제 · 세계 · 루브릭을 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "공고에서 수요일 지급까지",
+          "question": "전문가 한 명이 어떤 순서로 돈을 받게 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  L[\"<b>공고</b><br/>• 시급 40~140 달러\"]:::list --> AI[\"<b>AI 면접</b><br/>• 약 20 분<br/>• 결과 재사용\"]:::list\n  AI --> OF[\"<b>제안 수락</b><br/>• 신원조회 · 서명<br/>• Stripe · Wise\"]:::list\n  OF --> CT[\"<b>Contracts</b>\"]\n  CT --> TT[\"<b>Insightful 시간 기록</b>\"]\n  TT --> CUT[\"<b>금요일 IST 마감</b>\"]\n  CUT --> PAY[\"<b>수요일 PST 지급</b>\"]:::accent\n  REF[\"<b>추천인</b>\"]:::quiet -.->|\"20%\"| PAY"
+        },
+        {
+          "title": "시간이 이번 주에 안 들어갈 때",
+          "question": "기록한 시간이 지급에서 빠지거나 늦어지는 길은?",
+          "kind": "failure",
+          "code": "flowchart TD\n  H[\"<b>기록한 시간</b>\"] --> B{\"IST 금요일 마감 전?\"}\n  B -->|\"아니오\"| NX[\"<b>다음 주 지급으로</b>\"]\n  B -->|\"예\"| RV{\"검토에서 문제?\"}\n  RV -->|\"예\"| FIX[\"<b>해결 후 지급</b>\"]:::accent\n  RV -->|\"아니오\"| P[\"<b>수요일 지급</b>\"]\n  P --> F{\"Stripe 첫 지급?\"}\n  F -->|\"예\"| HOLD[\"<b>7 일 보류</b>\"]\n  F -->|\"아니오\"| BANK[\"<b>은행</b>\"]\n  FIX --> P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "AI Interview | Mercor Talent Docs",
+          "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+          "publisher": "Mercor",
+          "date": "",
+          "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+        },
+        {
+          "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+          "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+          "publisher": "Mercor",
+          "date": "",
+          "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+        },
+        {
+          "title": "Payments | Mercor Talent Docs",
+          "url": "https://talent.docs.mercor.com/how-to/payments.md",
+          "publisher": "Mercor",
+          "date": "",
+          "summary": "시급 전문가에게 매주 수요일(PST) 지급, 지난주(토~금, 인도 표준시 기준) 분. 계약은 모두 USD, Stripe Connect 가 기본이고 미지원 국가는 Wise."
+        },
+        {
+          "title": "Referral Policy and FAQs | Mercor Talent Docs",
+          "url": "https://talent.docs.mercor.com/policies/referrals.md",
+          "publisher": "Mercor",
+          "date": "",
+          "summary": "추천인은 추천한 전문가 수입의 20% 를 받되 시급 계약은 시급의 4 배까지. 일회성 지급 공고는 제외."
+        },
+        {
+          "title": "Mercor — Explore opportunities",
+          "url": "https://work.mercor.com/explore",
+          "publisher": "Mercor",
+          "date": "2026-12-23",
+          "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+        }
+      ]
+    },
+    {
+      "key": "eval-scheduler",
+      "name": "평가 스케줄러 — 컨테이너를 잡기 전에 줄을 세운다",
+      "short": "평가 스케줄러",
+      "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "전문가가 만든 과제가 얼마나 어려운지는 여러 모델에게 실제로 풀려 봐야 안다. 실행이 늦어지면 과제 납품이 늦어지고, 고객의 작은 납품 건이 큰 실험 배치 뒤에 묻힌다. 원인을 찾아보니 모델 공급사의 속도 제한이 아니라 작업이 컨테이너를 기다리는 시간이었다. 앞서 본 Intercom 이 LLM 호출 지연을 병렬 분할로 줄였다면, Mercor 는 호출이 아니라 작업 단위에서 줄을 세웠다.",
+        "metrics": [
+          {
+            "label": "평가 실행량",
+            "value": "주 250 만 건 이상, 241 개 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "label": "대기 비중(p90)",
+            "value": "궤적 시간의 82% · 채점 시간의 75% 가 컨테이너 대기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "바쁜 6 개 레인이 기존 상한의 6~20 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "느려진 원인을 찾을 때",
+          "thought": "처음에는 공급사 속도 제한에 걸렸다고 가정했다. 지표를 보니 오류도 제한도 아니고, 작업이 시작되기 전 대기에서 시간이 다 사라지고 있었다고 글에서 밝힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "모델별 전용 레인을 늘려 가던 때",
+          "thought": "트래픽이 몰리는 모델마다 전체 상한에서 몫을 떼어 줬더니, 레인이 늘수록 각 레인의 천장이 낮아졌다. 한 모델에 몰릴 땐 전부를, 흩어질 땐 고르게 쓰는 구조가 필요했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "배치",
+            "what": "수천 개 평가를 한 번에 낸 묶음."
+          },
+          {
+            "name": "작업(job)",
+            "what": "모델 하나가 과제 하나를 자기 컨테이너 안에서 끝까지 푸는 실행."
+          },
+          {
+            "name": "LLM 게이트웨이",
+            "what": "공급사 앞에서 모델별 큐로 호출 속도를 조절."
+          },
+          {
+            "name": "레인",
+            "what": "모델별 동시 작업 한도."
+          },
+          {
+            "name": "우선순위",
+            "what": "계정 → 프로젝트 → 배치로 물려받는 티어."
+          }
+        ],
+        "invariants": [
+          "작업은 컨테이너를 잡기 전에 기다린다 — 기다리는 동안 비용이 들지 않는다.",
+          "같은 티어 안에서는 작업 수가 많다고 먼저 가지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "배치를 내면 작업이 Postgres 큐에 '대기'로 쌓인다",
+            "why": "한꺼번에 컨테이너를 잡지 않는다."
+          },
+          {
+            "step": "10 초마다 스케줄러가 한 번 돈다",
+            "why": "주기적으로 다시 판단."
+          },
+          {
+            "step": "모델별 게이트웨이 대기열 깊이를 읽어 동시 작업 한도를 한 단계 올리거나 내린다",
+            "why": "공급사를 바쁘게 하되 밀리게 하지 않는다."
+          },
+          {
+            "step": "남은 자리를 티어(80%) → 프로젝트 교대 → 오래된 순으로 나눈다",
+            "why": "작은 납품이 큰 배치 뒤에 묻히지 않게."
+          },
+          {
+            "step": "작업이 전역 작업자 풀에서 컨테이너를 잡고 모델 · 도구 루프를 돈다",
+            "why": "레인 구분 없이 전체 용량을 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어느 층에서 줄을 세우나?",
+            "chosen": "LLM 호출이 아니라 작업 단위, 컨테이너를 잡기 전",
+            "alternatives": [
+              "게이트웨이 큐만"
+            ],
+            "tradeoff": "큐와 스케줄러라는 층이 하나 더 생긴다. 게이트웨이는 그대로 둔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "question": "모델별 한도를 어떻게 정하나?",
+            "chosen": "게이트웨이 대기열 깊이에 따라 자동 증감",
+            "alternatives": [
+              "사람이 고정 값으로"
+            ],
+            "tradeoff": "한 신호에만 기대므로, 게이트웨이 쪽 한도는 여전히 손으로 설정한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "question": "레인을 고정으로 나눌까?",
+            "chosen": "전역 작업자 풀 + 모델별 동적 한도",
+            "alternatives": [
+              "모델별 전용 고정 레인"
+            ],
+            "tradeoff": "풀이 공유되므로 한 모델의 급증이 다른 모델 몫을 잠시 줄일 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "question": "급한 일을 어떻게 앞세우나?",
+            "chosen": "가중 티어 — 한 티어가 남은 자리의 80% 를 가져간다",
+            "alternatives": [
+              "절대 우선순위"
+            ],
+            "tradeoff": "급한 일이 100% 를 못 가져간다. 대신 낮은 티어가 멈추지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "question": "큰 배치와 작은 배치를 어떻게?",
+            "chosen": "티어 안에서 프로젝트가 한 작업씩 번갈아",
+            "alternatives": [
+              "먼저 온 순서"
+            ],
+            "tradeoff": "5 만 건 배치는 더 오래 걸린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "question": "우선순위를 어디에 매기나?",
+            "chosen": "계정에서 프로젝트 · 배치로 물려받기",
+            "alternatives": [
+              "배치마다 따로"
+            ],
+            "tradeoff": "계정 하나를 올리면 그 아래가 전부 올라간다 — 세밀한 조정은 덜 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Postgres 작업 큐",
+            "role": "대기 작업 · 상태",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "tech": "Compute Scheduler(10 초 주기)",
+            "role": "한도 · 배정 결정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "tech": "LLM 게이트웨이",
+            "role": "모델별 호출 큐 · 대기열 깊이 신호",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "tech": "격리 컨테이너",
+            "role": "작업마다 샌드박스",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "apex-agents-pro",
+          "via": "평가 실행",
+          "contract": "벤치마크 · 과제 난이도 측정이 이 스케줄러 위에서 돈다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "스케줄러가 끼어든 자리",
+          "question": "작업은 언제 컨테이너를 잡나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>배치</b>\"] --> Q[\"<b>Postgres 대기 큐</b>\"]\n  S[\"<b>Compute Scheduler</b><br/>• 10 초마다\"]:::list --> Q\n  GW[\"<b>LLM 게이트웨이</b>\"] -->|\"대기열 깊이\"| S\n  S --> POOL[\"<b>전역 작업자 풀</b>\"]:::accent\n  POOL --> GW\n  GW --> P[\"<b>모델 공급사</b>\"]"
+        },
+        {
+          "title": "한도가 스스로 맞춰지는 방식",
+          "question": "모델별 동시 작업 수는 어떻게 움직이나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 유지\n  유지 --> 올림: 대기열 얕음 + 대기 작업 있음\n  올림 --> 유지\n  유지 --> 내림: 대기열이 목표 초과\n  내림 --> 유지"
+        },
+        {
+          "title": "공급사가 밀릴 때",
+          "question": "모델 쪽이 느려지면 작업은 어디서 기다리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>공급사 지연</b>\"] --> GQ[\"<b>게이트웨이 대기열 증가</b>\"]\n  GQ --> S{\"목표 초과?\"}\n  S -->|\"예\"| DOWN[\"<b>새 작업 시작 줄임</b>\"]:::accent\n  DOWN --> WAIT[\"<b>컨테이너 없이 큐에서 대기</b>\"]\n  WAIT -->|\"대기열 회복 후\"| S\n  S -->|\"아니오\"| RUN[\"<b>작업 시작</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we 20x LLM eval throughput",
+          "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+          "publisher": "Mercor",
+          "date": "2026-09-30",
+          "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+        }
+      ]
+    },
+    {
+      "key": "apex-agents-pro",
+      "name": "APEX-Agents Pro — 치명 기준 하나를 놓치면 0 점",
+      "short": "APEX 벤치마크",
+      "domain": "모델에게 실제 일을 시켜 본다 — 평가 실행과 학습 데이터",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "기업이 에이전트를 실무에 들이려면 '이 모델이 우리 일을 쓸 만하게 해내는가'를 재야 한다. 그런데 대부분의 벤치마크는 정답이 하나인 짧은 문제라 실제 업무의 함정 · 낡은 문서 · 회사 규칙을 담지 못한다. 공개 벤치마크는 Mercor 의 전문가 네트워크가 무엇을 만들 수 있는지 보여 주는 진열장이기도 하다. 앞서 본 OpenEvidence 가 오류 문항을 의사가 걸러 낸 MedQA 로 점수를 냈다면, Mercor 는 전문가가 처음부터 가상 회사와 채점표를 만든다.",
+        "metrics": [
+          {
+            "label": "과제",
+            "value": "공개 100 + 비공개 100(과적합 측정)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "label": "만든 사람",
+            "value": "전문가 250 명, 경력 중앙값 13 년",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "label": "결과",
+            "value": "최고 73.1%, 17 개 모델 중 13 개가 50% 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "점수 방식을 정할 때",
+          "thought": "23 개 기준 중 19 개를 맞혀도 핵심 숫자가 틀린 메모는 고객이 쓸 수 없다. 단순 비율은 82.6% 를 주지만 실제 가치는 0 이라는 점을 점수에 그대로 반영하기로 했다고 글에서 설명한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "공개 범위를 정할 때",
+          "thought": "과제를 전부 공개하면 모델이 그 과제에 맞춰질 수 있다. 같은 수의 비공개 과제를 남겨 둔 것은 공개 점수가 부풀었는지 확인하기 위해서다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "세계(world)",
+            "what": "업계 전문가가 꾸민 가상 회사 — 인물 · 사건 · 몇 달치 기록, 파일 약 65 개, 함정 문서 · 낡은 버전."
+          },
+          {
+            "name": "과제",
+            "what": "그 세계 안의 긴 업무. 결과는 쓸 수 있는 파일이나 업무 앱 상태 변경."
+          },
+          {
+            "name": "루브릭",
+            "what": "기계적 검사 · 치명 기준 · 전문가 판단 기준."
+          },
+          {
+            "name": "루브릭 점수",
+            "what": "충족 비율, 치명 기준을 하나라도 놓치면 0."
+          }
+        ],
+        "invariants": [
+          "치명 기준을 놓친 실행은 다른 기준을 얼마나 맞혔든 0 점이다.",
+          "비공개 과제는 공개하지 않는다 — 과적합 측정용."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "업계 전문가가 세계를 만든다",
+            "why": "현실의 함정을 심는다."
+          },
+          {
+            "step": "경력자(3 분의 1 이 임원 · 파트너급)가 긴 과제를 쓴다",
+            "why": "실무 수준."
+          },
+          {
+            "step": "전문가가 루브릭을 쓰고 치명 기준 1~3 개를 표시",
+            "why": "쓸 수 있는가의 경계."
+          },
+          {
+            "step": "모델을 같은 하네스에서 실행",
+            "why": "비교 가능."
+          },
+          {
+            "step": "루브릭으로 채점, 점수를 비용 · 토큰과 함께 공개",
+            "why": "경제적 가치는 비용과 함께 봐야 한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "짧은 문제로 잴까, 업무 세계로 잴까?",
+            "chosen": "전문가가 꾸민 가상 회사 안의 긴 과제",
+            "alternatives": [
+              "정답 하나짜리 문항"
+            ],
+            "tradeoff": "과제 하나 만드는 데 전문가 시간이 많이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "question": "부분 점수를 줄까?",
+            "chosen": "치명 기준을 놓치면 0",
+            "alternatives": [
+              "충족 비율 그대로"
+            ],
+            "tradeoff": "점수가 낮고 거칠어진다. 대신 '쓸 수 있는 결과'만 센다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "question": "취향 같은 기준을 넣을까?",
+            "chosen": "전문가만 아는 암묵적 기준도 일부 포함",
+            "alternatives": [
+              "기계적 검사만"
+            ],
+            "tradeoff": "채점이 사람 판단에 기대는 부분이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "question": "전부 공개할까?",
+            "chosen": "공개 100 + 비공개 100",
+            "alternatives": [
+              "전체 공개"
+            ],
+            "tradeoff": "외부 연구자가 전체를 재현할 수는 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "question": "점수만 낼까?",
+            "chosen": "점수를 실행당 토큰 · 비용과 함께 공개",
+            "alternatives": [
+              "정확도 순위만"
+            ],
+            "tradeoff": "더 많이 생각할수록 점수는 오르지만 비용이 훨씬 빨리 늘어난다는 점이 함께 드러난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "question": "범위를 어떻게 정하나?",
+            "chosen": "O*NET · NBER 연구자와 만든 지식노동 분류(10 개 분야)",
+            "alternatives": [
+              "원래 APEX-Agents 의 세 분야"
+            ],
+            "tradeoff": "분야가 넓어져 분야별 표본은 작아진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "전문가가 만든 세계 · 과제 · 루브릭",
+            "role": "평가 데이터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          },
+          {
+            "tech": "Studio",
+            "role": "전문가가 과제를 쓰는 주석 플랫폼",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we 20x LLM eval throughput",
+                "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+                "publisher": "Mercor",
+                "date": "2026-09-30",
+                "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+              }
+            ]
+          },
+          {
+            "tech": "평가 하네스",
+            "role": "모델 실행 · 채점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing APEX-Agents Pro",
+                "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+                "publisher": "Mercor",
+                "date": "2026-12-17",
+                "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "eval-scheduler",
+          "via": "모델 실행",
+          "contract": "벤치마크 실행이 평가 스케줄러의 작업이 된다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "hiring-payout",
+          "via": "전문가 시간",
+          "contract": "과제 · 루브릭을 쓰는 전문가가 시급 계약으로 일한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "과제 하나가 점수가 되기까지",
+          "question": "전문가의 일이 어떻게 벤치마크 점수가 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  W[\"<b>세계</b><br/>• 가상 회사<br/>• 함정 문서\"]:::list --> T[\"<b>과제</b>\"]\n  T --> RB[\"<b>루브릭</b><br/>• 치명 기준<br/>• 전문가 판단\"]:::list\n  T --> RUN[\"<b>모델 실행</b>\"]\n  RUN --> G[\"<b>채점</b>\"]\n  RB --> G\n  G --> SC[\"<b>점수 + 비용</b>\"]:::accent"
+        },
+        {
+          "title": "치명 기준에서 갈리는 길",
+          "question": "점수가 0 이 되는 경우는?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>실행 결과</b>\"] --> C{\"치명 기준 모두 충족?\"}\n  C -->|\"아니오\"| Z[\"<b>0 점</b>\"]:::accent\n  C -->|\"예\"| P[\"<b>충족 비율 점수</b>\"]\n  R --> F{\"결과 파일이 있나?\"}\n  F -->|\"아니오\"| Z"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing APEX-Agents Pro",
+          "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+          "publisher": "Mercor",
+          "date": "2026-12-17",
+          "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "고객 단가 · 매출 · 전문가 시급 대비 마진은 공개되지 않았다.",
+    "AI 면접관 · Melvin · SRE 에이전트가 쓰는 모델은 공개되지 않았다.",
+    "mercor.com 본 사이트는 자동 접근이 막혀 블로그 · 전문가 공고 · 도움말 문서만 읽었다.",
+    "2026 년 12 월 보안 사고의 경위는 회사가 공개한 범위(24 시간 내 차단, 일부 프로젝트 일시 중단)까지만 적었다."
+  ],
+  "sources": [
+    {
+      "title": "Organizing human intelligence for the entire economy (Series D)",
+      "url": "https://www.mercor.com/blog/series-d/",
+      "publisher": "Mercor",
+      "date": "2026-11-10",
+      "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+    },
+    {
+      "title": "When volume grew 10x in a month and we had one week to fix it",
+      "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+      "publisher": "Mercor",
+      "date": "2026-05-22",
+      "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+    },
+    {
+      "title": "How we 20x LLM eval throughput",
+      "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+      "publisher": "Mercor",
+      "date": "2026-09-30",
+      "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+    },
+    {
+      "title": "Why Mercor is building a research team",
+      "url": "https://www.mercor.com/blog/why-mercor-is-building-a-research-team/",
+      "publisher": "Mercor",
+      "date": "2026-10-08",
+      "summary": "APEX 로 모델이 어디서 실패하는지 보고, 전문가가 그 약점 데이터를 만들고, 후학습 후 다시 잰다. Qwen3.5-397B 의 APEX-Agents Pass@1 을 16% → 27% 로 올린 후학습 가이드 공개. 전문가 시간 한 시간당 더 많은 학습 신호를 얻는 것이 과제."
+    },
+    {
+      "title": "Introducing APEX-Agents Pro",
+      "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+      "publisher": "Mercor",
+      "date": "2026-12-17",
+      "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+    },
+    {
+      "title": "Offline Evaluations in Practice: Improving Mercor's SRE Agent",
+      "url": "https://www.mercor.com/blog/offline-evaluations-sre-agent/",
+      "publisher": "Mercor",
+      "date": "2026-10-29",
+      "summary": "닫힌 장애를 오프라인 평가 과제로 만들어 SRE 에이전트 둘을 비교(같은 모델에서 0.79 대 0.55). 하나를 은퇴시키고 알림 1 건 비용 7.18 → 2.26 달러."
+    },
+    {
+      "title": "Our commitment to securing frontier AI infrastructure",
+      "url": "https://www.mercor.com/blog/our-commitment-to-securing-frontier-ai-infrastructure/",
+      "publisher": "Mercor",
+      "date": "2026-12-22",
+      "summary": "매달 수백만 달러를 들여 AI 에이전트 팀으로 매일 자사 시스템을 공격 시험. 고객 연구소별 팀을 서로 격리. Cathedral · Palo Alto Networks · Mandiant 외부 시험, 비공개 버그 바운티."
+    },
+    {
+      "title": "Update from Mercor - December 17",
+      "url": "https://www.mercor.com/blog/update-from-mercor-december-17/",
+      "publisher": "Mercor",
+      "date": "2026-12-17",
+      "summary": "보안 사고가 인프라 일부에 영향을 줬고 24 시간 안에 차단, 일부 프로젝트를 보안 검토 동안 잠시 멈춤. 중국 판매를 이달 종료."
+    },
+    {
+      "title": "Mercor — Explore opportunities",
+      "url": "https://work.mercor.com/explore",
+      "publisher": "Mercor",
+      "date": "2026-12-23",
+      "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+    },
+    {
+      "title": "Payments | Mercor Talent Docs",
+      "url": "https://talent.docs.mercor.com/how-to/payments.md",
+      "publisher": "Mercor",
+      "date": "",
+      "summary": "시급 전문가에게 매주 수요일(PST) 지급, 지난주(토~금, 인도 표준시 기준) 분. 계약은 모두 USD, Stripe Connect 가 기본이고 미지원 국가는 Wise."
+    },
+    {
+      "title": "Time Tracking & Pay Policies | Mercor Talent Docs",
+      "url": "https://talent.docs.mercor.com/policies/time-tracking-pay.md",
+      "publisher": "Mercor",
+      "date": "",
+      "summary": "시간은 Insightful 로 기록(주기적 화면 캡처로 확인). 금요일 IST 마감 → 기록 검토 → 수요일 지급. Stripe 첫 지급은 7 일 보류."
+    },
+    {
+      "title": "Referral Policy and FAQs | Mercor Talent Docs",
+      "url": "https://talent.docs.mercor.com/policies/referrals.md",
+      "publisher": "Mercor",
+      "date": "",
+      "summary": "추천인은 추천한 전문가 수입의 20% 를 받되 시급 계약은 시급의 4 배까지. 일회성 지급 공고는 제외."
+    },
+    {
+      "title": "AI Interview | Mercor Talent Docs",
+      "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+      "publisher": "Mercor",
+      "date": "",
+      "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+    },
+    {
+      "title": "Mercor Talent Docs index (llms.txt)",
+      "url": "https://talent.docs.mercor.com/llms.txt",
+      "publisher": "Mercor",
+      "date": "",
+      "summary": "전문가용 도움말 목차 — 이메일 기반 AI 지원 비서 Melvin, Insightful 시간 기록, Stripe · Wise 지급 국가 안내 등."
+    },
+    {
+      "title": "SWE-Marathon-Ext: Can AI build a whole SaaS product?",
+      "url": "https://www.mercor.com/blog/swe-marathon-ext-can-ai-build-a-whole-saas-product/",
+      "publisher": "Mercor",
+      "date": "2026-08-11",
+      "summary": "빈 작업 공간에서 SaaS 12 개를 처음부터 만들게 한 벤치마크. Harbor 하네스 위 Terminus 에이전트, 모델당 3 회. 과제는 전문가가 쓴 명세 · 정답 구현 · 두 테스트 묶음이고, 정답 구현이 세 번 모두 100% 여야 채택."
+    },
+    {
+      "title": "Mercor Safety Index (MSI)",
+      "url": "https://www.mercor.com/blog/mercor-safety-index/",
+      "publisher": "Mercor",
+      "date": "2026-12-18",
+      "summary": "오픈 웨이트 모델 17 개를 공개 안전 벤치마크 10 개(5 개 위험 영역)로 평가, 같은 호스트 · 기본 샘플링 · 모델별 조정 없음."
+    }
+  ],
+  "ai_build": {
+    "summary": "제품의 중심은 모델이 아니라 전문가와 평가 인프라다 — 평가 대상은 외부 모델 241 개이고, 면접 · 지원 · 운영 에이전트의 모델은 공개하지 않았다.",
+    "agent": {
+      "type": "평가 실행 하네스(모델 + 도구 루프, 작업마다 격리 컨테이너) + AI 면접관",
+      "loop": "과제 → 격리 컨테이너 → 모델이 도구를 쓰며 끝날 때까지 반복 → 궤적 기록 → 채점",
+      "harness": "자체(Studio · Compute Scheduler · LLM 게이트웨이). 일부 공개 벤치마크는 외부 Harbor 하네스 위 Terminus 에이전트",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How we 20x LLM eval throughput",
+          "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+          "publisher": "Mercor",
+          "date": "2026-09-30",
+          "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+        },
+        {
+          "title": "SWE-Marathon-Ext: Can AI build a whole SaaS product?",
+          "url": "https://www.mercor.com/blog/swe-marathon-ext-can-ai-build-a-whole-saas-product/",
+          "publisher": "Mercor",
+          "date": "2026-08-11",
+          "summary": "빈 작업 공간에서 SaaS 12 개를 처음부터 만들게 한 벤치마크. Harbor 하네스 위 Terminus 에이전트, 모델당 3 회. 과제는 전문가가 쓴 명세 · 정답 구현 · 두 테스트 묶음이고, 정답 구현이 세 번 모두 100% 여야 채택."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "평가 대상 모델 241 개(예: GPT-5.5 · Claude Opus 4.8)",
+        "role": "평가 실행의 대상 — 제품 답변이 아님",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we 20x LLM eval throughput",
+            "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+            "publisher": "Mercor",
+            "date": "2026-09-30",
+            "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+          }
+        ]
+      },
+      {
+        "name": "AI 면접관",
+        "role": "지원자 면접 · 평가",
+        "origin": "비공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI Interview | Mercor Talent Docs",
+            "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+            "publisher": "Mercor",
+            "date": "",
+            "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+          }
+        ]
+      },
+      {
+        "name": "Melvin",
+        "role": "전문가 대상 이메일 지원",
+        "origin": "비공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mercor Talent Docs index (llms.txt)",
+            "url": "https://talent.docs.mercor.com/llms.txt",
+            "publisher": "Mercor",
+            "date": "",
+            "summary": "전문가용 도움말 목차 — 이메일 기반 AI 지원 비서 Melvin, Insightful 시간 기록, Stripe · Wise 지급 국가 안내 등."
+          }
+        ]
+      },
+      {
+        "name": "SRE 에이전트 Medic",
+        "role": "운영 장애 알림 대응",
+        "origin": "비공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Offline Evaluations in Practice: Improving Mercor's SRE Agent",
+            "url": "https://www.mercor.com/blog/offline-evaluations-sre-agent/",
+            "publisher": "Mercor",
+            "date": "2026-10-29",
+            "summary": "닫힌 장애를 오프라인 평가 과제로 만들어 SRE 에이전트 둘을 비교(같은 모델에서 0.79 대 0.55). 하나를 은퇴시키고 알림 1 건 비용 7.18 → 2.26 달러."
+          }
+        ]
+      },
+      {
+        "name": "Qwen3.5-397B(공개 연구)",
+        "role": "회사가 공개한 후학습 연구 사례 — APEX-Agents Pass@1 16% → 27%",
+        "origin": "오픈 모델을 후학습했다고 발표",
+        "kind": "tuned",
+        "provider": "Alibaba Qwen",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Why Mercor is building a research team",
+            "url": "https://www.mercor.com/blog/why-mercor-is-building-a-research-team/",
+            "publisher": "Mercor",
+            "date": "2026-10-08",
+            "summary": "APEX 로 모델이 어디서 실패하는지 보고, 전문가가 그 약점 데이터를 만들고, 후학습 후 다시 잰다. Qwen3.5-397B 의 APEX-Agents Pass@1 을 16% → 27% 로 올린 후학습 가이드 공개. 전문가 시간 한 시간당 더 많은 학습 신호를 얻는 것이 과제."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공고 · 계약 · 지급의 상태 머신을 먼저 단단히 만든다",
+      "평가 실행은 작업 큐 + 격리 컨테이너로 시작한다",
+      "채점표에 '쓸 수 없는 결과' 기준을 먼저 정한다",
+      "실행량이 늘면 호출 큐보다 위, 작업 단위에서 줄을 세운다"
+    ],
+    "process": {
+      "summary": "전문가를 AI 면접으로 뽑고 → 전문가가 과제 · 채점표를 쓰고 → 정답 구현으로 과제를 검증한 뒤 → 여러 모델로 실행 · 채점해 → 결과를 공개하거나 고객에게 납품한다.",
+      "kind": "데이터 · 평가 회사",
+      "steps": [
+        {
+          "name": "전문가 선발",
+          "what": "AI 면접(약 20 분)과 공고별 자격",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI Interview | Mercor Talent Docs",
+              "url": "https://talent.docs.mercor.com/support/ai-interview.md",
+              "publisher": "Mercor",
+              "date": "",
+              "summary": "AI 면접관이 직무별 질문을 하고 녹취를 남겨 평가, 보통 20 분. 같은 면접은 한 번이면 다른 공고에 재사용. 공식 면접은 세 번까지 다시 볼 수 있고 횟수는 채용 담당자에게 보인다."
+            }
+          ]
+        },
+        {
+          "name": "과제 · 채점표 작성",
+          "what": "전문가가 Studio 에서 세계 · 과제 · 루브릭을 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we 20x LLM eval throughput",
+              "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+              "publisher": "Mercor",
+              "date": "2026-09-30",
+              "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+            },
+            {
+              "title": "Introducing APEX-Agents Pro",
+              "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+              "publisher": "Mercor",
+              "date": "2026-12-17",
+              "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+            }
+          ]
+        },
+        {
+          "name": "과제 검증",
+          "what": "정답 구현이 같은 하네스에서 세 번 모두 100% 여야 과제로 채택",
+          "gate": "정답 구현 100%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SWE-Marathon-Ext: Can AI build a whole SaaS product?",
+              "url": "https://www.mercor.com/blog/swe-marathon-ext-can-ai-build-a-whole-saas-product/",
+              "publisher": "Mercor",
+              "date": "2026-08-11",
+              "summary": "빈 작업 공간에서 SaaS 12 개를 처음부터 만들게 한 벤치마크. Harbor 하네스 위 Terminus 에이전트, 모델당 3 회. 과제는 전문가가 쓴 명세 · 정답 구현 · 두 테스트 묶음이고, 정답 구현이 세 번 모두 100% 여야 채택."
+            }
+          ]
+        },
+        {
+          "name": "실행 · 채점",
+          "what": "여러 모델로 실행하고 루브릭으로 채점, 실행마다 감사(부정행위 · 인프라 실패 구분)",
+          "gate": "감사 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "SWE-Marathon-Ext: Can AI build a whole SaaS product?",
+              "url": "https://www.mercor.com/blog/swe-marathon-ext-can-ai-build-a-whole-saas-product/",
+              "publisher": "Mercor",
+              "date": "2026-08-11",
+              "summary": "빈 작업 공간에서 SaaS 12 개를 처음부터 만들게 한 벤치마크. Harbor 하네스 위 Terminus 에이전트, 모델당 3 회. 과제는 전문가가 쓴 명세 · 정답 구현 · 두 테스트 묶음이고, 정답 구현이 세 번 모두 100% 여야 채택."
+            },
+            {
+              "title": "Introducing APEX-Agents Pro",
+              "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+              "publisher": "Mercor",
+              "date": "2026-12-17",
+              "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+            }
+          ]
+        },
+        {
+          "name": "공개 · 납품",
+          "what": "점수 · 비용을 공개하고 비공개 세트로 과적합을 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing APEX-Agents Pro",
+              "url": "https://www.mercor.com/blog/introducing-apex-agents-pro/",
+              "publisher": "Mercor",
+              "date": "2026-12-17",
+              "summary": "전문가 250 명이 만든 공개 100 과제 + 비공개 100 과제(과적합 측정). 전문가가 꾸민 가상 회사 '세계'(파일 약 65 개, 함정 · 낡은 버전). 치명 기준을 하나라도 놓치면 0 점. 최고 모델 73.1%, 17 개 중 13 개가 50% 미만."
+            }
+          ]
+        },
+        {
+          "name": "보안 관문",
+          "what": "고객 연구소별 팀 격리, AI 에이전트로 매일 자사 시스템 공격 시험",
+          "gate": "격리 · 시험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our commitment to securing frontier AI infrastructure",
+              "url": "https://www.mercor.com/blog/our-commitment-to-securing-frontier-ai-infrastructure/",
+              "publisher": "Mercor",
+              "date": "2026-12-22",
+              "summary": "매달 수백만 달러를 들여 AI 에이전트 팀으로 매일 자사 시스템을 공격 시험. 고객 연구소별 팀을 서로 격리. Cathedral · Palo Alto Networks · Mandiant 외부 시험, 비공개 버그 바운티."
+            }
+          ]
+        }
+      ],
+      "people": "과제 · 채점 기준은 전문가가 쓰고, 모델 실행과 대부분의 채점은 자동이다. 사람은 모델과 자동 채점기가 엇갈리는 경우의 판정을 맡는다고 회사가 밝혔다.",
+      "cadence": "전문가 지급은 매주 수요일"
+    },
+    "money": {
+      "unit": "전문가 시간(시급 · 과제당) → 고객에게는 데이터 · 평가 납품",
+      "price": [
+        {
+          "text": "고객 단가 비공개",
+          "confidence": "unknown",
+          "sources": []
+        },
+        {
+          "text": "전문가 공고 시급 40~140 달러, 일부 시간당 100 · 130 달러 · 과제당 400 달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mercor — Explore opportunities",
+              "url": "https://work.mercor.com/explore",
+              "publisher": "Mercor",
+              "date": "2026-12-23",
+              "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "전문가 지급 — 하루 300 만 달러 이상(2026-05)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "When volume grew 10x in a month and we had one week to fix it",
+              "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+              "publisher": "Mercor",
+              "date": "2026-05-22",
+              "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+            }
+          ]
+        },
+        {
+          "text": "추론 — 직원 급여의 3 배",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Organizing human intelligence for the entire economy (Series D)",
+              "url": "https://www.mercor.com/blog/series-d/",
+              "publisher": "Mercor",
+              "date": "2026-11-10",
+              "summary": "시리즈 D 7 억 5 천만 달러(기업가치 200 억 달러). 전문가 네트워크 500 만 명 이상이 프런티어 모델 학습으로 돈을 번다. 연구소에 쓰던 평가 · 후학습 역량을 기업에 판다. 기업 앱을 재현한 Deeptune 인수. 추론에 직원 급여의 3 배를 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "추천 보상 — 피추천인 수입의 20%, 시급의 4 배까지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Referral Policy and FAQs | Mercor Talent Docs",
+              "url": "https://talent.docs.mercor.com/policies/referrals.md",
+              "publisher": "Mercor",
+              "date": "",
+              "summary": "추천인은 추천한 전문가 수입의 20% 를 받되 시급 계약은 시급의 4 배까지. 일회성 지급 공고는 제외."
+            }
+          ]
+        },
+        {
+          "text": "보안 시험 — 매달 수백만 달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our commitment to securing frontier AI infrastructure",
+              "url": "https://www.mercor.com/blog/our-commitment-to-securing-frontier-ai-infrastructure/",
+              "publisher": "Mercor",
+              "date": "2026-12-22",
+              "summary": "매달 수백만 달러를 들여 AI 에이전트 팀으로 매일 자사 시스템을 공격 시험. 고객 연구소별 팀을 서로 격리. Cathedral · Palo Alto Networks · Mandiant 외부 시험, 비공개 버그 바운티."
+            }
+          ]
+        }
+      ],
+      "margin": "전문가에게 주는 시급이 원가의 가장 큰 덩어리이고, 회사는 같은 전문가 한 시간에서 더 많은 납품 가치를 뽑아내는 쪽(자동 채점 · 실행 처리량)으로 마진을 키우는 것으로 보인다. 고객 단가가 비공개라 실제 마진은 알 수 없다.",
+      "calc": [
+        {
+          "text": "하루 300 만 달러 × 365 ≈ 연 11 억 달러 규모의 전문가 지급(2026 년 5 월 속도 기준)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "When volume grew 10x in a month and we had one week to fix it",
+              "url": "https://www.mercor.com/blog/when-volume-grew-10x-in-a-month-and-we-had-one-week-to-fix-it/",
+              "publisher": "Mercor",
+              "date": "2026-05-22",
+              "summary": "모든 고용 · 연장 · 이전이 지나가는 Contracts 서비스를 2025 년 7 월 말 일주일 만에 재작성. 동기 호출 → API · 검증 · DB 3 층 + 모든 부수 효과 비동기(EventExecution: should_execute 로 멱등, execute 는 ok · fail · skip). 기능 플래그 라우팅 + 옛 코드 폴백, 세 층 동등성 비교. 처리 능력 1 만 배 이상, 신뢰성 75 배(실패율 0.4% 미만), 유지보수 시간 60% → 거의 0. 하루 300 만 달러 이상 지급."
+            }
+          ]
+        },
+        {
+          "text": "추천 보상 상한 = 시급의 4 배 → 시급 140 달러 공고는 4 × 140 = 560 달러로, 공고에 표시된 추천 보상 560 달러와 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Referral Policy and FAQs | Mercor Talent Docs",
+              "url": "https://talent.docs.mercor.com/policies/referrals.md",
+              "publisher": "Mercor",
+              "date": "",
+              "summary": "추천인은 추천한 전문가 수입의 20% 를 받되 시급 계약은 시급의 4 배까지. 일회성 지급 공고는 제외."
+            },
+            {
+              "title": "Mercor — Explore opportunities",
+              "url": "https://work.mercor.com/explore",
+              "publisher": "Mercor",
+              "date": "2026-12-23",
+              "summary": "전문가 모집 공고 — 분야별 시급 40~140 달러, 일부 시간당 100 · 130 달러 또는 과제당 400 달러, 공고마다 추천 보상 560 달러 표기."
+            }
+          ]
+        },
+        {
+          "text": "주 250 만 건 ÷ 604,800 초 ≈ 초당 4.1 건 — 회사가 말한 '초당 네 건'과 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we 20x LLM eval throughput",
+              "url": "https://www.mercor.com/blog/how-we-20x-llm-eval-throughput/",
+              "publisher": "Mercor",
+              "date": "2026-09-30",
+              "summary": "주 250 만 건 이상 · 241 개 모델의 평가 실행. p90 궤적은 시간의 82% 를 컨테이너 대기에 썼다. LLM 게이트웨이 큐는 그대로 두고 그 위에 작업 단위 큐 · 10 초마다 도는 스케줄러를 둬, 게이트웨이 대기열 깊이로 모델별 동시 작업 수를 조절하고 우선순위 티어(80%) · 프로젝트 교대 · 오래된 순으로 배정. 바쁜 6 개 레인 처리량 6~20 배."
+            }
+          ]
+        },
+        {
+          "text": "SRE 알림 1 건 비용 7.18 → 2.26 달러 ≈ 69% 절감",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Offline Evaluations in Practice: Improving Mercor's SRE Agent",
+              "url": "https://www.mercor.com/blog/offline-evaluations-sre-agent/",
+              "publisher": "Mercor",
+              "date": "2026-10-29",
+              "summary": "닫힌 장애를 오프라인 평가 과제로 만들어 SRE 에이전트 둘을 비교(같은 모델에서 0.79 대 0.55). 하나를 은퇴시키고 알림 1 건 비용 7.18 → 2.26 달러."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "전문가 시급을 원가로 놓고 고객 단가는 그 위에 검수 · 플랫폼 비용을 얹어 정한다",
+        "실행 · 채점 자동화 비율이 마진을 정하므로 처음부터 실행당 비용을 기록한다"
+      ]
+    }
+  }
+}

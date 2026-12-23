@@ -5,10 +5,10 @@
   "country": "US",
   "category": "검색",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "perplexity.ai",
   "one_liner": "AI 검색을 팔면서 그것을 돌리는 추론 스택을 직접 만든다 — 그리고 어디를 파이썬으로 두고 어디를 러스트로 옮길지가 그 스택의 뼈대다",
-  "business_model": "AI 검색을 구독으로 판다. 2026년 연간반복매출 5억 달러(2025년 1억 달러에서), 고객 1500만 명, 직원 약 1400명(2024년 300명). 기업가치 230억 달러(2026-01 시리즈 E-6). 과금 방식이 바뀌었다 — 2026년 3월에 4.5억 달러를 넘겼는데 그것이 AI 에이전트와 사용량 기반 과금으로 옮겨 간 뒤의 수치다. 구독이 중심이고 기업 좌석·광고·맥락 커머스가 더해진다.\n\n**그런데 이 회사가 공개하는 기술 자료는 검색이 아니라 추론 인프라다** — 자체 서빙 엔진(ROSE), RDMA 통신 라이브러리(fabric-lib), 로컬 추론 엔진(Lily). 사용량 기반으로 팔면 추론 원가가 곧 마진이 되므로 인프라를 직접 만드는 것이 사업 결정이다(재구성).\n\n도메인 셋을 제품(검색·에이전트·기업)으로 자르지 않고 **요청이 GPU 에 닿기까지의 구간**으로 잘랐다. 앞까지 나르는 일, GPU 위에서 도는 일, GPU 끼리 말하는 일. 이 경계가 곧 언어의 경계이기도 하다 — 앞과 옆은 러스트이고 위는 파이썬이다. 검색 도메인을 안 세운 것은 그쪽 시스템 글을 아직 못 읽어서지 없다고 판단해서가 아니다(재구성).",
+  "business_model": "AI 검색을 구독으로 판다. 2026년 연간반복매출 5억 달러(2025년 1억 달러에서), 고객 1500만 명, 직원 약 1400명(2024년 300명). 기업가치 230억 달러(2026-01 시리즈 E-6). 과금 방식이 바뀌었다 — 2026년 3월에 4.5억 달러를 넘겼는데 그것이 AI 에이전트와 사용량 기반 과금으로 옮겨 간 뒤의 수치다. 구독이 중심이고 기업 좌석·광고·맥락 커머스가 더해진다.\n\n**그런데 이 회사가 공개하는 기술 자료는 검색이 아니라 추론 인프라다** — 자체 서빙 엔진(ROSE), RDMA 통신 라이브러리(fabric-lib), 로컬 추론 엔진(Lily). 사용량 기반으로 팔면 추론 원가가 곧 마진이 되므로 인프라를 직접 만드는 것이 사업 결정이다(재구성).\n\n도메인 셋을 제품(검색·에이전트·기업)으로 자르지 않고 **요청이 GPU 에 닿기까지의 구간**으로 잘랐다. 앞까지 나르는 일, GPU 위에서 도는 일, GPU 끼리 말하는 일. 이 경계가 곧 언어의 경계이기도 하다 — 앞과 옆은 러스트이고 위는 파이썬이다. 검색 도메인을 안 세운 것은 그쪽 시스템 글을 아직 못 읽어서지 없다고 판단해서가 아니다(재구성).\n\n**요금** — 개발자용은 사용량 과금이다: Agent API 는 모델 토큰 + 도구 호출(웹 검색 1,000 회 $2.50, 빠른 검색 $1.00 등), Search API 는 1,000 요청 $5(빠른 검색 $1). 개인 구독 금액은 이번에 요금 페이지를 읽지 못해 확인하지 못했다.",
   "products": [
     "Perplexity (AI 검색)",
     "Perplexity Computer",
@@ -47,17 +47,18 @@
     },
     {
       "name": "개발자 API (임베딩·검색)",
-      "how": "자기 추론 스택을 그대로 판다 — pplx-embed 를 Embeddings API 로 연다. 배치 임베딩(색인용)과 온라인 임베딩(질의 시점)을 같은 스택이 처리한다. 이 매출이 그대로 추론 부하가 되고, 그 부하를 요청을 GPU 앞까지 나른다·모델을 GPU 위에서 돌린다·GPU 끼리 직접 말하게 한다 셋이 받는다(재구성).",
+      "how": "Agent API: 모델 토큰 + 도구 호출(웹 검색 1,000 회 $2.50), Search API: 1,000 요청 $5.",
       "confidence": "confirmed",
       "sources": [
         {
-          "title": "Fast Embeddings on GPUs",
-          "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
-          "publisher": "Perplexity",
-          "date": "2026-09",
-          "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          "title": "Perplexity API pricing",
+          "url": "https://docs.perplexity.ai/getting-started/pricing",
+          "publisher": "Perplexity Docs",
+          "date": "",
+          "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
         }
-      ]
+      ],
+      "amount": "토큰 + 호출당"
     }
   ],
   "domain_map": {
@@ -103,7 +104,49 @@
       ],
       "features": [
         "ivy-tulip"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/perplexity/ivy-serving-arch.webp",
+          "caption": "**요청이 GPU 에 닿기까지** — Ivy 가 HTTP 요청을 받아 토큰화 · 배치 쪼개기를 하고 gRPC 로 복제된 Tulip 서버(요청 큐 → ROSE 엔진 → GPU)에 나눠 보낸다",
+          "source": {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "axum 으로 /embed HTTP 엔드포인트",
+          "tokenizers 크레이트로 토큰화 · 길이 제한",
+          "큰 배치를 청크로 쪼개 추론 서버 여러 대에 분산",
+          "tonic gRPC 로 추론 서버 호출",
+          "p50 · p99 지연과 처리량 측정"
+        ],
+        "needs": [
+          "Rust",
+          "axum",
+          "tokenizers",
+          "tonic (gRPC)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "스캐터랩이 루다의 모델 서빙 아키텍처를 공개했지만, Rust(axum · tonic)로 요청을 쪼개 GPU 서버에 나르는 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "스캐터랩"
+          ]
+        },
+        "decide": [
+          "청크 크기",
+          "부하 분산 규칙",
+          "추론 서버와의 프로토콜 모양"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "모델을 GPU 위에서 돌린다",
@@ -178,7 +221,84 @@
       ],
       "features": [
         "rose-cuda-graphs"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/perplexity/rose-eager.webp",
+          "caption": "**전: CUDA 그래프 없이** — 연산마다 CPU 가 커널을 띄워 GPU 사이사이가 빈다(빗금)",
+          "source": {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/rose-cudagraph.webp",
+          "caption": "**후: CUDA 그래프** — graph.replay() 한 번으로 커널이 빈틈없이 이어진다",
+          "source": {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/rose-lazytensor.webp",
+          "caption": "**LazyTensor** — 결과를 기다리지 않고 다음 일을 띄우고, 정말 필요할 때 한 번만 동기화한다",
+          "source": {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/rose-overlap.webp",
+          "caption": "**CPU · GPU 배치 겹치기** — 다음 배치 준비를 GPU 가 앞 배치를 도는 동안 해 GPU 가 쉬지 않는다",
+          "source": {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 임베딩 모델을 PyTorch 로 띄우기",
+          "패딩 없이 가변 길이 입력 묶기 (FlashAttention varlen)",
+          "배치 크기별로 CUDA Graph 캡처",
+          "CPU 준비와 GPU 실행 겹치기 (비동기 복사 · 스트림)",
+          "TEI · vLLM 과 같은 부하로 비교"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "CUDA Graphs",
+          "FlashAttention",
+          "NVIDIA GPU 1장"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "스캐터랩의 LLM 서빙 최적화 글과 SK 데보션의 vLLM 기술 글이 GPU 추론 최적화를 다룬다. FlashAttention varlen · CUDA Graph 를 직접 다룬 범위는 다를 수 있다.",
+          "examples": [
+            "스캐터랩",
+            "SK텔레콤"
+          ]
+        },
+        "decide": [
+          "캡처할 배치 크기 목록",
+          "KV 캐시를 건너뛰는 어텐션 경로",
+          "측정 부하 모양"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "GPU 끼리 직접 말하게 한다",
@@ -217,7 +337,36 @@
       ],
       "features": [
         "fabric-lib"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "서버 두 대를 RDMA(없으면 Soft-RoCE)로 연결",
+          "libfabric 으로 단방향 WRITE 하나 보내기",
+          "완료를 횟수로 세는 카운터 만들기 (ImmCounter 흉내)",
+          "모델 가중치를 쪼개 점대점으로 보내고 시간 재기"
+        ],
+        "needs": [
+          "C++ 또는 Rust",
+          "libfabric",
+          "RDMA NIC 또는 Soft-RoCE",
+          "CUDA"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "엘리스가 InfiniBand · RoCEv2 실측 비교를, 아크릴이 InfiniBand 대체 GPU 통신 기술 과제를 공개했지만, libfabric 으로 가중치를 점대점 전송하는 사례는 아니다.",
+          "examples": [
+            "엘리스",
+            "아크릴"
+          ]
+        },
+        "decide": [
+          "NIC 여러 개를 묶을지",
+          "순서 보장 없이 완료를 확인하는 방법",
+          "GPU 메모리 직접 등록 여부"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "답에 넣을 웹 문서를 저장하고 꺼낸다",
@@ -256,7 +405,83 @@
       ],
       "features": [
         "cobbledb-hot-store"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/perplexity/cobble-before-after.webp",
+          "caption": "**전: DynamoDB 직접 쓰기 → 후: Pillar · Lorry · CobbleDB** — 문서 처리와 검색용 핫 스토어 적재를 떼어 냈다",
+          "source": {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/cobble-batched-read.webp",
+          "caption": "**파티션 인식 묶음 읽기** — 라우터가 키를 파티션별로 묶어 복제본에서 병렬로 읽고, 느리면 다른 복제본에 헤지한다",
+          "source": {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/cobble-pillar-lorry.webp",
+          "caption": "**적재 파이프라인** — Pillar 가 수출을 큐에 내고 Lorry 가 파티션별 배치를 S3 에 쓰면 복제본이 각자 받아 간다",
+          "source": {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        },
+        {
+          "src": "/reveng/img/perplexity/cobble-latency.webp",
+          "caption": "**지연 약 5배 감소** — 운영 묶음 읽기 p50 31.4 → 5.60ms, p99 123 → 24.2ms",
+          "source": {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "RocksDB 노드 3개에 페이지 키를 파티션으로 나눠 저장",
+          "라우터가 키 묶음을 파티션별 MultiGet 으로 병렬 읽기",
+          "느린 노드는 일정 시간 뒤 다른 복제본으로 헤지",
+          "적재는 S3 배치 파일 → 노드가 폴링해 받기",
+          "DynamoDB · Redis 와 지연 · 비용 비교"
+        ],
+        "needs": [
+          "Rust 또는 Go",
+          "RocksDB",
+          "S3",
+          "PostgreSQL (배치 등록부)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "SK텔레콤 Lightning DB 와 카카오의 MongoDB 저장 구조 글이 있지만, RocksDB 노드에 웹 문서를 파티션해 헤지 읽기를 하는 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "SK텔레콤",
+            "카카오"
+          ]
+        },
+        "decide": [
+          "헤지 대기 시간",
+          "복제 수",
+          "배치 파일 크기 · 순서 보장"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1929,6 +2154,301 @@
       "publisher": "Perplexity",
       "date": "2026-09-14",
       "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+    },
+    {
+      "title": "Perplexity API pricing",
+      "url": "https://docs.perplexity.ai/getting-started/pricing",
+      "publisher": "Perplexity Docs",
+      "date": "",
+      "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+    }
+  ],
+  "ai_build": {
+    "summary": "답을 쓰는 모델은 OpenAI · Anthropic · Google · xAI · DeepSeek 등 남의 것과 자체 모델을 함께 제공하고, 검색 색인 · 서빙 스택(ROSE) · 임베딩은 직접 만든다 — 모델보다 '검색 + 서빙'을 쥔 혼합형.",
+    "agent": {
+      "type": "AI 검색 · 리서치 에이전트(Agent API: 모델 + 도구 호출, 샌드박스)",
+      "loop": "질문 → 웹 검색 · 페이지 읽기 도구 → 모델이 답 생성(인용), 필요하면 샌드박스에서 코드 실행",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Perplexity API pricing",
+          "url": "https://docs.perplexity.ai/getting-started/pricing",
+          "publisher": "Perplexity Docs",
+          "date": "",
+          "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA 모델",
+        "role": "답 생성(고객 선택)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "각 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Perplexity API pricing",
+            "url": "https://docs.perplexity.ai/getting-started/pricing",
+            "publisher": "Perplexity Docs",
+            "date": "",
+            "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+          }
+        ]
+      },
+      {
+        "name": "Perplexity 모델",
+        "role": "답 생성 · 검색",
+        "origin": "자체(구성 세부 비공개)",
+        "kind": "unknown",
+        "provider": "Perplexity",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Perplexity API pricing",
+            "url": "https://docs.perplexity.ai/getting-started/pricing",
+            "publisher": "Perplexity Docs",
+            "date": "",
+            "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+          }
+        ]
+      },
+      {
+        "name": "pplx-embed 임베딩",
+        "role": "웹 문서 임베딩",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Perplexity",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fast Embeddings on GPUs",
+            "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+            "publisher": "Perplexity",
+            "date": "2026-09",
+            "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "검색은 Perplexity Search API 같은 것을 사서 시작하고, 답은 원하는 LLM 으로",
+      "인용을 반드시 붙이게",
+      "트래픽이 커지면 임베딩 · 서빙을 직접(자체 스택)"
+    ],
+    "money": {
+      "unit": "개인 구독 · 기업 좌석 · 개발자 사용량",
+      "price": [
+        {
+          "text": "Agent API: 모델 토큰 + 도구 호출(웹 검색 1,000 회 $2.50, 빠른 검색 $1, 샌드박스 20 분 $0.03)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Perplexity API pricing",
+              "url": "https://docs.perplexity.ai/getting-started/pricing",
+              "publisher": "Perplexity Docs",
+              "date": "",
+              "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+            }
+          ]
+        },
+        {
+          "text": "Search API: 1,000 요청 $5(빠른 검색 $1)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Perplexity API pricing",
+              "url": "https://docs.perplexity.ai/getting-started/pricing",
+              "publisher": "Perplexity Docs",
+              "date": "",
+              "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 모델 토큰(고객이 고른 모델 요율로 받음)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Perplexity API pricing",
+              "url": "https://docs.perplexity.ai/getting-started/pricing",
+              "publisher": "Perplexity Docs",
+              "date": "",
+              "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+            }
+          ]
+        },
+        {
+          "text": "자체 GPU 서빙 · 색인 저장(ROSE · CobbleDB)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+              "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+              "publisher": "Perplexity",
+              "date": "2026-09-14",
+              "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+            }
+          ]
+        }
+      ],
+      "margin": "외부 모델은 그 모델 요율로 받아 원가를 넘기고, 검색 · 도구 호출은 자기 색인 · 서빙으로 원가를 낮춰 호출당 값을 받는다. 그래서 자체 서빙 · 저장 스택에 투자한다.",
+      "calc": [
+        {
+          "text": "Search API 월 1 만 요청 = $50(1,000 요청 $5 × 10)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Perplexity API pricing",
+              "url": "https://docs.perplexity.ai/getting-started/pricing",
+              "publisher": "Perplexity Docs",
+              "date": "",
+              "summary": "Agent API 는 모델 토큰 + 도구 호출 과금(web_search 1,000 회 $2.50 등), Search API 1,000 요청 $5. 모델 목록에 OpenAI · Anthropic · Google · xAI · Z.AI · DeepSeek · Moonshot · NVIDIA · Perplexity 모델."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "검색 · 도구는 호출당, 모델은 토큰당으로 따로 받는다",
+        "외부 모델은 원가 그대로 넘기고 자기 강점(검색)에서 마진"
+      ]
+    }
+  },
+  "signature": {
+    "name": "관리형 DB 대신 묶음 읽기만 잘하는 저장소 (CobbleDB)",
+    "what": "답에 넣을 웹 문서 구절 · 임베딩을 질의마다 수십 페이지씩 꺼내는 읽기가 답의 경로 위에 있다. DynamoDB 의 바이트당 과금과 튜닝 불가를 버리고 RocksDB 기반 분산 KV 를 직접 지어, 답이 빨라지고 원가가 빠졌다.",
+    "domain": "답에 넣을 웹 문서를 저장하고 꺼낸다",
+    "proof": [
+      {
+        "text": "운영 묶음 읽기 지연 p50 **31.4 → 5.60ms** · p99 **123 → 24.2ms** (약 5배)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        ]
+      },
+      {
+        "text": "모든 약정 단계에서 DynamoDB 대비 **최소 20% 저렴**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+            "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+            "publisher": "Perplexity",
+            "date": "2026-09-14",
+            "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+          }
+        ]
+      },
+      {
+        "text": "답 품질 · 구독 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Pillar — 상태 · 수출 의도를 한 트랜잭션으로",
+        "detail": "YTsaurus 트랜잭션으로 반쪽 상태를 막는다",
+        "domain": "답에 넣을 웹 문서를 저장하고 꺼낸다"
+      },
+      {
+        "name": "Lorry — 파티션별 배치 파일을 S3 에",
+        "detail": "복제본이 각자 받아 간다",
+        "domain": "답에 넣을 웹 문서를 저장하고 꺼낸다"
+      },
+      {
+        "name": "파티션 인식 묶음 읽기 + 헤지",
+        "detail": "같은 영역 우선 · MultiGet · 느린 복제본 우회",
+        "domain": "답에 넣을 웹 문서를 저장하고 꺼낸다"
+      },
+      {
+        "name": "GPU 앞의 일은 러스트(Ivy · Tulip), 엔진은 파이썬(ROSE)",
+        "domain": "요청을 GPU 앞까지 나른다"
+      }
+    ],
+    "point": "**답의 경로 위에 있는 읽기를 직접 쥐었다** — 빨라지고 싸졌다. 대가는 분산 DB 를 직접 운영하는 것."
+  },
+  "money_chain": [
+    {
+      "domain": "요청을 GPU 앞까지 나른다",
+      "problem": "GPU 앞의 CPU 일(JSON 파싱 · 토큰화 · 배치 쪼개기)이 느리면 GPU 가 논다",
+      "solution": "러스트 게이트웨이 Ivy 와 Tulip 이 사전 처리 · 부하 분산",
+      "change": "큰 요청 하나가 복제본을 붙잡지 않는다 (수치는 글의 벤치마크)",
+      "revenue": "추론 원가 ↓ → API 마진",
+      "stream": "개발자 API (임베딩·검색)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Fast Embeddings on GPUs",
+          "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+          "publisher": "Perplexity",
+          "date": "2026-09",
+          "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+        }
+      ]
+    },
+    {
+      "domain": "모델을 GPU 위에서 돌린다",
+      "problem": "연산마다 CPU 가 커널을 띄우면 GPU 사이가 빈다",
+      "solution": "ROSE — CUDA 그래프 · LazyTensor · CPU/GPU 배치 겹치기",
+      "change": "GPU 쉬는 시간 ↓",
+      "revenue": "같은 GPU 로 더 많은 요청 → 원가 ↓",
+      "stream": "개발자 API (임베딩·검색)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Fast Embeddings on GPUs",
+          "url": "https://www.perplexity.ai/hub/blog/fast-embeddings-on-gpus",
+          "publisher": "Perplexity",
+          "date": "2026-09",
+          "summary": "임베딩 API 를 떠받치는 세 서비스를 나눠 설명한다. Ivy 는 러스트 HTTP 게이트웨이로 JSON 파싱·토큰화·입력 템플릿·배치 쪼개기 같은 CPU 쪽 일을 맡고 요청을 자체 gRPC 프로토콜로 옮기며 복제본 사이 부하를 분산한다. Tulip 은 추론 서버 인터페이스로 러스트와 tokio·tonic 으로 만든 gRPC 서버이며 스케줄링과 배치를 관리해 엔진으로 넘긴다. ROSE 는 모델 추론을 구현하며 주로 파이썬이고 커널·레이어·모델 정의를 제공하고 CUDA 그래프를 관리한다. 별도의 임베딩 엔진을 만들지 않고 LLM 스택의 프리필과 디코드 커널을 다시 썼다 — 배치 임베딩은 계산 병목인 프리필을 닮았고 질의 시점의 온라인 임베딩은 메모리 병목인 디코드를 닮았기 때문이다. 스케줄러는 선착순으로 돌린다. 지연이 시퀀스 수가 아니라 토큰 수에 대략 비례하기 때문이고, 10억 파라미터 미만 모델에서는 512 토큰쯤이면 GPU 가 포화된다. 모든 임베딩 모델에 대해 모델 전체 CUDA 그래프를 만들되 지연 캡처로 몇 분치 즉시 작업을 몇 시간에 걸쳐 흩어 시작 시간이 감당 못 할 만큼 길어지는 것을 피한다. LazyTensor 로 스텝 함수가 텐서를 돌려주게 해서, 러스트 비동기 태스크가 N 번째 배치를 기다리는 동안 CPU 가 N+1 번째를 큐에 넣게 겹친다. vLLM v0.22.0 을 상대로 저지연 임베딩·저지연 스코어링·고처리량 임베딩·고동시성 임베딩 네 묶음으로 비교했다."
+        }
+      ]
+    },
+    {
+      "domain": "GPU 끼리 직접 말하게 한다",
+      "problem": "점대점 통신 라이브러리가 특정 NIC 에 묶여 AWS EFA 에서 못 쓴다",
+      "solution": "fabric-lib — NIC 에 안 묶이는 RDMA 점대점 · ImmCounter",
+      "change": "조 단위 파라미터 가중치 전송 1.3초 (기존 RL 프레임워크보다 100배 이상)",
+      "revenue": "하드웨어 공급자 선택 자유 → 추론 원가 ↓",
+      "stream": "구독 (개인)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "RDMA Point-to-Point Communication for LLM Systems",
+          "url": "https://arxiv.org/abs/2510.27656",
+          "publisher": "arXiv (MLSys 2026)",
+          "date": "2025-11",
+          "summary": "분리 추론, 전문가 혼합 라우팅, 비동기 강화 미세조정 같은 새 LLM 시스템 패턴은 유연한 점대점 통신을 요구한다. 기존 구현들은 특정 네트워크 인터페이스 컨트롤러에 묶여 있어 추론 엔진에 넣기 어렵고 하드웨어 공급자를 옮기기 어렵다. fabric-lib 은 흔히 쓰는 NIC 들에 균일한 인터페이스를 준다. 순서 가정을 요구하지 않는 완료 통지를 위해 ImmCounter 원시 연산과 함께 단방향 WriteImm 연산을 노출한다. GPU 하나에 붙은 여러 NIC 를 투명하게 관리하고, 집합 통신을 대체하지 않고 보완하며, 이식 가능한 점대점 통신으로 공급자 종속을 피한다. NVIDIA ConnectX-7 과 AWS Elastic Fabric Adapter 양쪽에서 최대 400Gbps 를 낸다. 조 단위 파라미터 모델의 강화학습 가중치 갱신이 1.3초다. MoE 구현은 ConnectX-7 에서 DeepEP 의 디코드 지연을 넘어서고, EFA 에서는 처음으로 쓸 만한 지연을 낸다. 코드는 pplx-garden 으로 공개돼 있다. 집합 통신은 텐서 병렬이나 데이터 병렬 같은 정적 패턴에는 뛰어나지만 새 워크로드에는 맞지 않는 제약을 건다 — 고정된 멤버십은 동적 확장을 막고, 동기화된 초기화는 부담을 더하며, 균일한 버퍼 크기는 성긴 패턴에도 조밀한 통신을 강요한다. 기존 대안들은 하드웨어에 묶여 있다 — DeepEP 는 ConnectX 만 제공하는 GPU 개시 RDMA 를 요구하고, NVSHMEM 은 EFA 에서 성능이 크게 떨어지며, Mooncake 와 NIXL 같은 최근 라이브러리는 EFA 를 지원하지 않거나 아직 초기 단계다. ConnectX 와 EFA 둘 다 신뢰성은 있으나 순서를 보장하지 않는 전달을 지원한다 — ConnectX RC 는 순서를 무시할 수 있고 EFA SRD 는 본래 무순서다. CPU 가 목표 ImmCount 를 관측한 뒤에는 이어지는 CPU-GPU 트랜잭션이 앞선 NIC-GPU 데이터 쓰기 뒤로 PCIe 스위치에 의해 정렬되므로 페이로드가 GPU 에 보인다. EFA 에서는 100Gbps NIC 넷을 모아야 400Gbps 에 닿으므로 GPU 하나에 붙은 여러 NIC 를 투명하게 다뤄야 하며, 모든 피어가 GPU 당 같은 수의 NIC 를 써야 한다는 제약이 있다."
+        }
+      ]
+    },
+    {
+      "domain": "답에 넣을 웹 문서를 저장하고 꺼낸다",
+      "problem": "관리형 DB 의 바이트당 과금 · 튜닝 불가가 답의 경로에 걸린다",
+      "solution": "CobbleDB 직접 운영 + Pillar · Lorry 적재",
+      "change": "지연 약 5배 ↓ · 비용 최소 20% ↓",
+      "revenue": "빠른 답 · 저장 원가 ↓",
+      "stream": "구독 (개인)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "CobbleDB: Rebuilding AI search storage for lower latency and cost",
+          "url": "https://www.perplexity.ai/hub/blog/cobbledb",
+          "publisher": "Perplexity",
+          "date": "2026-09-14",
+          "summary": "크롤·색인·랭킹·임베딩·추론을 직접 만든 데 이어 저장 계층을 다시 지었다. 처리 파이프라인은 페이지를 정제·의미 단위 구절로 쪼개고 임베딩과 함께 저장하며, 질의 때는 페이지 키 묶음으로 구절과 임베딩을 꺼낸다. DynamoDB 의 세 제약: ①읽고 쓴 바이트마다 과금 — 검색 API 요청 하나가 100~120 키, 10~20 키 묶음, 항목 평균 약 50KB ②파티션 배치·캐시 크기·복제본 선택을 튜닝할 수 없음 — 캐시 미스·영역 간 홉·느린 복제본 하나가 묶음 전체를 늦춘다 ③처리가 핫 스토어 쓰기에 직접 묶여 전체 DB 를 1~2일에 재처리(청킹·임베딩 모델 변경)할 수 없음. 새 구조는 셋으로 나눈다: Pillar(YTsaurus 기반 내구 문서 상태·버전·발행, 값싼 HDD, 원자 트랜잭션으로 상태·수출 의도·소비 입력을 함께 기록), Lorry(무상태, 파티션별 배치 파일), CobbleDB(분산 KV 핫 스토어, 키는 해시 URL, 값은 구절+임베딩, 파티션당 복제본 3, 노드는 RocksDB, 메모리 캐시+로컬 NVMe, 무상태 라우터가 같은 가용 영역 우선·MultiGet·느린 복제본은 다른 복제본으로 헤지). 트랜잭션과 복제본 동기화는 뺐다 — 쓰고 읽힐 때까지 짧은 틈과 복제본 간 속도 차를 허용. 데이터 평면(S3)과 제어 평면을 나눠 복제본이 각자 속도로 배치를 따라잡는다. NVMe 가 비싸 정책 부분집합(신선한·가치 높은 페이지)만 내보낸다. p50 31.4→5.60ms, p90 56.7→9.77ms, p99 123→24.2ms(5.08~5.80배), 약 20만 rps, 50만 rps 부하 시험에서 저하 없음 — 관찰적 전후 비교라 합성 벤치마크도 돌렸다. 내부 비용 모델로 모든 약정 단계에서 DynamoDB 보다 최소 20% 저렴. 핵심 DB 는 Rust 약 4만 줄, 사람 엔지니어 2명과 코딩 에이전트 수백 개가 두 달에 만들었고 운영 조작은 사람이 승인. 오픈소스 예정."
+        }
+      ]
     }
   ]
 }

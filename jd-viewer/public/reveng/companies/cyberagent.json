@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "광고",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "인터넷 광고와 미디어(ABEMA)",
   "one_liner": "광고를 팔면서 그 광고가 실릴 미디어도 직접 굴린다 — 그래서 배송의 속도와 고르기가 같은 회사 안의 문제가 된다",
   "business_model": "일본 상장사(TSE 4751). FY2025 연결 순매출 8,740.30억 엔이고 5년간 6,661.49억 엔에서 그만큼 늘었다. **영업이익은 U 자를 그린다** — FY2021 1,040.70억 엔에서 FY2023 223.51억 엔으로 바닥을 치고 FY2025 717.02억 엔으로 올라왔다. 왜 그렇게 움직였는지는 이 자료에 없다. 매출 쪽 세그먼트만 결산단신에서 확인했다(인터넷 광고 4,612억·미디어와 IP 2,315억·게임 2,167억 엔). 세그먼트별 영업이익은 못 찾아서 **어느 사업이 그 바닥을 만들었는지는 아직 모른다.**\n\n**이 엔진에 광고를 파는 회사가 없었다**(아래 비교는 재구성). 넷플릭스·유튜브·스포티파이는 미디어 쪽에서 들어왔고 구글은 없다. 여기는 광고를 팔면서 그 광고가 실릴 미디어(ABEMA)도 직접 굴린다. 그래서 광고를 언제 얼마나 뿌릴지가 남의 지면 이야기가 아니라 **자기 서비스의 응답 속도 문제와 한 몸이 된다.** ABEMA 는 편성이 있는 실시간 스트리밍이라 넷플릭스(주문형)나 유튜브(UGC)와 축이 다르다 — 시청이 시각에 몰리고, 그것이 곧 요청의 파도가 된다.\n\n도메인 넷을 사업(광고·미디어·게임)으로 자르지 않고 **한 회사가 광고와 미디어를 같이 가져서 생기는 문제**로 잘랐다. 언제 얼마나 낼지, 얼마나 빨리 읽을지, 옮기는 동안에도 나가게 할지, 그리고 그 전부를 보는 값을 어떻게 치를지. 사업으로 가르면 이 연결이 끊긴다(재구성).",
@@ -197,7 +197,73 @@
       ],
       "features": [
         "ad-pacing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cyberagent/pacing-block-diagram.webp",
+          "caption": "**제어 구조** — 기준 궤도 r(t) 와 실제 배송 N(t) 의 차이를 PI 컨트롤러가 받아 배송 확률 u(t) 를 낸다",
+          "source": {
+            "title": "配信数の規模・期間の違いに頑健な広告ペーシング制御",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/63908/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-05-29",
+            "summary": "광고를 시간에 걸쳐 고르게 뿌리는 제어를 다시 설계한 글. 문제는 옛 On/Off 방식이 요청의 파도에 대응하지 못하는 장면이 있고, 세밀한 제어에는 맞지 않아 한계를 느끼는 장면이 늘고 있었다 는 것. 왜 고르게 뿌려야 하는지도 적는다 — 배송이 특정 시간대에 치우치면 같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대가 생기고, 광고주 쪽에서 봐도 예산 배분의 효율이 나빠지기 때문. 버린 대안 셋에 이유가 각각 있다 — ① 선형 차 정규화(e = t/T − N/G)를 버리고 로그 비 오차(e = −log(N/r))를 골랐다: 비대칭 포화 · 비율 기반에 자연스러운 형태 · ∂e/∂N 이 N 에 반비례하는 동적 민감도라는 세 성질이 선형 쪽에 없다. ② PID 의 D 항을 뺐다 — 요청 도착의 스파이크를 채터링으로 증폭한다, D 항을 끊은 쪽은 u 가 신속히 돌아온다. ③ 임계값 결정론을 버리고 베르누이 추첨을 골랐다 — 임계로 자르면 중간 구간의 배송 단위가 영영 안 나간다. 대가도 적는다 — 포화대에서 I 항이 폭주하는 현상(Anti-Windup 이 필요해진다) · 확률 판정이라 분산이 붙는다(배송 판정이 확률에 기반하므로 요청이 어떤 순서로 도착해도 제어의 움직임은 바뀌지 않는다 의 뒷면) · 규모 차가 크다(G = 10³ 대 G = 10⁶ 에서 진폭이 1000배). 기법 — PI 제어 · 적분항 클램프 · 시그모이드 · 베르누이 추첨 · 선형 기준 궤도 r(t)=G·t/T · 동결시간 근사. 이 글의 숫자는 거의 전부 참고문헌의 타사 사례다 — Verizon Media 장기 예산 오차 0.5% 이내 · DoorDash 초과 배송 7% → 4.7% · Roku 제어 주기 5분 · MicroAd QPS 갱신 수십 초 · Ogury 하루 수십억 요청. ABEMA 자신의 도입 전후 수치가 이 글에 없다. K_p·K_i 튜닝 부담도, 여러 Anti-Windup 기법을 실제로 비교한 기록도 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/pacing-progress-probability.webp",
+          "caption": "**전: On/Off · 후: PI 제어** — On/Off 는 확률이 0/1 로 튀며 진행률이 계단이 되고, PI 는 확률이 0.5 근처에서 부드럽게 움직여 직선을 따른다",
+          "source": {
+            "title": "配信数の規模・期間の違いに頑健な広告ペーシング制御",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/63908/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-05-29",
+            "summary": "광고를 시간에 걸쳐 고르게 뿌리는 제어를 다시 설계한 글. 문제는 옛 On/Off 방식이 요청의 파도에 대응하지 못하는 장면이 있고, 세밀한 제어에는 맞지 않아 한계를 느끼는 장면이 늘고 있었다 는 것. 왜 고르게 뿌려야 하는지도 적는다 — 배송이 특정 시간대에 치우치면 같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대가 생기고, 광고주 쪽에서 봐도 예산 배분의 효율이 나빠지기 때문. 버린 대안 셋에 이유가 각각 있다 — ① 선형 차 정규화(e = t/T − N/G)를 버리고 로그 비 오차(e = −log(N/r))를 골랐다: 비대칭 포화 · 비율 기반에 자연스러운 형태 · ∂e/∂N 이 N 에 반비례하는 동적 민감도라는 세 성질이 선형 쪽에 없다. ② PID 의 D 항을 뺐다 — 요청 도착의 스파이크를 채터링으로 증폭한다, D 항을 끊은 쪽은 u 가 신속히 돌아온다. ③ 임계값 결정론을 버리고 베르누이 추첨을 골랐다 — 임계로 자르면 중간 구간의 배송 단위가 영영 안 나간다. 대가도 적는다 — 포화대에서 I 항이 폭주하는 현상(Anti-Windup 이 필요해진다) · 확률 판정이라 분산이 붙는다(배송 판정이 확률에 기반하므로 요청이 어떤 순서로 도착해도 제어의 움직임은 바뀌지 않는다 의 뒷면) · 규모 차가 크다(G = 10³ 대 G = 10⁶ 에서 진폭이 1000배). 기법 — PI 제어 · 적분항 클램프 · 시그모이드 · 베르누이 추첨 · 선형 기준 궤도 r(t)=G·t/T · 동결시간 근사. 이 글의 숫자는 거의 전부 참고문헌의 타사 사례다 — Verizon Media 장기 예산 오차 0.5% 이내 · DoorDash 초과 배송 7% → 4.7% · Roku 제어 주기 5분 · MicroAd QPS 갱신 수십 초 · Ogury 하루 수십억 요청. ABEMA 자신의 도입 전후 수치가 이 글에 없다. K_p·K_i 튜닝 부담도, 여러 Anti-Windup 기법을 실제로 비교한 기록도 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/pacing-log-ratio-error.webp",
+          "caption": "**선형 오차 대 로그 비 오차** — 규모 10³ · 10⁵ · 10⁶ 이 선형 오차에서는 갈라지고 로그 비 오차에서는 한 곡선에 겹친다",
+          "source": {
+            "title": "配信数の規模・期間の違いに頑健な広告ペーシング制御",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/63908/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-05-29",
+            "summary": "광고를 시간에 걸쳐 고르게 뿌리는 제어를 다시 설계한 글. 문제는 옛 On/Off 방식이 요청의 파도에 대응하지 못하는 장면이 있고, 세밀한 제어에는 맞지 않아 한계를 느끼는 장면이 늘고 있었다 는 것. 왜 고르게 뿌려야 하는지도 적는다 — 배송이 특정 시간대에 치우치면 같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대가 생기고, 광고주 쪽에서 봐도 예산 배분의 효율이 나빠지기 때문. 버린 대안 셋에 이유가 각각 있다 — ① 선형 차 정규화(e = t/T − N/G)를 버리고 로그 비 오차(e = −log(N/r))를 골랐다: 비대칭 포화 · 비율 기반에 자연스러운 형태 · ∂e/∂N 이 N 에 반비례하는 동적 민감도라는 세 성질이 선형 쪽에 없다. ② PID 의 D 항을 뺐다 — 요청 도착의 스파이크를 채터링으로 증폭한다, D 항을 끊은 쪽은 u 가 신속히 돌아온다. ③ 임계값 결정론을 버리고 베르누이 추첨을 골랐다 — 임계로 자르면 중간 구간의 배송 단위가 영영 안 나간다. 대가도 적는다 — 포화대에서 I 항이 폭주하는 현상(Anti-Windup 이 필요해진다) · 확률 판정이라 분산이 붙는다(배송 판정이 확률에 기반하므로 요청이 어떤 순서로 도착해도 제어의 움직임은 바뀌지 않는다 의 뒷면) · 규모 차가 크다(G = 10³ 대 G = 10⁶ 에서 진폭이 1000배). 기법 — PI 제어 · 적분항 클램프 · 시그모이드 · 베르누이 추첨 · 선형 기준 궤도 r(t)=G·t/T · 동결시간 근사. 이 글의 숫자는 거의 전부 참고문헌의 타사 사례다 — Verizon Media 장기 예산 오차 0.5% 이내 · DoorDash 초과 배송 7% → 4.7% · Roku 제어 주기 5분 · MicroAd QPS 갱신 수십 초 · Ogury 하루 수십억 요청. ABEMA 자신의 도입 전후 수치가 이 글에 없다. K_p·K_i 튜닝 부담도, 여러 Anti-Windup 기법을 실제로 비교한 기록도 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "캠페인마다 목표 노출 G · 기간 T 를 받아 기준 궤도 r(t)=G·t/T 를 계산",
+          "실제 노출 N(t) 를 Redis 카운터로 센다",
+          "e=−log(N/r) 로 오차를 재고 PI 로 제어값을 낸 뒤 시그모이드로 0~1 확률로",
+          "광고 요청마다 그 확률로 베르누이 추첨해 낼지 말지 결정",
+          "I 항 상한(Anti-Windup)과 궤도 · 실제 그래프 대시보드"
+        ],
+        "needs": [
+          "Go 또는 Python",
+          "Redis",
+          "광고 요청 API",
+          "Grafana 등 시각화"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "넵튠이 애드테크 사업을 하고 CJ올리브영이 광고 ML 엔지니어를 뽑는다. 노출을 기간에 고르게 뿌리는 PI 제어 페이싱을 공개한 국내 사례는 검색어를 세 번 바꿔도 찾지 못했다.",
+          "examples": [
+            "넵튠",
+            "CJ올리브영"
+          ]
+        },
+        "decide": [
+          "PI 이득값 Kp · Ki — 글의 실제 값은 직접 시뮬레이션으로 정한다",
+          "제어 주기(몇 초마다 확률을 갱신할지)",
+          "시간대별 트래픽 차이를 궤도에 반영할지 — 글은 직선 궤도",
+          "N(t)=0 인 시작 구간의 오차 처리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "같은 것을 여러 번 읽지 않게 한다",
@@ -236,7 +302,70 @@
       ],
       "features": [
         "two-tier-cache"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cyberagent/cache-c6.webp",
+          "caption": "**2단 캐시 흐름** — L1(Pod 로컬)에서 못 찾으면 L2(공유 Valkey), 그래도 없으면 Spanner 에서 읽어 두 층에 채운다",
+          "source": {
+            "title": "低レイテンシな広告配信を支えるキャッシュ戦略の刷新",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/65145/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-08-04",
+            "summary": "광고 배송의 캐시를 L1(Pod 로컬) + L2(공유 Valkey) 2단으로 다시 짠 글. 문제는 새로 뜬 Pod 에 캐시도 참조 이력도 없다는 것 — 새로 기동한 Pod 에는 캐시도 참조 이력도 없습니다. 이렇게 기동 직후의 Pod 에서는 요청된 Deal 의 캐시 미스가 이어지고, 그때마다 Spanner 에 질의합니다, 그 결과 읽기 쿼리가 Spanner 에 집중됩니다. 그 결과 Spanner 의 부하와 레이턴시가 올라가 시스템의 응답 속도에 영향을 주고 있었습니다. 버린 대안 둘에 이유가 각각 있다 — 안1(최근 Deal ID 를 외부 저장소에 두고 새 Pod 이 기동 시 일괄 취득)은 신구 Pod 에서 서로 다른 취득 경로를 유지해야 한다 · 용도에 비해 구성이 과잉, 안2(로컬 캐시를 없애고 전부 공유 캐시)는 모든 캐시 취득에서 네트워크 I/O 가 발생해 레이턴시에 영향을 줄 가능성 · 공유 캐시가 병목 · 단일 장애점. 대가 다섯 줄 — 롤링 업데이트 중 신구 버전의 Pod 이 동시에 동작합니다. 저장하는 Deal 의 스키마가 다르면 같은 캐시를 공유했을 때 취득에 실패해 버립니다 · L2 미스 시 대기나 폴링으로 응답 시간이 다른 Pod 에 좌우되고 구현도 복잡해집니다 · 공유 캐시 장애의 영향 범위가 넓다 · 스키마 해시가 바뀌는 릴리스는 여전히 단계적 배포가 필요 · 지금도 안전을 우선해 L2 를 10분 데운 뒤 나머지 Pod 을 편다. 수치의 소속이 분명하다 — Pod 4개 동시 기동에 Spanner p99 약 4배, 릴리스 약 40분 → 약 15분, TTL L1 1분 / L2 4분(합 5분, 기존과 같음), 백그라운드 갱신은 남은 TTL 이 1분 이하 일 때. 스택 — Go · GKE · Spanner · Memorystore for Valkey · HPA · Argo CD/Rollouts · singleflight · Terraform · Atlantis · Datadog · PagerDuty."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/abema-cache-a1.webp",
+          "caption": "**ABEMA 본체의 3층** — Pod 단위 인메모리 → 공유 캐시 Valkey → 데이터 저장소 Bigtable",
+          "source": {
+            "title": "ABEMAの多層キャッシュ機構をリアーキテクチャした話",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/64293/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-06-10",
+            "summary": "ABEMA 본체의 다층 캐시를 다시 짠 글(한 달짜리 인턴이 쓴 글이다). 문제가 광고 쪽과 같은 모양이다 — Pod 이 늘면 늘수록 캐시가 분산되어 각각의 Pod 에서 개별적으로 캐시를 데울 필요가 생깁니다. 결과적으로 캐시 히트율이 떨어지고 Bigtable 로의 요청도 늘어 버립니다. 코드 쪽 문제도 있었다 — 같은 캐시 패턴이 여러 곳에 복제되고 비즈니스 로직이 데이터 접근 계층에 스며들었다. 답은 Valkey 를 공유 중간층으로 넣는 것이고, Bigtable 접근은 일부러 공통화하지 않았다 — rowkey 의 설계, ReadRows 의 필터 조건, 컬럼 패밀리의 구성이 다릅니다, 여기를 무리하게 공통화하려 하면 오히려 추상화가 파탄합니다. 스택 — 인메모리 캐시 · Valkey · Bigtable · KEDA · Dark Canary. 버린 대안이 없고 대가도 위의 한 줄뿐이다. 수치가 인턴 기간(1개월)뿐이라 개선 폭을 알 수 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/abema-cache-a2.webp",
+          "caption": "**책임을 층으로 가른다** — 비즈니스 로직 · 캐시 제어(인메모리 · Valkey 를 감싸 공통화) · DB 접근을 나눴다",
+          "source": {
+            "title": "ABEMAの多層キャッシュ機構をリアーキテクチャした話",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/64293/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-06-10",
+            "summary": "ABEMA 본체의 다층 캐시를 다시 짠 글(한 달짜리 인턴이 쓴 글이다). 문제가 광고 쪽과 같은 모양이다 — Pod 이 늘면 늘수록 캐시가 분산되어 각각의 Pod 에서 개별적으로 캐시를 데울 필요가 생깁니다. 결과적으로 캐시 히트율이 떨어지고 Bigtable 로의 요청도 늘어 버립니다. 코드 쪽 문제도 있었다 — 같은 캐시 패턴이 여러 곳에 복제되고 비즈니스 로직이 데이터 접근 계층에 스며들었다. 답은 Valkey 를 공유 중간층으로 넣는 것이고, Bigtable 접근은 일부러 공통화하지 않았다 — rowkey 의 설계, ReadRows 의 필터 조건, 컬럼 패밀리의 구성이 다릅니다, 여기를 무리하게 공통화하려 하면 오히려 추상화가 파탄합니다. 스택 — 인메모리 캐시 · Valkey · Bigtable · KEDA · Dark Canary. 버린 대안이 없고 대가도 위의 한 줄뿐이다. 수치가 인턴 기간(1개월)뿐이라 개선 폭을 알 수 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자주 읽는 객체를 프로세스 메모리 LRU(L1, 짧은 TTL)에 둔다",
+          "L1 미스는 공유 Redis/Valkey(L2, 긴 TTL)로, 그것도 미스면 DB",
+          "두 TTL 의 합을 원래 캐시 TTL 과 같게 맞춰 신선도를 지킨다",
+          "남은 TTL 이 짧으면 백그라운드로 미리 갱신",
+          "새 Pod 기동 시 DB 질의 수 · p99 를 지표로 본다"
+        ],
+        "needs": [
+          "Go 또는 Java",
+          "Valkey 또는 Redis",
+          "DB (PostgreSQL 등)",
+          "Prometheus"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "L1 프로세스 캐시와 L2 Redis 의 TTL 을 나눠 맞추는 2단 캐시를 공개한 국내 회사 사례는 찾지 못했다(개인 캐시 도입기만).",
+          "examples": []
+        },
+        "decide": [
+          "L1 · L2 TTL 배분 — 글은 1분 · 4분",
+          "같은 키를 동시에 갱신하는 요청 묶기(singleflight)",
+          "L2 장애 때 DB 로 곧장 떨어질지",
+          "DB 접근은 공통화하지 않는다는 글의 선택을 따를지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "옮기는 동안에도 광고는 나가야 한다",
@@ -260,7 +389,72 @@
       ],
       "features": [
         "env-split-migration"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cyberagent/migration-project-isolation.jpg",
+          "caption": "**전: 환경이 섞인 프로젝트 하나 · 후: dev · stg · prd 프로젝트 분리** — 환경마다 Terraform 을 따로 둔다",
+          "source": {
+            "title": "ABEMA 広告配信システムを支えるプラットフォーム移設の裏側",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/61355/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-25",
+            "summary": "광고 배송 시스템의 인프라를 DEV/STG/PRD 가 섞여 있던 하나의 Google Cloud 프로젝트에서 환경별로 분리된 새 프로젝트로 옮긴 글. 약 반년이 걸렸다. 이유 셋 — 환경 혼재에 의한 보안 통제의 복잡화 · ABEMA 본체와 광고 시스템 사이의 운용 지식 분단 · 수동 Pod 스케일링이 관행이 되어 자동화가 불가능. 버린 대안이 넷이고 이유가 각각 있다 — ① 기존 구성을 유지한 개수: 기존 구성을 유지한 채의 개수만으로는 해결할 수 없습니다 · ② DMS 를 위한 Private Service Access + VPN: PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문 이라 Public IP + SSL/TLS 로 갔다 · ③ Cloud Run Domain Mapping 유지: 헤어핀 라우팅 등에 의한 레이턴시 증대나 Cloud Armor, Cloud CDN 을 이용할 수 없다 · ④ Routes 기반 GKE 의 VPN 직결: Pod CIDR 경로가 BGP 로 자동 전파되지 않아 TCP 프록시 우회로를 만들었다. 대가·실패도 다섯 — DMS 제약(2025년 6월 시점에서는 DMS 의 사양으로 Source 와 Destination 양쪽을 Cloud SQL 인스턴스로 구성할 수 없는 제약이 있었습니다) · 결과적으로 Pod 에서 새 환경의 Memorystore 로 직접 접속하는 것이 곤란했습니다 · 애플리케이션의 구현에 따라서는 쓰기 실패를 감지해 CrashLoopBackOff 나 Error 상태에 빠져 그 후의 재접속이나 새 환경으로의 전환이 매끄럽지 않게 될 가능성이 있습니다 · 구글 관리 인증서 발행이 DNS 전파를 포함해 최대 72시간 · TCP 프록시는 일시적인 워크어라운드 라 HAProxy 감시가 따라붙는다. 스택 — Terraform · Atlantis · PipeCD · Conftest · Gatekeeper · KEDA · DMS · HAProxy · Cloud VPN · GCLB · Serverless NEG · Certificate Manager · Private Service Connect · WRR. ABEMA 자신의 수치가 하나도 없다 — QPS·지연·비용 델타가 없고 기간(약 반년)만 있다. 페이싱·L1/L2 캐시를 언급하지 않는다. 250 에서 원문을 다시 읽어 셋을 더 찾았다. ① 전환이 4단계다 — 1단계 새 환경의 액티베이션과 구환경과의 동기화(Cloud SQL 은 복제 · Memorystore 는 이중 쓰기 · GKE 워크로드는 더미 도메인으로 QA), 2단계 DNS WRR 로 점진 전환(WRR 에 의한 트래픽 비율을 신구 사이에서 단계적으로 전환함으로써 사용자 요청을 새 환경으로 서서히 흘립니다), 3단계 Cloud Run 과 Functions 이설(배치 잡은 저트래픽 시간대에 원샷 전환), 4단계 구환경 폐기. ② 롤백 전략이 문서에 없다 — 되돌리는 조건도 중단 기준도 안 적혀 있다. ③ TCP 프록시 철거 조건은 명시돼 있다 — 이러한 이레귤러한 대응은 절차서에 명기하고, 이행 완료 후에는 신속히 구성을 표준화(TCP Proxy 철거)하는 계획도 세트로 관리했습니다. PSA 를 버린 이유의 전문 — 당초에는 더 시큐어한 PSA(Private Service Access)와 Cloud VPN 을 이용한 프라이빗 접속도 검토했습니다만, PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문에 유연성이 높은 Public IP 접속을 선택했습니다. 수치는 글 전체에 셋뿐이다 — 약 반년 · 인증서 최대 72시간 · 문서 계층 최대 3단(계층은 너무 깊어지면 전체상이 보이기 어려워지므로 … 이번 경우는 최대 3계층까지로 했다). WRR 의 비율도 단계별 기간도 없고, 옮긴 서비스 수도 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/migration-phase-1.jpg",
+          "caption": "**1단계** — 새 환경을 켜고 옛 환경과 동기화한 채 더미 도메인으로 QA",
+          "source": {
+            "title": "ABEMA 広告配信システムを支えるプラットフォーム移設の裏側",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/61355/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-25",
+            "summary": "광고 배송 시스템의 인프라를 DEV/STG/PRD 가 섞여 있던 하나의 Google Cloud 프로젝트에서 환경별로 분리된 새 프로젝트로 옮긴 글. 약 반년이 걸렸다. 이유 셋 — 환경 혼재에 의한 보안 통제의 복잡화 · ABEMA 본체와 광고 시스템 사이의 운용 지식 분단 · 수동 Pod 스케일링이 관행이 되어 자동화가 불가능. 버린 대안이 넷이고 이유가 각각 있다 — ① 기존 구성을 유지한 개수: 기존 구성을 유지한 채의 개수만으로는 해결할 수 없습니다 · ② DMS 를 위한 Private Service Access + VPN: PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문 이라 Public IP + SSL/TLS 로 갔다 · ③ Cloud Run Domain Mapping 유지: 헤어핀 라우팅 등에 의한 레이턴시 증대나 Cloud Armor, Cloud CDN 을 이용할 수 없다 · ④ Routes 기반 GKE 의 VPN 직결: Pod CIDR 경로가 BGP 로 자동 전파되지 않아 TCP 프록시 우회로를 만들었다. 대가·실패도 다섯 — DMS 제약(2025년 6월 시점에서는 DMS 의 사양으로 Source 와 Destination 양쪽을 Cloud SQL 인스턴스로 구성할 수 없는 제약이 있었습니다) · 결과적으로 Pod 에서 새 환경의 Memorystore 로 직접 접속하는 것이 곤란했습니다 · 애플리케이션의 구현에 따라서는 쓰기 실패를 감지해 CrashLoopBackOff 나 Error 상태에 빠져 그 후의 재접속이나 새 환경으로의 전환이 매끄럽지 않게 될 가능성이 있습니다 · 구글 관리 인증서 발행이 DNS 전파를 포함해 최대 72시간 · TCP 프록시는 일시적인 워크어라운드 라 HAProxy 감시가 따라붙는다. 스택 — Terraform · Atlantis · PipeCD · Conftest · Gatekeeper · KEDA · DMS · HAProxy · Cloud VPN · GCLB · Serverless NEG · Certificate Manager · Private Service Connect · WRR. ABEMA 자신의 수치가 하나도 없다 — QPS·지연·비용 델타가 없고 기간(약 반년)만 있다. 페이싱·L1/L2 캐시를 언급하지 않는다. 250 에서 원문을 다시 읽어 셋을 더 찾았다. ① 전환이 4단계다 — 1단계 새 환경의 액티베이션과 구환경과의 동기화(Cloud SQL 은 복제 · Memorystore 는 이중 쓰기 · GKE 워크로드는 더미 도메인으로 QA), 2단계 DNS WRR 로 점진 전환(WRR 에 의한 트래픽 비율을 신구 사이에서 단계적으로 전환함으로써 사용자 요청을 새 환경으로 서서히 흘립니다), 3단계 Cloud Run 과 Functions 이설(배치 잡은 저트래픽 시간대에 원샷 전환), 4단계 구환경 폐기. ② 롤백 전략이 문서에 없다 — 되돌리는 조건도 중단 기준도 안 적혀 있다. ③ TCP 프록시 철거 조건은 명시돼 있다 — 이러한 이레귤러한 대응은 절차서에 명기하고, 이행 완료 후에는 신속히 구성을 표준화(TCP Proxy 철거)하는 계획도 세트로 관리했습니다. PSA 를 버린 이유의 전문 — 당초에는 더 시큐어한 PSA(Private Service Access)와 Cloud VPN 을 이용한 프라이빗 접속도 검토했습니다만, PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문에 유연성이 높은 Public IP 접속을 선택했습니다. 수치는 글 전체에 셋뿐이다 — 약 반년 · 인증서 최대 72시간 · 문서 계층 최대 3단(계층은 너무 깊어지면 전체상이 보이기 어려워지므로 … 이번 경우는 최대 3계층까지로 했다). WRR 의 비율도 단계별 기간도 없고, 옮긴 서비스 수도 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/migration-phase-2.jpg",
+          "caption": "**2단계** — DNS 가중치로 트래픽을 옛 환경에서 새 환경으로 조금씩 넘긴다",
+          "source": {
+            "title": "ABEMA 広告配信システムを支えるプラットフォーム移設の裏側",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/61355/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-25",
+            "summary": "광고 배송 시스템의 인프라를 DEV/STG/PRD 가 섞여 있던 하나의 Google Cloud 프로젝트에서 환경별로 분리된 새 프로젝트로 옮긴 글. 약 반년이 걸렸다. 이유 셋 — 환경 혼재에 의한 보안 통제의 복잡화 · ABEMA 본체와 광고 시스템 사이의 운용 지식 분단 · 수동 Pod 스케일링이 관행이 되어 자동화가 불가능. 버린 대안이 넷이고 이유가 각각 있다 — ① 기존 구성을 유지한 개수: 기존 구성을 유지한 채의 개수만으로는 해결할 수 없습니다 · ② DMS 를 위한 Private Service Access + VPN: PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문 이라 Public IP + SSL/TLS 로 갔다 · ③ Cloud Run Domain Mapping 유지: 헤어핀 라우팅 등에 의한 레이턴시 증대나 Cloud Armor, Cloud CDN 을 이용할 수 없다 · ④ Routes 기반 GKE 의 VPN 직결: Pod CIDR 경로가 BGP 로 자동 전파되지 않아 TCP 프록시 우회로를 만들었다. 대가·실패도 다섯 — DMS 제약(2025년 6월 시점에서는 DMS 의 사양으로 Source 와 Destination 양쪽을 Cloud SQL 인스턴스로 구성할 수 없는 제약이 있었습니다) · 결과적으로 Pod 에서 새 환경의 Memorystore 로 직접 접속하는 것이 곤란했습니다 · 애플리케이션의 구현에 따라서는 쓰기 실패를 감지해 CrashLoopBackOff 나 Error 상태에 빠져 그 후의 재접속이나 새 환경으로의 전환이 매끄럽지 않게 될 가능성이 있습니다 · 구글 관리 인증서 발행이 DNS 전파를 포함해 최대 72시간 · TCP 프록시는 일시적인 워크어라운드 라 HAProxy 감시가 따라붙는다. 스택 — Terraform · Atlantis · PipeCD · Conftest · Gatekeeper · KEDA · DMS · HAProxy · Cloud VPN · GCLB · Serverless NEG · Certificate Manager · Private Service Connect · WRR. ABEMA 자신의 수치가 하나도 없다 — QPS·지연·비용 델타가 없고 기간(약 반년)만 있다. 페이싱·L1/L2 캐시를 언급하지 않는다. 250 에서 원문을 다시 읽어 셋을 더 찾았다. ① 전환이 4단계다 — 1단계 새 환경의 액티베이션과 구환경과의 동기화(Cloud SQL 은 복제 · Memorystore 는 이중 쓰기 · GKE 워크로드는 더미 도메인으로 QA), 2단계 DNS WRR 로 점진 전환(WRR 에 의한 트래픽 비율을 신구 사이에서 단계적으로 전환함으로써 사용자 요청을 새 환경으로 서서히 흘립니다), 3단계 Cloud Run 과 Functions 이설(배치 잡은 저트래픽 시간대에 원샷 전환), 4단계 구환경 폐기. ② 롤백 전략이 문서에 없다 — 되돌리는 조건도 중단 기준도 안 적혀 있다. ③ TCP 프록시 철거 조건은 명시돼 있다 — 이러한 이레귤러한 대응은 절차서에 명기하고, 이행 완료 후에는 신속히 구성을 표준화(TCP Proxy 철거)하는 계획도 세트로 관리했습니다. PSA 를 버린 이유의 전문 — 당초에는 더 시큐어한 PSA(Private Service Access)와 Cloud VPN 을 이용한 프라이빗 접속도 검토했습니다만, PSA 의 구성 변경에는 네트워크 기인의 다운타임이 발생하기 때문에 유연성이 높은 Public IP 접속을 선택했습니다. 수치는 글 전체에 셋뿐이다 — 약 반년 · 인증서 최대 72시간 · 문서 계층 최대 3단(계층은 너무 깊어지면 전체상이 보이기 어려워지므로 … 이번 경우는 최대 3계층까지로 했다). WRR 의 비율도 단계별 기간도 없고, 옮긴 서비스 수도 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "환경별 클라우드 프로젝트(dev · stg · prd)를 Terraform 모듈 하나로 찍는다",
+          "DB 는 복제로, 캐시는 이중 쓰기로 옛 · 새 환경을 맞춘다",
+          "새 환경을 더미 도메인으로 띄워 QA",
+          "DNS 가중치 라운드로빈으로 1% → 10% → 50% → 100% 전환",
+          "옛 환경 폐기 체크리스트"
+        ],
+        "needs": [
+          "Terraform",
+          "Google Cloud 또는 AWS",
+          "DNS 가중치 라우팅 (Cloud DNS · Route 53)",
+          "DB 복제 (DMS 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "LG유플러스가 BSS 현대화를 위해 클라우드로 옮긴 여정이 AWS 발표 정리로 공개돼 있다. 광고 송출을 끊지 않고 DNS 가중치로 단계 전환한 사례는 아니다.",
+          "examples": [
+            "LG유플러스"
+          ]
+        },
+        "decide": [
+          "전환 비율 단계와 각 단계에서 볼 지표",
+          "배치 작업을 언제 원샷으로 옮길지 — 글은 저트래픽 시간대",
+          "되돌리기 기준",
+          "캐시 이중 쓰기 대신 새 환경에서 데워도 되는지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "보는 일에 드는 값을 어떻게 치를 것인가",
@@ -316,7 +510,71 @@
         "alert-context",
         "observability-pipeline",
         "tail-sampling"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cyberagent/vector-pipeline.webp",
+          "caption": "**Vector 파이프라인** — 로그 · 메트릭을 받아 태그 수정 · 파싱 · 필터 · 분할을 거쳐 Datadog 으로 보낸다",
+          "source": {
+            "title": "DatadogのRust製オブザーバビリティデータパイプラインVectorを本番導入した",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/60707/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-11",
+            "summary": "ABEMA 광고 배송 시스템(GKE)의 관측 데이터를 Vector(Rust 제, Datadog 이 2021년 Timber Technologies 에서 인수) 파이프라인으로 처리하게 만든 글. 버린 대안이 하나인데 이유가 셋이다 — Datadog Observability Pipelines(관리형)를 검토하고 버렸다: ① 비용이 이중으로 붙는다(Observability Pipelines 의 취득 요금이 $0.095/GB 발생하는 것 같습니다 + 그 아래 Datadog Logs 요금이 또 붙어 토털 코스트가 높아져 버릴 것 같습니다, Datadog Logs 는 $0.10/GB) · ② IaC 가 미성숙(Terraform 프로바이더에 표준 배포를 막는 버그가 있었고 API 자체가 preview 인 것 같아 신청하지 않으면 쓸 수 없는 것 같았습니다) · ③ 표현력 — OSS Vector 가 UI 기반보다 설정 표현이 자유롭다. 수치가 촘촘하다 — 프로덕션 초당 2만 이벤트, Pod 당 0.5 vCPU · 메모리 500MB 전후로 4 Pod, VRL 설정 400줄 조금 못 미침, 검증 환경에서 워커 하나가 3000 req/s 를 0.1 vCPU · 메모리 30MB 로 처리. 실패도 적는다 — 검증 과정에서 몇 번 Vector 를 크래시시켜 버렸습니다(환경 변수 처리 버그, PR #23513·#23514 로 수정됨). 대가 — 이 리소스 소비량은 특히 Transforms 로 기술하는 처리의 부하나 복잡도, 버퍼링 양에 따라 상당히 변동이 있으므로, 그리고 vCPU 당 가격 체계도 있다. 스택 — Vector · VRL · Datadog Agent · GKE · HAProxy(L7 로 커넥션 분산) · DaemonSet/Helm · Argo Workflows. Vector 이전에 무엇을 썼는지는 명시되지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/vector-dashboard.jpg",
+          "caption": "**파이프라인 대시보드** — 처리 이벤트 수 · 처리량 · 컴포넌트 상태를 한 화면에서 본다",
+          "source": {
+            "title": "DatadogのRust製オブザーバビリティデータパイプラインVectorを本番導入した",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/60707/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-11",
+            "summary": "ABEMA 광고 배송 시스템(GKE)의 관측 데이터를 Vector(Rust 제, Datadog 이 2021년 Timber Technologies 에서 인수) 파이프라인으로 처리하게 만든 글. 버린 대안이 하나인데 이유가 셋이다 — Datadog Observability Pipelines(관리형)를 검토하고 버렸다: ① 비용이 이중으로 붙는다(Observability Pipelines 의 취득 요금이 $0.095/GB 발생하는 것 같습니다 + 그 아래 Datadog Logs 요금이 또 붙어 토털 코스트가 높아져 버릴 것 같습니다, Datadog Logs 는 $0.10/GB) · ② IaC 가 미성숙(Terraform 프로바이더에 표준 배포를 막는 버그가 있었고 API 자체가 preview 인 것 같아 신청하지 않으면 쓸 수 없는 것 같았습니다) · ③ 표현력 — OSS Vector 가 UI 기반보다 설정 표현이 자유롭다. 수치가 촘촘하다 — 프로덕션 초당 2만 이벤트, Pod 당 0.5 vCPU · 메모리 500MB 전후로 4 Pod, VRL 설정 400줄 조금 못 미침, 검증 환경에서 워커 하나가 3000 req/s 를 0.1 vCPU · 메모리 30MB 로 처리. 실패도 적는다 — 검증 과정에서 몇 번 Vector 를 크래시시켜 버렸습니다(환경 변수 처리 버그, PR #23513·#23514 로 수정됨). 대가 — 이 리소스 소비량은 특히 Transforms 로 기술하는 처리의 부하나 복잡도, 버퍼링 양에 따라 상당히 변동이 있으므로, 그리고 vCPU 당 가격 체계도 있다. 스택 — Vector · VRL · Datadog Agent · GKE · HAProxy(L7 로 커넥션 분산) · DaemonSet/Helm · Argo Workflows. Vector 이전에 무엇을 썼는지는 명시되지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/cyberagent/grafana-alert-architecture.jpg",
+          "caption": "**업그레이드 중에만 깨우는 알림** — GKE 업그레이드 시작 · 끝 이벤트를 받아 Cloud Run 이 Grafana 알림 규칙을 켜고 끈다",
+          "source": {
+            "title": "Grafana Alert を活用した Context-Aware なワークロード監視",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/61628/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2025-12-03",
+            "summary": "GKE 노드 업그레이드 때마다 쏟아지는 Pod 재시작 알림이 알림을 죽이고 있었다. 회사가 그것을 이름 붙여 적는다 — '업그레이드에 따른 일시적인 에러겠지' 라고 판단하고, 알림을 확인하지 않고 가볍게 여기기 시작합니다. 이른바 '알림의 형해화' 입니다. 노드 업그레이드는 정상적인 Drain/Eviction 을 부르는데 Slack 의 알림 채널은 수십~수백 건의 'Pod 이상' 통지로 가득 찹니다, 그래서 진짜 장애가 묻힌다 — 일부 중요하지 않은 배치 잡이 계속 실패하고 있다는 것을 알아채는 것이 늦어진 경우도 있었습니다. 답은 규칙을 평소에 재워 두고 업그레이드 동안에만 깨우는 것이다 — GKE Cluster Notifications 의 UpgradeEvent 를 받으면 Cloud Run 이 REST API 로 Grafana Alert 규칙의 일시정지를 풀고, UpgradeInfoEvent 로 끝을 알면 다시 재운다. 버린 대안 — PagerDuty 의 Maintenance Window 나 Alertmanager 의 Silence 기능을 쓰는 것도 생각할 수 있습니다만, 업그레이드의 시작·종료 시각이 예측하기 어려운 GKE 의 사양상 이것들을 정적으로 설정하는 것은 곤란합니다. 대가를 여럿 적는다 — 관리 클러스터·노드가 늘수록 토일의 증대 · '이 에러는 무시해도 좋은가' 의 판단이 담당자의 경험에 의존해 버린다 · 대량의 통지 속에서 정말로 중요한 에러를 육안으로 찾아내는 것은 곤란 · Cloud Run 이 최대 1시간이라 더 긴 감시에는 Cloud Tasks 가 필요하다 · Cloud Run 에서 Grafana Alert 를 제어할 경우에는 IAP 인증과 별개로 Grafana 의 사용자 인증이 필요해집니다(서비스 계정 토큰 경로가 없어 JWT claim 매핑) · Alerting rule(Pause) 갱신을 위해 부여한 폴더 권한은 영속화되지 않는다. 수치 — 300+ 마이크로서비스, 수백 노드, pending 5분(평가 간격 1분), group wait 30초, group interval 5분, repeat interval 4시간, Cloud Run 최대 실행 1시간. 스택 — Grafana Alert(REST API · Notification Policy · Alerting History) · PromQL · Cloud Run · Pub/Sub · Cloud Tasks · Eventarc · IAP · Terraform · JWT · Slack. Vector·Datadog·광고 배송 시스템을 언급하지 않는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "앱 로그 · 메트릭을 Vector 에이전트로 받는다",
+          "VRL 로 불필요한 태그 · 필드를 지우고 샘플링해 보낸다",
+          "클러스터 업그레이드 이벤트를 받아 알림 규칙을 켜고 끄는 작은 함수",
+          "실패 · 폴백 트레이스는 전량, 정상은 일부만 남기는 tail sampling",
+          "전송량(GB) · 비용을 주간으로 본다"
+        ],
+        "needs": [
+          "Vector",
+          "OpenTelemetry Collector",
+          "Grafana",
+          "Datadog 또는 Grafana Cloud",
+          "Cloud Run / Lambda"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Vector/VRL 로 텔레메트리를 깎고 tail sampling 으로 관측 비용을 줄인 국내 회사 사례는 찾지 못했다(테일 샘플링 개인 글뿐).",
+          "examples": []
+        },
+        "decide": [
+          "지울 태그 목록 — 글에 전체가 없다",
+          "정상 트레이스 보존 비율",
+          "알림 묶기 값(pending · repeat) — 글의 값은 300+ 서비스 기준",
+          "관리형 파이프라인 대신 직접 굴릴 만한 규모인지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -398,6 +656,20 @@
       "publisher": "CyberAgent Developers Blog · Mitsuki Sugihara (AJA DSP 팀)",
       "date": "2026-09-10",
       "summary": "자회사 AJA 의 DSP(광고 입찰) 마이크로서비스에 OpenTelemetry 와 Tail-based Sampling 을 들인 기록. 노드마다 받아 Trace ID 로 나누는 층과 판정하는 Collector 층을 가르고, 조사 가치에 따라 보존율을 달리했다. 운영에서 만난 두 문제(정책 평가 CPU, 축소 때 Span 유실)와 고친 방법까지 적는다. 필자는 두 달 근무한 입사 예정 아르바이트다."
+    },
+    {
+      "title": "サイバーエージェント、最大68億パラメータの日本語LLMを一般公開",
+      "url": "https://www.cyberagent.co.jp/news/detail/id=28817",
+      "publisher": "株式会社サイバーエージェント",
+      "date": "2026-12-23",
+      "summary": "2023년 5월, 위키백과와 Common Crawl 같은 공개 일본어 데이터로 직접 학습한 최대 68억 파라미터 일본어 LLM 을 Hugging Face 에 상용 이용 가능한 CC BY-SA 4.0 으로 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다."
+    },
+    {
+      "title": "cyberagent (Hugging Face)",
+      "url": "https://huggingface.co/cyberagent",
+      "publisher": "CyberAgent",
+      "date": "2026-12-23",
+      "summary": "회사 계정에 일본어로 생각하는 소형 추론 모델 CAT-Thinking(8B), 일본어·영어 양방향 번역 모델 CAT-Translate(0.8B·1.4B·3.3B)와 학습 데이터셋이 공개돼 있다."
     }
   ],
   "features": [
@@ -4089,5 +4361,223 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "광고를 시간에 고르게 뿌리는 PI 제어 페이싱",
+    "what": "광고 배송량이 기준 궤도(예산 × 지난 시간 비율)를 따라가도록 로그 비 오차로 PI 제어하고, 그 값을 시그모이드로 0~1 확률로 눌러 요청마다 베르누이로 낼지 말지 정한다. 같은 예산이 하루 전체에 퍼져야 노린 사용자층에 닿고 광고주의 예산 효율이 지켜진다 — 광고를 팔고 그 광고가 실릴 ABEMA 도 굴리는 회사에서 돈에 가장 가까이 닿은 기술이다.",
+    "domain": "광고를 시간에 걸쳐 고르게 뿌린다",
+    "proof": [
+      {
+        "text": "배송이 특정 시간대에 치우치면 **같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대**가 생기고 광고주의 예산 배분 효율이 나빠진다는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "配信数の規模・期間の違いに頑健な広告ペーシング制御",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/63908/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-05-29",
+            "summary": "광고를 시간에 걸쳐 고르게 뿌리는 제어를 다시 설계한 글. 문제는 옛 On/Off 방식이 요청의 파도에 대응하지 못하는 장면이 있고, 세밀한 제어에는 맞지 않아 한계를 느끼는 장면이 늘고 있었다 는 것. 왜 고르게 뿌려야 하는지도 적는다 — 배송이 특정 시간대에 치우치면 같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대가 생기고, 광고주 쪽에서 봐도 예산 배분의 효율이 나빠지기 때문. 버린 대안 셋에 이유가 각각 있다 — ① 선형 차 정규화(e = t/T − N/G)를 버리고 로그 비 오차(e = −log(N/r))를 골랐다: 비대칭 포화 · 비율 기반에 자연스러운 형태 · ∂e/∂N 이 N 에 반비례하는 동적 민감도라는 세 성질이 선형 쪽에 없다. ② PID 의 D 항을 뺐다 — 요청 도착의 스파이크를 채터링으로 증폭한다, D 항을 끊은 쪽은 u 가 신속히 돌아온다. ③ 임계값 결정론을 버리고 베르누이 추첨을 골랐다 — 임계로 자르면 중간 구간의 배송 단위가 영영 안 나간다. 대가도 적는다 — 포화대에서 I 항이 폭주하는 현상(Anti-Windup 이 필요해진다) · 확률 판정이라 분산이 붙는다(배송 판정이 확률에 기반하므로 요청이 어떤 순서로 도착해도 제어의 움직임은 바뀌지 않는다 의 뒷면) · 규모 차가 크다(G = 10³ 대 G = 10⁶ 에서 진폭이 1000배). 기법 — PI 제어 · 적분항 클램프 · 시그모이드 · 베르누이 추첨 · 선형 기준 궤도 r(t)=G·t/T · 동결시간 근사. 이 글의 숫자는 거의 전부 참고문헌의 타사 사례다 — Verizon Media 장기 예산 오차 0.5% 이내 · DoorDash 초과 배송 7% → 4.7% · Roku 제어 주기 5분 · MicroAd QPS 갱신 수십 초 · Ogury 하루 수십억 요청. ABEMA 자신의 도입 전후 수치가 이 글에 없다. K_p·K_i 튜닝 부담도, 여러 Anti-Windup 기법을 실제로 비교한 기록도 없다."
+          }
+        ]
+      },
+      {
+        "text": "규모 · 기간이 달라도 같은 이득값이 통해 **배송 단위마다 튜닝이 필요 없고, 운용 비용이 배송 단위 수에 의존하지 않게** 됐다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "配信数の規模・期間の違いに頑健な広告ペーシング制御",
+            "url": "https://developers.cyberagent.co.jp/blog/archives/63908/",
+            "publisher": "CyberAgent Developers Blog",
+            "date": "2026-05-29",
+            "summary": "광고를 시간에 걸쳐 고르게 뿌리는 제어를 다시 설계한 글. 문제는 옛 On/Off 방식이 요청의 파도에 대응하지 못하는 장면이 있고, 세밀한 제어에는 맞지 않아 한계를 느끼는 장면이 늘고 있었다 는 것. 왜 고르게 뿌려야 하는지도 적는다 — 배송이 특정 시간대에 치우치면 같은 예산을 써도 노린 사용자층에 닿지 못하는 시간대가 생기고, 광고주 쪽에서 봐도 예산 배분의 효율이 나빠지기 때문. 버린 대안 셋에 이유가 각각 있다 — ① 선형 차 정규화(e = t/T − N/G)를 버리고 로그 비 오차(e = −log(N/r))를 골랐다: 비대칭 포화 · 비율 기반에 자연스러운 형태 · ∂e/∂N 이 N 에 반비례하는 동적 민감도라는 세 성질이 선형 쪽에 없다. ② PID 의 D 항을 뺐다 — 요청 도착의 스파이크를 채터링으로 증폭한다, D 항을 끊은 쪽은 u 가 신속히 돌아온다. ③ 임계값 결정론을 버리고 베르누이 추첨을 골랐다 — 임계로 자르면 중간 구간의 배송 단위가 영영 안 나간다. 대가도 적는다 — 포화대에서 I 항이 폭주하는 현상(Anti-Windup 이 필요해진다) · 확률 판정이라 분산이 붙는다(배송 판정이 확률에 기반하므로 요청이 어떤 순서로 도착해도 제어의 움직임은 바뀌지 않는다 의 뒷면) · 규모 차가 크다(G = 10³ 대 G = 10⁶ 에서 진폭이 1000배). 기법 — PI 제어 · 적분항 클램프 · 시그모이드 · 베르누이 추첨 · 선형 기준 궤도 r(t)=G·t/T · 동결시간 근사. 이 글의 숫자는 거의 전부 참고문헌의 타사 사례다 — Verizon Media 장기 예산 오차 0.5% 이내 · DoorDash 초과 배송 7% → 4.7% · Roku 제어 주기 5분 · MicroAd QPS 갱신 수십 초 · Ogury 하루 수십억 요청. ABEMA 자신의 도입 전후 수치가 이 글에 없다. K_p·K_i 튜닝 부담도, 여러 Anti-Windup 기법을 실제로 비교한 기록도 없다."
+          }
+        ]
+      },
+      {
+        "text": "페이싱을 바꾼 뒤 광고 매출 · 소화율이 **얼마나** 달라졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "기준 궤도 r(t) = G·t/T",
+        "detail": "목표 노출 G 를 기간 T 에 고르게 편 직선을 따라가게 한다",
+        "domain": "광고를 시간에 걸쳐 고르게 뿌린다"
+      },
+      {
+        "name": "로그 비 오차 e = −log(N/r)",
+        "detail": "선형 차 대신 비율로 재서 규모가 달라도 오차 모양이 같다 — 이득 하나로 모든 캠페인",
+        "domain": "광고를 시간에 걸쳐 고르게 뿌린다"
+      },
+      {
+        "name": "PI 제어 + Anti-Windup",
+        "detail": "I 항이 한쪽으로 쌓여 폭주하지 않게 막는다",
+        "domain": "광고를 시간에 걸쳐 고르게 뿌린다"
+      },
+      {
+        "name": "시그모이드 → 베르누이 추첨",
+        "detail": "연속 제어값을 0~1 확률로 바꿔 요청마다 낼지 말지 뽑는다 — On/Off 의 계단을 없앤다",
+        "domain": "광고를 시간에 걸쳐 고르게 뿌린다"
+      }
+    ],
+    "point": "On/Off 스위치를 **연속 확률**로 바꾸고 오차를 **비율**로 잰 두 가지가 핵심이다. 그래서 캠페인 수가 늘어도 운영 손이 늘지 않는다."
+  },
+  "money_chain": [
+    {
+      "domain": "광고를 시간에 걸쳐 고르게 뿌린다",
+      "problem": "On/Off 방식이 요청의 파도를 못 따라가 배송이 시간대에 치우친다",
+      "solution": "로그 비 오차 PI 제어 + 베르누이 추첨",
+      "change": "노린 시간 전체에 예산이 퍼지고, 캠페인마다 이득 튜닝이 필요 없어짐",
+      "revenue": "광고주 예산 효율 ↑ · 운용 비용 고정",
+      "stream": "미디어·IP (ABEMA)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "같은 것을 여러 번 읽지 않게 한다",
+      "problem": "새로 뜬 Pod 에 캐시가 없어 Spanner · Bigtable 에 읽기가 몰리고 응답이 느려진다",
+      "solution": "L1 로컬 + L2 공유 Valkey 2단 캐시, 남은 TTL 1분 이하면 백그라운드 갱신",
+      "change": "Pod 4개 동시 기동 때 Spanner p99 약 4배 문제 해소 · 릴리스 약 40분 → 약 15분",
+      "revenue": "광고 응답 지연 ↓ · DB 비용 억제",
+      "stream": "미디어·IP (ABEMA)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "옮기는 동안에도 광고는 나가야 한다",
+      "problem": "DEV/STG/PRD 가 한 프로젝트에 섞여 보안 통제가 복잡하고 수동 스케일링을 못 벗어난다",
+      "solution": "환경별 프로젝트로 4단계 점진 이설 (동기화 → DNS WRR → 서버리스 → 폐기)",
+      "change": "광고를 멈추지 않고 약 반년에 걸쳐 이설 · KEDA 자동 스케일링 가능",
+      "revenue": "이설 중 광고 매출 손실 회피",
+      "stream": "미디어·IP (ABEMA)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "보는 일에 드는 값을 어떻게 치를 것인가",
+      "problem": "관측 데이터 요금과 쏟아지는 알림이 비용과 장애 대응을 같이 갉아먹는다",
+      "solution": "Vector 자체 파이프라인 · 업그레이드 중에만 깨우는 알림 · Tail-based Sampling",
+      "change": "불필요한 태그 제거로 Datadog 비용 감소 · 진짜 장애 알림이 묻히지 않음",
+      "revenue": "운영 비용 ↓",
+      "stream": "인터넷 광고",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "일본어 LLM 을 공개 데이터로 직접 학습해 공개해 왔고 지금도 소형 추론 · 번역 모델을 낸다 — 자체 모델을 만드는 회사",
+    "agent": {
+      "type": "자체 일본어 언어 모델 연구 · 공개(제품 안의 에이전트 구조는 공개 자료에서 확인 못 함)",
+      "loop": "공개 일본어 데이터로 사전학습 → Hugging Face 공개 → 업계 특화 튜닝",
+      "harness": "해당 없음(모델 공개)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "サイバーエージェント、最大68億パラメータの日本語LLMを一般公開",
+          "url": "https://www.cyberagent.co.jp/news/detail/id=28817",
+          "publisher": "株式会社サイバーエージェント",
+          "date": "2026-12-23",
+          "summary": "2023년 5월, 위키백과와 Common Crawl 같은 공개 일본어 데이터로 직접 학습한 최대 68억 파라미터 일본어 LLM 을 Hugging Face 에 상용 이용 가능한 CC BY-SA 4.0 으로 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다."
+        },
+        {
+          "title": "cyberagent (Hugging Face)",
+          "url": "https://huggingface.co/cyberagent",
+          "publisher": "CyberAgent",
+          "date": "2026-12-23",
+          "summary": "회사 계정에 일본어로 생각하는 소형 추론 모델 CAT-Thinking(8B), 일본어·영어 양방향 번역 모델 CAT-Translate(0.8B·1.4B·3.3B)와 학습 데이터셋이 공개돼 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "최대 68억 파라미터 일본어 LLM",
+        "role": "일본어 생성 기반 모델",
+        "origin": "자체 학습(위키백과 · Common Crawl)",
+        "kind": "own",
+        "provider": "CyberAgent",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "サイバーエージェント、最大68億パラメータの日本語LLMを一般公開",
+            "url": "https://www.cyberagent.co.jp/news/detail/id=28817",
+            "publisher": "株式会社サイバーエージェント",
+            "date": "2026-12-23",
+            "summary": "2023년 5월, 위키백과와 Common Crawl 같은 공개 일본어 데이터로 직접 학습한 최대 68억 파라미터 일본어 LLM 을 Hugging Face 에 상용 이용 가능한 CC BY-SA 4.0 으로 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다."
+          }
+        ]
+      },
+      {
+        "name": "CAT-Thinking-8B · CAT-Paws-8B",
+        "role": "일본어로 생각하는 소형 추론",
+        "origin": "자체 공개 모델(기반 모델은 이번에 확인 못 함)",
+        "kind": "own",
+        "provider": "CyberAgent",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "cyberagent (Hugging Face)",
+            "url": "https://huggingface.co/cyberagent",
+            "publisher": "CyberAgent",
+            "date": "2026-12-23",
+            "summary": "회사 계정에 일본어로 생각하는 소형 추론 모델 CAT-Thinking(8B), 일본어·영어 양방향 번역 모델 CAT-Translate(0.8B·1.4B·3.3B)와 학습 데이터셋이 공개돼 있다."
+          }
+        ]
+      },
+      {
+        "name": "CAT-Translate(0.8B · 1.4B · 3.3B)",
+        "role": "일본어 · 영어 양방향 번역",
+        "origin": "자체 공개 모델",
+        "kind": "own",
+        "provider": "CyberAgent",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "cyberagent (Hugging Face)",
+            "url": "https://huggingface.co/cyberagent",
+            "publisher": "CyberAgent",
+            "date": "2026-12-23",
+            "summary": "회사 계정에 일본어로 생각하는 소형 추론 모델 CAT-Thinking(8B), 일본어·영어 양방향 번역 모델 CAT-Translate(0.8B·1.4B·3.3B)와 학습 데이터셋이 공개돼 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 일본어 데이터로 기반 모델을 만들고 상용 가능한 라이선스로 푼다",
+      "작은 모델을 용도별(추론 · 번역)로 따로 낸다"
+    ],
+    "money": {
+      "unit": "광고 · 미디어 · 게임 매출(모델 자체는 무료 공개)",
+      "price": [
+        {
+          "text": "모델은 CC BY-SA 4.0 으로 무료 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "サイバーエージェント、最大68億パラメータの日本語LLMを一般公開",
+              "url": "https://www.cyberagent.co.jp/news/detail/id=28817",
+              "publisher": "株式会社サイバーエージェント",
+              "date": "2026-12-23",
+              "summary": "2023년 5월, 위키백과와 Common Crawl 같은 공개 일본어 데이터로 직접 학습한 최대 68억 파라미터 일본어 LLM 을 Hugging Face 에 상용 이용 가능한 CC BY-SA 4.0 으로 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사전학습 연산과 데이터 준비",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "サイバーエージェント、最大68億パラメータの日本語LLMを一般公開",
+              "url": "https://www.cyberagent.co.jp/news/detail/id=28817",
+              "publisher": "株式会社サイバーエージェント",
+              "date": "2026-12-23",
+              "summary": "2023년 5월, 위키백과와 Common Crawl 같은 공개 일본어 데이터로 직접 학습한 최대 68억 파라미터 일본어 LLM 을 Hugging Face 에 상용 이용 가능한 CC BY-SA 4.0 으로 공개했다. 업계 특화 LLM 과 LLM 활용 사업 개발을 예고했다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델에서 직접 돈을 받지 않는다 — 광고 사업 등에 쓰는 기술과 채용 · 평판으로 돌려받는 구조로 보인다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "공개 모델로 신뢰를 얻고 실제 돈은 광고 운용 같은 본업에서 번다"
+      ]
+    }
+  }
 }

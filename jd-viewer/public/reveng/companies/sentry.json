@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "sentry.io",
   "one_liner": "오류를 잡아 주는 회사가 자기 AI 에이전트를 감시하는 법을 글로 적는다",
   "business_model": "여러 종류의 볼륨을 각각 센다. Developer 는 무료지만 사용자 1명(오류 5,000·로그 5GB·스팬 500만·리플레이 50), Team 은 연간 기준 월 26달러(오류 50,000), Business 는 월 80달러, Enterprise 는 별도다. Developer 를 빼면 좌석이 무제한이고 값은 오류·스팬·세션 리플레이·로그 각각의 할당량으로 갈린다(로그·지표는 초과 시 GB당 0.50달러). **Honeycomb 과 같은 방향이되 더 잘게 나눈다** — 저쪽은 이벤트 하나로 세고 이쪽은 네 가지를 따로 센다(재구성).\n\n그런데 이 문서의 도메인 둘은 오류 추적이 아니라 AI 다. 회사의 뿌리는 오류 추적이고 그 코드도 공개돼 있지만, 2026년에 이 회사가 스스로 쓴 시스템 글은 자기 에이전트를 어떻게 굴리고 어떻게 감시하는지에 몰려 있다. 그래서 도메인을 그쪽으로 잡았다 — 오류 추적 도메인을 안 세운 것은 자료를 아직 안 판 것이지 없다고 판단해서가 아니다(open_questions 에 남겼다).",
@@ -94,7 +94,75 @@
       ],
       "features": [
         "ai-opens-human-merges"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sentry/seer-slack-reviewer.webp",
+          "caption": "**Slack 스레드에서 리뷰어 찾기** — Seer 가 만든 수정 PR 알림에 Claude 가 git blame 과 기여 이력으로 리뷰어 · 신뢰도를 답한다",
+          "source": {
+            "title": "How we built an automated debugging workflow at Sentry",
+            "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-06",
+            "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/sentry/seer-open-pr.webp",
+          "caption": "**Seer 가 연 PR** — 원인과 수정 내용을 본문에 적고, 병합은 사람 리뷰 뒤에 한다",
+          "source": {
+            "title": "How we built an automated debugging workflow at Sentry",
+            "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-06",
+            "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/sentry/seer-follow-up-ping.webp",
+          "caption": "**후속 독촉** — 조치 없는 PR 의 리뷰어에게 병합 · 닫기와 한 줄 피드백을 부탁하는 자동 메시지",
+          "source": {
+            "title": "How we built an automated debugging workflow at Sentry",
+            "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-06",
+            "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오류 수집(오픈소스 Sentry self-host 또는 GlitchTip)에서 새 이슈 웹훅 받기",
+          "LLM 에 스택트레이스 · 관련 파일을 주고 수정 가능 여부 · 심각도부터 판정",
+          "수정 가능하면 브랜치를 만들어 PR 을 연다(병합 권한 없음)",
+          "PR 알림을 Slack 채널로 보내고, 매시간 4시간 무반응 PR 을 골라 git blame 으로 리뷰어 지정",
+          "병합 · 닫힘 · 무반응 비율을 주별로 센다"
+        ],
+        "needs": [
+          "GitHub API",
+          "Slack API",
+          "LLM API (Claude 등)",
+          "Sentry/GlitchTip 웹훅",
+          "cron"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "우아한형제들의 '에러 분석 AI 에이전트', 쏘카의 '장애를 스스로 복구하는 AI 에이전트', 네이버 D2의 'Agent가 먼저 분석하고 처리' 글이 같은 일을 한다. 셋 다 판매하는 제품이 아니라 사내 도구다.",
+          "examples": [
+            "우아한형제들",
+            "쏘카",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "수정 가능 판정 기준과 심각도 문턱",
+          "리뷰어 고르기 가중치(CODEOWNERS · 최근 커밋)",
+          "무반응 기준 시간",
+          "AI 에게 줄 저장소 권한 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "자기 에이전트를 감시하는 에이전트를 둔다",
@@ -148,7 +216,40 @@
       ],
       "features": [
         "nightly-agent-audit"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "에이전트 대화 · 도구 호출을 스팬으로 남긴다(OpenTelemetry)",
+          "매일 밤 도구별 호출 수 · 오류율 집계",
+          "오류 난 스팬과 오류 없는 대화를 같이 표본으로 뽑는다",
+          "LLM 이 표본을 읽고 문제 요약 · 티켓 초안을 쓴다",
+          "사람이 확인해 이슈 트래커에 올린다"
+        ],
+        "needs": [
+          "OpenTelemetry",
+          "관측 저장소(Sentry · Langfuse 등)",
+          "LLM API",
+          "이슈 트래커 API",
+          "cron"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "와탭랩스의 AI 옵저버빌리티, 데이터독과 손잡은 메가존클라우드의 LLM 운영 관리가 있고, 네이버 D2에는 Devops Agent 리포트를 평가한 글이 있다. 다만 에이전트가 자기 에이전트의 호출 기록을 표본으로 뽑아 감시하는 구조까지는 아니다.",
+          "examples": [
+            "와탭랩스",
+            "메가존클라우드",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "표본 크기와 오류 없는 대화 비율",
+          "티켓 자동 생성까지 갈지 초안만 둘지",
+          "대화 내용의 개인정보 마스킹"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1080,6 +1181,342 @@
       "url": "https://sentry.io/pricing/",
       "publisher": "Sentry",
       "summary": "오류·스팬·리플레이·로그를 각각의 할당량으로 세는 요금 구조. Developer 무료(1명) · Team $26 · Business $80(연간)."
+    },
+    {
+      "title": "Seer",
+      "url": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+      "publisher": "Sentry Docs",
+      "date": "2026-12-23",
+      "summary": "Seer 는 이슈 · 추적 · 로그 · 프로파일 맥락으로 오류를 고치는 Sentry 의 AI 디버깅 에이전트다. Autofix(들어오는 이슈를 자동 분석 — 자동 수정 가능 여부 판정, 근본 원인, 해결 계획, PR), 외부 코딩 에이전트 위임(Claude Code · Cursor Cloud Agents · GitHub Copilot 에 코드 생성 단계를 넘김), Seer Agent(자연어로 조사하고 대시보드 · 모니터 · 알림을 만든다, Slack 에서도). 유료 등급 모두 Seer 와 크레딧 5달러 포함. GitHub · GitLab 클라우드만 지원."
+    }
+  ],
+  "ai_build": {
+    "summary": "자체 디버깅 에이전트 Seer 를 제품으로 팔고 사내 운영에는 Claude 루틴을 덧붙인다 — Seer 가 어떤 모델을 쓰는지는 공개 자료에서 확인하지 못했다.",
+    "agent": {
+      "type": "오류 디버깅 에이전트(Seer — 근본 원인 분석 · 수정 PR · 대화형 조사)",
+      "loop": "이슈 유입 → 자동 수정이 가능한지 · 심각한지 판정 → 코드와 텔레메트리로 근본 원인 분석 → 해결 계획 → 직접 코드를 만들거나 외부 코딩 에이전트에 넘김 → PR",
+      "harness": "자체(Seer). 마지막 코드 생성만 Claude Code · Cursor · Copilot 에 넘길 수 있다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Seer",
+          "url": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+          "publisher": "Sentry Docs",
+          "date": "2026-12-23",
+          "summary": "Seer 는 이슈 · 추적 · 로그 · 프로파일 맥락으로 오류를 고치는 Sentry 의 AI 디버깅 에이전트다. Autofix(들어오는 이슈를 자동 분석 — 자동 수정 가능 여부 판정, 근본 원인, 해결 계획, PR), 외부 코딩 에이전트 위임(Claude Code · Cursor Cloud Agents · GitHub Copilot 에 코드 생성 단계를 넘김), Seer Agent(자연어로 조사하고 대시보드 · 모니터 · 알림을 만든다, Slack 에서도). 유료 등급 모두 Seer 와 크레딧 5달러 포함. GitHub · GitLab 클라우드만 지원."
+        },
+        {
+          "title": "How we built an automated debugging workflow at Sentry",
+          "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+          "publisher": "Sentry Blog",
+          "date": "2026-08-06",
+          "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Seer 기반 모델(비공개)",
+        "role": "근본 원인 분석 · 해결 계획 · 코드 생성",
+        "origin": "이번에 읽은 자료에 모델 이름이 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Claude(Claude Routines)",
+        "role": "사내 운영 — Seer PR 검토자 찾기 · 알림, 매일 아침 Seer 대화 약 800건 분류 · 티켓",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built an automated debugging workflow at Sentry",
+            "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-06",
+            "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+          },
+          {
+            "title": "Automated agent triage with Agent Tracing and Claude Routines",
+            "url": "https://blog.sentry.io/claude-routines-agent-triage/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-13",
+            "summary": "사내 AI 에이전트(Seer)의 대화를 매일 밤 자동으로 훑어 오류를 찾고 티켓을 여는 구조. 성공한 대화도 표본에 넣어야 하는 이유를 적는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code · Cursor Cloud Agents · GitHub Copilot",
+        "role": "Autofix 마지막 코드 생성 단계를 대신 맡는다(고객 선택)",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic · Anysphere · GitHub",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Seer",
+            "url": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+            "publisher": "Sentry Docs",
+            "date": "2026-12-23",
+            "summary": "Seer 는 이슈 · 추적 · 로그 · 프로파일 맥락으로 오류를 고치는 Sentry 의 AI 디버깅 에이전트다. Autofix(들어오는 이슈를 자동 분석 — 자동 수정 가능 여부 판정, 근본 원인, 해결 계획, PR), 외부 코딩 에이전트 위임(Claude Code · Cursor Cloud Agents · GitHub Copilot 에 코드 생성 단계를 넘김), Seer Agent(자연어로 조사하고 대시보드 · 모니터 · 알림을 만든다, Slack 에서도). 유료 등급 모두 Seer 와 크레딧 5달러 포함. GitHub · GitLab 클라우드만 지원."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오류 · 추적 · 로그를 이미 가진 쪽이 그 맥락을 에이전트 입력으로 쓴다",
+      "모든 이슈에 PR 을 내지 말고 수정 가능성 · 심각도로 먼저 거른다",
+      "PR 은 AI 가, 병합은 사람이 — 자동 PR 에는 검토자 지정과 알림 루틴을 붙이고 같은 알림을 두 번 보내지 않는다",
+      "에이전트 대화를 추적으로 남기고 매일 표본(성공한 대화 포함)을 다른 모델이 판정하게 한다"
+    ],
+    "money": {
+      "unit": "구독 등급 + Seer 사용량 크레딧",
+      "price": [
+        {
+          "text": "Team 월 29달러(연간 26달러) · Business 월 89달러(연간 80달러). 유료 등급에 Seer 크레딧 5달러가 결제 주기마다 들어 있고, 그 위는 센트 단위 사용량으로 자동 충전한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing: Free Developer Plan, Pay as You Grow",
+              "url": "https://sentry.io/pricing/",
+              "publisher": "Sentry",
+              "date": "2026-12-23",
+              "summary": "Developer 무료 · Team 월 29달러(연간 26달러) · Business 월 89달러(연간 80달러) · Enterprise. 유료 등급에 Seer(AI 디버깅 에이전트) 크레딧 5달러가 결제 주기마다 들어 있고, Seer 는 센트 단위 사용량으로 매긴다 — 대화(앱 · Slack)와 근본 원인 분석 · PR 초안 자동화에 쓰이며 자동 충전으로 더 산다. 오류 · 스팬 · 리플레이 · 로그는 등급별 기본량 위로 건당 · GB 당 과금."
+            },
+            {
+              "title": "Seer",
+              "url": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+              "publisher": "Sentry Docs",
+              "date": "2026-12-23",
+              "summary": "Seer 는 이슈 · 추적 · 로그 · 프로파일 맥락으로 오류를 고치는 Sentry 의 AI 디버깅 에이전트다. Autofix(들어오는 이슈를 자동 분석 — 자동 수정 가능 여부 판정, 근본 원인, 해결 계획, PR), 외부 코딩 에이전트 위임(Claude Code · Cursor Cloud Agents · GitHub Copilot 에 코드 생성 단계를 넘김), Seer Agent(자연어로 조사하고 대시보드 · 모니터 · 알림을 만든다, Slack 에서도). 유료 등급 모두 Seer 와 크레딧 5달러 포함. GitHub · GitLab 클라우드만 지원."
+            }
+          ]
+        },
+        {
+          "text": "회사 블로그는 Seer autofix 를 활성 기여자 1명당 월 40달러 무제한(14일 무료 체험)으로 적는다 — 요금제 페이지의 사용량 크레딧 방식과 달라 어느 쪽이 지금 기준인지 이 사이트는 가리지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built an automated debugging workflow at Sentry",
+              "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-06",
+              "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Seer 추론 비용(모델 사용료 또는 자체 추론)",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "사내 Claude 루틴 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "포함 크레딧을 작게 두고 그 위를 사용량으로 받아 추론 원가가 매출을 넘지 않게 한다(해석).",
+      "calc": [
+        {
+          "text": "Team 연간 요금 월 26달러 중 포함 Seer 크레딧 5달러는 약 19%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing: Free Developer Plan, Pay as You Grow",
+              "url": "https://sentry.io/pricing/",
+              "publisher": "Sentry",
+              "date": "2026-12-23",
+              "summary": "Developer 무료 · Team 월 29달러(연간 26달러) · Business 월 89달러(연간 80달러) · Enterprise. 유료 등급에 Seer(AI 디버깅 에이전트) 크레딧 5달러가 결제 주기마다 들어 있고, Seer 는 센트 단위 사용량으로 매긴다 — 대화(앱 · Slack)와 근본 원인 분석 · PR 초안 자동화에 쓰이며 자동 충전으로 더 산다. 오류 · 스팬 · 리플레이 · 로그는 등급별 기본량 위로 건당 · GB 당 과금."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "포함 크레딧 + 사용량 과금으로 시작하고, 쓰임이 안정되면 좌석당 정액 선택지를 얹는다"
+      ]
+    },
+    "process": {
+      "summary": "이슈가 들어오면 Seer 가 자동 수정 가능성을 가려 원인을 찾고 PR 을 내고 → Claude 루틴이 맞는 검토자를 찾아 알리고 → 사람이 병합을 판단하고 → 밤사이 대화는 다음 날 아침 루틴이 훑어 티켓을 연다.",
+      "kind": "앱 회사(관측 SaaS)",
+      "steps": [
+        {
+          "name": "자동 분석",
+          "what": "들어온 이슈의 수정 가능성 · 심각도를 판정하고 근본 원인을 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Seer",
+              "url": "https://docs.sentry.io/product/ai-in-sentry/seer/",
+              "publisher": "Sentry Docs",
+              "date": "2026-12-23",
+              "summary": "Seer 는 이슈 · 추적 · 로그 · 프로파일 맥락으로 오류를 고치는 Sentry 의 AI 디버깅 에이전트다. Autofix(들어오는 이슈를 자동 분석 — 자동 수정 가능 여부 판정, 근본 원인, 해결 계획, PR), 외부 코딩 에이전트 위임(Claude Code · Cursor Cloud Agents · GitHub Copilot 에 코드 생성 단계를 넘김), Seer Agent(자연어로 조사하고 대시보드 · 모니터 · 알림을 만든다, Slack 에서도). 유료 등급 모두 Seer 와 크레딧 5달러 포함. GitHub · GitLab 클라우드만 지원."
+            },
+            {
+              "title": "How we built an automated debugging workflow at Sentry",
+              "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-06",
+              "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+            }
+          ],
+          "gate": "수정 가능성 · 심각도"
+        },
+        {
+          "name": "수정 PR",
+          "what": "Seer 가 PR 을 열고 Slack 채널에 알린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built an automated debugging workflow at Sentry",
+              "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-06",
+              "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+            }
+          ]
+        },
+        {
+          "name": "검토자 찾기",
+          "what": "Claude 루틴이 Seer 에게 물어 커밋 이력으로 가장 가까이 일한 사람을 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built an automated debugging workflow at Sentry",
+              "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-06",
+              "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+            }
+          ]
+        },
+        {
+          "name": "사람 판단",
+          "what": "검토자가 PR 을 마무리하고 Seer 를 쓴 게 좋았는지 피드백을 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built an automated debugging workflow at Sentry",
+              "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-06",
+              "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+            }
+          ],
+          "gate": "병합은 사람이 한다"
+        },
+        {
+          "name": "야간 대화 분류",
+          "what": "Sentry MCP 로 전날 대화 약 800건을 훑어 도구 오류 · 환각 · 비용 이상을 찾고 티켓을 연다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Automated agent triage with Agent Tracing and Claude Routines",
+              "url": "https://blog.sentry.io/claude-routines-agent-triage/",
+              "publisher": "Sentry Blog",
+              "date": "2026-08-13",
+              "summary": "사내 AI 에이전트(Seer)의 대화를 매일 밤 자동으로 훑어 오류를 찾고 티켓을 여는 구조. 성공한 대화도 표본에 넣어야 하는 이유를 적는다."
+            }
+          ]
+        }
+      ],
+      "people": "Seer 는 원인과 PR 까지, Claude 루틴은 연결과 알림, 병합과 판단은 사람이 한다.",
+      "cadence": "검토 루틴은 매시간, 대화 분류는 매일 아침"
+    }
+  },
+  "signature": {
+    "name": "이슈를 AI 가 고쳐 PR 로 열고 사람에게 리뷰를 붙이는 흐름 (Seer · Claude 루틴)",
+    "what": "Sentry 가 잡은 이슈를 Seer 가 분석해 고칠 수 있는 것만 PR 로 열고, Slack 피드를 Claude 루틴이 매시간 보며 4시간 동안 조치 없는 PR 에 알맞은 리뷰어를 붙인다. 병합은 사람이 한다. 오류를 잡는 데서 고치는 데까지 가야 Sentry 볼륨 구독의 값이 커지므로 돈에 가장 가깝다.",
+    "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다",
+    "proof": [
+      {
+        "text": "루틴 도입 뒤 **PR 액션률 약 +21% · 48시간 응답률 약 +13%** (병합 없이 닫힌 PR 은 +12.5%)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built an automated debugging workflow at Sentry",
+            "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+            "publisher": "Sentry Blog",
+            "date": "2026-08-06",
+            "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+          }
+        ]
+      },
+      {
+        "text": "이것이 구독 · 매출에 준 효과는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Seer 가 고칠 수 있는지 · 심각도를 먼저 평가",
+        "detail": "모든 이슈에 PR 을 만들지 않는다",
+        "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다"
+      },
+      {
+        "name": "근본 원인 → 계획 → PR 까지만 AI 권한",
+        "detail": "자율 병합은 거부한다",
+        "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다"
+      },
+      {
+        "name": "PR 알림을 Slack 채널로 모아 루틴의 피드로",
+        "detail": "Claude 루틴이 매시간 4시간 무반응 PR 을 고른다",
+        "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다"
+      },
+      {
+        "name": "git blame · CODEOWNERS 로 리뷰어를 골라 신뢰도와 함께 붙인다",
+        "detail": "대량 코드모드 기여자는 뺀다",
+        "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다"
+      },
+      {
+        "name": "매일 밤 에이전트 대화 약 800건을 훑어 티켓으로",
+        "detail": "맡긴 AI 를 다시 감시한다 (Agent Tracing)",
+        "domain": "자기 에이전트를 감시하는 에이전트를 둔다"
+      }
+    ],
+    "point": "AI 에게 **PR 까지만** 맡기고 사람 리뷰를 기계가 조율한다 — 그 경계 긋기와 감시가 같이 있어야 자동 수정이 실제로 병합까지 간다."
+  },
+  "money_chain": [
+    {
+      "domain": "AI 가 고치고 사람이 판단하는 경계를 긋는다",
+      "problem": "이슈가 많으면 분류 · 수정 자체가 일이 되어 잡은 오류가 방치된다",
+      "solution": "Seer 가 PR 을 열고 루틴이 리뷰어를 붙인다, 병합은 사람",
+      "change": "PR 액션률 +21% · 48시간 응답률 +13% (회사 글)",
+      "revenue": "오류 추적이 수정까지 이어져 유료 플랜 가치 ↑",
+      "stream": "볼륨 구독 (오류 · 스팬 · 리플레이 · 로그)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we built an automated debugging workflow at Sentry",
+          "url": "https://blog.sentry.io/automated-debugging-workflow-sentry/",
+          "publisher": "Sentry Blog",
+          "date": "2026-08-06",
+          "summary": "AI(Seer)가 이슈를 고치고 사람 리뷰를 Claude 가 조율하는 사내 워크플로. 완전 자율 병합을 거부한 이유와 수치, 그리고 아직 판단하기 이르다는 한계를 적는다."
+        }
+      ]
+    },
+    {
+      "domain": "자기 에이전트를 감시하는 에이전트를 둔다",
+      "problem": "에이전트가 잘 도는지 손으로 JSON 을 읽어야 해서 감시가 미뤄진다",
+      "solution": "매일 밤 대화를 집계 · 표본 검사해 티켓을 여는 루틴",
+      "change": "대화의 약 21% 가 도구 오류를 겪는다는 것을 찾아 고친다",
+      "revenue": "Agent Tracing(스팬) 사용량 ↑",
+      "stream": "볼륨 구독 (오류 · 스팬 · 리플레이 · 로그)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Automated agent triage with Agent Tracing and Claude Routines",
+          "url": "https://blog.sentry.io/claude-routines-agent-triage/",
+          "publisher": "Sentry Blog",
+          "date": "2026-08-13",
+          "summary": "사내 AI 에이전트(Seer)의 대화를 매일 밤 자동으로 훑어 오류를 찾고 티켓을 여는 구조. 성공한 대화도 표본에 넣어야 하는 이유를 적는다."
+        }
+      ]
     }
   ]
 }

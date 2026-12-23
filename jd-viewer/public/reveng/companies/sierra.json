@@ -1,0 +1,1673 @@
+{
+  "slug": "sierra",
+  "name": "시에라",
+  "name_en": "Sierra",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "sierra.ai",
+  "one_liner": "기업 고객 상담 AI 에이전트 — 모델 15 개 이상을 작업별로 엮고 감독자를 얹으며, 해결한 건에만 돈을 받고, 그 신뢰도는 직접 만든 τ-bench 의 pass^k 로 잰다",
+  "business_model": "기업에 고객 상담 AI 에이전트를 만들어 주고, 상담원 좌석이 아니라 해결된 상담 · 지킨 해지 · 구매 같은 결과로 돈을 받는다. 앞서 본 Intercom 류의 상담 솔루션과 달리 좌석 매출이 없어, AI 가 잘할수록 고객사 상담원이 줄어도 Sierra 매출은 는다는 것이 회사 주장이다. 이 결과 과금을 지탱하려면 '여덟 번 다 해결하는가'를 재는 자가 필요했고, 그래서 벤치마크를 직접 만들어 공개했다.\n\n**요금** — 공개 단가는 없다. 해결 · 해지 방지 · 구매 같은 결과 한 건마다 받고, 안내형 대화는 건수로 받는다. 결과 기준은 계약 때 정한다.",
+  "products": [
+    "Sierra 에이전트(채팅 · 음성)",
+    "Agent OS · Agent SDK",
+    "τ-bench · τ²-bench(공개 벤치마크)"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "결과 기반 요금",
+      "how": "해결된 상담 · 해지 방지 · 구매 등 합의한 결과 건당. 미해결 · 이관은 대부분 무과금.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Outcome-based pricing for AI agents",
+          "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+        }
+      ]
+    },
+    {
+      "name": "건수 기반 요금",
+      "how": "안내 · 라우팅형 대화는 결과와 상관없이 대화 수로.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Outcome-based pricing for AI agents",
+          "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "상담 한 건",
+    "question": "고객 한 마디가 청구 한 건이 되기까지",
+    "code": "flowchart LR\n  C[\"<b>고객</b>\"] --> AG[\"<b>Sierra 에이전트</b><br/>• 작업 조합<br/>• 모델 15+\"]:::list\n  AG --> SUP[\"<b>감독자</b>\"]\n  AG --> T[\"<b>고객사 시스템</b>\"]\n  AG --> OUT{\"결과?\"}\n  OUT -->|\"해결\"| BILL[\"<b>결과 과금</b>\"]:::accent\n  OUT -->|\"이관\"| H[\"<b>상담원</b>\"]\n  BENCH[\"<b>τ-bench</b>\"]:::quiet -.-> AG"
+  },
+  "signature": {
+    "name": "해결한 만큼만 받는 상담 에이전트 — 결과 과금과 그걸 받치는 신뢰도 측정",
+    "what": "Sierra 는 좌석 대신 해결 건으로 받는다. 이 모델이 성립하려면 에이전트가 같은 문제를 매번 해결해야 하므로, 반복 신뢰도(pass^k)를 재는 τ-bench 를 만들고 모델 여럿 · 감독자 구조로 에이전트를 조립했다.",
+    "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈",
+    "proof": [
+      {
+        "text": "해결된 상담 등 결과에만 과금하고 미해결 · 이관은 대부분 무과금이라고 회사가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Outcome-based pricing for AI agents",
+            "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+            "publisher": "Sierra",
+            "date": "",
+            "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+          }
+        ]
+      },
+      {
+        "text": "τ-bench 의 pass^k 를 Anthropic 이 모델 카드에 쓴다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+            "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+            "publisher": "Sierra",
+            "date": "",
+            "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+          }
+        ]
+      },
+      {
+        "text": "고객 수 · 매출은 이번 출처에서 확인하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "작업별 모델 15 개 이상",
+        "detail": "지연 · 분류 · 긴 문맥 · 말투를 각자 맞는 모델로",
+        "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈"
+      },
+      {
+        "name": "감독 언어 모델",
+        "detail": "큰 주도권에 가드레일 · 품질 검사",
+        "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈"
+      },
+      {
+        "name": "공급사 이중화 자동 전환",
+        "detail": "지연 · 오류율 감시",
+        "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈"
+      },
+      {
+        "name": "pass^k 와 DB 상태 채점",
+        "detail": "τ-bench · τ²-bench",
+        "domain": "믿을 만한지 잰다 — τ-bench 와 pass^k"
+      }
+    ],
+    "point": "= 결과로 돈을 받으려면 결과를 반복해 낼 수 있음을 재야 한다."
+  },
+  "money_chain": [
+    {
+      "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈",
+      "problem": "모델 하나로는 속도 · 정확도 · 말투를 함께 못 맞춰 해결률이 낮다",
+      "solution": "작업별 모델 + 감독자 + 공급사 이중화",
+      "change": "빠르고 정책을 지키는 상담",
+      "revenue": "해결 건 ↑ = 결과 과금 ↑",
+      "stream": "결과 기반 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "A constellation of models",
+          "url": "https://sierra.ai/blog/constellation-of-models",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+        },
+        {
+          "title": "Outcome-based pricing for AI agents",
+          "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+        }
+      ]
+    },
+    {
+      "domain": "믿을 만한지 잰다 — τ-bench 와 pass^k",
+      "problem": "에이전트가 같은 문제를 매번 해결하는지 잴 방법이 없다",
+      "solution": "τ-bench 의 pass^k, τ² 의 이중 제어",
+      "change": "배포 전 신뢰도를 숫자로 보인다 · 약점을 찾아 미세조정",
+      "revenue": "기업 도입 설득 → 결과 과금 계약",
+      "stream": "결과 기반 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+          "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+          "publisher": "Sierra",
+          "date": "2024-06",
+          "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+        },
+        {
+          "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+          "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈",
+      "why": "에이전트 구조와 요금은 따로 보이지만, 결과 과금이 '해결률을 끝까지 올릴 동기'를 만들고 모델 별자리 · 감독자가 그 해결률을 만든다. 둘을 한 경계로 묶었다.",
+      "tech": [
+        {
+          "tech": "모델 별자리(15+) + 작업 추상화",
+          "solves": "속도 · 정확도 · 말투를 동시에",
+          "limits": "모델 계열마다 프롬프트가 달라 관리 부담 — 위험 낮은 작업부터 바꾸는 모듈 구조로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A constellation of models",
+              "url": "https://sierra.ai/blog/constellation-of-models",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+            }
+          ]
+        },
+        {
+          "tech": "감독 언어 모델",
+          "solves": "주도권이 큰 작업의 정책 위반을 막는다",
+          "limits": "감독 호출만큼 지연 — 음성처럼 지연이 중요한 작업에는 단순한 모델을 쓴다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "A constellation of models",
+              "url": "https://sierra.ai/blog/constellation-of-models",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "constellation-supervisors",
+        "outcome-pricing"
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "상담 흐름을 '조회 · 분류 · 정책 판단 · 답변 다듬기' 네 작업으로 나눔",
+          "작업별로 다른 모델(작은 모델 · 큰 모델)을 붙이는 라우터",
+          "정책 판단 뒤에 '정책 위반인가?'만 보는 감독 프롬프트",
+          "공급사 두 곳 이중화 + 타임아웃 시 전환",
+          "대화 종료 시 '해결 · 이관 · 미해결' 판정 기록 → 결과 과금 집계"
+        ],
+        "needs": [
+          "OpenAI · Anthropic API(두 공급사)",
+          "LiteLLM 같은 라우터",
+          "채널톡 · 카카오 상담톡 연동"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "라인플러스 '액트엔진 AI'(상담 · 예약 에이전트), 네오사피엔스의 문제 해결형 보이스 에이전트처럼 국내에도 AI 상담 에이전트가 있다. 감독 모델을 따로 두고 해결 건당 과금하는 구조를 공개한 곳은 찾지 못했다.",
+          "examples": [
+            "라인플러스",
+            "네오사피엔스"
+          ]
+        },
+        "decide": [
+          "무엇을 '해결'로 칠지(고객이 다시 문의하지 않은 기간 등)",
+          "감독자를 어느 작업에 붙일지",
+          "이관 건을 과금할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "믿을 만한지 잰다 — τ-bench 와 pass^k",
+      "why": "측정은 Sierra 의 연구 조직이 따로 공개하는 영역이고, 제품 바깥(학계 · 경쟁사)까지 쓰는 자라 별도 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "DB 상태 채점 + LLM 사용자 시뮬레이터",
+          "solves": "여러 턴 대화를 사람 채점 없이 객관 평가",
+          "limits": "말투 · 공손함은 못 잰다, 시뮬레이터 오류가 섞인다 — τ² 에서 시뮬레이터를 환경에 묶어 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+              "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+              "publisher": "Sierra",
+              "date": "2024-06",
+              "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+            },
+            {
+              "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+              "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+            }
+          ]
+        },
+        {
+          "tech": "pass^k",
+          "solves": "같은 과제 반복 성공(일관성)",
+          "limits": "k 번 돌리는 만큼 평가 비용이 늘어난다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+              "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+              "publisher": "Sierra",
+              "date": "2024-06",
+              "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "tau-bench-passk",
+        "tau2-dual-control"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sierra/tau-setup.svg",
+          "caption": "**τ-bench 구성** — 사용자 시뮬레이터, 에이전트, 정책 문서, DB · API 가 한 과제 안에서 어떻게 맞물리는지",
+          "source": {
+            "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+            "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+            "publisher": "Sierra",
+            "date": "2024-06",
+            "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+          }
+        },
+        {
+          "src": "/reveng/img/sierra/tau-domains.svg",
+          "caption": "**두 도메인 요약** — 소매 · 항공 도메인의 DB 크기, 도구 수, 과제 수",
+          "source": {
+            "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+            "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+            "publisher": "Sierra",
+            "date": "2024-06",
+            "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+          }
+        },
+        {
+          "src": "/reveng/img/sierra/tau-passk.svg",
+          "caption": "**pass@k 와 pass^k** — 점선(한 번이라도 성공)은 오르고 실선(매번 성공)은 k 가 늘수록 떨어진다",
+          "source": {
+            "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+            "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+            "publisher": "Sierra",
+            "date": "2024-06",
+            "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+          }
+        },
+        {
+          "src": "/reveng/img/sierra/tau-failures.svg",
+          "caption": "**실패 분석** — GPT-4o 함수 호출 에이전트의 실패를 사람이 나눈 네 갈래",
+          "source": {
+            "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+            "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+            "publisher": "Sierra",
+            "date": "2024-06",
+            "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "SQLite 로 작은 상점 DB(주문 · 회원)와 도구 함수 5 개",
+          "정책 문서 한 장(환불 · 교환 규칙)",
+          "과제 20 개: 고객 시나리오 + 목표 DB 상태",
+          "LLM 고객 시뮬레이터로 대화 → 종료 후 DB 비교",
+          "같은 과제 8 번 돌려 pass^k 표"
+        ],
+        "needs": [
+          "SQLite",
+          "모델 API 두 개(에이전트 · 고객)",
+          "pytest 같은 실행 틀"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "셀렉트스타가 한국어 AI 평가 플랫폼 · 리더보드를 냈다. 하지만 도구를 쓰는 상담 시뮬레이션을 여러 번 돌려 pass^k로 재는 벤치마크는 국내에서 찾지 못했다.",
+          "examples": [
+            "셀렉트스타"
+          ]
+        },
+        "decide": [
+          "과제를 어떤 실제 상담 유형에서 뽑을지",
+          "k 를 몇으로 할지",
+          "시뮬레이터 모델을 에이전트와 다른 회사 모델로 할지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "constellation-supervisors",
+      "name": "모델 별자리 — 작업마다 다른 모델, 위에는 감독자",
+      "short": "모델 별자리",
+      "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "고객 상담은 빠른 조회, 정밀한 분류(사기 의심), 긴 정책 읽기, 따뜻한 말투를 한 대화 안에서 모두 요구한다. 모델 하나로는 속도 · 정확도 · 말투 중 하나를 버려야 하고, 그러면 해결률이 떨어져 결과 기반 매출이 줄어든다.",
+        "metrics": [
+          {
+            "label": "한 에이전트가 쓰는 모델 수",
+            "value": "15 개 이상(프런티어 · 오픈 웨이트 · 자체)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "고객이 '어느 LLM 을 쓰냐'고 물을 때",
+          "thought": "질문 자체가 틀렸다고 봤다. 레고처럼 한 종류 블록으로는 좋은 에이전트를 못 만든다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "모델이 계속 바뀌는 상황",
+          "thought": "새 모델이 나올 때마다 민감한 가드레일까지 다시 손대면 도입이 느려지고 위험하다. 위험이 낮은 작업만 먼저 바꿀 수 있어야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "작업(task)",
+            "what": "검색 · 분류 · 도구 · 정책 · 말투처럼 책임이 분리된 단위."
+          },
+          {
+            "name": "감독자(supervisor)",
+            "what": "가드레일 · 정책 · 품질을 검사하는 감독 언어 모델."
+          },
+          {
+            "name": "공급사 상태",
+            "what": "지연 · 오류율 · 타임아웃 감시 값."
+          }
+        ],
+        "invariants": [
+          "주도권(agency)이 큰 작업일수록 감독자가 붙는다.",
+          "핵심 작업은 공급사가 둘 이상 준비되어 있다.",
+          "고객은 모델을 고르지 않는다 — 행동 · 정책 · 말투를 정의한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "고객이 정책 · 도구 · 지식 · 가드레일 · 말투를 정의한다(Agent SDK 로 선언)",
+            "why": "무엇을 할지만 정한다."
+          },
+          {
+            "step": "에이전트 행동을 작업으로 쪼개고 작업별 평가로 맞는 모델을 고른다",
+            "why": "음성은 지연, 사기 판별은 일관성, 정책은 긴 문맥."
+          },
+          {
+            "step": "기성 모델이 기준에 못 미치는 작업은 미세조정 모델을 만든다",
+            "why": "빈틈 메우기."
+          },
+          {
+            "step": "주도권이 큰 작업 위에 감독자가 정책 · 품질을 검사한다",
+            "why": "추론 여유를 주되 선을 넘지 않게."
+          },
+          {
+            "step": "공급사 상태를 감시하다 나빠지면 같은 급 모델로 자동 전환",
+            "why": "한 공급사 장애가 상담 중단이 되지 않게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델 하나로 할까?",
+            "chosen": "작업별로 다른 모델(15 개 이상)",
+            "alternatives": [
+              "가장 좋은 모델 하나"
+            ],
+            "tradeoff": "평가 · 프롬프트를 모델 계열마다 따로 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          },
+          {
+            "question": "에이전트를 어떻게 쓰나?",
+            "chosen": "모듈형 작업 조합, 연결 · 라우팅은 플랫폼이",
+            "alternatives": [
+              "하나의 큰 프롬프트 에이전트"
+            ],
+            "tradeoff": "플랫폼 추상화를 배워야 하고 자유도가 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          },
+          {
+            "question": "자유로운 추론을 얼마나 허용하나?",
+            "chosen": "작업마다 다르게 — 큰 주도권에는 감독자를 붙인다",
+            "alternatives": [
+              "모두 같은 수준"
+            ],
+            "tradeoff": "감독 호출만큼 지연 · 비용이 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              },
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "question": "새 모델이 나오면?",
+            "chosen": "위험 낮고 가치 큰 작업부터 바꾸고 가드레일은 그대로",
+            "alternatives": [
+              "전체 일괄 교체"
+            ],
+            "tradeoff": "한 에이전트 안에 세대가 다른 모델이 섞인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          },
+          {
+            "question": "공급사 장애는?",
+            "chosen": "여러 공급사 이중화 + 상태 감시 자동 전환",
+            "alternatives": [
+              "단일 공급사 SLA 에 의존"
+            ],
+            "tradeoff": "같은 급 모델이라도 말투 · 결과가 미묘하게 달라질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          },
+          {
+            "question": "기성 모델이 못 미치면?",
+            "chosen": "미세조정 모델에 투자",
+            "alternatives": [
+              "프롬프트만으로 버팀"
+            ],
+            "tradeoff": "학습 · 운영 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Agent OS · Agent SDK",
+            "role": "작업 추상화 · 선언형 에이전트 정의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              },
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "tech": "감독 언어 모델",
+            "role": "가드레일 · 정책 · 품질 검사",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              },
+              {
+                "title": "A constellation of models",
+                "url": "https://sierra.ai/blog/constellation-of-models",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "tau-bench-passk",
+          "via": "작업별 평가",
+          "contract": "τ-bench 로 모델 별자리를 맞추고 미세조정한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "outcome-pricing",
+          "via": "해결률",
+          "contract": "해결이 늘어야 매출이 는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "작업별 모델 고르기",
+          "question": "한 대화 안에서 어떤 모델이 어디에 쓰이나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>고객 발화</b>\"] --> R[\"<b>라우팅</b>\"]\n  R --> A[\"<b>빠른 도구 호출</b><br/>• 주문 · 재고\"]:::list\n  R --> B[\"<b>정밀 분류</b><br/>• 사기 의심\"]:::list\n  R --> C[\"<b>긴 문맥 추론</b><br/>• 정책 문서\"]:::list\n  R --> D[\"<b>말투</b>\"]\n  C --> SUP[\"<b>감독자</b>\"]:::accent\n  SUP -->|\"정책 위반\"| C\n  SUP --> OUT[\"<b>응답</b>\"]"
+        },
+        {
+          "title": "공급사가 나빠질 때",
+          "question": "모델 공급사 하나가 느려지면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  M[\"<b>상태 감시</b><br/>• 지연<br/>• 오류율<br/>• 타임아웃\"]:::list --> Q{\"나빠졌나?\"}\n  Q -->|\"예\"| F[\"<b>같은 급 다른 공급사로 전환</b>\"]:::accent\n  Q -->|\"아니오\"| K[\"<b>유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A constellation of models",
+          "url": "https://sierra.ai/blog/constellation-of-models",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+        }
+      ]
+    },
+    {
+      "key": "outcome-pricing",
+      "name": "결과 기반 요금 — 해결했을 때만 받는다",
+      "short": "결과 기반 요금",
+      "domain": "상담 에이전트를 조립한다 — 모델 여럿, 감독자, 결과로 받는 돈",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "좌석 요금을 받는 기존 상담 솔루션은 AI 가 잘할수록 고객사 상담원 좌석이 줄어 자기 매출이 준다. Sierra 는 좌석이 아니라 해결 건으로 받아, AI 가 잘할수록 같이 버는 구조를 택했다.",
+        "metrics": [
+          {
+            "label": "무과금 경우",
+            "value": "미해결 · 사람 이관은 대부분 무과금",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "요금을 설계할 때",
+          "thought": "고객은 거대한 청구서, 알 수 없는 판정 기준, 이관에도 돈을 내는 것을 걱정한다. 기준을 미리 합의해야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "결과(outcome)",
+            "what": "해결된 상담, 지킨 해지, 추가 구매 등 미리 합의한 성과."
+          },
+          {
+            "name": "결과 기준",
+            "what": "무엇을 해결로 칠지 계약 시 정한 조건."
+          }
+        ],
+        "invariants": [
+          "결과 기준은 배포 전에 합의한다.",
+          "안내 · 라우팅형 대화는 결과가 아닌 건수로 받을 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "고객사와 결과 종류 · 판정 기준을 합의",
+            "why": "청구 예측 가능성."
+          },
+          {
+            "step": "대화가 끝나면 기준으로 결과 여부를 판정",
+            "why": "해결된 건만 과금."
+          },
+          {
+            "step": "안내형 대화는 건수 과금으로 섞는다",
+            "why": "결과 정의가 어려운 대화."
+          },
+          {
+            "step": "배포 뒤에도 Sierra 가 계속 최적화",
+            "why": "해결률이 곧 Sierra 매출."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇으로 과금하나?",
+            "chosen": "결과(해결 · 해지 방지 · 구매)",
+            "alternatives": [
+              "좌석",
+              "사용량(대화 수 · API 호출)"
+            ],
+            "tradeoff": "결과 판정을 둘러싼 분쟁 가능성, 매출 예측이 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          },
+          {
+            "question": "사람에게 넘긴 건은?",
+            "chosen": "대부분 무과금",
+            "alternatives": [
+              "넘겨도 과금"
+            ],
+            "tradeoff": "넘기는 비율이 높으면 Sierra 매출이 준다 — 해결률을 올릴 동기가 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          },
+          {
+            "question": "결과를 하나로 정의하나?",
+            "chosen": "난이도별로 다르게 — 간단한 답변과 20 분 기술 지원은 다른 결과",
+            "alternatives": [
+              "단일 단가"
+            ],
+            "tradeoff": "계약이 복잡해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          },
+          {
+            "question": "모든 대화에 결과 과금을?",
+            "chosen": "안내형은 건수 과금과 섞는다",
+            "alternatives": [
+              "결과 과금만"
+            ],
+            "tradeoff": "요금 체계가 둘이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          },
+          {
+            "question": "배포 뒤 최적화는 누가 하나?",
+            "chosen": "Sierra 가 배포 뒤에도 계속 성능을 다듬는다 — 결과 과금이라 그것이 곧 Sierra 매출",
+            "alternatives": [
+              "배포 후 고객사가 운영"
+            ],
+            "tradeoff": "고객사마다 Sierra 쪽 운영 인력이 계속 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "결과 판정 기준(계약)",
+            "role": "청구 근거",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Outcome-based pricing for AI agents",
+                "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "constellation-supervisors",
+          "via": "해결률",
+          "contract": "에이전트 품질이 곧 청구 건수.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "대화 한 건의 청구",
+          "question": "어떤 대화에 돈이 붙나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  C[\"<b>대화 종료</b>\"] --> J{\"합의한 결과인가?\"}\n  J -->|\"해결 · 해지 방지 · 구매\"| B[\"<b>과금</b>\"]:::accent\n  J -->|\"미해결\"| N[\"<b>대부분 무과금</b>\"]\n  J -->|\"사람 이관\"| N\n  G[\"<b>안내형 대화</b>\"] --> CNT[\"<b>건수 과금</b>\"]"
+        },
+        {
+          "title": "판정이 어긋날 때",
+          "question": "결과 판정에 고객이 동의하지 않으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>판정 이견</b>\"] --> B[\"<b>미리 합의한 기준표로 대조</b>\"]:::accent\n  B --> C[\"<b>기준 재협의</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Outcome-based pricing for AI agents",
+          "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+        }
+      ]
+    },
+    {
+      "key": "tau-bench-passk",
+      "name": "τ-bench — 한 번 맞히는 것과 여덟 번 다 맞히는 것은 다르다",
+      "short": "τ-bench",
+      "domain": "믿을 만한지 잰다 — τ-bench 와 pass^k",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "기업은 배포 전에 에이전트가 얼마나 믿을 만한지 알고 싶다. 같은 문제를 가진 고객 여덟 명을 모두 해결하는지가 실제 상담의 질이고, 이걸 재는 자가 있어야 Sierra 가 '우리 에이전트는 다르다'를 보일 수 있다.",
+        "metrics": [
+          {
+            "label": "GPT-4o 함수 호출 에이전트 평균 성공률",
+            "value": "50% 미만(두 도메인 평균)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "label": "같은 과제 8 번 반복 성공(소매)",
+            "value": "약 25% — pass^1 대비 약 60% 하락",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "label": "업계 채택",
+            "value": "Anthropic 이 Claude 발표 · 모델 카드에서 τ-bench 와 pass^k 사용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+                "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기존 벤치마크를 보며",
+          "thought": "WebArena · SWE-bench 는 정보가 한 번에 주어지는 한 턴 평가다. 실제 상담은 여러 턴에 걸쳐 정보를 모으고, 평균이 아니라 일관성이 중요하다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "채점 방법",
+          "thought": "대화를 사람이나 LLM 이 채점하면 느리고 흔들린다. 끝난 뒤 DB 상태만 보면 말투가 달라도 결과로 판정할 수 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "도메인",
+            "what": "DB · 도구 API · 정책 문서 묶음(소매, 항공)."
+          },
+          {
+            "name": "사용자 시뮬레이터",
+            "what": "시나리오 지시를 받은 LLM 고객."
+          },
+          {
+            "name": "목표 DB 상태",
+            "what": "과제가 끝났을 때 있어야 할 DB 모습."
+          },
+          {
+            "name": "pass^k",
+            "what": "같은 과제를 k 번 모두 성공할 확률."
+          }
+        ],
+        "invariants": [
+          "채점은 대화가 아니라 종료 후 DB 상태로 한다.",
+          "과제는 사람이 검증한 뒤 벤치마크에 들어간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "실제 상담을 본떠 DB 스키마 · API · 정책을 사람이 설계",
+            "why": "현실성."
+          },
+          {
+            "step": "GPT-4 로 데이터 생성 코드를 만들어 대량 데이터",
+            "why": "손으로 다 못 쓴다."
+          },
+          {
+            "step": "과제마다 사용자 시나리오와 목표 DB 상태를 사람이 쓰고 검증",
+            "why": "정답의 신뢰."
+          },
+          {
+            "step": "에이전트가 시뮬레이션 고객 · API 와 여러 턴 대화",
+            "why": "정보를 나눠 받는 현실."
+          },
+          {
+            "step": "같은 과제를 k 번 다시 돌려 pass^k 계산 — 시뮬레이터가 매번 다른 말로 말한다",
+            "why": "일관성 측정."
+          },
+          {
+            "step": "실패를 사람이 네 갈래로 나눠 분석",
+            "why": "규칙 준수 · 긴 계획 · 정보 선택 문제 발견."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇을 채점하나?",
+            "chosen": "종료 후 DB 상태",
+            "alternatives": [
+              "대화 내용을 사람 · LLM 이 채점"
+            ],
+            "tradeoff": "말투 · 친절함 같은 질은 못 잰다(향후 과제로 남김).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "question": "사용자는 누가?",
+            "chosen": "LLM 사용자 시뮬레이터",
+            "alternatives": [
+              "실제 사람",
+              "규칙 기반 스크립트"
+            ],
+            "tradeoff": "시뮬레이터 오류가 에이전트 실패처럼 보일 수 있다 — τ² 에서 감사 · 보강.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              },
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          },
+          {
+            "question": "지표는?",
+            "chosen": "pass^k(k 번 모두 성공)",
+            "alternatives": [
+              "pass@k(한 번이라도 성공)",
+              "평균 성공률"
+            ],
+            "tradeoff": "점수가 낮게 나와 모델 홍보에 불리하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "question": "데이터는 어떻게 만드나?",
+            "chosen": "스키마 · 정책은 사람, 대량 데이터는 LLM 이 쓴 생성 코드",
+            "alternatives": [
+              "전부 수작업",
+              "전부 LLM 생성"
+            ],
+            "tradeoff": "생성 코드 품질에 데이터가 좌우된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "question": "도메인을 몇 개로?",
+            "chosen": "소매 · 항공 둘부터",
+            "alternatives": [
+              "많은 도메인 얕게"
+            ],
+            "tradeoff": "도메인이 둘뿐이라는 비판을 받았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              },
+              {
+                "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+                "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+              }
+            ]
+          },
+          {
+            "question": "공개할까?",
+            "chosen": "논문 · GitHub 로 공개",
+            "alternatives": [
+              "사내 전용"
+            ],
+            "tradeoff": "경쟁사도 같은 자를 쓴다 — 대신 업계 표준이 됐다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              },
+              {
+                "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+                "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GPT-4(데이터 생성 코드 작성)",
+            "role": "대량 DB 데이터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          },
+          {
+            "tech": "LLM 사용자 시뮬레이터",
+            "role": "여러 턴 고객 대화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+                "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+                "publisher": "Sierra",
+                "date": "2024-06",
+                "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+              }
+            ]
+          }
+        ]
+      },
+      "research": {
+        "papers": [
+          {
+            "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+            "authors": "Sierra 연구팀",
+            "year": "2024",
+            "venue": "arXiv 2406.12045",
+            "url": "https://arxiv.org/abs/2406.12045",
+            "takeaway": "이 기능 자체의 논문 — pass^k 와 DB 상태 채점의 정의.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "connections": [
+        {
+          "to": "tau2-dual-control",
+          "via": "같은 틀의 확장",
+          "contract": "τ² 가 사용자도 행동하는 환경으로 넓힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "constellation-supervisors",
+          "via": "평가",
+          "contract": "모델 고르기 · 미세조정에 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "τ-bench 한 과제",
+          "question": "에이전트는 무엇과 대화하고 무엇으로 채점되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant U as 사용자 시뮬레이터\n  participant A as 에이전트\n  participant P as 정책 문서\n  participant DB as DB · API\n  U->>A: 도착 공항을 바꾸고 싶다\n  A->>U: 예약 번호 · 조건 확인\n  A->>P: 변경 규정 확인\n  A->>DB: 항공편 검색 · 재예약\n  Note over DB: 종료 후 DB 상태를 목표와 비교"
+        },
+        {
+          "title": "신뢰도가 무너지는 곳",
+          "question": "왜 pass^8 이 pass^1 보다 크게 낮나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>같은 과제 8 회</b>\"] --> B[\"<b>고객 말투만 다름</b>\"]\n  B --> C{\"실패 원인\"}\n  C --> R[\"<b>정책 규칙 위반</b>\"]:::accent\n  C --> L[\"<b>긴 계획 실패</b>\"]\n  C --> I[\"<b>엉뚱한 정보에 집중</b>\"]\n  R --> FIX[\"<b>감독자 · 선언형 SDK</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+          "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+          "publisher": "Sierra",
+          "date": "2024-06",
+          "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+        },
+        {
+          "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+          "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+        }
+      ]
+    },
+    {
+      "key": "tau2-dual-control",
+      "name": "τ²-bench — 고객도 손을 움직여야 할 때",
+      "short": "τ²-bench",
+      "domain": "믿을 만한지 잰다 — τ-bench 와 pass^k",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "통신 · 기기 지원처럼 고객이 직접 재부팅 · 설정 변경을 해야 끝나는 상담이 많다. 에이전트가 혼자 다 할 수 있다는 가정은 이 시장을 못 잰다.",
+        "metrics": [
+          {
+            "label": "혼자 → 대화형 모드 성공률",
+            "value": "최대 25 점 하락(GPT-4.1 · o4-mini 포함)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "τ-bench 1 년 뒤",
+          "thought": "모든 과제가 에이전트가 환경을 다 쥔다고 가정했다. 현실의 기술 지원은 둘이 함께 해야 끝난다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "시뮬레이터 감사",
+          "thought": "사용자 시뮬레이터가 없는 설정을 지어내거나 대화를 일찍 끝내면 에이전트 실수와 섞인다. 시뮬레이터를 환경에 묶어야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "이중 제어 환경",
+            "what": "에이전트(백엔드 설정)와 사용자(기기 조작)가 함께 바꾸는 상태."
+          },
+          {
+            "name": "원자 동작",
+            "what": "'모바일 데이터 켜기'처럼 검증 가능한 작은 행동."
+          },
+          {
+            "name": "과제 생성기",
+            "what": "원자 동작을 조합해 과제를 만든다."
+          }
+        ],
+        "invariants": [
+          "사용자 시뮬레이터는 환경에 실제 있는 설정만 말한다.",
+          "모든 과제는 환경 상태 변화로 자동 검증된다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "통신 고장(데이터 끊김 · MMS · 망 모드)을 본뜬 도메인 구성",
+            "why": "함께 해야 하는 현실 사례."
+          },
+          {
+            "step": "원자 동작을 조합해 과제를 자동 생성",
+            "why": "수작업 없이 난이도 조절."
+          },
+          {
+            "step": "혼자 모드와 대화형 모드로 같은 과제를 돌린다",
+            "why": "협업 비용을 분리해 잰다."
+          },
+          {
+            "step": "사용자 시뮬레이터는 도구 · 관찰 가능한 상태로 행동을 제한",
+            "why": "시뮬레이터 잡음 제거."
+          },
+          {
+            "step": "항공 · 소매 시뮬레이터도 감사해 고친다",
+            "why": "기존 점수의 신뢰."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "사용자를 수동적 대화 상대로 둘까?",
+            "chosen": "행동하는 주체로 — 공유 행동 공간",
+            "alternatives": [
+              "사용자는 말만"
+            ],
+            "tradeoff": "시뮬레이션이 훨씬 복잡해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          },
+          {
+            "question": "과제를 어떻게 만드나?",
+            "chosen": "원자 동작 조합 생성기",
+            "alternatives": [
+              "사람이 시나리오 작성"
+            ],
+            "tradeoff": "생성된 과제가 실제 고장 분포와 다를 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          },
+          {
+            "question": "시뮬레이터를 어떻게 믿나?",
+            "chosen": "환경에 묶고 관찰 가능한 상태로만 말하게",
+            "alternatives": [
+              "자유 생성"
+            ],
+            "tradeoff": "사용자 행동의 다양성이 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          },
+          {
+            "question": "채점은?",
+            "chosen": "환경 상태 변화로 자동",
+            "alternatives": [
+              "LLM 채점"
+            ],
+            "tradeoff": "공손함 · 효율 같은 대화 질은 아직 못 잰다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          },
+          {
+            "question": "협업 비용을 어떻게 따로 재나?",
+            "chosen": "같은 과제를 혼자 모드 · 대화형 모드 둘로 돌려 비교",
+            "alternatives": [
+              "대화형 모드만"
+            ],
+            "tradeoff": "평가를 두 번 돌리는 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "과제 생성기(원자 동작 조합)",
+            "role": "과제 자동 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+                "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+                "publisher": "Sierra",
+                "date": "",
+                "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "tau-bench-passk",
+          "via": "확장",
+          "contract": "같은 DB 상태 채점 · pass^k 를 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "함께 고치는 상담",
+          "question": "에이전트와 고객은 무엇을 나눠 하나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant A as 에이전트\n  participant N as 백엔드(망 설정)\n  participant U as 사용자(기기)\n  A->>N: 회선 상태 조회 · 플래그 재설정\n  A->>U: 설정 > 데이터 로밍 켜기 안내\n  U-->>A: 켰다(실제 기기 상태 반영)\n  A->>U: 재부팅 요청\n  Note over N,U: 종료 후 환경 상태로 채점"
+        },
+        {
+          "title": "협업이 깨지는 곳",
+          "question": "대화형 모드에서 왜 성공률이 떨어지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>모호한 안내</b>\"] --> B[\"<b>사용자가 다른 설정을 누름</b>\"]\n  B --> C{\"확인했나?\"}\n  C -->|\"안 함\"| F[\"<b>실패</b>\"]:::accent\n  C -->|\"함\"| D[\"<b>안내 수정</b>\"]\n  D --> A"
+        }
+      ],
+      "sources": [
+        {
+          "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+          "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "모델 별자리 · 결과 과금 글의 게시일은 페이지에서 확인하지 못했다.",
+    "감독자 모델의 구체적 구조(별도 모델인지 같은 모델의 다른 호출인지)는 공개되지 않았다.",
+    "결과 판정을 누가(고객사 · Sierra · 자동) 하는지 세부 절차는 글에 없다."
+  ],
+  "sources": [
+    {
+      "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+      "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+      "publisher": "Sierra",
+      "date": "2024-06",
+      "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+    },
+    {
+      "title": "How 𝜏-bench is shaping the development and evaluation of agents",
+      "url": "https://sierra.ai/blog/tau-bench-shaping-development-evaluation-agents",
+      "publisher": "Sierra",
+      "date": "",
+      "summary": "τ-bench 가 학계 · 업계 평가 기준이 된 과정 — Anthropic 이 Claude 발표와 모델 카드에 τ-bench 와 pass^k 를 쓴다."
+    },
+    {
+      "title": "𝜏²-Bench: benchmarking agents in collaborative real-world scenarios",
+      "url": "https://sierra.ai/blog/benchmarking-agents-in-collaborative-real-world-scenarios",
+      "publisher": "Sierra",
+      "date": "",
+      "summary": "에이전트와 사용자가 환경을 함께 조작하는 이중 제어(통신 고장 수리). 혼자 모드 → 대화형 모드에서 성공률 최대 25 점 하락. 원자 동작을 조합하는 과제 생성기, 환경에 묶인 사용자 시뮬레이터."
+    },
+    {
+      "title": "A constellation of models",
+      "url": "https://sierra.ai/blog/constellation-of-models",
+      "publisher": "Sierra",
+      "date": "",
+      "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+    },
+    {
+      "title": "Outcome-based pricing for AI agents",
+      "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+      "publisher": "Sierra",
+      "date": "",
+      "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "자체 · 오픈 웨이트 · 프런티어 모델 15 개 이상을 작업별로 섞고, 기성 모델이 못 미치는 곳만 직접 미세조정한다 — 혼합형.",
+    "agent": {
+      "type": "고객 상담 에이전트 — 작업(검색 · 분류 · 도구 · 정책 · 말투) 조합 + 감독자 모델",
+      "loop": "고객 발화 → 작업별 모델 라우팅 → 감독자가 정책 · 품질 검사 → 응답, 공급사 장애 시 자동 전환",
+      "harness": "자체(Agent OS · Agent SDK)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "A constellation of models",
+          "url": "https://sierra.ai/blog/constellation-of-models",
+          "publisher": "Sierra",
+          "date": "",
+          "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+        },
+        {
+          "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+          "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+          "publisher": "Sierra",
+          "date": "2024-06",
+          "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "프런티어 모델",
+        "role": "추론 · 긴 문맥",
+        "origin": "외부",
+        "provider": "여러 제공사(이름 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A constellation of models",
+            "url": "https://sierra.ai/blog/constellation-of-models",
+            "publisher": "Sierra",
+            "date": "",
+            "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "오픈 웨이트 모델",
+        "role": "저지연 작업",
+        "origin": "외부 오픈 모델",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A constellation of models",
+            "url": "https://sierra.ai/blog/constellation-of-models",
+            "publisher": "Sierra",
+            "date": "",
+            "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "미세조정 · 자체 모델",
+        "role": "기성 모델이 기준에 못 미치는 작업",
+        "origin": "자체",
+        "provider": "Sierra",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A constellation of models",
+            "url": "https://sierra.ai/blog/constellation-of-models",
+            "publisher": "Sierra",
+            "date": "",
+            "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "감독 언어 모델",
+        "role": "가드레일 · 정책 검사",
+        "origin": "자체 구성",
+        "provider": "Sierra",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+            "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+            "publisher": "Sierra",
+            "date": "2024-06",
+            "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+          }
+        ],
+        "kind": "own"
+      }
+    ],
+    "dev": [
+      "상담을 조회 · 분류 · 정책 판단 · 말투 작업으로 나누고 작업마다 다른 모델",
+      "정책 판단 뒤에 '위반인가?'만 보는 감독 호출",
+      "공급사 둘 이상 + 타임아웃 시 전환",
+      "τ-bench 처럼 DB 상태로 채점하는 자체 평가셋부터 만든다"
+    ],
+    "money": {
+      "unit": "결과 한 건(해결 · 해지 방지 · 구매), 안내형은 대화 건수",
+      "price": [
+        {
+          "text": "공개 단가 없음 — 결과 기준을 계약 때 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Outcome-based pricing for AI agents",
+              "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "한 대화에 여러 모델(15 개 이상 중 골라 씀) + 감독자 호출",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A constellation of models",
+              "url": "https://sierra.ai/blog/constellation-of-models",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+            }
+          ]
+        },
+        {
+          "text": "배포 뒤에도 Sierra 가 계속 최적화하는 운영 인력",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Outcome-based pricing for AI agents",
+              "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+            }
+          ]
+        }
+      ],
+      "margin": "해결 못 한 대화는 대부분 돈을 못 받지만 모델 비용은 이미 쓴다. 그래서 해결률이 곧 이익률이고, 감독자 · 모델 조합 · τ-bench 로 해결률을 올리는 데 모든 기술이 모인다.",
+      "calc": [],
+      "build": [
+        "결과 과금은 해결률이 충분히 높을 때만 — 처음엔 건수 과금과 섞는다",
+        "'해결'의 정의를 계약서에 숫자로",
+        "대화 한 건의 모델 원가를 재서 결과 단가가 그 몇 배인지 확인"
+      ]
+    },
+    "process": {
+      "summary": "실제 상담을 본뜬 벤치마크(τ-bench)로 재고 → 작업마다 모델을 평가해 고르거나 미세조정하고 → 감독자를 붙여 배포하고 → 결과 과금이라 배포 뒤에도 계속 다듬는다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "벤치마크",
+          "what": "DB 상태로 채점, 같은 과제 k 번(pass^k)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "𝜏-Bench: Benchmarking AI agents for the real-world",
+              "url": "https://sierra.ai/blog/benchmarking-ai-agents",
+              "publisher": "Sierra",
+              "date": "2024-06",
+              "summary": "도구 · 에이전트 · 사용자 벤치마크 — LLM 이 흉내 낸 고객과 여러 턴 대화, 도메인 정책, 끝난 뒤 DB 상태로 채점. 반복 신뢰도 pass^k 도입. GPT-4o 함수 호출 에이전트도 평균 50% 미만, 소매 pass^8 약 25%."
+            }
+          ],
+          "gate": "pass^k"
+        },
+        {
+          "name": "작업별 모델 선택",
+          "what": "작업별 평가 → 맞는 모델, 모자라면 미세조정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A constellation of models",
+              "url": "https://sierra.ai/blog/constellation-of-models",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+            }
+          ]
+        },
+        {
+          "name": "감독자",
+          "what": "정책 · 품질 검사 모델",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A constellation of models",
+              "url": "https://sierra.ai/blog/constellation-of-models",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "15 개 넘는 프런티어 · 오픈 · 자체 모델을 작업별로 골라 조립. Agent OS 의 모듈형 작업 단위, 감독자(supervisor)가 가드레일 · 정책 · 품질 검사, 공급사 장애 시 자동 전환."
+            }
+          ]
+        },
+        {
+          "name": "배포 후 최적화",
+          "what": "결과 과금이라 Sierra 가 계속 개선",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Outcome-based pricing for AI agents",
+              "url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents",
+              "publisher": "Sierra",
+              "date": "",
+              "summary": "해결된 상담 · 지킨 해지 · 구매 같은 결과에만 과금, 미해결 · 사람 이관은 대부분 무과금. 결과 기준은 미리 합의, 안내형 대화는 건수 과금과 섞는다."
+            }
+          ]
+        }
+      ],
+      "people": "고객사는 정책 · 말투를 정의하고, 모델 선택 · 개선은 Sierra 가 맡는다.",
+      "cadence": ""
+    }
+  }
+}

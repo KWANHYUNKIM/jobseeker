@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "wise.com",
   "one_liner": "국경을 넘는 송금을 파는 회사 — 전송의 3분의 2가 즉시 도착하게 만드는 것이 제품이다",
   "business_model": "국경 간 송금과 그 인프라를 판다. 2025 회계연도 기준 활성 고객이 1,560만 명이고 분기당 약 360억 파운드를 국경 너머로 옮긴다. **전송의 약 65%가 즉시 도착하는데 이 비율 자체가 제품의 값이다.** 개인 송금만이 아니라 Wise Platform 으로 은행과 금융기관과 기업의 결제도 대신 처리한다. 공개 REST API 와 OAuth 로 40개 이상 통화를 다룬다.\n\n즉시 도착하게 만들려면 각 나라의 결제망에 직접 붙어야 한다. 필리핀 InstaPay 와 일본 Zengin 과 브라질 PIX 에 차례로 들어갔고, 영국과 헝가리와 호주에는 물리 데이터센터가 필요하다. 호주는 AWS Outpost 서버의 초기 배포처 중 하나였다.",
@@ -128,7 +128,36 @@
       ],
       "features": [
         "standards-as-dependencies"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "공통 설정(로깅 · 헬스체크 · DB 연결)을 담은 사내 라이브러리 하나 — 템플릿이 아니라 의존성으로",
+          "CI 워크플로를 재사용 워크플로(GitHub reusable workflow) 하나로 모으기",
+          "버전만 올리면 모든 저장소에 퍼지는지 저장소 3개로 확인",
+          "Renovate 로 버전 올리기 PR 자동 생성",
+          "깨지면 한 번에 되돌릴 수 있게 버전 고정 규칙"
+        ],
+        "needs": [
+          "Spring Boot starter 또는 사내 npm 패키지",
+          "GitHub Actions(reusable workflow)",
+          "Renovate"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스는 FE Platform·Web Framework 팀이 공통 도구를 만든다고 밝혔고, 아모레퍼시픽은 AWS 기반 DevOps 포털(ASAP)을 구축했다. 천 개 서비스를 의존성 라이브러리와 재사용 CI 워크플로로 한 벌로 묶은 규모의 공개 사례는 아니다.",
+          "examples": [
+            "토스",
+            "아모레퍼시픽"
+          ]
+        },
+        "decide": [
+          "기본값에서 벗어나는 서비스를 어떻게 허용할지",
+          "공통 라이브러리 깨짐이 전체로 번지지 않게 할 단계적 배포",
+          "자동 PR 을 누가 리뷰 · 머지할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "배포를 거래가 아니라 사건의 흐름으로 본다",
@@ -182,7 +211,34 @@
       ],
       "features": [
         "deploy-as-events"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "쿠버네티스에 Argo Rollouts(또는 Flagger) 설치",
+          "트래픽 5% 카나리 단계와 분석 시간 정의",
+          "Prometheus 지표(오류율 · 지연 + 결제 성공률 같은 업무 지표)로 판정",
+          "기준을 넘으면 자동 롤백 · 슬랙 알림",
+          "일부러 망가진 버전을 배포해 롤백되는지 시험"
+        ],
+        "needs": [
+          "Kubernetes",
+          "Argo Rollouts",
+          "Prometheus",
+          "Istio 또는 NGINX Ingress"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Argo Rollouts 로 업무 지표 기반 카나리·자동 롤백을 운영한다고 공개한 국내 회사 사례를 찾았지만, 개인 블로그 설정 글만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "카나리 비율과 관찰 시간 — 트래픽이 적으면 30분으로 판정이 안 된다",
+          "업무 지표의 문턱값",
+          "긴급 수정은 카나리를 건너뛸지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "관측 스택을 옮기고 나서야 진짜 비용을 만난다",
@@ -258,7 +314,79 @@
       ],
       "features": [
         "silent-compaction-backlog"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wise/mimir-noncompacted-blocks.webp",
+          "caption": "**문제의 숫자** — 질의 때 store-gateway 가 읽는 비압축 블록이 약 25만 개까지 쌓였다",
+          "source": {
+            "title": "Grafana Mimir Compaction: From Bottleneck to Savings",
+            "url": "https://medium.com/wise-engineering/grafana-mimir-compaction-from-bottleneck-to-savings-b26c6b0125a6",
+            "publisher": "Wise Engineering",
+            "date": "2025-01-15",
+            "summary": "Thanos → Mimir 이전 뒤 압축기가 가장 큰 테넌트를 못 따라가 블록이 쌓인 병목을 찾아 고쳤다 — 블록 수 · S3 저장 · 질의 지연이 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/wise/mimir-blocks-after-fix.webp",
+          "caption": "**고친 뒤 블록 수** — 약 25만에서 1만 5천 아래로 떨어져 평평해졌다",
+          "source": {
+            "title": "Grafana Mimir Compaction: From Bottleneck to Savings",
+            "url": "https://medium.com/wise-engineering/grafana-mimir-compaction-from-bottleneck-to-savings-b26c6b0125a6",
+            "publisher": "Wise Engineering",
+            "date": "2025-01-15",
+            "summary": "Thanos → Mimir 이전 뒤 압축기가 가장 큰 테넌트를 못 따라가 블록이 쌓인 병목을 찾아 고쳤다 — 블록 수 · S3 저장 · 질의 지연이 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/wise/mimir-s3-storage.webp",
+          "caption": "**S3 저장량** — 약 200TB 에서 60TB 아래로 줄었다",
+          "source": {
+            "title": "Grafana Mimir Compaction: From Bottleneck to Savings",
+            "url": "https://medium.com/wise-engineering/grafana-mimir-compaction-from-bottleneck-to-savings-b26c6b0125a6",
+            "publisher": "Wise Engineering",
+            "date": "2025-01-15",
+            "summary": "Thanos → Mimir 이전 뒤 압축기가 가장 큰 테넌트를 못 따라가 블록이 쌓인 병목을 찾아 고쳤다 — 블록 수 · S3 저장 · 질의 지연이 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/wise/mimir-p99-latency.webp",
+          "caption": "**질의 99p 지연** — 약 5초에서 500ms 아래로",
+          "source": {
+            "title": "Grafana Mimir Compaction: From Bottleneck to Savings",
+            "url": "https://medium.com/wise-engineering/grafana-mimir-compaction-from-bottleneck-to-savings-b26c6b0125a6",
+            "publisher": "Wise Engineering",
+            "date": "2025-01-15",
+            "summary": "Thanos → Mimir 이전 뒤 압축기가 가장 큰 테넌트를 못 따라가 블록이 쌓인 병목을 찾아 고쳤다 — 블록 수 · S3 저장 · 질의 지연이 줄었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Grafana Mimir 를 단일 바이너리 모드로 띄우고 Prometheus remote_write 연결",
+          "압축기 지표(비압축 블록 수 · 압축 지연) 대시보드",
+          "가장 큰 테넌트 기준으로 압축기 샤드 · 동시성 조정",
+          "S3 저장량 · 질의 지연을 전후로 비교"
+        ],
+        "needs": [
+          "Grafana Mimir",
+          "Prometheus",
+          "Grafana",
+          "S3 호환 저장소(MinIO)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Grafana Mimir 나 Thanos 로 관측 스택을 옮긴 뒤 압축기 비용을 다룬 국내 회사 공개 사례는 검색어를 바꿔도 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "테넌트를 어떻게 나눌지",
+          "압축기 샤드 수 · 블록 범위",
+          "보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1650,6 +1778,262 @@
       "publisher": "Wise Engineering",
       "date": "2025-01-15",
       "summary": "Thanos 에서 Mimir 로 옮긴 뒤 조용히 자란 압축 병목을 찾아 고친 기록. 왜 늦게 알았는지까지 적는다."
+    },
+    {
+      "title": "Wise — Pricing",
+      "url": "https://wise.com/gb/pricing/",
+      "publisher": "Wise",
+      "date": "2026-12-23",
+      "summary": "다른 곳은 환율에 수수료를 숨기지만 Wise 는 공정한 환율과 낮고 분명한 가격을 내세운다. 수수료 표 자체는 받아 온 본문에 나오지 않았다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "트래픽 5% 로 30분 지켜보고 스스로 되돌리는 배포 (Spinnaker 자동 카나리)",
+    "what": "새 버전에 트래픽 5% 만 보내 30분 동안 기술 · 비즈니스 지표를 보고, 이상이 크면 사람 없이 롤백한다. 돈을 옮기는 서비스라 배포 사고는 곧 송금 지연 · 실패이고, \"즉시 도착\" 이 제품의 값인 회사에서 돈에 가장 가까운 운영 기술이다.",
+    "domain": "배포를 거래가 아니라 사건의 흐름으로 본다",
+    "proof": [
+      {
+        "text": "2024년 한 해에 **사고를 부를 뻔한 배포 수백 건**을 자동 카나리가 막았다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Wise Tech Stack (2025 update)",
+            "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+            "publisher": "Wise Engineering",
+            "date": "2025-02-12",
+            "summary": "2025 기술 스택 갱신 — 샤시 프레임워크 · Gradle 플러그인 · CRP, Spinnaker 자동 카나리(2024년 사고를 부를 뻔한 배포 수백 건 차단), GitHub Actions 빌드 15% 단축."
+          }
+        ]
+      },
+      {
+        "text": "막은 사고가 송금 · 매출로 **얼마**였는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "트래픽 5% 카나리 · 30분 분석",
+        "detail": "기술 지표와 비즈니스 지표를 함께 본다 (Spinnaker 자동 카나리 분석)",
+        "domain": "배포를 거래가 아니라 사건의 흐름으로 본다"
+      },
+      {
+        "name": "이상이 크면 자동 롤백",
+        "detail": "사람의 판단을 기다리지 않는다",
+        "domain": "배포를 거래가 아니라 사건의 흐름으로 본다"
+      },
+      {
+        "name": "빌드 파이프라인을 플러그인 하나로",
+        "detail": "사내 Gradle 플러그인 버전만 올리면 700개 저장소의 워크플로가 바뀐다",
+        "domain": "서비스 천 개를 도구로 한 벌로 만든다"
+      },
+      {
+        "name": "빌드에 세밀한 지표 · 캐시 미리 채우기",
+        "detail": "빌드 15% 단축 — 월 1,000시간 이상",
+        "domain": "배포를 거래가 아니라 사건의 흐름으로 본다"
+      }
+    ],
+    "point": "배포를 한 번의 거래가 아니라 **지켜보는 흐름**으로 바꿨다. 대가는 배포마다 최소 30분."
+  },
+  "money_chain": [
+    {
+      "domain": "서비스 천 개를 도구로 한 벌로 만든다",
+      "problem": "엔지니어 850명 · 서비스 1,000개에 표준을 문서로는 퍼뜨릴 수 없다",
+      "solution": "샤시 프레임워크 · Gradle 플러그인 · 자동 PR 로 표준을 의존성으로 배포",
+      "change": "보안 · 관측 같은 공통 기능을 팀마다 다시 짜지 않는다",
+      "revenue": "새 결제망 연결 · 기능 출시가 빨라진다",
+      "stream": "송금 수수료 (개인·기업)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "배포를 거래가 아니라 사건의 흐름으로 본다",
+      "problem": "잘못된 배포가 송금을 멈추거나 늦춘다",
+      "solution": "5% 카나리 · 30분 분석 · 자동 롤백",
+      "change": "2024년 사고를 부를 뻔한 배포 수백 건 차단",
+      "revenue": "송금이 멈추지 않아 수수료 매출과 신뢰를 지킨다",
+      "stream": "송금 수수료 (개인·기업)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "관측 스택을 옮기고 나서야 진짜 비용을 만난다",
+      "problem": "관측 스택 이전 뒤 압축 병목으로 질의가 느려지고 S3 · AZ 간 전송비가 늘었다",
+      "solution": "압축기가 가장 큰 테넌트를 따라가게 설정을 고친다",
+      "change": "블록 수 · 저장량 · 질의 지연 감소",
+      "revenue": "인프라 비용 절감",
+      "stream": "송금 수수료 (개인·기업)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "사기 방지·KYC 모델은 자기 ML 플랫폼에서 직접 학습해 Ray Serve 로 내고, LLM 은 Claude·Gemini·GPT 등을 게이트웨이로 빌려 시험한다 — 혼합형",
+    "agent": {
+      "type": "사기 탐지·온보딩 ML 예측 서비스 + 여러 LLM 을 잇는 사내 게이트웨이",
+      "loop": "거래·고객 데이터 → Feature Store 의 특징값 → 사내 예측 서비스(Ray Serve)가 밀리초 단위로 점수 → 사기·KYC 판단에 반영. LLM 은 보안 게이트웨이를 거쳐 제공사별로 호출",
+      "harness": "자체(사내 예측 서비스, LLM 게이트웨이)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Wise Tech Stack (2025 update)",
+          "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+          "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+          "date": "2025-02-12",
+          "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "사기 방지 · KYC · 온보딩 모델(이름 비공개)",
+        "role": "사기 탐지·본인 확인·온보딩",
+        "origin": "자체 학습(SageMaker Feature Store · MLflow · Ray Serve)",
+        "kind": "own",
+        "provider": "Wise",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Wise Tech Stack (2025 update)",
+            "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+            "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+            "date": "2025-02-12",
+            "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+          }
+        ]
+      },
+      {
+        "name": "Claude · Gemini · GPT · o 계열 · Bedrock 모델",
+        "role": "여러 모델 시험(쓰임새 세부는 비공개)",
+        "origin": "외부 모델(보안 게이트웨이 경유)",
+        "kind": "external",
+        "provider": "Anthropic · Google · OpenAI · AWS",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Wise Tech Stack (2025 update)",
+            "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+            "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+            "date": "2025-02-12",
+            "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "학습과 추론이 같은 특징값을 쓰도록 Feature Store 를 가운데 둔다",
+      "실험·버전은 MLflow 로 남겨 모델 비교와 되돌리기를 쉽게 한다",
+      "Airflow 로 수집·정제·학습·재학습 주기를 묶는다",
+      "LLM 은 한 제공사에 묶이지 않게 게이트웨이 뒤에 숨긴다"
+    ],
+    "process": {
+      "summary": "데이터 수집·정제 → 학습 → 실험 기록 → 사내 예측 서비스 배포 → 주기적 재학습",
+      "kind": "핀테크",
+      "steps": [
+        {
+          "name": "수집·정제",
+          "what": "Spark on EMR 로 대량 처리하고 Airflow 가 수집·정제를 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ]
+        },
+        {
+          "name": "학습",
+          "what": "SageMaker Feature Store 의 특징값으로 학습하고 MLflow 가 실험·지표·버전을 기록한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ]
+        },
+        {
+          "name": "배포",
+          "what": "준비된 모델을 MLflow 플러그인으로 Ray Serve 기반 사내 예측 서비스에 올린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ],
+          "gate": "모델 변형을 비교하고 필요하면 되돌린다"
+        },
+        {
+          "name": "재학습",
+          "what": "Airflow 가 주기적 재학습을 일정에 맞춰 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ]
+        }
+      ],
+      "people": "데이터 과학자가 모델을 만들고 플랫폼이 배포·재학습을 자동으로 잇는다."
+    },
+    "money": {
+      "unit": "송금 수수료 — AI 를 따로 팔지 않는다",
+      "price": [
+        {
+          "text": "환율에 수수료를 숨기지 않고 공정한 환율과 낮고 분명한 가격을 받는다고 내세운다(수수료 표는 받아 온 본문에 없음).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wise — Pricing",
+              "url": "https://wise.com/gb/pricing/",
+              "publisher": "Wise",
+              "date": "2026-12-23",
+              "summary": "다른 곳은 환율에 수수료를 숨기지만 Wise 는 공정한 환율과 낮고 분명한 가격을 내세운다. 수수료 표 자체는 받아 온 본문에 나오지 않았다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "EMR·SageMaker·Ray Serve 등 ML 인프라",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ]
+        },
+        {
+          "text": "외부 LLM 사용료(게이트웨이 경유)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Wise Tech Stack (2025 update)",
+              "url": "https://medium.com/wise-engineering/wise-tech-stack-2025-update-d0e63fe718c7",
+              "publisher": "Wise Engineering (Medium, web.archive.org 사본)",
+              "date": "2025-02-12",
+              "summary": "ML 은 고객 온보딩·사기 방지·KYC 에 쓴다. Spark on EMR 로 대량 처리, Airflow 로 수집·정제·학습·주기적 재학습, SageMaker Feature Store 로 학습·추론 특징값을 맞추고 MLflow 로 실험과 모델 버전을 관리한 뒤 Ray Serve 기반 사내 예측 서비스로 배포한다. 또 Anthropic(Claude)·AWS Bedrock·Google Gemini·OpenAI 에 잇는 보안 게이트웨이를 만들어 여러 LLM 을 시험한다."
+            }
+          ]
+        }
+      ],
+      "margin": "ML 은 사기 손실과 온보딩 비용을 줄여 낮은 수수료를 버티게 하는 사내 장치다(해석).",
+      "calc": [],
+      "build": []
+    }
+  }
 }

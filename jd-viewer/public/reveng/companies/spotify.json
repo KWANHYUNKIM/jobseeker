@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "스트리밍",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "spotify.com",
   "one_liner": "광고가 아니라 구독으로 사는 스트리밍 회사 — 그래서 데이터가 제품이 아니라 원가 쪽에 있다",
   "business_model": "**같은 스트리밍이라도 유튜브와 정반대의 몸통을 가졌다.** 2025 회계연도 매출 **17,186백만 유로** 중 **프리미엄 구독이 15,350(89%)**, **광고가 1,836(11%)** 이다. 게다가 프리미엄은 1,531백만(11%) 늘어난 반면 **광고는 18백만(1%) 줄었다.**\n\n이 비율이 기술적 성격을 정한다. 광고로 사는 회사에서는 **추천이 곧 매출**이라 랭킹·지면 구성이 제품의 심장이 된다. 구독으로 사는 회사에서는 **사람들이 계속 구독하게 만드는 것**이 목표이고, 데이터 인프라는 매출을 직접 만들기보다 **원가와 속도** 쪽에 붙는다(이 대비는 이 사이트의 해석이다).\n\n**그리고 이 회사의 공개 자료가 실제로 그렇게 생겼다.** 기술 블로그의 최근 글은 **데이터 플랫폼·실험·개발자 도구·AI 도구**에 몰려 있고, 추천 알고리즘이나 오디오 전송을 파고드는 글은 눈에 띄지 않는다. 그래서 이 사이트가 이 회사에서 팔 수 있는 자리도 그쪽이다 — **없는 것을 있는 것처럼 쓰지 않는다.**\n\n**네 도메인에 걸쳐 같은 문장이 반복된다 — 아낀 것의 값이 다른 자리로 청구된다.** RAP 은 조회용 사본을 만들지 않아 저장을 한 번만 하는 대신, **그 파일이 두 가지 일을 하게 되어 레이아웃으로 값을 치른다**(co-grouping 은 컬럼 프루닝을, 인터리빙은 단일 컬럼 스캔 I/O 를 내준다). 데이터 플랫폼은 셀프서비스로 인프라 팀의 병목을 없앤 대신 **38,000개가 남의 것이 되어 변경 가능성으로 값을 치른다**(회사가 꼽은 어려움 넷 중 둘이 그것이다). 미리듣기 파이프라인은 GPU 메모리 제약을 시간으로 나눈 대신 **조밀한 ParDo 에 오류와 로그가 갇혀 가시성으로 값을 치른다.** 그리고 실험 쪽은 아예 그 청구서를 숫자로 낸다 — **출시의 42%가 측정하지 않은 이차 지표의 퇴행 때문에 되돌아가고, 그것을 잡아낸 eval 은 하나도 없었다.**\n\n**그래서 이 회사 글의 미덕은 대가를 항목마다 적는다는 데 있다.** 30배 개선을 말하면서 **'처리된 에피소드의 80% 기준, 롱테일 제외'** 를 함께 적고, 사고 보고서에서는 **알림을 놓친 네 시간을 스스로 '받아들일 수 없다'** 고 쓴다. (이 묶음은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
@@ -94,7 +94,50 @@
       ],
       "features": [
         "rap"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spotify/rap-interleaving-columns.webp",
+          "caption": "**컬럼 인터리빙** — 한 행의 여러 컬럼을 붙여 두어 범위 읽기 한 번으로 그 행을 가져온다",
+          "source": {
+            "title": "Indexing the Data Lake for Online Point Queries",
+            "url": "https://engineering.atspotify.com/2026/7/indexing-the-data-lake-for-online-point-queries",
+            "publisher": "Spotify Engineering",
+            "date": "2026-07",
+            "summary": "엑사바이트짜리 데이터 레이크에서 **한 행을 꺼내는** 이야기. 병목이 저장소가 아니라 그 위의 질의 엔진이라는 진단에서 출발해, Parquet 파일을 그대로 둔 채 외부 인덱스와 범위 읽기로 단건 조회를 만든다. 레이아웃을 조회에 맞출수록 배치 분석이 나빠지는 대가를 항목마다 적어 두었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Parquet 파일 몇 개를 키로 정렬해 쓰고, 키 → (파일, 행 번호) 인덱스를 따로 만든다",
+          "파일 footer 메타데이터를 캐시해 행 번호를 페이지 위치로 푼다",
+          "HTTP 범위 읽기로 그 페이지만 S3/GCS 에서 받아 디코딩",
+          "DuckDB 전체 스캔과 지연을 비교"
+        ],
+        "needs": [
+          "Python 또는 Rust",
+          "Apache Arrow / Parquet",
+          "S3 또는 GCS",
+          "RocksDB 또는 SQLite(인덱스)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "토스·네이버가 StarRocks 를 도입했고 리멤버앤컴퍼니가 S3 Tables 로 CDC 데이터 레이크를 만든 사례가 있지만, Parquet 에 인덱스를 두고 범위 읽기로 키 조회하는 방식은 못 찾았다.",
+          "examples": [
+            "토스",
+            "네이버",
+            "리멤버앤컴퍼니"
+          ]
+        },
+        "decide": [
+          "페이지 크기와 키당 한 페이지로 쓸지",
+          "인덱스 갱신 주기",
+          "co-grouping 으로 잃는 컬럼 프루닝을 받아들일지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 플랫폼",
@@ -148,7 +191,60 @@
       ],
       "features": [
         "data-platform"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spotify/dataplatform-illustration.webp",
+          "caption": "**하루 1.4조 데이터 포인트** — 데이터 플랫폼이 개인화 · 실험 · 회사 KPI · 분석용 데이터셋으로 바꾼다",
+          "source": {
+            "title": "Data Platform Explained (Part I)",
+            "url": "https://engineering.atspotify.com/2024/4/data-platform-explained",
+            "publisher": "Spotify Engineering",
+            "date": "2024-04",
+            "summary": "유럽 최대 하둡 클러스터를 굴리던 시절에서 전사 데이터 플랫폼으로 온 과정. 수집·처리·관리 세 덩어리로 나뉘고 하루 **1.4조 데이터 포인트**를 처리한다. 플랫폼에 투자하게 만든 사업적 계기 다섯을 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/spotify/dataplatform-evolution.webp",
+          "caption": "**플랫폼의 세 덩어리** — 수집 · 처리 · 관리가 쓰기 좋은 데이터셋을 낸다",
+          "source": {
+            "title": "Data Platform Explained (Part I)",
+            "url": "https://engineering.atspotify.com/2024/4/data-platform-explained",
+            "publisher": "Spotify Engineering",
+            "date": "2024-04",
+            "summary": "유럽 최대 하둡 클러스터를 굴리던 시절에서 전사 데이터 플랫폼으로 온 과정. 수집·처리·관리 세 덩어리로 나뉘고 하루 **1.4조 데이터 포인트**를 처리한다. 플랫폼에 투자하게 만든 사업적 계기 다섯을 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "이벤트 스키마를 저장소에 정의하면 CI 가 Pub/Sub 토픽 · BigQuery 표를 만든다",
+          "파이프라인 코드와 자원 정의를 같은 저장소, CODEOWNERS 로 주인 표시",
+          "하루 배치 Beam 파이프라인 하나를 템플릿으로",
+          "데이터셋마다 주인 · 개인정보 등급 메타데이터"
+        ],
+        "needs": [
+          "Apache Beam(Scio)",
+          "Pub/Sub",
+          "BigQuery",
+          "Terraform",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "데브시스터즈가 Databricks Metric View 로 지표 정의를 한 곳에 모은 사례가 있지만, 이벤트 스키마에서 토픽·표를 자동 생성하고 주인을 붙이는 플랫폼 공개 글은 못 찾았다.",
+          "examples": [
+            "데브시스터즈"
+          ]
+        },
+        "decide": [
+          "스키마 변경 호환 규칙",
+          "개인정보 등급 기준",
+          "남의 파이프라인을 바꿀 권한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "콘텐츠 수집·트랜스코딩",
@@ -202,7 +298,49 @@
       ],
       "features": [
         "podcast-previews"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spotify/ingestion-incident-graph.webp",
+          "caption": "**사고 때 쌓인 메시지** — 2026년 6월 24일 처리 못 한 메시지가 몇 시간 치솟았다",
+          "source": {
+            "title": "Content Ingestion & Podcast Video Incident Report",
+            "url": "https://engineering.atspotify.com/2026/7/content-ingestion-and-podcast-video-incident-report",
+            "publisher": "Spotify Engineering",
+            "date": "2026-07",
+            "summary": "2026년 6월 24일 영상 팟캐스트 공개가 몇 시간 밀린 사고 보고서. 원인 넷이 겹쳤고, 13:30 에 알림이 떴는데 용량 문제로 인식하지 못해 **17:34 에야 정식 대응이 시작됐다** — 회사가 그 네 시간을 받아들일 수 없다고 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "업로드 → 큐 → ffmpeg 워커가 HLS 로 변환",
+          "큐 적체 · 대기 시간 경보",
+          "정기 재처리 잡은 피크 시간을 피해 따로 우선순위 낮게",
+          "워커를 큐 길이로 자동 확장"
+        ],
+        "needs": [
+          "ffmpeg",
+          "작업 큐(SQS · Pub/Sub)",
+          "Kubernetes 또는 Cloud Run",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 음원 스트리밍 FLO(드림어스컴퍼니)가 있고 티젠소프트가 공공 동영상 스트리밍 솔루션을 구축했지만, 큐 기반 트랜스코딩 파이프라인을 공개한 글은 찾지 못했다.",
+          "examples": [
+            "드림어스컴퍼니 FLO",
+            "티젠소프트"
+          ]
+        },
+        "decide": [
+          "급증에 대비한 여유 용량",
+          "화질 설정을 바꿀 때 처리 시간 검증",
+          "크리에이터에게 지연을 알리는 방식"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "실험 플랫폼",
@@ -257,7 +395,70 @@
       "features": [
         "llm-evals-vs-experiments",
         "no-bayesian-mode"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spotify/llm-ab-surrogacy.webp",
+          "caption": "**대리성** — 처치가 LLM 예측을 거치지 않고 사람 결과로 바로 가는 길은 막혀 있어야 한다",
+          "source": {
+            "title": "When Can LLMs Replace Humans in A/B Tests?",
+            "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+            "publisher": "Spotify Engineering",
+            "date": "2026-08",
+            "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+          }
+        },
+        {
+          "src": "/reveng/img/spotify/llm-ab-comparability.webp",
+          "caption": "**비교가능성** — 사람 실험과 LLM 시뮬레이션의 결과 분포가 겹쳐야 한다",
+          "source": {
+            "title": "When Can LLMs Replace Humans in A/B Tests?",
+            "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+            "publisher": "Spotify Engineering",
+            "date": "2026-08",
+            "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+          }
+        },
+        {
+          "src": "/reveng/img/spotify/llm-eval-funnel.webp",
+          "caption": "**깔때기** — 검증(eval · LLM 판정) → 검정(온라인 실험) → 보정(점수와 결과를 맞춘다)",
+          "source": {
+            "title": "Better Experiments with LLM Evals — A funnel, not a fork",
+            "url": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork",
+            "publisher": "Spotify Engineering",
+            "date": "2026-05",
+            "summary": "LLM 평가(eval)와 A/B 실험을 **양자택일이 아니라 순서**로 놓는 글. 검증 → 검정 → 보정의 깔때기이고, 마지막 단계가 없으면 **\"eval 은 증거가 아니라 의견\"** 이라고 못 박는다. 이 회사 A/B 테스트의 12%만 긍정 결과로 출시되고, 출시된 것의 42%가 이차 지표 퇴행 때문에 롤백된다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "실험 배정(해시로 사용자 → 그룹)과 노출 로그",
+          "지표 하나의 차이를 빈도주의 검정으로, 표본 크기 계산기",
+          "그룹 순차 검정으로 미리 정한 시점에만 엿보기",
+          "해치면 안 되는 가드레일 지표 함께 보기"
+        ],
+        "needs": [
+          "Python",
+          "SciPy · statsmodels",
+          "BigQuery 등 DWH",
+          "피처 플래그"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "당근 데이터 가치화팀이 A/B 테스트 설계부터 결과 분석까지 지원하는 사내 실험플랫폼을 블로그에 공개했다.",
+          "examples": [
+            "당근"
+          ]
+        },
+        "decide": [
+          "가드레일 지표 목록",
+          "유의수준 · 검정력",
+          "LLM eval 을 어디까지 믿을지 — 보정 데이터가 쌓이기 전에는 걸러내기만"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2469,6 +2670,13 @@
       "publisher": "Spotify Engineering · Mattias Frånberg, Mårten Schultzberg",
       "date": "2026-09-08",
       "summary": "상용 실험 플랫폼 대부분이 베이지안 모드를 더한 흐름에 맞서, Spotify 가 빈도주의 도구 옆에 베이지안 모드를 두지 않는 이유. '베이지안'은 한 가지가 아니라 정지 규칙·사전분포·가능도의 조합이고, 흔한 주장(엿보기 보정 불필요·다중 지표 자동 처리·승자의 저주 해결)은 특정 목표와 특정 구성의 짝일 때만 맞는다고 해부한다. 평평한 사전분포는 빈도주의와 수치상 같고, 진짜 이점이 있는 구성(베이즈 인자 정지 + 잘 보정된 경험적 베이즈 사전분포)은 유지가 어렵다."
+    },
+    {
+      "title": "Spotify Premium — Plans",
+      "url": "https://www.spotify.com/us/premium/",
+      "publisher": "Spotify",
+      "date": "2026-12-23",
+      "summary": "미국 Premium Individual 은 첫 3개월 0달러, 그 뒤 월 12.99달러. 오디오북 청취 월 15시간 포함."
     }
   ],
   "eras": [
@@ -2530,6 +2738,278 @@
           "summary": "Kafka 기반 시스템을 끈 시점과 그 뒤의 규모, 그리고 클라우드로 옮기고 나서 생긴 낭비까지 적었다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "LLM 은 A/B 실험을 대신하지 않고 실험 앞에서 후보를 거르는 판정자와 보정된 예측으로만 쓰며, 팟캐스트 미리듣기는 직접 다듬은 언어 모델을 포함한 여섯 개 넘는 모델로 만든다 — 혼합형.",
+    "agent": {
+      "type": "LLM 판정자(LLM eval)를 실험 앞에 둔 깔때기",
+      "loop": "후보 → LLM judge 가 적합성 · 일관성 · 품질 판정 → 약한 후보 탈락 → A/B 실험 → A/B 결과로 eval 점수를 사후 보정",
+      "harness": "자체 실험 플랫폼 위(판정자 모델 이름은 공개되지 않았다)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Better Experiments with LLM Evals — A funnel, not a fork",
+          "url": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork",
+          "publisher": "Spotify Engineering",
+          "date": "2026-05",
+          "summary": "LLM 평가(eval)와 A/B 실험을 **양자택일이 아니라 순서**로 놓는 글. 검증 → 검정 → 보정의 깔때기이고, 마지막 단계가 없으면 **\"eval 은 증거가 아니라 의견\"** 이라고 못 박는다. 이 회사 A/B 테스트의 12%만 긍정 결과로 출시되고, 출시된 것의 42%가 이차 지표 퇴행 때문에 롤백된다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gpt-4o-mini",
+        "role": "Upworthy A/B 테스트 수천 건의 헤드라인 클릭률 예측(연구)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When Can LLMs Replace Humans in A/B Tests?",
+            "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+            "publisher": "Spotify Engineering",
+            "date": "2026-08",
+            "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+          }
+        ]
+      },
+      {
+        "name": "보정 모델(랜덤 포레스트 · 그래디언트 부스팅)",
+        "role": "LLM 예측을 사람 반응으로 옮기는 보정 — 선형 OLS 는 반증 검정에서 탈락",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Spotify",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When Can LLMs Replace Humans in A/B Tests?",
+            "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+            "publisher": "Spotify Engineering",
+            "date": "2026-08",
+            "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+          }
+        ]
+      },
+      {
+        "name": "미리듣기 앙상블(미세조정 언어 모델 · 음향 이벤트 탐지 등 6개 이상)",
+        "role": "팟캐스트 미리듣기 생성",
+        "origin": "자체 학습 · 미세조정(TensorFlow · PyTorch · Scikit-learn · Gensim)",
+        "kind": "tuned",
+        "provider": "Spotify",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Large-Scale Generation of ML Podcast Previews at Spotify with Google Dataflow",
+            "url": "https://engineering.atspotify.com/2023/04/large-scale-generation-of-ml-podcast-previews-at-spotify-with-google-dataflow",
+            "publisher": "Spotify Engineering",
+            "date": "2023-04",
+            "summary": "인수한 회사(Podz)의 파이프라인이 하루 수천 편짜리였는데 카탈로그는 하루 수십만 편씩 늘고 있었다. 관리형 Dataflow 위에 다시 지어 배치 중앙값 **111.7분을 스트리밍 3.7분(30배)** 으로 줄인 기록. GPU 메모리에 모델을 다 못 올려 한 단계씩 갈아 끼우고, 그 대가로 파이프라인 가시성을 내준 것까지 적었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM 예측을 사람 대신 쓰려면 대리성과 비교가능성 두 조건을 먼저 검정한다",
+      "LLM 판정자는 실험 전에 약한 후보를 거르는 데 쓰고, 무작위 실험은 그대로 둔다",
+      "보정 함수는 모델과 시점에 묶이니 LLM 이 바뀌면 다시 맞춘다"
+    ],
+    "process": {
+      "summary": "LLM eval 로 약한 후보를 거르고 → A/B 로 실제 반응을 보고 → A/B 데이터로 eval 점수를 다시 맞춘다",
+      "kind": "앱 회사(구독 스트리밍)",
+      "steps": [
+        {
+          "name": "거르기",
+          "what": "LLM judge 가 후보를 판정해 약한 것을 뺀다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Better Experiments with LLM Evals — A funnel, not a fork",
+              "url": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork",
+              "publisher": "Spotify Engineering",
+              "date": "2026-05",
+              "summary": "LLM 평가(eval)와 A/B 실험을 **양자택일이 아니라 순서**로 놓는 글. 검증 → 검정 → 보정의 깔때기이고, 마지막 단계가 없으면 **\"eval 은 증거가 아니라 의견\"** 이라고 못 박는다. 이 회사 A/B 테스트의 12%만 긍정 결과로 출시되고, 출시된 것의 42%가 이차 지표 퇴행 때문에 롤백된다."
+            }
+          ]
+        },
+        {
+          "name": "실험",
+          "what": "남은 후보를 A/B 로 실제 사용자에게 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Better Experiments with LLM Evals — A funnel, not a fork",
+              "url": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork",
+              "publisher": "Spotify Engineering",
+              "date": "2026-05",
+              "summary": "LLM 평가(eval)와 A/B 실험을 **양자택일이 아니라 순서**로 놓는 글. 검증 → 검정 → 보정의 깔때기이고, 마지막 단계가 없으면 **\"eval 은 증거가 아니라 의견\"** 이라고 못 박는다. 이 회사 A/B 테스트의 12%만 긍정 결과로 출시되고, 출시된 것의 42%가 이차 지표 퇴행 때문에 롤백된다."
+            }
+          ],
+          "gate": "판정자는 실험을 대신하지 않는다"
+        },
+        {
+          "name": "보정",
+          "what": "A/B 결과로 판정자 점수를 사후에 맞춘다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Better Experiments with LLM Evals — A funnel, not a fork",
+              "url": "https://engineering.atspotify.com/2026/5/better-experiments-with-llm-evals-a-funnel-not-a-fork",
+              "publisher": "Spotify Engineering",
+              "date": "2026-05",
+              "summary": "LLM 평가(eval)와 A/B 실험을 **양자택일이 아니라 순서**로 놓는 글. 검증 → 검정 → 보정의 깔때기이고, 마지막 단계가 없으면 **\"eval 은 증거가 아니라 의견\"** 이라고 못 박는다. 이 회사 A/B 테스트의 12%만 긍정 결과로 출시되고, 출시된 것의 42%가 이차 지표 퇴행 때문에 롤백된다."
+            }
+          ]
+        }
+      ],
+      "people": "판단 기준과 실험 설계는 사람, 대량 판정은 LLM",
+      "cadence": ""
+    },
+    "money": {
+      "unit": "월 구독 + 무료 이용자 광고",
+      "price": [
+        {
+          "text": "미국 Premium Individual 월 12.99달러(처음이면 3개월 0달러)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Spotify Premium — Plans",
+              "url": "https://www.spotify.com/us/premium/",
+              "publisher": "Spotify",
+              "date": "2026-12-23",
+              "summary": "미국 Premium Individual 은 첫 3개월 0달러, 그 뒤 월 12.99달러. 오디오북 청취 월 15시간 포함."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 대체로 아끼는 비용 · 시간은 글에 적혀 있지 않다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "When Can LLMs Replace Humans in A/B Tests?",
+              "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+              "publisher": "Spotify Engineering",
+              "date": "2026-08",
+              "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 기능에 따로 받는 값은 없고 구독 매출(FY2025 153억 5천만 유로, 전체의 89%) 안에 묻힌다.",
+      "calc": [
+        {
+          "text": "12.99달러 × 12개월 = 한 해 155.88달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Spotify Premium — Plans",
+              "url": "https://www.spotify.com/us/premium/",
+              "publisher": "Spotify",
+              "date": "2026-12-23",
+              "summary": "미국 Premium Individual 은 첫 3개월 0달러, 그 뒤 월 12.99달러. 오디오북 청취 월 15시간 포함."
+            }
+          ]
+        },
+        {
+          "text": "구독 15,350백만 유로 ÷ 전체 약 17,186백만 유로 ≈ 89%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Spotify Technology S.A. — FY2025 실적 (Form 6-K)",
+              "url": "https://www.sec.gov/Archives/edgar/data/1639920/000114036125016186/ef20047937_ex99-1.htm",
+              "publisher": "Spotify IR / SEC",
+              "date": "2026",
+              "summary": "2025 회계연도 매출 총 17,186백만 유로. **프리미엄 15,350(89%) · 광고 1,836(11%).** 프리미엄은 1,531백만(11%) 늘었고 **광고는 18백만(1%) 줄었다.**"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 는 실험 트래픽과 시간을 아끼는 원가 쪽 도구로 본다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "무엇을 낼지 정하는 실험 플랫폼 — 빈도주의 단일 모드 + LLM 은 깔때기 앞에만",
+    "what": "바꾼 것이 정말 나은지 A/B 로 판정하고, LLM eval 은 약한 후보를 거르는 앞단에만 둔다. 매출의 89% 가 구독이라 사람들이 계속 구독하게 만드는 변경만 내보내야 하므로, 공개된 기술 가운데 돈에 가장 가까이 닿아 있다(재구성).",
+    "domain": "실험 플랫폼",
+    "proof": [
+      {
+        "text": "보정 없는 LLM 예측은 처치 효과의 **39% 만** 회복한다 — 그래서 A/B 를 대신하지 않는다는 회사 검정",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "When Can LLMs Replace Humans in A/B Tests?",
+            "url": "https://engineering.atspotify.com/2026/8/when-can-llms-replace-humans-in-a-b-tests",
+            "publisher": "Spotify Engineering",
+            "date": "2026-08",
+            "summary": "LLM 예측으로 A/B 테스트의 사람을 대신할 수 있는지를 **감이 아니라 생물통계의 대리 지표 이론**으로 검정한 글. 조건 둘(대리성·비교가능성)을 세우고 Upworthy 아카이브의 실험 수천 건으로 반증 검정을 돌린다. 보정 없는 예측은 인간 처치 효과의 39%만 회복하고, 선형 보정은 3.8 표준오차 떨어져 탈락한다."
+          }
+        ]
+      },
+      {
+        "text": "실험 플랫폼이 구독 유지 · 매출을 **얼마나** 지켰는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "검증 → 검정 → 보정 깔때기",
+        "detail": "LLM eval 로 거르고 A/B 로 보고, A/B 데이터로 eval 점수를 다시 맞춘다",
+        "domain": "실험 플랫폼"
+      },
+      {
+        "name": "대리성 · 비교가능성 두 조건 + 반증 검정",
+        "detail": "LLM 이 사람을 대신할 수 있는지를 감이 아니라 검정으로",
+        "domain": "실험 플랫폼"
+      },
+      {
+        "name": "빈도주의 단일 모드 + 그룹 순차 검정",
+        "detail": "회사 전체가 같은 방식으로 실험을 읽고 엿보기를 통제한다",
+        "domain": "실험 플랫폼"
+      }
+    ],
+    "point": "**도구를 늘리지 않고 하나의 읽는 법으로 묶었다** — 잘못 설정하기 어렵게 만든 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "데이터 레이크 조회",
+      "problem": "엑사바이트 데이터 레이크에서 한 행을 꺼내는 데도 분산 SQL 이 초 단위를 쓴다",
+      "solution": "RAP — 외부 인덱스가 파일 · 행을 가리키고 필요한 페이지만 범위 읽기",
+      "change": "조회용 사본 없이 온라인 단건 조회",
+      "revenue": "저장 · 서빙 원가 ↓",
+      "stream": "프리미엄 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 플랫폼",
+      "problem": "하루 1조 넘는 이벤트 · 파이프라인 38,000 개를 인프라 팀 100 명이 손으로 받을 수 없다",
+      "solution": "수집 · 처리 · 관리 3분할 + 셀프서비스(스키마 정의 → 인프라 자동 배포)",
+      "change": "개인화 · 실험 · 재무 보고가 같은 데이터를 쓴다",
+      "revenue": "개인화 · 실험이 구독 유지를 받친다",
+      "stream": "프리미엄 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "콘텐츠 수집·트랜스코딩",
+      "problem": "크리에이터 업로드가 몰리면 영상 트랜스코딩이 몇 시간 밀린다",
+      "solution": "여유 용량 · 재처리 잡 일정 · 경보를 고치고, 미디어 ML 은 Dataflow 스트리밍으로",
+      "change": "공개 지연 감소(미리듣기 중앙값 111.7분 → 3.7분)",
+      "revenue": "팟캐스트 공급이 늦지 않아야 광고 · 구독 콘텐츠가 선다",
+      "stream": "광고 (Ad-Supported)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "실험 플랫폼",
+      "problem": "대부분의 아이디어는 틀렸고, 맞은 것도 다른 지표를 망가뜨린다",
+      "solution": "빈도주의 단일 모드 + 순차 검정, LLM eval 은 깔때기 앞단",
+      "change": "해치는 변경을 덜 낸다",
+      "revenue": "구독 이탈 방어",
+      "stream": "프리미엄 구독",
+      "confidence": "inferred"
     }
   ]
 }

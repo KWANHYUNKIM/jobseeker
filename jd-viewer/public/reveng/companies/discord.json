@@ -5,7 +5,7 @@
   "country": "US",
   "category": "메시징",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "몰리는 것을 합치고, 터지기 전에 세어 보는 회사",
   "business_model": "**이 사이트는 아직 Discord 의 수익 구조에 대한 1차 자료를 확보하지 못했다.** 비상장이라 매출과 그 구성이 공시되지 않고, 우리가 읽은 것은 전부 엔지니어링 글이다. **모르는 것은 비워 두는 것이 이 사이트의 규칙이므로 수익 구성은 `미확인` 으로 둔다.**\n\n대신 확인된 것은 규모와 비용의 성격이다. 동시 음성 사용자 **260만 명**, 이그레스 **220Gbps·120Mpps**, 13개 지역 30여 개 데이터센터에 음성 서버 **850대 이상**(2018년). 동시 접속은 **500만 명**을 넘겼고(2017년), 메시지는 **수조 개**가 쌓여 있다(2023년).\n\n그리고 앞서 판 회사들과 눈에 띄게 다른 점이 하나 있다. 네이버·카카오·당근·Instagram·YouTube 는 전부 **지면과 광고**가 기술 이야기의 한 축이었는데, **우리가 읽은 Discord 의 엔지니어링 글에는 지면·광고·랭킹 이야기가 한 줄도 없다.** 전부 **전달하고 저장하는 비용** 이야기다. (이것은 우리가 읽은 자료의 성격에 대한 관찰이지, 이 회사가 광고를 하지 않는다는 주장이 아니다 — 이 사이트의 해석.)\n\n**사내에서 같은 모양이 두 번씩 반복된다.** 첫째, **몰리는 것을 한 곳에서 합치거나 한 번만 하게 만든다** — 같은 행에 대한 동시 요청은 쿼리 한 번으로 합치고(요청 병합), 팬아웃은 원격 노드당 `send/2` 한 번으로 줄이며(Manifold), 한 길드의 음성은 서버 한 대가 맡는다. 둘째, **터진 뒤에 끊는 대신 들어가기 전에 센다** — 레지스트리가 포화면 세션이 아예 요청을 넣지 않고(Semaphore), 침묵 구간은 애초에 전송하지 않으며, 헬스체크에 실패한 음성 서버는 요청이 가기 전에 서비스 디스커버리에서 빠지고, AutoMod 는 메시지를 **게시되기 전에** 막는다.\n\n**그리고 이 회사에는 남기는 도메인과 남기지 않는 도메인이 뚜렷이 갈린다** — 메시지는 수조 개가 쌓여 위로 올려 읽히는데, 음성은 지나가면 끝난다. (이 묶음들은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
   "products": [
@@ -85,7 +85,35 @@
       ],
       "features": [
         "message-storage"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "메시지 테이블을 (channel_id, 시간 버킷) 파티션 + Snowflake ID 로",
+          "DB 앞에 데이터 서비스 한 겹 — API 는 DB 를 직접 안 부른다",
+          "같은 키 동시 요청을 하나로 합치는 single-flight",
+          "channel_id 일관 해시로 같은 인스턴스에 보내기",
+          "부하 시험으로 p99 지연 확인"
+        ],
+        "needs": [
+          "ScyllaDB 또는 Cassandra",
+          "Rust(tokio) 또는 Go",
+          "gRPC"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "시간 버킷 크기",
+          "복제 수 · 일관성 수준",
+          "처음엔 PostgreSQL 로 충분한지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "카카오톡이 대규모 메시지를 다루는 국내 서비스지만, 채널·시간 버킷 파티션이나 같은 키 요청 합치기 같은 저장 구조를 공개한 국내 글은 찾지 못했다.",
+          "examples": [
+            "카카오톡"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "실시간 전달·프레즌스",
@@ -154,7 +182,34 @@
       ],
       "features": [
         "presence-fanout"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "WebSocket 게이트웨이(Phoenix Channels)",
+          "연결마다 세션 프로세스, 방(길드)마다 프로세스",
+          "방 프로세스가 노드별로 묶어 보내는 팬아웃",
+          "해시 링 조회를 상수 공유(persistent_term)로",
+          "동시 요청 상한 세마포어"
+        ],
+        "needs": [
+          "Elixir",
+          "Phoenix",
+          "libcluster"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "방당 최대 인원",
+          "재접속 폭주 때 거절 기준"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "카카오톡은 자체 LOCO 프로토콜로 실시간 메시지를 전달한다(나무위키 장애 기록). 방(길드)별 프로세스 팬아웃·프레즌스 설계를 공개한 국내 자료는 찾지 못했다.",
+          "examples": [
+            "카카오톡"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "음성·영상",
@@ -223,7 +278,31 @@
       ],
       "features": [
         "voice-sfu"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "LiveKit 또는 mediasoup SFU 한 대",
+          "게이트웨이에서 음성 참가 신호",
+          "지역별 서버 목록 중 가장 덜 쓰는 곳 배정",
+          "서버가 죽으면 다른 서버로 재배정 · 재연결 통지"
+        ],
+        "needs": [
+          "LiveKit 또는 mediasoup",
+          "etcd 또는 Redis",
+          "TURN 서버"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "자체 SFU 를 만들지 오픈소스를 쓸지",
+          "지역 · 서버 수"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "삼성전자·넥슨 '플레이커넥트'가 게임 밖 채팅을 내놓았지만 아직 음성 기능이 없다. SFU 로 음성 방을 운영하는 국내 서비스는 개인 프로젝트 글만 나왔다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "커뮤니티 운영·신뢰",
@@ -306,7 +385,35 @@
       ],
       "features": [
         "automod-layers"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 신고 버튼과 신고 큐",
+          "커뮤니티 관리자가 정하는 키워드 필터(와일드카드)",
+          "게시 전 차단 · 로그 채널 알림 · 타임아웃 세 조치",
+          "관리자 권한은 면제",
+          "플랫폼 운영자용 신고 처리 화면"
+        ],
+        "needs": [
+          "백엔드(어떤 언어든)",
+          "정규식 · Aho-Corasick 매칭",
+          "관리자 화면"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "키워드 수 상한",
+          "면제 역할 기본값",
+          "플랫폼이 직접 막을 최고 위험 범주"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "네이버 'AI 클린봇 3.0'이 기사 맥락까지 보고 악성 댓글을 탐지·차단한다(네이버 보도자료). 커뮤니티 관리자가 키워드 필터와 조치를 직접 정하는 Discord 식 도구가 아니라 플랫폼이 일괄 적용한다.",
+          "examples": [
+            "네이버 AI 클린봇"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2273,6 +2380,197 @@
           "summary": "카산드라 시절의 고통을 구체적으로 적고 ScyllaDB 로 옮긴 일정과 결과를 밝혔다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "스팸 필터는 사용자가 신고한 메시지로 직접 학습한 모델이고, 유해 콘텐츠는 이미지 해싱 · 자체 ML 과 사람 조사로 찾는다 — 자체형, 생성 AI 는 공개 자료에 없다",
+    "agent": {
+      "type": "모더레이션 시스템(AutoMod 스팸 필터 · 플랫폼 선제 탐지)",
+      "loop": "메시지 · 메타데이터 → 스팸 모델 · 해싱 · 네트워크 패턴 모델 → 차단 · 표시 → 사람 주도 조사 · 신고 처리",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Auto Moderation in Discord",
+          "url": "https://discord.com/safety/auto-moderation-in-discord",
+          "publisher": "Discord Safety",
+          "date": "2026-08 확인",
+          "summary": "AutoMod 의 필터와 조치를 설명한다. 키워드 필터는 Discord 가 유지하는 목록 1개와 커스텀 3개(각 최대 1,000개, 와일드카드 `*`), 스팸 필터는 멘션 스팸과 사용자가 신고한 스팸으로 학습한 콘텐츠 스팸 둘이다. 조치는 게시 전 차단·로그 채널 알림·타임아웃 셋이고, Manage Server·Administrator 권한자는 항상 면제된다. 스팸 필터가 DM 스팸·복붙·반복 메시지를 못 잡을 수 있다고 밝힌다."
+        },
+        {
+          "title": "Our Approach to Content Moderation at Discord",
+          "url": "https://discord.com/safety/our-approach-to-content-moderation",
+          "publisher": "Discord Safety",
+          "date": "2026-08 확인",
+          "summary": "모더레이션을 사용자(신고)·커뮤니티(서버 주인과 자원봉사 모더레이터)·플랫폼(Discord) 세 층으로 설명한다. 플랫폼은 이미지 해싱과 머신러닝, 메타데이터·네트워크 패턴 모델, 사람이 주도하는 조사로 유해 콘텐츠를 선제적으로 찾고, 아동 안전·폭력적 극단주의 같은 최고 위험 사안을 우선한다. 자원봉사 모더레이터가 서버에 맞는 추가 규칙을 만들고 집행한다는 점을 명시한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "AutoMod 스팸 모델",
+        "role": "원치 않는 메시지 · 사기 · 초대 스팸 걸러내기",
+        "origin": "사용자가 스팸으로 신고한 메시지로 학습",
+        "kind": "own",
+        "provider": "Discord",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Auto Moderation in Discord",
+            "url": "https://discord.com/safety/auto-moderation-in-discord",
+            "publisher": "Discord Safety",
+            "date": "2026-08 확인",
+            "summary": "AutoMod 의 필터와 조치를 설명한다. 키워드 필터는 Discord 가 유지하는 목록 1개와 커스텀 3개(각 최대 1,000개, 와일드카드 `*`), 스팸 필터는 멘션 스팸과 사용자가 신고한 스팸으로 학습한 콘텐츠 스팸 둘이다. 조치는 게시 전 차단·로그 채널 알림·타임아웃 셋이고, Manage Server·Administrator 권한자는 항상 면제된다. 스팸 필터가 DM 스팸·복붙·반복 메시지를 못 잡을 수 있다고 밝힌다."
+          }
+        ]
+      },
+      {
+        "name": "메타데이터 · 네트워크 패턴 ML 모델",
+        "role": "나쁜 행위자와 유해 공간 찾기",
+        "origin": "자체 모델로 보인다 — 구조는 공개 안 됨",
+        "kind": "own",
+        "provider": "Discord",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Our Approach to Content Moderation at Discord",
+            "url": "https://discord.com/safety/our-approach-to-content-moderation",
+            "publisher": "Discord Safety",
+            "date": "2026-08 확인",
+            "summary": "모더레이션을 사용자(신고)·커뮤니티(서버 주인과 자원봉사 모더레이터)·플랫폼(Discord) 세 층으로 설명한다. 플랫폼은 이미지 해싱과 머신러닝, 메타데이터·네트워크 패턴 모델, 사람이 주도하는 조사로 유해 콘텐츠를 선제적으로 찾고, 아동 안전·폭력적 극단주의 같은 최고 위험 사안을 우선한다. 자원봉사 모더레이터가 서버에 맞는 추가 규칙을 만들고 집행한다는 점을 명시한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "스팸 모델은 사용자 신고를 학습 데이터로 삼는다",
+      "모델 하나에 다 맡기지 않고 사용자 신고 · 커뮤니티 모더레이터 · 플랫폼 탐지의 세 층으로 나눈다"
+    ],
+    "process": {
+      "summary": "사용자 신고 → 커뮤니티 모더레이터 규칙 → 플랫폼 선제 탐지 → 사람 주도 조사",
+      "kind": "앱 회사(커뮤니티 플랫폼)",
+      "steps": [
+        {
+          "name": "사용자 신고",
+          "what": "사용자가 신고한다 — 이 신고가 스팸 모델의 학습 재료도 된다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Moderation in Discord",
+              "url": "https://discord.com/safety/auto-moderation-in-discord",
+              "publisher": "Discord Safety",
+              "date": "2026-08 확인",
+              "summary": "AutoMod 의 필터와 조치를 설명한다. 키워드 필터는 Discord 가 유지하는 목록 1개와 커스텀 3개(각 최대 1,000개, 와일드카드 `*`), 스팸 필터는 멘션 스팸과 사용자가 신고한 스팸으로 학습한 콘텐츠 스팸 둘이다. 조치는 게시 전 차단·로그 채널 알림·타임아웃 셋이고, Manage Server·Administrator 권한자는 항상 면제된다. 스팸 필터가 DM 스팸·복붙·반복 메시지를 못 잡을 수 있다고 밝힌다."
+            },
+            {
+              "title": "Our Approach to Content Moderation at Discord",
+              "url": "https://discord.com/safety/our-approach-to-content-moderation",
+              "publisher": "Discord Safety",
+              "date": "2026-08 확인",
+              "summary": "모더레이션을 사용자(신고)·커뮤니티(서버 주인과 자원봉사 모더레이터)·플랫폼(Discord) 세 층으로 설명한다. 플랫폼은 이미지 해싱과 머신러닝, 메타데이터·네트워크 패턴 모델, 사람이 주도하는 조사로 유해 콘텐츠를 선제적으로 찾고, 아동 안전·폭력적 극단주의 같은 최고 위험 사안을 우선한다. 자원봉사 모더레이터가 서버에 맞는 추가 규칙을 만들고 집행한다는 점을 명시한다."
+            }
+          ]
+        },
+        {
+          "name": "커뮤니티 규칙",
+          "what": "서버 주인과 자원봉사 모더레이터가 AutoMod 로 추가 규칙을 건다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Moderation in Discord",
+              "url": "https://discord.com/safety/auto-moderation-in-discord",
+              "publisher": "Discord Safety",
+              "date": "2026-08 확인",
+              "summary": "AutoMod 의 필터와 조치를 설명한다. 키워드 필터는 Discord 가 유지하는 목록 1개와 커스텀 3개(각 최대 1,000개, 와일드카드 `*`), 스팸 필터는 멘션 스팸과 사용자가 신고한 스팸으로 학습한 콘텐츠 스팸 둘이다. 조치는 게시 전 차단·로그 채널 알림·타임아웃 셋이고, Manage Server·Administrator 권한자는 항상 면제된다. 스팸 필터가 DM 스팸·복붙·반복 메시지를 못 잡을 수 있다고 밝힌다."
+            }
+          ]
+        },
+        {
+          "name": "선제 탐지",
+          "what": "이미지 해싱과 ML 모델로 유해 콘텐츠를 먼저 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our Approach to Content Moderation at Discord",
+              "url": "https://discord.com/safety/our-approach-to-content-moderation",
+              "publisher": "Discord Safety",
+              "date": "2026-08 확인",
+              "summary": "모더레이션을 사용자(신고)·커뮤니티(서버 주인과 자원봉사 모더레이터)·플랫폼(Discord) 세 층으로 설명한다. 플랫폼은 이미지 해싱과 머신러닝, 메타데이터·네트워크 패턴 모델, 사람이 주도하는 조사로 유해 콘텐츠를 선제적으로 찾고, 아동 안전·폭력적 극단주의 같은 최고 위험 사안을 우선한다. 자원봉사 모더레이터가 서버에 맞는 추가 규칙을 만들고 집행한다는 점을 명시한다."
+            }
+          ]
+        },
+        {
+          "name": "사람 조사",
+          "what": "아동 안전 · 폭력적 극단주의 같은 최고 위험 사안은 사람이 주도해 조사한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our Approach to Content Moderation at Discord",
+              "url": "https://discord.com/safety/our-approach-to-content-moderation",
+              "publisher": "Discord Safety",
+              "date": "2026-08 확인",
+              "summary": "모더레이션을 사용자(신고)·커뮤니티(서버 주인과 자원봉사 모더레이터)·플랫폼(Discord) 세 층으로 설명한다. 플랫폼은 이미지 해싱과 머신러닝, 메타데이터·네트워크 패턴 모델, 사람이 주도하는 조사로 유해 콘텐츠를 선제적으로 찾고, 아동 안전·폭력적 극단주의 같은 최고 위험 사안을 우선한다. 자원봉사 모더레이터가 서버에 맞는 추가 규칙을 만들고 집행한다는 점을 명시한다."
+            }
+          ]
+        }
+      ],
+      "people": "모델이 대량을 거르고 사람이 고위험 사안을 맡는다. 서버마다의 규칙은 커뮤니티 모더레이터 몫이다"
+    },
+    "money": {
+      "unit": "공개 안 됨 — 모더레이션 AI 는 과금하지 않는다",
+      "price": [
+        {
+          "text": "비상장이라 매출 구성이 공시되지 않는다. 이 사이트는 1차 출처를 찾지 못했다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "모더레이션 모델 운영과 사람 조사 인력 — 금액은 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "모더레이션은 수익원이 아니라 플랫폼을 쓸 만하게 지키는 비용이다"
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "메시지 저장·조회",
+      "problem": "수조 개 메시지를 Cassandra 에 두니 GC 일시정지로 지연 스파이크 · 수동 재부팅",
+      "solution": "ScyllaDB + Rust 데이터 서비스의 요청 병합 · 채널 일관 해시",
+      "change": "177노드 → 72노드",
+      "revenue": "수익 구조 미확인 — 인프라 비용 ↓",
+      "stream": "미확인",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "실시간 전달·프레즌스",
+      "problem": "한 길드의 발행을 수많은 세션에 보내는 팬아웃이 느려진다",
+      "solution": "Elixir GenServer + Manifold 노드별 묶어 보내기 · FastGlobal · Semaphore",
+      "change": "동시 접속 500만까지, 재접속 조회 17.5초 → 750ms",
+      "revenue": "수익 구조 미확인 — 이용자 유지",
+      "stream": "미확인",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "음성·영상",
+      "problem": "다자 음성을 P2P 로 하면 참가자가 늘수록 비싸지고 IP 가 드러난다",
+      "solution": "자체 C++ SFU + 가벼운 WebRTC 경로 + etcd 배정",
+      "change": "동시 음성 260만 명",
+      "revenue": "수익 구조 미확인 — 핵심 이용 경험",
+      "stream": "미확인",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "커뮤니티 운영·신뢰",
+      "problem": "회사가 모든 커뮤니티의 맥락을 알 수 없다",
+      "solution": "신고 · 커뮤니티 자치(AutoMod) · 플랫폼 집행 세 층",
+      "change": "2022년 이후 4,500만 개 이상 게시 전 차단",
+      "revenue": "수익 구조 미확인 — 플랫폼 신뢰",
+      "stream": "미확인",
+      "confidence": "inferred"
     }
   ]
 }

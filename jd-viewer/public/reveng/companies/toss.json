@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "송금에서 시작해 금융 슈퍼앱이 된 핀테크",
   "business_model": "개인 사용자(컨슈머)와 가맹점(머천트) 양쪽에서 거래 수수료·광고·구독으로 수익을 낸다. 송금 자체는 오랫동안 무료로 제공해 사용자를 모으고, 그 트래픽 위에 중개·광고·증권·인증 같은 수익 상품을 얹는 구조다. 2025년 상반기 연결 영업수익 1조 2,355억 원 중 컨슈머 서비스가 8,021억 원(64.9%), 머천트 서비스가 4,333억 원(35.1%)이었다.",
   "revenue_total": "2025년 상반기 연결 영업수익 1조 2,355억",
@@ -114,7 +114,59 @@
             }
           ]
         }
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/toss/bank-recommend-screens.webp",
+          "caption": "**전: 은행 목록 → 후: 계좌번호 먼저** — \"어디로 돈을 보낼까요?\" 화면에서 은행을 고르는 탭과 내 계좌 · 최근 계좌",
+          "source": {
+            "title": "송금할 때 은행 이름을 꼭 입력해야 할까요?",
+            "url": "https://toss.tech/article/toss-money-transfer-bank-recommendation",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "송금 UX를 계좌번호 우선으로 뒤집고 ML로 은행을 추론한 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/transfer-flow-screens.webp",
+          "caption": "**송금 흐름 비교** — 은행부터 고르던 순서와 계좌번호부터 받는 순서를 화면으로 나란히",
+          "source": {
+            "title": "송금할 때 은행 이름을 꼭 입력해야 할까요?",
+            "url": "https://toss.tech/article/toss-money-transfer-bank-recommendation",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "송금 UX를 계좌번호 우선으로 뒤집고 ML로 은행을 추론한 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "은행별 계좌번호 형식(길이 · 앞자리)을 모은 표",
+          "계좌번호 입력 시 규칙 + 간단한 분류 모델로 은행 후보 3개 제시",
+          "오픈뱅킹 테스트베드로 예금주 조회 · 이체 요청",
+          "이체 요청에 멱등 키, 결과가 불명확하면 pending 으로 두고 재조회 배치"
+        ],
+        "needs": [
+          "Python 또는 Kotlin",
+          "scikit-learn",
+          "오픈뱅킹 테스트 API",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "토스 자체가 한국에서 이 일을 하고 있다 — 같은 것이 이미 있다는 뜻의 exists 다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "토스 간편 송금"
+          ]
+        },
+        "decide": [
+          "오픈뱅킹 이용 자격(사업자 · 핀테크 등록)",
+          "재조회 주기 · 최대 횟수",
+          "후보를 몇 개 보여줄지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "코어뱅킹",
@@ -179,7 +231,70 @@
             }
           ]
         }
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/toss/corebanking-architecture.webp",
+          "caption": "**토스뱅크 코어뱅킹 아키텍처** — 채널계 · MCI · FEP · EAI 사이에 Oracle 하나를 쓰는 코어뱅킹 서버",
+          "source": {
+            "title": "은행 최초 코어뱅킹 MSA 전환기 (feat. 지금 이자 받기)",
+            "url": "https://toss.tech/article/slash23-corebanking",
+            "publisher": "토스 기술블로그 / SLASH 23",
+            "date": "",
+            "summary": "토스뱅크 코어뱅킹을 모놀리식에서 MSA로 옮기며 Kafka·Redis 락·Kotlin/Spring을 쓴 과정 — 다음 사이클의 코어뱅킹 도메인 재료."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/monolith-failure-spread.webp",
+          "caption": "**모놀리식의 단점** — 한 서비스의 장애가 다른 서비스의 정상 처리까지 막는다",
+          "source": {
+            "title": "은행 최초 코어뱅킹 MSA 전환기 (feat. 지금 이자 받기)",
+            "url": "https://toss.tech/article/slash23-corebanking",
+            "publisher": "토스 기술블로그 / SLASH 23",
+            "date": "",
+            "summary": "토스뱅크 코어뱅킹을 모놀리식에서 MSA로 옮기며 Kafka·Redis 락·Kotlin/Spring을 쓴 과정 — 다음 사이클의 코어뱅킹 도메인 재료."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/corebanking-msa-generation.webp",
+          "caption": "**1~3세대는 모놀리스, 4세대는 MSA** — 2023 년 모바일 특화 MSA 코어뱅킹으로",
+          "source": {
+            "title": "은행 최초 코어뱅킹 MSA 전환기 (feat. 지금 이자 받기)",
+            "url": "https://toss.tech/article/slash23-corebanking",
+            "publisher": "토스 기술블로그 / SLASH 23",
+            "date": "",
+            "summary": "토스뱅크 코어뱅킹을 모놀리식에서 MSA로 옮기며 Kafka·Redis 락·Kotlin/Spring을 쓴 과정 — 다음 사이클의 코어뱅킹 도메인 재료."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "계좌 · 잔액 · 거래 내역 테이블과 일별 마감 잔액",
+          "'지금 이자 받기' — 전일 최종 잔액 기준 이자 계산 · 지급",
+          "계좌 단위 락으로 중복 지급 방지",
+          "하루 첫 조회만 DB, 이후 캐시(1일 만료)"
+        ],
+        "needs": [
+          "Kotlin",
+          "Spring Boot",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스 자체가 한국에서 이 일을 하고 있다 — 같은 것이 이미 있다는 뜻의 exists 다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "토스뱅크 지금 이자 받기"
+          ]
+        },
+        "decide": [
+          "실제 수신은 은행 인가가 필요하다 — 모의 원장으로",
+          "회계 분개 방식",
+          "락 타임아웃"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "결제",
@@ -244,7 +359,70 @@
             }
           ]
         }
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/toss/payment-entry-prepare-confirm.webp",
+          "caption": "**결제창 세 단계** — ENTRY(첫 화면) → PREPARE(수단별 데이터) → CONFIRM(카드사 인증 뒤 승인)",
+          "source": {
+            "title": "가맹점은 변함없이, 결제창 시스템 전면 재작성하기",
+            "url": "https://toss.tech/article/payments-legacy-2",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Struts/WebLogic 레거시 결제창을 병행 운영·카나리로 갈아엎은 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/payment-param-converter.webp",
+          "caption": "**가맹점 파라미터를 추상화** — 검증을 거쳐 결제 Core 로직 컴포넌트 하나로 모은다",
+          "source": {
+            "title": "가맹점은 변함없이, 결제창 시스템 전면 재작성하기",
+            "url": "https://toss.tech/article/payments-legacy-2",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Struts/WebLogic 레거시 결제창을 병행 운영·카나리로 갈아엎은 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/payment-feature-extension.webp",
+          "caption": "**기능을 끼워 넣는 자리** — 새 기능(Feature Another)을 Core 를 건드리지 않고 붙인다",
+          "source": {
+            "title": "가맹점은 변함없이, 결제창 시스템 전면 재작성하기",
+            "url": "https://toss.tech/article/payments-legacy-2",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Struts/WebLogic 레거시 결제창을 병행 운영·카나리로 갈아엎은 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PG 테스트 키로 카드 결제 하나 붙이기",
+          "결제창을 ENTRY · PREPARE · CONFIRM 세 API 로",
+          "옛 파라미터 형식과 새 형식을 같은 객체로 바꾸는 Converter",
+          "단계별 지표(PREPARE 대비 CONFIRM 비율) 대시보드와 기준 이탈 시 옛 경로로 되돌리기"
+        ],
+        "needs": [
+          "Kotlin 또는 TypeScript",
+          "PG SDK (토스페이먼츠 등)",
+          "Redis",
+          "Grafana"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스 자체가 한국에서 이 일을 하고 있다 — 같은 것이 이미 있다는 뜻의 exists 다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "토스페이먼츠 결제창"
+          ]
+        },
+        "decide": [
+          "실제 결제는 PG 계약이 필요 — 테스트 키로",
+          "롤백 기준 비율",
+          "카나리 단위(가맹점 · 결제 수단)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "인증",
@@ -310,7 +488,70 @@
             }
           ]
         }
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/toss/gateway-sanitize.webp",
+          "caption": "**요청 정리** — Gateway 가 바깥에서 온 헤더를 지우고 올바른 값으로 바꿔 서비스로 넘긴다",
+          "source": {
+            "title": "토스는 Gateway 이렇게 씁니다",
+            "url": "https://toss.tech/article/22910",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Gateway 가 인증·인가·복호화를 맡고 Passport 토큰으로 사용자 정보를 내부에 전파하는 구조."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/gateway-passport.webp",
+          "caption": "**User Resolving** — 앱의 Key 를 Auth 에서 Passport 로 바꿔 뒤의 서비스들에 전파한다",
+          "source": {
+            "title": "토스는 Gateway 이렇게 씁니다",
+            "url": "https://toss.tech/article/22910",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Gateway 가 인증·인가·복호화를 맡고 Passport 토큰으로 사용자 정보를 내부에 전파하는 구조."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/gateway-e2ee.webp",
+          "caption": "**E2EE** — 앱이 암호화한 본문을 API Gateway 가 풀어 서비스에 넘긴다",
+          "source": {
+            "title": "토스는 Gateway 이렇게 씁니다",
+            "url": "https://toss.tech/article/22910",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Gateway 가 인증·인가·복호화를 맡고 Passport 토큰으로 사용자 정보를 내부에 전파하는 구조."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "API Gateway 하나(Spring Cloud Gateway 또는 Envoy)",
+          "앱 요청 서명(타임스탬프 · 논스 · 짧은 수명 키) 검증",
+          "검증 뒤 사용자 정보를 서명된 내부 토큰(Passport)으로 헤더에 실어 전파",
+          "바깥에서 온 내부용 헤더는 지운다"
+        ],
+        "needs": [
+          "Spring Cloud Gateway",
+          "Kotlin",
+          "JWT 라이브러리",
+          "Redis(논스 저장)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "토스 자체가 한국에서 이 일을 하고 있다 — 같은 것이 이미 있다는 뜻의 exists 다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "토스 Gateway · 토스인증서"
+          ]
+        },
+        "decide": [
+          "Passport 수명 · 서명 키 교체 주기",
+          "E2EE 를 어느 API 에 쓸지",
+          "게이트웨이 장애 때 우회로"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 서빙 인프라(토스증권)",
@@ -364,7 +605,81 @@
       ],
       "features": [
         "gpu-native-cluster"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/toss/gpu-aware-to-native.webp",
+          "caption": "**GPU-aware → GPU-native** — GPU 를 자원으로 붙이는 데서 상태 관찰 · 검증 · 효율 배치까지",
+          "source": {
+            "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+            "url": "https://toss.tech/article/gpu-native-cluster",
+            "publisher": "토스 기술블로그",
+            "date": "2026-09-15",
+            "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/node-ready-vs-gpu-ready.webp",
+          "caption": "**Node Ready ≠ GPU Ready** — 쿠버네티스 기본 상태와 GPU 실제 상태를 갈라 본다",
+          "source": {
+            "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+            "url": "https://toss.tech/article/gpu-native-cluster",
+            "publisher": "토스 기술블로그",
+            "date": "2026-09-15",
+            "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/gpu-preflight-rail.webp",
+          "caption": "**투입 전 검증 레일** — cordon 한 채 드라이버 · CUDA 커널 · 서비스 워크로드를 돌려 통과해야 라벨을 붙인다",
+          "source": {
+            "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+            "url": "https://toss.tech/article/gpu-native-cluster",
+            "publisher": "토스 기술블로그",
+            "date": "2026-09-15",
+            "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/toss/mig-allocation-policies.webp",
+          "caption": "**같은 MIG 조각, 다른 배치** — 흩어 놓으면 온전한 GPU 가 1장, 한 GPU 부터 채우면 3장 남는다",
+          "source": {
+            "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+            "url": "https://toss.tech/article/gpu-native-cluster",
+            "publisher": "토스 기술블로그",
+            "date": "2026-09-15",
+            "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GPU 노드 하나를 쿠버네티스에 붙이고 NVIDIA Device Plugin 설치",
+          "DCGM Exporter 로 지표 · Xid 오류 수집, 치명 Xid 알림",
+          "새 노드는 cordon → CUDA 테스트 잡 → 통과 시 라벨 · uncordon",
+          "서비스 파드는 그 라벨이 있는 노드에만"
+        ],
+        "needs": [
+          "Kubernetes",
+          "NVIDIA GPU Operator",
+          "DCGM Exporter",
+          "Prometheus · Alertmanager"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스 자체가 한국에서 이 일을 하고 있다 — 같은 것이 이미 있다는 뜻의 exists 다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "토스증권 GPU 클러스터"
+          ]
+        },
+        "decide": [
+          "치명으로 볼 Xid 목록",
+          "MIG 를 쓸지, 조각 크기",
+          "검증 잡 내용"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2593,6 +2908,13 @@
       "publisher": "토스 기술블로그",
       "date": "2026-09-15",
       "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+    },
+    {
+      "title": "페이퍼 제로 #4: 스캐너에 올리면 끝, 버튼 한 번으로 OCR까지",
+      "url": "https://toss.tech/article/paper-zero-4",
+      "publisher": "토스 (toss.tech)",
+      "date": null,
+      "summary": "법원·기관이 등기로 보내는 종이 서류를 스캐너 에이전트(윈도우 프로그램)가 저장소에 올리고 업무 시스템에 접수해 OCR 로 넘긴다. 서류를 건별로 나누고 값을 읽는 일은 자체 개발한 OCR 이 맡는다. 서류 뭉치를 나누지 않고 한 번에 넣으면 OCR 이 내용을 읽어 건을 나눈다."
     }
   ],
   "domain_map": {
@@ -2741,6 +3063,245 @@
           "summary": "모놀리식 코어뱅킹의 한계와, 거기서 '지금 이자 받기'를 떼어내 MSA 로 옮긴 과정을 적은 회고."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "토스뱅크의 종이 서류는 자체 개발 OCR 이 건별로 나누고 값을 읽으며, 토스증권은 AI 서비스를 기존 쿠버네티스 위 GPU 로 직접 서빙한다 — 서빙하는 모델의 이름은 공개하지 않았다.",
+    "agent": {
+      "type": "에이전트가 아니라 서류 OCR 파이프라인 + AI 서빙 기반",
+      "loop": "서류: 스캐너 에이전트(윈도우 프로그램)가 스캔본을 저장소에 올림 → 업무 시스템에 접수 → 자체 OCR 이 건을 나누고 값을 읽음 → 사람이 확인. 서빙: GPU 노드 표준 대조 · burn-in → 쿠버네티스 투입 → 자체 판정 DaemonSet 이 GPU 상태를 감시",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "페이퍼 제로 #4: 스캐너에 올리면 끝, 버튼 한 번으로 OCR까지",
+          "url": "https://toss.tech/article/paper-zero-4",
+          "publisher": "토스 (toss.tech)",
+          "date": null,
+          "summary": "법원·기관이 등기로 보내는 종이 서류를 스캐너 에이전트(윈도우 프로그램)가 저장소에 올리고 업무 시스템에 접수해 OCR 로 넘긴다. 서류를 건별로 나누고 값을 읽는 일은 자체 개발한 OCR 이 맡는다. 서류 뭉치를 나누지 않고 한 번에 넣으면 OCR 이 내용을 읽어 건을 나눈다."
+        },
+        {
+          "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+          "url": "https://toss.tech/article/gpu-native-cluster",
+          "publisher": "토스 기술블로그",
+          "date": "2026-09-15",
+          "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "자체 개발 OCR",
+        "role": "종이 서류 건별 분리 · 값 읽기(토스뱅크)",
+        "origin": "자체 개발",
+        "kind": "own",
+        "provider": "토스",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "페이퍼 제로 #4: 스캐너에 올리면 끝, 버튼 한 번으로 OCR까지",
+            "url": "https://toss.tech/article/paper-zero-4",
+            "publisher": "토스 (toss.tech)",
+            "date": null,
+            "summary": "법원·기관이 등기로 보내는 종이 서류를 스캐너 에이전트(윈도우 프로그램)가 저장소에 올리고 업무 시스템에 접수해 OCR 로 넘긴다. 서류를 건별로 나누고 값을 읽는 일은 자체 개발한 OCR 이 맡는다. 서류 뭉치를 나누지 않고 한 번에 넣으면 OCR 이 내용을 읽어 건을 나눈다."
+          }
+        ]
+      },
+      {
+        "name": "토스증권 AI 서비스 모델(이름 비공개)",
+        "role": "대고객 AI 서비스",
+        "origin": "GPU 클러스터 위에서 직접 서빙한다고만 적는다 — 직접 만들었는지 빌렸는지는 공개 안 됨",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+            "url": "https://toss.tech/article/gpu-native-cluster",
+            "publisher": "토스 기술블로그",
+            "date": "2026-09-15",
+            "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "종이가 들어오는 순간부터 시스템이 받아 읽고, 사람은 확인만 하게 바꾼다",
+      "AI 도 기존 쿠버네티스를 같이 쓰게 GPU 를 들이고, 노드 Ready 와 GPU Ready 를 따로 판정한다"
+    ],
+    "money": {
+      "unit": "금융 수수료 · 광고(AI 를 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "컨슈머 서비스 8,021억 원(64.9%), 머천트 서비스 4,333억 원(35.1%) — 2025년 상반기. AI 기능에 따로 값을 매긴다는 공개 자료는 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "토스, 2025년 상반기 연결 기준 영업수익 1.2조 원 돌파",
+              "url": "https://toss.im/tossfeed/article/251H",
+              "publisher": "토스피드",
+              "date": "2025",
+              "summary": "상반기 영업수익 1조 2,355억 원, 컨슈머 8,021억(64.9%)·머천트 4,333억(35.1%)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 장비 — 새 장비 · 복귀 장비를 표준 스펙 대조 · burn-in 으로 걸러 투입한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "토스증권이 GPU-aware를 넘어 GPU-native 클러스터를 구축한 방법",
+              "url": "https://toss.tech/article/gpu-native-cluster",
+              "publisher": "토스 기술블로그",
+              "date": "2026-09-15",
+              "summary": "토스증권이 AI 서비스도 기존 쿠버네티스 위에서 돌리려고 GPU 를 자원으로 붙인(GPU-aware) 뒤, 운영 조건을 갖춘 GPU-native 로 간 기록. Node Ready 와 GPU Ready 를 갈라 nvidia-validator 위에 자체 판정 DaemonSet(ERR!·치명 Xid·장치 수 불일치)을 얹었고, Xid 를 노드·GPU·워크로드가 붙은 알럿으로 만들었다. 새 장비·복귀 장비는 표준 스펙 대조 → burn-in → 쿠버네티스 편입 → CUDA 커널 → 작은 LLM 토큰 출력까지 통과해야 cordon 이 풀린다. MIG 조각을 한 GPU 부터 채우는 Packed 할당을 NVIDIA device plugin 에 올려 v0.20.0 에 머지됐다."
+            }
+          ]
+        },
+        {
+          "text": "서류 처리 인력 — 손으로 서류를 나누고 올리던 일을 줄였다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "페이퍼 제로 #4: 스캐너에 올리면 끝, 버튼 한 번으로 OCR까지",
+              "url": "https://toss.tech/article/paper-zero-4",
+              "publisher": "토스 (toss.tech)",
+              "date": null,
+              "summary": "법원·기관이 등기로 보내는 종이 서류를 스캐너 에이전트(윈도우 프로그램)가 저장소에 올리고 업무 시스템에 접수해 OCR 로 넘긴다. 서류를 건별로 나누고 값을 읽는 일은 자체 개발한 OCR 이 맡는다. 서류 뭉치를 나누지 않고 한 번에 넣으면 OCR 이 내용을 읽어 건을 나눈다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 은행 · 증권 운영의 사람 손을 줄이는 원가 쪽에서 남는다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "서류 처리 건당 사람 시간을 줄인 만큼을 효과로 잰다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "가맹점 코드는 그대로 두고 결제창을 다시 짓기 — Converter + 카나리 자동 롤백",
+    "what": "10년 된 결제창의 평평한 파라미터와 새 OpenAPI 파라미터를 Converter 로 같은 도메인 객체로 바꿔, 가맹점은 한 줄도 고치지 않는다. 신규 · 레거시를 함께 돌리며 가맹점 · 기능별 카나리로 트래픽을 옮기고, PREPARE 대비 CONFIRM 비율이 벗어나면 자동으로 레거시로 되돌린다. 결제가 끝까지 가야 머천트 수수료가 들어오므로 토스의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "결제",
+    "proof": [
+      {
+        "text": "2025년 상반기 머천트 서비스 영업수익 **4,333억 원(35.1%)**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "토스, 2025년 상반기 연결 기준 영업수익 1.2조 원 돌파",
+            "url": "https://toss.im/tossfeed/article/251H",
+            "publisher": "토스피드",
+            "date": "2025",
+            "summary": "컨슈머·머천트 두 부문의 매출 구성."
+          }
+        ]
+      },
+      {
+        "text": "Multi-Layer Cache 로 **평소 20배 피크**에서도 결제창 응답 시간을 지킨다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "가맹점은 변함없이, 결제창 시스템 전면 재작성하기",
+            "url": "https://toss.tech/article/payments-legacy-2",
+            "publisher": "토스 기술블로그",
+            "date": "",
+            "summary": "Struts/WebLogic 레거시 결제창을 병행 운영·카나리로 갈아엎은 과정."
+          }
+        ]
+      },
+      {
+        "text": "재작성으로 결제 성공률 · 수수료가 얼마나 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "옛 파라미터와 새 OpenAPI 를 각각 받아 한 도메인 객체로",
+        "detail": "Converter 계층 (Kotlin · Spring)",
+        "domain": "결제"
+      },
+      {
+        "name": "ENTRY → PREPARE → CONFIRM 세 단계로 결제창을 나눈다",
+        "domain": "결제"
+      },
+      {
+        "name": "가맹점 · 기능별 카나리, CONFIRM/PREPARE 비율로 자동 롤백",
+        "detail": "지표가 벗어나면 레거시로",
+        "domain": "결제"
+      },
+      {
+        "name": "Multi-Layer Cache 로 피크를 받는다",
+        "domain": "결제"
+      }
+    ],
+    "point": "새로 짓되 **가맹점은 바뀐 줄 모르게.** 화면을 바꾸는 기술과 돈이 틀리지 않게 되돌리는 기술을 같이 썼다."
+  },
+  "money_chain": [
+    {
+      "domain": "송금원장",
+      "problem": "62개 은행 목록 앞에서 사용자가 멈추고, 외부 은행망과 내부 기록의 시점이 달라 결과가 늦게 온다",
+      "solution": "계좌번호로 은행 후보 3개를 ML 로 추천 · 이체 결과를 Kafka 로 흘리고 pending 은 재조회 배치로 해소",
+      "change": "추천 정확도 99% (3개 제시) · 결과를 기다리는 도메인이 요청 서비스와 독립",
+      "revenue": "송금이 쉬워 사용자 · 트래픽 ↑ → 그 위의 중개 · 광고 수익",
+      "stream": "컨슈머 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "코어뱅킹",
+      "problem": "이자 지급 한 건이 20개 테이블 80회 DML 을 한 트랜잭션에서 하던 모놀리식 코어뱅킹",
+      "solution": "고객 · 상품 · 회계를 MSA 로 나누고 Redis 락 · 1일 캐시 · Kafka DLQ",
+      "change": "이자 조회 170배 빠르게 · 지급 1건당 DML 80→50회",
+      "revenue": "'지금 이자 받기' 같은 상품을 감당 → 예금 유치",
+      "stream": "컨슈머 서비스",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "은행 최초 코어뱅킹 MSA 전환기 (feat. 지금 이자 받기)",
+          "url": "https://toss.tech/article/slash23-corebanking",
+          "publisher": "토스 기술블로그 / SLASH 23",
+          "date": "",
+          "summary": "토스뱅크 코어뱅킹을 모놀리식에서 MSA로 옮기며 Kafka·Redis 락·Kotlin/Spring을 쓴 과정 — 다음 사이클의 코어뱅킹 도메인 재료."
+        }
+      ]
+    },
+    {
+      "domain": "결제",
+      "problem": "10년 된 결제창을 바꾸면 가맹점이 코드를 고쳐야 하고 한 번에 바꾸면 결제가 깨질 수 있다",
+      "solution": "Converter 로 옛 · 새 파라미터를 한 도메인 객체로, 카나리 + 지표 기반 자동 롤백",
+      "change": "가맹점 코드 변경 없이 전환 · 20배 피크에서도 응답 시간 유지",
+      "revenue": "결제 완료 ↑ → 결제 수수료",
+      "stream": "머천트 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "인증",
+      "problem": "서비스마다 인증 · 인가 · 복호화를 따로 하면 규칙이 갈리고 위조 · 재생 · 탈취를 막기 어렵다",
+      "solution": "Gateway 가 요청 서명 검증 · 복호화 후 Passport 로 사용자 정보를 내부에 전파, 토스인증서는 클라우드에 키 보관",
+      "change": "규칙이 한 벌 · 인증서가 400여 기관에서 신분증처럼 쓰인다",
+      "revenue": "인증 상품 수수료 · 모든 금융 상품의 앞단",
+      "stream": "머천트 서비스",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "토스인증서, 공동인증서, 금융인증서 뭐가 다른가요?",
+          "url": "https://toss.im/tossfeed/article/certificate-difference",
+          "publisher": "토스피드",
+          "date": "",
+          "summary": "토스인증서가 클라우드 기반 사설인증서이며 3년 자동갱신·신분증 인증 필수라는 설명."
+        }
+      ]
+    },
+    {
+      "domain": "AI 서빙 인프라(토스증권)",
+      "problem": "노드가 Ready 여도 GPU 는 고장일 수 있고, 쿠버네티스가 VRAM 을 나눠 주지 못한다",
+      "solution": "GPU readiness DaemonSet · Xid 알림 · preflight 라벨 게이트 · MIG Packed 할당",
+      "change": "검증된 GPU 만 서비스에 투입 · 조각을 한 GPU 에 모아 온전한 GPU 를 남긴다",
+      "revenue": "토스증권 AI 서비스 안정 → 증권 거래 수익 (연결은 공개되지 않음)",
+      "stream": "컨슈머 서비스",
+      "confidence": "inferred"
     }
   ]
 }

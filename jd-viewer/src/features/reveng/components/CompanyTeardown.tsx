@@ -12,8 +12,10 @@ import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
 import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram'
 import { UiSketch } from './UiSketch'
-import { ConfBadge, SourceLinks } from './RevengBits'
+import { BigHead, ConfBadge, ConfTag, SourceLinks } from './RevengBits'
+import { MoneyChain, ProblemCase, RebuildSummary, SignatureSection } from './TeardownPlaybook'
 import { RevenueSplit } from './RevenueSplit'
+import { AiBuildSection } from './AiBuildSection'
 import { Md, MdBlock } from '../../../components/Md'
 import { Loader, ErrorState } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
@@ -64,10 +66,14 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
     )
 
   const country = index?.countries?.[c.country] ?? c.country
+  const hasRebuild = (c.domains ?? []).some((d) => d.rebuild)
   const steps: { id: string; label: string }[] = [
     { id: 'biz', label: '비즈니스 모델' },
+    ...(c.signature ? [{ id: 'sig', label: '대표 기술' }] : []),
+    ...(c.ai_build ? [{ id: 'ai', label: 'AI 구성' }] : []),
     { id: c.ui_map ? 'ui' : 'map', label: '도메인 지도' },
-    { id: 'domains', label: '도메인' },
+    { id: 'domains', label: '문제와 해결' },
+    ...(hasRebuild ? [{ id: 'rebuild', label: '다시 만들기' }] : []),
     { id: 'features', label: '기능' },
   ]
   const go = (id: string) => {
@@ -111,13 +117,13 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
               </p>
             </div>
           </div>
-          <ol className="mt-[30px] flex items-center gap-0">
+          <ol className="mt-[22px] md:mt-[30px] -mx-4 px-4 md:mx-0 md:px-0 flex items-center gap-2 md:gap-0 overflow-x-auto [scrollbar-width:none]">
             {steps.map((st, i) => {
               const on = step === st.id
               return (
-                <li key={st.id} className="flex items-center flex-1 min-w-0">
+                <li key={st.id} className="flex items-center shrink-0 md:shrink md:flex-1 md:min-w-0">
                   {i > 0 && (
-                    <span aria-hidden className="w-10 shrink-0 text-center text-[#bbb]">
+                    <span aria-hidden className="hidden md:block w-10 shrink-0 text-center text-[#bbb]">
                       →
                     </span>
                   )}
@@ -126,7 +132,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
                     onClick={() => go(st.id)}
                     aria-current={on ? 'step' : undefined}
                     className={
-                      'flex-1 min-w-0 h-[60px] rounded-[14px] bg-white px-5 flex items-center gap-3 text-left ' +
+                      'md:flex-1 md:min-w-0 h-10 md:h-[60px] rounded-full md:rounded-[14px] bg-white px-[14px] md:px-5 flex items-center gap-2 md:gap-3 text-left whitespace-nowrap ' +
                       (on ? 'border border-(--color-accent)' : 'border border-[#e2e8ec] hover:border-faint')
                     }
                   >
@@ -137,7 +143,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
                     >
                       {i + 1}
                     </span>
-                    <span className={'text-[15px] font-bold ' + (on ? 'text-(--color-accent)' : 'text-[#272727]')}>{st.label}</span>
+                    <span className={'text-sm md:text-[15px] font-bold ' + (on ? 'text-(--color-accent)' : 'text-[#272727]')}>{st.label}</span>
                   </button>
                 </li>
               )
@@ -225,6 +231,10 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
           )}
         </section>
 
+        <SignatureSection c={c} />
+        <AiBuildSection c={c} />
+        <MoneyChain c={c} />
+
         {/* 화면 도해가 있으면 그쪽이 입구다 — 사용자가 실제로 누르는 것에서 시작하는 편이
             추상적인 네모에서 시작하는 것보다 붙들기 쉽다. 그때 mermaid 도메인 지도는
             같은 일을 두 번 하게 되므로 접어 둔다(지우지는 않는다 — 관계는 저쪽이 정확하다). */}
@@ -288,71 +298,16 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
 
         {c.domains && c.domains.length > 0 && (
           <section id="domains" className="scroll-mt-28 mt-[42px]">
-            <BigHead title="도메인" sub="조직도가 아니라 문제의 경계로 나눈 단위" />
+            <BigHead title="문제와 해결" sub="어떻게 구축했고, 막힌 곳을 무슨 기술로 뚫었나" />
             <div className="mt-[22px] flex flex-col gap-4">
-              {c.domains.map((d, i) => {
-                const [head, ...rest] = d.name.split(' — ')
-                const feats = (c.features ?? []).map((f, k) => ({ f, no: k + 1 })).filter((x) => x.f.domain === d.name)
-                return (
-                  <article key={d.name} id={`dom-${i + 1}`} className="scroll-mt-28 rounded-[24px] border border-[#e2e8ec] bg-white px-7 pt-[24px] pb-[22px]">
-                    <div className="flex items-start gap-[14px]">
-                      <span className="mt-[2px] grid place-items-center w-8 h-8 shrink-0 rounded-full bg-[#272727] text-sm font-bold text-white">{i + 1}</span>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-[20px] font-bold leading-[29px] text-[#272727]">{head}</h3>
-                        {rest.length > 0 && <p className="mt-[2px] text-[15px] text-[#555]">{rest.join(' — ')}</p>}
-                      </div>
-                      <div className="flex shrink-0 gap-1">
-                        {feats.map((x) => (
-                          <a
-                            key={x.f.key}
-                            href={`#feat-${x.f.key}`}
-                            onClick={(ev) => {
-                              ev.preventDefault()
-                              document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                            }}
-                            className="rounded bg-[#f67979] px-[7px] text-[13px] leading-[22px] text-white hover:bg-(--color-accent)"
-                          >
-                            기능 {x.no}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="mt-[18px] text-sm font-bold text-(--color-accent)">왜 어려운가</div>
-                    <MdBlock className="reveng-biz mt-[6px] text-base leading-[28px] text-[#333] [&_span.block]:inline [&_span.block]:mt-0 [&_span.block+span.block]:ml-1">{d.why}</MdBlock>
-                    {d.tech && d.tech.length > 0 && (
-                      <div className={'mt-[18px] grid gap-3 ' + (d.tech.length > 1 ? 'md:grid-cols-2' : '')}>
-                        {d.tech.map((t) => (
-                          <div key={t.tech} className="rounded-[20px] bg-[#f7f9fa] px-[22px] pt-[20px] pb-[18px]">
-                            <h4 className="text-base font-bold leading-6 text-[#272727]">
-                              <Md>{t.tech}</Md>
-                              <span className="ml-[10px] align-[1px] font-normal">
-                                <ConfTag c={t.confidence} />
-                              </span>
-                            </h4>
-                            <div className="mt-[14px] grid grid-cols-2 gap-x-6">
-                              <div>
-                                <div className="text-[13px] font-bold text-[#1e8a3c]">해결한 것</div>
-                                <p className="mt-[6px] text-sm leading-6 text-[#474747]">
-                                  <Md>{t.solves}</Md>
-                                </p>
-                              </div>
-                              <div>
-                                <div className="text-[13px] font-bold text-[#d9480f]">한계</div>
-                                <p className="mt-[6px] text-sm leading-6 text-[#474747]">
-                                  <Md>{t.limits}</Md>
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </article>
-                )
-              })}
+              {c.domains.map((d, i) => (
+                <ProblemCase key={d.name} c={c} d={d} no={i + 1} />
+              ))}
             </div>
           </section>
         )}
+
+        <RebuildSummary c={c} />
 
         {/* 기능별 상세 — 개요는 여기서 끝난다(캐치형 34). 기능 하나하나는 자기 주소에서 끝까지 읽는다 */}
         {(c.features ?? []).length > 0 && (
@@ -1032,27 +987,6 @@ function SourceList({ sources }: { sources: Source[] }) {
       ))}
     </ul>
   )
-}
-
-/** 큰 절 머리(캐치형) — 26px 제목 + 회색 부제 */
-function BigHead({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-4">
-      <h2 className="text-[26px] font-bold leading-[37px] tracking-[-0.5px] text-[#272727]">{title}</h2>
-      {sub && <span className="text-sm text-[#777]">{sub}</span>}
-    </div>
-  )
-}
-
-/** 확인 · 추정 딱지 — 확인은 초록, 추정은 보라, 미확인은 회색 */
-function ConfTag({ c }: { c?: string }) {
-  const m: Record<string, [string, string]> = {
-    confirmed: ['확인', 'bg-[#eef8f1] text-[#1e8a3c]'],
-    inferred: ['추정', 'bg-[#f1efff] text-[#5b4fd6]'],
-    unverified: ['미확인', 'bg-[#f1f4f8] text-[#555]'],
-  }
-  const [label, cls] = m[c ?? 'confirmed'] ?? m.confirmed
-  return <span className={'shrink-0 rounded px-[7px] text-[13px] leading-[22px] ' + cls}>{label}</span>
 }
 
 function Section({

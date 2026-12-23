@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "corp.air-closet.com",
   "one_liner": "스타일리스트가 골라 주는 옷 렌털 구독 airCloset — 고객 문의를 조사할 관측 로그에는 email 을 평문으로 남기지 않고 쓰는 쪽과 찾는 쪽이 같은 해시를 거치며, AI 로 빨라진 개발이 쌓는 클라우드 비용은 AI 가 수량만 재고 스크립트가 금액을 판정하는 입구 게이트로 막는다",
   "business_model": "국내 여성에게 스타일리스트가 취향에 맞춰 고른 옷을 빌려주는 **월정액 렌털 구독 'airCloset'** 이 중심이다. 반납 기한·세탁 걱정 없이 입고 돌려보내며, 마음에 들면 사들일 수 있다(구입). 매출은 월정액 회원 수에 따라 커진다고 IR 이 설명한다 — 2022년 3월 말 무료 회원 70만·월정액 회원 3만 2천(이후 수치는 이번에 확인하지 않았다).\n\n곁에 **airCloset Men's · Mall · Spot Rental · Salon**, 법인 대상 의상 렌털·스타일리스트 파견·협업이 있고, IR 은 확장 방향으로 다른 세그먼트와 **물류 플랫폼 전개**를 든다. 뒤를 받치는 것은 반납을 전제로 한 순환 물류 — 전용 창고·전용 세탁 공장·세탁 가능한 RFID 태그로 개품을 관리하는 자체 WMS 로 반납 옷을 최단 1일에 다시 내보낸다. 수익원별 비중은 이번에 확인하지 않았다.",
@@ -121,7 +121,82 @@
       ],
       "features": [
         "pii-hash-observability"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/aircloset/pii-round-trip.png",
+          "caption": "**쓰기 · 검색 양 끝에 같은 hashEmail** — 앱 로그는 해시만 Loki 에, AI 는 ID 만 MCP 에 넘겨 같은 해시로 찾는다. 평문 email 은 어디에도 안 흐른다",
+          "source": {
+            "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+            "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-07-13",
+            "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+          }
+        },
+        {
+          "src": "/reveng/img/aircloset/integrated-surface.png",
+          "caption": "**사람 = Web, AI = MCP** — 같은 backend(Prometheus · BigQuery · Loki)를 두 입구가 같이 쓴다",
+          "source": {
+            "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+            "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-07-13",
+            "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+          }
+        },
+        {
+          "src": "/reveng/img/aircloset/mcp-usage-dashboard.png",
+          "caption": "**사내 포털의 MCP 사용량 화면** — 날짜별 호출 · 오류 수와 서버 · 도구별 이용 순위(글에 실린 화면)",
+          "source": {
+            "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+            "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-07-13",
+            "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+          }
+        },
+        {
+          "src": "/reveng/img/aircloset/self-healing-chain.webp",
+          "caption": "**CI 실패 · 본번 알림에서 수정 PR 까지** — 검지 → 배송 → 기동 → 컨텍스트 수집(Grafana MCP) → 수정 PR → CI 재검증",
+          "source": {
+            "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+            "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-07-13",
+            "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "앱 로거에 hashEmail(HMAC-SHA256, 키는 관측 스택 밖 환경변수)을 끼워 email 칸을 해시로만 남긴다",
+          "Loki(또는 파일 로그)에 해시 칸을 색인한다",
+          "사용자 ID → DB 에서 email → 같은 해시를 돌려주는 MCP 도구 resolve_email_hash 하나",
+          "해시로 로그를 찾는 MCP 도구 하나를 붙여 Claude 가 '고객 A 의 오류'를 조사하게 한다",
+          "평문 email 이 로그 · 프롬프트에 남는지 정규식으로 검사하는 CI 단계"
+        ],
+        "needs": [
+          "Node.js 또는 Python",
+          "HMAC-SHA256",
+          "Grafana Loki",
+          "MCP SDK",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "로그에 사용자 식별자가 평문으로 남아 Datadog 등으로 나가는 문제와 마스킹을 다룬 개인 기술 블로그 글은 있다. 해시 칸과 MCP 도구로 AI 가 PII 없이 조사하게 만든 국내 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "해시 앞자리 길이(글은 12자) · 충돌 허용 범위",
+          "사원 email 을 어떤 별도 트랙으로 다룰지",
+          "무엇을 error 로 올릴지 · stacktrace 를 어디까지 남길지",
+          "해시 키 회전 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 로 빨라진 개발이 쌓는 클라우드 비용을 입구에서 막는다",
@@ -145,7 +220,50 @@
       ],
       "features": [
         "ai-cost-gate"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/aircloset/three-layer-guardrails.png",
+          "caption": "**비용을 막는 3층** — 입구 게이트(AI 는 수량만, 금액은 Billing Export 단가) · 하루 2회 앱별 가시화 · 평상시 1.5배 쿼터 천장",
+          "source": {
+            "title": "実装の遅さは、意思決定のゲートだった ── AIで積み上がるコストを仕組みで止める",
+            "url": "https://zenn.dev/aircloset/articles/7760060d03216c",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-08-05",
+            "summary": "사내 AI 기반의 운영 비용을 1주 동안 재고 조사 — Cloud Run instance-based 과금 84% 감소, 컨테이너 이미지 보존 세대 재검토로 스토리지 65% 감소, 그러나 가장 효과가 컸던 건 **비용 입구의 게이트와 일일 가시화**. AI 로 구현이 빨라지자 '정말 필요한가' 를 묻던 구현의 느림(= 의사결정 게이트)이 사라졌다. 여러 앱이 같은 서비스 계정으로 돌아 BigQuery·Vertex AI 비용을 **사후에 앱별로 나눌 수 없었다** → 늘기 전에 막는다: ① AI 리뷰어가 변경의 '수량'(스캔량·실행 횟수·토큰)만 재고 **엔화 환산·임계 판정은 결정적 스크립트**(단가는 Billing Export 실측), 임계 넘으면 사람 리뷰 ② 앱별 비용을 하루 2회 Slack — 문제 없어도 반드시 투고, **전주 같은 요일 대비**, 전주 0 인 앱도 증가로 ③ 쿼터 천장을 평상시 실측의 1.5배로(BigQuery 기본 200 TiB/일은 천장이 아니다) — 멈춰도 되는 사내 기반이라서 가능. IaC 로 리소스를 명시하면 `cpuIdle` 이 false 로 떨어져 비싼 쪽이 기본값이 된다(손으로 만들면 싼 쪽)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "클라우드 Billing Export(BigQuery 등)를 켜고 앱별 라벨을 단다",
+          "PR 마다 LLM 이 바뀐 쿼리 · 배치의 스캔량 · 실행 횟수 · 토큰 수만 JSON 으로 낸다",
+          "결정적 스크립트가 실측 단가로 금액을 셈하고 임계를 넘으면 사람 리뷰를 요구한다",
+          "하루 2번 앱별 비용을 전주 같은 요일과 견줘 Slack 에 보낸다(전주 0 이면 새로 돈 것으로 표시)",
+          "멈춰도 되는 사내 기반에만 평상시 실측 1.5배 쿼터를 건다"
+        ],
+        "needs": [
+          "GitHub Actions",
+          "LLM API",
+          "BigQuery Billing Export",
+          "Python",
+          "Slack Webhook"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "스마일샤크가 FinOps 도입을 소개하고, 'FinOps 를 코드 리뷰 단계로' 옮기자는 번역 글(WIPI)이 있다. PR 마다 LLM 이 스캔량·토큰을 뽑고 스크립트가 금액을 매겨 리뷰를 막는 국내 사례는 보지 못했다.",
+          "examples": [
+            "스마일샤크"
+          ]
+        },
+        "decide": [
+          "세 임계 금액(글은 하루 2,000엔 · 단발 10,000엔 · 스토리지 월 1,000엔 — 우리 규모로 다시)",
+          "같은 서비스 계정을 앱별로 어떻게 나눌지",
+          "게이트를 안 지나는 수동 실행을 어떻게 잡을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다",
@@ -176,7 +294,53 @@
       ],
       "features": [
         "event-driven-rental-platform"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/aircloset/target-architecture-2022.webp",
+          "caption": "**전: API 구동 — 가게가 창고에 '발송해 주세요'** — 후: 이벤트 구동, 가게는 '주문이 들어왔다'만 알리고 창고가 스스로 발송한다",
+          "source": {
+            "title": "エアクロが目指しているアーキテクチャ",
+            "url": "https://zenn.dev/aircloset/articles/07ed9da7dd8d65",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2022-12-25",
+            "summary": "목표는 시스템 간 연계의 **이벤트 구동**. API 구동과의 가장 큰 차이는 책무 분리 — 주문이 창고에 발송을 '지시' 하면 창고 장애의 처리까지 주문이 떠안는다. 고객·인증·사내 관리·스타일링·재고·창고 연계·창고·반납·결제·회계 등을 API·배치로 잇다 보니 창고 연계 실패로 스타일링이 에러가 나거나, 배치가 실패했는데 후속이 돌아 부정합 데이터가 생겼다. 또 시스템이 airCloset 전제로 만들어져 있어 기능별로 떼어 여러 서비스에서 쓰게 하고 싶다. 조직도 지시가 아니라 각자 책무로 움직인다. 단점 셋 — 처리를 따라가기 어렵다 · 로그가 보기 어렵다 · 구축이 어렵다(프레임워크·노하우 부족). SNS+SQS 는 가로 관계가 안 보여 대규모 기반으로는 어렵고 EventBridge 를 권함."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 · 재고 · 통지 세 모듈만 두고, 주문은 'OrderPlaced' 이벤트만 발화한다",
+          "EventBridge(또는 작은 팀이면 Postgres outbox + 큐)로 이벤트를 나눠 준다",
+          "창고 · 통지 쪽 구독자를 따로 띄우고 재시도 · 실패 큐를 붙인다",
+          "화면 조회는 읽기 모델(따로 둔 테이블)로 — CQRS 의 최소판",
+          "렌털 특유의 '대여 중 → 반납 → 검수 → 재고 복귀' 상태 이벤트를 더한다",
+          "두 번째 브랜드 화면을 같은 기반 위에 올려 본다"
+        ],
+        "needs": [
+          "TypeScript",
+          "AWS EventBridge · StepFunctions(또는 Postgres outbox)",
+          "MongoDB 또는 PostgreSQL",
+          "API Gateway + Cognito(또는 자체 인증)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "패션 정기구독 '패브'·의상 대여 '원쉐어' 같은 의류 렌털 서비스가 있고, 올리브영 테크블로그가 이벤트 발행·트랜잭션 동기화로 알림 시스템을 고친 글을 냈다. 렌털 신규 서비스를 공통 이벤트 기반 위에 올린 사례는 보지 못했다.",
+          "examples": [
+            "패브",
+            "원쉐어",
+            "올리브영"
+          ]
+        },
+        "decide": [
+          "이벤트 스키마와 버전 규칙",
+          "처리를 따라가기 위한 상관 ID · 로그 방식 — 글이 약점으로 꼽았다",
+          "결제 실패 · 반납 지연 같은 보상 흐름",
+          "처음부터 관리형 서비스를 쓸지, outbox 로 시작할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [
@@ -1450,6 +1614,196 @@
     "두 도메인의 수익원 연결은 inferred — 비용 게이트는 사내 AI 기반의 이야기다.",
     "다른 글: 관측 설계편(`d4c32cff8cb230`)·GitHub Actions → Namespace(`6b47018589df0f`)·46 리포 지식 그래프(`a7cf65cc035572`·`9b63579545582d`)·Self-Healing(`74c7dfab13cea2`)·비엔지니어 PR 하니스(`07e276eeb77c3e`)."
   ],
+  "ai_build": {
+    "summary": "사내 AI 기반 cortex 는 Claude Code 를 진 자동 수정 봇과 Vertex AI 의 Gemini 를 빌려 쓴다 — 고객에게 옷을 고르는 일은 사람 스타일리스트가 한다.",
+    "agent": {
+      "type": "장애 자동 수정 에이전트(auto-review bot)",
+      "loop": "본번 알림·CI 실패 발생 → 사내 webhook 허브로 전달 → Claude Code 를 진 봇이 기동 → Grafana MCP 로 로그, Product Graph MCP 로 관련 PR·커밋·코드를 모은다 → 수정 PR 을 연다 → CI 가 통과하면 봇이 자동 병합, 실패하면 다른 봇이 다시 리뷰",
+      "harness": "자체 사내 AI 기반(cortex) 위의 Claude Code",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+          "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+          "publisher": "エアークローゼットテックブログ (Zenn)",
+          "date": "2026-07-13",
+          "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "자동 수정 봇·개발 보조",
+        "origin": "외부 코딩 에이전트. 사내 포털에서 사용량을 따로 본다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+            "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-07-13",
+            "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+          }
+        ]
+      },
+      {
+        "name": "Gemini(Vertex AI)",
+        "role": "사내 AI 기반의 생성 작업(세부 용도는 비공개)",
+        "origin": "외부 모델을 Vertex AI 로 종량 사용",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "実装の遅さは、意思決定のゲートだった ── AIで積み上がるコストを仕組みで止める",
+            "url": "https://zenn.dev/aircloset/articles/7760060d03216c",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2026-08-05",
+            "summary": "사내 AI 기반의 운영 비용을 1주 동안 재고 조사 — Cloud Run instance-based 과금 84% 감소, 컨테이너 이미지 보존 세대 재검토로 스토리지 65% 감소, 그러나 가장 효과가 컸던 건 **비용 입구의 게이트와 일일 가시화**. AI 로 구현이 빨라지자 '정말 필요한가' 를 묻던 구현의 느림(= 의사결정 게이트)이 사라졌다. 여러 앱이 같은 서비스 계정으로 돌아 BigQuery·Vertex AI 비용을 **사후에 앱별로 나눌 수 없었다** → 늘기 전에 막는다: ① AI 리뷰어가 변경의 '수량'(스캔량·실행 횟수·토큰)만 재고 **엔화 환산·임계 판정은 결정적 스크립트**(단가는 Billing Export 실측), 임계 넘으면 사람 리뷰 ② 앱별 비용을 하루 2회 Slack — 문제 없어도 반드시 투고, **전주 같은 요일 대비**, 전주 0 인 앱도 증가로 ③ 쿼터 천장을 평상시 실측의 1.5배로(BigQuery 기본 200 TiB/일은 천장이 아니다) — 멈춰도 되는 사내 기반이라서 가능. IaC 로 리소스를 명시하면 `cpuIdle` 이 false 로 떨어져 비싼 쪽이 기본값이 된다(손으로 만들면 싼 쪽)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "AI 에게 고객 email 을 넘기지 말고, ID 를 받아 도구 안에서 해시로 바꿔 돌려준다",
+      "사람용 대시보드와 AI 용 MCP 가 같은 관측 저장소를 읽게 해 숫자가 갈리지 않게 한다",
+      "비용 게이트에서 AI 는 수량만 재고 금액 환산과 판정은 결정적 스크립트가 한다"
+    ],
+    "process": {
+      "summary": "탐지 → 전달 → 봇 기동 → 문맥 수집 → 수정 PR → CI 검증 후 자동 병합 또는 재리뷰",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "탐지·전달",
+          "what": "Loki 알림이나 CI 실패가 사내 webhook 허브로 간다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+              "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-07-13",
+              "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+            }
+          ]
+        },
+        {
+          "name": "문맥 수집",
+          "what": "봇이 Grafana MCP 와 Product Graph MCP 로 로그와 관련 코드를 모은다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+              "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-07-13",
+              "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+            }
+          ]
+        },
+        {
+          "name": "수정 PR",
+          "what": "봇이 수정 PR 을 연다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+              "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-07-13",
+              "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+            }
+          ]
+        },
+        {
+          "name": "검증",
+          "what": "CI 가 통과하면 봇이 자동 병합하고, 아니면 다른 봇이 다시 리뷰한다",
+          "gate": "CI 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI時代のObservability設計 - PIIとAIの検索性を両立させ、自動修復する（実践編）",
+              "url": "https://zenn.dev/aircloset/articles/3b8e60fcaab4b7",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-07-13",
+              "summary": "관측 스택은 본번 데이터가 흐르는 한 **PII 의 통로**가 되기 쉽다 — 고객 email·전화가 에러 로그에 섞여 Loki 에 쌓이면 AI 가 그대로 검색한다. 그렇다고 지우면 '고객 A 의 문의를 조사' 가 안 된다. 6층 PII 설계 — 앱이 `hashEmail`(HMAC-SHA256 12자 prefix, 키는 관측 스택 밖)을 거쳐 로그를 쓰고 **검색 쪽도 같은 함수·같은 키**로 해시해 Loki(`service_name=\"subscription\"`)를 찾는다, 사원 email 은 별도 트랙. 서비스 DB 를 읽는 MCP 도구에도 같은 익명화 규칙. 사람 = Web 포털 · AI = MCP 가 같은 뒤를 공유, 관측 스택을 AI 가 스스로 고치게 하는 입력으로. 남은 과제 — 무엇을 error 로 다룰지·stacktrace 설계."
+            }
+          ]
+        },
+        {
+          "name": "비용 게이트",
+          "what": "AI 리뷰어가 종량 증가를 재고, 일 2,000엔·단발 10,000엔·스토리지 월 1,000엔을 넘는 PR 은 사람 리뷰로 넘긴다",
+          "gate": "비용 문턱 초과 시 사람 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装の遅さは、意思決定のゲートだった ── AIで積み上がるコストを仕組みで止める",
+              "url": "https://zenn.dev/aircloset/articles/7760060d03216c",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-08-05",
+              "summary": "사내 AI 기반의 운영 비용을 1주 동안 재고 조사 — Cloud Run instance-based 과금 84% 감소, 컨테이너 이미지 보존 세대 재검토로 스토리지 65% 감소, 그러나 가장 효과가 컸던 건 **비용 입구의 게이트와 일일 가시화**. AI 로 구현이 빨라지자 '정말 필요한가' 를 묻던 구현의 느림(= 의사결정 게이트)이 사라졌다. 여러 앱이 같은 서비스 계정으로 돌아 BigQuery·Vertex AI 비용을 **사후에 앱별로 나눌 수 없었다** → 늘기 전에 막는다: ① AI 리뷰어가 변경의 '수량'(스캔량·실행 횟수·토큰)만 재고 **엔화 환산·임계 판정은 결정적 스크립트**(단가는 Billing Export 실측), 임계 넘으면 사람 리뷰 ② 앱별 비용을 하루 2회 Slack — 문제 없어도 반드시 투고, **전주 같은 요일 대비**, 전주 0 인 앱도 증가로 ③ 쿼터 천장을 평상시 실측의 1.5배로(BigQuery 기본 200 TiB/일은 천장이 아니다) — 멈춰도 되는 사내 기반이라서 가능. IaC 로 리소스를 명시하면 `cpuIdle` 이 false 로 떨어져 비싼 쪽이 기본값이 된다(손으로 만들면 싼 쪽)."
+            }
+          ]
+        }
+      ],
+      "people": "봇이 고치고 병합까지 하며, 비용 문턱을 넘거나 운영 실태를 알아야 하는 판단은 사람이 한다."
+    },
+    "money": {
+      "unit": "월정액 렌털 구독(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "월정액 회원에게 스타일리스트가 고른 옷을 빌려주고, 마음에 든 옷은 살 수 있게 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "個人投資家の皆様へ",
+              "url": "https://corp.air-closet.com/ir/individual/",
+              "publisher": "株式会社エアークローゼット",
+              "date": "2026-09-26",
+              "summary": "국내 여성에게 스타일리스트가 취향에 맞춰 고른 옷을 빌려주는 **'airCloset'** — 온라인으로 취향·사이즈를 등록하고 받아 입고 반납, 반납 기한·세탁 걱정 없음, 마음에 들면 **구입 가능**. 스타일리스트 300명 이상(온라인 크라우드소싱), 코디 400만 회 이상. 창업 때부터 사내 물류팀 — 전용 창고·전용 세탁 공장, **세탁 가능한 RFID 태그**로 개품 관리하는 자체 WMS, 반납 옷을 **최단 1일**에 재대여. 2022년 3월 말 무료 회원 70만·월정액 회원 3만 2천. 확장 — 멘즈 등 다른 세그먼트·**물류 플랫폼 전개**·아시아."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Vertex AI·Gemini 실행량과 BigQuery 스캔량이 종량으로 쌓이며, 변경 하나로 예상보다 늘어난 일이 여러 번 있었다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装の遅さは、意思決定のゲートだった ── AIで積み上がるコストを仕組みで止める",
+              "url": "https://zenn.dev/aircloset/articles/7760060d03216c",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-08-05",
+              "summary": "사내 AI 기반의 운영 비용을 1주 동안 재고 조사 — Cloud Run instance-based 과금 84% 감소, 컨테이너 이미지 보존 세대 재검토로 스토리지 65% 감소, 그러나 가장 효과가 컸던 건 **비용 입구의 게이트와 일일 가시화**. AI 로 구현이 빨라지자 '정말 필요한가' 를 묻던 구현의 느림(= 의사결정 게이트)이 사라졌다. 여러 앱이 같은 서비스 계정으로 돌아 BigQuery·Vertex AI 비용을 **사후에 앱별로 나눌 수 없었다** → 늘기 전에 막는다: ① AI 리뷰어가 변경의 '수량'(스캔량·실행 횟수·토큰)만 재고 **엔화 환산·임계 판정은 결정적 스크립트**(단가는 Billing Export 실측), 임계 넘으면 사람 리뷰 ② 앱별 비용을 하루 2회 Slack — 문제 없어도 반드시 투고, **전주 같은 요일 대비**, 전주 0 인 앱도 증가로 ③ 쿼터 천장을 평상시 실측의 1.5배로(BigQuery 기본 200 TiB/일은 천장이 아니다) — 멈춰도 되는 사내 기반이라서 가능. IaC 로 리소스를 명시하면 `cpuIdle` 이 false 로 떨어져 비싼 쪽이 기본값이 된다(손으로 만들면 싼 쪽)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발·운영을 빠르게 하는 내부 도구라 매출이 아니라 원가 쪽에 있다. 그래서 PR 입구 게이트·일일 가시화·쿼터(평상시 실측의 1.5배)로 원가를 묶는다.",
+      "calc": [
+        {
+          "text": "PR 한 건당 평균 3.4 라운드 × 무거운 CI 6.8분 ≈ 23분이, 리뷰 통과 뒤 한 번만 돌리면 6.8분 + 가벼운 검사 3.4 × 1.2분 ≈ 10.9분으로 준다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "実装の遅さは、意思決定のゲートだった ── AIで積み上がるコストを仕組みで止める",
+              "url": "https://zenn.dev/aircloset/articles/7760060d03216c",
+              "publisher": "エアークローゼットテックブログ (Zenn)",
+              "date": "2026-08-05",
+              "summary": "사내 AI 기반의 운영 비용을 1주 동안 재고 조사 — Cloud Run instance-based 과금 84% 감소, 컨테이너 이미지 보존 세대 재검토로 스토리지 65% 감소, 그러나 가장 효과가 컸던 건 **비용 입구의 게이트와 일일 가시화**. AI 로 구현이 빨라지자 '정말 필요한가' 를 묻던 구현의 느림(= 의사결정 게이트)이 사라졌다. 여러 앱이 같은 서비스 계정으로 돌아 BigQuery·Vertex AI 비용을 **사후에 앱별로 나눌 수 없었다** → 늘기 전에 막는다: ① AI 리뷰어가 변경의 '수량'(스캔량·실행 횟수·토큰)만 재고 **엔화 환산·임계 판정은 결정적 스크립트**(단가는 Billing Export 실측), 임계 넘으면 사람 리뷰 ② 앱별 비용을 하루 2회 Slack — 문제 없어도 반드시 투고, **전주 같은 요일 대비**, 전주 0 인 앱도 증가로 ③ 쿼터 천장을 평상시 실측의 1.5배로(BigQuery 기본 200 TiB/일은 천장이 아니다) — 멈춰도 되는 사내 기반이라서 가능. IaC 로 리소스를 명시하면 `cpuIdle` 이 false 로 떨어져 비싼 쪽이 기본값이 된다(손으로 만들면 싼 쪽)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 를 팔지 않는 회사라면 AI 원가를 기능별로 나눠 볼 수 있게 서비스 계정·라벨부터 나눈다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "株式会社エアークローゼット",
@@ -1506,6 +1860,95 @@
       "publisher": "エアークローゼットテックブログ (Zenn)",
       "date": "2022-12-25",
       "summary": "목표는 시스템 간 연계의 **이벤트 구동**. API 구동과의 가장 큰 차이는 책무 분리 — 주문이 창고에 발송을 '지시' 하면 창고 장애의 처리까지 주문이 떠안는다. 고객·인증·사내 관리·스타일링·재고·창고 연계·창고·반납·결제·회계 등을 API·배치로 잇다 보니 창고 연계 실패로 스타일링이 에러가 나거나, 배치가 실패했는데 후속이 돌아 부정합 데이터가 생겼다. 또 시스템이 airCloset 전제로 만들어져 있어 기능별로 떼어 여러 서비스에서 쓰게 하고 싶다. 조직도 지시가 아니라 각자 책무로 움직인다. 단점 셋 — 처리를 따라가기 어렵다 · 로그가 보기 어렵다 · 구축이 어렵다(프레임워크·노하우 부족). SNS+SQS 는 가로 관계가 안 보여 대규모 기반으로는 어렵고 EventBridge 를 권함."
+    }
+  ],
+  "signature": {
+    "name": "렌털 뼈대 다섯을 떼어 낸 이벤트 구동 공통 기반",
+    "what": "인증 · 재고 · 수주 · 결제 · 통지를 airCloset 에서 떼어 EventBridge EventBus 위의 공통 기반으로 만들고, 주문은 '들어왔다'만 알리게 했다. 새 렌털 서비스(Dress · Disney FASHION CLOSET)를 이 위에 빨리 올릴수록 월정액 · 주변 서비스 매출이 늘어나므로 돈에 가장 가깝다.",
+    "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다",
+    "proof": [
+      {
+        "text": "airCloset Dress 를 **약 3개월 · 약 20% 리소스**로 출시했고 개발 대부분이 화면(엔드유저 Web)이었다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "イベント駆動アーキテクチャでドレスレンタルサービスを爆速でローンチできた話",
+            "url": "https://zenn.dev/aircloset/articles/ed4155d701a9ce",
+            "publisher": "エアークローゼットテックブログ (Zenn)",
+            "date": "2024-12-01",
+            "summary": "드레스 렌털 **airCloset Dress** 를 개발 시작부터 약 3개월, 작년의 Disney FASHION CLOSET 대비 약 20% 리소스로 출시. 기능 — 회원 가입·로그인·카트·상품·주문·**렌털 중 아이템 관리·반납**(엔드유저), 발주·아이템 등록(아이템 관리), 배송·발주·입고·반납 아이템 연계(창고). 렌털은 대여 중 관리와 반납이 고객·창고 양쪽에 필요해 EC-CUBE·Shopify 같은 EC 패키지는 그대로 못 쓴다. 전년에 만든 공통 기반을 거의 그대로 쓰고 기능 몇 개만 추가, 개발의 대부분은 디자인이 다른 엔드유저 Web. 1:1 연계면 API 가 다루기 쉽지만 1:2·1:1:1 이면 에러 처리가 복잡해진다 — 이벤트 구동은 에러 이벤트로 따로 처리. UI 도 공통화를 검토."
+          }
+        ]
+      },
+      {
+        "text": "새 서비스가 매출 · 회원 수에 **얼마나** 더했는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "API 구동(지시) 대신 이벤트 구동(통지)",
+        "detail": "발화 쪽은 관찰자를 몰라 창고 장애가 주문으로 번지지 않는다",
+        "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다"
+      },
+      {
+        "name": "EventBridge Rule → StepFunctions 로 감싼 ECS Task",
+        "detail": "에러 처리 · 재시도를 StepFunctions 가 맡는다 (Node.js/TypeScript)",
+        "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다"
+      },
+      {
+        "name": "MongoDB 로 CQRS",
+        "detail": "읽기 모델을 따로 두어 화면 조회를 쓰기와 떼어 낸다",
+        "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다"
+      },
+      {
+        "name": "클라이언트 쪽은 동기 API 로 받는다",
+        "detail": "API Gateway + Cognito — 전부 비동기면 쓰기 어렵다",
+        "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다"
+      },
+      {
+        "name": "기존 airCloset 은 옮기지 않고 새 서비스부터 올린다",
+        "detail": "위험을 나눠 들이는 순서"
+      }
+    ],
+    "point": "새 서비스마다 다시 만들던 렌털 뼈대를 **한 번만** 만든 것 — 그래서 새 서비스 개발이 화면 일로 줄었다."
+  },
+  "money_chain": [
+    {
+      "domain": "고객 PII 를 관측 스택에 흘리지 않고 AI 가 조사하게 한다",
+      "problem": "관측 스택에 고객 email 이 섞여 들어 AI 에 맡기면 PII 가 새고, 지우면 고객 문의 조사가 안 된다",
+      "solution": "쓰기 · 검색 양 끝의 같은 HMAC 해시 + MCP 서버 안에서만 email 을 푸는 조사 도구",
+      "change": "AI 가 평문 없이 특정 고객의 로그를 찾는다 · 장애 대응 자동화",
+      "revenue": "서포트 · 장애 대응 비용 ↓, 회원 신뢰 유지(추정)",
+      "stream": "airCloset 월정액 렌털(구입 포함)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 로 빨라진 개발이 쌓는 클라우드 비용을 입구에서 막는다",
+      "problem": "AI 로 개발이 빨라져 BigQuery · Vertex AI 같은 작은 러닝 코스트가 조용히 쌓이고, 앱별로 사후 배분도 안 된다",
+      "solution": "PR 입구 게이트(AI 는 수량, 스크립트가 금액) · 하루 2회 앱별 비용 알림 · 쿼터 천장 1.5배",
+      "change": "비용이 늘기 전에 사람 리뷰로 걸러진다",
+      "revenue": "클라우드 원가 ↓ → 월정액 마진 지킴(추정)",
+      "stream": "airCloset 월정액 렌털(구입 포함)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "새 렌털 서비스를 공통 이벤트 기반 위에 올린다",
+      "problem": "airCloset 전제로 얽힌 시스템 때문에 새 렌털 서비스마다 뼈대를 다시 만들어야 했다",
+      "solution": "인증 · 재고 · 수주 · 결제 · 통지를 떼어 낸 이벤트 구동 공통 기반",
+      "change": "Dress 를 약 3개월 · 약 20% 리소스로 출시(회사 글)",
+      "revenue": "새 렌털 · 법인 서비스를 빨리 늘린다",
+      "stream": "주변 서비스·법인(Men's·Mall·Spot Rental·Salon·의상 렌털·스타일리스트 파견·물류 플랫폼)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "イベント駆動アーキテクチャでドレスレンタルサービスを爆速でローンチできた話",
+          "url": "https://zenn.dev/aircloset/articles/ed4155d701a9ce",
+          "publisher": "エアークローゼットテックブログ (Zenn)",
+          "date": "2024-12-01",
+          "summary": "드레스 렌털 **airCloset Dress** 를 개발 시작부터 약 3개월, 작년의 Disney FASHION CLOSET 대비 약 20% 리소스로 출시. 기능 — 회원 가입·로그인·카트·상품·주문·**렌털 중 아이템 관리·반납**(엔드유저), 발주·아이템 등록(아이템 관리), 배송·발주·입고·반납 아이템 연계(창고). 렌털은 대여 중 관리와 반납이 고객·창고 양쪽에 필요해 EC-CUBE·Shopify 같은 EC 패키지는 그대로 못 쓴다. 전년에 만든 공통 기반을 거의 그대로 쓰고 기능 몇 개만 추가, 개발의 대부분은 디자인이 다른 엔드유저 Web. 1:1 연계면 API 가 다루기 쉽지만 1:2·1:1:1 이면 에러 처리가 복잡해진다 — 이벤트 구동은 에러 이벤트로 따로 처리. UI 도 공통화를 검토."
+        }
+      ]
     }
   ]
 }

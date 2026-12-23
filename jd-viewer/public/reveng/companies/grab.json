@@ -5,7 +5,7 @@
   "country": "SG",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "grab.com",
   "one_liner": "한 앱 안에서 태우고 배달하고 결제까지 하는 회사 — 그래서 '누가 사기꾼인가'를 한자리에서 세야 한다",
   "business_model": "동남아의 슈퍼앱이다. 한 앱 안에 이동·배달·금융이 함께 있다. 2025년 온디맨드 GMV 221억 달러(+21%)인데 그 안에서 배달이 142억 달러(+21%)로 모빌리티 79억 달러(+19%)보다 크다. 금융 서비스는 2024년 매출 2억 5,300만 달러(+44%)까지만 확인했다.\n\n**그리고 이 구조가 기술적 성격을 정한다**(재구성). 한 사람이 택시를 타고, 밥을 시키고, 결제까지 같은 계정으로 하니 이상거래 판정도 한자리에서 해야 한다. 실제로 이 회사의 이상거래 카운터는 초당 수만 질의, 하루 약 10억 요청을 받는다.\n\n도메인 다섯을 사업(이동·배달·금융)으로 자르지 않고 **한 앱에 다 모아 둔 값**으로 잘랐다. 세는 곳, 쌓아 두는 곳, 바꾸기 전에 확인하는 곳, 그리고 그 위에 에이전트를 올릴 때의 두 자리. 사업으로 가르면 이 회사에서 가장 특징적인 것 — **누가 사기꾼인가를 한자리에서 세야 한다는 제약** — 이 흩어진다(재구성).\n\n그리고 이 회사에서 벽이 되는 것은 데이터의 크기가 아니라 개수다. 카운터에서는 수십억 레코드의 인덱스가 데이터보다 먼저 메모리를 다 쓰고, 데이터 레이크에서는 카탈로그가 먼저 무너진다(재구성).",
@@ -125,7 +125,50 @@
       ],
       "features": [
         "counter-service"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/grab/counter-read-path.webp",
+          "caption": "**옛 · 새 읽기 경로** — 같은 요청을 옛 넓은 열 DB 다섯 단계와 Aerospike 다섯 단계로 나란히 보이고, 합치는 오케스트레이터는 그대로 둔다",
+          "source": {
+            "title": "Migrating Counter Service storage: Design choices and learnings",
+            "url": "https://engineering.grab.com/counter-service-storage-migration",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "이상거래 탐지가 쓰는 카운터 저장소를 옮긴 기록. 초당 수만 질의·하루 약 10억 요청을 받는다. 주 인덱스를 로컬 NVMe 로 내려 봤다가 되돌린 대목이 특히 값지다 — 지연이 안 보일 줄 알았는데 핫 키의 I/O 를 따라 p99 스파이크가 났다. 결국 버킷마다 행을 만드는 대신 한 레코드 안의 맵으로 접었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "카운터 하나를 \"키 + 창(15분 · 시간 · 일)\" 으로 정하고 Redis 해시 하나에 시간 버킷을 맵으로 담는다",
+          "쓰기는 HINCRBY 원자 증가, 오래된 버킷은 주기적으로 잘라 낸다",
+          "저장소 인터페이스를 하나 두고 옛 구현 · 새 구현 · 가짜를 갈아 끼운다",
+          "그림자 읽기로 두 저장소의 답을 비교하는 지표를 만든다",
+          "일치율이 차면 트래픽을 단계적으로 넘긴다"
+        ],
+        "needs": [
+          "Redis 또는 Aerospike Community",
+          "Go 또는 Rust",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "이상거래탐지(FDS) 자체는 국내에 흔하다(인터리젠 Dfinder FDS, 람다256 CLAIR FRAML, 신한라이프·카카오뱅크 FDS 고도화). 다만 그 밑의 시간 버킷 카운터 저장소를 Redis 로 바꾸고 그림자 읽기로 갈아 끼운 공개 사례는 보지 못했다.",
+          "examples": [
+            "인터리젠",
+            "람다256",
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "창 크기와 버킷 단위",
+          "보관 기간 · TTL",
+          "그림자 비율을 올리는 단계와 불일치 허용치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 레이크",
@@ -179,7 +222,52 @@
       ],
       "features": [
         "iceberg-lake"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/grab/hive-vs-iceberg.webp",
+          "caption": "**Hive Parquet 대 Iceberg** — 파티션 관리 · 스키마 변경 · 메타데이터 · ACID · 거버넌스를 한 표로 견줬다",
+          "source": {
+            "title": "Scaling Grab's Data Lake: Our journey to Apache Iceberg adoption",
+            "url": "https://engineering.grab.com/our-journey-to-apache-iceberg-adoption",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "디렉터리 기반 Hive Parquet 이 부딪힌 네 가지 병목 — Hive Metastore 가 중앙 장애점이 되고 질의 계획이 파티션 수에 선형(O(n)) 으로 늘어나며, 일부 ML 데이터셋은 평균 파일 1MB 미만에 파티션당 수천 개이고, 카탈로그와 저장소가 어긋난다. 가장 값진 표부터 옮기는 점진 이관을 골랐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Spark + Iceberg 를 로컬(MinIO)에 띄운다",
+          "가장 자주 읽는 표 하나만 Parquet 에서 Iceberg 로 옮긴다",
+          "Debezium 으로 MySQL binlog 를 Kafka 에 흘리고 분 단위로 Iceberg 에 쓴다",
+          "작은 파일을 합치는 compaction 작업을 매일 돈다",
+          "전후 질의 시간 · 파일 수를 잰다"
+        ],
+        "needs": [
+          "Apache Spark",
+          "Apache Iceberg",
+          "MinIO 또는 S3",
+          "Debezium",
+          "Kafka"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "리멤버앤컴퍼니가 S3 Tables(Iceberg)에 CDC 데이터 레이크를 구축한 사례를 AWS 블로그에 공개했고, 토스뱅크는 Kafka 스트리밍 데이터 플랫폼을, 유엔넷은 국산 레이크하우스 '타란툴라'를 구축하고 있다.",
+          "examples": [
+            "리멤버앤컴퍼니",
+            "토스뱅크",
+            "유엔넷"
+          ]
+        },
+        "decide": [
+          "어느 표부터 옮길지",
+          "카탈로그(REST · Glue · Hive) 선택",
+          "compaction 주기와 목표 파일 크기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "배차 실험·검증",
@@ -218,7 +306,71 @@
       ],
       "features": [
         "dispatchgym"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/grab/rl-lever-reward.webp",
+          "caption": "**레버가 보상에 안 닿으면 실패** — 처치를 바꿔도 보상 함수에 영향이 없으면 강화학습이 배울 게 없다",
+          "source": {
+            "title": "DispatchGym: Grab's reinforcement learning research framework",
+            "url": "https://engineering.grab.com/techblog_-dispatchgym",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "배차를 현실에서 시험하지 않고 연구할 수 있게 만든 프레임워크. 예약 생성부터 배차·기사 이동·완료까지 모델링하고 Gymnasium API 로 RL 알고리즘과 잇는다. 가장 값진 대목은 실패 조건을 밝힌 것 — 레버가 보상 함수에 약한 영향만 주면 RL 접근 자체가 실패한다."
+          }
+        },
+        {
+          "src": "/reveng/img/grab/dispatch-sim-flow.webp",
+          "caption": "**배차 시뮬레이션 흐름** — 예약 생성 → 배차 → 기사 이동 → 완료, 과거 데이터로 예약과 빈 차를 만든다",
+          "source": {
+            "title": "DispatchGym: Grab's reinforcement learning research framework",
+            "url": "https://engineering.grab.com/techblog_-dispatchgym",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "배차를 현실에서 시험하지 않고 연구할 수 있게 만든 프레임워크. 예약 생성부터 배차·기사 이동·완료까지 모델링하고 Gymnasium API 로 RL 알고리즘과 잇는다. 가장 값진 대목은 실패 조건을 밝힌 것 — 레버가 보상 함수에 약한 영향만 주면 RL 접근 자체가 실패한다."
+          }
+        },
+        {
+          "src": "/reveng/img/grab/dispatchgym-workflow.webp",
+          "caption": "**데이터 과학자 혼자 도는 실험** — 코드를 고치고 CLI 한 번으로 여러 변형을 Spark 에서 돌린 뒤 S3 결과를 본다",
+          "source": {
+            "title": "DispatchGym: Grab's reinforcement learning research framework",
+            "url": "https://engineering.grab.com/techblog_-dispatchgym",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "배차를 현실에서 시험하지 않고 연구할 수 있게 만든 프레임워크. 예약 생성부터 배차·기사 이동·완료까지 모델링하고 Gymnasium API 로 RL 알고리즘과 잇는다. 가장 값진 대목은 실패 조건을 밝힌 것 — 레버가 보상 함수에 약한 영향만 주면 RL 접근 자체가 실패한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "과거 예약 위치를 DBSCAN 으로 군집화해 묶일 수요가 있는지 먼저 잰다",
+          "예약 생성 · 배차 · 기사 이동 · 완료를 단순 시뮬레이터로 만든다",
+          "Gymnasium 환경으로 감싸 정책을 바꿔 끼운다",
+          "규칙 배차와 학습 정책의 대기 시간 · 빈 차 비율을 견준다"
+        ],
+        "needs": [
+          "Python",
+          "Gymnasium",
+          "NumPy · Numba",
+          "scikit-learn (DBSCAN)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "현대자동차 '셔클'(AI 합승택시)과 영종도 수요응답형 버스 I-MOD 가 실시간 배차·경로 최적화를 하고, 카카오모빌리티의 택시 배차 알고리즘도 보도됐다. 다만 시뮬레이터 위에서 강화학습 정책을 견준 공개 사례는 보지 못했다.",
+          "examples": [
+            "현대자동차 셔클",
+            "카카오모빌리티"
+          ]
+        },
+        "decide": [
+          "시뮬레이터에 넣을 수요 데이터(공개 택시 데이터 등)",
+          "보상 함수",
+          "도시 격자 크기 · 이동 속도 모델"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트가 말을 안 들을 것을 전제한다",
@@ -249,7 +401,51 @@
       ],
       "features": [
         "contain-not-trust"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/grab/palana-architecture.webp",
+          "caption": "**Palana 구조** — 에이전트 파드는 제 네임스페이스에 갇히고, LLM 은 LiteLLM 프록시, 밖은 Envoy · OPA 정책을 거친다",
+          "source": {
+            "title": "Palana (Part 2): Architecting isolation, identity, and auditability for AI agents",
+            "url": "https://engineering.grab.com/part-2-palana-architecture",
+            "publisher": "Grab Tech",
+            "date": "2026-06-21",
+            "summary": "Part 1 의 전제를 실제 구조로 옮긴 편이다. 문제를 다시 적는다 — AI agents are most valuable when they can act in real environments. That is also when they become risky. 그리고 위험이 층으로 쌓이는 이유를 든다: 도구가 서비스를 부르고 서비스가 자격을 쓴다.\n\n가장 값이 큰 결정은 비밀을 에이전트에게 안 주는 것이다 — Separating 'can read a credential' from 'can cause a credentialed request' is powerful. Vault 경로를 kv/agents/(에이전트가 읽는 것)와 kv/proxy-secrets/(프록시만 읽는 것)로 가른다. LLM 호출도 래퍼를 지나 Agents do not need raw upstream LLM credentials 이고, 그 래퍼는 신원을 클라이언트가 준 헤더가 아니라 쿠버네티스 컨텍스트에서 도출한다.\n\n네트워크는 두 층으로 막는다 — 기본 거부 정책으로 담고(L3/L4), 그 위에 OPA 프록시를 둬 application-aware decisions and audit 을 한다. 신원 표기도 갈라 둔다 — 원본 이메일은 CRD 에만 두고 나머지엔 정제된 형태를 쓰는데, 이유가 the display-safe or path-safe version of a user ID should not accidentally become the authorization subject 다.\n\n관측을 안전의 일부로 본다 — Palana treats observability as part of the safety model, not a nice-to-have. 그리고 놀면 계산만 끄고 상태는 남긴다 — Stop the compute, keep the state, and make resumption easy. Reaper 가 게이트웨이·프록시 로그와 Git 활동, Slack 메시지, Prometheus 지표를 모아 판단한다.\n\n교훈에 사용성이 들어 있다 — If the secure path requires every team to learn Terraform, Vault policy syntax, Kubernetes RBAC…teams will work around it. 그 밖의 교훈 — Agent platforms need security controls at the platform layer · Proxy-only secrets are one of the highest-leverage design choices · A namespace boundary is simple, but it compounds · Long-running agents need lifecycle management. 그리고 프롬프트만으로는 안 된다고 적는다 — Prompt-level guardrails and model policies are useful, but they are not enough.\n\n아직인 것을 적는다 — SPIFFE·SPIRE 로 에이전트 신원을 주는 것은 앞으로의 일이고, 자격 순환·이미지 갱신·외부 워크로드 정지가 더 필요하며, 감독자·에이전트 무리·공급망 감시는 Emerging patterns 로 실험 단계다. 그리고 이 편에는 수치가 하나도 없다(이 지적은 이 사이트의 것이다)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "에이전트마다 쿠버네티스 네임스페이스 하나 · 기본 거부 NetworkPolicy",
+          "LLM 호출은 LiteLLM 프록시 한 곳으로만 나가게 한다",
+          "외부 HTTP 는 포워드 프록시를 거치고 OPA 로 허용 목록을 건다",
+          "비밀은 에이전트가 직접 못 보고 프록시가 주입한다",
+          "모든 호출을 감사 로그로 남긴다"
+        ],
+        "needs": [
+          "Kubernetes",
+          "LiteLLM",
+          "Envoy",
+          "OPA",
+          "Vault"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스 'Agent Platform 설계기'는 모델이 만든 코드를 Workspace 별 격리 Pod(OpenSandbox)에서 돌리고, 파일·네트워크 접근을 제한하며 통신을 HTTP 프록시로 잇는다 — 에이전트를 믿지 않고 밖에서 막는 같은 발상이다. 네이버 D2 'VM처럼 격리하기'(Kata Containers)도 격리 실행을 다룬다.",
+          "examples": [
+            "토스",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "에이전트별 허용 도메인 목록",
+          "사람 승인을 거칠 동작",
+          "로그 보관 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트보다 그 주위가 오래 걸린다",
@@ -273,7 +469,35 @@
       ],
       "features": [
         "wrapper-in-the-box"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "인증 · 비밀 · 설정 · 추적이 붙은 에이전트 템플릿 저장소 하나",
+          "재시도 · 시간 제한 정책을 기본값으로 넣는다",
+          "모델 호출은 게이트웨이 한 곳으로 — 공급자를 설정으로 바꾼다",
+          "템플릿에서 새 에이전트를 만드는 데 걸린 시간을 잰다"
+        ],
+        "needs": [
+          "Python",
+          "LangGraph 등 에이전트 프레임워크",
+          "OpenTelemetry",
+          "LLM 게이트웨이(LiteLLM 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스증권 'LLM 게이트웨이 구축기'는 모든 모델 호출을 게이트웨이 한 곳에 모아 인증·한도·예산·라우팅·재시도를 거는데, 그 게이트웨이 부분은 같다. 다만 인증·비밀·추적이 붙은 에이전트 템플릿으로 새 에이전트 만드는 시간을 줄이는 부분은 확인하지 못했다.",
+          "examples": [
+            "토스증권"
+          ]
+        },
+        "decide": [
+          "템플릿에 기본으로 넣을 것과 뺄 것",
+          "강제할지 권할지",
+          "추적 데이터를 볼 도구"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2986,6 +3210,328 @@
           "summary": "Hive Parquet 데이터 레이크의 한계 넷과 Iceberg 로 옮기며 겪은 일을 적은 회고."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 사내 LLM 게이트웨이(GrabGPT)로 OpenAI 등 남의 것을 불러 쓰고, 에이전트 뼈대(LLM-Kit)와 격리 실행 기반(Palana)은 직접 만들었다 — 모델은 빌리고 플랫폼을 지은 형이다.",
+    "agent": {
+      "type": "사내 지원 봇에서 출발한 에이전트 플랫폼 — LLM-Kit 위 서비스 500개 이상, 원격 MCP 서버 50개 이상",
+      "loop": "질문 → 모델이 도구를 고른다(Glean 문서 검색 · Kibana 로그 · GitLab 런북 · Slack 검색) → 결과를 프롬프트에 덧붙여 반복 → 스레드에 답한다",
+      "harness": "자체 — LLM-Kit 은 새 에이전트 추상화가 아니라 사내 인프라에 맞춘 통합 · 뼈대 묶음이고, Palana 는 보안팀이 만든 쿠버네티스 격리 실행 기반이다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+          "url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+          "publisher": "Grab Tech",
+          "date": "2026-07-24",
+          "summary": "문제를 첫 줄에 적는다 — The hard part of building an agent was not the agent itself, but everything around it that had to be in place before it could safely run in front of users. 그리고 그 비대칭을 시간으로 보인다: The reasoning loop took a whole afternoon. The production wrapper took two weeks.\n\n아팠던 곳 셋을 회고로 적는다 — 평가가 없었다(Vibe check is not an evaluation strategy, 지원 봇 시절은 사실상 configure it, ship it, and hope it worked) · 모델을 바꾸려면 공급자 연동을 곳곳에서 고쳐야 했다 · 관측이 흩어져 이유를 알아내려면 grepping logs across three separate systems 해야 했다.\n\n가장 큰 갈림은 플랫폼이냐 프레임워크냐다 — A platform would have locked teams into rigid assumptions that would soon become outdated. A framework let us meet developers where they already were. 그래서 LLM-Kit 은 강제하는 플랫폼이 아니라 템플릿과 부품 묶음이다.\n\n무엇을 미리 싸 두었나 — 프로덕션 포장(인증·비밀·설정·추적)을 템플릿에 넣어 2주 이상 걸리던 준비를 약 1시간으로 줄였다 · GrabGPT 게이트웨이를 중앙에 둬 공급자를 바꿔도 without a single application touching its code · OpenTelemetry 로 FastAPI·HTTP·LangChain·MCP 를 자동 계측해 로그와 트레이스가 in Grafana/Kibana for free 로 이어진다 · LangGraph ReAct 로 two working agents to fork from rather than a blank file 을 주고 재시도·타임아웃 정책을 붙인다(단계당 30초) · 서비스 사이는 gRPC(사내 대부분이 그렇다) 이고 AutoGrpcChannelProvider 가 헬스체크 후 실패 시 자동 재선택한다 · MCP 로 도구를 런타임에 발견한다 — Adding a new capability can be as simple as registering an MCP server, rather than redeploying the agent · 평가를 템플릿에 넣었다(ROUGE·BLEU 와 LLM-as-judge).\n\n수치 — 에이전트 서비스 500개 이상 · 등록된 MCP 서버 50개 이상 · 게이트웨이 토큰 월 수십억 · 템플릿 준비 2주 이상 → 약 1시간 · 단계당 타임아웃 30초 · 2024년 템플릿 이후 만들어진 에이전트 수백 개.\n\n버린 설계 대안을 따로 적지 않는다(이 지적은 이 사이트의 것이다). Poetry 에서 uv 로, LangChain 에서 LangGraph 로 바꾼 것은 거절이 아니라 진화로 적혀 있다. 대가도 구체적으로 적지 않고, 지연·비용·사고 감소 수치가 없다. 그리고 같은 회사의 Palana 를 한 번도 언급하지 않는다."
+        },
+        {
+          "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+          "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+          "publisher": "Grab Tech",
+          "date": "2026-06-19",
+          "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT-4-32k → gpt-4.1 → 최신 추론 모델",
+        "role": "지원 봇의 추론",
+        "origin": "외부 모델을 사내 LLM 게이트웨이로 호출",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+            "url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+            "publisher": "Grab Tech",
+            "date": "2026-07-24",
+            "summary": "문제를 첫 줄에 적는다 — The hard part of building an agent was not the agent itself, but everything around it that had to be in place before it could safely run in front of users. 그리고 그 비대칭을 시간으로 보인다: The reasoning loop took a whole afternoon. The production wrapper took two weeks.\n\n아팠던 곳 셋을 회고로 적는다 — 평가가 없었다(Vibe check is not an evaluation strategy, 지원 봇 시절은 사실상 configure it, ship it, and hope it worked) · 모델을 바꾸려면 공급자 연동을 곳곳에서 고쳐야 했다 · 관측이 흩어져 이유를 알아내려면 grepping logs across three separate systems 해야 했다.\n\n가장 큰 갈림은 플랫폼이냐 프레임워크냐다 — A platform would have locked teams into rigid assumptions that would soon become outdated. A framework let us meet developers where they already were. 그래서 LLM-Kit 은 강제하는 플랫폼이 아니라 템플릿과 부품 묶음이다.\n\n무엇을 미리 싸 두었나 — 프로덕션 포장(인증·비밀·설정·추적)을 템플릿에 넣어 2주 이상 걸리던 준비를 약 1시간으로 줄였다 · GrabGPT 게이트웨이를 중앙에 둬 공급자를 바꿔도 without a single application touching its code · OpenTelemetry 로 FastAPI·HTTP·LangChain·MCP 를 자동 계측해 로그와 트레이스가 in Grafana/Kibana for free 로 이어진다 · LangGraph ReAct 로 two working agents to fork from rather than a blank file 을 주고 재시도·타임아웃 정책을 붙인다(단계당 30초) · 서비스 사이는 gRPC(사내 대부분이 그렇다) 이고 AutoGrpcChannelProvider 가 헬스체크 후 실패 시 자동 재선택한다 · MCP 로 도구를 런타임에 발견한다 — Adding a new capability can be as simple as registering an MCP server, rather than redeploying the agent · 평가를 템플릿에 넣었다(ROUGE·BLEU 와 LLM-as-judge).\n\n수치 — 에이전트 서비스 500개 이상 · 등록된 MCP 서버 50개 이상 · 게이트웨이 토큰 월 수십억 · 템플릿 준비 2주 이상 → 약 1시간 · 단계당 타임아웃 30초 · 2024년 템플릿 이후 만들어진 에이전트 수백 개.\n\n버린 설계 대안을 따로 적지 않는다(이 지적은 이 사이트의 것이다). Poetry 에서 uv 로, LangChain 에서 LangGraph 로 바꾼 것은 거절이 아니라 진화로 적혀 있다. 대가도 구체적으로 적지 않고, 지연·비용·사고 감소 수치가 없다. 그리고 같은 회사의 Palana 를 한 번도 언급하지 않는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code 등 코딩 에이전트",
+        "role": "Palana 위 원격 개발 · 장기 작업 에이전트",
+        "origin": "외부 도구 — 모델 호출은 LiteLLM 래퍼가 에이전트별 GrabGPT 자격 증명을 넣어 보낸다",
+        "kind": "external",
+        "provider": "Anthropic 등",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+            "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+            "publisher": "Grab Tech",
+            "date": "2026-06-19",
+            "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+          }
+        ]
+      },
+      {
+        "name": "DispatchGym 배차 정책",
+        "role": "배차 강화학습 연구",
+        "origin": "자체 연구 프레임워크",
+        "kind": "own",
+        "provider": "Grab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DispatchGym: Grab's reinforcement learning research framework",
+            "url": "https://engineering.grab.com/techblog_-dispatchgym",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "배차를 현실에서 시험하지 않고 연구할 수 있게 만든 프레임워크. 예약 생성부터 배차·기사 이동·완료까지 모델링하고 Gymnasium API 로 RL 알고리즘과 잇는다. 가장 값진 대목은 실패 조건을 밝힌 것 — 레버가 보상 함수에 약한 영향만 주면 RL 접근 자체가 실패한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "지원 봇 하나를 먼저 만들어 쓰고, 팀마다 반복되는 인증 · 비밀값 · 추적 · 헬스체크를 공통 키트로 떼어 낸다",
+      "모든 모델 호출을 게이트웨이 하나로 모아 새 모델이 나오면 설정만 바꿔 갈아 끼운다",
+      "자율 에이전트는 에이전트마다 네임스페이스를 주고, 나가는 길은 프록시로만 열며 비밀값은 프록시만 알게 한다",
+      "느낌으로 내보내지 말고 처음부터 평가와 한 줄로 이어지는 추적을 붙인다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않는 사내 도구 — 매출은 배달 · 모빌리티 · 금융 수수료",
+      "price": [
+        {
+          "text": "AI 에 값을 매겨 팔지 않는다. 돈은 배달(2025년 GMV 142억 달러)과 모빌리티(GMV 79억 달러) 수수료에서 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grab Holdings FY2025 실적",
+              "url": "https://investors.grab.com/",
+              "publisher": "Grab Holdings IR · SEC 공시",
+              "date": "2026",
+              "summary": "2025년 온디맨드 GMV 221억 달러(+21%, 2024년 184억). 배달 GMV 142억 달러(+21%), 모빌리티 GMV 79억 달러(+19%, 월간 활성 기사 공급 +17%). 금융 서비스는 2024년 매출 2억 5,300만 달러(+44%) 까지 확인했고 2025년 수치는 이 사이트가 확인하지 못했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 모델 토큰 — 호출은 게이트웨이를 지나며 에이전트별 자격 증명에 묶인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+              "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+              "publisher": "Grab Tech",
+              "date": "2026-06-19",
+              "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+            }
+          ]
+        },
+        {
+          "text": "에이전트 실행 계산 — 놀면 계산을 끄고 상태만 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+              "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+              "publisher": "Grab Tech",
+              "date": "2026-06-19",
+              "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 비용 쪽에 있다 — 지원 문의와 운영 수고를 줄인 만큼이 이익이고, 그 효과 수치는 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "사내 도구라면 게이트웨이에서 팀별 토큰 사용량을 나눠 보여 주고 내부 청구로 낭비를 드러낸다"
+      ]
+    },
+    "process": {
+      "summary": "팀이 지원 봇을 만들어 써 보고 → 반복되는 고통을 공통 키트로 떼어 내고 → 모델 호출을 게이트웨이 하나로 모으고 → 위험한 자율 에이전트는 격리 기반에서만 돌리며 → 감사 기록과 정지 스위치로 바깥에서 지켜본다.",
+      "kind": "플랫폼(사내)",
+      "steps": [
+        {
+          "name": "지원 봇",
+          "what": "Tech Infra 문의를 L0 봇이 먼저 받아 문서 · 런북 · 지난 Slack 대화로 답한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+              "url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+              "publisher": "Grab Tech",
+              "date": "2026-07-24",
+              "summary": "문제를 첫 줄에 적는다 — The hard part of building an agent was not the agent itself, but everything around it that had to be in place before it could safely run in front of users. 그리고 그 비대칭을 시간으로 보인다: The reasoning loop took a whole afternoon. The production wrapper took two weeks.\n\n아팠던 곳 셋을 회고로 적는다 — 평가가 없었다(Vibe check is not an evaluation strategy, 지원 봇 시절은 사실상 configure it, ship it, and hope it worked) · 모델을 바꾸려면 공급자 연동을 곳곳에서 고쳐야 했다 · 관측이 흩어져 이유를 알아내려면 grepping logs across three separate systems 해야 했다.\n\n가장 큰 갈림은 플랫폼이냐 프레임워크냐다 — A platform would have locked teams into rigid assumptions that would soon become outdated. A framework let us meet developers where they already were. 그래서 LLM-Kit 은 강제하는 플랫폼이 아니라 템플릿과 부품 묶음이다.\n\n무엇을 미리 싸 두었나 — 프로덕션 포장(인증·비밀·설정·추적)을 템플릿에 넣어 2주 이상 걸리던 준비를 약 1시간으로 줄였다 · GrabGPT 게이트웨이를 중앙에 둬 공급자를 바꿔도 without a single application touching its code · OpenTelemetry 로 FastAPI·HTTP·LangChain·MCP 를 자동 계측해 로그와 트레이스가 in Grafana/Kibana for free 로 이어진다 · LangGraph ReAct 로 two working agents to fork from rather than a blank file 을 주고 재시도·타임아웃 정책을 붙인다(단계당 30초) · 서비스 사이는 gRPC(사내 대부분이 그렇다) 이고 AutoGrpcChannelProvider 가 헬스체크 후 실패 시 자동 재선택한다 · MCP 로 도구를 런타임에 발견한다 — Adding a new capability can be as simple as registering an MCP server, rather than redeploying the agent · 평가를 템플릿에 넣었다(ROUGE·BLEU 와 LLM-as-judge).\n\n수치 — 에이전트 서비스 500개 이상 · 등록된 MCP 서버 50개 이상 · 게이트웨이 토큰 월 수십억 · 템플릿 준비 2주 이상 → 약 1시간 · 단계당 타임아웃 30초 · 2024년 템플릿 이후 만들어진 에이전트 수백 개.\n\n버린 설계 대안을 따로 적지 않는다(이 지적은 이 사이트의 것이다). Poetry 에서 uv 로, LangChain 에서 LangGraph 로 바꾼 것은 거절이 아니라 진화로 적혀 있다. 대가도 구체적으로 적지 않고, 지연·비용·사고 감소 수치가 없다. 그리고 같은 회사의 Palana 를 한 번도 언급하지 않는다."
+            }
+          ]
+        },
+        {
+          "name": "공통 키트 추출",
+          "what": "인증(OIDC) · 비밀값(Vault) · 추적 · 헬스체크를 한 번에 해결 — 추론 루프는 오후 한나절, 운영 포장은 2주가 걸렸던 문제",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+              "url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+              "publisher": "Grab Tech",
+              "date": "2026-07-24",
+              "summary": "문제를 첫 줄에 적는다 — The hard part of building an agent was not the agent itself, but everything around it that had to be in place before it could safely run in front of users. 그리고 그 비대칭을 시간으로 보인다: The reasoning loop took a whole afternoon. The production wrapper took two weeks.\n\n아팠던 곳 셋을 회고로 적는다 — 평가가 없었다(Vibe check is not an evaluation strategy, 지원 봇 시절은 사실상 configure it, ship it, and hope it worked) · 모델을 바꾸려면 공급자 연동을 곳곳에서 고쳐야 했다 · 관측이 흩어져 이유를 알아내려면 grepping logs across three separate systems 해야 했다.\n\n가장 큰 갈림은 플랫폼이냐 프레임워크냐다 — A platform would have locked teams into rigid assumptions that would soon become outdated. A framework let us meet developers where they already were. 그래서 LLM-Kit 은 강제하는 플랫폼이 아니라 템플릿과 부품 묶음이다.\n\n무엇을 미리 싸 두었나 — 프로덕션 포장(인증·비밀·설정·추적)을 템플릿에 넣어 2주 이상 걸리던 준비를 약 1시간으로 줄였다 · GrabGPT 게이트웨이를 중앙에 둬 공급자를 바꿔도 without a single application touching its code · OpenTelemetry 로 FastAPI·HTTP·LangChain·MCP 를 자동 계측해 로그와 트레이스가 in Grafana/Kibana for free 로 이어진다 · LangGraph ReAct 로 two working agents to fork from rather than a blank file 을 주고 재시도·타임아웃 정책을 붙인다(단계당 30초) · 서비스 사이는 gRPC(사내 대부분이 그렇다) 이고 AutoGrpcChannelProvider 가 헬스체크 후 실패 시 자동 재선택한다 · MCP 로 도구를 런타임에 발견한다 — Adding a new capability can be as simple as registering an MCP server, rather than redeploying the agent · 평가를 템플릿에 넣었다(ROUGE·BLEU 와 LLM-as-judge).\n\n수치 — 에이전트 서비스 500개 이상 · 등록된 MCP 서버 50개 이상 · 게이트웨이 토큰 월 수십억 · 템플릿 준비 2주 이상 → 약 1시간 · 단계당 타임아웃 30초 · 2024년 템플릿 이후 만들어진 에이전트 수백 개.\n\n버린 설계 대안을 따로 적지 않는다(이 지적은 이 사이트의 것이다). Poetry 에서 uv 로, LangChain 에서 LangGraph 로 바꾼 것은 거절이 아니라 진화로 적혀 있다. 대가도 구체적으로 적지 않고, 지연·비용·사고 감소 수치가 없다. 그리고 같은 회사의 Palana 를 한 번도 언급하지 않는다."
+            }
+          ]
+        },
+        {
+          "name": "게이트웨이",
+          "what": "모든 모델 호출을 LLM 게이트웨이 하나로 모아 공급자 교체를 쉽게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent platform (Part 1): How we help Grab build and run AI agents at scale",
+              "url": "https://engineering.grab.com/how-grab-builds-and-runs-ai-agents-at-scale",
+              "publisher": "Grab Tech",
+              "date": "2026-07-24",
+              "summary": "문제를 첫 줄에 적는다 — The hard part of building an agent was not the agent itself, but everything around it that had to be in place before it could safely run in front of users. 그리고 그 비대칭을 시간으로 보인다: The reasoning loop took a whole afternoon. The production wrapper took two weeks.\n\n아팠던 곳 셋을 회고로 적는다 — 평가가 없었다(Vibe check is not an evaluation strategy, 지원 봇 시절은 사실상 configure it, ship it, and hope it worked) · 모델을 바꾸려면 공급자 연동을 곳곳에서 고쳐야 했다 · 관측이 흩어져 이유를 알아내려면 grepping logs across three separate systems 해야 했다.\n\n가장 큰 갈림은 플랫폼이냐 프레임워크냐다 — A platform would have locked teams into rigid assumptions that would soon become outdated. A framework let us meet developers where they already were. 그래서 LLM-Kit 은 강제하는 플랫폼이 아니라 템플릿과 부품 묶음이다.\n\n무엇을 미리 싸 두었나 — 프로덕션 포장(인증·비밀·설정·추적)을 템플릿에 넣어 2주 이상 걸리던 준비를 약 1시간으로 줄였다 · GrabGPT 게이트웨이를 중앙에 둬 공급자를 바꿔도 without a single application touching its code · OpenTelemetry 로 FastAPI·HTTP·LangChain·MCP 를 자동 계측해 로그와 트레이스가 in Grafana/Kibana for free 로 이어진다 · LangGraph ReAct 로 two working agents to fork from rather than a blank file 을 주고 재시도·타임아웃 정책을 붙인다(단계당 30초) · 서비스 사이는 gRPC(사내 대부분이 그렇다) 이고 AutoGrpcChannelProvider 가 헬스체크 후 실패 시 자동 재선택한다 · MCP 로 도구를 런타임에 발견한다 — Adding a new capability can be as simple as registering an MCP server, rather than redeploying the agent · 평가를 템플릿에 넣었다(ROUGE·BLEU 와 LLM-as-judge).\n\n수치 — 에이전트 서비스 500개 이상 · 등록된 MCP 서버 50개 이상 · 게이트웨이 토큰 월 수십억 · 템플릿 준비 2주 이상 → 약 1시간 · 단계당 타임아웃 30초 · 2024년 템플릿 이후 만들어진 에이전트 수백 개.\n\n버린 설계 대안을 따로 적지 않는다(이 지적은 이 사이트의 것이다). Poetry 에서 uv 로, LangChain 에서 LangGraph 로 바꾼 것은 거절이 아니라 진화로 적혀 있다. 대가도 구체적으로 적지 않고, 지연·비용·사고 감소 수치가 없다. 그리고 같은 회사의 Palana 를 한 번도 언급하지 않는다."
+            }
+          ]
+        },
+        {
+          "name": "격리 실행",
+          "what": "에이전트마다 네임스페이스, 송신은 Envoy 프록시와 OPA 정책 검사를 거친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+              "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+              "publisher": "Grab Tech",
+              "date": "2026-06-19",
+              "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+            }
+          ],
+          "gate": "정책이 허용한 길만 연다"
+        },
+        {
+          "name": "감사 · 정지",
+          "what": "구조화 감사 로그를 남기고, 에이전트 협조 없이 바깥에서 정지 스위치 · 유휴 종료를 건다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Palana (Part 1): Why Grab built a secure platform for autonomous AI Agents",
+              "url": "https://engineering.grab.com/palana-part-1-secure-platform-for-ai-agents",
+              "publisher": "Grab Tech",
+              "date": "2026-06-19",
+              "summary": "에이전트를 어디에 두고 돌릴 것인가에서 시작한다. 문제를 한 줄로 적는다 — The more capability we give to the agents, the more valuable they get - but they also get riskier, and maintaining controls and oversight gets more challenging. 그리고 실무의 요구를 셋으로 든다: 오래 도는 에이전트는 상태가 남아야 하고, 팀은 Slack 이나 웹 화면으로 함께 접근해야 하며, 보안 팀은 에이전트가 무엇을 하는지 들여다볼 수 있어야 한다.\n\n버린 대안 둘에 이유가 붙는다 — 랩톱에서 돌리기: The first wave of AI coding tools lived close to the user: an IDE plugin, a chat window, or a command-line assistant running on a developer's laptop. That model is familiar and easy to adopt, but it has limits. · 컨테이너로 싸기만 하기: Containers help package the runtime, but they do not answer the harder platform questions.\n\n설계의 전제를 한 문장으로 적는다 — Palana assumes an agent might become confused, compromised, or uncooperative. 그래서 제어면을 에이전트 바깥에 둔다. 다른 원칙들 — 쿠버네티스 위에 짓고(simple workflows for users, direct primitives for advanced operators), 에이전트마다 네임스페이스를 줘 Agents should not see each other's pods, secrets, or filesystem state by default 하며, 비밀을 환경변수로 주지 않고(에이전트가 may execute tools, run untrusted code, summarize files, install packages, or expose a web UI 하기 때문에), 네트워크를 막는 대신 보이게 한다 — Instead of forbidding network access, Palana makes network access observable.\n\n수치는 하나뿐이다 — It is currently used to run hundreds of agents(수백 개의 에이전트를 돌린다). 성능·지연·사고율·절감 시간은 없다."
+            }
+          ],
+          "gate": "정지 스위치"
+        }
+      ],
+      "people": "제품 팀이 에이전트를 만들고, 플랫폼 팀이 공통 부품을, 보안팀이 격리 기반을 맡는다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "이상거래 카운터 저장소 이관 (Aerospike 맵 스키마 + 그림자 읽기 단계 전환)",
+    "what": "최근 승차 요청 · 카드 결제 실패 횟수 같은 시간 창 카운트를 초당 수만 질의, 하루 약 10억 요청으로 답하는 저장소를 무중단으로 옮겼다. 이동 · 배달 · 금융이 한 계정에 모이니 사기 판정이 이 카운터에 걸려 있어, Grab 의 기술 가운데 결제와 돈의 손실에 가장 가까이 닿아 있다.",
+    "domain": "이상거래 카운터 저장소",
+    "proof": [
+      {
+        "text": "새 구성은 **노드당 비용이 약 45~50% 적다** — 복제 계수 3 → 2 로 저장 · 주 인덱스 메모리도 약 3분의 1 줄었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Migrating Counter Service storage: Design choices and learnings",
+            "url": "https://engineering.grab.com/counter-service-storage-migration",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "이상거래 탐지가 쓰는 카운터 저장소를 옮긴 기록. 초당 수만 질의·하루 약 10억 요청을 받는다. 주 인덱스를 로컬 NVMe 로 내려 봤다가 되돌린 대목이 특히 값지다 — 지연이 안 보일 줄 알았는데 핫 키의 I/O 를 따라 p99 스파이크가 났다. 결국 버킷마다 행을 만드는 대신 한 레코드 안의 맵으로 접었다."
+          }
+        ]
+      },
+      {
+        "text": "운영에서 **p99 읽기 지연이 약 50% 좋아졌다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Migrating Counter Service storage: Design choices and learnings",
+            "url": "https://engineering.grab.com/counter-service-storage-migration",
+            "publisher": "Grab Engineering",
+            "date": "",
+            "summary": "이상거래 탐지가 쓰는 카운터 저장소를 옮긴 기록. 초당 수만 질의·하루 약 10억 요청을 받는다. 주 인덱스를 로컬 NVMe 로 내려 봤다가 되돌린 대목이 특히 값지다 — 지연이 안 보일 줄 알았는데 핫 키의 I/O 를 따라 p99 스파이크가 났다. 결국 버킷마다 행을 만드는 대신 한 레코드 안의 맵으로 접었다."
+          }
+        ]
+      },
+      {
+        "text": "이관이 막은 **사기 손실 금액**은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "버킷마다 행을 두던 것을 레코드 하나의 맵으로 접기",
+        "detail": "타임스탬프가 키, 카운트가 값 — 쓰기는 MapIncrementOp 원자 증가 한 번 (Aerospike)",
+        "domain": "이상거래 카운터 저장소"
+      },
+      {
+        "name": "인덱스는 RAM, 데이터는 SSD",
+        "detail": "로컬 NVMe 로 인덱스를 내렸다가 p99 가 튀어 되돌렸다 (하이브리드 메모리)",
+        "domain": "이상거래 카운터 저장소"
+      },
+      {
+        "name": "열거형 디스패치 파사드로 저장소를 갈아 끼우기",
+        "detail": "legacy · aerospike · mock 을 질의마다 힙 할당 없이 라우팅 (Rust enum)",
+        "domain": "이상거래 카운터 저장소"
+      },
+      {
+        "name": "그림자 읽기 5 → 100%, 분할 트래픽 5 → 100%",
+        "detail": "Single / WithShadow / WithSplit 모드를 설정으로 바꾸며 지표로 일치를 확인",
+        "domain": "이상거래 카운터 저장소"
+      }
+    ],
+    "point": "사기 판정은 틀려도 느려도 돈이 샌다. **싸게 · 빠르게 · 무중단으로** 셋을 같이 잡은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "이상거래 카운터 저장소",
+      "problem": "수십억 레코드에서 인덱스가 먼저 메모리를 다 쓰고, 읽고-고쳐-쓰기가 이벤트마다 네 번 왕복한다",
+      "solution": "Aerospike 맵 스키마 · 원자 증가 · 그림자 읽기로 단계 전환",
+      "change": "노드당 비용 약 45~50% ↓, p99 읽기 지연 약 50% ↓",
+      "revenue": "결제 · 승차 사기를 실시간으로 막는 비용 ↓ — 금융 서비스의 손실을 줄인다",
+      "stream": "금융 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 레이크",
+      "problem": "Hive Metastore 가 중앙 장애점이 되고 질의 계획 시간이 파티션 수에 따라 늘어난다",
+      "solution": "가장 값진 표부터 Apache Iceberg 로 옮기고 CDC 로 운영 DB 변경을 흘린다",
+      "change": "내비게이션 데이터셋 질의 70초 → 6초, 운영 테이블 일일 S3 API 비용 95% ↓",
+      "revenue": "데이터 기반 비용 ↓ — 배달 · 이동 분석이 싸고 빨라진다",
+      "stream": "배달 (Deliveries)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "배차 실험·검증",
+      "problem": "배차 A/B 는 실제 승객 · 기사가 움직여 비싸고, 레버가 보상에 영향이 없는 것을 다 돌린 뒤에야 안다",
+      "solution": "배차 전 과정을 시뮬레이션(DispatchGym)으로 옮기고, 합승은 과거 예약 군집화로 먼저 가능성을 잰다",
+      "change": "데이터 과학자가 혼자 아이디어를 시험한다 · 합승 매칭 가능 비율 35~45% 확인",
+      "revenue": "배차 효율 ↑ → 같은 차로 더 많은 승차",
+      "stream": "모빌리티 (Mobility)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트가 말을 안 들을 것을 전제한다",
+      "problem": "에이전트에게 진짜 권한을 주는 순간 위험해진다",
+      "solution": "에이전트마다 네임스페이스 · 비밀은 프록시가 대신 쓰고 · 네트워크 기본 거부(Palana)",
+      "change": "에이전트를 실제 환경에 올릴 수 있게 된다",
+      "revenue": "사내 운영 자동화로 비용 ↓ (어느 사업에 얼마인지는 공개하지 않음)",
+      "stream": "배달 (Deliveries)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트보다 그 주위가 오래 걸린다",
+      "problem": "추론 루프는 한나절인데 운영용 껍데기(인증 · 비밀 · 추적)에 두 주가 든다",
+      "solution": "프로덕션 포장을 미리 싼 템플릿(LLM-Kit) + 모델 게이트웨이",
+      "change": "준비 시간 2주 이상 → 약 1시간",
+      "revenue": "에이전트를 내는 비용 ↓ (사업 효과 수치는 공개하지 않음)",
+      "stream": "배달 (Deliveries)",
+      "confidence": "inferred"
     }
   ]
 }

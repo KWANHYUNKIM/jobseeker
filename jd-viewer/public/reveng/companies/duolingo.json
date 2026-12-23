@@ -5,7 +5,7 @@
   "country": "US",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "duolingo.com",
   "one_liner": "언어를 게임처럼 파는 회사 — 무엇을 언제 다시 보여 줄지가 곧 제품이다",
   "business_model": "앱은 공짜로 두고 구독을 판다. 2025년 매출이 10억 3,760만 달러(+39%)이고 그중 약 86%가 구독이다. 나머지는 광고·인앱 구매·Duolingo English Test(어학 시험)에서 나온다. 2026년 2분기 매출은 2억 9,850만 달러, 일간 활성 사용자 5,870만 명(+23%), 유료 구독자 1,270만 명(+17%)이다.\n\n**무료 사용자가 압도적으로 많은 구조가 기술 요구를 정한다.** 5,870만 명이 매일 들어와 문제를 푸는데 그중 약 1,270만 명만 돈을 낸다. 그러면 한 사람당 계산 비용이 아주 작아야 하고, 동시에 그 사람이 내일 다시 와야 한다. 머무르게 하는 일이 곧 매출이라 다음에 무엇을 보여 줄지 고르는 일이 이 회사의 심장이다(재구성). 연구를 회사 이름으로 낸다는 점도 성격을 말해 준다 — 간격 반복 모델(2016, ACL), 제2언어 습득 모델링(2018, NAACL-HLT), 기계학습 기반 언어 평가(2020, TACL).\n\n도메인 셋을 제품(코스·시험·구독)으로 자르지 않고 **무엇을 자동으로 고르게 했느냐**로 잘랐다. 학습자에게 다음에 보여 줄 것을 모델이 고르고, 엔지니어가 쓸 도구를 플랫폼이 고르고, 테스트를 파이프라인이 쓴다. 셋 다 사람이 하던 선택을 기계로 옮긴 자리이고, 셋 다 그 뒤에 생긴 문제가 본론이다(재구성).",
@@ -131,7 +131,73 @@
       ],
       "features": [
         "when-and-what-are-two-models"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duolingo/birdbrain-what.webp",
+          "caption": "**Birdbrain 이 하는 일** — 이 학습자가 이 문제를 맞힐 확률을 예측해 레슨의 문제를 고른다",
+          "source": {
+            "title": "Learning how to help you learn: Introducing Birdbrain!",
+            "url": "https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/",
+            "publisher": "Duolingo Blog",
+            "date": "2020-10",
+            "summary": "학습자의 지식수준과 콘텐츠 난이도를 함께 배우는 모델. 단어별 개인화 시스템을 대체하지 않고 보완한다. 2020년 3월부터 적용해 그해 10월 기준 레슨의 20% 이상을 개인화했다."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/birdbrain-over-time.webp",
+          "caption": "**개인화된 레슨 비율의 변화** — 2020년 적용 뒤 레슨의 20% 넘게로 늘었다",
+          "source": {
+            "title": "Learning how to help you learn: Introducing Birdbrain!",
+            "url": "https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/",
+            "publisher": "Duolingo Blog",
+            "date": "2020-10",
+            "summary": "학습자의 지식수준과 콘텐츠 난이도를 함께 배우는 모델. 단어별 개인화 시스템을 대체하지 않고 보완한다. 2020년 3월부터 적용해 그해 10월 기준 레슨의 20% 이상을 개인화했다."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/adaptive-hard-challenge.webp",
+          "caption": "**어려운 문제 표시** — 레슨 도중 난이도를 올린 문제임을 학습자에게 알린다",
+          "source": {
+            "title": "Keeping you at the frontier of learning with adaptive lessons",
+            "url": "https://blog.duolingo.com/keeping-you-at-the-frontier-of-learning-with-adaptive-lessons/",
+            "publisher": "Duolingo Blog",
+            "date": "2026",
+            "summary": "레슨 도중 마지막 몇 문제의 난이도를 실시간으로 조정한다. 이미 배운 것 위에 새 내용을 얹는 스캐폴딩을 쓰고, 새 레슨·골드 스킬 복습·실수 연습 세 곳에 적용한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "단어 · 문제 카드와 학습자 응답 기록(맞음 · 틀림 · 시간) 테이블",
+          "간격 반복(FSRS 또는 반감기 회귀)으로 복습 시점 계산",
+          "학습자 실력 · 문제 난이도를 함께 추정하는 로지스틱 모델(IRT 1PL)",
+          "레슨마다 맞힐 확률이 목표(예: 70~85%)인 문제를 고르기",
+          "잔존율로 A/B 비교"
+        ],
+        "needs": [
+          "Python",
+          "PostgreSQL",
+          "FSRS 라이브러리",
+          "scikit-learn"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "산타토익이 AI 로 학습자에게 맞춘 문제를 골라 주고, 말해보카는 단어 복습 앱으로 듀오링고와 자주 비교된다. 소크라 AI 도 오답에 따라 다음 문제를 바꾸는 맞춤 학습 특허를 냈다.",
+          "examples": [
+            "산타토익",
+            "말해보카",
+            "소크라 AI"
+          ]
+        },
+        "decide": [
+          "목표 정답 확률",
+          "모델 재학습 주기",
+          "콜드 스타트(첫 사용자) 처리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트를 한 번 정의해 여러 곳에 태운다",
@@ -200,7 +266,71 @@
       ],
       "features": [
         "convenience-decides-adoption"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duolingo/slackbot-mcp-config.webp",
+          "caption": "**전: 중앙 MCP 설정 생성기** — 사람마다 자기 도구 설정을 내려받아 쓰던 단계",
+          "source": {
+            "title": "Triage, ship, debug—all from Slack",
+            "url": "https://blog.duolingo.com/aislackbot/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-05-20",
+            "summary": "Claude Agent SDK 와 Slack Bolt 로 만든 사내 에이전트. MCP 로 도구 200개 이상에 닿는다. 로컬 MCP → 중앙 설정 생성기 → HTTP MCP 서버를 거쳐 슬랙 앱에 이르렀다. 주간 활성 약 300명(직원 30%), 찬성률 약 80%."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/slackbot-architecture.webp",
+          "caption": "**DuolingoAI 슬랙 앱 구조** — Slack Bolt 와 Claude Agent SDK, MCP 로 사내 도구에 닿는다",
+          "source": {
+            "title": "Triage, ship, debug—all from Slack",
+            "url": "https://blog.duolingo.com/aislackbot/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-05-20",
+            "summary": "Claude Agent SDK 와 Slack Bolt 로 만든 사내 에이전트. MCP 로 도구 200개 이상에 닿는다. 로컬 MCP → 중앙 설정 생성기 → HTTP MCP 서버를 거쳐 슬랙 앱에 이르렀다. 주간 활성 약 300명(직원 30%), 찬성률 약 80%."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/slackbot-wau.webp",
+          "caption": "**주간 활성 사용자 추이** — 설정 없는 슬랙 앱으로 바꾼 뒤 사용이 늘었다",
+          "source": {
+            "title": "Triage, ship, debug—all from Slack",
+            "url": "https://blog.duolingo.com/aislackbot/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-05-20",
+            "summary": "Claude Agent SDK 와 Slack Bolt 로 만든 사내 에이전트. MCP 로 도구 200개 이상에 닿는다. 로컬 MCP → 중앙 설정 생성기 → HTTP MCP 서버를 거쳐 슬랙 앱에 이르렀다. 주간 활성 약 300명(직원 30%), 찬성률 약 80%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "에이전트 정의 파일(이름 · 프롬프트 · 도구 · 모델) 한 곳",
+          "Slack Bolt 앱에서 @멘션으로 에이전트 호출",
+          "MCP 서버 두세 개(문서 검색 · 이슈 트래커) 연결",
+          "역할별 도구 허용 목록",
+          "답마다 찬성 · 반대 버튼으로 품질 기록"
+        ],
+        "needs": [
+          "Claude Agent SDK",
+          "Slack Bolt",
+          "MCP",
+          "Temporal(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "우아한형제들이 AI 에이전트를 전사 30% 에 도입했다고 리인벤트 2025 에서 발표했고, 슬랙 AI 에이전트로 사내 IT 문의를 줄인 브런치 사례도 있다. 에이전트 하나를 정의해 여러 곳에 태우는 구조까지는 공개되지 않았다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "채널별 시스템 프롬프트",
+          "권한 경계 — 봇이 우회로가 되지 않게",
+          "로그 보관"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "테스트를 사람이 아니라 파이프라인이 쓴다",
@@ -254,7 +384,71 @@
       ],
       "features": [
         "pipeline-outruns-review"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duolingo/testgen-architecture.webp",
+          "caption": "**테스트 생성 파이프라인 구조** — 라벨 트리거 · 백필 · PR 생애주기를 Temporal 이 조율한다",
+          "source": {
+            "title": "How we built an automated unit test generation pipeline for iOS",
+            "url": "https://blog.duolingo.com/ai-ios-unit-test-generation-pipeline/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-06-24",
+            "summary": "Temporal 워크플로와 S3 상태 저장소로 Claude Code 를 굴려 iOS 단위 테스트를 생성한다. 17주간 PR 250개 병합, 테스트 코드 약 85,000줄. SwiftLint 실패율 13.6%, 리뷰가 병목, CI 자동 수정 에이전트가 프로덕션 파일을 고친 사고가 있었다."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/testgen-backfill.webp",
+          "caption": "**백필 워크플로** — Swift 파일에 점수를 매겨 걸러 테스트를 쓸 대상을 고른다",
+          "source": {
+            "title": "How we built an automated unit test generation pipeline for iOS",
+            "url": "https://blog.duolingo.com/ai-ios-unit-test-generation-pipeline/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-06-24",
+            "summary": "Temporal 워크플로와 S3 상태 저장소로 Claude Code 를 굴려 iOS 단위 테스트를 생성한다. 17주간 PR 250개 병합, 테스트 코드 약 85,000줄. SwiftLint 실패율 13.6%, 리뷰가 병목, CI 자동 수정 에이전트가 프로덕션 파일을 고친 사고가 있었다."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/testgen-merged.webp",
+          "caption": "**누적 병합 PR · 테스트 코드 줄 수** — 17주간 PR 250개, 약 85,000줄",
+          "source": {
+            "title": "How we built an automated unit test generation pipeline for iOS",
+            "url": "https://blog.duolingo.com/ai-ios-unit-test-generation-pipeline/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-06-24",
+            "summary": "Temporal 워크플로와 S3 상태 저장소로 Claude Code 를 굴려 iOS 단위 테스트를 생성한다. 17주간 PR 250개 병합, 테스트 코드 약 85,000줄. SwiftLint 실패율 13.6%, 리뷰가 병목, CI 자동 수정 에이전트가 프로덕션 파일을 고친 사고가 있었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "테스트 없는 파일을 점수(타입 · 커버리지 · 크기)로 고르는 스크립트",
+          "Claude Code 를 헤드리스로 돌려 테스트 작성 · 빌드 · 실행",
+          "통과하면 PR 을 열고 라벨 트리거로도 시작",
+          "린트를 PR 전에 돌리기",
+          "병합 · 거절 결과를 기록해 점수 가중치 조정"
+        ],
+        "needs": [
+          "Claude Code",
+          "GitHub Actions 또는 Temporal",
+          "macOS 러너(iOS)",
+          "XCTest · SwiftLint"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "파이프라인이 테스트 없는 파일을 골라 테스트를 쓰고 PR 을 여는 국내 공개 사례는 찾지 못했다. 누비콤 Nigel AI 는 산업 테스트 엔지니어용 AI 라 단위 테스트 자동 작성과는 다르다.",
+          "examples": [
+            "누비콤"
+          ]
+        },
+        "decide": [
+          "하루에 여는 PR 수 상한(리뷰 병목)",
+          "에이전트가 고칠 수 있는 파일 범위",
+          "점수 가중치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "한 판에서 가르칠 순간만 고른다",
@@ -293,7 +487,58 @@
       ],
       "features": [
         "key-moments-not-every-move"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duolingo/chess-brilliant-sacrifice.webp",
+          "caption": "**희생이 있는 '훌륭한 수'** — 비숍을 내주지만 이기는 수를 핵심 순간으로 짚는다",
+          "source": {
+            "title": "How we created Chess Game Review: What's a key moment?",
+            "url": "https://blog.duolingo.com/engineering-game-review/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-09-08",
+            "summary": "체스 게임 리뷰는 모든 수를 주석하는 대신 핵심 순간만 보여 준다 — 완벽하게 둘 필요 없이 상대보다 잘 두면 된다는 것을 보여 주려는 의도. 실수·블런더 판정은 센티폰 손실 대신 기대 승무패 E(WDL)의 변화로 한다. 센티폰은 체크메이트 값과 크게 이기거나 지는 국면에서 어긋나고(퀸을 룩과 폰으로 바꿔 확실히 이기는 수가 큰 손실로 보인다), E(WDL)은 그런 국면을 자동으로 1 근처로 눌러 준다. 엔진 센티폰을 시그모이드 곡선으로 E(WDL)로 되돌리고, 그 곡선을 사용자 수준에 따라 다르게 고른다(비숍 하나 앞선 그랜드마스터는 거의 이기지만 초보는 반반). 브릴리언트 수는 최선수 엔진이 아니라 사람 대국으로 학습해 사람의 수 확률을 예측하는 신경망(Maia 계열, 원 창작자를 채용해 자체 학습, 레이팅으로 매개변수화)으로 판정한다 — 좋은 수들의 확률 합이 작은데 찾았거나, 확률 낮은 좋은 수로 E(WDL)이 뛰었을 때. 대국 상대 Oscar 도 같은 모델 가족이다. 앞으로 신경 엔진이 충분히 좋아지면 사람이 이용하기 매우 어려운 실수를 실전적으로 좋은 수로 볼 수도 있다고 한다. 핵심 순간 외에 가르칠 만한 순간이 더 많다는 것, 좋고 나쁨 사이 회색 지대가 남은 과제다."
+          }
+        },
+        {
+          "src": "/reveng/img/duolingo/chess-brilliant-low-prob.webp",
+          "caption": "**사람이 찾기 어려운 수** — 사람 닮은 엔진이 낮은 확률로 본 좋은 수를 짚는다",
+          "source": {
+            "title": "How we created Chess Game Review: What's a key moment?",
+            "url": "https://blog.duolingo.com/engineering-game-review/",
+            "publisher": "Duolingo Blog",
+            "date": "2026-09-08",
+            "summary": "체스 게임 리뷰는 모든 수를 주석하는 대신 핵심 순간만 보여 준다 — 완벽하게 둘 필요 없이 상대보다 잘 두면 된다는 것을 보여 주려는 의도. 실수·블런더 판정은 센티폰 손실 대신 기대 승무패 E(WDL)의 변화로 한다. 센티폰은 체크메이트 값과 크게 이기거나 지는 국면에서 어긋나고(퀸을 룩과 폰으로 바꿔 확실히 이기는 수가 큰 손실로 보인다), E(WDL)은 그런 국면을 자동으로 1 근처로 눌러 준다. 엔진 센티폰을 시그모이드 곡선으로 E(WDL)로 되돌리고, 그 곡선을 사용자 수준에 따라 다르게 고른다(비숍 하나 앞선 그랜드마스터는 거의 이기지만 초보는 반반). 브릴리언트 수는 최선수 엔진이 아니라 사람 대국으로 학습해 사람의 수 확률을 예측하는 신경망(Maia 계열, 원 창작자를 채용해 자체 학습, 레이팅으로 매개변수화)으로 판정한다 — 좋은 수들의 확률 합이 작은데 찾았거나, 확률 낮은 좋은 수로 E(WDL)이 뛰었을 때. 대국 상대 Oscar 도 같은 모델 가족이다. 앞으로 신경 엔진이 충분히 좋아지면 사람이 이용하기 매우 어려운 실수를 실전적으로 좋은 수로 볼 수도 있다고 한다. 핵심 순간 외에 가르칠 만한 순간이 더 많다는 것, 좋고 나쁨 사이 회색 지대가 남은 과제다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Stockfish 로 수마다 센티폰 평가",
+          "시그모이드로 센티폰 → 기대 승률 변환, 수준별 기울기",
+          "승률 하락폭으로 실수 · 블런더 표시",
+          "한 판에서 상위 3개 핵심 순간만 보여 주기"
+        ],
+        "needs": [
+          "Stockfish",
+          "python-chess",
+          "Maia(선택)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "타이젬 바둑 앱이 AI 대국·분석을 제공하지만 대상이 체스가 아니라 바둑이고, 한 판에서 가르칠 순간만 골라 주는 기능은 확인하지 못했다.",
+          "examples": [
+            "타이젬"
+          ]
+        },
+        "decide": [
+          "수준별 곡선 값",
+          "핵심 순간 개수",
+          "'훌륭한 수' 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2257,6 +2502,317 @@
       "publisher": "Duolingo Blog",
       "date": "2026-09-08",
       "summary": "체스 게임 리뷰는 모든 수를 주석하는 대신 핵심 순간만 보여 준다 — 완벽하게 둘 필요 없이 상대보다 잘 두면 된다는 것을 보여 주려는 의도. 실수·블런더 판정은 센티폰 손실 대신 기대 승무패 E(WDL)의 변화로 한다. 센티폰은 체크메이트 값과 크게 이기거나 지는 국면에서 어긋나고(퀸을 룩과 폰으로 바꿔 확실히 이기는 수가 큰 손실로 보인다), E(WDL)은 그런 국면을 자동으로 1 근처로 눌러 준다. 엔진 센티폰을 시그모이드 곡선으로 E(WDL)로 되돌리고, 그 곡선을 사용자 수준에 따라 다르게 고른다(비숍 하나 앞선 그랜드마스터는 거의 이기지만 초보는 반반). 브릴리언트 수는 최선수 엔진이 아니라 사람 대국으로 학습해 사람의 수 확률을 예측하는 신경망(Maia 계열, 원 창작자를 채용해 자체 학습, 레이팅으로 매개변수화)으로 판정한다 — 좋은 수들의 확률 합이 작은데 찾았거나, 확률 낮은 좋은 수로 E(WDL)이 뛰었을 때. 대국 상대 Oscar 도 같은 모델 가족이다. 앞으로 신경 엔진이 충분히 좋아지면 사람이 이용하기 매우 어려운 실수를 실전적으로 좋은 수로 볼 수도 있다고 한다. 핵심 순간 외에 가르칠 만한 순간이 더 많다는 것, 좋고 나쁨 사이 회색 지대가 남은 과제다."
+    },
+    {
+      "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+      "url": "https://blog.duolingo.com/duolingo-max/",
+      "publisher": "Duolingo Blog",
+      "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "학습자와 문제 난이도를 함께 배우는 Birdbrain — 다음 문제 고르기",
+    "what": "하루 5억 개 넘는 응답으로 학습자의 숙련도와 문제의 난이도를 함께 추정해, 같은 레슨에서도 사람마다 너무 쉽지도 어렵지도 않은 문제를 고른다. 무료 사용자가 내일 다시 와야 구독으로 넘어오므로, 머무르게 하는 이 선택이 구독 매출에 가장 가까이 닿는다.",
+    "domain": "언제 무엇을 다시 보여 줄지 고른다",
+    "proof": [
+      {
+        "text": "2020년 3월 적용 뒤 그해 10월 기준 **레슨의 20% 이상**을 개인화했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Learning how to help you learn: Introducing Birdbrain!",
+            "url": "https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/",
+            "publisher": "Duolingo Blog",
+            "date": "2020-10",
+            "summary": "학습자의 지식수준과 콘텐츠 난이도를 함께 배우는 모델. 단어별 개인화 시스템을 대체하지 않고 보완한다. 2020년 3월부터 적용해 그해 10월 기준 레슨의 20% 이상을 개인화했다."
+          }
+        ]
+      },
+      {
+        "text": "매출의 **약 86%** 가 구독이다 — 다시 오게 만드는 일이 곧 매출",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Duolingo Q2 2026 shareholder letter",
+            "url": "https://investors.duolingo.com/",
+            "publisher": "Duolingo IR",
+            "date": "2026",
+            "summary": "2025년 매출 10억 3,760만 달러(+39%), 구독이 약 86%. 2026년 2분기 매출 2억 9,850만 달러, 일간 활성 사용자 5,870만 명(+23%), 유료 구독자 1,270만 명(+17%)."
+          }
+        ]
+      },
+      {
+        "text": "개인화로 잔존율 · 구독 전환이 **얼마나** 올랐는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "학습자 실력 · 문제 난이도를 한 모델로 동시에 추정",
+        "detail": "응답 하나가 개인 이력이자 문제 난이도 증거 (Birdbrain)",
+        "domain": "언제 무엇을 다시 보여 줄지 고른다"
+      },
+      {
+        "name": "언제 다시 보여 줄지는 간격 반복 모델로 따로",
+        "detail": "2016년 ACL 논문 — 회상 확률의 반감기를 학습",
+        "domain": "언제 무엇을 다시 보여 줄지 고른다"
+      },
+      {
+        "name": "레슨 도중 마지막 몇 문제 난이도를 실시간 조정",
+        "detail": "배운 것 위에 새 내용을 얹는 스캐폴딩",
+        "domain": "언제 무엇을 다시 보여 줄지 고른다"
+      },
+      {
+        "name": "수준별 승률(E(WDL))로 핵심 순간만 짚기",
+        "detail": "같은 '고르기' 사고를 체스 리뷰에도",
+        "domain": "한 판에서 가르칠 순간만 고른다"
+      }
+    ],
+    "point": "'언제'와 '무엇'을 **한 모델로 합치지 않고 따로** 풀어, 무료 사용자를 싸게 붙잡아 두는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "언제 무엇을 다시 보여 줄지 고른다",
+      "problem": "무료 사용자가 대부분이라 한 사람당 계산은 싸야 하고, 너무 쉽거나 어려우면 떠난다",
+      "solution": "Birdbrain 으로 사람마다 다음 문제를 고르고 간격 반복으로 복습 시점을 정한다",
+      "change": "레슨의 20% 이상 개인화 (2020년 10월)",
+      "revenue": "매일 다시 오는 사용자 → 구독 전환",
+      "stream": "구독 (Super · Max)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트를 한 번 정의해 여러 곳에 태운다",
+      "problem": "에이전트를 팀마다 만들면 인프라를 팀마다 다시 짓는다",
+      "solution": "AgentDefinition 레지스트리 + 슬랙 앱 · MCP 로 도구 200개 이상",
+      "change": "에이전트 하나 만드는 시간 몇 주 → 약 10분 · 직원 30% 주간 사용",
+      "revenue": "사내 생산성 (수익 직결 아님)",
+      "stream": "구독 (Super · Max)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "테스트를 사람이 아니라 파이프라인이 쓴다",
+      "problem": "테스트 없는 iOS 코드는 고치기 무섭다",
+      "solution": "Temporal 워크플로로 Claude Code 가 단위 테스트 PR 을 만든다",
+      "change": "17주간 PR 250개 · 테스트 약 85,000줄",
+      "revenue": "앱 품질 · 출시 속도 → 구독 유지",
+      "stream": "구독 (Super · Max)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "한 판에서 가르칠 순간만 고른다",
+      "problem": "모든 수를 주석하는 리뷰는 배우는 사람에게 정보 과잉",
+      "solution": "수준별 E(WDL) 로 실수를 가르고 핵심 순간만 짚는다",
+      "change": "한 판에서 배울 점이 분명해진다",
+      "revenue": "체스 코스 → 구독 가치",
+      "stream": "구독 (Super · Max)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "대화 기능은 OpenAI 의 GPT-4 를 빌려 쓰고, 무엇을 보여 줄지 고르는 Birdbrain 은 직접 만들었다 — 혼합형",
+    "agent": {
+      "type": "학습 대화 캐릭터(영상 통화 · 롤플레이)와 사내 업무 에이전트 플랫폼",
+      "loop": "학습: 사람이 쓴 시나리오와 첫 메시지 → GPT-4 대화 → 대화 뒤 정확도 · 복잡도 피드백. 사내: 에이전트 정의 등록 → Temporal 워크플로 → 제공사 SDK 실행 → MCP 도구 호출(활동) → 결과",
+      "harness": "자체(Temporal 기반 AgentWorkflow) 위에 Claude Agents SDK · Codex CLI · OpenAI Agents SDK 실행기",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+          "url": "https://blog.duolingo.com/duolingo-max/",
+          "publisher": "Duolingo Blog",
+          "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+        },
+        {
+          "title": "Making production-ready agents the default: building Duolingo's agent platform",
+          "url": "https://blog.duolingo.com/production-ready-ai-agent-platform/",
+          "publisher": "Duolingo Blog",
+          "summary": "팀마다 다시 짓던 에이전트 기반을 한 플랫폼으로 묶었다. 에이전트는 이름 · 소유자 · 시스템 프롬프트 · 모델(예: gpt-5.5) · MCP 서버 · 출력 형식으로 등록하고 Temporal 워크플로 AgentWorkflow 가 정의를 읽어 실행 환경을 준비하고 모델 제공사 SDK 로 돌린다. Claude Agents SDK · Codex CLI 에 이어 OpenAI Agents SDK 실행기를 붙였고, MCP 도구 호출이 Temporal 활동이 되며 사내 LLM 게이트웨이로 비용 · 사용량을 잰다.",
+          "date": "2026"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT-4",
+        "role": "Max 의 영상 통화 · 롤플레이 대화와 피드백",
+        "origin": "외부 모델(OpenAI 와 공동으로 다듬음)",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+            "url": "https://blog.duolingo.com/duolingo-max/",
+            "publisher": "Duolingo Blog",
+            "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+          }
+        ]
+      },
+      {
+        "name": "Birdbrain",
+        "role": "학습자 실력과 문제 난이도 추정, 다음 연습 고르기",
+        "origin": "자체 개발 기계학습 모델",
+        "kind": "own",
+        "provider": "Duolingo",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Learning how to help you learn: Introducing Birdbrain!",
+            "url": "https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/",
+            "publisher": "Duolingo Blog",
+            "summary": "Duolingo 가 직접 만든 기계학습 모델 Birdbrain 은 학습자가 얼마나 아는지와 문제마다의 난이도를 함께 추정해, 맞힐 확률을 예측하고 너무 쉽지도 어렵지도 않은 연습을 고르게 한다."
+          }
+        ]
+      },
+      {
+        "name": "gpt-5.5 등(에이전트마다 선택)",
+        "role": "사내 업무 에이전트",
+        "origin": "외부 모델, 사내 LLM 게이트웨이 경유",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Making production-ready agents the default: building Duolingo's agent platform",
+            "url": "https://blog.duolingo.com/production-ready-ai-agent-platform/",
+            "publisher": "Duolingo Blog",
+            "summary": "팀마다 다시 짓던 에이전트 기반을 한 플랫폼으로 묶었다. 에이전트는 이름 · 소유자 · 시스템 프롬프트 · 모델(예: gpt-5.5) · MCP 서버 · 출력 형식으로 등록하고 Temporal 워크플로 AgentWorkflow 가 정의를 읽어 실행 환경을 준비하고 모델 제공사 SDK 로 돌린다. Claude Agents SDK · Codex CLI 에 이어 OpenAI Agents SDK 실행기를 붙였고, MCP 도구 호출이 Temporal 활동이 되며 사내 LLM 게이트웨이로 비용 · 사용량을 잰다.",
+            "date": "2026"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "학습 순서를 고르는 모델은 자기 데이터로 직접 만들고, 자유 대화는 가장 좋은 외부 모델을 빌린다",
+      "시나리오 첫 문장은 사람이 써서 수준을 고정하고 모델은 그 뒤를 잇게 한다",
+      "에이전트는 정의와 실행을 갈라 모델 · 실행기를 바꿔도 부르는 쪽은 그대로 둔다"
+    ],
+    "money": {
+      "unit": "구독 등급 (Super 위의 Max)",
+      "price": [
+        {
+          "text": "AI 대화 기능은 Super 위의 상위 구독 Max 에 묶어 판다 — Max 가격은 이번에 연 페이지에 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ]
+        },
+        {
+          "text": "구독이 매출의 약 86% 이고 2025년 총매출은 10억 3,760만 달러, 유료 구독자는 1,270만 명이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Duolingo Q2 2026 shareholder letter",
+              "url": "https://investors.duolingo.com/",
+              "publisher": "Duolingo IR",
+              "date": "2026",
+              "summary": "2025년 매출 10억 3,760만 달러(+39%), 구독이 약 86%. 2026년 2분기 매출 2억 9,850만 달러, 일간 활성 사용자 5,870만 명(+23%), 유료 구독자 1,270만 명(+17%)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPT-4 호출 비용(대화 한 번마다)",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "시나리오 작성과 생성 결과 검토 인력",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ]
+        },
+        {
+          "text": "사내 에이전트의 모델 사용량 — 게이트웨이로 추적",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Making production-ready agents the default: building Duolingo's agent platform",
+              "url": "https://blog.duolingo.com/production-ready-ai-agent-platform/",
+              "publisher": "Duolingo Blog",
+              "summary": "팀마다 다시 짓던 에이전트 기반을 한 플랫폼으로 묶었다. 에이전트는 이름 · 소유자 · 시스템 프롬프트 · 모델(예: gpt-5.5) · MCP 서버 · 출력 형식으로 등록하고 Temporal 워크플로 AgentWorkflow 가 정의를 읽어 실행 환경을 준비하고 모델 제공사 SDK 로 돌린다. Claude Agents SDK · Codex CLI 에 이어 OpenAI Agents SDK 실행기를 붙였고, MCP 도구 호출이 Temporal 활동이 되며 사내 LLM 게이트웨이로 비용 · 사용량을 잰다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "margin": "대화 한 번마다 외부 모델 비용이 드는 기능을 무료가 아니라 상위 구독에만 열어 원가를 가격으로 덮는다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 기본 학습은 무료 · 광고로, 모델 비용이 드는 대화는 상위 등급으로 묶는다(사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "사람이 시나리오와 첫 메시지를 쓰고 → 모델이 대화를 잇고 → 생성 결과를 사람이 계속 검토하고 → 학습자 신고로 오류를 모은다",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "시나리오 작성",
+          "what": "교과 전문가가 학습자 위치에 맞는 시나리오와 첫 메시지, 대화 방향을 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ]
+        },
+        {
+          "name": "모델 대화",
+          "what": "GPT-4 가 대화를 잇고 끝나면 피드백을 준다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ]
+        },
+        {
+          "name": "검토",
+          "what": "생성된 답의 사실성과 말투를 사람이 계속 검토한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ],
+          "gate": "사람 검토"
+        },
+        {
+          "name": "신고",
+          "what": "학습자가 틀린 답을 길게 눌러 신고한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Duolingo Max, a learning experience powered by GPT-4",
+              "url": "https://blog.duolingo.com/duolingo-max/",
+              "publisher": "Duolingo Blog",
+              "summary": "Super 위 구독 등급 Duolingo Max 를 소개한다. 영상 통화(Video Call)와 롤플레이(Roleplay)를 OpenAI 의 GPT-4 로 돌리고 몇 달 동안 OpenAI 와 함께 다듬었다고 적는다. 롤플레이 시나리오와 첫 메시지는 사람이 쓰고 모델이 대화를 어디로 끌지 지시하며, 생성된 답을 계속 검토한다. 학습자가 오류를 신고할 수 있다."
+            }
+          ]
+        }
+      ],
+      "people": "무엇을 가르칠지는 사람이, 대화 생성은 모델이 맡는다."
+    }
+  }
 }

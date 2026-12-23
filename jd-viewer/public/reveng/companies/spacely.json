@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "spacely.co.jp",
   "one_liner": "부동산 · 주택용 360° VR 을 클라우드로 만드는 SaaS — 파노라마를 큐브맵으로 바꾸는 잡을 Lambda 로 옮겨 약 4 배, 수백만 행 이미지 테이블을 멈추지 않고 바꾸고, 빈방 사진으로 가구 지우기 AI 를 학습시킨다",
   "business_model": "スペースリー 는 **공간 데이터 활용 플랫폼 '스페이스리'** — 360° 파노라마 사진이나 3D CG 를 클라우드에 올리기만 하면 **VR 콘텐츠를 자동으로 만드는 클라우드 소프트웨어** — 를 판다(회사 사이트). 주력은 **부동산 VR**(임대 관리 · 임대 중개 · 매매 중개 · 신축 분양)과 **주택 VR**(가상 전시장)이고 **연수 VR** 도 있다. 이용자 1 만 이상, 서비스 계속률 99% 를 내세우고, 요금 페이지가 따로 있는 **구독형**으로 읽힌다. 차별 기능은 VR 위에 CG 가구를 놓는 **버추얼 홈 스테이징**(AI 자동 배치), 파노라마에서 벽 · 바닥 치수를 재는 **AI 사이즈 추정**, 공유한 VR 을 고객이 언제 어디를 얼마나 봤는지 아는 **추객 URL · 시선 분석**, **VR 웹 회의**, 밝기 보정 · 차량 번호 흐림 같은 **AI 자동 보정**, 그리고 **촬영 대행(3,500 엔~) · CG 제작 대행(45,000 엔~)**.\n\n기술 블로그는 셋을 보여 준다. 업로드된 360° 사진을 플레이어가 그리는 6 면 **큐브맵**으로 바꾸는 CPU 집약 잡이 공용 Sidekiq 워커를 막던 것을 **Lambda** 로 떼어 낸 것, 커져 가는 **이미지 테이블**(수백만 · 1,000 만 행 넘는)을 점검 시간 없이 통합하고, 'LOCK=NONE' 인데도 본번이 멈춘 뒤 **gh-ost** 로 옮긴 것, 그리고 보유한 **빈방 사진**을 뒤집어 학습 데이터로 쓴 **가구 지우기 인페인팅 AI**.",
@@ -90,7 +90,84 @@
       ],
       "features": [
         "cubemap-sidekiq-to-lambda"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spacely/cubemap-old-sidekiq.webp",
+          "caption": "**전: Sidekiq 워커가 직접 변환** — CPU 를 먹는 krpano 변환과 S3 업로드를 한 워커가 맡았다",
+          "source": {
+            "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+            "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+            "publisher": "スペースリー",
+            "date": "2026-06-10",
+            "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/cubemap-lambda-fanout.webp",
+          "caption": "**후: Sidekiq 은 조율만** — presigned URL 을 만들어 Lambda 를 부르고 이미지는 S3 와 Lambda 사이로만 흐른다",
+          "source": {
+            "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+            "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+            "publisher": "スペースリー",
+            "date": "2026-06-10",
+            "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/cubemap-lambda-routing.webp",
+          "caption": "**픽셀 수로 배분** — 같은 핸들러를 메모리만 다른 Lambda 셋(2048 · 3072 · 4096 MB)으로 보낸다",
+          "source": {
+            "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+            "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+            "publisher": "スペースリー",
+            "date": "2026-06-10",
+            "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/cubemap-benchmark.webp",
+          "caption": "**메모리 대 변환 시간** — 2048 MB 를 넘으면 메모리를 늘려도 빨라지지 않는다",
+          "source": {
+            "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+            "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+            "publisher": "スペースリー",
+            "date": "2026-06-10",
+            "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 에 정거원통 JPEG 가 올라오면 이벤트로 Lambda 를 부른다",
+          "py360convert 로 6 면 큐브맵을 만들어 S3 에 저장",
+          "웹 플레이어(Pannellum 또는 three.js)가 큐브맵을 그린다",
+          "메모리 크기별 변환 시간을 재 적정 메모리를 고른다"
+        ],
+        "needs": [
+          "AWS Lambda",
+          "S3",
+          "Python",
+          "py360convert",
+          "Pannellum 또는 three.js"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "네이버페이 부동산 VR 매물·단지투어, 직방 VR 홈투어, 다방 VR 매물이 360° 매물 둘러보기를 제공한다. 큐브맵 변환을 서버리스로 옮긴 공개 글은 못 찾았다.",
+          "examples": [
+            "네이버페이 부동산",
+            "직방",
+            "다방"
+          ]
+        },
+        "decide": [
+          "큰 파노라마(1 억 픽셀 근처)의 메모리 상한",
+          "큐브맵 면 해상도 · JPEG 품질",
+          "실패 시 재시도와 사용자 알림"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "자라는 이미지 테이블을 멈추지 않고 바꾼다 — 테이블 통합과 온라인 스키마 변경",
@@ -129,7 +206,82 @@
       ],
       "features": [
         "gh-ost-on-aurora-online-schema-change"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spacely/image-table-before.jpg",
+          "caption": "**전: 용도별 테이블** — 실내 · 외관 이미지 테이블이 따로라 업로드 뒤 용도를 못 바꾼다",
+          "source": {
+            "title": "150万レコードを持つ画像テーブルの移行",
+            "url": "https://tech.spacely.co.jp/entry/2023/07/06/103342",
+            "publisher": "スペースリー",
+            "date": "2023-07-06",
+            "summary": "용도별로 나뉜 내관 · 외관 이미지 테이블을 category 칼럼 하나의 테이블로 통합 — 150 만 건, 점검 시간 없음, 새 기능 출시일 고정, 새 썸네일 크기 필요. Rake 태스크(CarrierWave 로 썸네일 동시 생성 · 모델 검증 · 병렬) vs AWS Batch + MySQL 직접 복사 → Rake. ID 범위 인자로 병렬 · 옛 테이블에 새 ID 기록 · 독립 서버에서 최대 4 프로세스 약 2 주, 출시 전후 차분 재복사, 건수 검증."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/image-table-after.jpg",
+          "caption": "**후: 한 테이블 + category 칸** — 이미지마다 용도를 바꿀 수 있다",
+          "source": {
+            "title": "150万レコードを持つ画像テーブルの移行",
+            "url": "https://tech.spacely.co.jp/entry/2023/07/06/103342",
+            "publisher": "スペースリー",
+            "date": "2023-07-06",
+            "summary": "용도별로 나뉜 내관 · 외관 이미지 테이블을 category 칼럼 하나의 테이블로 통합 — 150 만 건, 점검 시간 없음, 새 기능 출시일 고정, 새 썸네일 크기 필요. Rake 태스크(CarrierWave 로 썸네일 동시 생성 · 모델 검증 · 병렬) vs AWS Batch + MySQL 직접 복사 → Rake. ID 범위 인자로 병렬 · 옛 테이블에 새 ID 기록 · 독립 서버에서 최대 4 프로세스 약 2 주, 출시 전후 차분 재복사, 건수 검증."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/mdl-lock-queue.webp",
+          "caption": "**LOCK=NONE 의 함정** — 배타 메타데이터 락을 기다리는 ALTER 뒤에 평범한 SELECT · UPDATE 까지 줄 선다",
+          "source": {
+            "title": "Rails × Aurora MySQL に gh-ost を導入する ― LOCK=NONE では守れなかった本番と、Aurora で踏んだ壁",
+            "url": "https://tech.spacely.co.jp/entry/2026/09/02/134816",
+            "publisher": "スペースリー",
+            "date": "2026-09-02",
+            "summary": "수백만 행 이미지 테이블 · 1,000 만 행 넘는 테이블. 2026-01 ALGORITHM=INPLACE, LOCK=NONE 을 명시한 ALTER 와 Rails 표준 메서드 ALTER 가 두 번 모두 본번에서 약 1 분간 테이블이 '없는 것' 으로 다뤄지는 오류 — LOCK=NONE 은 DML 병행만 허용하고 DDL 전후의 배타 메타데이터 락은 못 피한다. 테이블 재구축 변경은 gh-ost 로, Aurora 의 벽: IAM DB 인증 불가 · binlog retention hours 를 Terraform 으로 관리 못 함 · 다른 DB 에서의 외래 키로 gh-ost 정지. INSTANT 와 구분 · strong_migrations 두 겹 · 릴리스 흐름 조정."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/schema-change-decision.webp",
+          "caption": "**어떤 변경을 무엇으로** — INSTANT 가능하면 INSTANT, 10 만 행이 넘는 큰 테이블은 gh-ost",
+          "source": {
+            "title": "Rails × Aurora MySQL に gh-ost を導入する ― LOCK=NONE では守れなかった本番と、Aurora で踏んだ壁",
+            "url": "https://tech.spacely.co.jp/entry/2026/09/02/134816",
+            "publisher": "スペースリー",
+            "date": "2026-09-02",
+            "summary": "수백만 행 이미지 테이블 · 1,000 만 행 넘는 테이블. 2026-01 ALGORITHM=INPLACE, LOCK=NONE 을 명시한 ALTER 와 Rails 표준 메서드 ALTER 가 두 번 모두 본번에서 약 1 분간 테이블이 '없는 것' 으로 다뤄지는 오류 — LOCK=NONE 은 DML 병행만 허용하고 DDL 전후의 배타 메타데이터 락은 못 피한다. 테이블 재구축 변경은 gh-ost 로, Aurora 의 벽: IAM DB 인증 불가 · binlog retention hours 를 Terraform 으로 관리 못 함 · 다른 DB 에서의 외래 키로 gh-ost 정지. INSTANT 와 구분 · strong_migrations 두 겹 · 릴리스 흐름 조정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "strong_migrations 를 CI 에 넣어 위험한 마이그레이션을 막는다",
+          "INSTANT 가능한 변경인지 먼저 판정하는 체크리스트",
+          "10 만 행 이상 테이블은 gh-ost 로, 스테이징에서 한 번 리허설",
+          "통합이 필요하면 새 테이블에 병렬 복사 + 행 수 · 해시 검증"
+        ],
+        "needs": [
+          "Rails",
+          "MySQL(Aurora)",
+          "gh-ost",
+          "strong_migrations"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "센드버드가 대형 테이블 온라인 스키마 변경 도구 SB-OSC 를 공개했고, 당근 기술블로그에 Aurora MySQL 인덱스 DDL 이 Reader 버퍼풀에 주는 영향을 다룬 글이 있다.",
+          "examples": [
+            "센드버드",
+            "당근"
+          ]
+        },
+        "decide": [
+          "gh-ost 의 cut-over 시점과 스로틀 기준",
+          "외래 키가 있는 테이블 처리",
+          "큰 테이블 기준 행 수"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사는 사람의 가구를 지워 빈방을 보여 준다 — 인페인팅 AI",
@@ -153,7 +305,69 @@
       ],
       "features": [
         "furniture-removal-inpainting"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/spacely/inpaint-reverse-data.webp",
+          "caption": "**거꾸로 만든 학습 데이터** — 빈방 사진에 마스크를 씌우고 가구를 합성해 \"정답 빈방\" 을 확실히 안다",
+          "source": {
+            "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+            "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+            "publisher": "スペースリー",
+            "date": "2025-12-03",
+            "summary": "연구개발팀 — 거주 중인 방 사진에서 가구를 지워 공간 본래 모습을 보이는 기능. Stable Diffusion 인페인팅은 지우기에 약해 환각(없는 가구 생성) · 바닥/벽 불연속. 보유한 빈방 사진에 CG 가구를 합성해 '정답 빈방' 을 아는 역방향 데이터 10 만 장 이상, 일부러 부정확한 마스크로 견고성. 가구 세그멘테이션 자동 검출 · 마스크 미세 조정 · 결과 여러 개 비교."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/inpaint-result-1.webp",
+          "caption": "**결과** — 빨간 마스크의 가구를 지우고 벽 · 바닥을 이어 그린 빈방",
+          "source": {
+            "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+            "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+            "publisher": "スペースリー",
+            "date": "2025-12-03",
+            "summary": "연구개발팀 — 거주 중인 방 사진에서 가구를 지워 공간 본래 모습을 보이는 기능. Stable Diffusion 인페인팅은 지우기에 약해 환각(없는 가구 생성) · 바닥/벽 불연속. 보유한 빈방 사진에 CG 가구를 합성해 '정답 빈방' 을 아는 역방향 데이터 10 만 장 이상, 일부러 부정확한 마스크로 견고성. 가구 세그멘테이션 자동 검출 · 마스크 미세 조정 · 결과 여러 개 비교."
+          }
+        },
+        {
+          "src": "/reveng/img/spacely/inpaint-demo-ui.webp",
+          "caption": "**데모 화면** — 가구 자동 검출(auto segment)로 마스크를 만들고 프롬프트로 인페인팅한다",
+          "source": {
+            "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+            "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+            "publisher": "スペースリー",
+            "date": "2025-12-03",
+            "summary": "연구개발팀 — 거주 중인 방 사진에서 가구를 지워 공간 본래 모습을 보이는 기능. Stable Diffusion 인페인팅은 지우기에 약해 환각(없는 가구 생성) · 바닥/벽 불연속. 보유한 빈방 사진에 CG 가구를 합성해 '정답 빈방' 을 아는 역방향 데이터 10 만 장 이상, 일부러 부정확한 마스크로 견고성. 가구 세그멘테이션 자동 검출 · 마스크 미세 조정 · 결과 여러 개 비교."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "빈방 사진 수백 장 + 가구 PNG 합성으로 (가구 있음, 빈방) 쌍 만들기",
+          "일부러 거칠게 만든 마스크를 섞는다",
+          "Stable Diffusion inpainting 모델을 LoRA 로 파인튜닝",
+          "브러시로 마스크를 그리는 Gradio 데모"
+        ],
+        "needs": [
+          "Python",
+          "diffusers",
+          "PyTorch",
+          "GPU(클라우드)",
+          "Gradio"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "'가구 지우기·AI 홈스테이징'으로 세 번 찾았지만 해외 도구(Homestyler 등)와 개인 블로그 활용 글뿐, 매물 사진에서 가구를 지우는 국내 서비스는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "합성 가구 데이터의 출처 · 라이선스",
+          "가구 자동 검출 모델을 쓸지",
+          "결과에 \"가공 이미지\" 표시 — 부동산 광고 규정"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1247,6 +1461,294 @@
       "publisher": "スペースリー",
       "summary": "EC2 에서 ECS on Fargate 로 옮겨 운영 · 장애 대응이 쉬워졌다.",
       "date": "2026-01-23"
+    }
+  ],
+  "ai_build": {
+    "summary": "가구 지우기는 Stable Diffusion 인페인팅을 자기 공간 데이터 10만 장으로 파인튜닝했고, 가구 검출은 자체 세그멘테이션 모델이 한다 — 오픈 모델을 다듬고 일부는 직접 만든 혼합형.",
+    "agent": {
+      "type": "에이전트가 아니라 이미지 생성 · 검출 기능(가구 지우기 등)",
+      "loop": "사용자가 360° 사진을 올림 → 자체 세그멘테이션 모델이 가구를 자동 검출(또는 사용자가 넉넉한 마스크 지정) → 파인튜닝한 인페인팅 모델이 빈방을 그림 → 여러 결과를 비교해 고름",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+          "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+          "publisher": "スペースリー テックブログ",
+          "date": "2025-12-03",
+          "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Stable Diffusion Inpainting (파인튜닝)",
+        "role": "가구 지우기 — 빈방 생성",
+        "origin": "오픈 모델을 자사 공간 데이터 10만 장 넘는 역방향 쌍과 일부러 엉성한 마스크로 파인튜닝",
+        "kind": "tuned",
+        "provider": "Stability AI 기반 · 스페이스리",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+            "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+            "publisher": "スペースリー テックブログ",
+            "date": "2025-12-03",
+            "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+          }
+        ]
+      },
+      {
+        "name": "가구 세그멘테이션 모델",
+        "role": "가구 자동 검출",
+        "origin": "자체 모델",
+        "kind": "own",
+        "provider": "스페이스리",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+            "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+            "publisher": "スペースリー テックブログ",
+            "date": "2025-12-03",
+            "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+          }
+        ]
+      },
+      {
+        "name": "AI 자동 배치 · 사이즈 추정 · 자동 보정(모델 비공개)",
+        "role": "버추얼 홈 스테이징 등 부가 기능",
+        "origin": "회사 사이트가 기능 이름만 적는다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "360°パノラマVRなら「スペースリー」",
+            "url": "https://spacely.co.jp/",
+            "publisher": "スペースリー",
+            "summary": "공간 데이터 활용 플랫폼 — 360° VR 콘텐츠를 누구나 클라우드로 제작 · 편집(파노라마 사진 · 3D CG 업로드 → VR 자동 생성, 약 30 분). 부동산 VR · 주택 VR · 연수 VR. 이용자 1 만 2 천 ~ 1 만 5 천 이상(페이지 안에서 수치가 다르다), 서비스 계속률 99%. 기능: 버추얼 홈 스테이징(CG 가구 · AI 자동 배치) · AI 사이즈 추정 · 추객 URL · 시선 분석 · VR 웹 회의 · AI 자동 보정/차량 번호 흐림 · 촬영 대행 3,500 엔~ · CG 제작 대행 45,000 엔~. 요금 페이지 있음."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 정답 쌍을 거꾸로 만든다",
+      "실제 사용자 마스크처럼 일부러 엉성한 마스크로 학습해 견고하게 한다",
+      "추론 때는 마스크를 넉넉하게 잡게 안내한다"
+    ],
+    "money": {
+      "unit": "VR 클라우드 구독 + 제작 대행",
+      "price": [
+        {
+          "text": "VR 클라우드 구독 — 요금 페이지가 있지만 금액은 이번에 읽지 못했다. AI 기능을 따로 파는지는 확인하지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "360°パノラマVRなら「スペースリー」",
+              "url": "https://spacely.co.jp/",
+              "publisher": "スペースリー",
+              "summary": "공간 데이터 활용 플랫폼 — 360° VR 콘텐츠를 누구나 클라우드로 제작 · 편집(파노라마 사진 · 3D CG 업로드 → VR 자동 생성, 약 30 분). 부동산 VR · 주택 VR · 연수 VR. 이용자 1 만 2 천 ~ 1 만 5 천 이상(페이지 안에서 수치가 다르다), 서비스 계속률 99%. 기능: 버추얼 홈 스테이징(CG 가구 · AI 자동 배치) · AI 사이즈 추정 · 추객 URL · 시선 분석 · VR 웹 회의 · AI 자동 보정/차량 번호 흐림 · 촬영 대행 3,500 엔~ · CG 제작 대행 45,000 엔~. 요금 페이지 있음."
+            },
+            {
+              "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+              "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+              "publisher": "スペースリー",
+              "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배.",
+              "date": "2026-06-10"
+            }
+          ]
+        },
+        {
+          "text": "촬영 대행 3,500엔부터, CG 제작 대행 45,000엔부터.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "360°パノラマVRなら「スペースリー」",
+              "url": "https://spacely.co.jp/",
+              "publisher": "スペースリー",
+              "summary": "공간 데이터 활용 플랫폼 — 360° VR 콘텐츠를 누구나 클라우드로 제작 · 편집(파노라마 사진 · 3D CG 업로드 → VR 자동 생성, 약 30 분). 부동산 VR · 주택 VR · 연수 VR. 이용자 1 만 2 천 ~ 1 만 5 천 이상(페이지 안에서 수치가 다르다), 서비스 계속률 99%. 기능: 버추얼 홈 스테이징(CG 가구 · AI 자동 배치) · AI 사이즈 추정 · 추객 URL · 시선 분석 · VR 웹 회의 · AI 자동 보정/차량 번호 흐림 · 촬영 대행 3,500 엔~ · CG 제작 대행 45,000 엔~. 요금 페이지 있음."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "파인튜닝 · 추론 GPU",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "학습 데이터 — 빈방 사진과 CG 가구 합성 10만 장 넘게",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+              "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+              "publisher": "スペースリー テックブログ",
+              "date": "2025-12-03",
+              "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+            }
+          ]
+        }
+      ],
+      "margin": "가구 지우기가 사람이 하던 CG 수정 · 촬영 대행 일을 대신하면 대행 값보다 싸게 같은 결과를 낼 수 있다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "구독에 넣거나 장당 과금으로, 사람 CG 대행(45,000엔부터)보다 싸게"
+      ]
+    },
+    "process": {
+      "summary": "데이터를 거꾸로 만들고(빈방 + CG 가구) → 엉성한 마스크를 섞어 → 인페인팅 모델을 파인튜닝하고 → 자동 검출과 여러 결과 비교로 사용자를 돕는다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "데이터 만들기",
+          "what": "빈방 사진에 CG 가구를 얹어 10만 장 넘는 정답 쌍",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+              "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+              "publisher": "スペースリー テックブログ",
+              "date": "2025-12-03",
+              "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+            }
+          ]
+        },
+        {
+          "name": "마스크 생성",
+          "what": "실제 사용자 조작을 흉내 낸 부정확한 마스크",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+              "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+              "publisher": "スペースリー テックブログ",
+              "date": "2025-12-03",
+              "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+            }
+          ]
+        },
+        {
+          "name": "파인튜닝",
+          "what": "Stable Diffusion 인페인팅을 자사 데이터로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+              "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+              "publisher": "スペースリー テックブログ",
+              "date": "2025-12-03",
+              "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+            }
+          ]
+        },
+        {
+          "name": "사용자 보조",
+          "what": "자동 가구 검출 · 큰 마스크 권장 · 결과 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stable Diffusion Inpaintingを活用した家具消し機能の開発",
+              "url": "https://tech.spacely.co.jp/entry/2025/12/03/121913",
+              "publisher": "スペースリー テックブログ",
+              "date": "2025-12-03",
+              "summary": "가구 지우기 서비스 개발기. 일반 Stable Diffusion 은 더하기는 잘하지만 자연스럽게 비우기는 못해, 회사가 가진 공간 데이터로 파인튜닝했다. 빈방 사진에 CG 가구를 얹어 \"가구 있음 → 없음\" 쌍을 만든 10만 장 넘는 데이터와 일부러 엉성한 마스크로 학습했다. 자체 가구 세그멘테이션 모델로 가구를 자동 검출하고, 큰 마스크를 권한다."
+            }
+          ]
+        }
+      ],
+      "people": "연구개발 팀이 데이터와 모델을 만들고, 사용자는 마스크를 고르고 결과를 고른다."
+    }
+  },
+  "signature": {
+    "name": "올리기만 하면 VR 이 되는 큐브맵 변환 (Sidekiq → Lambda)",
+    "what": "업로드한 정거원통 360° 사진을 플레이어가 그리는 6 면 큐브맵으로 바꾸는 변환이다. 하루 수천 번, 업로드 과정에서 돌아 속도가 곧 사용자 경험이고, \"올리기만 하면 VR\" 이 이 회사가 파는 구독의 몸통이라 돈에 가장 가까이 닿아 있다(재구성).",
+    "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로",
+    "proof": [
+      {
+        "text": "변환을 Lambda 로 옮겨 **엔드투엔드 약 4 배** 빨라졌고 다른 잡과 격리됐다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Sidekiq から Lambda へ：360°キューブマップ生成を約4倍高速化した話",
+            "url": "https://tech.spacely.co.jp/entry/2026/06/10/163831",
+            "publisher": "スペースリー",
+            "date": "2026-06-10",
+            "summary": "사용자가 올린 정거원통(equirectangular) 360° 사진을 6 면 큐브맵으로 변환 — 파노라마 플레이어가 실제로 그리는 것. 하루 수천 번, 업로드 과정에서 실행. 옛 CreateCubeMapJob 은 krpano 1.1x(2019)를 Sidekiq 워커에서 — 프로젝트당 파노라마 최대 50 장, 몰리면 다른 잡까지 느려짐, 5-10 초 ~ 혼잡 시 최대 2 분. Lambda 로 옮겨 엔드투엔드 약 4 배."
+          }
+        ]
+      },
+      {
+        "text": "회사는 **이용자 1 만 이상 · 서비스 계속률 99%** 를 내세운다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "360°パノラマVRなら「スペースリー」",
+            "url": "https://spacely.co.jp/",
+            "publisher": "スペースリー",
+            "date": "",
+            "summary": "공간 데이터 활용 플랫폼 — 360° VR 콘텐츠를 누구나 클라우드로 제작 · 편집(파노라마 사진 · 3D CG 업로드 → VR 자동 생성, 약 30 분). 부동산 VR · 주택 VR · 연수 VR. 이용자 1 만 2 천 ~ 1 만 5 천 이상(페이지 안에서 수치가 다르다), 서비스 계속률 99%. 기능: 버추얼 홈 스테이징(CG 가구 · AI 자동 배치) · AI 사이즈 추정 · 추객 URL · 시선 분석 · VR 웹 회의 · AI 자동 보정/차량 번호 흐림 · 촬영 대행 3,500 엔~ · CG 제작 대행 45,000 엔~. 요금 페이지 있음."
+          }
+        ]
+      },
+      {
+        "text": "변환이 빨라져 계속률 · 계약이 **얼마나** 달라졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "CPU 를 먹는 변환을 공용 워커에서 떼어 Lambda 로",
+        "detail": "50 장 일괄 업로드가 다른 잡을 느리게 하지 않는다",
+        "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로"
+      },
+      {
+        "name": "Sidekiq 은 조율만, 이미지는 S3 ↔ Lambda 직통",
+        "detail": "presigned GET · PUT 으로 워커를 거치지 않는다",
+        "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로"
+      },
+      {
+        "name": "픽셀 수로 메모리가 다른 Lambda 셋에 배분",
+        "detail": "같은 핸들러 코드, 2048 MB 뒤로는 메모리를 늘려도 빨라지지 않는다",
+        "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로"
+      },
+      {
+        "name": "회사 단위 피처 플래그로 단계 출시",
+        "detail": "카나리 비율이 아니라 기업별로 새 경로를 켠다",
+        "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로"
+      }
+    ],
+    "point": "라이브러리를 바꾸는 것보다 **무거운 잡을 격리**한 것이 효과였다 — 벤치마크로 그걸 먼저 확인한 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "업로드한 360° 사진을 곧바로 둘러볼 수 있게 — 큐브맵 변환을 Sidekiq 에서 Lambda 로",
+      "problem": "공용 Sidekiq 에서 변환이 5-10 초에서 최대 2 분까지 흔들린다",
+      "solution": "큐브맵 변환을 Lambda 로 격리, 픽셀 수별 메모리 배분",
+      "change": "엔드투엔드 약 4 배 빨라짐",
+      "revenue": "올리자마자 VR 을 보여 줘 구독 유지",
+      "stream": "VR 클라우드 구독(부동산 · 주택 · 연수)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "자라는 이미지 테이블을 멈추지 않고 바꾼다 — 테이블 통합과 온라인 스키마 변경",
+      "problem": "용도별로 나뉜 이미지 테이블이 1,000 만 행을 넘고, 큰 ALTER 가 LOCK=NONE 으로도 장애를 낸다",
+      "solution": "테이블 통합(병렬 복사) · gh-ost 와 INSTANT 구분 · strong_migrations",
+      "change": "점검 없이 통합, MDL 로 인한 약 1 분 장애 제거",
+      "revenue": "서비스 멈춤 없이 기능 추가 → 구독 유지",
+      "stream": "VR 클라우드 구독(부동산 · 주택 · 연수)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "사는 사람의 가구를 지워 빈방을 보여 준다 — 인페인팅 AI",
+      "problem": "거주 중인 방은 가구 때문에 넓이를 알기 어렵다",
+      "solution": "역방향 합성 데이터 10 만 장 이상으로 파인튜닝한 Stable Diffusion 인페인팅",
+      "change": "가구 없는 빈방 사진을 만든다",
+      "revenue": "차별 기능으로 부동산 회사의 구독 이유를 더한다",
+      "stream": "VR 클라우드 구독(부동산 · 주택 · 연수)",
+      "confidence": "inferred"
     }
   ]
 }

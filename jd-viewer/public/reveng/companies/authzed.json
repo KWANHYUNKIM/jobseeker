@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "authzed.com",
   "one_liner": "구글 잔지바 계열의 권한 시스템을 오픈소스로 만들어 파는 회사 — 누가 무엇을 할 수 있는지를 서비스마다 따로 묻지 않게 한다",
   "business_model": "핵심 엔진(SpiceDB)은 아파치 2.0 으로 공짜다. 파는 것은 그것을 대신 굴려 주는 일 — 관리형 클라우드는 자원 기반 종량제로 **시간당 2달러부터** 권한 시스템을 띄울 수 있다고 적고, 자체 호스팅은 지역당·vCPU 당 연간 라이선스에 전문 지원이 붙으며, 전용 클라우드는 예약 vCPU 용량 기준이다.\n\n**권한은 모든 요청 앞에 서는 층**이라 성질이 특이하다 — 느리면 제품 전체가 느려지고, 틀리면 남의 것이 보이며, 멈추면 아무것도 안 된다. 그래서 이 회사의 기술 글이 지연 마이크로초와 캐시 이야기로 채워진다(재구성).\n\n이 엔진에 오픈소스를 깔고 관리형을 파는 회사가 여럿인데(클릭하우스·그라파나·Zig 재단은 비영리) 여기는 **자기 제품이 남의 요청 경로 한가운데 서는** 자리라 단일 장애 지점 이야기를 스스로 적는다.",
@@ -107,7 +107,49 @@
       ],
       "features": [
         "zedtoken-consistency"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/authzed/file-list-example.webp",
+          "caption": "**권한이 화면을 정한다** — 파일 목록의 소유자 · 공유 표시마다 권한 질문이 따른다. 서비스가 여럿이면 이 판단도 여럿이 된다(글의 예시)",
+          "source": {
+            "title": "Authorization in a Distributed System",
+            "url": "https://authzed.com/blog/authz-in-a-distributed-system",
+            "publisher": "AuthZed",
+            "date": "2026-07-02",
+            "summary": "2026년 7월 2일 글로, 서비스 경계를 넘는 권한 질문을 어떻게 답할 것인가를 다룬다. 서비스마다 권한 판단을 따로 구현하면 구현이 둘이 되어 버그 기회가 두 배가 되고 서로 어긋날 여지가 생긴다. 게이트웨이에서 JWT 범위로 푸는 방법은 파일이 충분히 많은 사용자에게는 토큰이 감당 못 할 만큼 커져 규모에서 무너진다. 서비스마다 판단을 두면 사용자 서비스의 권한 논리가 파일 서비스의 API 에 묶이는 결합도 생긴다. 그래서 권한을 한곳에 모으라고 권하며, 관계 기반 접근 제어(ReBAC)를 뼈대로 두고 속성 기반(ABAC) 층을 얹는 조합이 유연성·안전·성능 사이에서 균형이 좋다고 적는다. 그러면 시스템 전체가 한 사용자의 권한 상태를 일관된 하나의 관점으로 보게 되고, 서비스는 중간 데이터를 스스로 모으는 대신 단순한 질문만 던지면 된다. 대가도 밝힌다 — 이중 쓰기 문제(Dual-Write Problem)를 풀어야 하고, 권한이 단일 장애 지점이 된다. 물린 대안은 셋이다: 서비스마다 각자 구현(중복과 어긋남), 하나의 데이터베이스 조인(분산 구조의 이점을 잃음), 게이트웨이·JWT 범위(세밀한 권한에서 감당 불가)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "SpiceDB 를 Docker 로 띄우고 user · group · document 스키마를 쓴다",
+          "서비스 두 곳(파일 · 사용자)이 권한 판단을 SpiceDB 하나에만 묻게 한다",
+          "권한을 바꿀 때 받은 ZedToken 을 문서 행 옆에 저장한다",
+          "목록은 minimize_latency, 삭제 승인은 at_least_as_fresh(토큰)로 묻는다",
+          "앱 DB 와 SpiceDB 이중 쓰기를 outbox 로 맞춘다"
+        ],
+        "needs": [
+          "SpiceDB",
+          "gRPC 클라이언트",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "플렉스 기술블로그 '통합 인가와 재사용성'이 인가 로직을 도메인 밖 플랫폼으로 분리했다고 공개했다. OpenFGA·Zanzibar 를 소개하는 국내 글(blog.frec.kr 등)도 있다. SpiceDB 같은 외부 상품이 아니라 사내 플랫폼이라는 점은 다르다.",
+          "examples": [
+            "플렉스"
+          ]
+        },
+        "decide": [
+          "권한 시스템이 멈췄을 때 거절할지 허용할지",
+          "이중 쓰기 순서 · 재시도",
+          "ABAC 조건(caveat)을 어디까지 쓸지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "권한 그래프를 빨리 훑는다",
@@ -191,7 +233,90 @@
       ],
       "features": [
         "permission-query-planner"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/authzed/qp-1.webp",
+          "caption": "**질문: maria 가 budget 문서를 볼 수 있나** — view 는 그룹 100개를 거쳐 user 로 이어진다",
+          "source": {
+            "title": "Introducing the SpiceDB Query Planner",
+            "url": "https://authzed.com/blog/introducing-spicedb-query-planner",
+            "publisher": "AuthZed",
+            "date": "2026-02-02",
+            "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+          }
+        },
+        {
+          "src": "/reveng/img/authzed/qp-2.webp",
+          "caption": "**전: 교집합(edit = view ∩ editor)** — 순진하게 훑으면 view 쪽 그룹 100개를 다 본다",
+          "source": {
+            "title": "Introducing the SpiceDB Query Planner",
+            "url": "https://authzed.com/blog/introducing-spicedb-query-planner",
+            "publisher": "AuthZed",
+            "date": "2026-02-02",
+            "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+          }
+        },
+        {
+          "src": "/reveng/img/authzed/qp-3.webp",
+          "caption": "**maria 가 editor 가 아니면** — view 쪽은 볼 필요가 없다",
+          "source": {
+            "title": "Introducing the SpiceDB Query Planner",
+            "url": "https://authzed.com/blog/introducing-spicedb-query-planner",
+            "publisher": "AuthZed",
+            "date": "2026-02-02",
+            "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+          }
+        },
+        {
+          "src": "/reveng/img/authzed/qp-cost.webp",
+          "caption": "**후: 비용 추정** — editor(비용 1)와 view(비용 100)를 견줘 싼 쪽부터 본다",
+          "source": {
+            "title": "Introducing the SpiceDB Query Planner",
+            "url": "https://authzed.com/blog/introducing-spicedb-query-planner",
+            "publisher": "AuthZed",
+            "date": "2026-02-02",
+            "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+          }
+        },
+        {
+          "src": "/reveng/img/authzed/qp-cost-2.webp",
+          "caption": "**editor 에서 답이 나오면** — view 쪽 그룹은 훑지 않는다(비용 0)",
+          "source": {
+            "title": "Introducing the SpiceDB Query Planner",
+            "url": "https://authzed.com/blog/introducing-spicedb-query-planner",
+            "publisher": "AuthZed",
+            "date": "2026-02-02",
+            "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 ReBAC 그래프를 메모리 인접 리스트로 만든다",
+          "권한 질문을 Union · Intersection · Arrow 트리로 바꾼다",
+          "관계마다 간선 수 통계를 둔다",
+          "교집합은 통계가 작은 쪽부터 보고 실패하면 멈춘다",
+          "순진한 왼쪽부터 훑기와 µs · 메모리를 벤치마크로 견준다"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "벤치마크 도구(go test -bench)",
+          "PostgreSQL(선택)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "ReBAC·Zanzibar 개념 정리 글만 보였고, 권한 그래프 탐색을 간선 통계로 최적화한 국내 구현·벤치마크는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "통계를 언제 갱신할지",
+          "통계가 틀린 5% 사례를 어떻게 막을지 — 회사도 질의 계획기의 고질로 꼽았다",
+          "계획을 캐시할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1214,6 +1339,294 @@
       "publisher": "AuthZed",
       "date": "2026-02-02",
       "summary": "질의 계획기를 소개하는 글이다. 예전 평가 방식은 그래프를 단순히 따라 훑는 것이었는데, 재귀가 있는 스키마와 아주 깊은 중첩, 수천수만 개의 객체를 잇는 관계를 만나면서 한계가 드러났다 — 빠진 것은 손님 데이터의 모양이라는 정보였다. 계획기는 비용 추정을 바탕으로 질의 시점에 실행 순서를 정해, 여러 최적화를 써서 일을 가장 적게 하는 방식으로 검사를 푼다. 화살표(예: group->member)는 관계 조인이다 — 이 문서에 연결된 그룹이 0개 이상 있고 이 사용자가 속한 그룹도 0개 이상 있는데, 공통인 그룹이 하나라도 있는가를 묻는 것이다. 질의 계획은 연산의 트리로 만들어지며 기본 연산자로 직접 관계를 보는 Relation, 관계를 이어 붙이는 Arrow, 모든 경로를 요구하는 Intersection 등이 있다. 비용을 추정하려고 통계를 그래프 옆에 저장한다. 대가도 적는다 — 질의 계획기는 대개 95%의 경우에 아주 잘 돌지만 나머지 5%에서 이상하거나 완전히 미친 동작을 보이곤 한다. 아직 안 된 것도 밝힌다: 통계 출처를 더 늘리는 일, 최적화를 더 넣는 일, 실서비스에 낼 만큼의 성숙도다."
+    },
+    {
+      "title": "Keeping Coding Agents Honest",
+      "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+      "publisher": "AuthZed",
+      "date": "2026-11-30",
+      "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+    },
+    {
+      "title": "AuthZed Materialize is Generally Available, Securing Agents and Applications at any Scale",
+      "url": "https://authzed.com/blog/authzed-materialize-generally-available",
+      "publisher": "AuthZed",
+      "date": "2026-09-10",
+      "summary": "관계 그래프에서 비싼 이행 관계를 미리 계산해 두는 Materialize 를 Dedicated Cloud 고객에게 정식 출시했다. 애플리케이션·RAG 파이프라인·AI 에이전트가 자원에 접근할 때마다 권한을 판정해야 하므로, 에이전트 활동이 늘어도 권한 확인이 병목이 되지 않게 하려는 것이라고 설명한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "권한 그래프를 훑는 순서를 고르는 SpiceDB 질의 계획기",
+    "what": "권한 질문을 Relation · Arrow · Intersection 연산자 트리로 바꾸고, 그래프 옆에 둔 통계와 조언자(static · count)의 힌트로 싼 쪽부터 훑어 필요 없는 가지를 건너뛴다. 권한은 모든 요청 앞에 서는 층이라 지연이 곧 제품 품질이고, 관리형은 자원 기반 종량제라 같은 일을 덜 쓰는 자원으로 하는 것이 그대로 값이므로 돈에 가장 가깝다.",
+    "domain": "권한 그래프를 빨리 훑는다",
+    "proof": [
+      {
+        "text": "초기 벤치마크에서 깊은 Arrow 질의가 기존 dispatch **772µs → 계획기 70µs**, 메모리 715KB → 120KB, LookupIntersection 은 59µs → 16µs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Query Planner Early Benchmarks",
+            "url": "https://authzed.com/blog/query-planner-early-benchmarks",
+            "publisher": "AuthZed",
+            "date": "2026-05-20",
+            "summary": "질의 계획기의 초기 벤치마크 글이다. 계획기는 권한 그래프를 훑는 효율적인 길을 찾는데, 힌트를 주는 조언자(advisor)를 둔다 — 데이터 모양을 일반적으로 가정하는 static 조언자와 지난 질의의 실제 통계를 쓰는 count 조언자다. 푸는 문제는 셋이다: 30단계로 중첩된 문서 계층을 시험하는 DeepArrow 같은 깊은 재귀, 왼쪽에서 오른쪽으로 순진하게 훑으면 필요 없는 중간 노드까지 확인하게 되는 WideArrow·DoubleWideArrow 같은 팬아웃, 그리고 하위 문제를 클러스터 노드로 흩어 따로 캐시하는 분산 캐싱이다. 최적화는 화살표 뒤집기(조인 방향 고르기), 가지 재정렬(단락 평가), 화살표 회전(중첩된 화살표 다시 쓰기), 도달 가능성 가지치기를 넣었다. 수치는 두 갈래로 낸다 — 입출력 없는 알고리즘만으로 DeepArrow 가 디스패치 772마이크로초 대 계획기 조언 70마이크로초로 11배, WideArrow 가 72 대 57마이크로초로 26% 빠르다. 포스트그레스 저장소를 쓰면 DeepArrow 가 19.55밀리초 대 10.41밀리초로 47%, WideArrow 가 1.33밀리초 대 0.50밀리초로 62% 빠르다. 대가도 적는다: 디스패치는 망 비용을 조금 내주고 큰 캐시 이득을 얻는 맞바꿈이며, 계획기의 디스패치 방식이 지금은 하위 문제를 과하게 흩어 보내고 있어 더 나아질 여지가 있다고 스스로 밝힌다."
+          }
+        ]
+      },
+      {
+        "text": "관리형은 자원 기반 종량제로 **시간당 2달러부터**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AuthZed — Pricing",
+            "url": "https://authzed.com/pricing",
+            "publisher": "AuthZed",
+            "summary": "제품 층이 넷이다. 오픈소스 SpiceDB 는 아파치 2.0 라이선스로 공짜이고 스스로 호스팅한다. 클라우드는 관리형 SpiceDB 로 관측과 API 가 붙고 자원 기반 종량제이며 시간당 2달러로 권한 시스템을 띄울 수 있다고 적는다. 자체 호스팅(엔터프라이즈)은 전문 지원이 붙는 구독으로 지역당·vCPU 당 연간 라이선스다. 전용 클라우드는 전용 인프라와 프리미엄 지원이 붙고 예약 vCPU 용량 기준의 맞춤 자원 과금이다. 관계 하나당·검사 하나당 같은 구체적 단가는 이 페이지에 없다. 지원은 스탠더드·프리미엄·엔터프라이즈 셋으로 SLA 가 다르다."
+          }
+        ]
+      },
+      {
+        "text": "계획기가 고객 비용 · 매출을 **얼마나** 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "권한 질문을 연산자 트리로",
+        "detail": "Relation · Arrow · Intersection 으로 표현해야 순서를 바꿀 수 있다",
+        "domain": "권한 그래프를 빨리 훑는다"
+      },
+      {
+        "name": "그래프 옆에 통계를 저장",
+        "detail": "어느 가지가 적은지 알아야 어느 쪽부터 볼지 정한다",
+        "domain": "권한 그래프를 빨리 훑는다"
+      },
+      {
+        "name": "static · count 두 조언자",
+        "detail": "일반적 가정과 지난 질의의 실제 통계로 힌트를 준다",
+        "domain": "권한 그래프를 빨리 훑는다"
+      },
+      {
+        "name": "교집합은 싼 쪽부터, 실패하면 나머지는 안 본다",
+        "detail": "editor 가 아니면 view 쪽 그룹 100개를 훑지 않는다",
+        "domain": "권한 그래프를 빨리 훑는다"
+      },
+      {
+        "name": "ZedToken 으로 신선도를 부르는 쪽이 고른다",
+        "detail": "목록 화면과 삭제 승인에 다른 일관성을 준다",
+        "domain": "권한을 한곳에 모은다"
+      }
+    ],
+    "point": "예전 평가에 빠진 것은 **손님 데이터의 모양**이었다. 그 모양을 통계로 재서 훑는 순서를 고른 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "권한을 한곳에 모은다",
+      "problem": "서비스마다 권한 판단을 따로 두면 구현이 둘이 되어 어긋나고, 서비스끼리 API 로 묶인다",
+      "solution": "ReBAC + ABAC 층을 한곳(SpiceDB)에 두고 ZedToken 으로 신선도를 고르게 한다",
+      "change": "시스템 전체가 한 사용자의 권한을 한 관점으로 본다",
+      "revenue": "권한 시스템을 직접 굴리기 싫은 팀이 관리형 · 라이선스를 산다(추정)",
+      "stream": "관리형과 라이선스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "권한 그래프를 빨리 훑는다",
+      "problem": "깊게 중첩되고 넓게 퍼진 권한 그래프를 왼쪽부터 훑으면 필요 없는 노드까지 다 본다",
+      "solution": "통계 · 조언자로 훑는 순서를 고르는 질의 계획기",
+      "change": "깊은 Arrow 772µs → 70µs 등(회사 벤치마크)",
+      "revenue": "같은 질의를 덜 쓰는 자원으로 — 종량제 관리형의 원가 · 경쟁력(추정)",
+      "stream": "관리형과 라이선스",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Query Planner Early Benchmarks",
+          "url": "https://authzed.com/blog/query-planner-early-benchmarks",
+          "publisher": "AuthZed",
+          "date": "2026-05-20",
+          "summary": "질의 계획기의 초기 벤치마크 글이다. 계획기는 권한 그래프를 훑는 효율적인 길을 찾는데, 힌트를 주는 조언자(advisor)를 둔다 — 데이터 모양을 일반적으로 가정하는 static 조언자와 지난 질의의 실제 통계를 쓰는 count 조언자다. 푸는 문제는 셋이다: 30단계로 중첩된 문서 계층을 시험하는 DeepArrow 같은 깊은 재귀, 왼쪽에서 오른쪽으로 순진하게 훑으면 필요 없는 중간 노드까지 확인하게 되는 WideArrow·DoubleWideArrow 같은 팬아웃, 그리고 하위 문제를 클러스터 노드로 흩어 따로 캐시하는 분산 캐싱이다. 최적화는 화살표 뒤집기(조인 방향 고르기), 가지 재정렬(단락 평가), 화살표 회전(중첩된 화살표 다시 쓰기), 도달 가능성 가지치기를 넣었다. 수치는 두 갈래로 낸다 — 입출력 없는 알고리즘만으로 DeepArrow 가 디스패치 772마이크로초 대 계획기 조언 70마이크로초로 11배, WideArrow 가 72 대 57마이크로초로 26% 빠르다. 포스트그레스 저장소를 쓰면 DeepArrow 가 19.55밀리초 대 10.41밀리초로 47%, WideArrow 가 1.33밀리초 대 0.50밀리초로 62% 빠르다. 대가도 적는다: 디스패치는 망 비용을 조금 내주고 큰 캐시 이득을 얻는 맞바꿈이며, 계획기의 디스패치 방식이 지금은 하위 문제를 과하게 흩어 보내고 있어 더 나아질 여지가 있다고 스스로 밝힌다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 모델을 만들지도 팔지도 않는다 — 에이전트 · RAG 가 무엇을 볼 수 있는지 판정하는 권한 엔진을 팔고, 자기 코드는 이름을 밝히지 않은 코딩 에이전트에게 쓰게 하되 결정론적 검사로 묶는다.",
+    "agent": {
+      "type": "클라이언트 라이브러리 생성 에이전트(실험 저장소)",
+      "loop": "SpiceDB API 변경 → 워크플로가 7개 언어마다 에이전트 세션 → 빌드 · 테스트 · 수정 반복 → 공개 인터페이스 호환성 게이트 → 깨지면 보고서를 에이전트에 되돌림(세 번 실패하면 중단) → PR",
+      "harness": "워크플로가 세션을 띄운다 — 어떤 에이전트 제품 · 모델인지는 밝히지 않았다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Keeping Coding Agents Honest",
+          "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+          "publisher": "AuthZed",
+          "date": "2026-11-30",
+          "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "코딩 에이전트(이름 비공개)",
+        "role": "SpiceDB 코드와 7개 언어 클라이언트 작성",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "지침 파일은 확률만 올리니, 리뷰에서 두 번 한 지적은 정적 분석기로 만들어 빌드를 실패시킨다",
+      "분석기의 오류 메시지를 에이전트가 읽을 지시문처럼 쓴다",
+      "공개 인터페이스는 이전 판과 기계적으로 비교하고 예외는 사람만 열게 한다"
+    ],
+    "money": {
+      "unit": "권한 시스템 사용량 — 클라우드는 자원 기반, 자체 호스팅은 지역 · vCPU 당 연간 라이선스",
+      "price": [
+        {
+          "text": "Cloud — 권한 시스템 하나를 시간당 2달러부터, 쓴 만큼 받는다. 오픈소스 SpiceDB 는 무료.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AuthZed Pricing",
+              "url": "https://authzed.com/pricing",
+              "publisher": "AuthZed",
+              "summary": "오픈소스 SpiceDB 는 무료, Cloud 는 자원 기반 종량제(권한 시스템 하나를 시간당 2달러부터), Dedicated Cloud 는 예약 vCPU 기준 맞춤 가격, 자체 호스팅은 지역·vCPU 당 연간 라이선스."
+            }
+          ]
+        },
+        {
+          "text": "Materialize(미리 계산한 권한)는 Dedicated Cloud 고객에게 정식 출시 — 예약 vCPU 기준 맞춤 가격.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AuthZed Materialize is Generally Available, Securing Agents and Applications at any Scale",
+              "url": "https://authzed.com/blog/authzed-materialize-generally-available",
+              "publisher": "AuthZed",
+              "date": "2026-09-10",
+              "summary": "관계 그래프에서 비싼 이행 관계를 미리 계산해 두는 Materialize 를 Dedicated Cloud 고객에게 정식 출시했다. 애플리케이션·RAG 파이프라인·AI 에이전트가 자원에 접근할 때마다 권한을 판정해야 하므로, 에이전트 활동이 늘어도 권한 확인이 병목이 되지 않게 하려는 것이라고 설명한다."
+            },
+            {
+              "title": "AuthZed Pricing",
+              "url": "https://authzed.com/pricing",
+              "publisher": "AuthZed",
+              "summary": "오픈소스 SpiceDB 는 무료, Cloud 는 자원 기반 종량제(권한 시스템 하나를 시간당 2달러부터), Dedicated Cloud 는 예약 vCPU 기준 맞춤 가격, 자체 호스팅은 지역·vCPU 당 연간 라이선스."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 추론 원가는 없다 — 원가는 권한 판정 컴퓨트와 운영",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AuthZed Pricing",
+              "url": "https://authzed.com/pricing",
+              "publisher": "AuthZed",
+              "summary": "오픈소스 SpiceDB 는 무료, Cloud 는 자원 기반 종량제(권한 시스템 하나를 시간당 2달러부터), Dedicated Cloud 는 예약 vCPU 기준 맞춤 가격, 자체 호스팅은 지역·vCPU 당 연간 라이선스."
+            }
+          ]
+        },
+        {
+          "text": "사내 코딩 에이전트 사용료(금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Keeping Coding Agents Honest",
+              "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+              "publisher": "AuthZed",
+              "date": "2026-11-30",
+              "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+            }
+          ]
+        }
+      ],
+      "margin": "에이전트와 RAG 가 늘수록 접근마다 권한 판정이 늘어 사용량이 커진다 — AI 붐을 모델이 아니라 판정 호출로 받는다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "시간당 2달러 × 24시간 × 30일 = 상시 운영 시 월 약 1,440달러부터.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AuthZed Pricing",
+              "url": "https://authzed.com/pricing",
+              "publisher": "AuthZed",
+              "summary": "오픈소스 SpiceDB 는 무료, Cloud 는 자원 기반 종량제(권한 시스템 하나를 시간당 2달러부터), Dedicated Cloud 는 예약 vCPU 기준 맞춤 가격, 자체 호스팅은 지역·vCPU 당 연간 라이선스."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "권한 판정을 호출 · 자원 단위로 받으면 에이전트 수에 따라 매출이 따라 오른다"
+      ]
+    },
+    "process": {
+      "summary": "지침 파일로 의도를 알리고 → 두 번 나온 리뷰 지적은 분석기로 바꾸고 → 호환성 게이트로 공개 인터페이스를 지키고 → 예외는 사람이 라벨로만 연다",
+      "kind": "인프라 소프트웨어 회사",
+      "steps": [
+        {
+          "name": "지침 파일",
+          "what": "AGENTS.md · CLAUDE.md 에 관례와 이유를 적는다 — 첫 시도를 가깝게 할 뿐 보장은 못 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Keeping Coding Agents Honest",
+              "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+              "publisher": "AuthZed",
+              "date": "2026-11-30",
+              "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+            }
+          ]
+        },
+        {
+          "name": "맞춤 분석기",
+          "what": "context.WithValue 금지(ctxkeycheck) 등 13개 분석기를 lint 에 돌린다",
+          "gate": "lint 실패",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Keeping Coding Agents Honest",
+              "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+              "publisher": "AuthZed",
+              "date": "2026-11-30",
+              "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+            }
+          ]
+        },
+        {
+          "name": "호환성 게이트",
+          "what": "각 언어 클라이언트의 공개 표면을 이전 판과 비교하고 깨지면 에이전트에 되돌린다",
+          "gate": "세 번 실패하면 실행 실패",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Keeping Coding Agents Honest",
+              "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+              "publisher": "AuthZed",
+              "date": "2026-11-30",
+              "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+            }
+          ]
+        },
+        {
+          "name": "사람의 예외",
+          "what": "게이트를 넘는 길은 사람이 PR 에 다는 라벨 하나뿐",
+          "gate": "사람 라벨",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Keeping Coding Agents Honest",
+              "url": "https://authzed.com/blog/keeping-coding-agents-honest",
+              "publisher": "AuthZed",
+              "date": "2026-11-30",
+              "summary": "SpiceDB 에 코딩 에이전트가 쓴 코드를 받아들이는 방법. 지침 파일(AGENTS.md·CLAUDE.md)은 확률을 올릴 뿐이라 리뷰에서 두 번 하는 지적은 맞춤 정적 분석기로 바꿔 빌드를 실패시킨다(ctxkeycheck 등 13개). 실험 저장소에서는 API 가 바뀌면 워크플로가 7개 언어마다 에이전트 세션을 띄워 빌드·테스트·수정을 반복하고, 공개 인터페이스 호환성 게이트가 깨짐을 찾으면 보고서를 에이전트에 되돌려 고치게 한다. 세 번 실패하면 실행이 실패하고, 게이트 예외는 사람이 PR 에 다는 라벨로만 열린다."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 대부분을 쓰고, 사람은 반복되는 지적을 검사로 바꾸고 예외를 승인한다."
+    }
+  }
 }

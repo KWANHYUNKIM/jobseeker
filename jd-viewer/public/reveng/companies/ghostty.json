@@ -5,7 +5,7 @@
   "country": "US",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "ghostty.org",
   "one_liner": "네이티브처럼 보이는 터미널 에뮬레이터 — 그 코어를 떼어 남들이 각자 만들던 것을 그만두게 하려 한다",
   "business_model": "파는 것이 없다. 미첼 해시모토가 **자유 시간에 사랑으로 하는 일**이라고 적는 열정 프로젝트다.\n\n스스로를 세 마디로 구별짓는다 — **빠르고, 기능이 많고, 네이티브하다.** 네이티브의 뜻이 분명하다: macOS 에서는 Swift/AppKit/SwiftUI, 리눅스에서는 Zig/GTK4 를 쓰고 **글자로 그린 흉내 위젯 대신 진짜 네이티브 UI 부품**을 쓴다.\n\n구조의 중심에 **`libghostty`** 라는 C-ABI 호환 라이브러리가 있는데, 이것을 떼어 내는 것이 이 프로젝트의 다음 축이다 — **수백 개 프로그램이 각자 터미널 에뮬레이션을 구현하는데 그것은 대부분의 개발자에게 시간 낭비**라는 것이 이유다.\n\n이 엔진의 지그 재단·레이디버드처럼 회사가 아니라 프로젝트다.",
@@ -117,7 +117,35 @@
       ],
       "features": [
         "embrace-the-platform-type-system"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "libvterm 등 기존 코어 위에 macOS 네이티브 창(SwiftUI) 하나",
+          "네이티브 탭 · 분할을 플랫폼 부품으로",
+          "설정 파일 변경을 감지해 테마 즉시 반영",
+          "리눅스는 GTK4 껍데기를 같은 코어 위에"
+        ],
+        "needs": [
+          "Zig 또는 Rust",
+          "Swift/AppKit",
+          "GTK4",
+          "Metal/OpenGL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에는 넷사랑컴퓨터(Xshell)가 터미널 클라이언트를 만들지만 Windows용 SSH 클라이언트이고, macOS·GTK 네이티브 부품으로 짠 범용 터미널 에뮬레이터는 국내 검색에서 보이지 않았다(나오는 건 Ghostty·Warp 등 해외 제품 소개 기사뿐).",
+          "examples": [
+            "넷사랑컴퓨터"
+          ]
+        },
+        "decide": [
+          "코어 · 껍데기 경계(C ABI) 범위",
+          "설정 형식",
+          "GPU 렌더러 선택"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "터미널 코어를 떼어 남에게 준다",
@@ -201,7 +229,33 @@
       ],
       "features": [
         "extract-the-proven-core"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "VT 시퀀스 파서(CSI · OSC · DCS) 라이브러리",
+          "화면 상태(커서 · 스타일 · 줄바꿈) 모델",
+          "실제 버그 사례(중간 문자 · DCS 흘림) 테스트 모음",
+          "퍼징(cargo-fuzz · AFL) 붙이기",
+          "C ABI 로 내보내 다른 언어 바인딩"
+        ],
+        "needs": [
+          "Zig 또는 Rust",
+          "퍼징 도구",
+          "vttest"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "'터미널 에뮬레이터 오픈소스'·'가상 터미널 라이브러리' 등으로 찾았지만 GeekNews 의 libghostty·Warp·Alacritty 같은 해외 소개뿐이고, VT 파서·화면 모델을 라이브러리로 떼어 내놓은 국내 프로젝트나 회사는 보지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "지원할 시퀀스 범위",
+          "유니코드 폭 계산 표",
+          "API 안정성 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "몇 주씩 켜 두는 프로그램의 메모리를 지킨다",
@@ -285,7 +339,31 @@
       ],
       "features": [
         "never-reuse-the-odd-one"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "스크롤백을 고정 크기 페이지 풀 + 큰 페이지는 별도 할당으로",
+          "큰 페이지는 재사용하지 않고 바로 해제",
+          "장시간 부하(대량 출력) 재현 스크립트",
+          "메모리 사용량을 시간 축으로 기록해 회귀 테스트"
+        ],
+        "needs": [
+          "Zig 또는 Rust",
+          "Instruments/Valgrind/heaptrack"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "메모리 누수·단편화 관련 국내 검색은 Ghostty 37GB 누수 보도(한국정보기술진흥원) 같은 해외 사례 소개와 일반 운영 자동화 글뿐이었다. 장시간 켜 두는 데스크톱 프로그램의 스크롤백 페이지 풀 설계를 다룬 국내 사례는 못 봤다.",
+          "examples": []
+        },
+        "decide": [
+          "표준 페이지 크기",
+          "스크롤백 한도",
+          "재현 부하 패턴"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1782,6 +1860,157 @@
       "publisher": "Mitchell Hashimoto",
       "date": "2025-08-14",
       "summary": "리눅스와 BSD 용 GTK 응용 프로그램을 통째로 다시 쓴 이야기다. 방향은 하나다 — **GObject 타입 시스템을 온전히 받아들이는 것**, 그리고 Blueprint UI 마크업 같은 요즘 GTK 기술을 함께 쓰는 것이다. 왜 다시 썼나: 그전 구현은 **GObject 타입 시스템을 피하려** 했는데 그것이 체계적인 문제를 만들었다. 첫째로 **버그의 한 부류**가 생겼다 — Zig 쪽 메모리나 GTK 쪽 메모리 가운데 **한쪽만 해제되는** 것이다. 둘째로 시그널·프로퍼티·액션 같은 네이티브 GTK 기능을 쓸 수 없었는데, 그것들은 GUI 상호작용과 기능 개발에 결정적이다. 옛 구조가 어떻게 어긋났는지 예를 든다 — 설정을 다시 읽는 일이 그렇다. GUI 를 갱신하려면 **옛 설정을 해제하기 전에 인터페이스 전체가 새로 반영됐는지 확인해야** 했고, 그것이 복잡하고 CPU 를 먹고 실수하기 쉬웠다. 새 구조는 Zig 에서 GObject 를 온전히 쓴다 — Zig 구조체를 **참조 계수되는 GObject 로 감싼다.** 예를 들어 `Config` 구조체가 `GhosttyConfig` 라는 GObject 가 되고, 그러면 GTK 의 프로퍼티 알림 체계가 변화를 저절로 퍼뜨린다. 이것이 Blueprint 지원도 가능하게 한다. 규모는 여러 천 줄이라고만 적고 구체적인 수치는 없으며, GTK 하위 시스템 유지보수 팀 전체가 함께 끝냈다고 하되 인원이나 기간은 밝히지 않는다. 물린 대안은 앞선 PR 에 있다며 다시 늘어놓지 않는다. **명시적인 대가도 적지 않는다** — 기능을 열면서 버그와 복잡도를 줄인 것으로만 서술한다."
+    },
+    {
+      "title": "Ghostty — AI Usage Policy",
+      "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+      "publisher": "Ghostty (GitHub)",
+      "date": "2026-12-23",
+      "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
     }
-  ]
+  ],
+  "money_chain": [
+    {
+      "domain": "네이티브처럼 보이게 만든다",
+      "problem": "터미널이 탭 · 분할을 글자로 흉내 내 데스크톱 앱답지 않다",
+      "solution": "플랫폼별 네이티브 UI(Swift/AppKit · GTK4) + C-ABI 코어",
+      "change": "데스크톱 앱처럼 보이고 움직임",
+      "revenue": "매출 없음 — 사용자 · 기여자 확대",
+      "stream": "없음(열정 프로젝트)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "터미널 코어를 떼어 남에게 준다",
+      "problem": "수백 개 프로그램이 터미널 에뮬레이션을 각자 불완전하게 구현한다",
+      "solution": "의존성 없는 libghostty-vt 로 검증된 코어를 떼어 줌",
+      "change": "다른 제품이 같은 코어를 가져다 씀",
+      "revenue": "매출 없음 — 생태계 채택",
+      "stream": "없음(열정 프로젝트)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "몇 주씩 켜 두는 프로그램의 메모리를 지킨다",
+      "problem": "오래 켜 두는 터미널에서 열흘에 37GB 가 새는 누수",
+      "solution": "비표준 페이지는 재사용하지 않고 munmap, 재현 시험 추가",
+      "change": "장시간 사용 안정",
+      "revenue": "매출 없음 — 신뢰 유지",
+      "stream": "없음(열정 프로젝트)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Ghostty 는 AI 기능이 없는 터미널이다 — 공개된 것은 기여자가 AI 를 쓰면 도구와 정도를 밝히고 코드를 완전히 이해해야 한다는 규칙뿐이고, 제품 안의 모델은 없다.",
+    "agent": {
+      "type": "없음(제품 안 AI 기능 없음) — 기여자가 쓰는 외부 코딩 도구에 대한 규칙만 있다",
+      "loop": "기여자가 AI 도구 사용 → PR 에 도구와 정도를 밝힘 → 메인테이너 검토",
+      "harness": "해당 없음",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Ghostty — AI Usage Policy",
+          "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+          "publisher": "Ghostty (GitHub)",
+          "date": "2026-12-23",
+          "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "기여자가 쓰는 코딩 도구(Claude Code · Cursor · Amp 등)",
+        "role": "기여 코드 작성 보조",
+        "origin": "외부 — 프로젝트가 정하지 않고 기여자가 고른다(규칙에 든 예시)",
+        "kind": "external",
+        "provider": "기여자 선택",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Ghostty — AI Usage Policy",
+            "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+            "publisher": "Ghostty (GitHub)",
+            "date": "2026-12-23",
+            "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "기여 규칙에 AI 사용 공개 의무를 적는다",
+      "설명 못 하는 코드는 받지 않는다는 기준을 둔다"
+    ],
+    "money": {
+      "unit": "없음(판매 · 구독 없음)",
+      "price": [
+        {
+          "text": "판매나 구독이 없다. 메인테이너가 자유 시간에 만드는 열정 프로젝트다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Ghostty — About",
+              "url": "https://ghostty.org/docs/about",
+              "publisher": "Ghostty",
+              "summary": "미첼 해시모토가 열정으로 만든 터미널 에뮬레이터다. 스스로를 **빠르고 기능이 많고 네이티브한 것**으로 남과 구별짓는다고 적는다. 목표 셋을 든다. **네이티브** — 쓰는 사람의 데스크톱 환경에서 응용 프로그램이 으레 그렇듯 보이고 느껴지고 움직이게 만드는 것이 목표라, macOS 에서는 Swift/AppKit/SwiftUI 를, 리눅스에서는 Zig/GTK4 를 쓰고 글자로 그린 흉내 위젯 대신 진짜 네이티브 UI 부품을 쓴다. **속도** — 가장 빠른 터미널 에뮬레이터들과 같은 급을 겨냥한다고 하며 성능이 주관적이라는 것을 인정하면서도 여러 지표에서 견줄 만하다고 적는다. **기능** — 키티 그래픽 프로토콜과 하이퍼링크 같은 터미널 기능과, 네이티브 탭·분할·테마 전환 같은 응용 프로그램 기능을 함께 낸다. 구조의 중심은 **`libghostty`** 라는 이름의 C-ABI 호환 크로스 플랫폼 라이브러리다 — 터미널 에뮬레이션과 폰트 처리, 렌더링을 맡는다. 다만 아직 안정된 API 가 아니며 독립 라이브러리로 내놓지 않았다고 밝힌다. 라이선스 정보는 이 페이지에 없다. 해시모토가 자유 시간에 하는 일이고 사랑으로 하는 일이라고 적는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 로 만든 기여를 검토하는 메인테이너 시간",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Ghostty — AI Usage Policy",
+              "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+              "publisher": "Ghostty (GitHub)",
+              "date": "2026-12-23",
+              "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
+            }
+          ]
+        }
+      ],
+      "margin": "매출이 없어 마진도 없다 — AI 규칙은 돈이 아니라 검토 시간을 지키려는 장치다.",
+      "calc": [],
+      "build": [
+        "AI 로 돈을 벌 구조가 없으므로 비용(검토 시간)을 줄이는 규칙만 둔다"
+      ]
+    },
+    "process": {
+      "summary": "기여자가 AI 사용을 밝히고 → 스스로 코드를 설명할 수 있어야 하고 → 메인테이너가 검토한다",
+      "kind": "오픈소스 프로젝트",
+      "steps": [
+        {
+          "name": "사용 공개",
+          "what": "도구 이름과 도움받은 정도를 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Ghostty — AI Usage Policy",
+              "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+              "publisher": "Ghostty (GitHub)",
+              "date": "2026-12-23",
+              "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
+            }
+          ],
+          "gate": "공개"
+        },
+        {
+          "name": "사람의 이해",
+          "what": "AI 없이 변경을 설명할 수 있어야 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Ghostty — AI Usage Policy",
+              "url": "https://github.com/ghostty-org/ghostty/blob/main/AI_POLICY.md",
+              "publisher": "Ghostty (GitHub)",
+              "date": "2026-12-23",
+              "summary": "Ghostty 의 AI 사용 규칙. 어떤 형태든 AI 사용은 반드시 밝혀야 하고 쓴 도구(Claude Code · Cursor · Amp 등)와 도움받은 정도를 적어야 한다. 사람이 모든 코드를 완전히 이해해야 하며, AI 도움 없이 변경을 설명하지 못하면 기여하지 말라고 한다. 이슈와 토론에도 같은 규칙을 적용한다."
+            }
+          ],
+          "gate": "설명 가능"
+        }
+      ],
+      "people": "AI 는 기여자의 보조 도구일 뿐이고 책임과 이해는 사람에게 있다."
+    }
+  }
 }

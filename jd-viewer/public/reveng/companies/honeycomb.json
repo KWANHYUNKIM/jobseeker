@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "honeycomb.io",
   "one_liner": "관측 도구를 파는 회사 — 좌석이 아니라 이벤트로 값을 매기고 쿼리는 무제한으로 연다",
   "business_model": "월 이벤트 수로만 값을 매긴다. Free 는 월 2,000만 이벤트, Pro 는 월 150달러부터 7.5억 이벤트, Enterprise 는 연 100억 이벤트 기본에 별도 협의다. **핵심은 안 받는 쪽에 있다** — 좌석 무제한, 쿼리 무제한이고 사용자당 과금이 없다. 관측 도구를 좌석으로 팔면 볼 사람을 줄이게 되고, 그러면 관측이 안 된다(재구성). 대신 아무나 아무 때나 물어봐도 되는 구조의 값을 회사가 떠안는다.\n\n그래서 이 문서의 도메인 둘은 파는 것이 아니라 그 약속을 떠받치는 것으로 잡았다. 하나는 그 질의를 감당할 저장 엔진이고, 다른 하나는 그 엔진에 이벤트를 밀어 넣는 파이프라인이다. 제품 기능(트레이스 화면, SLO, 경보)을 도메인으로 세우지 않은 것은 회사가 공개한 시스템 글이 이 둘에 몰려 있어서다.\n\n이 엔진에는 관측을 파는 회사가 이미 둘 있는데 값을 매기는 자리가 서로 다르다. Datadog 은 제품을 여러 갈래로 나눠 팔고, VictoriaMetrics 는 비용을 짓누르는 것이 샘플 양이 아니라 카디널리티라고 말한다. Honeycomb 은 그 카디널리티를 상품 쪽에 놓았다 — 고카디널리티 필드를 아무 조합으로나 훑는 것이 곧 제품이라, 남들이 비용이라 부르는 것을 여기서는 무제한으로 연다(재구성).",
@@ -104,7 +104,81 @@
       ],
       "features": [
         "column-store-no-indexes"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/honeycomb/retriever-segment-size.png",
+          "caption": "**세그먼트 크기와 개수의 균형** — 세그먼트가 너무 작으면 개수가 늘고, 너무 크면 건너뛰기가 안 된다. 질의가 빠른 구간을 손그림으로 표시",
+          "source": {
+            "title": "Virtualizing Our Storage Engine",
+            "url": "https://www.honeycomb.io/blog/virtualizing-storage-engine",
+            "publisher": "Honeycomb Blog",
+            "summary": "서비스가 수천 개인 고객에서 다중 데이터셋 질의가 파일 수 때문에 느려지자 데이터셋을 파일 시스템 조직에서 떼어 낸 기록. 중앙값 20초를 0.2초로 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/honeycomb/retriever-classic-datasets.png",
+          "caption": "**전: 환경마다 데이터셋 하나** — production · staging 의 서비스가 각 환경의 데이터셋 하나로 모인다",
+          "source": {
+            "title": "Virtualizing Our Storage Engine",
+            "url": "https://www.honeycomb.io/blog/virtualizing-storage-engine",
+            "publisher": "Honeycomb Blog",
+            "summary": "서비스가 수천 개인 고객에서 다중 데이터셋 질의가 파일 수 때문에 느려지자 데이터셋을 파일 시스템 조직에서 떼어 낸 기록. 중앙값 20초를 0.2초로 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/honeycomb/retriever-env-datasets.png",
+          "caption": "**환경 · 서비스 모델** — 서비스마다 데이터셋이 생겨 수천 개 서비스면 파일도 수천 배가 된다",
+          "source": {
+            "title": "Virtualizing Our Storage Engine",
+            "url": "https://www.honeycomb.io/blog/virtualizing-storage-engine",
+            "publisher": "Honeycomb Blog",
+            "summary": "서비스가 수천 개인 고객에서 다중 데이터셋 질의가 파일 수 때문에 느려지자 데이터셋을 파일 시스템 조직에서 떼어 낸 기록. 중앙값 20초를 0.2초로 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/honeycomb/retriever-virtual-datasets.png",
+          "caption": "**후: 가상 데이터셋** — 작은 서비스들은 모아 한 저장 단위에 담고, 보기에는 서비스별 데이터셋으로 남긴다",
+          "source": {
+            "title": "Virtualizing Our Storage Engine",
+            "url": "https://www.honeycomb.io/blog/virtualizing-storage-engine",
+            "publisher": "Honeycomb Blog",
+            "summary": "서비스가 수천 개인 고객에서 다중 데이터셋 질의가 파일 수 때문에 느려지자 데이터셋을 파일 시스템 조직에서 떼어 낸 기록. 중앙값 20초를 0.2초로 줄였다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenTelemetry SDK 로 보낸 이벤트를 받는 수집 API 하나",
+          "이벤트를 필드별 컬럼 파일(Parquet 등)로 시간 단위 세그먼트에 쓰기",
+          "세그먼트 메타데이터(최소 · 최대 시각)로 범위 밖을 건너뛰는 질의",
+          "임의 필드 GROUP BY · 필터 · 백분위 질의 화면",
+          "데이터셋별 이벤트 수 집계 → 사용량 과금 근거"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "OpenTelemetry",
+          "Parquet / Arrow",
+          "S3 호환 저장소",
+          "DuckDB 또는 ClickHouse (처음엔 기성품)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내 옵저버빌리티 SaaS 로는 와탭(WhaTap)이 APM · 쿠버네티스 · DB 모니터링을 국내 1,000여 기업에 제공하고, 카카오페이는 일 41TB 로그를 ClickStack(컬럼 저장)으로 처리한 사례를 공개했다. 다만 임의 필드 고카디널리티 이벤트를 아무나 GROUP BY 하게 하는 Honeycomb 식 질의 제품은 찾지 못했다.",
+          "examples": [
+            "와탭랩스",
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "세그먼트를 끊는 기준값(이벤트 수 · 크기 · 시간)",
+          "처음부터 자체 엔진인가, ClickHouse 같은 기성품 위에 얹는가",
+          "데이터셋 · 환경 모델(서비스마다 하나인가)",
+          "무료 구간 이벤트 수와 요금 단위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "도는 채로 파이프라인 밑을 갈아 끼운다",
@@ -173,7 +247,36 @@
       ],
       "features": [
         "swap-kafka-under-load"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "단일 브로커 Kafka(KRaft) 를 docker 로 띄워 수집 → 저장 사이에 둔다",
+          "고객(테넌트)별 파티션 매핑 규칙",
+          "소비자 오프셋을 저장 쪽에서 직접 관리",
+          "새 클러스터를 세우고 생산자 → 소비자 순으로 넘기는 이전 절차 문서화"
+        ],
+        "needs": [
+          "Apache Kafka (KRaft)",
+          "Kubernetes 또는 docker compose",
+          "Strimzi 등 오퍼레이터",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에서는 데브시스터즈(Kafka Streams 를 k8s 로 이전) · 컬리(Kafka Streams 윈도우 도입기)처럼 Kafka 운영을 바꾼 기술블로그가 있다. 하지만 돌아가는 수집 파이프라인 밑의 Kafka 클러스터를 테넌트별 파티션째 통째로 갈아 끼운 공개 사례는 이번 검색(Daum · 기술블로그 모음)에서 못 봤다.",
+          "examples": [
+            "데브시스터즈",
+            "컬리"
+          ]
+        },
+        "decide": [
+          "관리형(MSK · Confluent Cloud)과 자체 운영 중 무엇",
+          "로컬 NVMe 와 네트워크 디스크 선택",
+          "이전 중 중복 · 유실 허용 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "버리되 셈은 맞게 버린다",
@@ -212,7 +315,34 @@
       ],
       "features": [
         "drop-but-keep-the-count"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenTelemetry Collector 에 tail_sampling 프로세서를 켠다",
+          "규칙 순서 — 오류 · 느린 트레이스는 전부, 나머지는 비율",
+          "루트 스팬 · 시한 · 스팬 수 한도로 판정 시점 정하기",
+          "남긴 스팬에 샘플 비율을 달아 집계 때 재가중"
+        ],
+        "needs": [
+          "OpenTelemetry Collector",
+          "Go (프로세서 확장 시)",
+          "W3C tracestate (ot=th)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "OpenTelemetry Collector tail sampling 적용기는 국내 개인 기술블로그(테일 샘플링 비용 절감 글 등)에 여럿 있고, 네이버 D2 는 Spark 배치에 Distributed Tracing 을 도입한 글을 냈다. 남긴 스팬에 샘플 비율을 달아 집계를 재가중하는 단계까지 다룬 회사 사례는 찾지 못했다.",
+          "examples": [
+            "네이버"
+          ]
+        },
+        "decide": [
+          "키(핑거프린트)를 무엇으로 잡을지",
+          "적응형 목표 처리량",
+          "메모리 한도와 판정 대기 시간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1476,6 +1606,220 @@
       "publisher": "Honeycomb Blog",
       "date": "2026-09-21",
       "summary": "Refinery 와 dynsampler-go 의 적응형 샘플링 알고리즘을 OpenTelemetry Collector 의 adaptive_tail_sampling 프로세서로 기여했다. 포팅이 아니라 OTel 식으로 다시 표현했다 — 규칙은 시작 때 검증되는 OTTL 식, 결정은 벤더 필드가 아니라 W3C TraceState 의 임계값(ot=th). 헤드 샘플링은 가장 싸지만 결정 시점에 아무것도 실패하지 않아 오류를 편애할 수 없고(1/1000 결제 실패를 1% 로 헤드 샘플링하면 하루 5만 요청에서 실패 50건 중 이틀에 한 건만 남는다), 기존 tail_sampling 은 정책이 OR 로 합쳐지고 확률 없이 keep/drop 만 내서 하류에서 재가중이 안 되고 적응형 샘플러가 확률을 통제하지 못한다. 새 프로세서는 트레이스를 메모리에 모아(루트 스팬 도착·trace_timeout 30초·span_limit 1만 중 먼저) decision_delay 2초 뒤 첫 일치 규칙으로 판정한다. 핑거프린트(서비스·라우트 등) 별 EMA 로 비율을 정해 드문 것은 많이, 시끄러운 것은 적게 남긴다 — 목표 10% 에 9.4~10.3% 를 지켰다. 상류 50% 와 합쳐도 더 엄격한 쪽이 이기고 원래 전송량을 1.5% 안으로 복원했다. 버퍼(num_traces 5만)가 차면 가장 오래된 트레이스를 규칙으로 실제 판정해 내보낸다. 복제본 하나(7 vCPU·13GiB, 2티어)가 약 0.3 코어로 초당 10만 스팬, 카디널리티 시험은 17만 이상. 70배 과부하에서도 메모리 한도로 죽지 않았고 span_limit 가 거대 트레이스에서 메모리 약 36% 를 줄이는 대신 CPU 약 34% 를 더 썼다. 한계 — 결정이 인스턴스별이라 트레이스 ID 로 라우팅하는 2티어가 필요하고, 규칙 변경은 재시작, 트레이스만. Refinery 는 피어 간 트레이스 소유 공유·무중단 규칙 교체·과부하 시 결정적 샘플링 전환 때문에 여전히 앞선 도구라고 적는다."
+    },
+    {
+      "title": "Introducing Query Assistant",
+      "url": "https://www.honeycomb.io/blog/introducing-query-assistant",
+      "publisher": "Honeycomb",
+      "date": "2023-05",
+      "summary": "자연어로 Honeycomb 쿼리를 만드는 첫 생성형 AI 기능. 현재 공급사는 OpenAI 이고, 사용자·팀을 식별하는 데이터는 모델에 보내지 않으며 학습에도 쓰지 않는다. BAA 를 맺은 고객은 쓸 수 없고 팀 설정에서 끌 수 있다. \"로봇이 아니라 강화복을 만든다\" 는 원칙을 적는다."
+    },
+    {
+      "title": "All the Hard Stuff Nobody Talks About when Building Products with LLMs",
+      "url": "https://www.honeycomb.io/blog/hard-stuff-nobody-talks-about-llm",
+      "publisher": "Honeycomb",
+      "date": "2023-05",
+      "summary": "Query Assistant 의 안쪽. 자연어 입력·쿼리 문법·스키마·예제·기존 쿼리를 프롬프트로 넣고, 출력을 파싱·교정한 뒤 자기 쿼리 엔진으로 실행한다. 스키마는 최근 7일에 데이터가 들어온 필드로 줄여 gpt-3.5-turbo 맥락 창에 맞춘다. Claude 100k 는 느리고 환각이 더 많았고 GPT-4 는 너무 느렸다. 지연은 2~15초, 호출 체이닝은 지연과 정확도(0.9 다섯 번은 0.59) 때문에 쓰지 않는다."
+    },
+    {
+      "title": "Honeycomb Intelligence",
+      "url": "https://www.honeycomb.io/platform/intelligence",
+      "publisher": "Honeycomb",
+      "summary": "관측 데이터 위의 AI 묶음. Goal Agents 는 목표를 받아 배포·회귀를 뒤에서 보고 모든 주장에 근거 쿼리·트레이스·배포를 링크하며, 혼자 못 하는 일은 사람에게 다음 단계 초안으로 넘긴다(얼리 액세스). Personal Agents 는 Honeycomb 이나 Slack 에서 묻는다. Canvas 는 사람과 에이전트가 같은 조사를 함께 본다. 호스팅 MCP 서버로 Claude Code·Cursor·Amazon Q 가 트레이스를 질의한다. 모델 이름은 없다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "아무 필드나 바로 훑는 자체 컬럼 저장소 (Retriever)",
+    "what": "이벤트를 필드마다 따로 파일에 쓰고 시간으로 세그먼트를 끊어, 색인 · 스키마 없이 고카디널리티 필드를 임의 조합으로 질의한다. 좌석 · 쿼리를 무제한으로 열고 이벤트 수로만 받는 요금제는 이 엔진이 질의 비용을 감당해야 성립하므로, honeycomb 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "아무나 아무 때나 물어봐도 되게 만든다",
+    "proof": [
+      {
+        "text": "**좌석 · 쿼리 무제한**, 월 이벤트 수로만 과금한다는 회사 요금표 — 질의 비용을 회사가 떠안는 구조",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Honeycomb — 요금제",
+            "url": "https://www.honeycomb.io/pricing",
+            "publisher": "Honeycomb",
+            "summary": "월 이벤트 수로만 값을 매긴다. 좌석과 쿼리는 무제한."
+          }
+        ]
+      },
+      {
+        "text": "데이터셋을 파일 시스템 조직에서 떼어 내 다중 데이터셋 질의 중앙값 **20초 → 0.2초**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Virtualizing Our Storage Engine",
+            "url": "https://www.honeycomb.io/blog/virtualizing-storage-engine",
+            "publisher": "Honeycomb Blog",
+            "summary": "서비스가 수천 개인 고객에서 다중 데이터셋 질의가 파일 수 때문에 느려지자 데이터셋을 파일 시스템 조직에서 떼어 낸 기록. 중앙값 20초를 0.2초로 줄였다."
+          }
+        ]
+      },
+      {
+        "text": "이 엔진이 매출 · 해지율에 **얼마나** 기여했는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "필드마다 따로 쓰는 컬럼 파일",
+        "detail": "관측 질의는 적은 열 · 많은 행을 본다 — 필요한 열만 읽는다",
+        "domain": "아무나 아무 때나 물어봐도 되게 만든다"
+      },
+      {
+        "name": "100만 이벤트 · 1GB · 12시간 중 먼저 닿으면 세그먼트 끊기",
+        "detail": "세그먼트 타임스탬프 메타데이터로 범위 밖을 건너뛴다",
+        "domain": "아무나 아무 때나 물어봐도 되게 만든다"
+      },
+      {
+        "name": "데이터셋을 저장 단위에서 떼어 낸 가상 데이터셋",
+        "detail": "서비스가 수천 개여도 파일 수가 질의를 느리게 하지 않게",
+        "domain": "아무나 아무 때나 물어봐도 되게 만든다"
+      },
+      {
+        "name": "Kafka 로 수집과 저장을 가른다",
+        "detail": "수집 서비스가 고객 데이터셋 파티션으로 보내고 Retriever 가 소비",
+        "domain": "도는 채로 파이프라인 밑을 갈아 끼운다"
+      }
+    ],
+    "point": "요금제가 기술 요구를 정했다. **질의를 공짜로 열어 둘 수 있는 저장 엔진**이 곧 가격 경쟁력이다."
+  },
+  "money_chain": [
+    {
+      "domain": "아무나 아무 때나 물어봐도 되게 만든다",
+      "problem": "좌석 · 쿼리를 무제한으로 열면 고카디널리티 임의 질의 비용이 전부 회사 몫이 된다",
+      "solution": "자체 분산 컬럼 저장소 Retriever + 가상 데이터셋",
+      "change": "다중 데이터셋 질의 중앙값 20초 → 0.2초 (회사 발표)",
+      "revenue": "좌석 무제한 요금제를 지켜 이벤트 구독 유지 · 확대",
+      "stream": "이벤트 볼륨 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "도는 채로 파이프라인 밑을 갈아 끼운다",
+      "problem": "자체 호스팅 Confluent · ZooKeeper 라 브로커 하나 교체에 몇 시간씩 걸린다",
+      "solution": "오픈소스 Kafka 4.1.1(KRaft) on EKS · NVMe 로 도는 채로 이전",
+      "change": "운영 부담 · 지연 감소",
+      "revenue": "수집이 끊기지 않아 이벤트 과금이 새지 않음",
+      "stream": "이벤트 볼륨 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "버리되 셈은 맞게 버린다",
+      "problem": "고객이 비용을 줄이려 샘플링하면 사고 때 필요한 트레이스부터 사라진다",
+      "solution": "적응형 테일 샘플링 + 결정 확률(ot=th)을 실어 하류가 재가중",
+      "change": "버려도 셈이 맞는 데이터",
+      "revenue": "고객이 예산 안에서 계속 보내게 함 (줄인 만큼 이벤트 매출은 준다)",
+      "stream": "이벤트 볼륨 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "자연어 쿼리 도우미는 OpenAI 의 gpt-3.5-turbo 를 불러 만들었고, 지금의 Goal Agents·Canvas 는 모델을 밝히지 않는다 — 외부 모델 위에 자기 관측 데이터를 얹는 형.",
+    "agent": {
+      "type": "관측 데이터 위의 SRE 에이전트(Goal Agents·Personal Agents·Canvas) + 자연어 쿼리 도우미",
+      "loop": "자연어 질문이나 목표 → 스키마·쿼리 문법·예제를 프롬프트에 → LLM → 출력 파싱·교정 → 자체 쿼리 엔진 실행 → 근거 링크와 함께 사람에게",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "All the Hard Stuff Nobody Talks About when Building Products with LLMs",
+          "url": "https://www.honeycomb.io/blog/hard-stuff-nobody-talks-about-llm",
+          "publisher": "Honeycomb",
+          "date": "2023-05",
+          "summary": "Query Assistant 의 안쪽. 자연어 입력·쿼리 문법·스키마·예제·기존 쿼리를 프롬프트로 넣고, 출력을 파싱·교정한 뒤 자기 쿼리 엔진으로 실행한다. 스키마는 최근 7일에 데이터가 들어온 필드로 줄여 gpt-3.5-turbo 맥락 창에 맞춘다. Claude 100k 는 느리고 환각이 더 많았고 GPT-4 는 너무 느렸다. 지연은 2~15초, 호출 체이닝은 지연과 정확도(0.9 다섯 번은 0.59) 때문에 쓰지 않는다."
+        },
+        {
+          "title": "Honeycomb Intelligence",
+          "url": "https://www.honeycomb.io/platform/intelligence",
+          "publisher": "Honeycomb",
+          "summary": "관측 데이터 위의 AI 묶음. Goal Agents 는 목표를 받아 배포·회귀를 뒤에서 보고 모든 주장에 근거 쿼리·트레이스·배포를 링크하며, 혼자 못 하는 일은 사람에게 다음 단계 초안으로 넘긴다(얼리 액세스). Personal Agents 는 Honeycomb 이나 Slack 에서 묻는다. Canvas 는 사람과 에이전트가 같은 조사를 함께 본다. 호스팅 MCP 서버로 Claude Code·Cursor·Amazon Q 가 트레이스를 질의한다. 모델 이름은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gpt-3.5-turbo",
+        "role": "Query Assistant 쿼리 생성(2023년 출시 때)",
+        "origin": "외부 API — 학습이나 미세조정 없이 프롬프트로만 쓴다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Query Assistant",
+            "url": "https://www.honeycomb.io/blog/introducing-query-assistant",
+            "publisher": "Honeycomb",
+            "date": "2023-05",
+            "summary": "자연어로 Honeycomb 쿼리를 만드는 첫 생성형 AI 기능. 현재 공급사는 OpenAI 이고, 사용자·팀을 식별하는 데이터는 모델에 보내지 않으며 학습에도 쓰지 않는다. BAA 를 맺은 고객은 쓸 수 없고 팀 설정에서 끌 수 있다. \"로봇이 아니라 강화복을 만든다\" 는 원칙을 적는다."
+          },
+          {
+            "title": "All the Hard Stuff Nobody Talks About when Building Products with LLMs",
+            "url": "https://www.honeycomb.io/blog/hard-stuff-nobody-talks-about-llm",
+            "publisher": "Honeycomb",
+            "date": "2023-05",
+            "summary": "Query Assistant 의 안쪽. 자연어 입력·쿼리 문법·스키마·예제·기존 쿼리를 프롬프트로 넣고, 출력을 파싱·교정한 뒤 자기 쿼리 엔진으로 실행한다. 스키마는 최근 7일에 데이터가 들어온 필드로 줄여 gpt-3.5-turbo 맥락 창에 맞춘다. Claude 100k 는 느리고 환각이 더 많았고 GPT-4 는 너무 느렸다. 지연은 2~15초, 호출 체이닝은 지연과 정확도(0.9 다섯 번은 0.59) 때문에 쓰지 않는다."
+          }
+        ]
+      },
+      {
+        "name": "Goal Agents·Personal Agents 의 모델(공개 안 됨)",
+        "role": "조사·목표 수행",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "스키마를 최근 7일에 데이터가 들어온 필드로 줄여 맥락 창에 맞춘다",
+      "호출을 잇지 않는다 — 90% 맞는 호출도 다섯 번 이으면 59% 다",
+      "LLM 출력은 그대로 쓰지 않고 파싱·교정한 뒤 자기 엔진으로 실행한다",
+      "에이전트의 주장마다 근거 쿼리·트레이스 링크를 단다"
+    ],
+    "money": {
+      "unit": "이벤트 볼륨 구독(AI 기능은 등급에 포함)",
+      "price": [
+        {
+          "text": "값은 월 이벤트 수로 받는다 — Free 월 2,000만 이벤트, Pro 월 150달러부터 7.5억 이벤트, Enterprise 협의. 비교표에서 AI Ecosystem 은 세 등급 모두에 들어가고 AI 를 따로 받는 줄은 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Honeycomb — 요금제",
+              "url": "https://www.honeycomb.io/pricing",
+              "publisher": "Honeycomb",
+              "summary": "월 이벤트 수로만 값을 매긴다. 좌석과 쿼리는 무제한. 비교표에 AI Ecosystem 과 Agent Timeline 이 Free·Pro·Enterprise 모두에 포함돼 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 모델 호출비 — 금액은 밝히지 않았다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing Query Assistant",
+              "url": "https://www.honeycomb.io/blog/introducing-query-assistant",
+              "publisher": "Honeycomb",
+              "date": "2023-05",
+              "summary": "자연어로 Honeycomb 쿼리를 만드는 첫 생성형 AI 기능. 현재 공급사는 OpenAI 이고, 사용자·팀을 식별하는 데이터는 모델에 보내지 않으며 학습에도 쓰지 않는다. BAA 를 맺은 고객은 쓸 수 없고 팀 설정에서 끌 수 있다. \"로봇이 아니라 강화복을 만든다\" 는 원칙을 적는다."
+            }
+          ]
+        },
+        {
+          "text": "에이전트가 날리는 추가 쿼리의 저장 엔진 부하",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 를 따로 받지 않아 모델 원가를 이벤트 요금 안에서 진다 — 쿼리 무제한 약속과 같은 구조다(재구성).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 AI 를 따로 쪼개 팔지 않고 기존 과금 단위(이벤트)에 묻어 둔다"
+      ]
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "depot.dev",
   "one_liner": "빌드와 CI 를 남의 러너에서 자기 기계로 옮긴 회사 — 값이 시간 단위라 기다림을 줄이는 일이 곧 제품이다",
   "business_model": "파는 단위가 **시간**이다. 원격 도커 빌드는 분당 0.04달러, 자체 CI 는 vCPU 당 초당 0.00005달러, 깃허브 액션 작업은 분당 0.006달러, 에이전트 샌드박스는 분당 0.01달러이고, 월 20달러(디벨로퍼)와 200달러(스타트업) 요금제에 각각의 분이 포함된다. 초 단위 과금의 투명함을 내세운다.\n\n그 단위가 이 회사의 기술 문제를 그대로 정한다 — **기다림을 줄이는 것이 곧 원가를 줄이는 것**이다. 빌드가 캐시를 못 맞혀 다시 도는 시간도, 마이크로VM 이 뜨는 시간도, 컨테이너 이미지를 받는 시간도 전부 청구서 위에 있다(재구성).\n\n이 엔진에서 시간을 파는 회사가 여럿인데(Modal 은 유휴에 안 받고, Materialize 는 뷰를 유지하는 시간을 받는다) 여기는 **남의 CI 를 대체하는 자리**라 비교 대상이 GitHub Actions 처럼 이미 쓰고 있는 것이다. 그래서 옮겨 오는 값을 0으로 만드는 일(같은 워크플로, 같은 액션)이 제품의 일부가 된다(재구성).",
@@ -112,7 +112,49 @@
       "features": [
         "in-process-volume-allocator",
         "metal-autoscaler"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/depot/autoscaler-pressure.webp",
+          "caption": "**pressure 식** — 자원별 사용 비율의 평균과 최대를 섞어 fleet 의 압력을 하나로 만든다(지금은 목표 호스트 수 방식으로 바꾸는 중)",
+          "source": {
+            "title": "The evolution of the Depot Metal autoscaler",
+            "url": "https://depot.dev/blog/autoscaling-depot-metal",
+            "publisher": "Depot",
+            "date": "2026-09-22",
+            "summary": "7월에 발표한 컴퓨트 플랫폼 Depot Metal 의 오토스케일러가 **한 번 다시 쓰이기까지**의 기록이다. 처음은 냅킨에 들어갈 만했다 — CPU·메모리·디스크의 점유 대 여유, 호스트별 실패, 도는 작업 수, 큐에 선 잡을 가중 합산한 **`pressure`** 하나를 매 틱 계산해 임계를 넘으면 늘리고 밑돌면 줄인다(쿨다운 포함). 첫 설계를 깬 것은 **CPU** 였다 — Emerald Rapids 의 하이퍼스레드 형제를 각각 vCPU 로 치고 공정성·보안 때문에 VM 을 코어에 고정하니 **2 vCPU VM 이 하이퍼스레드 한 쌍을 받아 두 스레드가 같은 자원을 두고 다툰다.** 더 빠른 CPU 를 찾았더니 **비싸고 로컬 NVMe 가 없었다** — 그래서 **전용 저장 호스트 한 대가 NVMe/TCP 로 여러 컴퓨트 호스트를 받치는** 구조로 갔다(설명용으로 '저장 1 대 컴퓨트 4'). 그러자 오토스케일러가 풀 문제가 늘었다. 저장 호스트가 모자라면 **컴퓨트 확장이 통째로 막힐 수 있어** 모든 AZ 에 걸치도록 **저장 인스턴스 유형을 여러 개** 두고 벤치마크로 추렸다. 어느 AZ 에 저장은 있는데 컴퓨트가 없으면 **그 AZ 에서 계속 컴퓨트를 얻으려 재시도**한다. 확장 시간은 **여유분(headroom)** 으로 감춘다 — 저장·컴퓨트 모두 **정해진 수의 빈 호스트를 늘 띄워 두고** 하나가 쓰이기 시작하면 다음을 미리 띄운다. **버스트가 여유분보다 크면 실시간으로 늘려야 해서 느려진다**고 인정하고, 예측 확장을 만드는 중이다. 인스턴스 유형은 **풀**로 묶되 한 풀은 **같은 아키텍처(arm/amd)** 만 담고, 풀마다 따로 확장한다. **끌 호스트를 고르는 신호**가 넷이다 — 가동 시간(오래된 것부터 돌린다, 가장 오래된 컴퓨트 호스트가 **3일**), 드레인 시간(부하를 고르게 퍼뜨려 **빈 호스트가 거의 없어서** 빨리 멈출 것을 고른다), 채움 효율(네 칸이 꽉 찬 저장 호스트에 붙은 컴퓨트는 끄지 않는다), 할당 실패가 잦은 호스트. **예측기**가 호스트별 VM 수명을 내다보고 순위를 매긴다. 전체가 **약 8,000줄**(EC2 SDK 호출 포함)이고 **핵심 로직을 통째로 갈아 끼울 수 있게** 일부러 작게 둔다. 마지막으로 **`pressure` 가 이제 병목**이라고 적는다 — **후행 지표**라 반응만 하고, **10대가 50% 씩인 것과 5대 100%·5대 0% 를 구별하지 못한다**(부하를 퍼뜨리니 지금은 드물지만 빈 패킹을 시작하면 문제가 된다). 설계 당시엔 로컬 NVMe 때문에 디스크가 실제 한계였으나 **메모리는 거의 제약이 아니었고 CPU 만으로 99% 옳은 결정**을 했을 것이다. 그래서 **원하는 호스트 수를 예측을 섞어 계산하고 선언적으로 수렴하는** 쪽으로 옮기는 중이다. 지금 더 큰 고민은 **수요를 채울 용량 자체를 구하는 것**이라고 맺는다. 여유분의 크기·비용, 확장에 걸리는 초 단위 시간, 예측기의 정확도는 밝히지 않는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Firecracker 로 마이크로VM 하나를 띄우는 스크립트",
+          "미리 만든 thin LV 풀에서 볼륨을 잘라 주는 작은 데몬(먼저 LVM 그대로)",
+          "볼륨 생성 시간을 재고 병목이면 dmsetup 을 직접 부르는 할당자로 바꾼다",
+          "빈 VM 몇 대를 미리 띄워 두는 웜 풀",
+          "작업이 끝나면 볼륨을 지우고 풀로 되돌리기"
+        ],
+        "needs": [
+          "Firecracker",
+          "Linux device-mapper(dmsetup)",
+          "Go 또는 Rust",
+          "NVMe SSD 서버"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "크래시 때 볼륨 상태를 어떻게 복구할지",
+          "웜 풀 크기",
+          "호스트당 VM 수"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "당근 기술 블로그가 GitHub Actions self-hosted runner(ARC) 운영과 작업 대기 지표 수집을 공개했다. 마이크로VM 을 초 단위로 띄우는 러너 서비스는 국내에서 찾지 못했다.",
+          "examples": [
+            "당근"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "이미지를 다 받지 않고 시작한다",
@@ -151,7 +193,32 @@
       ],
       "features": [
         "soci-in-build"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "BuildKit 으로 이미지 빌드",
+          "빌드 직후 soci CLI 로 색인 생성",
+          "색인을 OCI 아티팩트로 레지스트리에 푸시",
+          "containerd + SOCI snapshotter 로 지연 로딩 시작 시간 비교"
+        ],
+        "needs": [
+          "BuildKit",
+          "soci-snapshotter",
+          "containerd",
+          "OCI 레지스트리(ECR 등)"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "색인할 최소 레이어 크기",
+          "지원 안 하는 런타임 처리"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "SOCI·eStargz 지연 로딩을 설명하는 국내 개인 블로그는 있지만, 국내 회사가 빌드 직후 색인을 만들어 시작 시간을 줄인 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "시간을 팔면서 시간을 줄인다",
@@ -174,7 +241,30 @@
       ],
       "features": [
         "per-second-billing"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "작업 시작 · 끝 시각과 러너 크기를 기록",
+          "초 · vCPU 단위 사용량 집계",
+          "요금제별 포함분 차감 후 초과분 계산",
+          "Stripe 사용량 과금으로 청구"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Stripe Billing(metered)"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "초당 단가 · 포함분",
+          "캐시 저장 요금을 따로 받을지"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "CI 러너를 초·vCPU 단위로 과금해 파는 국내 서비스는 검색에서 나오지 않았다. 국내 글은 GitHub 호스팅 러너 비용을 self-hosted 로 줄이는 쪽이다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2069,5 +2159,230 @@
       "date": "2026-09-22",
       "summary": "7월에 발표한 컴퓨트 플랫폼 Depot Metal 의 오토스케일러가 **한 번 다시 쓰이기까지**의 기록이다. 처음은 냅킨에 들어갈 만했다 — CPU·메모리·디스크의 점유 대 여유, 호스트별 실패, 도는 작업 수, 큐에 선 잡을 가중 합산한 **`pressure`** 하나를 매 틱 계산해 임계를 넘으면 늘리고 밑돌면 줄인다(쿨다운 포함). 첫 설계를 깬 것은 **CPU** 였다 — Emerald Rapids 의 하이퍼스레드 형제를 각각 vCPU 로 치고 공정성·보안 때문에 VM 을 코어에 고정하니 **2 vCPU VM 이 하이퍼스레드 한 쌍을 받아 두 스레드가 같은 자원을 두고 다툰다.** 더 빠른 CPU 를 찾았더니 **비싸고 로컬 NVMe 가 없었다** — 그래서 **전용 저장 호스트 한 대가 NVMe/TCP 로 여러 컴퓨트 호스트를 받치는** 구조로 갔다(설명용으로 '저장 1 대 컴퓨트 4'). 그러자 오토스케일러가 풀 문제가 늘었다. 저장 호스트가 모자라면 **컴퓨트 확장이 통째로 막힐 수 있어** 모든 AZ 에 걸치도록 **저장 인스턴스 유형을 여러 개** 두고 벤치마크로 추렸다. 어느 AZ 에 저장은 있는데 컴퓨트가 없으면 **그 AZ 에서 계속 컴퓨트를 얻으려 재시도**한다. 확장 시간은 **여유분(headroom)** 으로 감춘다 — 저장·컴퓨트 모두 **정해진 수의 빈 호스트를 늘 띄워 두고** 하나가 쓰이기 시작하면 다음을 미리 띄운다. **버스트가 여유분보다 크면 실시간으로 늘려야 해서 느려진다**고 인정하고, 예측 확장을 만드는 중이다. 인스턴스 유형은 **풀**로 묶되 한 풀은 **같은 아키텍처(arm/amd)** 만 담고, 풀마다 따로 확장한다. **끌 호스트를 고르는 신호**가 넷이다 — 가동 시간(오래된 것부터 돌린다, 가장 오래된 컴퓨트 호스트가 **3일**), 드레인 시간(부하를 고르게 퍼뜨려 **빈 호스트가 거의 없어서** 빨리 멈출 것을 고른다), 채움 효율(네 칸이 꽉 찬 저장 호스트에 붙은 컴퓨트는 끄지 않는다), 할당 실패가 잦은 호스트. **예측기**가 호스트별 VM 수명을 내다보고 순위를 매긴다. 전체가 **약 8,000줄**(EC2 SDK 호출 포함)이고 **핵심 로직을 통째로 갈아 끼울 수 있게** 일부러 작게 둔다. 마지막으로 **`pressure` 가 이제 병목**이라고 적는다 — **후행 지표**라 반응만 하고, **10대가 50% 씩인 것과 5대 100%·5대 0% 를 구별하지 못한다**(부하를 퍼뜨리니 지금은 드물지만 빈 패킹을 시작하면 문제가 된다). 설계 당시엔 로컬 NVMe 때문에 디스크가 실제 한계였으나 **메모리는 거의 제약이 아니었고 CPU 만으로 99% 옳은 결정**을 했을 것이다. 그래서 **원하는 호스트 수를 예측을 섞어 계산하고 선언적으로 수렴하는** 쪽으로 옮기는 중이다. 지금 더 큰 고민은 **수요를 채울 용량 자체를 구하는 것**이라고 맺는다. 여유분의 크기·비용, 확장에 걸리는 초 단위 시간, 예측기의 정확도는 밝히지 않는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "LVM 제어면을 프로세스 안으로 가져와 마이크로VM 볼륨을 즉시 잡는 할당자",
+    "what": "CI 러너 · 샌드박스는 마이크로VM 마다 블록 장치가 필요하다. LVM 은 볼륨 그룹 전체 잠금에 연산당 약 100밀리초가 들어 초당 수백 건을 못 낸다. 커널 device-mapper 데이터면은 두고 할당 로직만 프로세스 안 메모리 풀로 옮겼다. 시간을 초 단위로 파는 회사라 뜨는 시간이 곧 원가이므로 Depot 의 기술 가운데 돈에 가장 가깝다.",
+    "domain": "마이크로VM 을 초 단위로 띄운다",
+    "proof": [
+      {
+        "text": "같은 용도에서 볼륨 연산이 **약 100배** 빨라졌다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Why I reimplemented LVM (with worse guarantees)",
+            "url": "https://depot.dev/blog/why-i-reimplemented-lvm",
+            "publisher": "Depot",
+            "date": "2026-08-13",
+            "summary": "마이크로VM 워크로드를 위해 LVM 을 다시 구현한 기록. 요구가 분명하다 — 1초 안에 띄우고 초당 200건까지 병렬로 만들어야 하는데, LVM 은 볼륨 그룹 전체에 잠금을 걸어 그 연산들을 직렬화하고 연산당 약 100밀리초를 먹는다. 거절한 대안을 이름 대며 적는다: ZFS 와 Btrfs 는 성능 목표와 맞지 않고, Stratis 는 블록 장치를 줄 수 없으며, 파일시스템 위의 루프 장치는 구조가 안 맞는다. 버린 보장도 명시한다 — 볼륨 연산 중의 크래시 안전성, 실수로 지운 뒤의 복구, 장애를 넘는 메타데이터 보존. 근거는 이렇다: 하이퍼바이저가 죽으면 어차피 휘발성 마이크로VM 과 메모리가 사라지므로 크래시 안전한 메타데이터가 실익이 없다. 방식은 커널의 device-mapper 데이터면을 그대로 두고 LVM 의 제어면만 인프로세스 할당자로 바꾸는 것이다 — 메모리 풀에서 할당해 디스크 I/O 를 없애고 전역 잠금 병목을 지우되, 돌고 있는 워크로드는 커널이 들고 있는 매핑 덕에 견딘다. 같은 용도에서 약 100배 빨라졌다고 적는다. 구현의 결도 조금 적는다 — 인프로세스 할당자가 매핑과 슬라이스를 전부 메모리에 들고 있고 에이전트가 그 매핑을 주기적으로 디스크에 저장하며, 커널의 비동기 device-mapper 생성을 쓴다. 다만 익스텐트 할당 알고리즘, 어떤 device-mapper 타깃을 쓰는지, 연산별 지연 수치, 호스트 재시작 복구 절차, 시험 방법은 이 글에 없다. 저장 스택을 더 직접 갖는 것이 다음 단계이고 그것들은 각각 글이 될 만하다고 적는다."
+          }
+        ]
+      },
+      {
+        "text": "이 변경이 원가 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "데이터면은 커널에 남긴다",
+        "detail": "device-mapper 는 검증된 커널 코드 그대로",
+        "domain": "마이크로VM 을 초 단위로 띄운다"
+      },
+      {
+        "name": "제어면만 인프로세스 할당자로",
+        "detail": "메모리 풀에서 공간을 잡고 매핑을 메모리에 — 디스크 I/O · 전역 잠금 제거",
+        "domain": "마이크로VM 을 초 단위로 띄운다"
+      },
+      {
+        "name": "버린 보장을 적는다",
+        "detail": "볼륨 연산 중 크래시 안전성 등 LVM 이 주던 것을 명시적으로 포기",
+        "domain": "마이크로VM 을 초 단위로 띄운다"
+      },
+      {
+        "name": "호스트는 요청 전에 미리 띄운다",
+        "detail": "여유분 오토스케일러 — 저장 · 컴퓨트 호스트 짝짓기",
+        "domain": "마이크로VM 을 초 단위로 띄운다"
+      }
+    ],
+    "point": "표준 도구가 주는 보장 중 **우리 용도에 필요 없는 것을 버려** 100배를 얻은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "마이크로VM 을 초 단위로 띄운다",
+      "problem": "마이크로VM 볼륨을 LVM 으로 잡으면 전역 잠금 · 연산당 약 100ms 로 동시 시작이 막힌다",
+      "solution": "인프로세스 할당자 + 여유분 오토스케일러",
+      "change": "볼륨 연산 약 100배 빨라짐",
+      "revenue": "러너 시작 대기 ↓ → 같은 하드웨어로 더 많은 분 판매",
+      "stream": "빌드·CI 시간 판매",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "이미지를 다 받지 않고 시작한다",
+      "problem": "이미지를 다 받아야 컨테이너가 시작된다",
+      "solution": "빌드 때 SOCI zTOC 색인을 만들어 별도 OCI 아티팩트로 푸시",
+      "change": "필요한 바이트만 받아 시작 시간 ↓",
+      "revenue": "빌드 · 레지스트리 가치 ↑",
+      "stream": "저장소와 캐시",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "시간을 팔면서 시간을 줄인다",
+      "problem": "분 단위 올림 과금은 빨라져도 손님이 덕을 못 본다",
+      "solution": "초 · vCPU 단위 과금 + 월정액 포함분",
+      "change": "빨라진 만큼 손님 청구서가 준다",
+      "revenue": "빌드 · CI 시간 판매",
+      "stream": "빌드·CI 시간 판매",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "남의 코딩 에이전트(Claude Code · OpenAI · Devin)와 리뷰 모델(GPT · Claude)을 자기 마이크로VM 샌드박스에서 돌려 주고, 모델값은 원가 그대로 넘긴다 — 모델은 빌리고 실행 기반을 판다",
+    "agent": {
+      "type": "관리형 코딩 에이전트 실행(Managed Agents)과 코드 리뷰 에이전트(Review Agents)",
+      "loop": "요청 → 2~16 vCPU 샌드박스 기동 → 고른 에이전트 · 모델 실행 → 발견을 Depot 과 GitHub 체크로 보고",
+      "harness": "외부 에이전트(Claude Code 등)를 자체 샌드박스 위에서 돌린다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Depot — Pricing",
+          "url": "https://depot.dev/pricing",
+          "publisher": "Depot",
+          "date": "2026-12-23",
+          "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT · Claude(Review Agents 에서 선택)",
+        "role": "코드 리뷰",
+        "origin": "Amazon Bedrock 온디맨드로 호출하는 외부 모델",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic(Amazon Bedrock 경유)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Depot — Pricing",
+            "url": "https://depot.dev/pricing",
+            "publisher": "Depot",
+            "date": "2026-12-23",
+            "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code · Claude Managed Agents · OpenAI · Devin",
+        "role": "Managed Agents 에서 돌리는 코딩 에이전트",
+        "origin": "외부 에이전트를 샌드박스에 올린다",
+        "kind": "external",
+        "provider": "Anthropic · OpenAI · Cognition",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Depot — Pricing",
+            "url": "https://depot.dev/pricing",
+            "publisher": "Depot",
+            "date": "2026-12-23",
+            "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트 자체를 만들지 말고 빨리 뜨는 격리 샌드박스와 캐시 · 레지스트리를 판다",
+      "모델값은 원가로 넘기고 계산 시간에서 번다"
+    ],
+    "money": {
+      "unit": "샌드박스 계산 시간(vCPU 초) + 모델 토큰 원가",
+      "price": [
+        {
+          "text": "샌드박스 계산은 vCPU 당 초당 0.00005달러 — CI · 샌드박스 · Managed Agents · Review Agents 가 포함분(2,000분 · 2만 분)을 나눠 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        },
+        {
+          "text": "Review Agents 모델 추론은 Amazon Bedrock 온디맨드 토큰 단가 그대로, 마크업 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        },
+        {
+          "text": "요금제 월 20달러(디벨로퍼) · 200달러(스타트업) · 맞춤(비즈니스)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 추론 — 토큰 원가를 그대로 고객에게 넘긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        },
+        {
+          "text": "샌드박스를 돌리는 자체 기계와 저장소",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        }
+      ],
+      "margin": "모델에서는 남기지 않고 계산 시간 · 저장소에서 남긴다 — 기다림을 줄이는 기반이 마진이다",
+      "calc": [
+        {
+          "text": "2 vCPU 샌드박스 1시간 = 2 × 3,600 × 0.00005 = 0.36달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Depot — Pricing",
+              "url": "https://depot.dev/pricing",
+              "publisher": "Depot",
+              "date": "2026-12-23",
+              "summary": "Depot CI · Sandboxes · Managed Agents · Review Agents 가 샌드박스 계산 시간을 나눠 쓴다(디벨로퍼 2,000분 · 스타트업 2만 분, 초과는 vCPU 당 초당 0.00005달러). Review Agents 의 모델 추론은 포함되지 않고 Amazon Bedrock 온디맨드 토큰 단가 그대로(마크업 없음) 받는다. Managed Agents 는 Claude Code · Claude Managed Agents · OpenAI · Devin 을 지원하고, Review Agents 는 GPT 와 Claude 중에서 모델을 고른다. 요금제는 월 20달러 · 200달러 · 맞춤."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 모델 마크업보다 샌드박스 기동 속도와 초 단위 과금으로 경쟁한다"
+      ]
+    }
+  }
 }

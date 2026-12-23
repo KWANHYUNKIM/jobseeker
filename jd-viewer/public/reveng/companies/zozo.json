@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "zozo.jp",
   "one_liner": "취급고 6,660억 엔 중 2,284억 엔만 매출로 잡히는 회사 — 남의 옷을 대신 팔고, 찾게 하는 일로 번다",
   "business_model": "**남의 옷을 대신 팔고 수수료를 받는다.** FY2026/3(2025년 4월~2026년 3월) **상품취급고 6,660억 3,500만 엔**(+8.4%, 과거 최고)에서 **매출 2,283억 7,300만 엔**(+7.2%)이 나온다 — **취급고의 약 34%만 매출로 잡힌다**(이 비율은 이 사이트의 계산이다). 영업이익 **693억 6,600만 엔**(+7.1%), 매출총이익 **2,130억 엔**(+7.4%)에 총이익률 **33.0%**(전기 대비 −1.5pt)다.\n\n**이 구조가 기술의 무게를 정한다**(이 해석은 이 사이트의 것이다). 재고가 대부분 남의 것이라 **사서 쌓는 일보다 찾게 하는 일**이 취급고를 만든다. 그래서 이 회사의 기술 글이 검색·랭킹·추천에 몰려 있는 것이 우연이 아니다.\n\n**서비스는 여럿이다** — **ZOZOTOWN**(본체 상점) · **WEAR**(코디 투고) · **MS(Multi-Size)** · **ZOZOUSED**(중고) · **Fulfillment by ZOZO**(물류 대행) · **elove by ZOZO**. 여기에 **LYST**(글로벌 럭셔리 검색)가 그룹에 들어 있다.\n\n**앞서 판 커머스들과 자리가 다르다**(아래 대비는 이 사이트의 정리다). 쿠팡은 **자기가 산 물건**을 팔고, 무신사는 **입점 브랜드의 거래**에서 받고, 잘란도는 **B2C 와 B2B(물류·소프트웨어)** 로 갈린다. ZOZO 는 **패션 한 종목에서 '무엇을 원하는지 말로 못 하는 사용자'** 를 다룬다 — 브랜드 이름을 모르고, 오타가 나고, '이런 느낌' 이라고만 말하는 쪽이다. **그래서 첫 도메인이 검색이다.**",
@@ -114,7 +114,49 @@
       ],
       "features": [
         "fuzzy-search"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zozo/hybrid-search-flow.webp",
+          "caption": "**하이브리드 검색 흐름** — 키워드 검색과 벡터 검색을 한 쿼리로 돌려 점수를 맞춰 합친다",
+          "source": {
+            "title": "WEARのあいまい検索を支えるOpenSearchハイブリッド検索 ── ベクトル量子化・暖気機構・スコア調整の実践",
+            "url": "https://techblog.zozo.com/entry/wear-hybrid-search",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-27",
+            "summary": "WEAR 의 **애매한 검색**(표기 흔들림·오타·의미 유사성)을 태그 검색 보완으로 붙인 이야기. **전문검색(multi_match)과 벡터검색(neural)을 OpenSearch 2.10 이상의 hybrid query 로 묶고**, normalization-processor 의 min_max 로 양쪽 점수를 0~1 로 맞춘 뒤 arithmetic_mean 으로 **전문검색에 더 큰 가중치**를 준다. **벡터는 1024차원**이라 투고 한 건이 fp32 기준 약 4KB 다. **SQfp16 과 derived_source 로 색인이 13.2GB → 5.2GB(60.6% 감소)**, 다만 **검색에 20ms 오버헤드**가 붙는다. **프로덕트·이진 양자화는 정확도 손실과 사전학습 부담으로 버렸다.** 리인덱싱 직후 지연이 평상시 **200ms 에서 최대 20초**까지 튀어 **warmup API 로 HNSW 그래프를 미리 올려 p99 평균 369ms**로 잡았고, 그래도 **스파이크를 완전히 막지 못해 0.5초 타임아웃과 폴백**을 뒀다. 형태소 분석은 Sudachi·Kuromoji, 데이터는 BigQuery→GCS→S3 로 흐르고 **10분 간격 차분 갱신**이다. ⚠️ **벡터 인코더 모델명과 문서 수·QPS 는 글에 없다.**"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenSearch 2.10+ 에 상품 · 코디 문서 색인",
+          "다국어 임베딩(bge-m3 등)으로 knn_vector 필드",
+          "hybrid query + normalization-processor(min_max · 산술 평균)",
+          "fp16 양자화로 색인 크기 비교",
+          "리인덱싱 후 warmup API 로 지연 확인"
+        ],
+        "needs": [
+          "OpenSearch",
+          "sentence-transformers",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 D2 '크림에서 통합 임베딩(Universal Embedding)은 어떻게 쓰일까?'가 패션 리셀 KREAM 의 임베딩 사례이고, 무신사·지그재그도 검색·필터로 탐색을 다듬는다. 무신사의 벡터·하이브리드 검색 여부는 확인하지 못했다.",
+          "examples": [
+            "KREAM",
+            "무신사",
+            "지그재그"
+          ]
+        },
+        "decide": [
+          "키워드 · 벡터 점수 가중치",
+          "차분 갱신 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "빌린 모델이 조용히 나빠질 때",
@@ -168,7 +210,49 @@
       ],
       "features": [
         "model-drift-watch"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zozo/recommended-items-screen.webp",
+          "caption": "**추천 아이템 지면** — 상품 상세 아래를 관리형 추천 API 가 채운다",
+          "source": {
+            "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+            "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-21",
+            "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "추천 API 응답을 로그 테이블(BigQuery)에 쌓기",
+          "60분 창으로 커버리지 · 카테고리 동일 비율 · 반환 건수 집계",
+          "과거 분포로 경고 · 심각 임계값 계산",
+          "이탈 시 Slack 알림",
+          "폴백 추천(인기순 · 같은 카테고리)으로 전환하는 설정 스위치"
+        ],
+        "needs": [
+          "BigQuery",
+          "SQL",
+          "Cloud Scheduler 또는 cron",
+          "Slack Webhook",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "당근 '누구나 만들 수 있는 데이터 모니터링 시스템 구축기'가 데이터 이상 감시 사례다. 외부(빌린) 추천 모델 응답의 분포를 보고 폴백으로 넘기는 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "당근"
+          ]
+        },
+        "decide": [
+          "지표별 임계값 계산법",
+          "자동 전환할지 사람이 누를지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "덜 아는 후보에 얼마를 걸 것인가",
@@ -222,7 +306,71 @@
       ],
       "features": [
         "warm-start-bandit"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zozo/ts-prior-distributions.webp",
+          "caption": "**출발선 비교** — 균등 Beta(1,1) · 실제 인게이지먼트 분포 · 과거 실적으로 추정한 사전분포",
+          "source": {
+            "title": "Thompson Samplingのコールドスタート対策",
+            "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-31",
+            "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/zozo/ts-prior-estimation-flow.webp",
+          "caption": "**사전분포 추정 흐름** — 필터 → 세그먼트 나누기 → 베타 분포 추정",
+          "source": {
+            "title": "Thompson Samplingのコールドスタート対策",
+            "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-31",
+            "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/zozo/ts-cumulative-regret.webp",
+          "caption": "**누적 리그렛** — 과거 실적 사전분포 쪽이 균등 사전분포보다 덜 잃는다(오프라인 시뮬레이션)",
+          "source": {
+            "title": "Thompson Samplingのコールドスタート対策",
+            "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-31",
+            "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "후보별 노출 · 클릭 로그",
+          "과거 후보 실적에서 베타 분포 α · β 적률 추정",
+          "세그먼트별 사전분포 테이블",
+          "Thompson Sampling 으로 후보 선택 API",
+          "균등 사전분포와 오프라인 시뮬레이션 비교"
+        ],
+        "needs": [
+          "Python",
+          "NumPy",
+          "SciPy",
+          "Redis"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오 'AI추천: 토픽 모델링과 MAB를 이용한 카카오 개인화 추천'이 클릭 확률을 베타 분포로 보는 톰슨 샘플링을 쓴다. 과거 실적으로 세그먼트별 사전분포를 추정하는 부분은 공개 글에 없다.",
+          "examples": [
+            "카카오"
+          ]
+        },
+        "decide": [
+          "세그먼트 단위",
+          "사전분포를 얼마나 약하게(스케일) 쓸지",
+          "가드레일 지표"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기간 시스템을 도메인으로 쪼갠다",
@@ -261,7 +409,69 @@
       ],
       "features": [
         "inventory-boundary"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zozo/stock-as-is.jpg",
+          "caption": "**As-Is** — 이벤트 스토밍과 코드 해석으로 그린 지금의 재고 갱신",
+          "source": {
+            "title": "「みんなのもの」の在庫は、1つのドメインとして成立するのか ── 20年もののモノリスから境界と責務を決めるまで",
+            "url": "https://techblog.zozo.com/entry/bo-stock-replace-domain-boundary",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-09-08",
+            "summary": "2004년부터 VBScript 로 쌓인 기간 시스템(물류 거점 ZOZOBASE·백오피스)을 도메인별로 쪼개는 리플레이스에서, 여러 도메인이 같은 DB 테이블을 같은 트랜잭션으로 고치던 '모두의 것' 재고를 한 도메인으로 세울 수 있는지 약 반년에 걸쳐 따진 기록. 같은 트랜잭션을 지키려고 테이블을 하나씩 끌어오면 '재고=발송'이 되고 끝내 기간 DB 전체, 곧 모놀리스로 되돌아간다는 것을 보이고, 재고의 책임을 핵심 테이블·컬럼과 강정합이 필요한 것으로만 좁혔다. 도메인 경계 너머는 결과 정합·재시도로 완료. 회계를 위해 실물 이동 없는 입출고 이력을 만들던 결합도 찾아냈다."
+          }
+        },
+        {
+          "src": "/reveng/img/zozo/stock-to-be.jpg",
+          "caption": "**To-Be** — 재고를 최소 책임으로 남기고 다른 도메인 처리를 떼어 낸 그림",
+          "source": {
+            "title": "「みんなのもの」の在庫は、1つのドメインとして成立するのか ── 20年もののモノリスから境界と責務を決めるまで",
+            "url": "https://techblog.zozo.com/entry/bo-stock-replace-domain-boundary",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-09-08",
+            "summary": "2004년부터 VBScript 로 쌓인 기간 시스템(물류 거점 ZOZOBASE·백오피스)을 도메인별로 쪼개는 리플레이스에서, 여러 도메인이 같은 DB 테이블을 같은 트랜잭션으로 고치던 '모두의 것' 재고를 한 도메인으로 세울 수 있는지 약 반년에 걸쳐 따진 기록. 같은 트랜잭션을 지키려고 테이블을 하나씩 끌어오면 '재고=발송'이 되고 끝내 기간 DB 전체, 곧 모놀리스로 되돌아간다는 것을 보이고, 재고의 책임을 핵심 테이블·컬럼과 강정합이 필요한 것으로만 좁혔다. 도메인 경계 너머는 결과 정합·재시도로 완료. 회계를 위해 실물 이동 없는 입출고 이력을 만들던 결합도 찾아냈다."
+          }
+        },
+        {
+          "src": "/reveng/img/zozo/domain-dependency-map.webp",
+          "caption": "**도메인 의존 관계** — 강한 정합이 필요한 집합을 경계 안에 넣어 경계를 넘는 강정합이 남지 않는다",
+          "source": {
+            "title": "「みんなのもの」の在庫は、1つのドメインとして成立するのか ── 20年もののモノリスから境界と責務を決めるまで",
+            "url": "https://techblog.zozo.com/entry/bo-stock-replace-domain-boundary",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-09-08",
+            "summary": "2004년부터 VBScript 로 쌓인 기간 시스템(물류 거점 ZOZOBASE·백오피스)을 도메인별로 쪼개는 리플레이스에서, 여러 도메인이 같은 DB 테이블을 같은 트랜잭션으로 고치던 '모두의 것' 재고를 한 도메인으로 세울 수 있는지 약 반년에 걸쳐 따진 기록. 같은 트랜잭션을 지키려고 테이블을 하나씩 끌어오면 '재고=발송'이 되고 끝내 기간 DB 전체, 곧 모놀리스로 되돌아간다는 것을 보이고, 재고의 책임을 핵심 테이블·컬럼과 강정합이 필요한 것으로만 좁혔다. 도메인 경계 너머는 결과 정합·재시도로 완료. 회계를 위해 실물 이동 없는 입출고 이력을 만들던 결합도 찾아냈다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기존 코드에서 재고 테이블을 건드리는 곳 목록 뽑기(Claude Code 등)",
+          "이벤트 스토밍 보드(Miro)로 업무 흐름 정리",
+          "강한 정합이 필요한 테이블 묶음 표시",
+          "재고 모듈 API 초안과 다른 도메인 의존 그림"
+        ],
+        "needs": [
+          "Claude Code",
+          "Miro",
+          "시퀀스 다이어그램 도구(Mermaid)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "뱅크샐러드 'AI 코딩 시대, DDD가 더 필요해진 이유', 화해 'DDD에 헥사고날을 곁들인' 글이 기존 시스템을 도메인으로 나눈 국내 사례다. 재고 같은 강한 정합 테이블을 AI 로 추적해 나누는 이커머스 사례는 못 봤다.",
+          "examples": [
+            "뱅크샐러드",
+            "화해"
+          ]
+        },
+        "decide": [
+          "재고 도메인에 넣을 최소 책임",
+          "결과 정합 · 재시도 방식"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -313,6 +523,20 @@
       "publisher": "ZOZO TECH BLOG",
       "date": "2026-09-08",
       "summary": "2004년부터 VBScript 로 쌓인 기간 시스템(물류 거점 ZOZOBASE·백오피스)을 도메인별로 쪼개는 리플레이스에서, 여러 도메인이 같은 DB 테이블을 같은 트랜잭션으로 고치던 '모두의 것' 재고를 한 도메인으로 세울 수 있는지 약 반년에 걸쳐 따진 기록. 같은 트랜잭션을 지키려고 테이블을 하나씩 끌어오면 '재고=발송'이 되고 끝내 기간 DB 전체, 곧 모놀리스로 되돌아간다는 것을 보이고, 재고의 책임을 핵심 테이블·컬럼과 강정합이 필요한 것으로만 좁혔다. 도메인 경계 너머는 결과 정합·재시도로 완료. 회계를 위해 실물 이동 없는 입출고 이력을 만들던 결합도 찾아냈다."
+    },
+    {
+      "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+      "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+      "publisher": "ZOZO TECH BLOG",
+      "date": "2026-08-21",
+      "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+    },
+    {
+      "title": "Thompson Samplingのコールドスタート対策",
+      "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+      "publisher": "ZOZO TECH BLOG",
+      "date": "2026-08-31",
+      "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
     }
   ],
   "features": [
@@ -2002,6 +2226,318 @@
           "summary": "규칙 기반 검색이 못 잡던 말을 벡터로 잡으면서 늘어난 저장 공간·지연 스파이크·운영 부담을 함께 적은 글."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "상품 상세 추천은 Google Cloud 의 AI Commerce Search API 를 빌려 쓰고 자체 추천 모델을 예비로 살려 두며, WEAR 검색은 1024차원 임베딩을 섞은 하이브리드 검색이다 — 혼합형.",
+    "agent": {
+      "type": "관리형 추천 API 와 그 품질 감시(에이전트가 아니다)",
+      "loop": "상품 열람 → 관리형 추천 API → 응답 로그 → 커버리지 · 카테고리 동일 비율 · 반환 건수 감시 → 경보 → 사람이 판단해 자체 모델로 전환(자동 폴백은 하지 않는다)",
+      "harness": "자체 감시 체계 + 외부 관리형 추천",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+          "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+          "publisher": "ZOZO TECH BLOG",
+          "date": "2026-08-21",
+          "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "AI Commerce Search API",
+        "role": "상품 상세 '추천 아이템' 지면",
+        "origin": "외부 관리형 서비스 — 내부 모델은 밖에서 볼 수 없다",
+        "kind": "external",
+        "provider": "Google Cloud",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+            "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-21",
+            "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+          }
+        ]
+      },
+      {
+        "name": "자체 추천 모델",
+        "role": "관리형 서비스가 나빠질 때 갈아 끼우는 예비",
+        "origin": "자체 개발",
+        "kind": "own",
+        "provider": "ZOZO",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+            "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-21",
+            "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+          }
+        ]
+      },
+      {
+        "name": "WEAR 텍스트 임베딩 모델(이름 비공개)",
+        "role": "애매한 검색의 벡터 쪽(1024차원, OpenSearch neural 질의)",
+        "origin": "글에 모델 이름이 없다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "WEARのあいまい検索を支えるOpenSearchハイブリッド検索 ── ベクトル量子化・暖気機構・スコア調整の実践",
+            "url": "https://techblog.zozo.com/entry/wear-hybrid-search",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-27",
+            "summary": "WEAR 의 **애매한 검색**(표기 흔들림·오타·의미 유사성)을 태그 검색 보완으로 붙인 이야기. **전문검색(multi_match)과 벡터검색(neural)을 OpenSearch 2.10 이상의 hybrid query 로 묶고**, normalization-processor 의 min_max 로 양쪽 점수를 0~1 로 맞춘 뒤 arithmetic_mean 으로 **전문검색에 더 큰 가중치**를 준다. **벡터는 1024차원**이라 투고 한 건이 fp32 기준 약 4KB 다. **SQfp16 과 derived_source 로 색인이 13.2GB → 5.2GB(60.6% 감소)**, 다만 **검색에 20ms 오버헤드**가 붙는다. **프로덕트·이진 양자화는 정확도 손실과 사전학습 부담으로 버렸다.** 리인덱싱 직후 지연이 평상시 **200ms 에서 최대 20초**까지 튀어 **warmup API 로 HNSW 그래프를 미리 올려 p99 평균 369ms**로 잡았고, 그래도 **스파이크를 완전히 막지 못해 0.5초 타임아웃과 폴백**을 뒀다. 형태소 분석은 Sudachi·Kuromoji, 데이터는 BigQuery→GCS→S3 로 흐르고 **10분 간격 차분 갱신**이다. ⚠️ **벡터 인코더 모델명과 문서 수·QPS 는 글에 없다.**"
+          }
+        ]
+      },
+      {
+        "name": "Thompson Sampling",
+        "role": "후보 노출 최적화 — 과거 실적을 사전 분포로 쓴다(검증 단계)",
+        "origin": "자체 구현",
+        "kind": "own",
+        "provider": "ZOZO",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Thompson Samplingのコールドスタート対策",
+            "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-31",
+            "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "빌린 추천 모델은 안을 볼 수 없으니 응답의 모양(종류 · 치우침 · 건수)을 대리 지표로 잰다",
+      "쓰지 않아도 언제든 띄울 수 있는 자체 모델을 예비로 둔다",
+      "경보가 나도 자동으로 넘기지 말고 판촉 · 계절 같은 정상 변화인지 사람이 본다"
+    ],
+    "process": {
+      "summary": "응답 로그로 품질을 감시하고 → 경보가 나면 사람이 원인을 보고 → 필요하면 자체 모델로 전환하고 → A/B 로 회복을 확인한 뒤 되돌린다",
+      "kind": "커머스 플랫폼",
+      "steps": [
+        {
+          "name": "감시",
+          "what": "응답 로그로 세 지표를 창 단위로 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ]
+        },
+        {
+          "name": "판단",
+          "what": "경보를 받으면 사람이 사업 이벤트 탓인지 모델 탓인지 가른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ],
+          "gate": "자동 폴백을 하지 않는다"
+        },
+        {
+          "name": "전환 · 복귀",
+          "what": "2025년 5월에는 자체 모델로 전환하고 A/B 로 회복을 확인한 뒤 관리형으로 되돌렸다 — 발생부터 되돌리기까지 17일",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ]
+        }
+      ],
+      "people": "감시는 기계, 전환 판단은 사람",
+      "cadence": ""
+    },
+    "money": {
+      "unit": "수탁 판매 수수료 — 추천은 매출을 올리는 지면이다",
+      "price": [
+        {
+          "text": "추천 기능에 붙은 고객 가격은 없다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "관리형 추천 API 이용료(금액 비공개)와 예비 자체 모델 유지 비용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ]
+        },
+        {
+          "text": "감시용 BigQuery 비용 — 창을 짧게 할수록 오른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+              "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+              "publisher": "ZOZO TECH BLOG",
+              "date": "2026-08-21",
+              "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+            }
+          ]
+        }
+      ],
+      "margin": "추천이 나빠지면 CTR 과 매출이 먼저 떨어진다 — 2025년 5월에 오류 없이 모델만 나빠진 일이 있었다.",
+      "calc": [
+        {
+          "text": "매출 2,283억 엔 ÷ 취급고 6,660억 엔 ≈ 34% — 팔린 값의 3분의 1 정도만 매출로 잡힌다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ZOZO 決算／3月期営業利益7.1％増、冬の本セール販売が好調",
+              "url": "https://www.ryutsuu.biz/accounts/s050187.html",
+              "publisher": "流通ニュース",
+              "date": "2026-05-01",
+              "summary": "FY2026/3 통기 — **매출 2,283억 7,300만 엔(+7.2%) · 영업이익 693억 6,600만 엔(+7.1%) · 경상이익 692억 6,100만 엔(+6.7%) · 순이익 479억 2,600만 엔(+5.7%)**. **상품취급고는 6,660억 3,500만 엔(+8.4%)로 과거 최고**다. 4분기에 겨울 세일 판매가 늘어 3분기까지의 부족분을 메웠다. ⚠️ **회사 결산단신 PDF 를 직접 읽지 못해 이 기사에서 옮겼다.**"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "추천은 따로 팔지 않고 취급고를 늘리는 원가로 본다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "빌려 쓰는 추천 모델이 조용히 나빠지는 것을 응답 모양으로 잡는 감시",
+    "what": "상품 상세의 추천 아이템 지면은 Google Cloud 관리형 추천 API 가 채워 모델 안을 볼 수 없다. 그래서 응답 로그에서 커버리지 · 카테고리 동일 비율 · 반환 건수를 재고, 이탈하면 자체 모델로 넘긴다. 남의 옷을 찾게 해서 취급고를 만드는 회사라 추천 지면이 곧 매출이다.",
+    "domain": "빌린 모델이 조용히 나빠질 때",
+    "proof": [
+      {
+        "text": "2025년 5월, **시스템 오류 없이 모델만 나빠져 CTR 과 매출이 약 1주간 떨어진 뒤에야** 자체 모델로 전환했다 — 이 감시를 만든 계기라는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+            "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+            "publisher": "ZOZO TECH BLOG",
+            "date": "2026-08-21",
+            "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+          }
+        ]
+      },
+      {
+        "text": "감시 도입 뒤 매출 손실을 **얼마나** 줄였는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "응답 로그에서 지표 셋",
+        "detail": "커버리지 · 카테고리 동일 비율 · 평균 반환 건수를 BigQuery 60분 창으로 집계",
+        "domain": "빌린 모델이 조용히 나빠질 때"
+      },
+      {
+        "name": "경고 · 심각 두 단계 임계값",
+        "detail": "조사 시작과 폴백 검토를 갈라 Slack 으로",
+        "domain": "빌린 모델이 조용히 나빠질 때"
+      },
+      {
+        "name": "임계값 월 1회 자동 재계산",
+        "detail": "GitHub Actions 가 다시 계산해 Pull Request 로 연다",
+        "domain": "빌린 모델이 조용히 나빠질 때"
+      },
+      {
+        "name": "안 써도 살려 두는 자체 모델 폴백",
+        "detail": "나빠지면 지면을 넘기고 A/B 로 회복을 확인",
+        "domain": "빌린 모델이 조용히 나빠질 때"
+      }
+    ],
+    "point": "**오류도 지연도 정상인데 내용만 나빠지는 고장**을 밖으로 나온 응답의 모양으로 잡는다."
+  },
+  "money_chain": [
+    {
+      "domain": "애매한 말로 찾기",
+      "problem": "이름을 모르는 '이런 느낌' 검색은 태그 검색이 못 찾는다",
+      "solution": "OpenSearch 하이브리드 검색 + fp16 양자화 + warmup",
+      "change": "색인 60.6% 축소 · p99 평균 369ms(회사 발표)",
+      "revenue": "못 찾던 코디 · 상품 발견 → 취급고",
+      "stream": "상품 취급에서 나오는 매출",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "빌린 모델이 조용히 나빠질 때",
+      "problem": "관리형 추천 모델이 조용히 나빠져 CTR · 매출이 1주간 떨어졌다",
+      "solution": "응답 지표 감시 + 자체 모델 폴백",
+      "change": "열화를 빨리 알아채고 지면을 넘김",
+      "revenue": "추천 지면 매출 손실 ↓",
+      "stream": "상품 취급에서 나오는 매출",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "推薦APIのモデル品質劣化を検知する監視システムの構築と運用",
+          "url": "https://techblog.zozo.com/entry/recommend-api-model-monitoring",
+          "publisher": "ZOZO TECH BLOG",
+          "date": "2026-08-21",
+          "summary": "관리형 추천 API 의 모델이 오류 없이 조용히 나빠진 2025년 5월 사건 뒤, 응답 로그만으로 품질을 재는 감시 체계를 세우고 운영한 기록. 세 지표·두 단계 임계값·수동 폴백과 그 한계를 회사가 직접 적었다."
+        }
+      ]
+    },
+    {
+      "domain": "덜 아는 후보에 얼마를 걸 것인가",
+      "problem": "새 후보는 실적이 없어 수렴할 때까지 낮은 후보에도 배포가 간다",
+      "solution": "과거 실적으로 추정한 베타 사전분포의 Thompson Sampling",
+      "change": "본번 A/B 에서 필요한 배포 수 15~25% 절감(회사 발표)",
+      "revenue": "인게이지먼트 손실 ↓ → 구매",
+      "stream": "상품 취급에서 나오는 매출",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Thompson Samplingのコールドスタート対策",
+          "url": "https://techblog.zozo.com/entry/thompson-sampling-cold-start",
+          "publisher": "ZOZO TECH BLOG",
+          "date": "2026-08-31",
+          "summary": "여러 후보 중 무엇을 보일지 고르는 시책에서, 실적 없는 새 후보 때문에 수렴이 늦어지는 문제를 **과거 실적을 사전분포로 쓰는 방식**으로 줄인 기록. 오프라인 시뮬레이션과 **본번 A/B 테스트** 결과가 함께 있다."
+        }
+      ]
+    },
+    {
+      "domain": "기간 시스템을 도메인으로 쪼갠다",
+      "problem": "2004년산 VBScript 기간 시스템이 사업 연속성 위험",
+      "solution": "재고를 최소 책임 도메인으로 세우고 나머지를 떼어 낸다",
+      "change": "도메인별 독립 개발",
+      "revenue": "물류 · 백오피스 중단 위험 ↓ → 취급고 지킴",
+      "stream": "상품 취급에서 나오는 매출",
+      "confidence": "inferred"
     }
   ]
 }

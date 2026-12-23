@@ -5,7 +5,7 @@
   "country": "CA",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "tailscale.com",
   "one_liner": "기기끼리 직접 잇는 사설망을 파는 회사 — 중앙 서버를 두되 그 서버가 트래픽을 못 보게 만들었다",
   "business_model": "좌석 단위로 판다. 개인은 무료로 사용자 6명까지와 기기 무제한을 쓰고, 표준 요금제는 사용자당 월 8달러, 프리미엄은 18달러이며 기업은 별도 협의다. **좌석은 처음 로그인한 뒤에야 차지하고 청구 기간 안에서 재사용된다.** 기기 수가 아니라 사람 수로 값을 매기는 것이 이 회사의 선택이고, 무료 등급도 기기는 무제한이다. 매출과 사용자 수는 공개돼 있지 않다. 이 엔진의 다른 회사들이 요금 단위로 아키텍처를 드러낸 것과 견줄 만하다. Ably 는 연결과 채널을 시간으로 팔아 동시성 유지가 원가임을 보이고 Temporal 은 워크플로가 한 걸음 나아갈 때를 센다. **여기는 기기가 아니라 사람으로 세는데, 트래픽이 중앙을 안 지나므로 기기가 늘어도 회사가 무는 값이 늘지 않기 때문이다**(뒤쪽은 재구성).",
@@ -114,7 +114,97 @@
       ],
       "features": [
         "direct-if-possible-relay-if-not"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/tailscale/hub-and-spoke.webp",
+          "caption": "**전: 전통 VPN** — 모든 클라이언트가 게이트웨이 하나를 거쳐 서버로 간다. 병목이자 감청 지점",
+          "source": {
+            "title": "Tailscale: How it works",
+            "url": "https://tailscale.com/blog/how-tailscale-works",
+            "publisher": "Tailscale Blog",
+            "date": "",
+            "summary": "컨트롤 평면과 데이터 평면을 가르는 구조 설명. 코디네이션 서버가 무엇을 보고 무엇을 못 보는지를 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/tailscale/mesh.webp",
+          "caption": "**메시를 직접 짜면** — 노드 10개에 WireGuard 엔드포인트 90개. 열쇠 배포를 사람이 할 수 없어 코디네이션 서버가 필요하다",
+          "source": {
+            "title": "Tailscale: How it works",
+            "url": "https://tailscale.com/blog/how-tailscale-works",
+            "publisher": "Tailscale Blog",
+            "date": "",
+            "summary": "컨트롤 평면과 데이터 평면을 가르는 구조 설명. 코디네이션 서버가 무엇을 보고 무엇을 못 보는지를 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/tailscale/acl.webp",
+          "caption": "**코디네이션 서버는 정책만 나눈다** — ACL 을 각 기기에 내려보내고, 막힌 연결은 기기에서 끊는다",
+          "source": {
+            "title": "Tailscale: How it works",
+            "url": "https://tailscale.com/blog/how-tailscale-works",
+            "publisher": "Tailscale Blog",
+            "date": "",
+            "summary": "컨트롤 평면과 데이터 평면을 가르는 구조 설명. 코디네이션 서버가 무엇을 보고 무엇을 못 보는지를 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/tailscale/relay.webp",
+          "caption": "**직접 못 붙으면 릴레이** — 가까운 DERP 릴레이를 거쳐 잇는다. 릴레이는 암호문만 나른다",
+          "source": {
+            "title": "Tailscale: How it works",
+            "url": "https://tailscale.com/blog/how-tailscale-works",
+            "publisher": "Tailscale Blog",
+            "date": "",
+            "summary": "컨트롤 평면과 데이터 평면을 가르는 구조 설명. 코디네이션 서버가 무엇을 보고 무엇을 못 보는지를 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/tailscale/nat-packet-exchange.webp",
+          "caption": "**홀펀칭** — 양쪽이 서로에게 먼저 쏘아 두 방화벽이 \"최근 보낸 상대\"로 받아들이게 만든다",
+          "source": {
+            "title": "How NAT traversal works",
+            "url": "https://tailscale.com/blog/how-nat-traversal-works",
+            "publisher": "Tailscale Blog",
+            "date": "",
+            "summary": "방화벽·NAT 뒤의 기기끼리 직접 잇는 방법을 단계별로 설명한 장문. 각 방법의 한계와 확률, 그리고 아예 안 되는 경우를 함께 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "WireGuard 키쌍을 기기에서 만들고 공개키만 서버에 등록하는 CLI",
+          "작은 코디네이션 서버 — 로그인(OIDC) 뒤 같은 망 기기들의 공개키 · 주소 목록을 내려 준다",
+          "STUN 서버 하나로 바깥 주소를 알아내 피어 엔드포인트로 공유",
+          "양쪽 동시 송신 홀펀칭, 실패하면 TCP/WebSocket 릴레이로 암호문만 중계",
+          "JSON ACL 한 장을 서버에서 배포하고 기기에서 적용"
+        ],
+        "needs": [
+          "Go",
+          "wireguard-go",
+          "STUN",
+          "OIDC (Google 등)",
+          "PostgreSQL 또는 SQLite",
+          "WebSocket"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "지니언스·안랩이 제로트러스트 원격접속·통합 보안을 팔지만, WireGuard 메시로 중앙이 트래픽을 보지 않게 하는 P2P 구조의 국내 서비스는 찾지 못했다.",
+          "examples": [
+            "지니언스",
+            "안랩"
+          ]
+        },
+        "decide": [
+          "릴레이를 어디에 몇 대 둘지 · 비용",
+          "ACL 문법",
+          "키 만료 · 재발급 주기",
+          "직접 연결을 몇 초 기다린 뒤 릴레이로 넘길지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "지름길로 시작한 저장소를 갈아 끼운다",
@@ -151,7 +241,34 @@
       ],
       "features": [
         "json-file-to-etcd"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "처음엔 JSON 파일 + 전역 뮤텍스로 시작(쓰기마다 통째로 저장)",
+          "쓰기 시간 · 파일 크기를 재는 지표를 붙인다",
+          "문턱(예: 쓰기 수백 ms)을 넘으면 키-값 저장소(etcd · SQLite)로 옮길 계획을 세운다",
+          "옛 · 새 저장소에 함께 쓰며 읽기 결과를 대조한 뒤 전환"
+        ],
+        "needs": [
+          "Go",
+          "etcd 또는 SQLite",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "카카오가 검색 색인 수집 방식을 바꾸며 옛·새 결과를 누락·값·지연으로 대조한 기록을 공개했다. 저장소 자체를 갈아 끼운 사례는 아니다.",
+          "examples": [
+            "카카오"
+          ]
+        },
+        "decide": [
+          "옮길 문턱 값",
+          "키 설계 · 트랜잭션 범위",
+          "전환 중 쓰기 중단을 허용할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "두 구현을 함께 이고 간다",
@@ -190,7 +307,33 @@
       ],
       "features": [
         "two-implementations-on-purpose"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "핵심 프로토콜(키 교환 · 릴레이 경유 연결)만 Rust 로 구현",
+          "C ABI 로 감싸 다른 언어(루비 · 파이썬)에서 불러 본다",
+          "Go 구현과 같은 서버에 붙여 상호 운용 테스트",
+          "빠진 기능(P2P · DNS · exit node) 목록을 공개해 기대치를 맞춘다"
+        ],
+        "needs": [
+          "Rust",
+          "boringtun 등 WireGuard 구현",
+          "cbindgen",
+          "tokio"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Rust 재작성으로 찾았지만 디스코드·Bun 같은 해외 사례만 나오고, 두 언어 구현을 함께 유지하는 국내 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "두 구현의 기능 차이를 어디까지 허용할지",
+          "공통 테스트 세트 구성",
+          "보안 감사 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기기 위의 데이터 평면을 더 빠르게 한다",
@@ -229,7 +372,59 @@
       ],
       "features": [
         "lanes-not-one-line"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/tailscale/packet-buffer.webp",
+          "caption": "**전: 패킷마다 64KiB 버퍼로 복사 → 후: 받은 큰 버퍼 안에 제자리** — 시작 · 끝만 표시해 복사를 없앴다",
+          "source": {
+            "title": "We're making Tailscale faster",
+            "url": "https://tailscale.com/blog/making-tailscale-faster",
+            "publisher": "Tailscale Blog",
+            "date": "2026-09-22",
+            "summary": "NAT 통과에 이어 데이터 평면 성능을 올리는 작업. ①작은 패킷의 메모리 — GRO 를 쓰려면 한 번에 64KiB 를 받을 준비를 해야 하는데 wireguard-go 는 64KiB 버퍼 크기 하나뿐이라 1KiB 패킷도 매번 자기 64KiB 버퍼로 복사됐다. Linux·Android 에서 큰 읽기 안의 시작·끝만 표시하고 복사하지 않아 여러 작은 패킷이 한 할당을 나눈다 — 여러 구성에서 약 5% 가속. 파이프라인 단계 사이 큐를 짧게 했다 — 시험해 보니 깊이 대부분이 안 쓰였고 짧을수록 대기와 메모리가 준다. ②멀티큐 — 서브넷 라우터·앱 커넥터·exit 노드는 여러 독립 스트림을 순서 있는 단일 스레드 파이프라인 하나로 처리했다(받는 앱이 자기 패킷을 순서가 뒤바뀐 채 보면 안 되므로). 아낀 메모리로 피어 수가 아니라 기계 자원에 맞춘 여러 레인을 두고, 스트림마다 한 레인에 머물게 해 병렬로 CPU 코어에 퍼뜨린다 — 짧은 연결을 많이 받는 앱 커넥터·exit 노드가 특히 이득(v1.104 이후 릴리스). ③writev 로 패킷 조각들을 복사·결합 없이 한 번에 커널로. ④netmap 캐시 — 제어 평면 접속(보통 약 100ms)이 느리거나 안 될 때(비행기 Wi-Fi, 호텔 필터링) 디스크에 저장한 netmap 으로 먼저 기기끼리 연결한다. 제어 평면 도달성이 나쁜 tailnet 에서 웜 시작이 콜드 시작보다 데이터 평면 전송 시작이 한두 자릿수 빠르다. 제약 — 한 번은 제어 평면에 붙어 봤어야 하고, 영구 디스크가 필요하며, 아주 큰 tailnet 은 캐시 갱신 디스크 쓰기가 많고, SD 카드처럼 느리거나 마모에 민감한 저장소는 끄는 편이 낫다. 현재 기능 플래그, v1.104 에서 기본값 예정. 성능 진단 도구의 빈틈(끝점마다 설치, 경직된 흐름, QUIC·HTTP/3 미지원, DERP·직접 연결을 모름)을 채우는 Tailscale 인지 도구를 탐색 중."
+          }
+        },
+        {
+          "src": "/reveng/img/tailscale/multi-queue.webp",
+          "caption": "**전: 한 줄 파이프라인 → 후: 멀티큐** — 스트림마다 Reader · Crypto · Writer 레인을 따로 둔다",
+          "source": {
+            "title": "We're making Tailscale faster",
+            "url": "https://tailscale.com/blog/making-tailscale-faster",
+            "publisher": "Tailscale Blog",
+            "date": "2026-09-22",
+            "summary": "NAT 통과에 이어 데이터 평면 성능을 올리는 작업. ①작은 패킷의 메모리 — GRO 를 쓰려면 한 번에 64KiB 를 받을 준비를 해야 하는데 wireguard-go 는 64KiB 버퍼 크기 하나뿐이라 1KiB 패킷도 매번 자기 64KiB 버퍼로 복사됐다. Linux·Android 에서 큰 읽기 안의 시작·끝만 표시하고 복사하지 않아 여러 작은 패킷이 한 할당을 나눈다 — 여러 구성에서 약 5% 가속. 파이프라인 단계 사이 큐를 짧게 했다 — 시험해 보니 깊이 대부분이 안 쓰였고 짧을수록 대기와 메모리가 준다. ②멀티큐 — 서브넷 라우터·앱 커넥터·exit 노드는 여러 독립 스트림을 순서 있는 단일 스레드 파이프라인 하나로 처리했다(받는 앱이 자기 패킷을 순서가 뒤바뀐 채 보면 안 되므로). 아낀 메모리로 피어 수가 아니라 기계 자원에 맞춘 여러 레인을 두고, 스트림마다 한 레인에 머물게 해 병렬로 CPU 코어에 퍼뜨린다 — 짧은 연결을 많이 받는 앱 커넥터·exit 노드가 특히 이득(v1.104 이후 릴리스). ③writev 로 패킷 조각들을 복사·결합 없이 한 번에 커널로. ④netmap 캐시 — 제어 평면 접속(보통 약 100ms)이 느리거나 안 될 때(비행기 Wi-Fi, 호텔 필터링) 디스크에 저장한 netmap 으로 먼저 기기끼리 연결한다. 제어 평면 도달성이 나쁜 tailnet 에서 웜 시작이 콜드 시작보다 데이터 평면 전송 시작이 한두 자릿수 빠르다. 제약 — 한 번은 제어 평면에 붙어 봤어야 하고, 영구 디스크가 필요하며, 아주 큰 tailnet 은 캐시 갱신 디스크 쓰기가 많고, SD 카드처럼 느리거나 마모에 민감한 저장소는 끄는 편이 낫다. 현재 기능 플래그, v1.104 에서 기본값 예정. 성능 진단 도구의 빈틈(끝점마다 설치, 경직된 흐름, QUIC·HTTP/3 미지원, DERP·직접 연결을 모름)을 채우는 Tailscale 인지 도구를 탐색 중."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "TUN 장치 읽기 → 암호화 → UDP 쓰기 파이프라인을 단일 스레드로 먼저 만든다",
+          "처리량 · CPU 를 재는 벤치마크(iperf3)를 붙인다",
+          "스트림 해시로 여러 워커 레인에 나눠 순서는 레인 안에서만 지킨다",
+          "Linux 에서 GRO · writev 로 묶어 읽고 쓰기, 복사를 줄인다"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "Linux TUN",
+          "iperf3",
+          "pprof"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 D2 가 컨테이너 플랫폼 n3r 의 Egress Gateway 를 eBPF 로 다시 만든 글을 공개했지만, 기기 위 VPN 데이터 평면 처리량을 다룬 것은 아니다.",
+          "examples": [
+            "네이버 D2"
+          ]
+        },
+        "decide": [
+          "레인 수 · 큐 깊이",
+          "스트림 해시 키",
+          "어떤 OS 부터 지원할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1884,6 +2079,214 @@
       "publisher": "Tailscale Blog",
       "date": "2026-09-22",
       "summary": "NAT 통과에 이어 데이터 평면 성능을 올리는 작업. ①작은 패킷의 메모리 — GRO 를 쓰려면 한 번에 64KiB 를 받을 준비를 해야 하는데 wireguard-go 는 64KiB 버퍼 크기 하나뿐이라 1KiB 패킷도 매번 자기 64KiB 버퍼로 복사됐다. Linux·Android 에서 큰 읽기 안의 시작·끝만 표시하고 복사하지 않아 여러 작은 패킷이 한 할당을 나눈다 — 여러 구성에서 약 5% 가속. 파이프라인 단계 사이 큐를 짧게 했다 — 시험해 보니 깊이 대부분이 안 쓰였고 짧을수록 대기와 메모리가 준다. ②멀티큐 — 서브넷 라우터·앱 커넥터·exit 노드는 여러 독립 스트림을 순서 있는 단일 스레드 파이프라인 하나로 처리했다(받는 앱이 자기 패킷을 순서가 뒤바뀐 채 보면 안 되므로). 아낀 메모리로 피어 수가 아니라 기계 자원에 맞춘 여러 레인을 두고, 스트림마다 한 레인에 머물게 해 병렬로 CPU 코어에 퍼뜨린다 — 짧은 연결을 많이 받는 앱 커넥터·exit 노드가 특히 이득(v1.104 이후 릴리스). ③writev 로 패킷 조각들을 복사·결합 없이 한 번에 커널로. ④netmap 캐시 — 제어 평면 접속(보통 약 100ms)이 느리거나 안 될 때(비행기 Wi-Fi, 호텔 필터링) 디스크에 저장한 netmap 으로 먼저 기기끼리 연결한다. 제어 평면 도달성이 나쁜 tailnet 에서 웜 시작이 콜드 시작보다 데이터 평면 전송 시작이 한두 자릿수 빠르다. 제약 — 한 번은 제어 평면에 붙어 봤어야 하고, 영구 디스크가 필요하며, 아주 큰 tailnet 은 캐시 갱신 디스크 쓰기가 많고, SD 카드처럼 느리거나 마모에 민감한 저장소는 끄는 편이 낫다. 현재 기능 플래그, v1.104 에서 기본값 예정. 성능 진단 도구의 빈틈(끝점마다 설치, 경직된 흐름, QUIC·HTTP/3 미지원, DERP·직접 연결을 모름)을 채우는 Tailscale 인지 도구를 탐색 중."
+    },
+    {
+      "title": "What is Aperture?",
+      "url": "https://tailscale.com/docs/aperture/what-is-aperture",
+      "publisher": "Tailscale Docs",
+      "date": "2026-12-23",
+      "summary": "Aperture 는 테일넷의 기계들과 일하는 AI 에이전트이고, 뒤에 게이트웨이가 있다. Aperture Chat 에서 작업을 시작하고 기계를 이으면 에이전트가 사용자의 권한으로 그 기계에서 명령을 돌린다. 파일은 기계에 남고 호스팅 작업 공간으로 복사하지 않는다. 게이트웨이(역방향 프록시)가 제공사 API 키를 들고 요청마다 붙이며 누가 요청했는지 기록한다. 전용 안내가 없는 제공사는 OpenAI 호환 설정을 쓴다."
+    },
+    {
+      "title": "Aperture",
+      "url": "https://tailscale.com/kb/1586/aperture",
+      "publisher": "Tailscale Docs",
+      "date": "2026-12-23",
+      "summary": "Aperture by Tailscale 는 조직의 LLM 요청을 지키고 감시하고 라우팅하는 중앙 AI 게이트웨이다. Tailscale 신원으로 사용자를 자동 인증해 공유 API 키를 나눠 줄 필요가 없고, 호환 클라이언트의 요청을 OpenAI · Anthropic · Google 같은 상위 제공사로 보낸다. Chat 과 관리자 대시보드 두 화면이 있다."
+    },
+    {
+      "title": "Share skills across users, teams, and agents with Aperture",
+      "url": "https://tailscale.com/blog/skill-sharing-with-aperture",
+      "publisher": "Tailscale",
+      "date": "2026-12-23",
+      "summary": "Aperture 를 스킬을 만들고 정리하고 팀 · 조직에 나누는 한곳으로 만든 갱신. 스킬은 토큰을 많이 먹고 비결정적인 일을 더 빠르고 싸고 재현 가능한 작업으로 바꾼다. SKILL.md 업로드, GitHub 저장소 동기화 등 네 가지로 들여온다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "중앙은 열쇠만 나누고 트래픽은 기기끼리 직접 — 코디네이션 서버 + NAT 순회",
+    "what": "코디네이션 서버는 공개키 · 후보 주소 · ACL 만 나눠 주고, 실제 트래픽은 STUN · 홀펀칭으로 기기끼리 직접 잇는다. 안 되면 내용을 못 보는 DERP 릴레이로 넘긴다. 사용자는 설정 없이 '그냥 붙는' 사설망을 얻고 회사는 트래픽을 나르지 않으니, 좌석을 파는 이 회사의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "중앙을 두되 그 중앙이 트래픽을 못 보게 한다",
+    "proof": [
+      {
+        "text": "요금은 **기기가 아니라 사람(좌석)** 으로 매기고, 무료 등급도 기기는 무제한이다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Tailscale — 요금제",
+            "url": "https://tailscale.com/pricing",
+            "publisher": "Tailscale",
+            "date": "",
+            "summary": "좌석(seat) 기준 요금제. Personal 무료 · Standard $8 · Premium $18 · Enterprise 별도."
+          }
+        ]
+      },
+      {
+        "text": "직접 연결 성공률 · 좌석 수 · 매출 같은 사업 숫자는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "코디네이션 서버가 공개키 · 엔드포인트 · ACL 만 배포",
+        "detail": "개인키는 기기를 떠나지 않고, 인증은 외부 OIDC 에 맡긴다 (WireGuard · OAuth2/OIDC)",
+        "domain": "중앙을 두되 그 중앙이 트래픽을 못 보게 한다"
+      },
+      {
+        "name": "STUN 으로 바깥 주소를 알고 양쪽에서 동시에 쏘아 NAT 를 뚫는다",
+        "detail": "UPnP-IGD · NAT-PMP · PCP 포트 매핑도 먼저 시도",
+        "domain": "중앙을 두되 그 중앙이 트래픽을 못 보게 한다"
+      },
+      {
+        "name": "뚫리지 않으면 암호문만 나르는 DERP 릴레이로 물러선다",
+        "detail": "릴레이도 연결 전략의 일부 — 내용은 못 본다",
+        "domain": "중앙을 두되 그 중앙이 트래픽을 못 보게 한다"
+      },
+      {
+        "name": "기기 위 데이터 평면을 스트림별 멀티큐 · 무복사 버퍼로 빠르게",
+        "detail": "Linux · Android 에서 GRO · writev",
+        "domain": "기기 위의 데이터 평면을 더 빠르게 한다"
+      }
+    ],
+    "point": "중앙을 없애지 않고 **중앙이 볼 수 없게** 만든 것이 핵심이다. 관리의 편함(중앙)과 사설성(P2P)을 같이 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "중앙을 두되 그 중앙이 트래픽을 못 보게 한다",
+      "problem": "전통 VPN 은 모든 트래픽이 중앙 게이트웨이를 지나 병목 · 감청 지점이 되고, NAT 뒤 기기끼리는 직접 못 붙는다",
+      "solution": "제어 평면만 중앙에 두고 STUN · 홀펀칭 · DERP 릴레이로 기기끼리 직접 잇는다",
+      "change": "설정 없이 붙는 사설망 — 회사는 트래픽을 나르지 않는다",
+      "revenue": "좌석 구독 ↑ (원가는 트래픽이 아니라 제어 평면)",
+      "stream": "좌석 구독 (Standard · Premium · Enterprise)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "지름길로 시작한 저장소를 갈아 끼운다",
+      "problem": "JSON 파일 한 덩어리를 통째로 다시 쓰는 저장소가 150MB 에 닿아 쓰기마다 1초 가까이 걸렸다",
+      "solution": "JSON 파일을 버리고 etcd 로 갈아 끼운다",
+      "change": "제어 평면이 늘어나는 tailnet 을 감당",
+      "revenue": "좌석이 늘어도 서비스가 버팀 → 구독 유지",
+      "stream": "좌석 구독 (Standard · Premium · Enterprise)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "두 구현을 함께 이고 간다",
+      "problem": "Go 런타임이 호스트 프로그램(루비 VM 등)과 충돌해 tsnet 을 끼울 수 없는 곳이 있다",
+      "solution": "런타임 없는 Rust 구현(tailscale-rs)을 따로 둔다",
+      "change": "더 많은 애플리케이션 안에 사설망을 넣을 수 있다",
+      "revenue": "쓰는 곳이 넓어져 좌석 ↑",
+      "stream": "좌석 구독 (Standard · Premium · Enterprise)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "기기 위의 데이터 평면을 더 빠르게 한다",
+      "problem": "서브넷 라우터 · exit 노드가 많은 피어를 단일 스레드로 처리해 느리다",
+      "solution": "스트림별 멀티큐 · 복사 없는 패킷 버퍼 · writev",
+      "change": "같은 기기에서 처리량 ↑ (복사 제거 약 5%)",
+      "revenue": "성능 불만으로 인한 이탈 ↓ → 구독 유지",
+      "stream": "좌석 구독 (Standard · Premium · Enterprise)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Aperture 는 조직의 LLM 요청을 Tailscale 신원으로 인증해 OpenAI · Anthropic · Google 같은 제공사로 보내는 게이트웨이이자 테일넷 기계에서 명령을 돌리는 에이전트다 — 모델은 모두 남의 것이다.",
+    "agent": {
+      "type": "테일넷 기계 위에서 일하는 AI 에이전트와 LLM 게이트웨이(Aperture)",
+      "loop": "Aperture Chat 에서 작업 시작 → 기계를 잇는다 → 에이전트가 게이트웨이를 거쳐 LLM 을 부른다(게이트웨이가 제공사 키를 붙이고 누가 불렀는지 기록) → 사용자 권한으로 기계에서 명령 실행",
+      "harness": "자체(Tailscale 신원 · 역방향 프록시 게이트웨이 · 조직 공유 스킬 저장소)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "What is Aperture?",
+          "url": "https://tailscale.com/docs/aperture/what-is-aperture",
+          "publisher": "Tailscale Docs",
+          "date": "2026-12-23",
+          "summary": "Aperture 는 테일넷의 기계들과 일하는 AI 에이전트이고, 뒤에 게이트웨이가 있다. Aperture Chat 에서 작업을 시작하고 기계를 이으면 에이전트가 사용자의 권한으로 그 기계에서 명령을 돌린다. 파일은 기계에 남고 호스팅 작업 공간으로 복사하지 않는다. 게이트웨이(역방향 프록시)가 제공사 API 키를 들고 요청마다 붙이며 누가 요청했는지 기록한다. 전용 안내가 없는 제공사는 OpenAI 호환 설정을 쓴다."
+        },
+        {
+          "title": "Aperture",
+          "url": "https://tailscale.com/kb/1586/aperture",
+          "publisher": "Tailscale Docs",
+          "date": "2026-12-23",
+          "summary": "Aperture by Tailscale 는 조직의 LLM 요청을 지키고 감시하고 라우팅하는 중앙 AI 게이트웨이다. Tailscale 신원으로 사용자를 자동 인증해 공유 API 키를 나눠 줄 필요가 없고, 호환 클라이언트의 요청을 OpenAI · Anthropic · Google 같은 상위 제공사로 보낸다. Chat 과 관리자 대시보드 두 화면이 있다."
+        },
+        {
+          "title": "Share skills across users, teams, and agents with Aperture",
+          "url": "https://tailscale.com/blog/skill-sharing-with-aperture",
+          "publisher": "Tailscale",
+          "date": "2026-12-23",
+          "summary": "Aperture 를 스킬을 만들고 정리하고 팀 · 조직에 나누는 한곳으로 만든 갱신. 스킬은 토큰을 많이 먹고 비결정적인 일을 더 빠르고 싸고 재현 가능한 작업으로 바꾼다. SKILL.md 업로드, GitHub 저장소 동기화 등 네 가지로 들여온다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI · Anthropic · Google 모델(관리자가 설정한 제공사)",
+        "role": "에이전트 추론과 코딩 도구의 LLM 요청",
+        "origin": "외부 모델 — Aperture 는 라우팅만 한다",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic · Google · OpenAI 호환 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Aperture",
+            "url": "https://tailscale.com/kb/1586/aperture",
+            "publisher": "Tailscale Docs",
+            "date": "2026-12-23",
+            "summary": "Aperture by Tailscale 는 조직의 LLM 요청을 지키고 감시하고 라우팅하는 중앙 AI 게이트웨이다. Tailscale 신원으로 사용자를 자동 인증해 공유 API 키를 나눠 줄 필요가 없고, 호환 클라이언트의 요청을 OpenAI · Anthropic · Google 같은 상위 제공사로 보낸다. Chat 과 관리자 대시보드 두 화면이 있다."
+          },
+          {
+            "title": "What is Aperture?",
+            "url": "https://tailscale.com/docs/aperture/what-is-aperture",
+            "publisher": "Tailscale Docs",
+            "date": "2026-12-23",
+            "summary": "Aperture 는 테일넷의 기계들과 일하는 AI 에이전트이고, 뒤에 게이트웨이가 있다. Aperture Chat 에서 작업을 시작하고 기계를 이으면 에이전트가 사용자의 권한으로 그 기계에서 명령을 돌린다. 파일은 기계에 남고 호스팅 작업 공간으로 복사하지 않는다. 게이트웨이(역방향 프록시)가 제공사 API 키를 들고 요청마다 붙이며 누가 요청했는지 기록한다. 전용 안내가 없는 제공사는 OpenAI 호환 설정을 쓴다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "이미 있는 신원 층(누가 어느 기기인지)을 LLM 인증으로 그대로 쓴다 — 공유 API 키를 없앤다",
+      "게이트웨이가 키를 쥐고 요청마다 붙이며 사용자별로 기록한다",
+      "파일을 호스팅 공간으로 옮기지 않고 에이전트가 기계 위에서 바로 일하게 한다",
+      "팀이 스킬을 한곳에서 나눠 토큰을 덜 쓰고 결과를 재현 가능하게 한다"
+    ],
+    "money": {
+      "unit": "사용자 좌석 구독(Tailscale), Aperture 별도 값은 확인 못 함",
+      "price": [
+        {
+          "text": "Tailscale 은 Personal 사용자 6명까지 0달러, Standard 사용자당 월 8달러, Premium 18달러, Enterprise 협의다. Aperture 의 값은 이번에 연 자료에서 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tailscale Pricing",
+              "url": "https://tailscale.com/pricing",
+              "publisher": "Tailscale",
+              "date": "2026-12-23",
+              "summary": "Personal 은 사용자 6명까지 0달러, Standard 사용자당 월 8달러, Premium 18달러, Enterprise 협의. 기기는 무제한, 태그 리소스 50개 포함(추가 1개 월 1달러)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 사용료는 게이트웨이에 설정한 제공사 키로 청구된다 — 고객 조직의 제공사 계약",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "What is Aperture?",
+              "url": "https://tailscale.com/docs/aperture/what-is-aperture",
+              "publisher": "Tailscale Docs",
+              "date": "2026-12-23",
+              "summary": "Aperture 는 테일넷의 기계들과 일하는 AI 에이전트이고, 뒤에 게이트웨이가 있다. Aperture Chat 에서 작업을 시작하고 기계를 이으면 에이전트가 사용자의 권한으로 그 기계에서 명령을 돌린다. 파일은 기계에 남고 호스팅 작업 공간으로 복사하지 않는다. 게이트웨이(역방향 프록시)가 제공사 API 키를 들고 요청마다 붙이며 누가 요청했는지 기록한다. 전용 안내가 없는 제공사는 OpenAI 호환 설정을 쓴다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가를 지지 않고 신원 · 기록 · 통제 층에서 받는 구조로 보인다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "좌석 과금 회사라면 AI 게이트웨이도 사람 단위로 붙여 팔 수 있다 — 기록이 사람마다 남기 때문이다"
+      ]
+    }
+  }
 }

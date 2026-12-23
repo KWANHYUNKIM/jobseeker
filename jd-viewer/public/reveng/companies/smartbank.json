@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "smartbank.co.jp",
   "one_liner": "가계부 앱에 자사 발행 Visa 프리페이드 카드와 あとばらい 를 담은 ワンバンク(옛 B/43) — 카드 번호는 PCI DSS 영역에 가두고, 파트너와의 어긋남은 대조로 고친다",
   "business_model": "スマートバンク 는 **가계부 앱 ワンバンク(옛 이름 B/43)** 를 만든다. 홈페이지는 이를 '애쓰지 않아도 저절로 돈이 정리되는 차세대 AI 가계부' 라 부르고 — AI 어시스턴트가 지출을 학습한다 — **페어 카드**(커플 돈 관리)와 **あと払いチャージ** 를 든다. 핵심은 스마트뱅크가 **카드 발행사(이슈어)** 라는 점이다: 앱에서 충전한 값을 **Visa 프리페이드 카드**로 쓰고(물리 · 버추얼), 2026-02 부터 Apple Pay 에도 올라간다. 그래서 카드 번호 · 유효기간을 저장하고, 국제 브랜드 기준 **PCI DSS** 를 준수하지 못하면 Visa · Mastercard 와 거래할 수 없다.\n\n사업 글은 ワンバンク 를 '한 제품 안에 여러 금융 서비스를 담는 플랫폼' 이라 적는다 — **あとばらいチャージ**(지금 돈이 없을 때 먼저 충전하고 나중에 갚는 BNPL, 등록부터 최단 1 분에 충전 · 발행 · 사용)와 **マイペース払い**(분할 상환 론), 그리고 2026-09 오리엔트코퍼레이션 제휴 **請求書カード払い**. 결제 · 입금 · 출금 모두 파트너 연계가 전제다. 2024 년 **시리즈 B 40.8 억 엔**을 조달했다.",
@@ -162,7 +162,51 @@
       ],
       "features": [
         "pci-boundary-card-issuing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/smartbank/pci-dss-12-requirements.webp",
+          "caption": "**PCI DSS 12 요건** — 네트워크 · 데이터 보호 · 취약점 관리 · 접근 제어 · 감시 · 테스트 · 정책으로 나뉜다",
+          "source": {
+            "title": "PCI DSS×SRE 〜審査対応を「設計要素」として楽しむスマートバンクのSREチーム〜",
+            "url": "https://blog.smartbank.co.jp/entry/2026/07/31",
+            "publisher": "スマートバンク",
+            "date": "2026-07-31",
+            "summary": "SRE 3 명이 AWS 보수 운영 · BtoB 인프라 · PCI DSS 준수(매년 갱신, Apple Pay/Google Pay 구성)를 맡는다. PCI DSS 는 국제 브랜드 5 사의 기준으로 준수 못 하면 Visa · Mastercard 와 거래 불가. 카드 번호 · 유효기간을 저장해 암호화 기준이 걸린다. 12 요건."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "카드 번호를 받는 작은 서비스(issuing)와 나머지 앱(core)을 다른 계정 · 네트워크로 나눈다",
+          "core 는 토큰만 들고 번호는 issuing DB 에만",
+          "요청 · 로그에서 카드 번호 패턴(Luhn)을 찾아 경보 · 거부",
+          "발행 요청은 (사용자, 시각) INSERT 후 n 초 안 건수로 중복 차단",
+          "오소리 응답 시간 감시(4 초 넘으면 알림)"
+        ],
+        "needs": [
+          "AWS 계정 분리",
+          "PostgreSQL 또는 Aurora",
+          "Luhn 검사",
+          "카드 발행 프로세서 API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "와우패스(오렌지스퀘어) · 갤럭시아머니트리 '트립머니' 같은 선불카드가 있고, 코나아이가 카드를 만든다. 카드 번호를 PCI DSS 영역에 가두고 승인 요청에 제시간에 답하는 발행 설계는 공개되지 않았다.",
+          "examples": [
+            "와우패스",
+            "갤럭시아머니트리",
+            "코나아이"
+          ]
+        },
+        "decide": [
+          "실제 발행은 프로세서 · 브랜드 계약이 필요 — 처음엔 샌드박스",
+          "허용 번호 구분 형식",
+          "PCI DSS 심사 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다",
@@ -216,7 +260,73 @@
       ],
       "features": [
         "bnpl-reconcile-read-your-write"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/smartbank/reconcile-batch-timing.webp",
+          "caption": "**리컨사일 배치 설정** — 기동 시각 · 대상 기간을 정하고 처리 건수 추이를 본다",
+          "source": {
+            "title": "外部サービス連携におけるリコンサイルの重要性と実装時の検討ポイント",
+            "url": "https://blog.smartbank.co.jp/entry/2024/10/08/180000",
+            "publisher": "スマートバンク",
+            "date": "2024-10-08",
+            "summary": "2024-06 B/43 あとばらいチャージ 뒤편 사업자를 이행하며 상환 데이터 리컨사일 배치를 설계. 불일치 원인 — 자사 → 외부 통신 오류(타임아웃 재시도로 이중 처리), Webhook 불달 · 지연. 리컨사일 조건 · 불일치 지점 · 데이터량 · 실행 빈도 · 불일치 시 대응 · 멱등성 · 예외 · 문서화."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/reconcile-slack-alert.webp",
+          "caption": "**불일치 알림** — 리컨사일에서 뜻밖의 오류가 나면 Slack 으로 알리고 팀이 원인을 본다",
+          "source": {
+            "title": "外部サービス連携におけるリコンサイルの重要性と実装時の検討ポイント",
+            "url": "https://blog.smartbank.co.jp/entry/2024/10/08/180000",
+            "publisher": "スマートバンク",
+            "date": "2024-10-08",
+            "summary": "2024-06 B/43 あとばらいチャージ 뒤편 사업자를 이행하며 상환 데이터 리컨사일 배치를 설계. 불일치 원인 — 자사 → 외부 통신 오류(타임아웃 재시도로 이중 처리), Webhook 불달 · 지연. 리컨사일 조건 · 불일치 지점 · 데이터량 · 실행 빈도 · 불일치 시 대응 · 멱등성 · 예외 · 문서화."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/card-issue-flow.webp",
+          "caption": "**카드 발행 흐름** — 발행 신청 → 발행 → 발송 → 사용 시작이 차례로 이어지는 비동기 처리",
+          "source": {
+            "title": "非同期処理においてデータの整合性を保つアーキテクチャパターン",
+            "url": "https://blog.smartbank.co.jp/entry/asynchronous_architecture_patterns",
+            "publisher": "スマートバンク",
+            "date": "2024-11-18",
+            "summary": "B/43 카드 발행 흐름을 예로 이벤트 모델링(앞 이벤트 ID · 첫 이벤트 ID · 트리 · 롱텀 이벤트, 전부 담기 NG), Transactional outbox(Polling publisher · Transaction log tailing), 사가(보상 트랜잭션 · 코레오그래피 vs 오케스트레이션), 스키마 정의. 글쓴이는 카드 결제 · あとばらい 기능 개발."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "외부 BNPL · 결제사 요청을 요청 테이블에 먼저 남기고 보낸다(멱등 키)",
+          "Webhook 수신과 상태 변경",
+          "한 시간마다 외부 조회 API 로 미완 건을 대조해 고친다",
+          "불일치는 Slack 으로 알림",
+          "쓰기 직후 몇 초는 그 사용자를 프라이머리로 읽기"
+        ],
+        "needs": [
+          "Rails 또는 Node",
+          "PostgreSQL(레플리카)",
+          "ECS 또는 cron",
+          "Slack 웹훅"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버페이 · 토스 · 카카오페이가 소액 후불결제(BNPL)를 운영한다. 외부 파트너와 비동기로 잇고 대조해 고치는 설계는 공개되지 않았다.",
+          "examples": [
+            "네이버페이",
+            "토스",
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "대조 범위(며칠 전까지)",
+          "자동 교정할 항목과 사람이 볼 항목",
+          "외부가 조회 API 를 안 줄 때 대안"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "카드를 Apple Pay · Google Pay 에 올린다 — 발행사로서 위험을 판단하고 토큰을 준다",
@@ -262,7 +372,93 @@
       ],
       "features": [
         "wallet-provisioning-pci-scope"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/smartbank/applepay-steps.webp",
+          "caption": "**카드 등록 4 단계** — 카드 정보 입력 → 약관 동의 → (필요하면) 본인 확인 → 등록 완료",
+          "source": {
+            "title": "Apple Pay カード登録の仕組み ─ ウォレットプロビジョニングの裏側",
+            "url": "https://blog.smartbank.co.jp/entry/apple-pay-provisioning",
+            "publisher": "スマートバンク",
+            "date": "2026-05-18",
+            "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/applepay-inapp.webp",
+          "caption": "**In-App 프로비저닝** — 앱의 Apple Pay 추가 버튼 하나로 번호 입력 없이 월렛에 올린다",
+          "source": {
+            "title": "Apple Pay カード登録の仕組み ─ ウォレットプロビジョニングの裏側",
+            "url": "https://blog.smartbank.co.jp/entry/apple-pay-provisioning",
+            "publisher": "スマートバンク",
+            "date": "2026-05-18",
+            "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/applepay-color-path.webp",
+          "caption": "**위험 색 판정** — Apple 이 Green · Yellow · Red 경로를 주고 Yellow 는 추가 본인 확인",
+          "source": {
+            "title": "Apple Pay カード登録の仕組み ─ ウォレットプロビジョニングの裏側",
+            "url": "https://blog.smartbank.co.jp/entry/apple-pay-provisioning",
+            "publisher": "スマートバンク",
+            "date": "2026-05-18",
+            "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/applepay-dpan.webp",
+          "caption": "**기기 전용 DPAN** — 월렛에는 실제 번호 대신 끝 4 자리가 다른 기기 번호가 보인다",
+          "source": {
+            "title": "Apple Pay カード登録の仕組み ─ ウォレットプロビジョニングの裏側",
+            "url": "https://blog.smartbank.co.jp/entry/apple-pay-provisioning",
+            "publisher": "スマートバンク",
+            "date": "2026-05-18",
+            "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록."
+          }
+        },
+        {
+          "src": "/reveng/img/smartbank/token-payment-flow.webp",
+          "caption": "**토큰 결제 흐름** — 앱 결제 → 결제 네트워크 → TSP 가 토큰을 실제 번호로 바꿔 발행사로",
+          "source": {
+            "title": "カード番号を扱わずに決済を成立させる仕組み ── トークナイゼーション入門",
+            "url": "https://blog.smartbank.co.jp/entry/2026/01/28/183000",
+            "publisher": "スマートバンク",
+            "date": "2026-01-28",
+            "summary": "이슈어 · 액콰이어러 · PAN · BIN · 오소리 용어. Google Pay 는 PAN 이 아니라 토큰을 저장한다. EMV 페이먼트 토큰 — PAN 호환 형식, 토큰 도메인 제한, 대면 · 앱 내 · Card-on-File, 발행 · 결제 · 관리 흐름. 글쓴이는 あとばらい · 결제 시스템 개발 · 운영."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "카드 프로세서 · TSP 의 프로비저닝 API 샌드박스 연동",
+          "앱에 월렛 추가 버튼(PassKit In-App Provisioning)",
+          "Green · Yellow · Red 판정에 자체 규칙(기기 · 계정 나이) 더하기",
+          "Yellow 는 앱 안 본인 확인 후 승인",
+          "토큰 수명 관리(정지 · 삭제)"
+        ],
+        "needs": [
+          "PassKit",
+          "Google Pay Push Provisioning API",
+          "TSP(Visa VTS 등)",
+          "카드 프로세서"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "카카오뱅크가 애플페이를 도입해 국내 카드 발행사도 월렛에 카드를 올린다. 발행사의 위험 판정(Green · Yellow · Red) 방식은 공개되지 않았다.",
+          "examples": [
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "Apple · 브랜드 승인이 먼저 필요",
+          "자체 위험 규칙",
+          "PCI DSS 범위에 넣을 구성요소"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1540,6 +1736,297 @@
       "publisher": "スマートバンク",
       "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록.",
       "date": "2026-05-18"
+    },
+    {
+      "title": "AIネイティブなプロダクト開発の現在地",
+      "url": "https://blog.smartbank.co.jp/entry/2026/12/14/ai-native-development",
+      "publisher": "inSmartBank",
+      "date": "2026-12-14",
+      "summary": "엔지니어 2명인 もらえるポケット 팀의 AI 네이티브 개발. 저장소 셋 — b43-spec(코드에서 일으킨 앱 사양 · React 로 재현한 화면), team-factory(매일 아침 AI 가 숫자 · 회의록 · X 의 목소리를 모아 일보와 분석을 쓰고 인사이트 wiki 를 쌓는다), b43-make(백로그에서 프로토타입 · API 와 DB 설계 · 태스크까지). main 에 머지되면 AI 가 차분을 읽어 사양에 반영하고, 출시 뒤에는 정해 둔 목표 숫자를 아침 리포트가 따라간다. 예치 잔액은 정식 공개 5주 남짓에 10억 엔을 넘었다."
+    },
+    {
+      "title": "事業者の資金繰りを支える現場から。非エンジニアがAIで開発に関わった話",
+      "url": "https://blog.smartbank.co.jp/entry/2026/12/11/174159",
+      "publisher": "inSmartBank",
+      "date": "2026-12-11",
+      "summary": "심사 운영 담당 비엔지니어가 AI 에이전트 Devin 과 상의해 조건 정리 · 개발 내용 · 변경안을 만들고, 흐름도는 Claude Code 에 맡겨 신청 취소를 앱에서 끝내게 했다. 테스트 환경에서 확인하며 Devin 에 수정을 지시하고, 마지막에 디자이너와 엔지니어가 리뷰했다. 착수에서 출시까지 3주. 9월에는 탈퇴 처리도 같은 방식으로 자동화했다."
+    }
+  ],
+  "ai_build": {
+    "summary": "가계부 AI 어시스턴트의 모델은 여전히 밝히지 않았지만, 개발은 Devin · Claude Code 와 사양 · 숫자 · 사용자 목소리를 AI 가 읽게 한 저장소 셋으로 돌린다",
+    "agent": {
+      "type": "가계부 AI 어시스턴트",
+      "loop": "카드 결제 · 지출 기록 → AI 어시스턴트가 지출을 학습 → 다음 행동 제안",
+      "harness": "공개 안 됨",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "株式会社スマートバンク | SmartBank, Inc.",
+          "url": "https://smartbank.co.jp/",
+          "publisher": "スマートバンク",
+          "summary": "ワンバンク 를 '애쓰지 않아도 저절로 돈이 정리되는 차세대 AI 가계부'라 부른다. AI 어시스턴트가 지출을 학습해 다음 행동을 돕고, 페어 카드로 커플 돈 관리, あと払いチャージ 로 유연한 결제를 든다. 모델 이름은 없다.",
+          "date": "2026"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 모델",
+        "role": "지출 학습 · 행동 제안",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Devin",
+        "role": "비엔지니어와 사양 정리 · 변경안 작성 · 수정",
+        "origin": "Cognition 의 AI 에이전트를 쓴다",
+        "kind": "external",
+        "provider": "Cognition",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "事業者の資金繰りを支える現場から。非エンジニアがAIで開発に関わった話",
+            "url": "https://blog.smartbank.co.jp/entry/2026/12/11/174159",
+            "publisher": "inSmartBank",
+            "date": "2026-12-11",
+            "summary": "심사 운영 담당 비엔지니어가 AI 에이전트 Devin 과 상의해 조건 정리 · 개발 내용 · 변경안을 만들고, 흐름도는 Claude Code 에 맡겨 신청 취소를 앱에서 끝내게 했다. 테스트 환경에서 확인하며 Devin 에 수정을 지시하고, 마지막에 디자이너와 엔지니어가 리뷰했다. 착수에서 출시까지 3주. 9월에는 탈퇴 처리도 같은 방식으로 자동화했다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "흐름도 작성 등 개발 보조",
+        "origin": "Anthropic 의 코딩 에이전트를 쓴다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "事業者の資金繰りを支える現場から。非エンジニアがAIで開発に関わった話",
+            "url": "https://blog.smartbank.co.jp/entry/2026/12/11/174159",
+            "publisher": "inSmartBank",
+            "date": "2026-12-11",
+            "summary": "심사 운영 담당 비엔지니어가 AI 에이전트 Devin 과 상의해 조건 정리 · 개발 내용 · 변경안을 만들고, 흐름도는 Claude Code 에 맡겨 신청 취소를 앱에서 끝내게 했다. 테스트 환경에서 확인하며 Devin 에 수정을 지시하고, 마지막에 디자이너와 엔지니어가 리뷰했다. 착수에서 출시까지 3주. 9월에는 탈퇴 처리도 같은 방식으로 자동화했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "카드를 직접 발행해 결제 데이터가 가계부로 바로 들어오게 하고, 그 위에 어시스턴트를 얹는다"
+    ],
+    "money": {
+      "unit": "카드 결제 · あとばらい (AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "AI 어시스턴트 자체의 가격은 확인하지 못했다. 돈은 카드 발행사 몫과 あとばらい · 론에서 나오지만 요율은 공개되지 않았다.",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "PCI DSS×SRE 〜審査対応を「設計要素」として楽しむスマートバンクのSREチーム〜",
+              "url": "https://blog.smartbank.co.jp/entry/2026/07/31",
+              "publisher": "スマートバンク",
+              "summary": "SRE 3 명이 AWS 보수 운영 · BtoB 인프라 · PCI DSS 준수(매년 갱신, Apple Pay/Google Pay 구성)를 맡는다. PCI DSS 는 국제 브랜드 5 사의 기준으로 준수 못 하면 Visa · Mastercard 와 거래 불가. 카드 번호 · 유효기간을 저장해 암호화 기준이 걸린다. 12 요건.",
+              "date": "2026-07-31"
+            },
+            {
+              "title": "Apple Pay カード登録の仕組み ─ ウォレットプロビジョニングの裏側",
+              "url": "https://blog.smartbank.co.jp/entry/apple-pay-provisioning",
+              "publisher": "スマートバンク",
+              "summary": "2026-02 Apple Pay 대응. 스마트뱅크는 이슈어. Manual · In-App 프로비저닝 → 약관 동의 → 리스크 판정에 따른 Green/Yellow/Red Path(추가 본인 확인) → FPAN 을 DPAN 으로 토큰화해 등록.",
+              "date": "2026-05-18"
+            },
+            {
+              "title": "カード番号を扱わずに決済を成立させる仕組み ── トークナイゼーション入門",
+              "url": "https://blog.smartbank.co.jp/entry/2026/01/28/183000",
+              "publisher": "スマートバンク",
+              "summary": "이슈어 · 액콰이어러 · PAN · BIN · 오소리 용어. Google Pay 는 PAN 이 아니라 토큰을 저장한다. EMV 페이먼트 토큰 — PAN 호환 형식, 토큰 도메인 제한, 대면 · 앱 내 · Card-on-File, 발행 · 결제 · 관리 흐름. 글쓴이는 あとばらい · 결제 시스템 개발 · 운영.",
+              "date": "2026-01-28"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "어시스턴트 모델 추론",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 앱을 계속 쓰게 해 카드 결제를 늘리는 쪽으로 회수된다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "아침에 AI 가 숫자 · 목소리를 모아 일보와 분석 → 팀이 AI 와 백로그 작성 → 기존 화면으로 프로토타입 → AI 가 API · DB 설계와 태스크 → 구현 · 리뷰 → 머지 후 AI 가 사양 갱신 → 출시 효과를 아침 리포트가 추적",
+      "kind": "앱 회사(핀테크)",
+      "steps": [
+        {
+          "name": "사양 정리",
+          "what": "b43-spec 에 코드에서 일으킨 앱 사양과 React 로 재현한 화면을 두고, 색인 → 도메인 → 화면 → 코드 순으로 가볍게 읽히게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIネイティブなプロダクト開発の現在地",
+              "url": "https://blog.smartbank.co.jp/entry/2026/12/14/ai-native-development",
+              "publisher": "inSmartBank",
+              "date": "2026-12-14",
+              "summary": "엔지니어 2명인 もらえるポケット 팀의 AI 네이티브 개발. 저장소 셋 — b43-spec(코드에서 일으킨 앱 사양 · React 로 재현한 화면), team-factory(매일 아침 AI 가 숫자 · 회의록 · X 의 목소리를 모아 일보와 분석을 쓰고 인사이트 wiki 를 쌓는다), b43-make(백로그에서 프로토타입 · API 와 DB 설계 · 태스크까지). main 에 머지되면 AI 가 차분을 읽어 사양에 반영하고, 출시 뒤에는 정해 둔 목표 숫자를 아침 리포트가 따라간다. 예치 잔액은 정식 공개 5주 남짓에 10억 엔을 넘었다."
+            }
+          ]
+        },
+        {
+          "name": "변화 감지",
+          "what": "team-factory 에서 매일 아침 AI 가 전략 · 인사이트 · 사양을 읽고 숫자 · 회의록 · X 게시물을 모아 일보를 쓴다. 평소와 다른 숫자는 원인 분석까지 쓴다. 팀은 아침 회의에서 이걸 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIネイティブなプロダクト開発の現在地",
+              "url": "https://blog.smartbank.co.jp/entry/2026/12/14/ai-native-development",
+              "publisher": "inSmartBank",
+              "date": "2026-12-14",
+              "summary": "엔지니어 2명인 もらえるポケット 팀의 AI 네이티브 개발. 저장소 셋 — b43-spec(코드에서 일으킨 앱 사양 · React 로 재현한 화면), team-factory(매일 아침 AI 가 숫자 · 회의록 · X 의 목소리를 모아 일보와 분석을 쓰고 인사이트 wiki 를 쌓는다), b43-make(백로그에서 프로토타입 · API 와 DB 설계 · 태스크까지). main 에 머지되면 AI 가 차분을 읽어 사양에 반영하고, 출시 뒤에는 정해 둔 목표 숫자를 아침 리포트가 따라간다. 예치 잔액은 정식 공개 5주 남짓에 10억 엔을 넘었다."
+            }
+          ]
+        },
+        {
+          "name": "설계",
+          "what": "b43-make 에서 백로그로 프로토타입을 만들고, 엔지니어와 범위를 정하면 AI 가 API · DB 설계와 서버 · 앱 태스크(의존 관계 포함)까지 내린다",
+          "gate": "팀 엔지니어가 프로토타입을 보고 범위 결정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIネイティブなプロダクト開発の現在地",
+              "url": "https://blog.smartbank.co.jp/entry/2026/12/14/ai-native-development",
+              "publisher": "inSmartBank",
+              "date": "2026-12-14",
+              "summary": "엔지니어 2명인 もらえるポケット 팀의 AI 네이티브 개발. 저장소 셋 — b43-spec(코드에서 일으킨 앱 사양 · React 로 재현한 화면), team-factory(매일 아침 AI 가 숫자 · 회의록 · X 의 목소리를 모아 일보와 분석을 쓰고 인사이트 wiki 를 쌓는다), b43-make(백로그에서 프로토타입 · API 와 DB 설계 · 태스크까지). main 에 머지되면 AI 가 차분을 읽어 사양에 반영하고, 출시 뒤에는 정해 둔 목표 숫자를 아침 리포트가 따라간다. 예치 잔액은 정식 공개 5주 남짓에 10억 엔을 넘었다."
+            }
+          ]
+        },
+        {
+          "name": "리뷰",
+          "what": "비엔지니어가 Devin 과 만든 변경도 마지막에 디자이너와 엔지니어가 리뷰한다",
+          "gate": "디자이너 · 엔지니어 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業者の資金繰りを支える現場から。非エンジニアがAIで開発に関わった話",
+              "url": "https://blog.smartbank.co.jp/entry/2026/12/11/174159",
+              "publisher": "inSmartBank",
+              "date": "2026-12-11",
+              "summary": "심사 운영 담당 비엔지니어가 AI 에이전트 Devin 과 상의해 조건 정리 · 개발 내용 · 변경안을 만들고, 흐름도는 Claude Code 에 맡겨 신청 취소를 앱에서 끝내게 했다. 테스트 환경에서 확인하며 Devin 에 수정을 지시하고, 마지막에 디자이너와 엔지니어가 리뷰했다. 착수에서 출시까지 3주. 9월에는 탈퇴 처리도 같은 방식으로 자동화했다."
+            }
+          ]
+        },
+        {
+          "name": "루프 닫기",
+          "what": "main 에 머지되면 AI 가 코드 차분으로 사양을 갱신하고, 출시 뒤에는 백로그마다 정한 목표 숫자를 아침 리포트가 따라간다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIネイティブなプロダクト開発の現在地",
+              "url": "https://blog.smartbank.co.jp/entry/2026/12/14/ai-native-development",
+              "publisher": "inSmartBank",
+              "date": "2026-12-14",
+              "summary": "엔지니어 2명인 もらえるポケット 팀의 AI 네이티브 개발. 저장소 셋 — b43-spec(코드에서 일으킨 앱 사양 · React 로 재현한 화면), team-factory(매일 아침 AI 가 숫자 · 회의록 · X 의 목소리를 모아 일보와 분석을 쓰고 인사이트 wiki 를 쌓는다), b43-make(백로그에서 프로토타입 · API 와 DB 설계 · 태스크까지). main 에 머지되면 AI 가 차분을 읽어 사양에 반영하고, 출시 뒤에는 정해 둔 목표 숫자를 아침 리포트가 따라간다. 예치 잔액은 정식 공개 5주 남짓에 10억 엔을 넘었다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 자료 수집 · 분석 · 설계 초안 · 사양 갱신을, 사람은 무엇을 만들지와 범위 결정 · 리뷰를 맡는다. 엔지니어 2명 팀이 이 방식으로 돈다",
+      "cadence": "매일 아침 일보 · 비엔지니어 변경은 착수에서 출시까지 3주"
+    }
+  },
+  "signature": {
+    "name": "あとばらいチャージ — 외부 파트너와 비동기로 잇고 매시 리컨사일로 맞추는 BNPL",
+    "what": "돈이 없을 때 먼저 충전하고 나중에 갚는 あとばらい 를 외부 사업자와 비동기로 잇는다. 상환 완료는 Webhook 으로만 알 수 있어, 한 시간마다 외부 서비스를 정답으로 놓고 미상환 건을 대조해 고친다. 충전 직후 잔액은 그 사용자만 0.5 초 동안 프라이머리에서 읽는다. あとばらい · 론 수익이 이 흐름 위에 있어 돈에 가장 가깝다.",
+    "domain": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다",
+    "proof": [
+      {
+        "text": "あとばらいチャージ 는 **등록부터 최단 1 분**에 충전 · 카드 발행 · 사용까지 간다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PMが事業をリードする。ワンバンクの「あとばらい」事業",
+            "url": "https://blog.smartbank.co.jp/entry/2026/01/21/060652",
+            "publisher": "スマートバンク",
+            "date": "2026-01-20",
+            "summary": "ワンバンク 는 한 제품 안에 여러 금융 서비스(사업)를 담는 플랫폼. あとばらいチャージ — 지금 돈이 없을 때 먼저 충전하고 나중에 갚는다, 충전한 값은 Visa 프리페이드 카드로 쓰며 등록부터 최단 1 분에 충전 · 발행 · 사용. BNPL(Klarna) 과 같은 영역. マイペース払い(론) — 더 큰 금액을 분할 상환. 결제 · 입금 · 출금에서 파트너 연계(알라이언스)가 전제. Biz · Tech · Product 의 종합 격투기."
+          }
+        ]
+      },
+      {
+        "text": "리컨사일로 불일치를 찾으면 Slack 으로 알리고 팀이 매번 원인을 조사한다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "外部サービス連携におけるリコンサイルの重要性と実装時の検討ポイント",
+            "url": "https://blog.smartbank.co.jp/entry/2024/10/08/180000",
+            "publisher": "スマートバンク",
+            "date": "2024-10-08",
+            "summary": "2024-06 B/43 あとばらいチャージ 뒤편 사업자를 이행하며 상환 데이터 리컨사일 배치를 설계. 불일치 원인 — 자사 → 외부 통신 오류(타임아웃 재시도로 이중 처리), Webhook 불달 · 지연. 리컨사일 조건 · 불일치 지점 · 데이터량 · 실행 빈도 · 불일치 시 대응 · 멱등성 · 예외 · 문서화."
+          }
+        ]
+      },
+      {
+        "text": "あとばらい 이용액 · 수익 · 불일치 건수는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "외부 서비스를 정답으로 둔 매시 리컨사일 배치",
+        "detail": "2 일 전까지의 미상환 건을 대조, 별도 ECS 태스크로 돈다",
+        "domain": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다"
+      },
+      {
+        "name": "이벤트를 먼저 모델링해 DB 에 남긴다",
+        "detail": "카드 발행 신청 id 를 뒤 이벤트가 물고 간다",
+        "domain": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다"
+      },
+      {
+        "name": "쓰기 직후 0.5 초는 그 사용자만 프라이머리에서 읽기",
+        "detail": "레플리카 지연 50~100ms 를 보고 정했다",
+        "domain": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다"
+      },
+      {
+        "name": "버추얼 카드 중복 발행은 잠그지 않고 세어서 막기",
+        "detail": "INSERT 후 n 초 안 COUNT(LIMIT 2)",
+        "domain": "자사 발행 카드의 결제 — 카드 번호를 PCI DSS 영역에 가두고 오소리를 제시간에 답한다"
+      }
+    ],
+    "point": "**외부가 정답인 돈**을 Webhook 만 믿지 않고 주기적으로 맞춰 본다 — 금융에서 정확성이 곧 신뢰라는 것을 구조로 지켰다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "자사 발행 카드의 결제 — 카드 번호를 PCI DSS 영역에 가두고 오소리를 제시간에 답한다",
+      "problem": "이슈어라 카드 번호를 저장하는데 PCI DSS 를 못 지키면 브랜드와 거래가 끊긴다",
+      "solution": "issuing-api 만 PCI DSS 영역에 두고 core-api 로 번호가 새지 않게, 요청 속 번호는 로그로 먼저 보고 거부",
+      "change": "준수 범위를 좁게 유지하며 매년 심사 통과",
+      "revenue": "카드 결제마다 발행사 수익",
+      "stream": "카드 결제(발행사 수익)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "あとばらい · 카드 발행을 외부 파트너와 비동기로 잇고, 어긋나면 대조해 고친다",
+      "problem": "외부 파트너 요청이 타임아웃되면 이중 처리가 나고 Webhook 은 늦거나 안 온다",
+      "solution": "매시 리컨사일 + 이벤트 모델링 + 쓰기 후 읽기 일관성",
+      "change": "상환 · 충전 상태가 어긋나도 한 시간 안에 고친다",
+      "revenue": "あとばらい · 론 수수료",
+      "stream": "あとばらい · 론(マイペース払い)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "카드를 Apple Pay · Google Pay 에 올린다 — 발행사로서 위험을 판단하고 토큰을 준다",
+      "problem": "휴대폰 월렛에 못 올리면 실물 카드를 꺼내야 해 결제 기회를 잃는다",
+      "solution": "In-App 프로비저닝 · Green/Yellow/Red 위험 판정 · DPAN 토큰",
+      "change": "2026-02 부터 Apple Pay 로 결제",
+      "revenue": "월렛 결제 증가 → 발행사 수익",
+      "stream": "카드 결제(발행사 수익)",
+      "confidence": "inferred"
     }
   ]
 }

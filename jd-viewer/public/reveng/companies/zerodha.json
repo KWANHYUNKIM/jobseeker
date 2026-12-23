@@ -5,7 +5,137 @@
   "country": "IN",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "모델을 만들지 않고 Kite MCP 서버로 고객이 쓰는 Claude · Cursor 같은 AI 비서를 계정에 붙여 준다 — 모델은 고객이 고르고 Zerodha 는 데이터 통로만 무료로 연다",
+    "agent": {
+      "type": "고객의 AI 비서를 증권 계정에 잇는 MCP 서버(Kite MCP)",
+      "loop": "고객이 AI 비서에 질문 → AI 가 Kite MCP 도구 호출(보유 · 손익 · 시세 · 증거금) → Kite 로그인으로 승인된 계정 데이터 반환 → AI 가 계산하고 답한다",
+      "harness": "자체 — Zerodha 가 MCP 서버를 오픈소스로 만들고 호스팅한다. 에이전트 쪽 뼈대는 고객의 클라이언트(Claude Desktop · Cursor · VS Code 등)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Kite MCP",
+          "url": "https://mcp.kite.trade/",
+          "publisher": "Zerodha",
+          "summary": "AI 비서가 포트폴리오 · 손익 · 포지션 · 증거금 · 시세를 실시간으로 읽게 한다. Kite 로 로그인하고 자격 증명을 AI 에 넘기지 않으며 읽기 전용, 언제든 접근을 끊을 수 있다. Claude Desktop · Cursor · VS Code(Copilot Chat 또는 Claude) · Windsurf · Claude CLI 에서 쓴다."
+        },
+        {
+          "title": "Connect your Zerodha account to AI assistants with Kite MCP – Z-Connect by Zerodha",
+          "url": "https://zerodha.com/z-connect/featured/connect-your-zerodha-account-to-ai-assistants-with-kite-mcp",
+          "publisher": "Zerodha Z-Connect",
+          "date": "2025-05",
+          "summary": "Kite MCP 로 Claude · Cursor · Windsurf 같은 AI 비서를 Zerodha 계정에 무료로 붙인다. Kite Connect API 처럼 추가 요금이 없다. 인증은 Kite 2단계 인증으로 밖에서 하고 비밀번호는 AI 도구로 가지 않는다. 읽기 전용이고 주문은 GTT 만 된다. Claude 무료 요금제는 대화 길이 한도에 빨리 닿는다고 적었다."
+        },
+        {
+          "title": "zerodha/kite-mcp-server",
+          "url": "https://github.com/zerodha/kite-mcp-server",
+          "publisher": "Zerodha (GitHub)",
+          "summary": "Kite Connect 거래 API 를 AI 에이전트에 여는 MCP 서버의 공개 저장소. 호스팅된 주소 https://mcp.kite.trade/mcp 를 설정에 넣으면 설치나 API 키 없이 쓴다. 보유 · 포지션 · 증거금, 주문 · GTT 관리, 실시간 시세 · 과거 데이터, 스트리밍 HTTP 전송, 대화 안에 차트를 띄우는 MCP Apps 를 기능으로 든다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고른 AI 비서(Claude · Cursor · Windsurf · VS Code Copilot 등)",
+        "role": "질문 해석 · 도구 호출 · 계산 · 답",
+        "origin": "Zerodha 의 모델이 아니다 — 고객이 쓰는 외부 AI 비서가 Kite MCP 를 부른다",
+        "kind": "external",
+        "provider": "Anthropic(Claude) 등 고객이 고른 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Kite MCP",
+            "url": "https://mcp.kite.trade/",
+            "publisher": "Zerodha",
+            "summary": "AI 비서가 포트폴리오 · 손익 · 포지션 · 증거금 · 시세를 실시간으로 읽게 한다. Kite 로 로그인하고 자격 증명을 AI 에 넘기지 않으며 읽기 전용, 언제든 접근을 끊을 수 있다. Claude Desktop · Cursor · VS Code(Copilot Chat 또는 Claude) · Windsurf · Claude CLI 에서 쓴다."
+          },
+          {
+            "title": "Connect your Zerodha account to AI assistants with Kite MCP – Z-Connect by Zerodha",
+            "url": "https://zerodha.com/z-connect/featured/connect-your-zerodha-account-to-ai-assistants-with-kite-mcp",
+            "publisher": "Zerodha Z-Connect",
+            "date": "2025-05",
+            "summary": "Kite MCP 로 Claude · Cursor · Windsurf 같은 AI 비서를 Zerodha 계정에 무료로 붙인다. Kite Connect API 처럼 추가 요금이 없다. 인증은 Kite 2단계 인증으로 밖에서 하고 비밀번호는 AI 도구로 가지 않는다. 읽기 전용이고 주문은 GTT 만 된다. Claude 무료 요금제는 대화 길이 한도에 빨리 닿는다고 적었다."
+          }
+        ]
+      },
+      {
+        "name": "자체 모델",
+        "role": "공개 자료에 Zerodha 가 직접 만들거나 다듬은 모델은 없다",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "기존 거래 API(Kite Connect)를 MCP 도구로 감싸 호스팅 주소 하나로 연다",
+      "인증은 회사 로그인(2단계 인증)으로 밖에서 끝내고 AI 도구에는 자격 증명을 넘기지 않는다",
+      "처음에는 읽기 전용으로 열고 주문 같은 쓰기 동작은 좁게 허용한다"
+    ],
+    "money": {
+      "unit": "주문당 정액 수수료",
+      "price": [
+        {
+          "text": "주식 현물 무료, 인트라데이·선물 0.03% 또는 주문당 ₹20 중 낮은 쪽, 옵션 주문당 ₹20.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zerodha 수수료 안내",
+              "url": "https://zerodha.com/charges/",
+              "publisher": "Zerodha",
+              "date": "2026-08",
+              "summary": "수수료 표. **주식 현물(delivery)은 *\"Zero Brokerage\"*(무료)**, 인트라데이와 선물은 **0.03% 또는 주문당 ₹20 중 낮은 쪽**, **옵션은 주문당 정액 ₹20**. 그 밖에 STT/CTT · 거래소 수수료 · GST 18% · SEBI 수수료 · 인지세가 따로 붙는다."
+            }
+          ]
+        },
+        {
+          "text": "Kite MCP 는 무료다. Kite Connect API 처럼 추가 요금이 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Connect your Zerodha account to AI assistants with Kite MCP – Z-Connect by Zerodha",
+              "url": "https://zerodha.com/z-connect/featured/connect-your-zerodha-account-to-ai-assistants-with-kite-mcp",
+              "publisher": "Zerodha Z-Connect",
+              "date": "2025-05",
+              "summary": "Kite MCP 로 Claude · Cursor · Windsurf 같은 AI 비서를 Zerodha 계정에 무료로 붙인다. Kite Connect API 처럼 추가 요금이 없다. 인증은 Kite 2단계 인증으로 밖에서 하고 비밀번호는 AI 도구로 가지 않는다. 읽기 전용이고 주문은 GTT 만 된다. Claude 무료 요금제는 대화 길이 한도에 빨리 닿는다고 적었다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 관련 원가는 공개 자료로 확인되지 않는다. 확인된 원가는 자체 호스팅 인프라(기술 블로그의 PostgreSQL·로그·PDF 생성 시스템)뿐이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Zerodha Tech Blog",
+              "url": "https://zerodha.tech/",
+              "publisher": "Zerodha",
+              "summary": "기술 블로그 글 목록. PostgreSQL 운용, 규제상 필요한 PDF 150만 건 이상을 25분에 만드는 자체 호스팅 시스템, 단순함으로 확장하기, 하이브리드 다중 데이터센터 같은 글이 있고 AI 나 LLM 제품을 다룬 글은 목록에 보이지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "AI 비서 사용료는 고객이 낸다 — Claude 무료 요금제는 대화 길이 한도가 있어 긴 대화에는 Pro 업그레이드를 권한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Connect your Zerodha account to AI assistants with Kite MCP – Z-Connect by Zerodha",
+              "url": "https://zerodha.com/z-connect/featured/connect-your-zerodha-account-to-ai-assistants-with-kite-mcp",
+              "publisher": "Zerodha Z-Connect",
+              "date": "2025-05",
+              "summary": "Kite MCP 로 Claude · Cursor · Windsurf 같은 AI 비서를 Zerodha 계정에 무료로 붙인다. Kite Connect API 처럼 추가 요금이 없다. 인증은 Kite 2단계 인증으로 밖에서 하고 비밀번호는 AI 도구로 가지 않는다. 읽기 전용이고 주문은 GTT 만 된다. Claude 무료 요금제는 대화 길이 한도에 빨리 닿는다고 적었다."
+            }
+          ]
+        }
+      ],
+      "margin": "돈은 여전히 주문 수수료에서 난다. MCP 는 무료로 열어 계정을 더 쓰게 하고, AI 사용료는 고객이 진다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    }
+  },
   "domain": "zerodha.com",
   "one_liner": "거래대금이 아니라 주문 건수로 버는 브로커 — 그래서 규제 한 줄이 매출을 직접 움직인다",
   "business_model": "**인도의 디스카운트 증권사다.** 회사가 스스로 적는다 — **우리는 인도에서 디스카운트 브로킹 모델을 개척했다.** **2010년 8월 15일** 영업을 시작했고, **1,600만 명이 넘는 고객이 우리 생태계를 통해 매년 수십억 건의 주문을 넣으며** **인도 리테일 거래대금의 15% 이상**을 만든다.\n\n**수익 구조가 이 회사의 기술을 거의 다 설명한다.** 수수료표(1차 자료)를 그대로 옮기면 — **주식 현물 거래는 무료(*\"Zero Brokerage\"*)**, 인트라데이와 선물은 **0.03% 또는 주문당 ₹20 중 낮은 쪽**, **옵션은 주문당 정액 ₹20** 이다.\n\n**즉 매출이 거래대금이 아니라 주문 건수에 붙는다**(이 정리는 이 사이트의 것이다). 1억 원어치 한 건과 10만 원어치 한 건이 같은 ₹20 이다. 그래서 **건수가 폭발하는 옵션이 매출의 중심**이 되고, 시스템이 감당해야 하는 것도 금액이 아니라 **건수**다.\n\n**그리고 규제가 매출을 직접 움직인다.** 창업 15년 글에서 회사가 위험을 직접 든다 — **거래 수수료 매출 감소, F&O STT 인상 같은 규제 조치가 우리 매출과 수익성에 큰 영향을 줄 것** 이고, **규제 당국이 주간 옵션을 완전히 중단할지 검토** 중이라 옵션 사업이 더 위험하다. 실제로 **2025년 6월 분기 위탁수수료 매출이 전년 동기 대비 약 40% 줄었다**고 밝힌다.\n\n같은 글에서 밝힌 재무는 **순자산 ₹1.3만 crore 이상 · 무차입**이고, **우리가 다루는 고객 자금 대비 순자산 비율은 전례가 없다 — 어느 날이든 50% 이상** 이다. 고객 자산은 **인도 리테일·HNI AUM 의 약 10%**, 신용거래(MTF)는 **시장의 약 5% · 북 ₹5,000 crore**, Zerodha Capital 대출 잔액은 **₹430 crore**.\n\n**이 사이트의 다른 핀테크들과 자리가 다르다**(아래 비교는 이 사이트의 정리다).\n\n- **토스 · Stripe · Adyen** 은 돈이 A 에서 B 로 가게 하는 쪽이다. Zerodha 는 **거래소에 주문을 넣는 쪽**이라 상대가 은행이 아니라 **거래소와 규제기관**이다.\n- **규제가 만들어 내는 일이 시스템의 큰 부분을 차지한다.** 거래 명세서는 규제 문서이고 **다음 거래일이 시작되기 전에** 디지털 서명해서 보내야 한다 — 그래서 하루 **150만 장 넘는 PDF** 를 밤에 만든다. 과거 거래·손익 데이터도 같은 이유로 **약 20TB** 가 쌓여 있다.\n- **부하가 시계에 묶여 있다.** 명세서는 장이 끝난 뒤에 몰리고, 다음 장이 열리기 전에 끝나야 한다. 하루 종일 고르게 도는 워크로드가 아니다.\n- **남에게 안 맡긴다 — 다만 맡기지 않는 층이 다르다.** **우리는 모든 DB 인스턴스를 맨 EC2 위에서 직접 호스팅하고 튜닝하고 관리한다.** **클라우드를 안 쓰는 것이 아니라 관리형 서비스를 안 쓴다** — 인프라는 AWS 위에 있다. Adyen(클라우드 자체를 안 씀)이나 Vinted(자기 데이터센터·자기 망)와는 **거절하는 층이 다르다**(이 구분은 이 사이트의 것이다).\n\n**세 기능을 다 판 뒤에 보이는 것 — 이 회사는 '우리가 맞춰야 하는' 도구를 거절한다**(이 해석은 이 사이트의 것이고, 셋 다에서 확인된다).\n\n- **Citus** 는 **모든 샤딩 테이블에 새 참조 ID 컬럼을 추가** 해서 **수백 개의 질의를 다시 써야** 하므로 거절했다.\n- **cLoki** 는 같은 ClickHouse 를 쓰면서도 **스키마 유연성이 없고 파티셔닝과 TTL 을 설정할 수 없어** 거절했다.\n- **Loki** 는 처음엔 **자체 호스팅하기에 너무 복잡** 해서, 2년 뒤 다시 봤을 때는 질의 성능과 **RBAC 부재** 때문에 거절했다.\n- **FSx for Lustre** 는 성능이 아니라 **ap-south-1 리전에 없어서**, **EBS** 는 가장 빠른데도 **40대가 공유할 수 없어서** 거절했다.\n\n**기준이 '이게 좋은가'가 아니라 '우리 것을 안 바꾸고 우리가 돌릴 수 있는가'다.** 그리고 그렇게 거절한 대가로 **부품을 직접 엮고 운영을 통째로 떠안는다** — 맨 EC2 위의 PostgreSQL, 직접 만든 큐 `sql-jobber` 와 `Tasqueue`, 자체 SMTP 클러스터, ClickHouse 의 활성 파트와 파티션 키 튜닝.\n\n**그 전부를 기술팀 31명이 한다**(회사가 밝힌 수치다). 하루 거래가 **1,200만 건 이상**이고 고객이 **1,600만 명 이상**인 회사에서다. **자체 호스팅이 이 회사에서 성립하는 이유는 값이 싸서만이 아니라, 맞춰 줄 사람이 없기 때문으로 보인다**(이 해석은 이 사이트의 것이다).",
@@ -105,7 +235,34 @@
       ],
       "features": [
         "console-warehouse"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "거래 테이블을 월 단위 파티션으로(PostgreSQL 선언적 파티셔닝)",
+          "리포트별 머티리얼라이즈드 뷰 — 밤마다 갱신",
+          "JOIN 없는 비정규화 리포트 테이블",
+          "손익 리포트 API",
+          "파티션 수와 범위 질의 속도 비교"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "pg_partman",
+          "Python 또는 Go"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스증권이 같은 리테일 증권 서비스이고 데이터 파이프라인(빅쿼리) 소개가 있지만, 거래 테이블 파티셔닝·리포트 비정규화를 공개한 국내 증권사 글은 찾지 못했다.",
+          "examples": [
+            "토스증권"
+          ]
+        },
+        "decide": [
+          "파티션 단위(월 · 주)",
+          "보관 기간 · 규제 요건"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "규제 문서 대량 생성",
@@ -144,7 +301,72 @@
       ],
       "features": [
         "contract-notes"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zerodha/contract-note-pipeline-overview.webp",
+          "caption": "**구조** — 데이터 처리 → PDF 생성 → 서명 → 발송 네 단계를 Go 워커와 큐로 잇는다",
+          "source": {
+            "title": "1.5+ million PDFs in 25 minutes",
+            "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+            "publisher": "Zerodha Tech",
+            "date": "2024-02-14",
+            "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+          }
+        },
+        {
+          "src": "/reveng/img/zerodha/contract-note-nomad-ui.webp",
+          "caption": "**Nomad 화면** — 그날 작업에 맞춰 띄운 클라이언트에 워커를 배치한다",
+          "source": {
+            "title": "1.5+ million PDFs in 25 minutes",
+            "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+            "publisher": "Zerodha Tech",
+            "date": "2024-02-14",
+            "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+          }
+        },
+        {
+          "src": "/reveng/img/zerodha/contract-note-job-status.webp",
+          "caption": "**작업 상태 화면** — Rundeck 이 단계별 진행을 모아 보여 준다",
+          "source": {
+            "title": "1.5+ million PDFs in 25 minutes",
+            "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+            "publisher": "Zerodha Tech",
+            "date": "2024-02-14",
+            "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "거래 내역 CSV → 사용자별 JSON 만들기",
+          "Typst 템플릿으로 명세서 PDF 생성",
+          "PDF 암호화(qpdf) · 서명(pyHanko 등)",
+          "작업 큐(Redis)로 워커 여러 개 병렬",
+          "메일 발송(테스트 SMTP) · 실패 재시도"
+        ],
+        "needs": [
+          "Go 또는 Python",
+          "Typst",
+          "qpdf",
+          "Redis",
+          "SMTP 서버"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "모두싸인이 전자계약·서명 API 를 제공해 문서 서명 쪽은 있다. 고객별 거래 명세서 PDF 를 대량으로 만들어 암호화·발송하는 증권사 공개 사례는 못 봤다.",
+          "examples": [
+            "모두싸인"
+          ]
+        },
+        "decide": [
+          "전자서명 인증서",
+          "발송 한도 · 반송 처리",
+          "하루 한 번 몰리는 부하를 어디서 돌릴지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "로그 저장",
@@ -183,7 +405,59 @@
       ],
       "features": [
         "log-storage"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zerodha/loj-overview.webp",
+          "caption": "**Loj 구성** — Vector 로 모으고 ClickHouse 에 담아 Metabase 로 본다",
+          "source": {
+            "title": "Logging at Zerodha",
+            "url": "https://zerodha.tech/blog/logging-at-zerodha/",
+            "publisher": "Zerodha Tech",
+            "date": "2023-03-23",
+            "summary": "2018년부터 쓰던 **ELK 를 버리고 ClickHouse + Vector + Metabase(사내 이름 Loj)** 로 옮긴 기록. Elasticsearch 는 **들어오는 필드를 전부 색인해 저장량이 원본의 최소 3~4배**가 되고 **긴 기간의 집계 질의가 느리다**. 옮긴 결과 같은 6,500만 행이 **22.1GB → 1.13GB(20배)**, 행당 **340바이트 → 17.38바이트**. 전체로는 ELK 가 **280억 줄에 약 13TB** 였던 것이 Loj 는 **300억 줄에 2.5TB**, 비용은 시간당 **$2.67 → $1.14**. **Grafana Loki 는 두 번 검토해 두 번 다 버렸고**(0.4 는 자체 운영이 너무 복잡, 2.4 는 **질의가 고통스럽게 느리고 대부분 타임아웃** + RBAC 부족), **cLoki 도 버렸다**."
+          }
+        },
+        {
+          "src": "/reveng/img/zerodha/loj-metabase.webp",
+          "caption": "**Metabase 조회** — 자주 쓰는 로그 질의를 화면으로",
+          "source": {
+            "title": "Logging at Zerodha",
+            "url": "https://zerodha.tech/blog/logging-at-zerodha/",
+            "publisher": "Zerodha Tech",
+            "date": "2023-03-23",
+            "summary": "2018년부터 쓰던 **ELK 를 버리고 ClickHouse + Vector + Metabase(사내 이름 Loj)** 로 옮긴 기록. Elasticsearch 는 **들어오는 필드를 전부 색인해 저장량이 원본의 최소 3~4배**가 되고 **긴 기간의 집계 질의가 느리다**. 옮긴 결과 같은 6,500만 행이 **22.1GB → 1.13GB(20배)**, 행당 **340바이트 → 17.38바이트**. 전체로는 ELK 가 **280억 줄에 약 13TB** 였던 것이 Loj 는 **300억 줄에 2.5TB**, 비용은 시간당 **$2.67 → $1.14**. **Grafana Loki 는 두 번 검토해 두 번 다 버렸고**(0.4 는 자체 운영이 너무 복잡, 2.4 는 **질의가 고통스럽게 느리고 대부분 타임아웃** + RBAC 부족), **cLoki 도 버렸다**."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Vector 로 앱 로그 수집",
+          "ClickHouse 로그 테이블(TTL · 압축 코덱)",
+          "Metabase 로 자주 쓰는 질의 대시보드",
+          "Elasticsearch 와 저장 용량 비교"
+        ],
+        "needs": [
+          "Vector",
+          "ClickHouse",
+          "Metabase",
+          "Docker"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "if(kakao) 2021 에 ClickHouse 로 실시간 로그를 처리하는 카카오 세션이 있었고, 2026 ClickHouse 서울 밋업·카카오뱅크 ClickHouse 엔지니어 채용도 있다.",
+          "examples": [
+            "카카오",
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "보관 기간(TTL)",
+          "스키마를 고정할지 JSON 컬럼으로 둘지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -256,6 +530,25 @@
       "publisher": "Zerodha Tech",
       "date": "2020-06-14",
       "summary": "확장에 대한 회사의 원칙. **상식적인 원칙과 관행이 복잡한 기술과 방법론을 이긴다.** **서비스와 네트워크 의존을 최대한 적게 두고**, **병목은 거의 언제나 데이터베이스** 라고 보며, **파일을 rsync 하는 bash 스크립트 몇 줄이어도 전혀 괜찮다** 고 적는다. 큰 프레임워크보다 **교체 가능한 라이브러리**를 고르고, **첫날부터 컨테이너로 만들어 K8s 클러스터에 올릴 필요는 없다**."
+    },
+    {
+      "title": "Connect your Zerodha account to AI assistants with Kite MCP – Z-Connect by Zerodha",
+      "url": "https://zerodha.com/z-connect/featured/connect-your-zerodha-account-to-ai-assistants-with-kite-mcp",
+      "publisher": "Zerodha Z-Connect",
+      "date": "2025-05",
+      "summary": "Kite MCP 로 Claude · Cursor · Windsurf 같은 AI 비서를 Zerodha 계정에 무료로 붙인다. Kite Connect API 처럼 추가 요금이 없다. 인증은 Kite 2단계 인증으로 밖에서 하고 비밀번호는 AI 도구로 가지 않는다. 읽기 전용이고 주문은 GTT 만 된다. Claude 무료 요금제는 대화 길이 한도에 빨리 닿는다고 적었다."
+    },
+    {
+      "title": "Kite MCP",
+      "url": "https://mcp.kite.trade/",
+      "publisher": "Zerodha",
+      "summary": "AI 비서가 포트폴리오 · 손익 · 포지션 · 증거금 · 시세를 실시간으로 읽게 한다. Kite 로 로그인하고 자격 증명을 AI 에 넘기지 않으며 읽기 전용, 언제든 접근을 끊을 수 있다. Claude Desktop · Cursor · VS Code(Copilot Chat 또는 Claude) · Windsurf · Claude CLI 에서 쓴다."
+    },
+    {
+      "title": "zerodha/kite-mcp-server",
+      "url": "https://github.com/zerodha/kite-mcp-server",
+      "publisher": "Zerodha (GitHub)",
+      "summary": "Kite Connect 거래 API 를 AI 에이전트에 여는 MCP 서버의 공개 저장소. 호스팅된 주소 https://mcp.kite.trade/mcp 를 설정에 넣으면 설치나 API 키 없이 쓴다. 보유 · 포지션 · 증거금, 주문 · GTT 관리, 실시간 시세 · 과거 데이터, 스트리밍 HTTP 전송, 대화 안에 차트를 띄우는 MCP Apps 를 기능으로 든다."
     }
   ],
   "features": [
@@ -1865,6 +2158,104 @@
           "summary": "2013년부터의 재작성 이력과 거래량·사용자·팀 규모를 연도별로 밝혔다."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "거래한 사람 전원에게 다음 장 전에 보내는 거래 명세서 파이프라인",
+    "what": "매출이 주문 건수에 붙는 회사라, 주문이 늘수록 그날 거래한 모든 고객에게 서명 · 암호화한 규제 문서(contract note)를 다음 거래일 전에 보내야 하는 부담도 같이 는다. 이것이 늦으면 규제 위반이라 주문당 정액 수수료 사업을 받치는 바닥 기술이다.",
+    "domain": "규제 문서 대량 생성",
+    "proof": [
+      {
+        "text": "평소 **150만 명 이상**(변동성 큰 날은 두 배)의 명세서를 **약 25분**에 — 옛 방식은 **7~8시간**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "1.5+ million PDFs in 25 minutes",
+            "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+            "publisher": "Zerodha Tech",
+            "date": "2024-02-14",
+            "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+          }
+        ]
+      },
+      {
+        "text": "2,000쪽 리포트가 lualatex **18분** → Typst **약 1분**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "1.5+ million PDFs in 25 minutes",
+            "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+            "publisher": "Zerodha Tech",
+            "date": "2024-02-14",
+            "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+          }
+        ]
+      },
+      {
+        "text": "이 개선이 비용 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "필요할 때만 띄우는 병렬 워커",
+        "detail": "Nomad 로 EC2 를 잠깐 띄워 Go 워커 네 단계(데이터 → PDF → 서명 → 발송)",
+        "domain": "규제 문서 대량 생성"
+      },
+      {
+        "name": "자체 큐 Tasqueue",
+        "detail": "단계 사이를 큐로 잇고 중간 산출물은 S3 에",
+        "domain": "규제 문서 대량 생성"
+      },
+      {
+        "name": "브라우저 렌더 대신 조판기 Typst",
+        "detail": "Puppeteer → LaTeX → Typst 로 갈아 PDF 생성 시간을 줄였다",
+        "domain": "규제 문서 대량 생성"
+      },
+      {
+        "name": "자체 SMTP(Haraka)로 대량 발송",
+        "detail": "발송을 남의 한도에 맡기지 않는다",
+        "domain": "규제 문서 대량 생성"
+      }
+    ],
+    "point": "**시계에 묶인 부하는 평소 서버가 아니라 그때만 띄운 서버로** 처리한다."
+  },
+  "money_chain": [
+    {
+      "domain": "과거 거래·리포트 데이터",
+      "problem": "고객 몇 년 치 거래 · 손익 리포트가 수천억 행으로 쌓인다",
+      "solution": "맨 EC2 위 PostgreSQL 직접 운영 · 월 파티션 · 비정규화 · 머티리얼라이즈드 뷰",
+      "change": "작은 팀으로 초당 4~5만 질의 감당",
+      "revenue": "운영비 ↓ — 무료 현물 거래를 버틸 원가 구조",
+      "stream": "위탁매매 수수료 (주문당 정액)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "규제 문서 대량 생성",
+      "problem": "거래자 전원에게 다음 장 전에 규제 문서를 보내야 하는데 7~8시간 걸렸다",
+      "solution": "임시 병렬 파이프라인 + Typst",
+      "change": "약 25분(회사 발표)",
+      "revenue": "주문이 늘어도 규제를 지킴 → 주문당 수수료 유지",
+      "stream": "위탁매매 수수료 (주문당 정액)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "1.5+ million PDFs in 25 minutes",
+          "url": "https://zerodha.tech/blog/1-5-million-pdfs-in-25-minutes/",
+          "publisher": "Zerodha Tech",
+          "date": "2024-02-14",
+          "summary": "거래 명세서(contract note) PDF 를 **7~8시간에서 25분으로** 줄인 기록. 규제가 **다음 거래일이 시작되기 전** 디지털 서명된 문서를 보내라고 강제한다. 평소 **150만 명 이상**, 변동성 큰 날은 그 두 배. 옛 스택은 Python + Jinja + Puppeteer + Java 서명 + 자체 Postal SMTP 였고 **수직 확장한 서버 한 대가 병목**이었다. 새로 만든 것은 **Go 동시 워커 + 자체 큐 Tasqueue + Redis + S3(프리픽스 10개로 분산) + Haraka SMTP**, 그리고 렌더링을 **pdflatex → lualatex → Typst** 로 갈아탔다(2,000쪽 문서에서 lualatex **18분** → Typst **약 1분**). **EC2 40대**를 임시로 띄워 돌린다."
+        }
+      ]
+    },
+    {
+      "domain": "로그 저장",
+      "problem": "주문 건수만큼 로그가 쌓여 ELK 가 피크마다 느리고 비싸다",
+      "solution": "Vector + ClickHouse + Metabase (Loj)",
+      "change": "저장 · 질의 비용 ↓",
+      "revenue": "운영비 ↓",
+      "stream": "위탁매매 수수료 (주문당 정액)",
+      "confidence": "inferred"
     }
   ]
 }

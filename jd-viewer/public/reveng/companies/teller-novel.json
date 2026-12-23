@@ -6,7 +6,7 @@
   "category": "소셜",
   "status": "in_progress",
   "hold_reason": "수익원 '출판·미디어믹스' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 19편: React Native·Expo·DDD·TTS 글뿐 / Zenn 검색 API 'テラーノベル'·'コミカライズ'·'テラードラマ' — 걸린 것은 2022·2024 년의 Next.js·사명 변경 글뿐). 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 출판·코미컬라이즈·콘테스트 운영 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "tellernovel.com",
   "one_liner": "무료 소설 투고 사이트 테라노벨 — 공개 범위·팔로워·VIP 유료가 얽힌 '이 이야기를 읽어도 되나' 판정을 '판단하려면 무엇이 필요한가' 를 타입으로 돌려주는 Decision 패턴으로 풀고, 이야기를 소리로 전하기 전에 새 TTS 의 한자 읽기를 받아쓰기 대신 소리 자체로 대조해 잰다",
   "business_model": "누구나 무료로 소설을 쓰고 읽는 투고 사이트(랭킹·콘테스트)에서 출판·미디어믹스로 작품을 넓힌다. 유료 디지털 상품을 앱 내 결제 등으로 판다 — 기술 블로그의 예로는 '유료 작품은 VIP 회원이면 읽는다'. 요금·매출은 공개 자료에 없다. 테라드라마라는 별도 모바일 앱도 있다.",
@@ -88,7 +88,35 @@
       ],
       "features": [
         "story-view-decision"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "작품의 공개 범위 · 유료 여부, 사용자의 팔로우 · VIP · 구입 이력 테이블",
+          "판정 함수가 Allow / Deny / Need(무엇) 셋 중 하나를 돌려준다",
+          "호출 쪽 루프가 Need 를 받으면 그것만 조회해 다시 판정",
+          "모든 경우를 다뤘는지 테스트 표(공개 범위 × 회원 상태)로 확인"
+        ],
+        "needs": [
+          "Go 또는 TypeScript",
+          "PostgreSQL",
+          "exhaustive 검사 린터(Go exhaustive 등)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이지의 '기다리면 무료'·장편 무료이용권, 네이버웹툰의 쿠키·멤버십처럼 회차별 열람 권한을 무료 대기·이용권·구매로 가르는 모델이 국내 웹소설·웹툰의 기본 구조다(시사저널e·데일리안 보도).",
+          "examples": [
+            "카카오페이지",
+            "네이버웹툰"
+          ]
+        },
+        "decide": [
+          "판정 순서(공개 범위 먼저, 유료 먼저)",
+          "Need 의 종류를 어디까지 나눌지",
+          "판정 결과를 캐시할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "이야기를 소리로 전하기 전에 TTS 의 한자 읽기를 잰다",
@@ -112,7 +140,37 @@
       ],
       "features": [
         "tts-g2p-bench"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "읽기가 갈리는 한자 문장 수십 개를 범주별로 모은다",
+          "정답 읽기를 여러 도구(OpenJTalk · LLM) + 사람으로 교차 확인",
+          "각 TTS 로 합성",
+          "ASR 에 읽기 후보를 teacher-forcing 해 가장 잘 맞는 후보를 '실제 읽기'로 판정",
+          "엔진별 정답률 리더보드"
+        ],
+        "needs": [
+          "Python",
+          "Whisper 등 ASR",
+          "OpenJTalk",
+          "TTS API 몇 개"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 셀바스AI '오디로'(장르문학용 AI 오디오북)·윌라 같은 TTS 낭독 서비스와, 한국어 숫자·영어 읽기를 고치는 TTS 전처리 엔진(SNAP v2.0, GeekNews 소개)이 있다. 다만 한국어의 문제는 한자 읽기가 아니라 숫자·외래어 읽기이고, 읽기 정확도를 범주별로 재는 공개 벤치는 찾지 못했다.",
+          "examples": [
+            "셀바스AI 오디로",
+            "윌라"
+          ]
+        },
+        "decide": [
+          "문항 범주",
+          "판정 문턱",
+          "문항 출제 모델에 따른 편향을 어떻게 줄일지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -762,6 +820,237 @@
       "publisher": "Teller Novel Tech Blog (Zenn)",
       "date": "2026-06-19",
       "summary": "테라드라마 모바일 앱에서 PR 마다 도는 iOS/Android QA 빌드가 약 17분 — 대부분 JS 변경뿐이라 Expo fingerprint 로 네이티브 변화를 검출해 네이티브 산출물을 캐시하고 JS 만 repack·재서명해 몇 분대로. self-hosted GitHub Actions · OTA(EAS Update)와 repack 의 구분."
+    }
+  ],
+  "ai_build": {
+    "summary": "소설을 소리로 전할 TTS 를 고르려고 Gemini · OpenAI · Qwen3 · VOICEVOX 의 한자 읽기를 받아쓰기 없이 소리로 대조하는 자체 벤치마크를 만들었다 — 모델은 빌리고 재는 자를 직접 만들었다.",
+    "agent": {
+      "type": "TTS 한자 읽기 벤치마크(ja-tts-g2p-bench, 에이전트가 아니다)",
+      "loop": "문항 생성(대부분 Gemini) → Claude · OpenAI · OpenJTalk · 사람 교차 확인 → TTS 합성 → 후보 읽기마다 ASR 적합 점수(자유 디코딩 없음) → 최고 점수 = 읽힌 읽기 → 정답 대조",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+          "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+          "publisher": "Teller Novel Tech Blog (Zenn)",
+          "date": "2026-06-10",
+          "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gemini-3.1-flash-tts-preview · gemini-2.5-pro-tts · gemini-2.5-flash-tts",
+        "role": "평가 대상 TTS",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      },
+      {
+        "name": "gpt-4o-mini-tts",
+        "role": "평가 대상 TTS",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      },
+      {
+        "name": "qwen3-tts-flash",
+        "role": "평가 대상 TTS",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "Alibaba(Qwen)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      },
+      {
+        "name": "VOICEVOX",
+        "role": "평가 대상 TTS",
+        "origin": "외부 오픈소스",
+        "kind": "external",
+        "provider": "VOICEVOX",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      },
+      {
+        "name": "Qwen3-ASR · Whisper",
+        "role": "후보 읽기 채점(teacher-forcing) 교차 확인",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "Alibaba(Qwen) · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      },
+      {
+        "name": "Claude",
+        "role": "정답 읽기 교차 확인과 중립 문항 9건 출제",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+            "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-06-10",
+            "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "ASR 로 받아 적어 비교하지 말고 후보 읽기를 주고 소리에 얼마나 맞는지만 잰다",
+      "문항을 만든 모델에게 유리한 편향을 따로 검증해 함께 공개한다"
+    ],
+    "money": {
+      "unit": "유료 작품 · VIP 회원(가격은 구입 화면에만)",
+      "price": [
+        {
+          "text": "유료 디지털 상품을 앱 내 결제 · 신용카드로 판다 — 가격은 구입 화면에만 있다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "特定商取引法に基づく表記 | テラーノベル",
+              "url": "https://tellernovel.com/legal_information",
+              "publisher": "株式会社テラーノベル",
+              "date": "2026-09-26",
+              "summary": "판매 사업자 주식회사 테라노벨. 판매 가격은 구입 절차 화면에 표시 · 신용카드·편의점·Apple Pay·Google Pay·앱 내 결제 · 전자 상품이라 반품 불가 · iOS/Android 동작 환경."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "TTS 를 쓰면 외부 API 이용료가 든다 — 금액은 글에 없다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "声は“完璧”、漢字はポンコツ——TTSデモに踊らされず読み分けを数値化した",
+              "url": "https://zenn.dev/tellernovel_inc/articles/ja-tts-g2p-benchmark",
+              "publisher": "Teller Novel Tech Blog (Zenn)",
+              "date": "2026-06-10",
+              "summary": "이야기를 음성으로 전하는 서비스에 일본어 TTS 의 한자 읽기(문맥 의존 동형이음어, g2p) 오류는 치명적이다 — 데모는 잘 들리지만 긴 문장에서 틀린다. 새 TTS 가 나올 때마다 읽기 구분을 자동으로 재는 벤치마크 `ja-tts-g2p-bench`. 받아쓰기로 채점할 수 없어(ASR 도 읽기를 틀린다) '소리 자체' 를 대조 · 리더보드 · 한계."
+            }
+          ]
+        }
+      ],
+      "margin": "낭독 기능의 과금 구조는 아직 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "읽기를 사람이 고칠 비용을 감당할 수 있는 용도라면 감정 표현이 더 중요할 수 있다고 회사가 적었다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "'이 이야기를 읽어도 되나' 판정 — Decision 패턴",
+    "what": "공개 범위(전체 · 팔로워 한정)와 유료 여부(VIP 회원 · 구입 이력)를 domain 의 판정 함수 하나가 정하고, 판단에 DB 가 필요하면 bool 대신 '이것을 가져와 달라'를 타입으로 돌려준다. 유료 작품 · VIP 회원이 읽을 수 있는지를 가르는 자리라 이 회사의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다",
+    "proof": [
+      {
+        "text": "전체 공개 작품이면 판정에 쿼리가 하나도 나가지 않는다 — 필요할 때만 조회",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ドメインモデル貧血症はなぜ生まれるのか — Decision パターンで DDD トリレンマを解く",
+            "url": "https://zenn.dev/tellernovel_inc/articles/0193eb68cabb6e",
+            "publisher": "Teller Novel Tech Blog (Zenn)",
+            "date": "2026-09-07",
+            "summary": "Go 로 쓴 소설 투고 서비스의 '스토리 열람 판정' 을 소재로 — 팔로워 한정 작품처럼 판정에 DB 조회가 필요해지는 순간 A. domain 이 repository 를 부른다 / B. 먼저 다 가져와 넘긴다 / C. 호출 쪽에서 분기한다 의 셋 중 하나를 고르게 된다(DDD 트릴레마). Decision 패턴 — '판단하려면 무엇이 필요한가' 를 타입으로 돌려주고 호출 쪽은 대응표가 된다. 공개 범위와 별개 축으로 유료 작품(VIP 회원이면 읽는다)을 더한다."
+          }
+        ]
+      },
+      {
+        "text": "VIP 회원 수 · 유료 작품 매출 같은 사업 숫자는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "판정 입구가 공개 범위를 보고 '판단하려면 무엇이 필요한가'를 돌려준다",
+        "detail": "허가 / 거부 / ViewNeedFollowing 같은 직합 타입 (Go)",
+        "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다"
+      },
+      {
+        "name": "usecase 는 for-switch 로 요구받은 것만 가져와 다시 넘긴다",
+        "detail": "팔로우 여부 · VIP 여부 · 구입 이력 — 호출 쪽은 대응표",
+        "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다"
+      },
+      {
+        "name": "빠진 case 는 정적 검사로 잡는다",
+        "detail": "직합 타입의 모든 경우를 다뤘는지 확인",
+        "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다"
+      },
+      {
+        "name": "코드에서 결정 트리 그림을 뽑아 판단 흐름을 본다",
+        "detail": "규칙이 늘어도 사람이 읽을 수 있게",
+        "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다"
+      }
+    ],
+    "point": "domain 의 순수성 · 판정의 완전성 · 쿼리 성능 셋 중 둘만 고르던 문제를 **'필요한 것을 타입으로 묻기'** 로 셋 다 지켰다."
+  },
+  "money_chain": [
+    {
+      "domain": "누가 어떤 이야기를 읽을 수 있는지 판정한다",
+      "problem": "작품을 읽어도 되는지는 공개 범위와 유료 여부가 함께 정하는데, 팔로워인지 · VIP 인지는 DB 에 물어야 해 판정 로직이 흩어진다",
+      "solution": "Decision 패턴 — domain 이 필요한 사실을 타입으로 요구하고 호출 쪽이 필요할 때만 조회",
+      "change": "유료 · 한정 공개 규칙이 한 곳에 모이고 전체 공개는 쿼리 0",
+      "revenue": "유료 작품 · VIP 접근이 정확히 갈려 과금 누수 ↓",
+      "stream": "유료 작품·VIP 회원",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "이야기를 소리로 전하기 전에 TTS 의 한자 읽기를 잰다",
+      "problem": "일본어 TTS 가 긴 문장에서 문맥 의존 한자 읽기를 틀리고, 새 모델이 나올 때마다 귀로 다시 확인해야 했다",
+      "solution": "ja-tts-g2p-bench — 8범주 151문, 읽기 후보를 teacher-forcing 으로 소리에 맞춰 채점",
+      "change": "새 TTS 를 숫자로 줄 세워 고른다",
+      "revenue": "이야기를 소리로 내는 새 상품의 품질 확보 (매출 연결은 공개되지 않음)",
+      "stream": "유료 작품·VIP 회원",
+      "confidence": "inferred"
     }
   ]
 }

@@ -1,0 +1,1687 @@
+{
+  "slug": "mistral",
+  "name": "미스트랄 AI",
+  "name_en": "Mistral AI",
+  "country": "EU",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "mistral.ai",
+  "one_liner": "모델을 처음부터 학습하고 가중치를 여는 유럽 AI 연구소 — 구독 · API 에 더해 상업 라이선스 · 자체 GPU 인프라 · 지역 추론까지 팔고, 서빙 원가는 커널까지 내려가 지킨다",
+  "business_model": "자체 모델로 개인 · 팀 구독(Le Chat · Vibe), API(토큰 과금), 오픈 가중치의 상업 라이선스, 기업 · 국가용 인프라(Mistral Compute)를 판다. 앞서 본 OpenAI 처럼 모델 · 하네스 · 화면을 모두 자기가 만들지만, 차이는 가중치를 열고 '어디서 돌릴지'(지역 · 고객 데이터센터)를 고객이 정하게 한다는 점이다.\n\n**요금** — 개인 Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배), 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 연구 · 개인 Apache 2.0, 상업 배포는 별도 라이선스.",
+  "products": [
+    "Le Chat · Vibe",
+    "Mistral Studio · API",
+    "오픈 가중치 모델(Large 4 · Small · Magistral 등)",
+    "Mistral Compute"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "구독(개인 · 팀)",
+      "how": "Pro $14.99 · 고사용 $74.99 · 팀 $24.99/사용자.",
+      "amount": "월 $14.99~$74.99",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Mistral Pricing",
+          "url": "https://mistral.ai/pricing",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+        }
+      ]
+    },
+    {
+      "name": "API 사용량",
+      "how": "백만 토큰당(예: Large 입력 $0.5 · 출력 $1.5), 배치 할인.",
+      "amount": "토큰당",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Mistral Pricing",
+          "url": "https://mistral.ai/pricing",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+        }
+      ]
+    },
+    {
+      "name": "상업 라이선스 · 인프라",
+      "how": "오픈 가중치 상업 배포 라이선스, Mistral Compute(베어메탈 ~ PaaS), 우선 등급 SLA.",
+      "amount": "계약별",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Mistral Pricing",
+          "url": "https://mistral.ai/pricing",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+        },
+        {
+          "title": "Mistral Compute",
+          "url": "https://mistral.ai/news/mistral-compute/",
+          "publisher": "Mistral AI",
+          "date": "2025-06-11",
+          "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+        },
+        {
+          "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+          "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+          "publisher": "Mistral AI",
+          "date": "2026-08-11",
+          "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델 하나가 고객에게 닿는 길",
+    "question": "학습한 모델은 어떤 경로로 팔리나?",
+    "code": "flowchart LR\n  T[\"<b>자체 학습</b><br/>• 유럽 인프라<br/>• 강화학습\"]:::list --> W[\"<b>가중치</b>\"]\n  W --> O[\"<b>오픈 공개</b>\"]\n  W --> API[\"<b>API · Le Chat</b>\"]\n  O --> L[\"<b>상업 라이선스</b>\"]\n  API --> S[\"<b>분리 서빙(vLLM)</b>\"]:::accent\n  S --> R[\"<b>지역 엔드포인트 · Compute</b>\"]"
+  },
+  "signature": {
+    "name": "열어도 팔리는 모델 — 오픈 가중치 + 주권 인프라",
+    "what": "큰 모델까지 가중치를 열어 고객이 보고 고치고 소유하게 하고, 그 모델을 돌릴 지역 추론 · GPU 인프라 · 상업 라이선스를 판다. 미국 · 중국 대안을 원하는 기업과 국가가 고객이다.",
+    "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트",
+    "proof": [
+      {
+        "text": "1 조 파라미터 Large 4 의 가중치 공개, 유럽 인프라에서 처음부터 학습",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mistral Large 4 (Le Chonk) is now open weight",
+            "url": "https://mistral.ai/news/mistral-large-4-oss/",
+            "publisher": "Mistral AI",
+            "date": "",
+            "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+          }
+        ]
+      },
+      {
+        "text": "지역 엔드포인트 · SLA 우선 등급을 함께 제공하는 유일한 유럽 연구소라고 밝힘",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+            "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+            "publisher": "Mistral AI",
+            "date": "2026-08-11",
+            "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+          }
+        ]
+      },
+      {
+        "text": "매출은 이번 출처에서 확인하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "오픈판 + 기업판 동시 출시",
+        "detail": "Magistral",
+        "domain": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개"
+      },
+      {
+        "name": "강화학습 확장",
+        "detail": "토큰 47% 절감",
+        "domain": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개"
+      },
+      {
+        "name": "Prefill/Decode 분리 서빙",
+        "detail": "vLLM · NIXL",
+        "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트"
+      },
+      {
+        "name": "지역 엔드포인트 · 자체 GPU",
+        "detail": "Compute",
+        "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트"
+      }
+    ],
+    "point": "= 모델을 열고, 그 모델이 도는 땅을 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개",
+      "problem": "닫힌 모델로는 주권 · 맞춤을 원하는 고객을 못 잡는다",
+      "solution": "처음부터 학습한 모델을 오픈 + 기업판으로",
+      "change": "커뮤니티 확산, 직접 설치 고객 증가",
+      "revenue": "상업 라이선스 · 구독 · API",
+      "stream": "상업 라이선스 · 인프라",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Magistral",
+          "url": "https://mistral.ai/news/magistral/",
+          "publisher": "Mistral AI",
+          "date": "2025-06",
+          "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+        },
+        {
+          "title": "Mistral Large 4 (Le Chonk) is now open weight",
+          "url": "https://mistral.ai/news/mistral-large-4-oss/",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+        }
+      ]
+    },
+    {
+      "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트",
+      "problem": "남의 클라우드 위에서는 통제 · 마진이 줄고 서빙 원가가 크다",
+      "solution": "자체 서빙 최적화 · Compute · 지역 추론",
+      "change": "지역 선택 · SLA, 분리 서빙 배포",
+      "revenue": "인프라 · 우선 등급 계약",
+      "stream": "상업 라이선스 · 인프라",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Mistral Compute",
+          "url": "https://mistral.ai/news/mistral-compute/",
+          "publisher": "Mistral AI",
+          "date": "2025-06-11",
+          "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+        },
+        {
+          "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+          "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+          "publisher": "Mistral AI",
+          "date": "2026-08-11",
+          "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+        },
+        {
+          "title": "Heaps do lie: debugging a memory leak in vLLM",
+          "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개",
+      "why": "Magistral 과 Large 4 는 '모델을 어떻게 만들고 얼마나 열까'를 다룬다. 회사가 두 발표 모두에서 오픈과 기업 판매를 함께 설명해 묶었다.",
+      "tech": [
+        {
+          "tech": "자체 사전학습 + 강화학습",
+          "solves": "추론 · 코딩 성능, 토큰 효율",
+          "limits": "막대한 학습 비용 — 자체 인프라와 국가 · 기업 투자로 감당.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Large 4 (Le Chonk) is now open weight",
+              "url": "https://mistral.ai/news/mistral-large-4-oss/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+            },
+            {
+              "title": "Magistral",
+              "url": "https://mistral.ai/news/magistral/",
+              "publisher": "Mistral AI",
+              "date": "2025-06",
+              "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "reasoning-rl",
+        "open-weight-release"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mistral/magistral-bench.webp",
+          "caption": "**Magistral 벤치마크** — AIME · GPQA · LiveCodeBench 등에서 Magistral Medium · Small 과 다른 모델 비교",
+          "source": {
+            "title": "Magistral",
+            "url": "https://mistral.ai/news/magistral/",
+            "publisher": "Mistral AI",
+            "date": "2025-06",
+            "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 모델(예: Mistral Small)을 받아 자기 서버에서 vLLM 으로 서빙",
+          "작은 수학 · 코드 문제 셋으로 GRPO 강화학습 실험(TRL)",
+          "추론 강도를 '생각 토큰 상한'으로 3 단계 제공",
+          "라이선스 조건(연구 · 상업) 확인"
+        ],
+        "needs": [
+          "GPU(A100 · H100 급)",
+          "vLLM",
+          "Hugging Face TRL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 자체 LLM 을 공개하는 곳이 있지만, 1 조 규모 모델 가중치 공개와 상업 라이선스 · 인프라를 함께 파는 사례는 이번에 비교하지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 크기를 열고 어느 크기를 팔지",
+          "상업 라이선스 조건",
+          "추론 강도 기본값"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트",
+      "why": "서빙 최적화 · 지역 추론 · 컴퓨트 상품은 모두 '자기 모델을 자기 땅에서 싸게 돌린다'는 문제다. 회사가 학습 · 서빙 플랫폼을 그대로 상품화했다고 밝혀 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "vLLM Prefill/Decode 분리 서빙",
+          "solves": "서빙 효율",
+          "limits": "전송 라이브러리(UCX) 층의 숨은 버그 — 커널 수준 추적으로 찾고 패치를 공유.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Heaps do lie: debugging a memory leak in vLLM",
+              "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+            }
+          ]
+        },
+        {
+          "tech": "Mistral Compute · 지역 엔드포인트",
+          "solves": "주권 · 규제 · SLA",
+          "limits": "데이터센터 투자 위험 — 장기 약정 연합으로 용량을 확보.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Compute",
+              "url": "https://mistral.ai/news/mistral-compute/",
+              "publisher": "Mistral AI",
+              "date": "2025-06-11",
+              "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+            },
+            {
+              "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+              "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+              "publisher": "Mistral AI",
+              "date": "2026-08-11",
+              "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "pd-serving-leak",
+        "sovereign-compute"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mistral/leak-graph.webp",
+          "caption": "**메모리 누수 그래프** — 추론 서버 메모리가 몇 시간 동안 일직선으로 늘어난다",
+          "source": {
+            "title": "Heaps do lie: debugging a memory leak in vLLM",
+            "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+            "publisher": "Mistral AI",
+            "date": "",
+            "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+          }
+        },
+        {
+          "src": "/reveng/img/mistral/pd-disagg.webp",
+          "caption": "**분리 서빙 구조** — 라우터 아래 Prefill 인스턴스와 Decode 인스턴스를 따로 늘린다",
+          "source": {
+            "title": "Heaps do lie: debugging a memory leak in vLLM",
+            "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+            "publisher": "Mistral AI",
+            "date": "",
+            "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+          }
+        },
+        {
+          "src": "/reveng/img/mistral/compute-layers.webp",
+          "caption": "**Mistral Compute 상품 층** — 베어메탈 · 관리형 인프라 · 사설 AI Studio · AI Studio",
+          "source": {
+            "title": "Mistral Compute",
+            "url": "https://mistral.ai/news/mistral-compute/",
+            "publisher": "Mistral AI",
+            "date": "2025-06-11",
+            "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "vLLM 으로 오픈 모델 서빙, Prometheus · Grafana 로 메모리 · 지연 감시",
+          "부하 시험으로 메모리가 선형 증가하는지 확인",
+          "의심되면 pmap 으로 익명 매핑, BPFtrace 로 mmap 추적",
+          "지역별 엔드포인트(서울 · 해외) 두 개로 라우팅"
+        ],
+        "needs": [
+          "vLLM",
+          "Grafana",
+          "bpftrace",
+          "GPU 서버 두 지역"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내 클라우드 · 통신사가 '소버린 AI' 인프라를 내세우지만, 모델 개발사가 직접 GPU 인프라를 상품화한 사례와의 비교는 이번에 하지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "분리 서빙을 언제 도입할지(트래픽 규모)",
+          "지역별 데이터 이전 정책",
+          "SLA 수준"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "reasoning-rl",
+      "name": "Magistral — 오픈판과 기업판을 같이 내는 추론 모델",
+      "short": "Magistral",
+      "domain": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "추론 모델이 표준이 되는 시점에 자기 추론 모델이 없으면 API · 구독 고객을 잃는다. 작은 판을 열어 개발자 생태계를 얻고, 큰 판은 기업 고객에게 판다.",
+        "metrics": [
+          {
+            "label": "AIME2024",
+            "value": "Medium 73.6%(다수결 64 회 90%), Small 70.7%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          },
+          {
+            "label": "오픈판 크기",
+            "value": "24B(Magistral Small)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "초기 추론 모델들을 보며",
+          "thought": "전문 분야 깊이, 추론 과정의 투명성, 사용자 언어로 일관되게 생각하는 것이 모자랐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "오픈판(Small)",
+            "what": "공개 가중치 — 커뮤니티가 고치고 쌓는다."
+          },
+          {
+            "name": "기업판(Medium)",
+            "what": "더 큰 모델 — API · 제품 · 기업 계약."
+          }
+        ],
+        "invariants": [
+          "추론은 사용자의 언어로 한다.",
+          "추론 과정을 사람이 따라가 확인할 수 있게 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "자체 기반 모델에서 출발",
+            "why": "처음부터 만든 모델."
+          },
+          {
+            "step": "강화학습으로 다단계 추론을 학습(논문 공개)",
+            "why": "추론 능력."
+          },
+          {
+            "step": "여러 언어로 추론하도록 다듬는다",
+            "why": "유럽 · 다국어 고객."
+          },
+          {
+            "step": "Small 은 오픈, Medium 은 기업판으로 동시 출시",
+            "why": "생태계 + 매출."
+          },
+          {
+            "step": "Le Chat 의 빠른 답(Flash Answers)으로 제공",
+            "why": "체감 속도."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "한 판만 낼까?",
+            "chosen": "오픈판 + 기업판 동시",
+            "alternatives": [
+              "기업판만"
+            ],
+            "tradeoff": "오픈판이 기업판 수요를 일부 잠식할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          },
+          {
+            "question": "추론 언어는?",
+            "chosen": "사용자 언어로 추론",
+            "alternatives": [
+              "영어로 추론 후 번역"
+            ],
+            "tradeoff": "언어별 학습 데이터가 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          },
+          {
+            "question": "학습 방법을 공개할까?",
+            "chosen": "논문으로 인프라 · RL 알고리즘 공개",
+            "alternatives": [
+              "비공개"
+            ],
+            "tradeoff": "경쟁사가 따라 할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          },
+          {
+            "question": "속도는?",
+            "chosen": "Le Chat 에서 최대 10 배 빠른 처리량",
+            "alternatives": [
+              "표준 서빙"
+            ],
+            "tradeoff": "전용 서빙 최적화 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          },
+          {
+            "question": "반복 주기는?",
+            "chosen": "빠르게 계속 갱신",
+            "alternatives": [
+              "큰 버전만 가끔"
+            ],
+            "tradeoff": "버전 관리 · 고객 혼란.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "강화학습(자체 알고리즘)",
+            "role": "추론 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Magistral",
+                "url": "https://mistral.ai/news/magistral/",
+                "publisher": "Mistral AI",
+                "date": "2025-06",
+                "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "open-weight-release",
+          "via": "같은 전략",
+          "contract": "작은 모델은 열고 큰 모델은 판다 → Large 4 는 큰 모델까지 연다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "두 판 동시 출시",
+          "question": "오픈과 기업판은 무엇을 맡나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>자체 기반 모델</b>\"] --> R[\"<b>강화학습</b>\"]:::accent\n  R --> S[\"<b>Small 24B</b><br/>• 오픈 가중치\"]:::list\n  R --> M[\"<b>Medium</b><br/>• 기업 · API\"]:::list\n  S --> C[\"<b>커뮤니티</b>\"]\n  M --> E[\"<b>매출</b>\"]"
+        },
+        {
+          "title": "추론 모델의 약점",
+          "question": "무엇이 부족했나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>초기 추론 모델</b>\"] --> B[\"<b>전문 깊이 부족</b>\"]\n  A --> C[\"<b>불투명한 과정</b>\"]\n  A --> D[\"<b>언어 일관성 부족</b>\"]:::accent\n  B & C & D --> F[\"<b>Magistral 목표</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Magistral",
+          "url": "https://mistral.ai/news/magistral/",
+          "publisher": "Mistral AI",
+          "date": "2025-06",
+          "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+        }
+      ]
+    },
+    {
+      "key": "open-weight-release",
+      "name": "Large 4 공개 — 1 조 파라미터 모델의 가중치를 내놓는 이유",
+      "short": "Large 4 공개",
+      "domain": "모델을 처음부터 만들고 가중치를 연다 — 추론 모델과 오픈 공개",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "'자기가 볼 수 있고 고칠 수 있고 가질 수 있는' 모델이 주권 AI 를 원하는 기업 · 국가에게 파는 핵심이다. 가중치를 열면 직접 설치하는 고객이 늘고, 그들이 상업 라이선스 · 컴퓨트 · 지원을 산다.",
+        "metrics": [
+          {
+            "label": "토큰 효율",
+            "value": "같은 점수에 과제당 토큰 47% 적게",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          },
+          {
+            "label": "Terminal-Bench 4.0",
+            "value": "41%(미리보기 대비 13 점 상승)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "미리보기 뒤",
+          "thought": "피드백을 받아 3 주 더 강화학습했더니 코딩 · 방어 보안이 계속 올랐고 포화 기미가 없었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "추론 모드",
+            "what": "Low · Medium · High(기본)."
+          },
+          {
+            "name": "상업 라이선스",
+            "what": "오픈 가중치를 상업 배포할 때 필요한 별도 계약."
+          }
+        ],
+        "invariants": [
+          "유럽 인프라에서 처음부터 학습, 계보를 밝힌다.",
+          "연구 · 개인은 Apache 2.0, 상업 배포는 라이선스."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "공개 미리보기로 피드백 수집",
+            "why": "실사용 약점."
+          },
+          {
+            "step": "강화학습 확장(코딩 · 방어 보안)",
+            "why": "오픈 모델 선두."
+          },
+          {
+            "step": "추론 효율 개선 — 같은 품질에 토큰 감소",
+            "why": "추론 비용."
+          },
+          {
+            "step": "추론 강도 3 단계 제공",
+            "why": "비용 · 성능 선택."
+          },
+          {
+            "step": "가중치 공개",
+            "why": "주권 AI 수요."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "큰 모델 가중치를 열까?",
+            "chosen": "연다",
+            "alternatives": [
+              "API 로만 판매"
+            ],
+            "tradeoff": "API 매출 일부를 직접 설치로 내준다 — 상업 라이선스로 회수.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              },
+              {
+                "title": "Mistral Pricing",
+                "url": "https://mistral.ai/pricing",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+              }
+            ]
+          },
+          {
+            "question": "어디서 학습하나?",
+            "chosen": "유럽 인프라에서 처음부터",
+            "alternatives": [
+              "남의 기반 모델 활용"
+            ],
+            "tradeoff": "막대한 학습 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          },
+          {
+            "question": "추론 강도는?",
+            "chosen": "Low · Medium · High",
+            "alternatives": [
+              "하나"
+            ],
+            "tradeoff": "사용자가 골라야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          },
+          {
+            "question": "무엇에 RL 을 집중했나?",
+            "chosen": "코딩 · 방어 보안",
+            "alternatives": [
+              "범용"
+            ],
+            "tradeoff": "다른 분야 개선은 상대적으로 적다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          },
+          {
+            "question": "라이선스는?",
+            "chosen": "연구 · 개인 Apache 2.0, 상업은 별도",
+            "alternatives": [
+              "완전 자유 이용"
+            ],
+            "tradeoff": "라이선스 관리 · 영업.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Pricing",
+                "url": "https://mistral.ai/pricing",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "1 조 파라미터 멀티모달 모델",
+            "role": "플래그십",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Large 4 (Le Chonk) is now open weight",
+                "url": "https://mistral.ai/news/mistral-large-4-oss/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "sovereign-compute",
+          "via": "직접 설치 · 지역 서빙",
+          "contract": "공개 가중치를 고객 데이터센터나 Mistral 지역 인프라에서 돌린다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "공개까지",
+          "question": "미리보기에서 공개까지 무엇을 했나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>공개 미리보기</b>\"] --> F[\"<b>피드백</b>\"]\n  F --> R[\"<b>3 주 추가 RL</b>\"]:::accent\n  R --> E[\"<b>토큰 효율 개선</b>\"]\n  E --> O[\"<b>가중치 공개</b><br/>• 추론 3 단계\"]:::list"
+        },
+        {
+          "title": "가중치를 열면 잃는 것",
+          "question": "API 매출은 어떻게 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>가중치 공개</b>\"] --> B[\"<b>직접 설치 고객 증가</b>\"]\n  B --> C{\"상업 배포?\"}\n  C -->|\"예\"| D[\"<b>상업 라이선스 · 컴퓨트 · 지원</b>\"]:::accent\n  C -->|\"연구 · 개인\"| E[\"<b>무료(Apache 2.0)</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Mistral Large 4 (Le Chonk) is now open weight",
+          "url": "https://mistral.ai/news/mistral-large-4-oss/",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+        },
+        {
+          "title": "Mistral Pricing",
+          "url": "https://mistral.ai/pricing",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+        }
+      ]
+    },
+    {
+      "key": "pd-serving-leak",
+      "name": "분리 서빙의 메모리 누수 — 분당 400MB 를 커널까지 쫓아가 잡다",
+      "short": "서빙 메모리 누수",
+      "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델을 직접 서빙하는 회사는 서빙 효율이 곧 원가다. Prefill/Decode 분리 서빙은 효율을 높이지만, 몇 시간마다 메모리가 바닥나면 배포할 수 없다. 이 누수가 분리 서빙 배포를 며칠 막았다.",
+        "metrics": [
+          {
+            "label": "누수 속도",
+            "value": "분당 약 400MB(수 시간 뒤 메모리 부족)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "재현이 안 될 때",
+          "thought": "작은 모델 · 단순 설정에서는 재현이 안 됐다. 큰 모델 + 분리 서빙 + 그래프 컴파일에서만 나타났다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "도구가 다 실패했을 때",
+          "thought": "파이썬 프로파일러도 Heaptrack 도 정상이라고 했다. 힙이 아닌 곳에서 새고 있다는 뜻이었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Prefill 인스턴스",
+            "what": "요청의 KV 캐시를 계산."
+          },
+          {
+            "name": "Decode 인스턴스",
+            "what": "받은 KV 캐시로 토큰 생성."
+          },
+          {
+            "name": "NIXL · UCX",
+            "what": "KV 캐시 전송(InfiniBand) 라이브러리."
+          }
+        ],
+        "invariants": [
+          "새는 곳은 Decode 쪽이었다.",
+          "수정은 커뮤니티(vLLM)에도 돌려준다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Grafana 에서 선형 증가 발견, 최소 재현 시도",
+            "why": "원인 범위 좁히기."
+          },
+          {
+            "step": "vLLM 에 이슈를 열어 다른 사람도 겪는지 확인",
+            "why": "더 파기 전 검증."
+          },
+          {
+            "step": "Memray · Guppy · Heaptrack — 힙은 정상, 상주 메모리만 큼",
+            "why": "힙 밖을 의심."
+          },
+          {
+            "step": "pmap 으로 커지는 익명 매핑 발견 → BPFtrace 로 mmap 호출 추적",
+            "why": "glibc 를 우회한 syscall."
+          },
+          {
+            "step": "그 syscall 주소에만 걸리는 조건부 GDB 중단점으로 전체 스택 확보 → UCX",
+            "why": "프로세스를 멈추지 않고."
+          },
+          {
+            "step": "UCX_MEM_MMAP_HOOK_MODE=none 적용 · vLLM 패치 병합",
+            "why": "해결과 공유."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "서빙 구조는?",
+            "chosen": "Prefill/Decode 분리(NIXL 로 KV 캐시 전송)",
+            "alternatives": [
+              "한 인스턴스에서 둘 다"
+            ],
+            "tradeoff": "전송 라이브러리 층이 늘어 디버깅이 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          },
+          {
+            "question": "도구가 안 잡으면?",
+            "chosen": "커널 수준(pmap · BPFtrace)으로 내려간다",
+            "alternatives": [
+              "파이썬 프로파일러에 머묾"
+            ],
+            "tradeoff": "조사 시간이 길어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          },
+          {
+            "question": "GDB 가 프로세스를 멈추면?",
+            "chosen": "특정 syscall 주소 · mmap 일 때만 걸리는 조건부 중단점 자동화",
+            "alternatives": [
+              "프로세스 전체 정지",
+              "메모리 덤프"
+            ],
+            "tradeoff": "스크립트 작성 · 정확한 주소 확인이 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 고치나?",
+            "chosen": "UCX mmap 후킹 끄기(KV 캐시가 연속 메모리라 안전)",
+            "alternatives": [
+              "UCX 큐 한도 설정",
+              "의존성 교체"
+            ],
+            "tradeoff": "다른 설정에서는 후킹이 필요할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          },
+          {
+            "question": "혼자 고칠까?",
+            "chosen": "vLLM · NIXL · UCX 팀과 함께, 패치를 공개 병합",
+            "alternatives": [
+              "사내 패치만"
+            ],
+            "tradeoff": "공개 협업 시간.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "vLLM + NIXL + UCX(InfiniBand)",
+            "role": "분리 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          },
+          {
+            "tech": "pmap · BPFtrace · GDB",
+            "role": "커널 수준 추적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Heaps do lie: debugging a memory leak in vLLM",
+                "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+                "publisher": "Mistral AI",
+                "date": "",
+                "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "sovereign-compute",
+          "via": "서빙 인프라",
+          "contract": "자체 컴퓨트 · 지역 엔드포인트가 이 서빙 위에서 돈다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "분리 서빙",
+          "question": "요청은 어떻게 두 인스턴스를 지나나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant R as 라우터\n  participant P as Prefill vLLM\n  participant D as Decode vLLM\n  R->>P: prefill 요청(max_tokens=1)\n  P-->>R: KV 캐시 메타데이터\n  R->>D: decode 요청 + 메타데이터\n  P->>D: KV 캐시 전송(NIXL · UCX)\n  D-->>R: 토큰 생성"
+        },
+        {
+          "title": "누수 추적 경로",
+          "question": "어디까지 내려가서 찾았나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>분당 400MB 증가</b>\"] --> B[\"<b>파이썬 · Heaptrack</b><br/>• 정상\"]:::list\n  B --> C[\"<b>pmap</b><br/>• 익명 매핑 증가\"]:::list\n  C --> D[\"<b>BPFtrace</b><br/>• 우회 mmap\"]:::list\n  D --> E[\"<b>조건부 GDB</b>\"]\n  E --> F[\"<b>UCX 후킹</b>\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Heaps do lie: debugging a memory leak in vLLM",
+          "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+        }
+      ]
+    },
+    {
+      "key": "sovereign-compute",
+      "name": "자체 컴퓨트와 지역 추론 — 모델을 넘어 GPU 와 데이터센터까지 판다",
+      "short": "자체 컴퓨트",
+      "domain": "모델을 직접 서빙한다 — 분리 서빙 · 지역 추론 · 자체 컴퓨트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "미국 · 중국 클라우드가 아닌 대안을 원하는 유럽 · 중동 · 아시아 기업과 국가가 있다. 모델만 팔면 남의 클라우드 위에서 돌아 마진과 통제가 줄어든다. 학습하며 만든 인프라를 상품으로 팔면 매출원이 하나 더 생긴다.",
+        "metrics": [
+          {
+            "label": "GPU",
+            "value": "수만 개(NVIDIA 기준 구조)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Compute",
+                "url": "https://mistral.ai/news/mistral-compute/",
+                "publisher": "Mistral AI",
+                "date": "2025-06-11",
+                "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+              }
+            ]
+          },
+          {
+            "label": "용량 계획",
+            "value": "2030 년까지 최대 1GW",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+                "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+                "publisher": "Mistral AI",
+                "date": "2026-08-11",
+                "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "모델을 학습하며",
+          "thought": "GPU 는 비싸고 귀하고, 도구는 엉성하고, 중요한 작업을 지키기 어려웠다. 힘들게 만든 플랫폼을 남도 쓰게 하자는 생각이 자연스럽게 나왔다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "상품 층",
+            "what": "베어메탈 · 관리형 인프라 · 사설 AI Studio · AI Studio."
+          },
+          {
+            "name": "지역 엔드포인트",
+            "what": "유럽 · 미국 중 추론 위치 선택."
+          },
+          {
+            "name": "우선 등급",
+            "what": "전용 한도와 가동률 SLA."
+          }
+        ],
+        "invariants": [
+          "선택한 지역에서 추론 · 처리한다(제한적 하위 처리자 이전 제외).",
+          "남의 오픈 모델도 같은 인프라 · 통제 아래 돈다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "자체 학습 · 서빙 플랫폼을 상품으로(베어메탈 ~ PaaS)",
+            "why": "고객이 원하는 수준만큼."
+          },
+          {
+            "step": "지역 엔드포인트로 추론 위치 선택",
+            "why": "데이터 주권 · 규제."
+          },
+          {
+            "step": "우선 등급으로 SLA",
+            "why": "중요 업무."
+          },
+          {
+            "step": "GLM-5.2 같은 남의 오픈 모델도 서빙",
+            "why": "모델 선택을 넓히되 인프라는 하나로."
+          },
+          {
+            "step": "유럽 컴퓨트 장기 약정 연합",
+            "why": "용량 확보."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "인프라를 팔까?",
+            "chosen": "판다(Mistral Compute)",
+            "alternatives": [
+              "남의 클라우드에만 모델 배포"
+            ],
+            "tradeoff": "데이터센터 투자 · 운영 위험.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Compute",
+                "url": "https://mistral.ai/news/mistral-compute/",
+                "publisher": "Mistral AI",
+                "date": "2025-06-11",
+                "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+              }
+            ]
+          },
+          {
+            "question": "어떤 형태로?",
+            "chosen": "베어메탈부터 관리형 PaaS 까지 층별",
+            "alternatives": [
+              "한 형태"
+            ],
+            "tradeoff": "상품이 많아 운영 복잡.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Compute",
+                "url": "https://mistral.ai/news/mistral-compute/",
+                "publisher": "Mistral AI",
+                "date": "2025-06-11",
+                "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+              }
+            ]
+          },
+          {
+            "question": "추론 위치는?",
+            "chosen": "유럽 · 미국 선택",
+            "alternatives": [
+              "한 지역"
+            ],
+            "tradeoff": "지역별 용량 운영.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+                "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+                "publisher": "Mistral AI",
+                "date": "2026-08-11",
+                "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+              }
+            ]
+          },
+          {
+            "question": "남의 모델도 서빙할까?",
+            "chosen": "오픈 모델은 서빙(GLM-5.2 부터)",
+            "alternatives": [
+              "자사 모델만"
+            ],
+            "tradeoff": "자기 모델과 경쟁하는 모델을 판다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+                "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+                "publisher": "Mistral AI",
+                "date": "2026-08-11",
+                "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+              }
+            ]
+          },
+          {
+            "question": "파트너 클라우드는?",
+            "chosen": "계속 제공",
+            "alternatives": [
+              "자체 인프라 독점"
+            ],
+            "tradeoff": "채널 충돌.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Compute",
+                "url": "https://mistral.ai/news/mistral-compute/",
+                "publisher": "Mistral AI",
+                "date": "2025-06-11",
+                "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+              },
+              {
+                "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+                "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+                "publisher": "Mistral AI",
+                "date": "2026-08-11",
+                "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NVIDIA 기준 구조 GPU 클러스터",
+            "role": "학습 · 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Mistral Compute",
+                "url": "https://mistral.ai/news/mistral-compute/",
+                "publisher": "Mistral AI",
+                "date": "2025-06-11",
+                "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+              }
+            ]
+          },
+          {
+            "tech": "지역 엔드포인트 · 우선 등급",
+            "role": "주권 추론",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+                "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+                "publisher": "Mistral AI",
+                "date": "2026-08-11",
+                "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "open-weight-release",
+          "via": "같은 인프라",
+          "contract": "공개 모델과 남의 오픈 모델이 같은 지역 통제 아래.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "상품 층",
+          "question": "고객은 어느 수준까지 맡길 수 있나?",
+          "kind": "flow",
+          "code": "flowchart TB\n  A[\"<b>AI Studio</b><br/>• API · 제품\"]:::list --> B[\"<b>사설 AI Studio</b>\"]\n  B --> C[\"<b>관리형 인프라</b>\"]\n  C --> D[\"<b>베어메탈</b>\"]:::accent"
+        },
+        {
+          "title": "용량이 모자랄 때",
+          "question": "수요 폭증에 중요 업무는?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>수요 폭증</b>\"] --> B{\"우선 등급?\"}\n  B -->|\"예\"| C[\"<b>전용 한도 · SLA</b>\"]:::accent\n  B -->|\"아니오\"| D[\"<b>일반 한도</b>\"]\n  A --> E[\"<b>장기 컴퓨트 약정 확대</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Mistral Compute",
+          "url": "https://mistral.ai/news/mistral-compute/",
+          "publisher": "Mistral AI",
+          "date": "2025-06-11",
+          "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+        },
+        {
+          "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+          "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+          "publisher": "Mistral AI",
+          "date": "2026-08-11",
+          "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델을 처음부터 직접 학습한다(사전학습 + 강화학습). 자기 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙하지만 제품의 두뇌는 자체 — 모델 연구소형.",
+    "agent": {
+      "type": "모델 연구소 + 제품(Le Chat · Vibe 코딩 에이전트 · Agents API)",
+      "loop": "Le Chat · Vibe 에서 자체 모델이 도구 · 커넥터를 써서 일한다(세부 루프는 이번 출처에 없음)",
+      "harness": "자체(Le Chat · Vibe · Agents API)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Mistral Pricing",
+          "url": "https://mistral.ai/pricing",
+          "publisher": "Mistral AI",
+          "date": "",
+          "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Mistral Large 4",
+        "role": "플래그십 · 코딩 · 보안",
+        "origin": "자체 학습(처음부터, 유럽 인프라)",
+        "kind": "own",
+        "provider": "Mistral AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mistral Large 4 (Le Chonk) is now open weight",
+            "url": "https://mistral.ai/news/mistral-large-4-oss/",
+            "publisher": "Mistral AI",
+            "date": "",
+            "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+          }
+        ]
+      },
+      {
+        "name": "Magistral Small · Medium",
+        "role": "추론",
+        "origin": "자체 학습 + 강화학습",
+        "kind": "own",
+        "provider": "Mistral AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Magistral",
+            "url": "https://mistral.ai/news/magistral/",
+            "publisher": "Mistral AI",
+            "date": "2025-06",
+            "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+          }
+        ]
+      },
+      {
+        "name": "Mistral 5 Flash · Nano 등",
+        "role": "구독 제품 최신 모델",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Mistral AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mistral Pricing",
+            "url": "https://mistral.ai/pricing",
+            "publisher": "Mistral AI",
+            "date": "",
+            "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+          }
+        ]
+      },
+      {
+        "name": "GLM-5.2(서빙만)",
+        "role": "고객 선택용 제3자 오픈 모델",
+        "origin": "외부 오픈 모델을 자사 인프라에서 서빙",
+        "kind": "external",
+        "provider": "Z.ai",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+            "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+            "publisher": "Mistral AI",
+            "date": "2026-08-11",
+            "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "직접 학습은 어렵다 — 공개 가중치(Mistral Small 등)를 받아 서빙부터",
+      "vLLM 으로 서빙하고 메모리 · 지연을 처음부터 감시",
+      "특정 과제는 GRPO 등으로 작게 강화학습",
+      "상업 이용 시 라이선스 확인"
+    ],
+    "money": {
+      "unit": "월 구독 · 토큰 · 라이선스 · 인프라 계약",
+      "price": [
+        {
+          "text": "개인 Pro $14.99/월 · 고사용 $74.99/월, 팀 $24.99/사용자/월",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Pricing",
+              "url": "https://mistral.ai/pricing",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+            }
+          ]
+        },
+        {
+          "text": "API 백만 토큰당 — 예: Mistral Large 입력 $0.5 · 출력 $1.5",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Pricing",
+              "url": "https://mistral.ai/pricing",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+            }
+          ]
+        },
+        {
+          "text": "오픈 가중치 상업 배포는 별도 라이선스",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Pricing",
+              "url": "https://mistral.ai/pricing",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 학습 GPU — 1 조 파라미터 모델을 처음부터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Large 4 (Le Chonk) is now open weight",
+              "url": "https://mistral.ai/news/mistral-large-4-oss/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+            }
+          ]
+        },
+        {
+          "text": "서빙 GPU · 네트워크(분리 서빙, InfiniBand)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Heaps do lie: debugging a memory leak in vLLM",
+              "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+            }
+          ]
+        },
+        {
+          "text": "데이터센터 · 전력(2030 년까지 최대 1GW 계획)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+              "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+              "publisher": "Mistral AI",
+              "date": "2026-08-11",
+              "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+            }
+          ]
+        }
+      ],
+      "margin": "모델이 자기 것이라 토큰을 남에게 사지 않는다. 대신 학습과 데이터센터에 큰 돈이 먼저 든다. 그 투자를 구독 · API · 라이선스 · 인프라 네 갈래로 회수하고, 서빙 효율(분리 서빙, 토큰 47% 절감)로 한 토큰의 원가를 낮춘다.",
+      "calc": [
+        {
+          "text": "Mistral Large 로 입력 100 만 + 출력 100 만 토큰 = $2.0($0.5 + $1.5)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Mistral Pricing",
+              "url": "https://mistral.ai/pricing",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "작은 팀은 직접 학습 대신 오픈 가중치 서빙 + 미세조정으로 시작",
+        "가격은 토큰당(API)과 월 구독을 함께 — 구독은 사용량 상한",
+        "직접 설치 고객에게는 라이선스 · 지원으로 받는다"
+      ]
+    },
+    "process": {
+      "summary": "자체 모델 · 인프라만으로 학습하고 → 공개 미리보기로 피드백을 받아 → 강화학습을 더 돌린 뒤 → 오픈판과 기업판을 함께 내고 → 서빙 문제는 커널까지 파서 상위 오픈소스에 고쳐 돌려준다.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "처음부터 학습",
+          "what": "남의 RL 구현 · 증류 흔적 없이 자체 모델 · 인프라로 RL 파이프라인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Magistral (arXiv 2506.10910)",
+              "url": "https://arxiv.org/abs/2506.10910",
+              "publisher": "Mistral AI",
+              "date": "2025-06-12",
+              "summary": "기존 구현이나 다른 모델에서 증류한 RL 흔적에 기대지 않고 자체 모델 · 인프라만으로 RL 파이프라인을 처음부터. Mistral Medium 3 위에 RL 만으로 Magistral Medium."
+            }
+          ]
+        },
+        {
+          "name": "공개 미리보기",
+          "what": "Large 4 를 먼저 미리보기로 내고 피드백 수집",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Large 4 (Le Chonk) is now open weight",
+              "url": "https://mistral.ai/news/mistral-large-4-oss/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+            }
+          ]
+        },
+        {
+          "name": "추가 강화학습",
+          "what": "3 주 더 RL — 코딩 · 방어 보안 개선, 토큰 효율",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mistral Large 4 (Le Chonk) is now open weight",
+              "url": "https://mistral.ai/news/mistral-large-4-oss/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+            }
+          ],
+          "gate": "벤치마크(FrontierCode · Terminal-Bench)"
+        },
+        {
+          "name": "동시 출시 · 공개",
+          "what": "오픈판(가중치)과 기업판, 논문으로 방법 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Magistral",
+              "url": "https://mistral.ai/news/magistral/",
+              "publisher": "Mistral AI",
+              "date": "2025-06",
+              "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+            },
+            {
+              "title": "Magistral (arXiv 2506.10910)",
+              "url": "https://arxiv.org/abs/2506.10910",
+              "publisher": "Mistral AI",
+              "date": "2025-06-12",
+              "summary": "기존 구현이나 다른 모델에서 증류한 RL 흔적에 기대지 않고 자체 모델 · 인프라만으로 RL 파이프라인을 처음부터. Mistral Medium 3 위에 RL 만으로 Magistral Medium."
+            }
+          ]
+        },
+        {
+          "name": "서빙 운영",
+          "what": "분리 서빙 누수 같은 문제를 커널 수준까지 추적, vLLM 에 패치 병합",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Heaps do lie: debugging a memory leak in vLLM",
+              "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+              "publisher": "Mistral AI",
+              "date": "",
+              "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+            }
+          ]
+        }
+      ],
+      "people": "연구 결과를 논문 · 가중치로 열고, 운영에서 찾은 버그는 상위 프로젝트에 돌려준다.",
+      "cadence": ""
+    }
+  },
+  "open_questions": [
+    "매출 · 사용자 수는 이번 출처에서 확인하지 않았다.",
+    "Large 4 · vLLM 글의 게시일은 페이지에서 확인하지 못했다.",
+    "$50 요금 항목의 정확한 요금제 이름은 페이지 구조상 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "Heaps do lie: debugging a memory leak in vLLM",
+      "url": "https://mistral.ai/news/debugging-memory-leak-in-vllm/",
+      "publisher": "Mistral AI",
+      "date": "",
+      "summary": "Prefill/Decode 분리 서빙에서 분당 400MB 새는 메모리 — Memray · Heaptrack 으론 안 보여 pmap · BPFtrace · 조건부 GDB 로 추적, UCX 의 mmap 후킹이 원인. UCX_MEM_MMAP_HOOK_MODE=none 로 해결하고 vLLM 에 패치."
+    },
+    {
+      "title": "Mistral Compute",
+      "url": "https://mistral.ai/news/mistral-compute/",
+      "publisher": "Mistral AI",
+      "date": "2025-06-11",
+      "summary": "모델을 학습시키며 겪은 GPU 부족 · 도구 · 보안 문제를 풀어 만든 플랫폼을 상품으로 — 베어메탈부터 관리형 PaaS 까지, NVIDIA 기준 구조 수만 개 GPU, 유럽 규제 · 탈탄소 전력."
+    },
+    {
+      "title": "In-region inference, open models, and new European infrastructure for sovereign AI",
+      "url": "https://mistral.ai/news/regional-inference-open-models-new-compute/",
+      "publisher": "Mistral AI",
+      "date": "2026-08-11",
+      "summary": "지역 엔드포인트(유럽 · 미국 선택) 정식, SLA 가 붙은 우선 등급 공개 미리보기, 자사 플랫폼에서 남의 오픈 모델(GLM-5.2)도 서빙. 2030 년까지 최대 1GW 용량."
+    },
+    {
+      "title": "Magistral",
+      "url": "https://mistral.ai/news/magistral/",
+      "publisher": "Mistral AI",
+      "date": "2025-06",
+      "summary": "첫 추론 모델 — 24B 오픈(Small)과 기업용(Medium) 동시 출시. 사용자 언어로 추론, AIME2024 Medium 73.6%. 학습 인프라 · 강화학습 알고리즘을 논문으로 공개."
+    },
+    {
+      "title": "Mistral Large 4 (Le Chonk) is now open weight",
+      "url": "https://mistral.ai/news/mistral-large-4-oss/",
+      "publisher": "Mistral AI",
+      "date": "",
+      "summary": "1 조 파라미터 멀티모달 모델의 가중치 공개 — 유럽 인프라에서 처음부터 학습, 3 주 추가 강화학습으로 오픈 모델 코딩 1 위권. 같은 점수에 토큰 47% 적게, 추론 강도 Low · Medium · High."
+    },
+    {
+      "title": "Mistral Pricing",
+      "url": "https://mistral.ai/pricing",
+      "publisher": "Mistral AI",
+      "date": "",
+      "summary": "개인: Free · Pro $14.99/월 · 고사용 $74.99/월(Pro 의 5 배). 팀 $24.99/사용자/월. API 는 백만 토큰 단위(예: Mistral Large 입력 $0.5 · 출력 $1.5). 오픈 가중치는 Apache 2.0(연구 · 개인), 상업 배포는 별도 라이선스."
+    }
+  ]
+}

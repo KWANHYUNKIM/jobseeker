@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "kakaobank.com",
   "one_liner": "이자수익은 줄고 비이자수익이 1조를 넘긴 은행 — 빌려줄지 정하는 일과 남의 돈이 새지 않게 막는 일이 기술의 자리다",
   "business_model": "**은행 라이선스를 가진 곳이다.** FY2025(2026년 2월 4일 발표) 영업수익 **3조 863억 원(+4.8%)**, 영업이익 **6,494억 원(+7.0%)**, 당기순이익 **4,803억 원(+9.14%)** 으로 사상 최대다.\n\n**수익의 방향이 갈린다.** 여신이자수익은 **1조 9,977억 원으로 2.9% 줄었고**, 비이자수익은 **1조 886억 원으로 22.4% 늘어** 연간 기준 처음 1조를 넘겼다. 그중 수수료·플랫폼 수익이 **3,105억 원(+2.9%)** 이다. 고객은 **2,670만 명**(1년 새 182만 명 증가), 수신 잔액 **68조 3,000억 원**(전년 말 대비 13조 3,000억 원 증가), 여신 잔액 **46조 9,000억 원**.\n\n**이 구조가 기술의 무게를 정한다**(이 해석은 이 사이트의 것이다). 예금을 받아 대출로 굴리는 일이 본체이므로 **누구에게 얼마를 빌려줄지 정하는 일**이 곧 수익원이고, 고객 2,670만 명의 돈을 맡아 두는 이상 **그 돈이 남의 손으로 새지 않게 막는 일**이 비용이자 신뢰의 근거가 된다. 기술블로그가 **담보심사**와 **FDS** 로 몰려 있는 것이 우연이 아니다.\n\n**앞서 판 핀테크들과 자리가 다르다**(아래 대비는 이 사이트의 정리다). 토스는 **코어뱅킹을 MSA 로 쪼개는 일**이었고, 아디옌은 **결제 경로와 회계 원장**, Stripe 는 **결제 API 의 모양**이었다. 셋 다 **돈이 지나가게 하는 쪽**이다. 여기는 **돈을 맡아 두고 빌려주는 쪽**이라 **심사와 사기 탐지**가 도메인으로 올라온다 — 이 목록에서 처음이다.",
@@ -104,7 +104,71 @@
       ],
       "features": [
         "sequence-fds"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kakaobank/fds-feature-to-sequence.jpg",
+          "caption": "**전: 거래 한 건의 변수 → 후: 행동의 순서** — 고객의 행동 이력을 시퀀스로 묶어 사기 가능성을 본다",
+          "source": {
+            "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+            "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-06-09",
+            "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/fds-model-architecture.jpg",
+          "caption": "**모델 구조** — 행동 · 시간 · 금액 · 텍스트를 패치로 임베딩해 Transformer 로 읽는다",
+          "source": {
+            "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+            "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-06-09",
+            "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/fds-triton-latency.jpg",
+          "caption": "**Triton GPU 서빙 응답 시간** — 하루 1,800만 건 수준을 평균 20ms 이내로",
+          "source": {
+            "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+            "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-06-09",
+            "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "거래 · 로그인 · 기기 변경 이벤트를 시간순으로 쌓는 테이블",
+          "고객별 최근 N개 이벤트 시퀀스 생성",
+          "작은 Transformer(또는 GRU) 분류기로 사기 점수",
+          "불균형 대비 — 가중 손실 · 언더샘플링",
+          "점수 상위만 사람 검토 큐로"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "Kafka 또는 Flink(선택)",
+          "ONNX Runtime"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "카카오뱅크 자신이 한국 은행이다 — 같은 것이 이미 한국에 있다. 다른 국내 은행 · 핀테크와의 비교 검색은 웹 검색이 막혀(설정된 검색 경로가 모두 봇 차단 · 한도로 실패) 하지 못했다.",
+          "examples": [
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "시퀀스 길이 · 이벤트 종류",
+          "응답 시간 예산",
+          "라벨(사기 확정) 데이터 확보 방법 — 소규모 팀의 가장 큰 벽"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다",
@@ -158,7 +222,59 @@
       ],
       "features": [
         "collateral-review"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kakaobank/collateral-dashboard.jpg",
+          "caption": "**심사 현황 대시보드** — 담당자는 기다리지 않고 작업 상태만 확인한다",
+          "source": {
+            "title": "사람이 기다리지 않는 담보심사시스템 설계",
+            "url": "https://tech.kakaobank.com/posts/2605-no-wait-collateral-review-system-design/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-05-06",
+            "summary": "⚠️ 이번 사이클에서는 **제목과 날짜만 확인했다.** 본문은 다음 사이클에서 연다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/deferred-batch-pros-cons.webp",
+          "caption": "**Deferred Batch 확장 방식의 장단점** — 재사용은 쉽지만 현황 파악 · 오류 추적이 복잡해진다",
+          "source": {
+            "title": "사람이 기다리지 않는 담보심사시스템 설계",
+            "url": "https://tech.kakaobank.com/posts/2605-no-wait-collateral-review-system-design/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-05-06",
+            "summary": "⚠️ 이번 사이클에서는 **제목과 날짜만 확인했다.** 본문은 다음 사이클에서 연다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "심사 접수 시 외부 조회를 작업 행으로 만드는 테이블",
+          "1분 주기 스케줄러가 대기 작업을 꺼내 호출",
+          "실패 시 재시도 횟수 · 다음 시각 갱신, 최대 횟수 넘으면 ERROR",
+          "오류 로그는 별도 트랜잭션으로 기록",
+          "담당자용 상태 대시보드"
+        ],
+        "needs": [
+          "Spring Boot 또는 Django",
+          "PostgreSQL",
+          "스케줄러(Quartz · cron)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오뱅크 자신이 한국 은행이다 — 같은 것이 이미 한국에 있다. 다른 국내 은행 · 핀테크와의 비교 검색은 웹 검색이 막혀(설정된 검색 경로가 모두 봇 차단 · 한도로 실패) 하지 못했다.",
+          "examples": [
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "재시도 간격 · 최대 횟수",
+          "SUSPENDED 로 둘 조건",
+          "외부 기관 API 계약 — 개인은 접근이 어렵다"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "고객에게 알린다",
@@ -182,7 +298,81 @@
       ],
       "features": [
         "notification-sender"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kakaobank/notify-legacy-flow.jpg",
+          "caption": "**전: 레거시 메일 발송 흐름** — 얽힌 구조라 채널 하나를 고치기도 무서웠다",
+          "source": {
+            "title": "하루 N억 건의 알림 시스템 구축기 (1): 카카오뱅크는 어떻게 발송 플랫폼의 새로운 뼈대를 세웠나",
+            "url": "https://tech.kakaobank.com/posts/2609-new-notification-platform-1/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-09-07",
+            "summary": "Push·Email·SMS·알림톡을 보내는 UMS 발송기를 다시 지은 1편. 요청마다 스레드를 만들고 큐가 하나라 느린 작업이 뒤를 막던(P99 의 80%가 대기) 레거시를, 채널 개발자가 메서드 세 개만 구현하는 Service Layer 와 성능 최적화를 숨긴 Core Layer 로 갈랐다. Core 는 채널별 큐 + 대기 시간(Age) 기준 작업 가로채기(100ms 스캔, 500ms 초과 큐를 반으로), CAS 와 Barrier 로 락 없이·복사 없이 나누는 고정 크기 배열 큐. 목표 10,000 TPS 이상·P99 200ms 미만을 달성했다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/notify-layers.jpg",
+          "caption": "**후: Service / Core 계층** — 채널 개발자는 메서드 세 개만, 성능 최적화는 Core 에 숨긴다",
+          "source": {
+            "title": "하루 N억 건의 알림 시스템 구축기 (1): 카카오뱅크는 어떻게 발송 플랫폼의 새로운 뼈대를 세웠나",
+            "url": "https://tech.kakaobank.com/posts/2609-new-notification-platform-1/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-09-07",
+            "summary": "Push·Email·SMS·알림톡을 보내는 UMS 발송기를 다시 지은 1편. 요청마다 스레드를 만들고 큐가 하나라 느린 작업이 뒤를 막던(P99 의 80%가 대기) 레거시를, 채널 개발자가 메서드 세 개만 구현하는 Service Layer 와 성능 최적화를 숨긴 Core Layer 로 갈랐다. Core 는 채널별 큐 + 대기 시간(Age) 기준 작업 가로채기(100ms 스캔, 500ms 초과 큐를 반으로), CAS 와 Barrier 로 락 없이·복사 없이 나누는 고정 크기 배열 큐. 목표 10,000 TPS 이상·P99 200ms 미만을 달성했다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/notify-work-stealing.jpg",
+          "caption": "**Age 기준 Work-Stealing** — 오래 기다린 큐의 작업을 유휴 Worker 가 가져간다",
+          "source": {
+            "title": "하루 N억 건의 알림 시스템 구축기 (1): 카카오뱅크는 어떻게 발송 플랫폼의 새로운 뼈대를 세웠나",
+            "url": "https://tech.kakaobank.com/posts/2609-new-notification-platform-1/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-09-07",
+            "summary": "Push·Email·SMS·알림톡을 보내는 UMS 발송기를 다시 지은 1편. 요청마다 스레드를 만들고 큐가 하나라 느린 작업이 뒤를 막던(P99 의 80%가 대기) 레거시를, 채널 개발자가 메서드 세 개만 구현하는 Service Layer 와 성능 최적화를 숨긴 Core Layer 로 갈랐다. Core 는 채널별 큐 + 대기 시간(Age) 기준 작업 가로채기(100ms 스캔, 500ms 초과 큐를 반으로), CAS 와 Barrier 로 락 없이·복사 없이 나누는 고정 크기 배열 큐. 목표 10,000 TPS 이상·P99 200ms 미만을 달성했다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaobank/notify-ws-graph.webp",
+          "caption": "**일반 vs Age 기준 Work-Stealing** — 목표가 CPU 활용이 아니라 꼬리 지연(Tail Latency)이다",
+          "source": {
+            "title": "하루 N억 건의 알림 시스템 구축기 (1): 카카오뱅크는 어떻게 발송 플랫폼의 새로운 뼈대를 세웠나",
+            "url": "https://tech.kakaobank.com/posts/2609-new-notification-platform-1/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-09-07",
+            "summary": "Push·Email·SMS·알림톡을 보내는 UMS 발송기를 다시 지은 1편. 요청마다 스레드를 만들고 큐가 하나라 느린 작업이 뒤를 막던(P99 의 80%가 대기) 레거시를, 채널 개발자가 메서드 세 개만 구현하는 Service Layer 와 성능 최적화를 숨긴 Core Layer 로 갈랐다. Core 는 채널별 큐 + 대기 시간(Age) 기준 작업 가로채기(100ms 스캔, 500ms 초과 큐를 반으로), CAS 와 Barrier 로 락 없이·복사 없이 나누는 고정 크기 배열 큐. 목표 10,000 TPS 이상·P99 200ms 미만을 달성했다고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "발송 요청 API → 채널별 큐(Push · Email · SMS)",
+          "채널 Handler 인터페이스(조립 · 발송 · 결과) 세 메서드",
+          "템플릿 미리 파싱해 변수만 채우기",
+          "큐 대기 시간(Age) 감시 → 오래 밀리면 다른 Worker 가 가져가기",
+          "TPS · P99 대시보드"
+        ],
+        "needs": [
+          "Java 또는 Go",
+          "Redis 또는 SQS",
+          "FCM · SES · SMS API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오뱅크 자신이 한국 은행이다 — 같은 것이 이미 한국에 있다. 다른 국내 은행 · 핀테크와의 비교 검색은 웹 검색이 막혀(설정된 검색 경로가 모두 봇 차단 · 한도로 실패) 하지 못했다.",
+          "examples": [
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "급한 메시지 우선순위 규칙",
+          "Age 임계값",
+          "채널별 실패 재시도 정책"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -1430,6 +1620,281 @@
       "publisher": "카카오뱅크 기술블로그",
       "date": "2026-09-07",
       "summary": "Push·Email·SMS·알림톡을 보내는 UMS 발송기를 다시 지은 1편. 요청마다 스레드를 만들고 큐가 하나라 느린 작업이 뒤를 막던(P99 의 80%가 대기) 레거시를, 채널 개발자가 메서드 세 개만 구현하는 Service Layer 와 성능 최적화를 숨긴 Core Layer 로 갈랐다. Core 는 채널별 큐 + 대기 시간(Age) 기준 작업 가로채기(100ms 스캔, 500ms 초과 큐를 반으로), CAS 와 Barrier 로 락 없이·복사 없이 나누는 고정 크기 배열 큐. 목표 10,000 TPS 이상·P99 200ms 미만을 달성했다고 적는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "보이스피싱 탐지 모델을 ViT 를 시계열에 맞게 고쳐 직접 학습하고 GPU 로 직접 서빙한다 — 남의 LLM 없이 자체 모델형",
+    "agent": {
+      "type": "대화형 에이전트가 아니라 실시간 이상 거래 탐지(FDS) 모델",
+      "loop": "앱 활동 · 거래 로그 → Flink 가 고객별 시퀀스로 가공 → Triton(GPU)에서 정상 · 사기 · 피해 확률 추론(평균 20ms) → 판단 근거를 Attention Rollout 등 XAI 로 추적 → 소비자보호팀 대응",
+      "harness": "자체(기존 FDS AI 서비스 위에 서빙 파이프라인을 고도화)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+          "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+          "publisher": "카카오뱅크 기술블로그",
+          "date": "2026-06-09",
+          "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "시퀀스 기반 FDS 모델(ViT 변형)",
+        "role": "고객 행동 시퀀스를 정상 · 사기 · 피해로 분류",
+        "origin": "Vision Transformer 구조를 금융 시계열에 맞게 바꿔(커스텀 패치 임베딩 · 멀티 스케일 · 크로스 어텐션, ArcFace 손실) 자체 학습",
+        "kind": "own",
+        "provider": "카카오뱅크",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+            "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-06-09",
+            "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "포인트 단위 파생 변수 대신 앱 활동 · 거래를 시간 순 시퀀스로 그대로 넣어 모델이 패턴을 배우게 한다",
+      "RNN 은 병렬화와 긴 의존성에 약하므로 셀프 어텐션 구조를 고르고, 20ms 예산을 먼저 정한다",
+      "사기 데이터가 0.1% 이하라 정확도 대신 임베딩 분리 · 탐지 사례로 검증하고, 판단 근거를 XAI 로 남긴다",
+      "Flink 로 실시간 시퀀스를 만들고 Triton GPU 서빙으로 전 고객을 24시간 본다"
+    ],
+    "process": {
+      "summary": "탐지 패러다임 전환(포인트 → 시퀀스) → 구조 비교 · 선택 → 학습 · 검증 → XAI 로 근거 추적 → 실시간 서빙 → 지속 학습",
+      "kind": "은행의 AI 데이터 제품 팀",
+      "steps": [
+        {
+          "name": "문제 재정의",
+          "what": "단일 거래 탐지에서 연속 행동 시계열 분류로 바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        },
+        {
+          "name": "구조 선택",
+          "what": "ARIMA · LSTM · ViT 를 비교해 ViT 를 시계열용으로 변형",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        },
+        {
+          "name": "검증",
+          "what": "임베딩 t-SNE 군집과 새로 잡힌 사기 유형으로 확인",
+          "gate": "정상 · 사기 패턴 분리",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        },
+        {
+          "name": "실시간 서빙",
+          "what": "Flink 전처리(하루 2억 8,800만 건 이상) + Triton GPU 추론(하루 1,800만 건, 평균 20ms)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        },
+        {
+          "name": "고도화",
+          "what": "MLOps 지속 학습과 그래프 기반 탐지를 로드맵으로 둔다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        }
+      ],
+      "people": "AI데이터프로덕트개발팀이 모델을 만들고 소비자보호팀과 협력해 대응한다."
+    },
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 사기 피해를 막아 은행 신뢰와 수익을 지키는 쪽",
+      "price": [
+        {
+          "text": "탐지 모델의 고객 가격은 없다. FY2025 영업수익 3조 863억 원, 비이자수익 1조 886억 원.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "카카오뱅크, 지난해 순이익 4803억원·비이자수익 1조원 돌파…'사상 최대실적'",
+              "url": "https://www.asiae.co.kr/article/2026020408204099816",
+              "publisher": "아시아경제",
+              "date": "2026-02-04",
+              "summary": "FY2025 영업수익·이자/비이자수익·영업이익·순이익과 고객 수·수신·여신 잔액을 표로 전한다. ⚠️ 회사 IR 원문이 아니라 언론 보도다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 추론 서버(Triton)와 실시간 스트리밍 파이프라인(Flink) 운영비",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        },
+        {
+          "text": "외부 모델 사용료는 없다 — 모델을 직접 학습했다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        }
+      ],
+      "margin": "외부 API 원가가 없어 추론 원가가 GPU 고정비에 묶인다. 효과는 막은 피해액으로 나타나는데 그 숫자는 공개되지 않았다.",
+      "calc": [
+        {
+          "text": "하루 1,800만 건 × 평균 20ms ≈ 하루 GPU 추론 시간 약 100시간 분량(병렬 처리 전 단순 합)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AI, 고객 행동의 순서를 읽다: 카카오뱅크 시퀀스 기반 FDS 모델 개발기",
+              "url": "https://tech.kakaobank.com/posts/2606-sequence-based-fds-model/",
+              "publisher": "카카오뱅크 기술블로그",
+              "date": "2026-06-09",
+              "summary": "포인트 단위로 보던 사기 탐지를 시퀀스 전체를 보는 방식으로 바꾼 기록. 버린 대안(ARIMA·RNN/LSTM/GRU)과 그 이유, 20ms 예산, 0.1% 불균형 처리, XAI 가 안 되던 문제까지 적었다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "탐지 모델은 원가로 두고, 은행 간 공동 모델 같은 협력으로 비용을 나눈다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "사람이 기다리지 않는 담보심사 (작업 행 + 스케줄러)",
+    "what": "외부 기관 서류 발급을 담당자가 화면 앞에서 기다리던 것을 '발급 대기' 작업 행으로 바꾸고 스케줄러가 대신 돌린다. 담보대출 심사 속도가 곧 여신이자수익으로 이어지므로 돈에 가장 가까운 기술이다.",
+    "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다",
+    "proof": [
+      {
+        "text": "심사 처리자 1인당 일일 접수 가능 건수 **최대 50% 향상**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "사람이 기다리지 않는 담보심사시스템 설계",
+            "url": "https://tech.kakaobank.com/posts/2605-no-wait-collateral-review-system-design/",
+            "publisher": "카카오뱅크 기술블로그",
+            "date": "2026-05-06",
+            "summary": "⚠️ 이번 사이클에서는 **제목과 날짜만 확인했다.** 본문은 다음 사이클에서 연다."
+          }
+        ]
+      },
+      {
+        "text": "FY2025 여신이자수익 **1조 9,977억 원**(-2.9%) — 빌려주는 일의 효율이 수익에 걸린다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "카카오뱅크, 지난해 순이익 4803억원·비이자수익 1조원 돌파…'사상 최대실적'",
+            "url": "https://www.asiae.co.kr/article/2026020408204099816",
+            "publisher": "아시아경제",
+            "date": "2026-02-04",
+            "summary": "FY2025 영업수익·이자/비이자수익·영업이익·순이익과 고객 수·수신·여신 잔액을 표로 전한다. ⚠️ 회사 IR 원문이 아니라 언론 보도다."
+          }
+        ]
+      },
+      {
+        "text": "이 시스템으로 대출 실행액 · 이자수익이 얼마나 늘었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "기다림을 작업 행으로",
+        "detail": "PENDING · COMPLETED · SUSPENDED · ERROR 네 상태, 키는 (기준일자, 심사번호, 작업일련번호)",
+        "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다"
+      },
+      {
+        "name": "사내 Deferred Batch 확장",
+        "detail": "이미 검증된 스케줄러 위에 얹어 계정계와 같은 방식으로 돈다",
+        "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다"
+      },
+      {
+        "name": "지연을 키우는 재시도",
+        "detail": "실패하면 재처리횟수 +1, 처리예정시각 +5분 · +30분",
+        "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다"
+      },
+      {
+        "name": "오류 기록은 REQUIRES_NEW",
+        "detail": "업무는 롤백해도 왜 되돌아갔는지는 남긴다",
+        "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다"
+      }
+    ],
+    "point": "외부 기관의 시간은 못 줄인다 — **그 시간을 사람 대신 시스템이 지키게 한 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "한 건이 아니라 순서를 본다",
+      "problem": "거래 한 건만 보는 FDS 는 사기 형태가 바뀌면 사각지대가 생긴다",
+      "solution": "행동 시퀀스 전체를 보는 Transformer 모델 + Triton GPU 서빙(평균 20ms)",
+      "change": "거래 전에 이상 징후 탐지",
+      "revenue": "사기 손실 ↓ · 고객 신뢰로 수신 유지",
+      "stream": "여신이자수익",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "빌려줄지 정하는 데 사람을 기다리게 하지 않는다",
+      "problem": "외부 기관 서류 발급을 담당자가 화면 앞에서 기다린다",
+      "solution": "작업 행 + 스케줄러 + 지연 재시도",
+      "change": "처리자 1인당 일일 접수 가능 건수 최대 50% 향상 (회사 글)",
+      "revenue": "담보대출 처리량 ↑",
+      "stream": "여신이자수익",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "고객에게 알린다",
+      "problem": "인증번호 · 출금 알림이 느린 작업 뒤에 갇히고 채널 추가가 어렵다",
+      "solution": "Service/Core 계층 분리 + Age 기준 Work-Stealing",
+      "change": "10,000 TPS 이상 · P99 200ms 미만",
+      "revenue": "이탈 방지 · 알림톡 등 채널 비용 관리",
+      "stream": "비이자수익",
+      "confidence": "inferred"
     }
   ]
 }

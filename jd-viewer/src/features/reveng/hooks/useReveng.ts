@@ -39,11 +39,95 @@ export interface DomainTech extends Claim {
   limits: string
 }
 
+/** 회사가 스스로 공개한 글에 실린 화면 · 구조도. 파일은 public/reveng/img/<slug>/ 에 내려받아 둔다 */
+export interface Shot {
+  src: string
+  caption: string
+  source: Source
+}
+
+/** 다시 만들기 — 읽는 사람이 사이드 프로젝트로 만들 최소 버전. 사이트의 해석이라 항상 추정이다 */
+export interface Rebuild {
+  mvp: string[]
+  needs?: string[]
+  difficulty: '하' | '중' | '상'
+  korea?: { status: 'none' | 'partial' | 'exists' | 'unknown'; note?: string; examples?: string[] }
+  decide?: string[]
+}
+
 export interface Domain {
   name: string
   why: string
   tech?: DomainTech[]
   features?: string[]
+  shots?: Shot[]
+  rebuild?: Rebuild
+}
+
+/** 대표 기술 — 돈에 가장 가까이 닿은 기술 하나와, 그걸 내리려고 함께 얹은 기술들 */
+export interface Signature {
+  name: string
+  what: string
+  domain?: string
+  proof?: ({ text: string } & Claim)[]
+  recipe?: { name: string; detail?: string; domain?: string }[]
+  point?: string
+}
+
+/** 모델 하나 — 누가 만들었나. kind 로 '직접 만든 것 / 남의 모델을 다듬은 것 / 빌려 쓴 것 / 비공개'를 가른다 */
+export interface AiModel extends Claim {
+  name: string
+  role: string
+  /** 사람이 읽는 출처 설명 — 예: '자체 후학습(Snowflake Arctic 기반)' */
+  origin: string
+  kind: 'own' | 'tuned' | 'external' | 'unknown'
+  provider: string
+}
+
+export interface AiMoneyItem extends Claim {
+  text: string
+}
+
+/** 작업 프로세스 한 단계 — gate 가 있으면 사람 · 시험이 통과시켜야 다음으로 간다 */
+export interface AiProcessStep extends Claim {
+  name: string
+  what: string
+  gate?: string
+}
+
+/** AI 는 어떻게 만들었나 — 어떤 에이전트인지, LLM 을 직접 만들었는지, 그렇게 만들면 돈이 어떻게 남는지 */
+export interface AiBuild {
+  summary: string
+  agent: { type: string; loop: string; harness: string } & Claim
+  models: AiModel[]
+  /** 이걸 보고 직접 만든다면 — 사이트의 해석이라 항상 추정이다 */
+  dev?: string[]
+  /** 어떻게 일하나 — 회사가 주로 쓰는 작업 프로세스 */
+  process?: {
+    summary: string
+    kind?: string
+    steps: AiProcessStep[]
+    people?: string
+    cadence?: string
+  }
+  money?: {
+    unit: string
+    price: AiMoneyItem[]
+    cost: AiMoneyItem[]
+    margin: string
+    calc?: AiMoneyItem[]
+    build?: string[]
+  }
+}
+
+/** 문제 → 해결 → 바뀐 것 → 돈줄. 도메인마다 한 줄 */
+export interface MoneyLink extends Claim {
+  domain: string
+  problem: string
+  solution: string
+  change?: string
+  revenue: string
+  stream?: string
 }
 
 // 그림은 여러 장이다 — 정상 흐름과 실패 경로는 같은 그림에 그리면 둘 다 안 읽힌다.
@@ -261,6 +345,9 @@ export interface Company {
   /** 회사의 시대 구분 — 기술이 바뀐 지점으로 자른다 */
   eras?: Era[]
   revenue_streams?: RevenueStream[]
+  signature?: Signature
+  ai_build?: AiBuild
+  money_chain?: MoneyLink[]
   domains?: Domain[]
   features?: Feature[]
   open_questions?: string[]

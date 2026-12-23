@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "kraken.tech",
   "one_liner": "전력 회사가 쓰는 운영체제를 만들어 파는 회사 — 파이썬 한 덩어리로 15개국 9천만 계정을 돌린다",
   "business_model": "에너지 유틸리티에게 운영체제를 판다. 고객 계정·청구·현장 작업·배전망·자산 최적화를 한 플랫폼에서 다룬다. 자기 소개 수치가 규모를 말한다 — 15개국 이상에서 고객 계정 9천만 개 이상, 하루 최대 15GWh 의 에너지 관리, 고객사 순추천지수 84%. 고객사로 EDF·Origin·E.ON Next·Tokyo Gas·National Grid·Good Energy·Portsmouth Water·Octopus Energy 를 적는다. 과금 방식과 가격은 공개돼 있지 않고, Octopus Energy 와의 소유 관계도 1차 문장을 못 찾았다.\n\n**이 회사가 파는 것은 소프트웨어가 아니라 남의 사업이 도는 자리다.** 여기가 멈추면 남의 전기 사업이 멈춘다. 그래서 제약이 기술이 아니라 계약에서 온다 — 메시지 브로커를 올릴 때조차 SLA 때문에 다운타임 없이 해내야 했다(재구성).\n\n도메인 셋을 제품(청구·현장·배전망)으로 자르지 않고 **쪼개지 않기로 한 결정이 만든 값**으로 잘랐다. 하루 100번 내보내는 일도, 1500만 줄에 타입을 뒤늦게 입히는 일도, 고객사 환경 25곳을 각자 돌게 하는 일도 전부 그 하나의 결정에서 나온 청구서다. 제품으로 가르면 그 인과가 사라진다(재구성).",
@@ -109,7 +109,48 @@
       ],
       "features": [
         "ship-100-a-day"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kraken-tech/pr-ready-to-merge.webp",
+          "caption": "**머지 직전의 PR** — 승인 1건, 자동 검사 118개 통과, 충돌 없음. 이 문턱을 넘으면 곧장 내보낸다",
+          "source": {
+            "title": "How we ship in 2026",
+            "url": "https://engineering.kraken.tech/news/2026/03/09/how-we-ship-2026.html",
+            "publisher": "Kraken Engineering",
+            "date": "2026-03-09",
+            "summary": "하루 100번 이상·환경 25곳 이상으로 내보내는 방식과 그것을 떠받치는 모놀리스 선택을 적었다. 마이크로서비스를 안 고른 이유와 단계적 배포의 비용을 함께 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Django 모놀리스 하나 + main 브랜치 하나(트렁크 기반)",
+          "PR 마다 GitHub Actions 로 테스트 · 포매터 · 린트, 승인 1건 필수",
+          "main 머지 시 컨테이너 이미지 빌드 → 스테이징 자동 배포",
+          "운영 배포도 자동으로, 실패하면 되돌리기보다 고쳐서 다시 내보내기",
+          "환경 2~3곳(고객사별)에 같은 이미지를 내보내는 배포 목록"
+        ],
+        "needs": [
+          "Python",
+          "Django",
+          "GitHub Actions",
+          "Docker",
+          "Kubernetes 또는 단일 서버 배포 도구"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'트렁크 기반 · 하루 배포 횟수 · 모놀리스' 로 검색어를 바꿔 찾았지만 국내 기업이 단일 Django 모놀리스를 하루 수십~백 번 배포한다고 공개한 사례는 찾지 못했다(Google Cloud DevOps 현황 보고서 번역 정도).",
+          "examples": []
+        },
+        "decide": [
+          "승인 뒤 diff 가 바뀐 PR 을 어떻게 막을지",
+          "위험한 변경을 손으로 확인할 테스트 환경을 어떻게 잡을지",
+          "고객사 환경별 설정 · 기능 플래그를 어디에 둘지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "1500만 줄에 타입을 뒤늦게 입힌다",
@@ -148,7 +189,47 @@
       ],
       "features": [
         "types-after-the-fact"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kraken-tech/missing-annotations-burndown.webp",
+          "caption": "**빠진 타입 주석의 감소** — 2022년 말 약 2만 6천 개에서 2025년 11월 0 으로. 마지막 구간이 가파르다",
+          "source": {
+            "title": "Static typing Python at scale - Our journey with mypy and Django",
+            "url": "https://engineering.kraken.tech/news/2026/02/16/static-typing-python-at-scale.html",
+            "publisher": "Kraken Engineering",
+            "date": "2026-02-16",
+            "summary": "500만 줄 파이썬에 2.5년에 걸쳐 정적 타입을 넣은 기록. mypy 종속을 인정하고 그 대신 얻은 것을 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "mypy 를 CI 에 넣되 처음엔 경고만",
+          "django-stubs 플러그인 설정",
+          "빠진 주석 수를 매일 세어 그래프로 남기기",
+          "새로 만지는 파일부터 strict 옵션 켜기",
+          "숫자가 다시 늘지 않게 CI 에서 증가를 막기"
+        ],
+        "needs": [
+          "Python",
+          "mypy",
+          "django-stubs",
+          "CI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "mypy · 파이썬 타입 체커 도입으로 찾아도 GeekNews 의 Pyrefly · ty 소개 글뿐이고, 국내 기업이 수백만 줄 파이썬에 타입을 점진 도입한 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "어떤 모듈부터 strict 로 갈지",
+          "런타임 인트로스펙션이 필요한 역참조 · 동적 속성을 어떻게 다룰지",
+          "작은 코드베이스라면 처음부터 타입을 둘지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 전기 사업을 같은 코드 위에 올린다",
@@ -187,7 +268,36 @@
       ],
       "features": [
         "each-client-its-own-pipeline"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "고객사별 Kubernetes 네임스페이스(또는 클러스터)와 설정 폴더",
+          "환경마다 ArgoCD Application 하나가 저장소의 자기 구역만 지켜보기",
+          "Django 에 startup · readiness · liveness 헬스 엔드포인트를 따로 두기",
+          "롤링 배포로 바닥을 내리지 않고 교체",
+          "고객사 추가를 설정 폴더 복사 한 번으로"
+        ],
+        "needs": [
+          "Kubernetes",
+          "ArgoCD",
+          "Helm 또는 Kustomize",
+          "Django"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "한전KDN 이 英 크라켄과 에너지 플랫폼 기술협력 MOU 를 맺었다는 보도(더구루)는 있으나, 국내는 전력 소매가 한전 중심이라 여러 전력 판매사를 한 코드 위에 올리는 멀티테넌트 SaaS 사례는 없다.",
+          "examples": [
+            "한전KDN"
+          ]
+        },
+        "decide": [
+          "고객사마다 클러스터를 나눌지 네임스페이스만 나눌지",
+          "나라별 규제(데이터 위치)에 맞춰 어디에 띄울지",
+          "어떤 기능을 모놀리스에서 떼어 낼지의 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1699,6 +1809,76 @@
       ]
     }
   ],
+  "ai_build": {
+    "summary": "사내 도구용으로 pydantic-ai 위에 LLM 에이전트 여럿을 동시에 돌린다 — 예시 코드는 gpt-5 를 부르지만 실제 운영 모델은 밝히지 않았다.",
+    "agent": {
+      "type": "사내 도구 LLM 에이전트(문서 검색 Slack 봇·릴리스 노트 생성)",
+      "loop": "질문 → 분류·요약처럼 일을 나눈 독립 에이전트들을 asyncio 로 동시에 돌린다 → 결과를 합친다",
+      "harness": "pydantic-ai(외부 오픈소스) + 비동기 Django",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Working with async Django: lessons learned",
+          "url": "https://engineering.kraken.tech/news/2026/01/12/using-django-async.html",
+          "publisher": "Kraken Engineering",
+          "date": "2026-01-12",
+          "summary": "LLM 에이전트를 여럿 돌리려고 Django 비동기를 쓴 기록. 트랜잭션·테스트·ORM 에서 걸린 곳을 적고 평가를 okay 로 맺는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gpt-5(예시 코드)",
+        "role": "사내 도구 에이전트",
+        "origin": "글의 예시 코드에 model=\"gpt-5\" 로 적혀 있다 — 운영에서 쓰는 모델인지는 확인 못 함",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Working with async Django: lessons learned",
+            "url": "https://engineering.kraken.tech/news/2026/01/12/using-django-async.html",
+            "publisher": "Kraken Engineering",
+            "date": "2026-01-12",
+            "summary": "LLM 에이전트를 여럿 돌리려고 Django 비동기를 쓴 기록. 트랜잭션·테스트·ORM 에서 걸린 곳을 적고 평가를 okay 로 맺는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "일을 작게 나눈 독립 에이전트를 비동기로 동시에 돌린다",
+      "에이전트 뼈대는 비동기 친화적인 오픈소스(pydantic-ai)를 쓴다"
+    ],
+    "money": {
+      "unit": "유틸리티에 파는 플랫폼(과금 방식 비공개)",
+      "price": [
+        {
+          "text": "전력·수도 회사가 자기 고객을 이 플랫폼 위에서 돌린다. 과금 방식은 공개돼 있지 않다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kraken — 제품 소개",
+              "url": "https://kraken.tech/",
+              "publisher": "Kraken Technologies",
+              "summary": "에너지 유틸리티용 운영체제로 자신을 소개한다. 고객 계정 9천만 이상·15개국 이상·하루 최대 15GWh 관리를 내세우고 EDF·Origin·E.ON Next·Tokyo Gas·National Grid 등을 고객사로 적는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 도구의 LLM 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "확인된 AI 는 사내 도구라 고객 매출과 직접 이어지지 않는다.",
+      "calc": [],
+      "build": [
+        "사내 도구로 먼저 써 보고 고객 기능으로 옮긴다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "How we ship over 100 versions a day to over 25 environments in more than 10 countries",
@@ -1768,6 +1948,82 @@
       "publisher": "Octopus Energy Engineering",
       "date": "2016-05-05",
       "summary": "본문은 읽지 않았다. 2026년 글이 Back in 2016, we wrote about how we deploy Django applications using ELB health checks and continuous delivery 라고 직접 가리키는 옛 글이다."
+    }
+  ],
+  "signature": {
+    "name": "쪼개지 않은 모놀리스를 하루 100번 넘게 여러 고객사 환경에 내보내는 배포",
+    "what": "핵심 CRM(Kraken Customer)을 잘 구조화된 모놀리스 하나로 두고, 트렁크 기반 개발 · 승인 하나 · 자동 검사로 하루 100번 이상 25곳 이상의 고객사 환경에 내보낸다. 고객사는 각자 나라 · 규제가 다른 전력 회사라, 한 벌의 코드에 고친 것이 모든 고객사에 바로 닿아야 플랫폼을 팔 수 있다 — 그래서 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "한 덩어리로 두고 하루에 백 번 내보낸다",
+    "proof": [
+      {
+        "text": "**하루 100번 이상 · 25개 이상 환경 · 10개 이상 나라**로 내보낸다 — 회사 기술 블로그",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we ship over 100 versions a day to over 25 environments in more than 10 countries",
+            "url": "https://engineering.kraken.tech/news/2025/02/07/how-we-ship.html",
+            "publisher": "Kraken Engineering",
+            "date": "2025-02-07",
+            "summary": "배포 파이프라인 전체를 단계별로 적은 원편. 기능 플래그·마이그레이션 규칙·롤백 방침과 스스로 인정하는 약점까지 담았다."
+          }
+        ]
+      },
+      {
+        "text": "이 배포 방식이 고객사 확보 · 매출에 **얼마나** 기여했는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "모놀리스 + 트렁크 기반 개발",
+        "detail": "쪼갰을 때 생기는 조율 비용을 내지 않는다",
+        "domain": "한 덩어리로 두고 하루에 백 번 내보낸다"
+      },
+      {
+        "name": "승인 하나 · 자동 테스트 · 승인 뒤 diff 변경 검사",
+        "detail": "500명이 한 덩어리를 만지는데 문턱은 낮게, 검사는 기계가",
+        "domain": "한 덩어리로 두고 하루에 백 번 내보낸다"
+      },
+      {
+        "name": "뒤늦게 입힌 정적 타입(mypy + 사내 Django 플러그인)",
+        "detail": "한 덩어리가 커질수록 도구가 대신 봐 준다",
+        "domain": "1500만 줄에 타입을 뒤늦게 입힌다"
+      },
+      {
+        "name": "환경마다 자기 ArgoCD · startup/readiness/liveness 프로브",
+        "detail": "고객사가 늘어도 배포가 느려지지 않고, 바닥은 도는 채로 바꾼다",
+        "domain": "남의 전기 사업을 같은 코드 위에 올린다"
+      }
+    ],
+    "point": "쪼개지 않는 대신 **도구로 붙든다** — 배포 · 타입 · 헬스 체크가 한 덩어리의 속도를 지킨다."
+  },
+  "money_chain": [
+    {
+      "domain": "한 덩어리로 두고 하루에 백 번 내보낸다",
+      "problem": "여러 나라 전력 회사의 요구를 빨리 반영해야 하는데, 쪼개면 팀 사이 조율 비용이 커진다",
+      "solution": "모놀리스 + 트렁크 기반 개발 + 승인 하나와 자동 검사로 하루 100번 이상 배포",
+      "change": "고친 것이 25곳 이상 고객사 환경에 같은 날 닿는다",
+      "revenue": "고객사 요구를 빨리 반영해 계약 유지 · 확대",
+      "stream": "유틸리티에 파는 플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "1500만 줄에 타입을 뒤늦게 입힌다",
+      "problem": "타입 없는 파이썬 한 덩어리에 청구 · 계정이 올라가 있어 고칠 때 깨질 위험이 크다",
+      "solution": "mypy + 사내 Django 스텁 플러그인으로 빠진 주석을 0 까지 줄임",
+      "change": "큰 코드베이스를 바꿀 때 도구가 오류를 먼저 잡는다",
+      "revenue": "청구 사고 방지로 고객사 신뢰 유지",
+      "stream": "유틸리티에 파는 플랫폼",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 전기 사업을 같은 코드 위에 올린다",
+      "problem": "나라 · 규제가 다른 고객사가 늘수록 배포와 운영이 무거워진다",
+      "solution": "환경마다 ArgoCD, 제품별로 모놀리스 · 마이크로서비스 · 분리 연동을 고른다",
+      "change": "고객사를 더해도 배포가 느려지지 않는다",
+      "revenue": "새 고객사(유틸리티) 온보딩 → 플랫폼 매출",
+      "stream": "유틸리티에 파는 플랫폼",
+      "confidence": "inferred"
     }
   ]
 }

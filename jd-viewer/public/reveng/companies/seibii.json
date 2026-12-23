@@ -6,7 +6,7 @@
   "category": "모빌리티",
   "status": "in_progress",
   "hold_reason": "수익원 '법인 출장 정비' 의 연결이 inferred 에 머물러 두 번 찾았고 두 번 다 확인하지 못했다(2026-09-27 — Zenn Publication RSS 15편: ID 기반 · Lambda 연계 · PDF · 부품 관리 · 로그 테이블 · 사내 도구 · 디자인 협업 글뿐, 법인 고객 · 영업차 · 청구를 다루는 글이 없다 / Zenn 검색 API 'Seibii 法人'·'セイビー 法人 整備'·'Seibii 請求'·'出張整備 法人' — 이 회사 글은 이미 읽은 ID 기반 글과 블로그 이전 공지뿐). 법인 페이지는 같은 출장 정비를 영업차 · 특수 차량에 판다고만 적는다. 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 법인 쪽 시스템 글(청구 · 차량 관리 · 법인 계약)이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "seibii.co.jp",
   "one_liner": "정비사가 차 있는 곳으로 가는 '출장 정비' 회사 — Rails 모놀리스를 중심에 두고, 정비사 정보는 ID 기반으로 옮기며 이벤트와 차분 배치로 맞추고, 무거운 일은 Lambda 에 맡기되 판단과 상태는 모놀리스가 쥐고, 부품은 단계마다 그때의 분류를 남긴다",
   "business_model": "주력은 **출장 정비**다. 고객이 웹으로 메뉴(배터리 교환 · 드라이브 레코더 장착 · 차검 · 점검 · 타이어 교체 …)를 고르면 **금액을 미리 확정**하고, 정비사가 집 · 주차장으로 와서 작업한다. 공임과 부품대를 캐시리스로 받는다. 부품이 필요한 메뉴는 Seibii 가 **부품상에서 수배**한다.\n\n같은 출장 정비를 **법인**(영업차 · 특수 차량)에도 판다 — 작업 실적 30만 건 이상. 정비사 쪽으로는 **스폿 공장 바이트**(정비사가 정비 공장에 짧게 들어가 일한다)와 정비사 활약 지원 서비스가 새로 생겼다 — 같은 정비사를 여러 서비스가 다루게 된 것이 ID 기반의 이유다.",
@@ -144,7 +144,53 @@
       ],
       "features": [
         "shared-identity-foundation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/seibii/id-platform-connections.jpg",
+          "caption": "**ID 기반이 교통을 정리** — 메인 API · 스폿 공장 바이트는 gRPC, 정비사 활약 지원 서비스는 GraphQL, HubSpot 은 갱신 연계로 ID 기반 하나에 붙는다",
+          "source": {
+            "title": "Seibii の ID 基盤移管: モノリスに集まったユーザー/整備士データをどう分けたか",
+            "url": "https://zenn.dev/seibii_blog/articles/b6a5bf468c95a4",
+            "publisher": "Seibii",
+            "date": "2026-08-07",
+            "summary": "출장 정비를 세우려 만든 **Rails 모놀리스**(메뉴 제시 · 예약 · 정비사 매칭 · 주문 · 작업 · 결제)가 중심이다. 정비사가 공장에서 일하는 **'스폿 공장 바이트'** · 정비사 활약 지원 서비스 · HubSpot 연계가 생기자 사용자/정비사 정보가 '출장 정비 안의 데이터'가 아니라 **서비스 횡단 데이터**가 됐다 — 각자 들면 갱신 누락 · 검증 차이 · 인증 중복 · '어디가 정본인가'. 그래서 **ID 기반**(SSOT 지향)으로 옮긴다: ① 여러 서비스에서 같은 뜻인 항목(이름 · 전화 · 메일 · 인증 연결 · 정비사 프로필 · 자격)만 싣고 주문 명세 · 작업 이력은 각 서비스에 ② 백엔드 간 **gRPC**(gem 클라이언트), 프런트는 **GraphQL** — 스폿 공장 바이트는 처음부터 ID 기반이 정본 ③ 모놀리스의 읽기를 **한 번에 돌리지 않고** 필요한 정보를 남긴 채 동기화해 점차 '참조용 사본'으로 ④ **이벤트 즉시 반영(속도) + 전회 이후 차분 배치(신뢰)** 로 누락을 따라잡는다 ⑤ HubSpot 연계도 항목별로 책임을 가른다. 모놀리스는 Packwerk 로 **모듈러 모놀리스** 화 중. 어려움: 사용자 정보가 주문 · 차량 · 정비사 배정 · 외부 연계에 깊이 얽혀 있었고, 같은 항목 같아도 정의 · 입도가 다른 데이터가 있어 QA 가 컸다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 · 정비사 공통 항목(이름 · 연락처 · 자격)만 담는 작은 ID 서비스와 로그인",
+          "기존 앱이 ID 서비스에서 항목을 읽는 API(REST 나 gRPC 하나)",
+          "갱신 이벤트를 웹훅으로 보내 기존 앱의 사본을 맞춘다",
+          "두 번째 서비스(예: 단기 일감 매칭)가 처음부터 ID 서비스를 정본으로 쓴다",
+          "CRM(HubSpot 등) 동기화는 같은 이벤트로"
+        ],
+        "needs": [
+          "Rails 또는 Node",
+          "PostgreSQL",
+          "gRPC 또는 GraphQL",
+          "웹훅 · 큐",
+          "OAuth/OIDC 라이브러리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "카닥 · 마이클 · 닥터차 같은 정비 견적 · 예약 앱과 KGM 홈케어 같은 출장 정비 서비스가 있다. 하지만 여러 서비스가 정비사 한 사람을 같은 ID로 보는 공통 ID 설계는 공개된 곳이 없다.",
+          "examples": [
+            "카닥",
+            "마이클",
+            "닥터차"
+          ]
+        },
+        "decide": [
+          "어떤 항목이 횡단 항목인가의 기준",
+          "사본 동기화가 늦을 때 어느 쪽을 믿을지",
+          "gRPC 와 GraphQL 중 하나로 시작할지",
+          "글에 없는 스키마 · 인증 방식 세부"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "무거운 일은 밖에서 돌리되, 판단과 상태는 모놀리스가 쥔다",
@@ -183,7 +229,38 @@
       ],
       "features": [
         "monolith-led-lambda-requests"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "메인 앱이 작업 요청을 DB 에 먼저 적고 큐(EventBridge · SQS)로 보낸다",
+          "작업 종류별 Lambda 하나 — 먼저 HTML → PDF 변환(Chromium)",
+          "Lambda 가 결과를 응답 이벤트로 돌려주고 메인 앱이 요청 행을 완료로 바꾼다",
+          "기한(timeout_at)이 지난 요청을 찾아 알리는 배치",
+          "큰 입력은 S3 에 올리고 서명 URL 만 보낸다"
+        ],
+        "needs": [
+          "AWS EventBridge",
+          "AWS Lambda",
+          "S3",
+          "Playwright/Chromium",
+          "Rails ActiveRecord"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "직방 기술블로그에 lambda@edge로 이미지 워터마킹을 바깥으로 뺀 사례가 있다. HTML → PDF 변환을 맡기면서 상태는 모놀리스가 쥐는 구조는 찾지 못했다.",
+          "examples": [
+            "직방"
+          ]
+        },
+        "decide": [
+          "요청 · 응답 테이블 스키마",
+          "재시도 횟수와 기한",
+          "Lambda 런타임(Node · Python)과 Chromium 레이어 구성"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "부품이 거친 단계마다 그때의 분류를 남긴다",
@@ -207,7 +284,36 @@
       ],
       "features": [
         "phase-fixed-part-category"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "견적 의뢰 · 발주 · 사용 기록 세 테이블",
+          "견적 의뢰에 부품 카테고리를 적는다",
+          "발주 때 상품을 정하고 견적 의뢰의 카테고리를 물려 적는다",
+          "현장 사용 기록이 발주의 카테고리를 다시 물려받는다",
+          "카테고리별 원가 · 사용 집계 화면"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Rails 또는 Django",
+          "관리 화면"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "데이티움이 AI 정비 솔루션 '오토HOS'로 정비 업무를 자동화하고, 카닥이 수리 견적을 중개한다. 부품이 견적 · 발주 · 사용 단계를 거칠 때마다 분류를 남기는 이력 설계는 공개되지 않았다.",
+          "examples": [
+            "데이티움",
+            "카닥"
+          ]
+        },
+        "decide": [
+          "취소 · 정정 때 물려받은 카테고리를 어떻게 다룰지(글도 미완이라 적음)",
+          "카테고리 체계를 바꿀 때 옛 기록 처리"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1295,6 +1401,183 @@
     "**정비사 매칭 · 배정**(누구를 언제 보내나) 글을 아직 못 봤다.",
     "**아직 안 읽은 것** — `20260804_seibii-api-fluentbit`(거대 로그 테이블을 Fluent Bit + S3 로)."
   ],
+  "ai_build": {
+    "summary": "제품 쪽 LLM 연계는 Rails 밖의 Lambda 로 뺀다는 것만 공개됐다 — 개발은 Claude Code · ChatGPT · Devin 을 엔지니어 · 디자이너 전원이 쓰고, 계획을 사람이 검토한 뒤 단계별로 구현시킨다.",
+    "agent": {
+      "type": "LLM 연계 비동기 작업(에이전트 아님)",
+      "loop": "Rails 가 판단해 요청 이벤트를 낸다 → Lambda 가 LLM 호출 같은 무거운 일을 실행한다 → 응답 이벤트로 결과를 돌려준다 → Rails 가 기록하고 후속 처리를 한다",
+      "harness": "자체 — Rails 모놀리스와 Lambda 의 요청·응답 이벤트",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "マイクロサービスにしない Lambda 連携 ─ Rails モノリスとの共存設計",
+          "url": "https://zenn.dev/seibii_blog/articles/c3b1d64e6b4332",
+          "publisher": "Seibii",
+          "date": "2025-12-09",
+          "summary": "LLM(Ruby SDK 없음 · 느림) · Playwright 브라우저 조작 · 화상/PDF 변환 같은 무거운 일을 Rails 밖으로 뺀다. 원래 Lambda 마다 **Webhook · 인증 · 레포가 제각각**, 실패 검지 · 복구가 통일되지 않고 추적이 어려웠다. ActiveJob 은 Chromium 의 메모리 · CPU 비용, 장시간 Job 의 Worker 막힘, 별도 프로세스 관리, API 이미지 비대화가 걱정. 마이크로서비스 교과서를 **'일부러' 안 따른 것** 셋 — ① 발행자가 결과를 모르는 fire-and-forget 대신 **Request/Response**(결과를 받아 메일 등 후속 처리) ② Lambda 가 이벤트를 구독해 스스로 판단하는 대신 **Rails 가 '언제 무엇을' 판단**하고 Lambda 는 실행자 ③ Lambda 별 DB 대신 **모든 상태를 Rails DB 에** — Lambda 는 무상태 함수, 장애 조사는 한 곳. Rails 는 detail-type 만 지정해 **EventBridge** 로 보내고 어느 Lambda 가 처리할지는 규칙이 정한다(S3 등 AWS 이벤트와 같은 구조 · 팬아웃을 규칙만으로, SQS 단독으론 어렵고 SNS+SQS 가 필요한 패턴). 요청 · 응답을 ActiveRecord 로 기록하고 **expected_detail_types + timeout_at** — 기한까지 응답이 없으면 timed_out, 뒤늦은 응답은 기록만 하고 후속 처리 안 함 → 재시도 시 **후속 처리 이중 실행 방지**. 모든 Lambda 결과는 전용 **Webhook Forwarder** Lambda 를 거쳐 **Rails 의 단일 엔드포인트**로 온다 — 인증 · 에러 처리 · 후속 처리 기동이 공통화. Lambda 추가는 ① 함수 ② EventBridge 규칙 ③ Rails 쪽 detail-type → Job 등록 셋뿐, 코어 로직은 안 건드린다. 주의점: 256KB 제한(S3 에 두고 URL), **콜드 스타트**(수백 ms~수 초 — 실시간 처리엔 안 맞음), 동기 처리보다 디버그 · 로컬 재현이 어렵다. 결론: 필요한 건 '느슨한 결합'이 아니라 **ActiveJob 같은 백그라운드 잡을 EventBridge 생태계에 올리는 것**이었다 — ActiveJob 만 쓰는 것보다 공수는 늘어(요청/응답 설계 · Lambda · 후속 Job) Rails 쪽 프레임워크, DLQ · EventBridge 의 Terraform 템플릿, Lambda 공통 NPM 패키지(Sentry 연계)로 줄였다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "비공개 LLM",
+        "role": "용도 비공개",
+        "origin": "Ruby SDK 가 없거나 갱신이 느린 LLM 서비스를 Lambda 에서 부른다고만 적었다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "マイクロサービスにしない Lambda 連携 ─ Rails モノリスとの共存設計",
+            "url": "https://zenn.dev/seibii_blog/articles/c3b1d64e6b4332",
+            "publisher": "Seibii",
+            "date": "2025-12-09",
+            "summary": "LLM(Ruby SDK 없음 · 느림) · Playwright 브라우저 조작 · 화상/PDF 변환 같은 무거운 일을 Rails 밖으로 뺀다. 원래 Lambda 마다 **Webhook · 인증 · 레포가 제각각**, 실패 검지 · 복구가 통일되지 않고 추적이 어려웠다. ActiveJob 은 Chromium 의 메모리 · CPU 비용, 장시간 Job 의 Worker 막힘, 별도 프로세스 관리, API 이미지 비대화가 걱정. 마이크로서비스 교과서를 **'일부러' 안 따른 것** 셋 — ① 발행자가 결과를 모르는 fire-and-forget 대신 **Request/Response**(결과를 받아 메일 등 후속 처리) ② Lambda 가 이벤트를 구독해 스스로 판단하는 대신 **Rails 가 '언제 무엇을' 판단**하고 Lambda 는 실행자 ③ Lambda 별 DB 대신 **모든 상태를 Rails DB 에** — Lambda 는 무상태 함수, 장애 조사는 한 곳. Rails 는 detail-type 만 지정해 **EventBridge** 로 보내고 어느 Lambda 가 처리할지는 규칙이 정한다(S3 등 AWS 이벤트와 같은 구조 · 팬아웃을 규칙만으로, SQS 단독으론 어렵고 SNS+SQS 가 필요한 패턴). 요청 · 응답을 ActiveRecord 로 기록하고 **expected_detail_types + timeout_at** — 기한까지 응답이 없으면 timed_out, 뒤늦은 응답은 기록만 하고 후속 처리 안 함 → 재시도 시 **후속 처리 이중 실행 방지**. 모든 Lambda 결과는 전용 **Webhook Forwarder** Lambda 를 거쳐 **Rails 의 단일 엔드포인트**로 온다 — 인증 · 에러 처리 · 후속 처리 기동이 공통화. Lambda 추가는 ① 함수 ② EventBridge 규칙 ③ Rails 쪽 detail-type → Job 등록 셋뿐, 코어 로직은 안 건드린다. 주의점: 256KB 제한(S3 에 두고 URL), **콜드 스타트**(수백 ms~수 초 — 실시간 처리엔 안 맞음), 동기 처리보다 디버그 · 로컬 재현이 어렵다. 결론: 필요한 건 '느슨한 결합'이 아니라 **ActiveJob 같은 백그라운드 잡을 EventBridge 생태계에 올리는 것**이었다 — ActiveJob 만 쓰는 것보다 공수는 늘어(요청/응답 설계 · Lambda · 후속 Job) Rails 쪽 프레임워크, DLQ · EventBridge 의 Terraform 템플릿, Lambda 공통 NPM 패키지(Sentry 연계)로 줄였다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "사내 도구 · LP 마크업 개발(Figma MCP 연결)",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+            "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+            "publisher": "Seibii",
+            "date": "2025-12-09",
+            "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+          },
+          {
+            "title": "Claude x Figma MCPで\"AIマークアップエンジニア\"を育てる",
+            "url": "https://zenn.dev/seibii_blog/articles/db353074adf6ec",
+            "publisher": "Seibii",
+            "date": "2025-11-27",
+            "summary": "LP 마크업을 Claude Code × Figma MCP 로 맡긴다. 섹션 · 컴포넌트 단위로 Figma 링크를 주고, 코딩 규약을 .claude/coding-style.md 로 두어 세션마다 읽히며, 리뷰에서 나온 지적을 Claude 가 그 문서에 더해 간다."
+          }
+        ]
+      },
+      {
+        "name": "ChatGPT · Devin",
+        "role": "개발 현장 보조(구체 용도는 적지 않았다)",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "OpenAI · Cognition",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+            "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+            "publisher": "Seibii",
+            "date": "2025-12-09",
+            "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "언어 SDK 가 없는 LLM 호출은 함수 실행 환경으로 빼고, 언제 무엇을 할지는 본체가 쥔다",
+      "코딩 규약을 문서로 두고 세션마다 읽히며, 리뷰 지적을 에이전트가 그 문서에 쌓게 한다",
+      "디자인 파일은 통째로 말고 섹션 · 컴포넌트 단위로 넘긴다"
+    ],
+    "money": {
+      "unit": "출장 정비 메뉴별 요금",
+      "price": [
+        {
+          "text": "메뉴별로 공임·부품대를 미리 확정해 받는다(캐시리스, 결제 뒤 추가 청구 없음).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "出張整備はセイビー｜修理・取付・車検・メンテナンス",
+              "url": "https://seibii.co.jp/",
+              "publisher": "Seibii",
+              "summary": "**출장 정비** — 정비사가 집 · 주차장으로 와서 고장 수리(배터리 · 얼터네이터 · 스타터 교환, 엔진 진단) · 부품 장착(드라이브 레코더 · TV 캔슬러) · 차검 · 12개월 점검 · 에어컨 · 타이어 교체를 한다. 전국 47 도도부현. **금액을 미리 확정하고 간다**(결제 후 추가 청구 없음, 서비스 추가 제외) · 캐시리스(카드 · QR · NP 후불, 현금 불가). 부품 수배가 필요한 메뉴는 일정 확정 후 원칙 취소 불가(취소 시 공임 · 부품대 100%). 메뉴에 법인 · 정비사(프리랜서 · 부업 · **스폿 바이트**) · **정비 공장** 입구가 따로 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Lambda 실행과 LLM 호출 비용",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 내부 처리의 한 부품이고 수익은 정비 요금에서 난다.",
+      "calc": [],
+      "build": [
+        "LLM 은 사무 처리 비용을 줄이는 데 쓰고 고객 요금에는 넣지 않는다"
+      ]
+    },
+    "process": {
+      "summary": "요구를 전하고 → Claude 의 질문에 답하고 → Plan Mode 로 계획을 받고 → 사람이 설계 문서를 검토 · 수정하고 → 단계별로 구현시키고 → CI 오류를 Claude 가 분석한다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "요구 전달 · 질문",
+          "what": "빈 저장소에서 만들 것을 전하면 Claude 가 구체적인 질문을 돌려준다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+              "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+              "publisher": "Seibii",
+              "date": "2025-12-09",
+              "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+            }
+          ]
+        },
+        {
+          "name": "계획 · 사람 검토",
+          "what": "Plan Mode 로 상세 구현 계획을 만들고, 사람이 markdown 설계를 검토해 고치게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+              "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+              "publisher": "Seibii",
+              "date": "2025-12-09",
+              "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+            }
+          ],
+          "gate": "사람 설계 검토"
+        },
+        {
+          "name": "단계별 구현",
+          "what": "설계 문서를 바탕으로 1~6단계로 나눠 구현시킨다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+              "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+              "publisher": "Seibii",
+              "date": "2025-12-09",
+              "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+            }
+          ]
+        },
+        {
+          "name": "CI 오류 분석",
+          "what": "GitHub Actions 오류 로그를 넘기면 Claude 가 원인을 찾아 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+              "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+              "publisher": "Seibii",
+              "date": "2025-12-09",
+              "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 요구와 설계 검토를 맡고 코드 작성과 오류 분석은 Claude Code 가 한다.",
+      "cadence": ""
+    }
+  },
   "sources": [
     {
       "title": "出張整備はセイビー｜修理・取付・車検・メンテナンス",
@@ -1335,6 +1618,96 @@
       "publisher": "Seibii",
       "date": "2026-08-03",
       "summary": "출장 정비 현장은 부품을 쓴다 — 부품상에 대한 **견적 의뢰 → 견적 회답 → 발주 → 현장 사용**을 내제 시스템이 기록한다. 사업 확대로 부품을 '상품'만이 아니라 **'카테고리'** 단위로도 다루고 싶어졌다 — 견적 의뢰 시점엔 카테고리, 뒤 단계에선 구체 상품이라 **후속 단계에서 처음 분류를 참조하기 어렵다**. 첫 안: 카테고리 마스터 + 견적 의뢰 때 만드는 **'부품 카테고리 인스턴스' 허브 테이블**을 모든 단계가 참조. 설계 리뷰에서 기각 — 나중에 갱신 가능한 공통 레코드에 모으면 단계별 요건 변화에 약하고, 예외 대응이 어렵고, **허브의 카테고리가 바뀌면 이미 기록된 이벤트의 해석까지 바뀐다**. 필요한 건 '최신 상태'가 아니라 **'그때 어떤 카테고리로 다뤘나'**. 채택: 견적 의뢰 명세 · 발주 시 카테고리 정보 · 사용 기록이 **각자 확정한 카테고리를 속성으로 들고 앞 단계에서 물려받는다**. 나중에 '이뮤터블 데이터 모델'(리소스와 이벤트를 가른다)과 겹친다는 걸 알았다 — 다만 갱신 · 취소 · 정정까지 설계한 완전 적용은 아니다."
+    },
+    {
+      "title": "Claude Codeと作るレビュー待ちPR巡回bot：AI協働開発の実践録",
+      "url": "https://zenn.dev/seibii_blog/articles/4fc82c95a8f7db",
+      "publisher": "Seibii",
+      "date": "2025-12-09",
+      "summary": "Seibii 개발 현장은 Claude · ChatGPT · Devin 등을 쓰고, 2025년 12월 기준 엔지니어 · 디자이너 전원이 쓸 수 있다. Claude Code 로 Slack bot 을 만든 과정: 요구 전달 → Claude 의 질문에 답 → Plan Mode 로 계획 → 사람이 설계 markdown 검토 · 수정 → 1~6단계로 나눠 구현 → CI 오류 로그를 Claude 가 분석."
+    },
+    {
+      "title": "Claude x Figma MCPで\"AIマークアップエンジニア\"を育てる",
+      "url": "https://zenn.dev/seibii_blog/articles/db353074adf6ec",
+      "publisher": "Seibii",
+      "date": "2025-11-27",
+      "summary": "LP 마크업을 Claude Code × Figma MCP 로 맡긴다. 섹션 · 컴포넌트 단위로 Figma 링크를 주고, 코딩 규약을 .claude/coding-style.md 로 두어 세션마다 읽히며, 리뷰에서 나온 지적을 Claude 가 그 문서에 더해 간다."
+    }
+  ],
+  "signature": {
+    "name": "정비사 정보를 한 곳에 모으는 ID 기반 (gRPC · GraphQL)",
+    "what": "출장 정비 Rails 안에 있던 사용자 · 정비사 정보 중 여러 서비스가 같이 쓰는 항목만 ID 기반으로 옮겨 정본을 하나로 했다. 새 사업인 스폿 공장 바이트가 처음부터 이 ID 기반을 정본으로 써서 인증 · 사용자 관리를 다시 만들지 않았다 — 같은 정비사를 여러 매출원에 태우는 자리라 Seibii 의 기술 중 돈에 가장 가깝다.",
+    "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다",
+    "proof": [
+      {
+        "text": "**스폿 공장 바이트는 처음부터 ID 기반을 정본으로**, 정비사 활약 지원 서비스는 백엔드 없이 프런트가 ID 기반을 직접 부른다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Seibii の ID 基盤移管: モノリスに集まったユーザー/整備士データをどう分けたか",
+            "url": "https://zenn.dev/seibii_blog/articles/b6a5bf468c95a4",
+            "publisher": "Seibii",
+            "date": "2026-08-07",
+            "summary": "출장 정비를 세우려 만든 **Rails 모놀리스**(메뉴 제시 · 예약 · 정비사 매칭 · 주문 · 작업 · 결제)가 중심이다. 정비사가 공장에서 일하는 **'스폿 공장 바이트'** · 정비사 활약 지원 서비스 · HubSpot 연계가 생기자 사용자/정비사 정보가 '출장 정비 안의 데이터'가 아니라 **서비스 횡단 데이터**가 됐다 — 각자 들면 갱신 누락 · 검증 차이 · 인증 중복 · '어디가 정본인가'. 그래서 **ID 기반**(SSOT 지향)으로 옮긴다: ① 여러 서비스에서 같은 뜻인 항목(이름 · 전화 · 메일 · 인증 연결 · 정비사 프로필 · 자격)만 싣고 주문 명세 · 작업 이력은 각 서비스에 ② 백엔드 간 **gRPC**(gem 클라이언트), 프런트는 **GraphQL** — 스폿 공장 바이트는 처음부터 ID 기반이 정본 ③ 모놀리스의 읽기를 **한 번에 돌리지 않고** 필요한 정보를 남긴 채 동기화해 점차 '참조용 사본'으로 ④ **이벤트 즉시 반영(속도) + 전회 이후 차분 배치(신뢰)** 로 누락을 따라잡는다 ⑤ HubSpot 연계도 항목별로 책임을 가른다. 모놀리스는 Packwerk 로 **모듈러 모놀리스** 화 중. 어려움: 사용자 정보가 주문 · 차량 · 정비사 배정 · 외부 연계에 깊이 얽혀 있었고, 같은 항목 같아도 정의 · 입도가 다른 데이터가 있어 QA 가 컸다."
+          }
+        ]
+      },
+      {
+        "text": "새 서비스를 얼마나 빨리 냈는지 · 매출에 어떤 효과가 있었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "여러 서비스가 같은 뜻으로 쓰는 항목만 골라 옮기기",
+        "detail": "주문 · 작업 이력은 각 서비스에 남기고 횡단 항목만 ID 기반으로",
+        "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다"
+      },
+      {
+        "name": "백엔드는 gRPC(gem 클라이언트) · 프런트는 GraphQL 로 연다",
+        "detail": "쓰는 쪽이 내부 구현이 아니라 인터페이스에 기대게 한다",
+        "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다"
+      },
+      {
+        "name": "모놀리스는 사본을 들고 ID 기반에서 동기화받는다",
+        "detail": "한 번에 끊지 않고 읽기를 천천히 옮긴다",
+        "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다"
+      },
+      {
+        "name": "HubSpot 연계도 ID 기반 한 곳에서",
+        "detail": "갱신 이벤트를 받아 외부 도구와 맞춘다",
+        "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다"
+      }
+    ],
+    "point": "정비사를 **한 사람으로 보는 장치**를 먼저 깔아 둔 덕에, 같은 정비사 풀로 새 매출원(스폿 공장 바이트)을 빨리 붙일 수 있다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "여러 서비스가 같은 정비사를 같은 사람으로 본다",
+      "problem": "정비사 정보가 출장 정비 Rails 에만 있어 새 서비스마다 인증 · 사용자 관리를 다시 만들고, 어디가 정본인지 흐려진다",
+      "solution": "횡단 항목만 ID 기반으로 모으고 gRPC · GraphQL 로 연다",
+      "change": "새 서비스(스폿 공장 바이트)가 처음부터 같은 정비사 정보를 쓴다",
+      "revenue": "같은 정비사 풀로 새 매출원 추가",
+      "stream": "스폿 공장 바이트",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "무거운 일은 밖에서 돌리되, 판단과 상태는 모놀리스가 쥔다",
+      "problem": "LLM · 브라우저 조작 · PDF 같은 무거운 일이 Rails Worker 를 막고, 흩어진 Lambda 는 실패를 추적하기 어렵다",
+      "solution": "EventBridge 로 Lambda 에 맡기고 요청 · 응답 · 기한을 Rails DB 에 기록",
+      "change": "견적서 · 서류 PDF 같은 업무 처리가 막히지 않고 실패가 보인다",
+      "revenue": "정비 운영 비용 ↓ · 처리 건수 유지",
+      "stream": "출장 정비(개인)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "부품이 거친 단계마다 그때의 분류를 남긴다",
+      "problem": "견적 의뢰는 카테고리, 발주 · 사용은 상품 단위라 나중에 처음 분류를 따라가기 어렵다",
+      "solution": "단계마다 그때 확정한 카테고리를 레코드에 물려 적는다",
+      "change": "부품 원가 · 사용 이력을 분류별로 정확히 본다",
+      "revenue": "부품 마진 관리",
+      "stream": "출장 정비(개인)",
+      "confidence": "inferred"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "country": "기타",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "nubank.com.br",
   "one_liner": "브라질에서 지점 없이 시작해 1억 3천만 명을 받은 은행 — 그 규모를 Clojure 와 불변 데이터로 떠받친다",
   "business_model": "은행이 버는 세 가지 방식을 다 쓴다. 신용에서 나오는 이자(신용카드 리볼빙과 무담보 개인대출), 수수료(카드 결제의 인터체인지와 상품 수수료), 예금을 굴려 나오는 마진. 이 세 갈래의 비중은 회사 IR 원문을 못 읽어 확인하지 못했다.\n\n**확실한 것은 구조 쪽이다 — 지점이 없다.** 그래서 이 회사에서는 소프트웨어가 곧 지점이고, 지연 100밀리초가 곧 창구 대기줄이다. 나라를 넘을 때도 지점이 아니라 그 나라 금융망에 붙는 연결 계층을 새로 깔아야 한다.\n\n도메인 셋을 상품(카드·대출·예금)으로 자르지 않고 **지점이 없다는 것이 만드는 문제**로 잘랐다. 나라를 넘는 배선, 화면이 뜨는 속도, 사람을 늘릴 수 없는 창구 — 셋 다 지점이 있었다면 다른 모양으로 풀렸을 문제다(재구성). 상품으로 가르면 이 회사에서 가장 특징적인 제약이 안 보인다.",
@@ -139,7 +139,38 @@
       ],
       "features": [
         "one-gateway-many-countries"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "내부 서비스가 부를 공통 결제 게이트웨이 API 하나 정의(송금 · 조회)",
+          "나라(은행)별 어댑터 두 개 — 형식 변환만 맡김",
+          "어댑터별 회선 상태 점검 · 실패 시 다른 경로로 넘기기",
+          "요청 · 실패를 한곳에 모으는 로그 · 대시보드"
+        ],
+        "needs": [
+          "API 게이트웨이",
+          "어댑터 패턴",
+          "DNS 장애 조치(Route 53 등)",
+          "OpenTelemetry"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "쿠콘(글로벌 결제 · 정산 MOU), 토스페이먼츠(KOTRA 와 글로벌 결제망), 포트원이 해외 결제 · 송금 연동을 하지만, 한 은행이 여러 나라 금융망에 어댑터로 붙는 구조는 아니다.",
+          "examples": [
+            "쿠콘",
+            "토스페이먼츠",
+            "포트원"
+          ]
+        },
+        "decide": [
+          "어느 금융망(오픈뱅킹 · 펌뱅킹)부터 붙일지 — 실제 연동은 금융사 계약이 필요",
+          "공통 API 의 최소 필드",
+          "자동 전환 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "읽는 길에서 계산을 걷어낸다",
@@ -178,7 +209,56 @@
       ],
       "features": [
         "precompute-on-write"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nubank/payment-options-before.webp",
+          "caption": "**전: 23 개 서비스 · 6 층** — 결제 선택지 API 하나가 신용 · 사기 · 규제 서비스를 줄지어 불러 P90 이 약 1200ms",
+          "source": {
+            "title": "How we reduced critical path latency by 76% at Nubank",
+            "url": "https://building.nubank.com/how-we-reduced-critical-path-latency-by-76-at-nubank/",
+            "publisher": "Building Nubank",
+            "date": "2026-01-12",
+            "summary": "결제 선택지 API 의 임계 경로를 읽을 때 계산하지 않고 쓸 때 미리 접어 두는 이벤트 기반 영속 캐시로 바꿔 P90 을 1200ms 에서 280ms 로(76%) 줄였다."
+          }
+        },
+        {
+          "src": "/reveng/img/nubank/critical-path-shortcut.webp",
+          "caption": "**경로를 짧게 끊는다** — 여러 홉을 거치던 직렬 경로를 없애고 오케스트레이터가 목적지에 바로 닿는다",
+          "source": {
+            "title": "How we reduced critical path latency by 76% at Nubank",
+            "url": "https://building.nubank.com/how-we-reduced-critical-path-latency-by-76-at-nubank/",
+            "publisher": "Building Nubank",
+            "date": "2026-01-12",
+            "summary": "결제 선택지 API 의 임계 경로를 읽을 때 계산하지 않고 쓸 때 미리 접어 두는 이벤트 기반 영속 캐시로 바꿔 P90 을 1200ms 에서 280ms 로(76%) 줄였다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한도 · 잔액이 바뀔 때 이벤트를 내는 두 서비스",
+          "이벤트를 받아 사용자별 '결제 선택지' 를 계산해 Redis · DynamoDB 에 저장",
+          "결제 화면 API 는 저장된 값만 한 번 조회",
+          "값이 없으면 옛 동기 계산으로 폴백 · 지연 비교 대시보드"
+        ],
+        "needs": [
+          "Kafka 또는 SQS",
+          "Redis · DynamoDB",
+          "이벤트 소비자 서비스"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "잔액 · 한도 이벤트로 결제 선택지를 미리 계산해 두는 국내 공개 사례는 두 번의 검색으로 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "미리 계산한 값이 낡았을 때 허용 시간",
+          "이벤트 순서가 뒤바뀔 때 처리",
+          "폴백 비율 경보 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사람이 프롬프트를 쓰는 일을 그만둔다",
@@ -232,7 +312,38 @@
       ],
       "features": [
         "agents-that-act"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "상담 에이전트 하나 — 한 가지 조작(예: 카드 재발송)만",
+          "조작은 결정적 API(복합 도구) 하나로, LLM 은 부르기만",
+          "대화 기록 · 고객 이력을 붙이는 RAG",
+          "DSPy 로 정답 대화 30 개에 맞춰 프롬프트 최적화",
+          "LLM 심판이 정확성 · 간결성 · 어조를 점수화"
+        ],
+        "needs": [
+          "LLM API",
+          "DSPy",
+          "벡터 DB",
+          "LLM-as-judge 평가"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스뱅크가 채팅 한 번으로 분실신고까지 처리하는 AI 채팅 에이전트를 도입했고, KT 가 우리은행 에이전틱 AICC 를 구축했다. DSPy 로 프롬프트를 최적화했다는 공개 근거는 없다.",
+          "examples": [
+            "토스뱅크",
+            "우리은행"
+          ]
+        },
+        "decide": [
+          "에이전트가 할 수 있는 조작의 범위와 사람 확인 조건",
+          "정답 데이터셋을 누가 만들지",
+          "심판 점수 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1601,6 +1712,290 @@
       "publisher": "Building Nubank",
       "date": "2026-02-02",
       "summary": "컨퍼런스 발표 참관기다. Clojure 의 REPL·상호운용을 에이전트 개발에 권하는 내용이고 회사 내부 구조는 나오지 않는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "고객 응대 에이전트는 프런티어 모델을 빌려 쓰고 미세조정은 마지막 5% 를 쫓을 때만 하라고 못 박는다 — 모델은 외부, 경쟁력은 도구 · 데이터 · 평가에 둔 형",
+    "agent": {
+      "type": "고객 응대 자율 에이전트(채무 재협상 · 카드 배송 · 사기 방지까지 실제 조작)",
+      "loop": "고객 입력 → 프롬프트(판단) → 도구(결정적 API, 예: 카드 배송 복합 도구) → RAG · 세션 맥락 → 응답 → 보조 LLM 심판이 모든 대화를 감사",
+      "harness": "자체(ReAct 방식, 프롬프트는 모듈로 나눠 시맨틱 버전 관리, DSPy 등 최적화 프레임워크 사용)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Building AI agents for 131 million customers",
+          "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+          "publisher": "Building Nubank",
+          "date": "2026-03-23",
+          "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "프런티어 모델(이름 비공개, GPT-4 에서 더 새로운 추론 모델로 옮긴 경험을 언급)",
+        "role": "에이전트의 판단 · 응답",
+        "origin": "외부 프런티어 모델. 미세조정은 마지막 5% 정확도나 지연을 쫓을 때만 하라고 적는다",
+        "kind": "external",
+        "provider": "비공개(OpenAI 등 프런티어 모델 제공사로 보임)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Building AI agents for 131 million customers",
+            "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+            "publisher": "Building Nubank",
+            "date": "2026-03-23",
+            "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+          }
+        ]
+      },
+      {
+        "name": "감사 LLM(LLM-as-a-judge)",
+        "role": "모든 대화를 정확성 · 간결성 · 어조 기준으로 채점",
+        "origin": "보조 LLM — 어느 모델인지는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building AI agents for 131 million customers",
+            "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+            "publisher": "Building Nubank",
+            "date": "2026-03-23",
+            "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "성공 기준을 먼저 정한다 — 설문 NPS 대신 거래 단위 TNPS 와 LLM 심판으로 대화를 전수 채점한다",
+      "순서가 정해진 일은 LLM 에 엮게 하지 말고 결정적 복합 API 하나로 만든다",
+      "프롬프트는 사람이 길게 쓰지 말고 모듈로 나눠 버전 관리하고, 50~100개 정답 trace 로 최적화기에 맡긴다",
+      "배포 전에 자동 시뮬레이션 · 레드팀으로 수천 개 대화를 공격해 개인정보 유출 · 권한 이탈을 본다"
+    ],
+    "process": {
+      "summary": "목표 정의 → 샘플 라벨링 → 프롬프트 자동 최적화 → 시뮬레이션 · 레드팀 → 배포 → LLM 심판 전수 감사",
+      "kind": "디지털 은행",
+      "steps": [
+        {
+          "name": "목표 정의",
+          "what": "사람이 입출력 성공 기준을 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        },
+        {
+          "name": "샘플 라벨링",
+          "what": "사람이 고품질 trace 50~100개를 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        },
+        {
+          "name": "프롬프트 최적화",
+          "what": "최적화기가 그 모델 버전에 맞는 지시문을 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        },
+        {
+          "name": "버그 배싱",
+          "what": "자동 시뮬레이션 · 레드팀으로 수천 개 대화를 공격",
+          "gate": "개인정보 유출 · 금융 권한 이탈 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        },
+        {
+          "name": "전수 감사",
+          "what": "LLM 심판이 모든 대화를 채점해 매일 변형을 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 목표와 정답 샘플을 정하고, 복잡하고 공감이 필요한 상담을 맡는다. 반복 문의 · 카드 추적은 에이전트가 한다.",
+      "cadence": "변형을 매일 고친다"
+    },
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 은행 이자 · 수수료 수입을 지키고 상담 원가를 줄이는 쪽",
+      "price": [
+        {
+          "text": "AI 상담의 고객 가격은 없다. 수입은 신용 이자 · 인터체인지 수수료 · 예금 마진에서 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Nu Q2 2026: Profits, ARPU and Strong Customer Growth",
+              "url": "https://www.globalequitybriefing.com/p/nu-q2-2026-profits-arpu-and-strong",
+              "publisher": "Global Equity Briefing",
+              "date": "2026-08",
+              "summary": "Nu Holdings 2026년 2분기 실적 정리. 3자 매체이며 회사 IR 원문이 아니다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "프런티어 모델 추론료와 모든 대화를 다시 읽는 감사 LLM 의 추론료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        },
+        {
+          "text": "미세조정은 모델 드리프트 · 유지보수 부담 때문에 미룬다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building AI agents for 131 million customers",
+              "url": "https://building.nubank.com/building-ai-agents-for-131-million-customers/",
+              "publisher": "Building Nubank",
+              "date": "2026-03-23",
+              "summary": "FAQ 검색을 넘어 채무 재협상·카드 물류 같은 실제 조작을 하는 에이전트를 만든 기록. 사람이 프롬프트를 쓰는 방식을 버린 이유를 적었다."
+            }
+          ]
+        }
+      ],
+      "margin": "반복 상담을 에이전트가 끝내면 사람 상담 원가가 준다. 감사까지 LLM 으로 하므로 대화 한 건에 모델 호출이 두 번 이상 든다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "고객에게 값을 받지 않고 상담 건당 원가(사람 대비)로 효과를 잰다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "결제 임계 경로의 쓰기 시점 집계 캐시 — 읽을 때 계산하지 않는다",
+    "what": "결제할 때 고를 수 있는 선택지(한도 · 잔액 · 할부)를 보여 주는 API 가 23 개 서비스 · 6 층을 줄지어 불러 P90 이 1200ms 였다. 상태가 바뀔 때 이벤트로 미리 계산해 저장해 두고, 요청이 오면 한 번 조회로 끝낸다. 결제가 끊기지 않고 빨리 끝나야 인터체인지 수수료와 신용 이자가 나오므로 돈에 가장 가까이 닿은 기술이다.",
+    "domain": "읽는 길에서 계산을 걷어낸다",
+    "proof": [
+      {
+        "text": "결제 임계 경로 P90 **1200 → 280ms(76% 감소)**, 성공률 five nines",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we reduced critical path latency by 76% at Nubank",
+            "url": "https://building.nubank.com/how-we-reduced-critical-path-latency-by-76-at-nubank/",
+            "publisher": "Building Nubank",
+            "date": "2026-01-12",
+            "summary": "결제 선택지 API 의 임계 경로를 읽을 때 계산하지 않고 쓸 때 미리 접어 두는 이벤트 기반 영속 캐시로 바꿔 P90 을 1200ms 에서 280ms 로(76%) 줄였다."
+          }
+        ]
+      },
+      {
+        "text": "지연이 줄어 결제 성사 · 수수료가 **얼마나** 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "상태가 바뀌면 이벤트 발행",
+        "detail": "신용 한도 · 잔액처럼 읽을 때 필요한 재료가 바뀌는 순간",
+        "domain": "읽는 길에서 계산을 걷어낸다"
+      },
+      {
+        "name": "집계 서비스가 미리 계산해 영속",
+        "detail": "정본 데이터를 끌어와 사업 규칙을 적용한 완성된 표현을 저지연 저장소에",
+        "domain": "읽는 길에서 계산을 걷어낸다"
+      },
+      {
+        "name": "읽기는 한 번의 조회",
+        "detail": "여러 서비스를 줄지어 부르던 경로를 짧게 끊는다",
+        "domain": "읽는 길에서 계산을 걷어낸다"
+      },
+      {
+        "name": "옛 동기 경로를 폴백으로 남김",
+        "detail": "새 경로가 답을 못 주면 원래 흐름으로 되돌아간다",
+        "domain": "읽는 길에서 계산을 걷어낸다"
+      }
+    ],
+    "point": "캐시를 앞에 하나 더 두는 것이 아니라 **계산하는 시점을 읽기에서 쓰기로 옮긴** 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "나라마다 다른 금융망에 한 벌로 붙는다",
+      "problem": "나라마다 금융망 연동을 따로 만들어 새 시장 개통이 느리고, 장애 복구에 40 분이 걸렸다",
+      "solution": "FinConnect 표준 청사진 + DNS 기반 전역 트래픽 관리 + 통합 텔레메트리",
+      "change": "새 시장 개통 50% 단축 · 맞춤 작업 70% 감소 · 복구 5 분 미만(회사 발표)",
+      "revenue": "새 나라 고객 확보가 빨라짐 → 이자 · 수수료 기반 확대",
+      "stream": "신용에서 나오는 이자",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "FinConnect: Building a standardized global connectivity platform for financial services",
+          "url": "https://building.nubank.com/finconnect-building-a-standardized-global-connectivity-platform-for-financial-services/",
+          "publisher": "Building Nubank",
+          "date": "2026-03-16",
+          "summary": "나라별 금융망 연동을 FinConnect 청사진 하나로 모아 새 시장 개통 시간 50% · 맞춤 작업 70% 를 줄이고, 복구 창을 40 분에서 5 분 미만으로."
+        }
+      ]
+    },
+    {
+      "domain": "읽는 길에서 계산을 걷어낸다",
+      "problem": "결제 선택지 API 가 23 개 서비스를 줄지어 불러 P90 1200ms",
+      "solution": "쓰기 시점 집계 영속 캐시 + 동기 폴백",
+      "change": "P90 280ms(76% 감소)(회사 발표)",
+      "revenue": "결제 이탈 ↓ → 인터체인지 수수료",
+      "stream": "결제 수수료 (인터체인지)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we reduced critical path latency by 76% at Nubank",
+          "url": "https://building.nubank.com/how-we-reduced-critical-path-latency-by-76-at-nubank/",
+          "publisher": "Building Nubank",
+          "date": "2026-01-12",
+          "summary": "결제 선택지 API 의 임계 경로를 읽을 때 계산하지 않고 쓸 때 미리 접어 두는 이벤트 기반 영속 캐시로 바꿔 P90 을 1200ms 에서 280ms 로(76%) 줄였다."
+        }
+      ]
+    },
+    {
+      "domain": "사람이 프롬프트를 쓰는 일을 그만둔다",
+      "problem": "지점이 없어 채무 재협상 · 카드 배송 같은 조작을 앱 상담이 맡아야 하고, 손으로 쓴 프롬프트는 잘 깨진다",
+      "solution": "DSPy 자동 프롬프트 최적화 + 결정적 복합 도구 + LLM 심판",
+      "change": "상담 처리 자동화(수치 없음)",
+      "revenue": "채무 재협상으로 회수 ↑ · 상담 비용 ↓",
+      "stream": "신용에서 나오는 이자",
+      "confidence": "inferred"
     }
   ]
 }

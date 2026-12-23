@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "in_progress",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "andpad.jp",
   "one_liner": "건설 현장의 시공 관리 SaaS — 입구를 하나로 모은 대가를 대피로로 치르고, 도면의 표는 모델과 UI 가 나눠 읽고, 수발주에 붙은 청구서로 직인의 자금 사정을 푼다",
   "business_model": "건설업 **시공 관리 클라우드**다. 현장의 **도면·흑판(공사 사진용 칠판)·검사·보드·수발주**를 한 서비스로 묶어 판다. **27.9만 사·사용자 81.8만 명 이상**이 쓰고 시공 관리 앱 점유율 1위를 내세운다(비상장, 매출 비공개).\n\n그 위에 둘을 더 얹었다 — 수발주에 붙은 청구서를 입금 전에 현금으로 바꿔 주는 **청구서 선지급(핀테크)** 과, 건설업 구인·이직 서비스 **Builder Work**. 셋 다 같은 고객층(건설 회사와 **직인**)을 보는 수직 확장이다(이 사이트의 해석).\n\n사용자는 현장에서 몸을 쓰는 사람들이라 **PC·스마트폰에 익숙지 않다.** 그래서 이 회사의 기술 결정에는 '정확도·속도' 만큼 **'알기 쉬움' 과 '사람이 고칠 자리'** 가 자주 나온다.",
@@ -123,7 +123,94 @@
       ],
       "features": [
         "single-entry-escape-route"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/andpad/entry-before-two-origins.webp",
+          "caption": "**전: 입구가 둘** — 앱은 ALB → Cognito, 정적 자산은 cdn 도메인의 CloudFront 로 따로 가 Host · Path 조건으로 인증을 우회해야 했다",
+          "source": {
+            "title": "CloudFront VPC Origins障害とトレードオフに向き合うためのアンドパッドの答え",
+            "url": "https://tech.andpad.co.jp/entry/2026/08/06/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-08-06",
+            "summary": "2026-07-16 CloudFront **VPC Origins** 의 AWS 내부 공유 서브시스템 용량 제약으로 약 **3.5시간** 504 가 났다. アンドパッド 제품 중 VPC Origins 를 쓴 것은 건설 구인·이직 서비스 **Builder Work** 하나라 그것만 거의 전면 불통이었다. 앞 구조는 ALB(공개)·CloudFront(자산) 이중 입구에 **도메인 샤딩** — 프런트와 API 도메인이 달라 **CORS 오류**, Cognito 인증 때 Host 헤더 불일치로 **401**, 이를 피하는 **복잡한 Ingress 규칙**이 운영 부담이었다. 그래서 ALB 를 private 로 옮기고 CloudFront VPC Origin 으로 **입구를 하나로** 했다. 대가: 오리진 통신이 **AWS 관리 공유 서브시스템**을 지나 그것이 죽으면 CloudFront 가 멀쩡해도 끊기고, 남는 선택지는 **AWS 회복 대기 또는 ALB 를 internet-facing 으로 되돌리기**뿐. 당일에는 internet-facing Ingress·ALB 를 이미 지워서 **단순 롤백이 안 됐다** — Ingress 재작성, Argo Rollouts 에 묶고 promote, CloudFront 용 글로벌 WAF 는 ALB 에 못 붙여 **리전 WAF 를 새로** 만들었다. 결론: VPC Origins 를 **버리지 않고**, 복구 때 만든 internet-facing ALB 를 **허용 CIDR 만 여는 상태로 상시 유지**(`inboundCIDRs` 를 주석 처리하면 0.0.0.0/0 으로 풀린다)하고, Route53 의 ALB 별칭을 **주석으로 남겨** 주석만 풀고 apply 하면 전환되게 했다. 상시 ALB 유지 비용을 치른다."
+          }
+        },
+        {
+          "src": "/reveng/img/andpad/entry-after-cloudfront.webp",
+          "caption": "**후: www 하나로** — 앱도 정적 자산도 CloudFront → ALB 한 길로 간다",
+          "source": {
+            "title": "CloudFront VPC Origins障害とトレードオフに向き合うためのアンドパッドの答え",
+            "url": "https://tech.andpad.co.jp/entry/2026/08/06/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-08-06",
+            "summary": "2026-07-16 CloudFront **VPC Origins** 의 AWS 내부 공유 서브시스템 용량 제약으로 약 **3.5시간** 504 가 났다. アンドパッド 제품 중 VPC Origins 를 쓴 것은 건설 구인·이직 서비스 **Builder Work** 하나라 그것만 거의 전면 불통이었다. 앞 구조는 ALB(공개)·CloudFront(자산) 이중 입구에 **도메인 샤딩** — 프런트와 API 도메인이 달라 **CORS 오류**, Cognito 인증 때 Host 헤더 불일치로 **401**, 이를 피하는 **복잡한 Ingress 규칙**이 운영 부담이었다. 그래서 ALB 를 private 로 옮기고 CloudFront VPC Origin 으로 **입구를 하나로** 했다. 대가: 오리진 통신이 **AWS 관리 공유 서브시스템**을 지나 그것이 죽으면 CloudFront 가 멀쩡해도 끊기고, 남는 선택지는 **AWS 회복 대기 또는 ALB 를 internet-facing 으로 되돌리기**뿐. 당일에는 internet-facing Ingress·ALB 를 이미 지워서 **단순 롤백이 안 됐다** — Ingress 재작성, Argo Rollouts 에 묶고 promote, CloudFront 용 글로벌 WAF 는 ALB 에 못 붙여 **리전 WAF 를 새로** 만들었다. 결론: VPC Origins 를 **버리지 않고**, 복구 때 만든 internet-facing ALB 를 **허용 CIDR 만 여는 상태로 상시 유지**(`inboundCIDRs` 를 주석 처리하면 0.0.0.0/0 으로 풀린다)하고, Route53 의 ALB 별칭을 **주석으로 남겨** 주석만 풀고 apply 하면 전환되게 했다. 상시 ALB 유지 비용을 치른다."
+          }
+        },
+        {
+          "src": "/reveng/img/andpad/entry-failover-alb.webp",
+          "caption": "**대피로** — VPC Origins 가 멈추면 상시 대기 internet-facing ALB 로 바꿔 Cognito 로그인까지 그대로 돈다",
+          "source": {
+            "title": "CloudFront VPC Origins障害とトレードオフに向き合うためのアンドパッドの答え",
+            "url": "https://tech.andpad.co.jp/entry/2026/08/06/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-08-06",
+            "summary": "2026-07-16 CloudFront **VPC Origins** 의 AWS 내부 공유 서브시스템 용량 제약으로 약 **3.5시간** 504 가 났다. アンドパッド 제품 중 VPC Origins 를 쓴 것은 건설 구인·이직 서비스 **Builder Work** 하나라 그것만 거의 전면 불통이었다. 앞 구조는 ALB(공개)·CloudFront(자산) 이중 입구에 **도메인 샤딩** — 프런트와 API 도메인이 달라 **CORS 오류**, Cognito 인증 때 Host 헤더 불일치로 **401**, 이를 피하는 **복잡한 Ingress 규칙**이 운영 부담이었다. 그래서 ALB 를 private 로 옮기고 CloudFront VPC Origin 으로 **입구를 하나로** 했다. 대가: 오리진 통신이 **AWS 관리 공유 서브시스템**을 지나 그것이 죽으면 CloudFront 가 멀쩡해도 끊기고, 남는 선택지는 **AWS 회복 대기 또는 ALB 를 internet-facing 으로 되돌리기**뿐. 당일에는 internet-facing Ingress·ALB 를 이미 지워서 **단순 롤백이 안 됐다** — Ingress 재작성, Argo Rollouts 에 묶고 promote, CloudFront 용 글로벌 WAF 는 ALB 에 못 붙여 **리전 WAF 를 새로** 만들었다. 결론: VPC Origins 를 **버리지 않고**, 복구 때 만든 internet-facing ALB 를 **허용 CIDR 만 여는 상태로 상시 유지**(`inboundCIDRs` 를 주석 처리하면 0.0.0.0/0 으로 풀린다)하고, Route53 의 ALB 별칭을 **주석으로 남겨** 주석만 풀고 apply 하면 전환되게 했다. 상시 ALB 유지 비용을 치른다."
+          }
+        },
+        {
+          "src": "/reveng/img/andpad/alb-instance-mode.webp",
+          "caption": "**전: instance 모드** — ALB 가 노드를 거쳐 파드로 보낸다",
+          "source": {
+            "title": "前例踏襲だけじゃない！立ち上げ期のサービスで最適な構成変更に踏み切ったアプローチ",
+            "url": "https://tech.andpad.co.jp/entry/2026/06/26/120000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-06-26",
+            "summary": "건설 구인·이직 서비스 **Builder Work** 출시 몇 달 뒤, '기능 개발 우선' 대신 **시스템이 작고 얽힘이 적은 지금** 구조를 고쳤다 — 커지면 몇 배의 비용·위험이 든다. 기반: EKS + AWS Load Balancer Controller 가 Ingress 를 ALB 로, Terraform, Argo CD. 회사는 노드 퇴역을 쉽게 하고 gRPC 를 노드 경유 없이 파드로 보내려고 target-type **ip 모드**를 쓰는데, ip 모드에서 흔히 쓰는 **Argo Rollouts BlueGreen** 은 Service selector 를 바꾸는 방식이라 **ALB 가 503 을 내는 다운타임이 피할 수 없다**. 다른 서비스가 쓰던 **Canary(Ping-Pong)** 는 무중단·한정 공개가 되지만 **공통 Helm 템플릿**에 없었다 — 새 장치를 만드는 대신 공통 템플릿에 넣어 범용화했고, `migrating` 플래그로 **Deployment 와 Rollout 을 공존**시키며 단계 이행했다. 네트워크: 기존 서비스는 CloudFront 를 나중에 붙이며 S3·Lambda@Edge 오리진과의 경로 충돌을 피하려 **도메인 샤딩**이 기본이 됐다. Builder Work 는 **앱 서버만 오리진인 첫 서비스**라 샤딩이 맞지 않았다 — www(ALB, API)·cdn(CloudFront) 가 **CORS 오류**, 개발 환경 Cognito 한정 공개에서 Host 차이로 **401**, 우회용 Ingress 규칙이 많아 처음 보면 이해하기 어려웠다. AWS TAM 과 검토해 ALB 를 **private internal** 로, CloudFront 가 **VPC Origin** 으로 쓰게 했다. **internet-facing ALB + CloudFront–ALB mTLS** 안도 나왔지만 internet-facing 을 유지할 요건이 없고 **의도치 않은 캐시 우회 경로** 위험이 있어 버렸다. 비용: CloudFront–오리진 통신 무료, 요청당 과금은 있지만 ALB 직접 인터넷 송신보다 전송료가 싸다. 기존 리소스와 공존시키고 전환을 **Route53 A 레코드 별칭과 자산 경로 변경**으로만 한정해 **무중단**으로 옮겼다. 결과: 오리진 단일화로 CORS·Cognito 우회가 사라졌다."
+          }
+        },
+        {
+          "src": "/reveng/img/andpad/alb-ip-mode.webp",
+          "caption": "**후: ip 모드** — ALB 가 파드로 바로 보낸다",
+          "source": {
+            "title": "前例踏襲だけじゃない！立ち上げ期のサービスで最適な構成変更に踏み切ったアプローチ",
+            "url": "https://tech.andpad.co.jp/entry/2026/06/26/120000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-06-26",
+            "summary": "건설 구인·이직 서비스 **Builder Work** 출시 몇 달 뒤, '기능 개발 우선' 대신 **시스템이 작고 얽힘이 적은 지금** 구조를 고쳤다 — 커지면 몇 배의 비용·위험이 든다. 기반: EKS + AWS Load Balancer Controller 가 Ingress 를 ALB 로, Terraform, Argo CD. 회사는 노드 퇴역을 쉽게 하고 gRPC 를 노드 경유 없이 파드로 보내려고 target-type **ip 모드**를 쓰는데, ip 모드에서 흔히 쓰는 **Argo Rollouts BlueGreen** 은 Service selector 를 바꾸는 방식이라 **ALB 가 503 을 내는 다운타임이 피할 수 없다**. 다른 서비스가 쓰던 **Canary(Ping-Pong)** 는 무중단·한정 공개가 되지만 **공통 Helm 템플릿**에 없었다 — 새 장치를 만드는 대신 공통 템플릿에 넣어 범용화했고, `migrating` 플래그로 **Deployment 와 Rollout 을 공존**시키며 단계 이행했다. 네트워크: 기존 서비스는 CloudFront 를 나중에 붙이며 S3·Lambda@Edge 오리진과의 경로 충돌을 피하려 **도메인 샤딩**이 기본이 됐다. Builder Work 는 **앱 서버만 오리진인 첫 서비스**라 샤딩이 맞지 않았다 — www(ALB, API)·cdn(CloudFront) 가 **CORS 오류**, 개발 환경 Cognito 한정 공개에서 Host 차이로 **401**, 우회용 Ingress 규칙이 많아 처음 보면 이해하기 어려웠다. AWS TAM 과 검토해 ALB 를 **private internal** 로, CloudFront 가 **VPC Origin** 으로 쓰게 했다. **internet-facing ALB + CloudFront–ALB mTLS** 안도 나왔지만 internet-facing 을 유지할 요건이 없고 **의도치 않은 캐시 우회 경로** 위험이 있어 버렸다. 비용: CloudFront–오리진 통신 무료, 요청당 과금은 있지만 ALB 직접 인터넷 송신보다 전송료가 싸다. 기존 리소스와 공존시키고 전환을 **Route53 A 레코드 별칭과 자산 경로 변경**으로만 한정해 **무중단**으로 옮겼다. 결과: 오리진 단일화로 CORS·Cognito 우회가 사라졌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "CloudFront 한 도메인 뒤에 private ALB(또는 오리진 서버)를 둔다",
+          "정적 자산과 앱을 같은 도메인 경로로 나눠 CORS 를 없앤다",
+          "인터넷용 ALB 를 꺼 둔 채(허용 CIDR 만) 대기시킨다",
+          "Route53 레코드를 Terraform 변수 하나로 전환하게 만든다",
+          "분기마다 전환 연습을 한 번 한다"
+        ],
+        "needs": [
+          "AWS CloudFront",
+          "ALB",
+          "Route53",
+          "Terraform",
+          "Cognito(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "클래스메소드코리아 블로그가 CloudFront Managed Prefix List 로 ALB 보안그룹을 잠그는 방법을 다뤘다. 꺼 둔 인터넷용 ALB 로 DNS 를 바꿔 대피하는 구성을 공개한 국내 사례는 보지 못했다.",
+          "examples": [
+            "클래스메소드코리아"
+          ]
+        },
+        "decide": [
+          "대기 ALB 상시 비용을 낼 만한지",
+          "전환을 사람이 할지 자동으로 할지",
+          "장애 판단 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "수발주에 붙은 청구서를 먼저 현금으로",
@@ -146,7 +233,38 @@
           ]
         }
       ],
-      "features": []
+      "features": [],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "자기 서비스 안에서 이미 오가는 청구서 데이터를 목록으로 보여 준다",
+          "청구서를 골라 금액만 넣는 선지급 신청 화면",
+          "심사 담당이 보는 관리 화면(신청 · 증빙 · 승인 · 반려)",
+          "입금 · 회수 상태를 장부로 남긴다",
+          "문의가 많은 단계를 기록해 화면을 다시 다듬는다"
+        ],
+        "needs": [
+          "웹 프레임워크(Rails · Next.js)",
+          "PostgreSQL",
+          "은행 · 펌뱅킹 API",
+          "관리 화면 도구"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "올라핀테크 '계약 기반 선정산'(누적 85억원, 전자신문)·고위드 선정산이 청구·계약 대금을 먼저 현금으로 준다. 건설 수발주 SaaS 안의 청구서 데이터로 선지급하는 형태는 아니다.",
+          "examples": [
+            "올라핀테크",
+            "고위드"
+          ]
+        },
+        "decide": [
+          "자금을 누가 대는지 — 제휴 금융사 · 여신 · 팩토링 인허가가 필요하다",
+          "수수료율과 심사 기준 — 글에 없다",
+          "회수 실패 때의 책임"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "도면의 표를 읽어 옮긴다",
@@ -170,7 +288,49 @@
       ],
       "features": [
         "model-and-hands-read-tables"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/andpad/panel-schedule-sample.webp",
+          "caption": "**읽어 옮길 대상: 전기 도면의 반표** — 부하 · VA · AF/AT · 전압 · 회로 칸을 시험표 · Excel 로 옮기던 표(글의 예시)",
+          "source": {
+            "title": "表キャプチャ機能の開発の裏側",
+            "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-08-21",
+            "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "반표 PDF · 이미지를 올리는 화면",
+          "표 영역 검출(기성 레이아웃 모델 · OCR 의 표 인식)",
+          "검출된 표를 사용자가 지우고 더하는 단계",
+          "셀 값을 편집 가능한 표로 보여 주고 고친다",
+          "시험표 양식(Excel)으로 내보낸다"
+        ],
+        "needs": [
+          "Python",
+          "OCR · 표 인식(PaddleOCR · Azure Document Intelligence 등)",
+          "웹 표 편집기",
+          "openpyxl"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "이파피루스 AI OCR 이 표 인식을 내세우고, ttj.kr 에 '건설 도면 OCR, 왜 일반 OCR 로는 안 되나' 글이 있다. 도면 속 반표를 검출해 시험표 Excel 로 옮기는 제품은 확인하지 못했다.",
+          "examples": [
+            "이파피루스"
+          ]
+        },
+        "decide": [
+          "반표 포맷을 몇 가지부터 맞출지",
+          "모델이 맡을 몫과 사람이 고칠 몫의 경계",
+          "도면 데이터 보관 · 학습 사용 동의"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -810,6 +970,180 @@
     "DBRE·FinOps·Go 1.27 메모리 할당 글 등 **플랫폼 쪽 글**도 도메인 후보다.",
     "**표 캡처의 모델·학습 데이터·정확도 수치**가 없다 — 대담 형식이라 판단만 있다. 도면 성능 검사 제품 소개(`andpad.jp/news/20250521`)는 아직 안 읽었다."
   ],
+  "ai_build": {
+    "summary": "도면 표 캡처와 흑판 AI 작성은 사내 ML 엔지니어가 모델을 만들었다고 말하지만 모델 종류는 밝히지 않았다 — 모델이 다 읽지 않고 사람 손과 나눈다.",
+    "agent": {
+      "type": "도면 읽기 AI 기능(에이전트 아님)",
+      "loop": "도면 PDF 업로드 → AI 가 표·흑판 내용을 검출하고 잘라낼 위치를 정한다 → 사람이 위치·내용을 확인하고 고친다 → Excel 같은 화면에서 일괄 수정 → 반영",
+      "harness": "자체 — 앞서 만든 흑판 AI 작성의 추출 구조를 토대로 했다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "表キャプチャ機能の開発の裏側",
+          "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+          "publisher": "ANDPAD Tech Blog",
+          "date": "2026-08-21",
+          "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+        },
+        {
+          "title": "ANDPAD黒板AI作成",
+          "url": "https://andpad.jp/products/blackboard_ai",
+          "publisher": "株式会社アンドパッド",
+          "date": "2026-12-23",
+          "summary": "배근 리스트 PDF 를 올리면 AI 가 콩그림(豆図)과 흑판 내용을 검출해 잘라낼 위치를 정하고, 흑판 레이아웃에 연결할 자리도 제안한다. 사람은 Excel 같은 화면에서 내용을 확인·일괄 수정한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "도면 표 읽기 모델(이름 비공개)",
+        "role": "반표·배근 리스트에서 표와 텍스트 추출",
+        "origin": "사내 ML 엔지니어가 UI 와 함께 모델을 개발했다고 말한다. 외부 모델을 쓰는지는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "表キャプチャ機能の開発の裏側",
+            "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-08-21",
+            "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+          }
+        ]
+      },
+      {
+        "name": "Claude",
+        "role": "PdM 의 업계 · 법령 자료 수집과 정리(사내 업무)",
+        "origin": "Anthropic 의 Claude 를 쓴다. 제품 기능의 모델은 아니다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "「未経験でも大丈夫？」アンドパッドのPdMがやっている業界知識のキャッチアップ方法",
+            "url": "https://tech.andpad.co.jp/entry/2026/11/26/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-11-26",
+            "summary": "노무 안전 영역 PdM 이 낯선 업계를 따라잡는 방법을 쓴다. 손으로 찾던 자료를 AI 에 읽혀 정리하게 하고, PdM 팀에서도 Claude 로 자료를 모아 정리 문서를 만드는 사례가 나왔다. 법령은 원문을 관할 부처 사이트에서 받아 AI 정리와 맞춰 본다."
+          }
+        ]
+      },
+      {
+        "name": "AI 코딩 에이전트 · GitHub Copilot",
+        "role": "전 저장소 일괄 PR 작성 등 개발 보조",
+        "origin": "에이전트 이름은 밝히지 않았고 Copilot 은 주변 도구로 언급했다",
+        "kind": "external",
+        "provider": "GitHub(Copilot) · 에이전트는 비공개",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "GitHub Actions workflow lockfile を全リポジトリへ一括導入し、Require lockfile ポリシーの適用を進めて見えたこと",
+            "url": "https://tech.andpad.co.jp/entry/2026/12/16/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-12-16",
+            "summary": "GitHub Actions lockfile 을 조직의 모든 저장소에 넣을 때 AI 코딩 에이전트에게 lockfile 생성과 검증 workflow 추가 PR 을 일괄로 만들게 했다. 주변 도구(pinact · zizmor · Copilot)에서 나온 문제도 다룬다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델이 표를 완벽히 읽게 하려 들지 말고, 사람이 고치기 쉬운 화면과 나눠 맡긴다",
+      "이미 있는 추출 구조를 다음 기능의 토대로 다시 쓴다"
+    ],
+    "process": {
+      "summary": "고객 히어링 → 아이디어 10~20개에서 선정 → 실제 파일 수집과 흐름 확인 → 데모 앱 공유 → 모델과 UI 를 함께 다듬기",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "선정",
+          "what": "고객 부담이 크고 효과가 분명하며 경쟁사가 아직 안 한 주제를 AI 아이디어 목록에서 골랐다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "表キャプチャ機能の開発の裏側",
+              "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+              "publisher": "ANDPAD Tech Blog",
+              "date": "2026-08-21",
+              "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+            }
+          ]
+        },
+        {
+          "name": "자료 수집",
+          "what": "읽을 대상을 회의로 묻고 실제 파일을 모아 흐름을 슬라이드로 확인했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "表キャプチャ機能の開発の裏側",
+              "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+              "publisher": "ANDPAD Tech Blog",
+              "date": "2026-08-21",
+              "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+            }
+          ]
+        },
+        {
+          "name": "데모 공유",
+          "what": "처리가 조금씩 짜이면 데모 앱으로 PdM 과 동작을 맞춰 봤다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "表キャプチャ機能の開発の裏側",
+              "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+              "publisher": "ANDPAD Tech Blog",
+              "date": "2026-08-21",
+              "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+            }
+          ]
+        },
+        {
+          "name": "정확도 보완",
+          "what": "모델을 만들면서 UI 로 어디를 보완할지 함께 설계했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "表キャプチャ機能の開発の裏側",
+              "url": "https://tech.andpad.co.jp/entry/2026/08/21/100000",
+              "publisher": "ANDPAD Tech Blog",
+              "date": "2026-08-21",
+              "summary": "전기 도면의 **반표(盤表)** 에서 시험표를 만들어 Excel 로 옮기는 일은 **하루~일주일**이 걸리고, 옮겨 적다 틀리면 **검사를 다시** 한다 — 회사에 따라 이 전기만 하는 **전담 부서**가 있다. 2024년 초 AI 아이디어 10~20개 중 '고객 부담이 크다 · 개선 효과가 분명하다 · 기술로 크게 바꿀 수 있다 · 경쟁사가 아직 안 한다' 가 모두 맞아 골랐다. 이미 있던 **흑판 AI 작성**(도면에서 텍스트를 뽑는 구조)을 토대로 썼다. 반표 **포맷이 많아 정확도가 들쭉날쭉**해 포맷별 사례를 세밀하게 보여 주며 표시 방식을 그 자리에서 정했다. **모델이 다 흡수하기는 어렵다**고 보고 불필요한 표 검출은 **지우고 더하는 UI 단계**로, 읽은 뒤 표 편집은 **고객이 고칠 수 있게** 했다 — '정확도 문제와 사양 문제를 섞지 않는다', 정확도만 쫓으면 시간만 녹는다. 대규모 현장은 읽을 대상이 **100~200 단위**. 도입 이유가 된다는 반응, MLE 는 매일 아침 **Metabase** 로 요청 수를 본다. 이 기능은 **JECA(일본전설공업협회) 상**을 받은 **도면 성능 검사** 제품의 일부다. 앞으로는 **읽기 정확도 향상과 다양한 도면 형식 대응**을 더 만들겠다고 적는다. 모델 구조·학습 데이터·정확도 수치는 글에 없다(대담 형식)."
+            }
+          ]
+        }
+      ],
+      "people": "PdM 이 고객 과제를 가져오고 ML 엔지니어가 모델과 UI 를 함께 만든다. 최종 확인은 사용자 손에 남긴다."
+    },
+    "money": {
+      "unit": "시공 관리 SaaS 플랜(문의형)",
+      "price": [
+        {
+          "text": "도면·흑판·검사·보드·수발주를 플랜으로 판다. 요금은 문의형이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "建設バーティカルAI ANDPAD（アンドパッド）",
+              "url": "https://andpad.jp/",
+              "publisher": "アンドパッド",
+              "summary": "**시공 관리 앱 점유율 1위**(데로이트 토마츠 믹 경제연구소 조사)를 내세우는 건설업 클라우드. **27.9만 사·사용자 81.8만 명 이상**이 쓴다고 적는다. 제품은 **도면·흑판(공사 사진용 칠판)·검사·보드·수발주**로 나뉘고 요금은 문의형 플랜이다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 개발·추론 비용(비공개)",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 기능은 따로 값을 매기지 않은 채 도입 이유가 되는 차별화로 쓰인다고 회사가 적는다.",
+      "calc": [],
+      "build": [
+        "AI 기능은 상위 플랜이나 옵션으로 묶어 플랜 단가를 올린다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "建設バーティカルAI ANDPAD（アンドパッド）",
@@ -844,6 +1178,107 @@
       "publisher": "ANDPAD Tech Blog",
       "date": "2026-06-26",
       "summary": "건설 구인·이직 서비스 **Builder Work** 출시 몇 달 뒤, '기능 개발 우선' 대신 **시스템이 작고 얽힘이 적은 지금** 구조를 고쳤다 — 커지면 몇 배의 비용·위험이 든다. 기반: EKS + AWS Load Balancer Controller 가 Ingress 를 ALB 로, Terraform, Argo CD. 회사는 노드 퇴역을 쉽게 하고 gRPC 를 노드 경유 없이 파드로 보내려고 target-type **ip 모드**를 쓰는데, ip 모드에서 흔히 쓰는 **Argo Rollouts BlueGreen** 은 Service selector 를 바꾸는 방식이라 **ALB 가 503 을 내는 다운타임이 피할 수 없다**. 다른 서비스가 쓰던 **Canary(Ping-Pong)** 는 무중단·한정 공개가 되지만 **공통 Helm 템플릿**에 없었다 — 새 장치를 만드는 대신 공통 템플릿에 넣어 범용화했고, `migrating` 플래그로 **Deployment 와 Rollout 을 공존**시키며 단계 이행했다. 네트워크: 기존 서비스는 CloudFront 를 나중에 붙이며 S3·Lambda@Edge 오리진과의 경로 충돌을 피하려 **도메인 샤딩**이 기본이 됐다. Builder Work 는 **앱 서버만 오리진인 첫 서비스**라 샤딩이 맞지 않았다 — www(ALB, API)·cdn(CloudFront) 가 **CORS 오류**, 개발 환경 Cognito 한정 공개에서 Host 차이로 **401**, 우회용 Ingress 규칙이 많아 처음 보면 이해하기 어려웠다. AWS TAM 과 검토해 ALB 를 **private internal** 로, CloudFront 가 **VPC Origin** 으로 쓰게 했다. **internet-facing ALB + CloudFront–ALB mTLS** 안도 나왔지만 internet-facing 을 유지할 요건이 없고 **의도치 않은 캐시 우회 경로** 위험이 있어 버렸다. 비용: CloudFront–오리진 통신 무료, 요청당 과금은 있지만 ALB 직접 인터넷 송신보다 전송료가 싸다. 기존 리소스와 공존시키고 전환을 **Route53 A 레코드 별칭과 자산 경로 변경**으로만 한정해 **무중단**으로 옮겼다. 결과: 오리진 단일화로 CORS·Cognito 우회가 사라졌다."
+    },
+    {
+      "title": "ANDPAD黒板AI作成",
+      "url": "https://andpad.jp/products/blackboard_ai",
+      "publisher": "株式会社アンドパッド",
+      "date": "2026-12-23",
+      "summary": "배근 리스트 PDF 를 올리면 AI 가 콩그림(豆図)과 흑판 내용을 검출해 잘라낼 위치를 정하고, 흑판 레이아웃에 연결할 자리도 제안한다. 사람은 Excel 같은 화면에서 내용을 확인·일괄 수정한다."
+    },
+    {
+      "title": "GitHub Actions workflow lockfile を全リポジトリへ一括導入し、Require lockfile ポリシーの適用を進めて見えたこと",
+      "url": "https://tech.andpad.co.jp/entry/2026/12/16/100000",
+      "publisher": "ANDPAD Tech Blog",
+      "date": "2026-12-16",
+      "summary": "GitHub Actions lockfile 을 조직의 모든 저장소에 넣을 때 AI 코딩 에이전트에게 lockfile 생성과 검증 workflow 추가 PR 을 일괄로 만들게 했다. 주변 도구(pinact · zizmor · Copilot)에서 나온 문제도 다룬다."
+    },
+    {
+      "title": "「未経験でも大丈夫？」アンドパッドのPdMがやっている業界知識のキャッチアップ方法",
+      "url": "https://tech.andpad.co.jp/entry/2026/11/26/100000",
+      "publisher": "ANDPAD Tech Blog",
+      "date": "2026-11-26",
+      "summary": "노무 안전 영역 PdM 이 낯선 업계를 따라잡는 방법을 쓴다. 손으로 찾던 자료를 AI 에 읽혀 정리하게 하고, PdM 팀에서도 Claude 로 자료를 모아 정리 문서를 만드는 사례가 나왔다. 법령은 원문을 관할 부처 사이트에서 받아 AI 정리와 맞춰 본다."
+    }
+  ],
+  "signature": {
+    "name": "수발주 청구서를 3클릭에 현금으로 — 청구서 선지급",
+    "what": "ANDPAD 수발주에서 이미 넘어온 청구서를 골라 금액만 넣으면 입금 전에 현금을 받는다. 청구서를 올리고 폼을 채우는 일을 없앤 것이 경쟁 서비스와 다른 자리이고, 이용될 때마다 수수료가 드는 핀테크 매출에 곧바로 닿으므로 돈에 가장 가깝다.",
+    "domain": "수발주에 붙은 청구서를 먼저 현금으로",
+    "proof": [
+      {
+        "text": "청구서를 고르고 금액만 넣는 **3클릭** 입금, **재이용률이 예상보다 높았다**는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FinTechを始めて気づいたこと",
+            "url": "https://tech.andpad.co.jp/entry/2026/09/02/100000",
+            "publisher": "ANDPAD Tech Blog",
+            "date": "2026-09-02",
+            "summary": "건설 종사자용 **청구서 선지급**(거래처 입금 전에 청구서를 현금화) 서비스의 PdM 회고. 경쟁은 **수수료와 입금 속도** 싸움인데 출시 때는 특별히 싸지도 빠르지도 않았다 — 유일한 강점은 **ANDPAD 수발주에서 청구서가 자동 연동**돼 '청구서를 고르고 금액을 넣으면 **3클릭**으로 입금'. 재이용률이 예상보다 높았다. 사용자는 PC·스마트폰에 익숙지 않은 **직인·개인사업자**로 여신에 불리하고 건설업은 **지급 주기가 길다.** 작년에 **최단 당일 입금**과 **수발주 밖 청구서 매입**을 넣으며 출시 속도를 우선해 **알기 쉬움을 뒤로 미뤘더니** 서비스가 어려워졌고, 그 대가가 **문의 폭주·입력 실수·심사 재작업·백오피스 공수**로 돌아왔다. 그래서 사용자 화면뿐 아니라 **심사·지원용 관리 화면**도 업무 흐름을 파악해 만들고, 상품 설계까지 알기 쉬움을 높은 우선순위로 둔다."
+          }
+        ]
+      },
+      {
+        "text": "재이용률 · 취급액 · 수수료 매출의 **숫자**는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "수발주에서 청구서를 자동으로 끌어온다",
+        "detail": "업로드 · 폼 입력 없이 '고르고 금액만'",
+        "domain": "수발주에 붙은 청구서를 먼저 현금으로"
+      },
+      {
+        "name": "심사 · 지원용 관리 화면",
+        "detail": "문의 · 입력 실수 · 심사 재작업을 백오피스가 받는다",
+        "domain": "수발주에 붙은 청구서를 먼저 현금으로"
+      },
+      {
+        "name": "기능을 늘릴 때 '알기 쉬움'을 먼저 지킨다",
+        "detail": "당일 입금 · 외부 청구서 매입을 더하자 문의와 공수가 불어난 교훈",
+        "domain": "수발주에 붙은 청구서를 먼저 현금으로"
+      }
+    ],
+    "point": "새 금융 기술이 아니라 **이미 가진 데이터(수발주 청구서)의 자리**가 무기다. 그래서 3클릭이 된다."
+  },
+  "money_chain": [
+    {
+      "domain": "서비스 입구와 대피로",
+      "problem": "입구가 ALB · CloudFront 둘로 갈라 CORS · 401 · Ingress 규칙에 시달렸고, 하나로 모으자 AWS 부품 하나가 3.5시간 멈췄다",
+      "solution": "CloudFront VPC Origins + 상시 대기 internet-facing ALB + Route53 주석 전환",
+      "change": "입구가 단순해지고 장애 때 돌아갈 길이 있다",
+      "revenue": "구인 서비스 중단을 줄여 이용을 지킨다(추정)",
+      "stream": "Builder Work(건설 구인·이직)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "수발주에 붙은 청구서를 먼저 현금으로",
+      "problem": "직인 · 개인사업자는 여신에 불리하고 지급 주기가 길어 입금이 한 달씩 밀린다",
+      "solution": "수발주 청구서 자동 연동으로 3클릭 선지급",
+      "change": "재이용률이 예상보다 높았다(회사 글)",
+      "revenue": "선지급 수수료",
+      "stream": "청구서 선지급(핀테크)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "FinTechを始めて気づいたこと",
+          "url": "https://tech.andpad.co.jp/entry/2026/09/02/100000",
+          "publisher": "ANDPAD Tech Blog",
+          "date": "2026-09-02",
+          "summary": "건설 종사자용 **청구서 선지급**(거래처 입금 전에 청구서를 현금화) 서비스의 PdM 회고. 경쟁은 **수수료와 입금 속도** 싸움인데 출시 때는 특별히 싸지도 빠르지도 않았다 — 유일한 강점은 **ANDPAD 수발주에서 청구서가 자동 연동**돼 '청구서를 고르고 금액을 넣으면 **3클릭**으로 입금'. 재이용률이 예상보다 높았다. 사용자는 PC·스마트폰에 익숙지 않은 **직인·개인사업자**로 여신에 불리하고 건설업은 **지급 주기가 길다.** 작년에 **최단 당일 입금**과 **수발주 밖 청구서 매입**을 넣으며 출시 속도를 우선해 **알기 쉬움을 뒤로 미뤘더니** 서비스가 어려워졌고, 그 대가가 **문의 폭주·입력 실수·심사 재작업·백오피스 공수**로 돌아왔다. 그래서 사용자 화면뿐 아니라 **심사·지원용 관리 화면**도 업무 흐름을 파악해 만들고, 상품 설계까지 알기 쉬움을 높은 우선순위로 둔다."
+        }
+      ]
+    },
+    {
+      "domain": "도면의 표를 읽어 옮긴다",
+      "problem": "전기 도면 반표를 시험표 · Excel 로 옮기는 데 하루~일주일, 틀리면 검사를 다시 한다",
+      "solution": "표 검출 · 추출 모델 + 사람이 고치는 표 편집 UI",
+      "change": "옮겨 적는 일이 줄어든다",
+      "revenue": "시공 관리 구독의 가치 ↑ · 유지(추정)",
+      "stream": "시공 관리 SaaS 구독",
+      "confidence": "inferred"
     }
   ]
 }

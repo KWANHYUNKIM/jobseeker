@@ -6,7 +6,7 @@
   "category": "커머스",
   "status": "in_progress",
   "hold_reason": "수익원 'Kurashiru AI OS(B2B)'·'TRILL · LIVEwith(미디어·매니지먼트)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편 / Zenn 검색 API 'Kurashiru AI'·'TRILL'·'dely'·'クラシル' — 클라시루·레시챌·데이터 기반 글뿐). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. AI OS·TRILL·LIVEwith 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "dely.jp",
   "one_liner": "레시피 동영상 클라시루와 절약 앱 레시챌의 회사 — 수백 TB 영수증 화상은 버킷 일괄이 아니라 폴더의 다시 보기 패턴에 따라 Glacier IR 과 Intelligent-Tiering 으로 나눠 약 55% 줄이고, 자주 가는 점포·사는 것에 맞춘 알림은 PdM 이 Braze 안에서 데이터를 어디 둘지 골라 구현 없이 돌린다",
   "business_model": "식(食)과 쇼핑 앱에 모은 사용자와 데이터로 돈을 번다 — 레시피 동영상 **클라시루**(다운로드 4,400만), 전단지 열람·영수증 송신으로 코인을 주는 절약 앱 **레시챌·클라시루 전단지**, 그 데이터로 메이커·도매·소매의 상담·수발주·경영 판단을 돕는 **Kurashiru AI OS**(B2B), 라이프스타일 미디어 **TRILL**, 라이브 배신자 매니지먼트 **LIVEwith**. 광고·판촉·구독 같은 과금 구조와 비중은 공개 자료에서 확인하지 못했다.",
@@ -139,7 +139,34 @@
       ],
       "features": [
         "receipt-image-storage-tiering"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "업로드 화상을 용도별 프리픽스(심사용 · 앱 표시용)로 나눠 저장",
+          "S3 Storage Lens 나 인벤토리로 프리픽스별 크기 · 접근을 본다",
+          "다시 안 보는 프리픽스에 수명 주기 규칙 — N일 뒤 Glacier Instant Retrieval",
+          "앱에서 다시 보는 프리픽스만 Intelligent-Tiering",
+          "이행 요청 비용까지 넣어 월 요금 전후 비교"
+        ],
+        "needs": [
+          "AWS S3",
+          "S3 Lifecycle",
+          "S3 Storage Lens",
+          "Terraform"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "Glacier IR 로 넘길 일수",
+          "128KB 미만 작은 파일이 많을 때의 처리(감시 요금 · 최소 크기)",
+          "Deep Archive 를 쓸지 — 꺼내는 데 반나절"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "S3 수명 주기·Glacier Instant Retrieval 로 저장 비용을 줄이는 국내 개인 기술 블로그 실전 글은 여럿 있다. 영수증처럼 수억 장의 화상을 용도별 프리픽스로 나눠 계층화한 국내 회사 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다",
@@ -163,7 +190,60 @@
       ],
       "features": [
         "braze-personalization-four-ways"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dely/braze-1.webp",
+          "caption": "**네 자리 한눈에** — 캠페인 직접 입력 · API-Triggered · CDI 동기 속성 · 데이터 카탈로그 참조를 나란히 그렸다",
+          "source": {
+            "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+            "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+            "publisher": "dely Tech Blog (Zenn)",
+            "date": "2026-08-13",
+            "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+          }
+        },
+        {
+          "src": "/reveng/img/dely/braze-4.webp",
+          "caption": "**CDI 동기** — dbt · Snowflake 에서 사용자별 값을 매일 계산해 Braze 속성으로 넣고 캠페인 본문이 참조한다",
+          "source": {
+            "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+            "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+            "publisher": "dely Tech Blog (Zenn)",
+            "date": "2026-08-13",
+            "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Braze(또는 국내 CRM 도구) 캠페인 하나를 문구 직접 입력으로 몇 명에게 보낸다",
+          "로컬 스크립트로 API-Triggered 캠페인에 사용자별 값을 실어 보낸다",
+          "dbt 모델로 사용자별 '자주 가는 점포' 를 매일 계산",
+          "CDI 또는 배치 업로드로 그 값을 사용자 속성에 동기",
+          "상품 정보는 카탈로그에, 속성엔 상품 ID 만"
+        ],
+        "needs": [
+          "Braze",
+          "dbt",
+          "Snowflake 또는 BigQuery",
+          "Python"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "어느 규모부터 속성 동기로 올릴지 기준",
+          "속성 이름 · 형식 규약",
+          "발송 빈도 상한"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "핵클이 행동 데이터 기반 타겟팅으로 푸시·인앱·카카오 비즈메시지 CRM 캠페인을 한 곳에서 돌린다(공식 사이트). dbt 로 계산한 '자주 가는 점포' 같은 사용자 속성을 넣는 연동은 회사가 직접 만든다.",
+          "examples": [
+            "핵클"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "레시피의 분량을 사람 수에 맞춰 바꾼다",
@@ -187,7 +267,59 @@
       ],
       "features": [
         "serving-size-adjustment"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dely/serving-1.jpg",
+          "caption": "**분량 조절** — 재료 칸 위 ± 단추로 인분을 바꾸고, 물 같은 일부 재료는 등배하지 않는다고 적어 둔다",
+          "source": {
+            "title": "【クラシル】分量調整機能のリリースについて",
+            "url": "https://zenn.dev/dely_jp/articles/824093ab856412",
+            "publisher": "Kurashiru Tech Blog (Zenn)",
+            "date": "2026-06-05",
+            "summary": "일부 공식 레시피를 대상으로 재료 분량을 인원수로 단순 계산(등배)하는 **분량 조정 기능**을 클라시루 앱에 출시 — 1인분~10인분 10가지. 사내 '요리회'(클라시루로 함께 요리하며 개선점 찾기)에서 나온 아이디어. 클라시루 Web 에선 클라이언트 쪽에 계산 로직을 두고 먼저 시험(서버 포함 개발은 공수가 들고 가치가 없으면 헛수고 — '검증 가능한 최소 기능을 내고 PDCA 를 돌린다' 문화) → 이용 상황·목소리를 보고 앱으로 넓히며 Web 과 계산 결과가 달라지면 안 돼 **계산 로직을 서버로 옮겨 API 로** 제공. 단위 약 40종 · '수치+단위'(10g·작은술 1과 1/2)와 '문자열'(한 꼬집·적당량) 두 형식 · 정수/소수/분수 · 분량 표기로 알맞게 반올림(작은술 3 → 큰술 1, 가분수 → 대분수, 실용적 소수·분수 근사). API 로 표시가 느려질 걱정 → **처음 +/− 를 누를 때 요청해 10가지 결과를 한꺼번에 받아 캐시**. 조리 시간·순서는 안 바뀌고 기름·조미료는 계산대로면 너무 많을 수 있다는 주의."
+          }
+        },
+        {
+          "src": "/reveng/img/dely/serving-2.jpg",
+          "caption": "**주의 안내** — 단순 등배라 조리 시간 · 순서는 그대로, 기름 · 양념은 직접 조절하라는 창",
+          "source": {
+            "title": "【クラシル】分量調整機能のリリースについて",
+            "url": "https://zenn.dev/dely_jp/articles/824093ab856412",
+            "publisher": "Kurashiru Tech Blog (Zenn)",
+            "date": "2026-06-05",
+            "summary": "일부 공식 레시피를 대상으로 재료 분량을 인원수로 단순 계산(등배)하는 **분량 조정 기능**을 클라시루 앱에 출시 — 1인분~10인분 10가지. 사내 '요리회'(클라시루로 함께 요리하며 개선점 찾기)에서 나온 아이디어. 클라시루 Web 에선 클라이언트 쪽에 계산 로직을 두고 먼저 시험(서버 포함 개발은 공수가 들고 가치가 없으면 헛수고 — '검증 가능한 최소 기능을 내고 PDCA 를 돌린다' 문화) → 이용 상황·목소리를 보고 앱으로 넓히며 Web 과 계산 결과가 달라지면 안 돼 **계산 로직을 서버로 옮겨 API 로** 제공. 단위 약 40종 · '수치+단위'(10g·작은술 1과 1/2)와 '문자열'(한 꼬집·적당량) 두 형식 · 정수/소수/분수 · 분량 표기로 알맞게 반올림(작은술 3 → 큰술 1, 가분수 → 대분수, 실용적 소수·분수 근사). API 로 표시가 느려질 걱정 → **처음 +/− 를 누를 때 요청해 10가지 결과를 한꺼번에 받아 캐시**. 조리 시간·순서는 안 바뀌고 기름·조미료는 계산대로면 너무 많을 수 있다는 주의."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "재료마다 수량 · 단위 · 등배 여부를 갖는 레시피 데이터 형식",
+          "단위 목록과 환산표(작은술 · 큰술 · g · 개 등)",
+          "등배 계산 + 분량 표기 반올림(작은술 3 → 큰술 1, 가분수 → 대분수)을 하는 서버 API",
+          "첫 ± 에서 1~10인분을 한꺼번에 받아 화면이 캐시",
+          "'단순 등배' 주의 안내 창"
+        ],
+        "needs": [
+          "TypeScript 또는 Ruby",
+          "REST API",
+          "React Native 또는 웹 프런트"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "등배하지 않을 재료 목록(물 · 기름 · 소금 등)",
+          "반올림 규칙의 단계",
+          "한국 레시피 단위(컵 · 숟가락 · 줌) 정의"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "만개의레시피가 레시피마다 인분을 표기하지만, 인원수에 맞춰 재료량과 단위를 다시 계산해 주는 기능은 검색에서 확인하지 못했다. 인분 환산은 블로그 글에서 손으로 하는 경우가 많다.",
+          "examples": [
+            "만개의레시피"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -990,5 +1122,247 @@
       "date": "2026-06-05",
       "summary": "일부 공식 레시피를 대상으로 재료 분량을 인원수로 단순 계산(등배)하는 **분량 조정 기능**을 클라시루 앱에 출시 — 1인분~10인분 10가지. 사내 '요리회'(클라시루로 함께 요리하며 개선점 찾기)에서 나온 아이디어. 클라시루 Web 에선 클라이언트 쪽에 계산 로직을 두고 먼저 시험(서버 포함 개발은 공수가 들고 가치가 없으면 헛수고 — '검증 가능한 최소 기능을 내고 PDCA 를 돌린다' 문화) → 이용 상황·목소리를 보고 앱으로 넓히며 Web 과 계산 결과가 달라지면 안 돼 **계산 로직을 서버로 옮겨 API 로** 제공. 단위 약 40종 · '수치+단위'(10g·작은술 1과 1/2)와 '문자열'(한 꼬집·적당량) 두 형식 · 정수/소수/분수 · 분량 표기로 알맞게 반올림(작은술 3 → 큰술 1, 가분수 → 대분수, 실용적 소수·분수 근사). API 로 표시가 느려질 걱정 → **처음 +/− 를 누를 때 요청해 10가지 결과를 한꺼번에 받아 캐시**. 조리 시간·순서는 안 바뀌고 기름·조미료는 계산대로면 너무 많을 수 있다는 주의."
     }
-  ]
+  ],
+  "signature": {
+    "name": "구현 없이 2주에 10개 — Braze 개인화 데이터의 네 자리",
+    "what": "레시챌의 판촉은 자주 가는 점포 · 자주 사는 것에 맞춘 개인화가 생명이다. PdM · CRM 담당이 규모와 기간에 따라 데이터를 캠페인 직접 입력 · API 요청 · CDI 동기 속성 · 데이터 카탈로그 중 한 자리에 두고 개발 구현 없이 시책을 돌린다. 판촉 시책이 곧 쇼핑 판촉 매출의 입구라 dely 의 기술 가운데 돈에 가장 가깝다.",
+    "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다",
+    "proof": [
+      {
+        "text": "PdM 이 **2주에 시책 10개**를 개발 구현 없이 돌렸다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+            "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+            "publisher": "dely Tech Blog (Zenn)",
+            "date": "2026-08-13",
+            "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+          }
+        ]
+      },
+      {
+        "text": "그 시책들로 판촉 · 매출이 **얼마나** 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "몇 명이면 캠페인에 직접 쓴다",
+        "detail": "캠페인을 인원수만큼 복제해 문구 · 사용자 ID 를 넣는다 — 몇 분 안에 시작",
+        "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다"
+      },
+      {
+        "name": "오늘 안의 수백 명은 API 요청에 싣는다",
+        "detail": "API-Triggered 캠페인 + trigger_properties",
+        "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다"
+      },
+      {
+        "name": "매일 계속은 속성으로 동기",
+        "detail": "dbt · Snowflake 모델 → CDI 로 custom attribute (PR 리뷰 · 약 1시간 동기)",
+        "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다"
+      },
+      {
+        "name": "상품 추천은 ID 만 속성에, 본체는 카탈로그에",
+        "detail": "속성 크기를 줄이고 상품 정보는 데이터 카탈로그로 참조",
+        "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다"
+      }
+    ],
+    "point": "가설 검증을 개발 대기열에서 빼낸 것. **데이터를 어디에 두느냐를 규모별로 정해 둔 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "수억 장의 영수증 화상을 싸게 쌓아 둔다",
+      "problem": "수백 TB · 수억 장의 영수증 화상이 전부 S3 Standard 에 쌓여 보관 요금이 계속 는다",
+      "solution": "폴더별 다시 보기 패턴으로 Glacier IR · Intelligent-Tiering 을 나눠 건다",
+      "change": "대상 버킷 비용 약 55% 감소",
+      "revenue": "운영비 ↓ → 판촉 사업의 이익률 ↑",
+      "stream": "레시챌·클라시루 전단지(쇼핑 판촉)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "쇼핑 행동에 맞춘 CRM 시책을 구현 없이 빨리 돌린다",
+      "problem": "개인화 판촉 시책마다 개발 구현을 기다린다",
+      "solution": "Braze 에 개인화 데이터를 둘 네 자리를 규모별로 정해 둔다",
+      "change": "2주에 시책 10개",
+      "revenue": "판촉 전환 ↑",
+      "stream": "레시챌·클라시루 전단지(쇼핑 판촉)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "레시피의 분량을 사람 수에 맞춰 바꾼다",
+      "problem": "레시피 분량과 만들 양이 달라 사용자가 직접 계산한다",
+      "solution": "서버 API 로 1~10인분 등배 계산 · 분량 표기 반올림",
+      "change": "레시피를 그대로 따라 하기 쉬워짐",
+      "revenue": "클라시루 이용 유지",
+      "stream": "클라시루(레시피 동영상)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "메이커 · 소매용 AI 에이전트 기반 Kurashiru AI OS 를 팔지만 쓰는 모델은 밝히지 않았고, 사내에서는 Claude 와 BrazeAI Operator 로 CRM 시책을 구현 없이 돌린다 — 공개된 것은 외부 도구 활용뿐",
+    "agent": {
+      "type": "메이커 · 도매 · 소매용 AI 에이전트 기반(Kurashiru AI OS)과 사내 CRM 캠페인 작성 skill",
+      "loop": "AI OS 의 내부 흐름은 공개 안 됨. 사내 skill 은 비슷한 캠페인 복제 API → Claude 가 만든 프롬프트를 BrazeAI Operator 에 붙여 편집 → 상세 API 로 재확인",
+      "harness": "공개 안 됨 — 사내 skill 은 Claude 위에 둔다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "クラシル株式会社",
+          "url": "https://www.dely.jp/",
+          "publisher": "クラシル株式会社",
+          "date": "2026-09-26",
+          "summary": "서비스 다섯 — **클라시루**(레시피 동영상 플랫폼, 앱 다운로드 4,400만 돌파) · **레시챌·클라시루 전단지**(이동 거리·전자 전단지 열람·쇼핑 뒤 영수증 송신 수에 따라 코인 → 특전 교환하는 절약 앱) · **Kurashiru AI OS**(클라시루·레시챌의 독자 데이터로 메이커·도매·소매의 공급망 전 영역을 받치는 AI 에이전트 기반 — 상담·수발주부터 경영 판단까지) · **TRILL**(라이프스타일 미디어) · **LIVEwith**(라이브 배신자 매니지먼트, 파트너 약 1,000명)."
+        },
+        {
+          "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+          "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+          "publisher": "dely Tech Blog (Zenn)",
+          "date": "2026-08-13",
+          "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Kurashiru AI OS 의 모델(비공개)",
+        "role": "상담 · 수발주 · 경영 판단 지원",
+        "origin": "클라시루 · 레시챌의 자체 데이터를 쓴다고만 밝힌다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Claude",
+        "role": "Braze 편집 프롬프트 생성 · 캠페인 작성 skill",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+            "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+            "publisher": "dely Tech Blog (Zenn)",
+            "date": "2026-08-13",
+            "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+          }
+        ]
+      },
+      {
+        "name": "BrazeAI Operator",
+        "role": "Braze 관리 화면에서 캠페인 설정 편집",
+        "origin": "Braze 안의 AI 에이전트",
+        "kind": "external",
+        "provider": "Braze",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+            "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+            "publisher": "dely Tech Blog (Zenn)",
+            "date": "2026-08-13",
+            "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "편집 API 가 없는 도구는 복제 API → 화면 안 AI 편집 → 조회 API 확인의 세 단계를 skill 로 묶는다",
+      "구현 전에 PdM 이 최소 공수로 가설을 먼저 검증한다"
+    ],
+    "process": {
+      "summary": "가설 → 비슷한 캠페인 복제 → AI 로 편집 → 재확인 → 배신 → 결과로 구현 여부 판단",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "복제",
+          "what": "POST /campaigns/duplicate 로 비슷한 캠페인을 복제한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+              "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+              "publisher": "dely Tech Blog (Zenn)",
+              "date": "2026-08-13",
+              "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+            }
+          ]
+        },
+        {
+          "name": "편집",
+          "what": "Claude 가 만든 프롬프트를 BrazeAI Operator 에 붙여 트리거 · 대상 · 문구 · 배신 설정을 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+              "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+              "publisher": "dely Tech Blog (Zenn)",
+              "date": "2026-08-13",
+              "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+            }
+          ]
+        },
+        {
+          "name": "재확인",
+          "what": "GET /campaigns/details 로 설정을 다시 확인한다",
+          "gate": "설정이 의도와 같아야 배신",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+              "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+              "publisher": "dely Tech Blog (Zenn)",
+              "date": "2026-08-13",
+              "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+            }
+          ]
+        },
+        {
+          "name": "속성 추가",
+          "what": "매일 계속 쓰는 개인화 속성은 dbt 모델 PR 로 더한다",
+          "gate": "한 명 이상이 리뷰 · 승인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "PdMが2週間で10施策量産して学んだ、Brazeにおけるパーソナライズデータの持たせ方4パターン",
+              "url": "https://zenn.dev/dely_jp/articles/462bd6dfaffa89",
+              "publisher": "dely Tech Blog (Zenn)",
+              "date": "2026-08-13",
+              "summary": "'구현 전에 최소 공수로 가설을 검증한다' 문화 — PdM·CRM 담당이 CRM 도구를 쓰는 게 중요하다. 레시챌은 자주 가는 점포·자주 사는 것에 맞춰 밀어 줄 콘텐츠를 개인화해야 해 Braze 를 쓴다. 2주 동안 시책 10개를 몰아 돌리며 개인화 데이터를 어디 둘지 — 방식 넷: ① 베타 입력(사용자 1 = 캠페인 1) ② API-Triggered + trigger_properties ③ CDI 동기 custom attribute(대기 시간이 길다) ④ 데이터 카탈로그 참조."
+            }
+          ]
+        }
+      ],
+      "people": "PdM · CRM 담당이 엔지니어 없이 시책을 돌리고, AI 는 설정 편집을 맡는다",
+      "cadence": "2주에 시책 10개"
+    },
+    "money": {
+      "unit": "B2B AI 에이전트 기반 계약 · 판촉 · 광고(요금 비공개)",
+      "price": [
+        {
+          "text": "Kurashiru AI OS — 메이커 · 도매 · 소매의 공급망 전 영역을 받치는 AI 에이전트 기반. 요금은 공개 안 됨",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "クラシル株式会社",
+              "url": "https://www.dely.jp/",
+              "publisher": "クラシル株式会社",
+              "date": "2026-09-26",
+              "summary": "서비스 다섯 — **클라시루**(레시피 동영상 플랫폼, 앱 다운로드 4,400만 돌파) · **레시챌·클라시루 전단지**(이동 거리·전자 전단지 열람·쇼핑 뒤 영수증 송신 수에 따라 코인 → 특전 교환하는 절약 앱) · **Kurashiru AI OS**(클라시루·레시챌의 독자 데이터로 메이커·도매·소매의 공급망 전 영역을 받치는 AI 에이전트 기반 — 상담·수발주부터 경영 판단까지) · **TRILL**(라이프스타일 미디어) · **LIVEwith**(라이브 배신자 매니지먼트, 파트너 약 1,000명)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude · Braze 이용료 — 금액은 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "소비자 앱에서 모은 자체 데이터를 B2B AI 로 다시 파는 구조다. 요금 · 원가가 공개되지 않아 남는 몫은 알 수 없다"
+    }
+  }
 }

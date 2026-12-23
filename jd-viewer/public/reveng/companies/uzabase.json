@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "uzabase.com",
   "one_liner": "경제 정보 인프라 — 기업 데이터를 고객사 AWS 로 흘려보내되 줄어든 데이터는 막고, AI 에이전트의 '품질 실패' 와 '시스템 장애' 를 다른 칸에 담는다",
   "business_model": "**경제 정보 플랫폼** 회사다. 경영 판단용 정보 플랫폼 **Speeda** 와 경제 뉴스 플랫폼 **NewsPicks** 를 운영한다(2008년 창업). 매출과 제품별 비중은 공개 자료에서 확인하지 못했다(비상장).\n\nSpeeda 에는 화면으로 보는 것 말고 **데이터 자체를 고객사 AWS 로 넘겨 주는** Datafeed 사업이 있다. 파는 것이 '데이터' 이니 **틀리거나 빠진 데이터를 넘기지 않는 것**과 **계약한 고객이 계약한 데이터만 받는 것**이 곧 품질이다(이 사이트의 해석).\n\n최근에는 AI 에이전트(슬라이드 생성 등)를 만들며, 에이전트가 **어떻게 실패를 알리나**를 설계 문제로 다룬다.",
@@ -96,7 +96,39 @@
       ],
       "features": [
         "stage-guard-then-deliver"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 버킷 두 개(tmp · 배포)와 계약 고객별 프리픽스",
+          "적재 스크립트가 tmp 에 쓰고 행 수가 직전보다 크게 줄면 중단",
+          "Frictionless 스키마로 CSV 형식 검증",
+          "ETag · 크기 비교로 바뀐 파일만 배포 버킷에 복사",
+          "고객 AWS 계정 ID 를 프리픽스에 묶는 버킷 정책 생성 스크립트",
+          "cron(또는 Kubernetes CronJob)으로 매일 실행"
+        ],
+        "needs": [
+          "AWS S3",
+          "IAM",
+          "Python",
+          "frictionless",
+          "boto3"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "NICE평가정보는 Snowflake Marketplace 로 고객사 클라우드에 데이터를 넘기고, 링크알파는 금융사 AI 에이전트에 'AI 레디 데이터'를 직접 공급한다(디지털데일리). 고객 AWS S3 프리픽스로 바로 흘려보내는 방식은 국내에서 확인하지 못했다.",
+          "examples": [
+            "NICE평가정보",
+            "링크알파"
+          ]
+        },
+        "decide": [
+          "데이터 종류마다 '줄었다'로 볼 비율",
+          "고객이 삭제된 파일을 어떻게 알게 할지",
+          "계약 변경 시 정책을 바꾸는 절차"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 에이전트의 실패를 두 칸에 나눠 담는다",
@@ -120,7 +152,36 @@
       ],
       "features": [
         "completed-or-degraded"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Google ADK 로 슬라이드 개요를 만드는 에이전트 하나",
+          "에이전트가 끝까지 돌면 HTTP 200, 예외면 5xx",
+          "응답 JSON 에 status(success · partial · failed)와 이유 칸",
+          "화면은 HTTP 로 재시도 여부를, status 로 품질 안내를 가른다"
+        ],
+        "needs": [
+          "Google ADK",
+          "Python",
+          "FastAPI",
+          "Gemini API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "포브로 '딸깍.net'과 엘리스그룹 'AI헬피챗'이 PPT 생성 기능을 제공한다. 하지만 에이전트 실패를 HTTP 상태와 응답 안 status 칸으로 나누는 설계를 공개한 국내 글은 보지 못했다.",
+          "examples": [
+            "포브로 딸깍.net",
+            "엘리스그룹 AI헬피챗"
+          ]
+        },
+        "decide": [
+          "partial 을 어떤 기준으로 줄지",
+          "실패 이유 코드 목록",
+          "재시도를 서버가 할지 화면이 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기사를 목소리로 읽어 준다",
@@ -144,7 +205,51 @@
       ],
       "features": [
         "tts-polly-to-chirp3"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/uzabase/tts-x.webp",
+          "caption": "**기사 읽어 주기 플레이어** — 기사 제목 아래 재생 · 1.2배속 · 전체 길이(17:40)를 붙였다",
+          "source": {
+            "title": "NewsPicks AI 記事読み上げの開発：TTS モデルの選定",
+            "url": "https://tech.uzabase.com/entry/2025/12/25/060000",
+            "publisher": "Uzabase for Engineers",
+            "date": "2025-12-25",
+            "summary": "**NewsPicks AI 기사 읽어 주기** — 오리지널 기사를 대상으로 하지만 **모든 기사의 음성을 만들면 비용**이 들어 특정 시기 이후 기사와 '잘 읽히는 기사' 중심으로 생성한다. 2025년 3월께 시작해 **사내판**으로 내고, TTS 모델을 몇 번 바꾸고 버그를 고친 뒤 **유료 회원**에게 냈다. **AWS Polly**(초기): 기존 인프라 대부분이 AWS 라 붙이기 쉽고, **Long Text API**(최대 10만 자, 결과를 S3 에 바로 Put)로 수천 자 기사를 호출 한 번에, **SSML** 로 읽는 법 수정이 쉬웠다 — 그러나 **기계 음성 같은** 인상. **Azure TTS**: 당시(Chirp 3 GA 전) 발음이 가장 좋아 이를 위해 계약을 진행했지만 **신규 계약에 시간이 걸리고**, 무료 검증 환경에서 **장문 합성을 못 써** 개발이 멈췄고, 결국 빛을 못 봤다. **Google Cloud TTS Chirp 3**(최종): 2025년 5월께 GA, Azure 보다 유창한 일본어, **이미 쓰던 Google Cloud 로 계약 흐름을 건너뜀**, 매달 무료 범위와 지속적 비용 우위. 대가: 당시 **SSML 미지원** → 모델에 넘기는 텍스트 자체를 문자열 치환해 읽기를 고침, **장문 합성 없음** → 기사를 여러 청크로 나눠 생성하고 **ffmpeg** 로 이어 붙임. 그 밖에 Android 통지 패널 조작 구현, 읽기 오류 사전 등록, 무료 사용자용 샘플 음성. 서버 엔지니어 한 명이 **평일 하루 1시간쯤**, 초기엔 Copilot·Gemini·ChatGPT, 6월부터 **Claude Code 에 거의 맡겨** 서버에서 Android 까지 진행했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기사 본문을 문장 경계로 청크 분할",
+          "Google Cloud TTS(Chirp 3)로 청크별 합성",
+          "ffmpeg 로 이어 붙여 한 파일로 저장",
+          "고유명사 · 숫자 읽기 치환 사전",
+          "기사 페이지에 재생 · 배속 플레이어"
+        ],
+        "needs": [
+          "Google Cloud Text-to-Speech",
+          "ffmpeg",
+          "Python",
+          "오디오 저장소(S3 · GCS)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "조선닷컴은 기사를 세 줄 요약과 음성으로 들려주고, 매일경제도 신문기사를 방송뉴스처럼 읽어 주는 서비스를 낸다. TTS 엔진은 셀바스AI 같은 국내 회사가 공급한다.",
+          "examples": [
+            "조선닷컴",
+            "매일경제",
+            "셀바스AI"
+          ]
+        },
+        "decide": [
+          "청크 길이 상한",
+          "합성을 발행 때 미리 할지 처음 재생 때 할지",
+          "치환 사전을 누가 관리할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1104,6 +1209,176 @@
       "publisher": "Uzabase for Engineers",
       "date": "2025-12-25",
       "summary": "**NewsPicks AI 기사 읽어 주기** — 오리지널 기사를 대상으로 하지만 **모든 기사의 음성을 만들면 비용**이 들어 특정 시기 이후 기사와 '잘 읽히는 기사' 중심으로 생성한다. 2025년 3월께 시작해 **사내판**으로 내고, TTS 모델을 몇 번 바꾸고 버그를 고친 뒤 **유료 회원**에게 냈다. **AWS Polly**(초기): 기존 인프라 대부분이 AWS 라 붙이기 쉽고, **Long Text API**(최대 10만 자, 결과를 S3 에 바로 Put)로 수천 자 기사를 호출 한 번에, **SSML** 로 읽는 법 수정이 쉬웠다 — 그러나 **기계 음성 같은** 인상. **Azure TTS**: 당시(Chirp 3 GA 전) 발음이 가장 좋아 이를 위해 계약을 진행했지만 **신규 계약에 시간이 걸리고**, 무료 검증 환경에서 **장문 합성을 못 써** 개발이 멈췄고, 결국 빛을 못 봤다. **Google Cloud TTS Chirp 3**(최종): 2025년 5월께 GA, Azure 보다 유창한 일본어, **이미 쓰던 Google Cloud 로 계약 흐름을 건너뜀**, 매달 무료 범위와 지속적 비용 우위. 대가: 당시 **SSML 미지원** → 모델에 넘기는 텍스트 자체를 문자열 치환해 읽기를 고침, **장문 합성 없음** → 기사를 여러 청크로 나눠 생성하고 **ffmpeg** 로 이어 붙임. 그 밖에 Android 통지 패널 조작 구현, 읽기 오류 사전 등록, 무료 사용자용 샘플 음성. 서버 엔지니어 한 명이 **평일 하루 1시간쯤**, 초기엔 Copilot·Gemini·ChatGPT, 6월부터 **Claude Code 에 거의 맡겨** 서버에서 Android 까지 진행했다."
+    }
+  ],
+  "ai_build": {
+    "summary": "기사 읽어 주기는 Google 의 Chirp 3 를 빌려 쓰고, 슬라이드 에이전트는 Google ADK 위에 짓되 모델 이름은 밝히지 않았다 — 빌려 쓰는 형",
+    "agent": {
+      "type": "PPTX 슬라이드 생성 에이전트와 기사 음성 합성",
+      "loop": "사용자 지시 → 에이전트가 슬라이드 설계 → 슬라이드 생성 도구 실행 → 막히면 대체 표현으로 바꿔 다시 생성 → PPTX 와 status(completed · degraded) · 경고 반환",
+      "harness": "외부 프레임워크(Google ADK)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AIエージェント開発におけるトリレンマの解決アプローチ (エージェントと責務の分離)",
+          "url": "https://tech.uzabase.com/entry/2026/09/16/082055",
+          "publisher": "Uzabase Tech Blog",
+          "summary": "Google ADK 로 PPTX 슬라이드 생성 에이전트를 만들며, 에이전트 실행 상태는 HTTP 상태로, 슬라이드 생성 상태는 응답 JSON 의 status(completed · degraded)로 나눴다. 지원하지 않는 도형이면 기본 도형 조합 · 단순화 · 그림 삽입으로 대신하고 경고를 남기며, 지금 쓰는 곳에서는 completed 만 받고 degraded 면 경고를 고쳐 다시 부른다. 쓰는 언어 모델 이름은 글에 없다.",
+          "date": "2026-09-16"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Google Cloud TTS Chirp 3",
+        "role": "NewsPicks 오리지널 기사 음성 읽어 주기",
+        "origin": "외부 API(AWS Polly → Azure TTS 검토 → Chirp 3)",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NewsPicks AI 記事読み上げの開発：TTS モデルの選定",
+            "url": "https://tech.uzabase.com/entry/2025/12/25/060000",
+            "publisher": "Uzabase Tech Blog",
+            "summary": "NewsPicks 의 AI 기사 읽어 주기는 2025년 3월쯤 시작해 사내판 뒤 유료 회원에게 열었다. TTS 는 AWS Polly(장문 API · SSML 이 편했지만 기계음)로 시작해 Azure TTS(품질은 좋았으나 계약 지연)를 검토하고 2025년 5월 GA 된 Google Cloud TTS Chirp 3 로 정했다. 모든 기사를 만들면 비용이 들어 특정 시기 이후 기사와 많이 읽힌 기사 위주로 음성을 만든다.",
+            "date": "2025-12-25"
+          }
+        ]
+      },
+      {
+        "name": "이름 비공개 언어 모델",
+        "role": "슬라이드 설계와 도구 호출",
+        "origin": "공개 안 됨(ADK 위에서 실행)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "에이전트가 끝까지 돌았는지(HTTP)와 결과물이 쓸 만한지(status)를 다른 칸에 담는다",
+      "실패를 다음 추론의 입력으로 넘겨 대체 표현으로 수렴시킨다",
+      "음성은 처음엔 붙이기 쉬운 API 로 시작하고 품질이 좋아진 모델이 나오면 갈아 끼운다"
+    ],
+    "money": {
+      "unit": "유료 회원 기능 (NewsPicks) · 기업 구독 (Speeda)",
+      "price": [
+        {
+          "text": "기사 읽어 주기는 NewsPicks 유료 회원용 기능으로 열었다 — 회원 요금은 이번에 연 글에 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NewsPicks AI 記事読み上げの開発：TTS モデルの選定",
+              "url": "https://tech.uzabase.com/entry/2025/12/25/060000",
+              "publisher": "Uzabase Tech Blog",
+              "summary": "NewsPicks 의 AI 기사 읽어 주기는 2025년 3월쯤 시작해 사내판 뒤 유료 회원에게 열었다. TTS 는 AWS Polly(장문 API · SSML 이 편했지만 기계음)로 시작해 Azure TTS(품질은 좋았으나 계약 지연)를 검토하고 2025년 5월 GA 된 Google Cloud TTS Chirp 3 로 정했다. 모든 기사를 만들면 비용이 들어 특정 시기 이후 기사와 많이 읽힌 기사 위주로 음성을 만든다.",
+              "date": "2025-12-25"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "기사마다 드는 음성 합성 비용 — 그래서 모든 기사가 아니라 일부 기사만 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NewsPicks AI 記事読み上げの開発：TTS モデルの選定",
+              "url": "https://tech.uzabase.com/entry/2025/12/25/060000",
+              "publisher": "Uzabase Tech Blog",
+              "summary": "NewsPicks 의 AI 기사 읽어 주기는 2025년 3월쯤 시작해 사내판 뒤 유료 회원에게 열었다. TTS 는 AWS Polly(장문 API · SSML 이 편했지만 기계음)로 시작해 Azure TTS(품질은 좋았으나 계약 지연)를 검토하고 2025년 5월 GA 된 Google Cloud TTS Chirp 3 로 정했다. 모든 기사를 만들면 비용이 들어 특정 시기 이후 기사와 많이 읽힌 기사 위주로 음성을 만든다.",
+              "date": "2025-12-25"
+            }
+          ]
+        },
+        {
+          "text": "슬라이드 에이전트의 모델 호출과 재생성",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "음성 합성을 많이 읽힐 기사에만 써서 기사당 원가를 유료 회원 가치로 돌린다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 음성은 미리 만들어 저장하고, 대상 기사를 조회수로 골라 비용을 묶는다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "계약한 고객에게 계약한 데이터만, 틀린 것은 보내지 않는 배포 (Speeda Datafeed)",
+    "what": "작업 버킷에서 데이터를 검사해 갑자기 줄었거나 형식이 틀린 것은 막고, 바뀐 파일만 배포 버킷에 올리며, 고객사 AWS 계정은 계약한 프리픽스만 IAM 으로 읽게 한다. 데이터 자체를 파는 Datafeed 에서는 이 파이프라인이 곧 상품 품질이라 돈에 가장 가깝다.",
+    "domain": "고객사 AWS 로 데이터를 흘려보낸다",
+    "proof": [
+      {
+        "text": "Datafeed 가 데이터를 **고객사 AWS 로 넘겨 주는 사업**이라는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AWS S3を活用したデータ配信の裏側 ~ Speeda Datafeed事業のパイプラインとアクセス制御 ~",
+            "url": "https://tech.uzabase.com/entry/2026/09/05/154644",
+            "publisher": "Uzabase for Engineers",
+            "date": "2026-09-05",
+            "summary": "**Speeda Datafeed** — 경제 정보 데이터를 고객사 AWS 환경으로 배포한다. 흐름: 상류 마이크로서비스 → Api(Groovy/Micronaut) ← Kubernetes CronJob(**매일 0:00**) → S3 **작업용 tmp 버킷**(감소 검지·속성 기반 차이 판정) → **배포 버킷** → Frictionless 품질 검사 Job → 고객 AWS(버킷 정책·고객 IAM Role·DataSync 등). 잡 라이프사이클은 DB 에 남기고 예외는 AOP 로 DB 기록 + Slack 통지. **가드레일 둘**: ①데이터 성격(일별 누적·정정으로 증감·기간별 교체)에 따라 **엄격한 건수 검사(1건이라도 줄면 이상)** 와 **임계 비율 검사**를 나눠, 이상이면 예외로 배포 버킷 반영을 막는다 — 단순 건수 비교는 정상 갱신까지 막고, 검증이 없으면 상류 일시 장애로 줄어든 데이터를 배포한다. ②전부 내려받아 비교하면 대역·시간이 들어, 업로드 때 체크섬을 붙이고 **`GetObjectAttributes`(ETag·체크섬)** 로 같은지 판정해 같으면 반영을 건너뛴다 — 불필요한 S3 조작과 **고객 쪽 동기 부하**를 줄인다. 배포 뒤 **Frictionless** 로 선언적 스키마(형식·필수 컬럼·타입·값·표기 규칙·컬럼 구성)를 검증하고 Slack 통지 — 지금은 **배포 후 감시**이고 앞으로 **검증된 데이터만 보이게** 바꿀 예정. 배포는 공개 URL 이 아니라 **크로스 계정 접근 제어**: Block Public Access, 배포 쪽 버킷 정책 + 고객 쪽 IAM Role, 계약 플랜별 **프리픽스**로 한 버킷을 멀티테넌트 인가, 고객·용도별 Role 분리로 최소 권한. **권한 세부**: `ListBucket` 은 버킷 자체 권한이라 객체 취득과 나눠 설정하고 `s3:prefix` 조건으로 목록 대상을 허용 프리픽스로 좁힌다. DataSync 같은 동기 서비스를 쓰면 **일반 취득용 Role 과 분리한** 동기 전용 Role 을 둔다. 맺음말: 데이터 배포에는 만드는 처리뿐 아니라 **불완전한 데이터를 검지하는 장치·불필요한 갱신을 피하는 장치·고객별 배포 범위를 제어하는 장치·장애 때 빨리 조사·복구하는 운영 기반**이 중요하다."
+          }
+        ]
+      },
+      {
+        "text": "Datafeed 매출 · 고객 수는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "tmp 버킷에서 먼저 검사",
+        "detail": "데이터 성격별 감소 검지 + Frictionless 형식 검증으로 불완전한 데이터 반영 차단",
+        "domain": "고객사 AWS 로 데이터를 흘려보낸다"
+      },
+      {
+        "name": "GetObjectAttributes 로 차이만 반영",
+        "detail": "바뀐 파일만 올려 전송과 고객 쪽 동기 부하를 줄인다",
+        "domain": "고객사 AWS 로 데이터를 흘려보낸다"
+      },
+      {
+        "name": "크로스 계정 버킷 정책 + 계약 프리픽스",
+        "detail": "공개 URL 없이 고객 계정이 자기 폴더만 읽는다",
+        "domain": "고객사 AWS 로 데이터를 흘려보낸다"
+      },
+      {
+        "name": "Kubernetes CronJob 으로 정기 실행",
+        "detail": "배포 작업을 일정대로 돌린다",
+        "domain": "고객사 AWS 로 데이터를 흘려보낸다"
+      }
+    ],
+    "point": "데이터를 파는 회사에서 **'안 보내는 판단'** 이 품질이다 — 검사 · 차이 · 권한 세 겹을 버킷 경계에 놓았다."
+  },
+  "money_chain": [
+    {
+      "domain": "고객사 AWS 로 데이터를 흘려보낸다",
+      "problem": "틀리거나 빠진 데이터가 고객사로 가거나, 계약 밖 데이터가 보일 수 있다",
+      "solution": "tmp 버킷 검증 → 차이만 배포 → 계약 프리픽스 IAM 인가",
+      "change": "불완전 데이터 반영 차단 · 전송량 ↓",
+      "revenue": "Datafeed 계약 유지",
+      "stream": "Speeda(경제 정보 SaaS · Datafeed)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 에이전트의 실패를 두 칸에 나눠 담는다",
+      "problem": "에이전트가 실패를 성공/실패 한 칸으로만 알리면 장애와 품질 문제가 섞인다",
+      "solution": "실행 상태는 HTTP, 슬라이드 생성 상태는 응답 JSON status 로 나눔",
+      "change": "장애 식별과 생성 품질을 같이 지킨다",
+      "revenue": "AI 기능 신뢰 → 구독 유지",
+      "stream": "Speeda(경제 정보 SaaS · Datafeed)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "기사를 목소리로 읽어 준다",
+      "problem": "긴 기사를 읽을 시간이 없는 독자가 있다",
+      "solution": "Chirp 3 TTS 를 청크로 합성해 ffmpeg 로 잇고, 읽기 사전으로 고유명사를 바로잡는다",
+      "change": "기사를 듣는 이용 방식이 생긴다",
+      "revenue": "유료 구독 가치 ↑",
+      "stream": "NewsPicks(경제 뉴스)",
+      "confidence": "inferred"
     }
   ]
 }

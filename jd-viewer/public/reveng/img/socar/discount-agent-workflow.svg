@@ -1,0 +1,81 @@
+<svg viewBox="0 0 940 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="940" height="470" fill="#FFFFFF"/>
+
+  <!-- 경로 배지 -->
+  <rect x="140" y="24" width="520" height="32" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="400" y="45" text-anchor="middle" font-size="13" fill="#475569">브라우저 UI 경로 · 네트워크 API 경로 — 같은 단계, 다른 조작 방식</text>
+
+  <!-- 메인 플로우 -->
+  <rect x="30" y="90" width="110" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="85" y="123" text-anchor="middle" font-size="14" fill="#334155">사이트 접근</text>
+
+  <rect x="175" y="90" width="100" height="56" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="225" y="123" text-anchor="middle" font-size="14" fill="#1E40AF" font-weight="600">login</text>
+
+  <rect x="310" y="90" width="100" height="56" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="360" y="123" text-anchor="middle" font-size="14" fill="#1E40AF" font-weight="600">search</text>
+
+  <rect x="445" y="90" width="110" height="56" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="500" y="123" text-anchor="middle" font-size="14" fill="#1E40AF" font-weight="600">discount</text>
+
+  <rect x="590" y="90" width="100" height="56" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="640" y="123" text-anchor="middle" font-size="14" fill="#1E40AF" font-weight="600">check</text>
+
+  <rect x="725" y="90" width="140" height="56" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+  <text x="795" y="113" text-anchor="middle" font-size="14" fill="#5B21B6" font-weight="600">compare</text>
+  <text x="795" y="132" text-anchor="middle" font-size="11" fill="#7C3AED">변경점 비교</text>
+
+  <line x1="140" y1="118" x2="171" y2="118" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="275" y1="118" x2="306" y2="118" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="410" y1="118" x2="441" y2="118" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="555" y1="118" x2="586" y2="118" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="690" y1="118" x2="721" y2="118" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- analyze -->
+  <rect x="280" y="290" width="330" height="70" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="445" y="318" text-anchor="middle" font-size="14" fill="#92400E" font-weight="600">analyze — 장애 원인 분석 ↻</text>
+  <text x="445" y="340" text-anchor="middle" font-size="11" fill="#B45309">종료 조건: 최대 3회 · 3분 · 분류 확정 시 조기 종료</text>
+
+  <!-- 실패 dashed arrows -->
+  <path d="M225 146 C225 220, 300 260, 335 286" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+  <path d="M360 146 C360 210, 390 250, 405 286" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+  <path d="M500 146 C500 210, 480 250, 470 286" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+  <path d="M640 146 C640 220, 570 260, 538 286" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+  <text x="262" y="228" font-size="11" fill="#EF4444">단계 실패</text>
+
+  <!-- analyze -> compare -->
+  <path d="M610 325 C660 300, 705 200, 738 150" fill="none" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#arrowAmber)"/>
+  <text x="628" y="282" text-anchor="end" font-size="11" fill="#B45309">분석 종료 → 비교</text>
+
+  <!-- compare 결과 분기 -->
+  <rect x="640" y="260" width="140" height="52" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="710" y="282" text-anchor="middle" font-size="13" fill="#065F46" font-weight="600">Draft PR 생성</text>
+  <text x="710" y="300" text-anchor="middle" font-size="10.5" fill="#059669">코드 수정 제안</text>
+
+  <rect x="800" y="260" width="135" height="52" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="867" y="282" text-anchor="middle" font-size="12.5" fill="#334155">일시적 오류 추론</text>
+  <text x="867" y="300" text-anchor="middle" font-size="10.5" fill="#64748B">전 단계 성공 시</text>
+
+  <rect x="740" y="392" width="120" height="40" rx="20" fill="#0F172A"/>
+  <text x="800" y="417" text-anchor="middle" font-size="13" fill="#FFFFFF" font-weight="600">END</text>
+
+  <path d="M779 146 C760 190, 725 225, 713 256" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="742" y="180" text-anchor="end" font-size="11" fill="#475569">변경점 발견</text>
+
+  <path d="M818 146 C840 190, 860 225, 866 256" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <path d="M710 312 C710 355, 758 378, 776 390" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M867 312 C867 355, 838 378, 824 390" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

@@ -6,7 +6,125 @@
   "category": "광고",
   "status": "in_progress",
   "hold_reason": "수익원 '트레이드 마케팅 컨설' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — 첫째 Zenn Publication `fez_tech` 공개 글 47편 제목 전수: 연수 · 매장 컨설 · 영업 지원 시스템 글 없음. 둘째 Zenn 검색 'フェズ トレードマーケティング' · 'トレードマーケティング' · 'Urumo' 0건, 'フェズ 研修' · 'フェズ 店頭' 은 무관(개발 합숙 등), 메이커용 페이지의 컨설 브랜드 로고(torema · store geek)는 `fez-inc.jp/torema` · `/store-geek` 모두 404). 사람이 하는 컨설 서비스라 기술 글이 없는 게 자연스럽다(이 사이트의 해석).",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "구매 데이터 BI 에 생성 AI 를 얹어 해석과 다음 행동을 제안하지만 어느 회사의 모델인지는 밝히지 않았다 — 외부 모델 조립형으로 보인다",
+    "agent": {
+      "type": "구매 데이터 분석 보조(Urumo BI 의 AI 분석)",
+      "loop": "사용자가 필터와 집계를 고른다 → Looker 의미 계층이 정해진 로직으로 숫자를 낸다 → 생성 AI 가 결과를 해석하고 가설과 다음 행동을 제안한다",
+      "harness": "자체(FastAPI 백엔드 + Looker 의미 계층, 프롬프트는 LangSmith 로 코드와 분리해 관리)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "生成AI + BIのプロダクト新規開発について赤裸々に紹介します",
+          "url": "https://zenn.dev/reizist/articles/5955b9735a1d2a",
+          "publisher": "フェズ",
+          "date": "2025-09-12",
+          "summary": "생성 AI + BI 'Urumo BI' 개발 1 년 회고. 계기 ① 기존 BI 둘(Urumo Explorer · Urumo Shopper)이 분석 SQL 을 앱에 직접 코딩 — 분석 로직 수정에 웹 릴리스가 필요하고, 같은 분석을 따로 만들어 수치가 미묘하게 다르기도 → 분석 로직을 한곳에 모으는 **Semantic Layer(Looker)** 를 공통 기반으로(처음엔 Headless BI 개발). ② 생성 AI + Semantic Layer 면 AI 가 정밀하게 분석한다. 2023 년 10 월 착수, 6 개월 PoC(달성 항목 둘, 최악엔 전부 버릴 각오로 단순 구성): FastAPI on Cloud Run(Python — 분석가 스크립트를 곧바로, Django 보다 단순 · 고성능), Next.js(Bun 이 App Router 미지원이라 비 App Router), CSS in JS, LangSmith 로 프롬프트를 소스에서 분리. PoC 산출물을 그대로 제품화 — Shopper 의 분석 항목을 옮기고 기존 사용자 마이그레이션을 최소 범위로, AI 를 '해석 지원'으로 재정의(Action BI), 2024 년 7 월 런치, 특허. 사업 과제: BI 는 조사비(연 수백만~천만 엔대 초반)로 잡혀 결재 장벽 → 마케팅(CDP 적) 기능으로. 기술 선정을 의사결정 문서로 남겨 둔 것이 유익했다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "비공개 생성 AI 모델",
+        "role": "분석 결과 해석·가설·다음 행동 제안",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "숫자는 모델이 아니라 의미 계층(Looker)이 내게 해서 제품 사이 수치를 맞춘다",
+      "모델은 그 숫자를 해석하는 자리에만 둔다",
+      "프롬프트를 코드에서 떼어 배포 없이 고친다"
+    ],
+    "money": {
+      "unit": "법인 계약(요금 비공개)",
+      "price": [
+        {
+          "text": "Urumo BI 와 Urumo Ads 를 대형 소비재 메이커 중심 600 브랜드 이상에 판다. 요금 체계는 공개 자료에 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "メーカー向けソリューション - 株式会社フェズ",
+              "url": "https://fez-inc.jp/manufactures",
+              "publisher": "フェズ",
+              "summary": "메이커용 — 리테일 데이터 플랫폼 **Urumo** 위에서 구매 데이터 분석 · 광고 · 판촉 · 매장 시책 · 구매 효과 검증까지 마케팅 PDCA 를 풀퍼널로 지원, 대형 소비재 메이커 중심 600 브랜드 이상 도입. **Urumo BI**(생성 AI 로 전문 지식 없이 구매 데이터 분석, 15 유통 ID 횡단, 분석 결과를 Urumo Ads 배신 · 구매 검증에 그대로) · **Urumo Ads** · **트레이드 마케팅 컨설**(기업 연수 · 오프라인 진출 지원 등)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "생성 AI 사용료",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "BigQuery·Looker 운영",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "데이터(15 유통 1억 ID)를 쥐고 있는 쪽이 값을 받는다. 모델은 해석을 돕는 덧붙임이다.",
+      "calc": [],
+      "build": [
+        "BI 는 연 계약으로 받고 AI 해석은 그 안에 포함한다(사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "6개월 시제품으로 의미 계층과 생성 AI 정확도를 확인하고 → 기존 BI 분석 항목을 옮겨 출시하고 → AI 분석을 해석 보조로 다시 정의했다",
+      "kind": "데이터 플랫폼",
+      "steps": [
+        {
+          "name": "시제품",
+          "what": "의미 계층이 개발 효율을 올리는지와 생성 AI 정확도가 쓸 만한지를 6개월 동안 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AI + BIのプロダクト新規開発について赤裸々に紹介します",
+              "url": "https://zenn.dev/reizist/articles/5955b9735a1d2a",
+              "publisher": "フェズ",
+              "date": "2025-09-12",
+              "summary": "생성 AI + BI 'Urumo BI' 개발 1 년 회고. 계기 ① 기존 BI 둘(Urumo Explorer · Urumo Shopper)이 분석 SQL 을 앱에 직접 코딩 — 분석 로직 수정에 웹 릴리스가 필요하고, 같은 분석을 따로 만들어 수치가 미묘하게 다르기도 → 분석 로직을 한곳에 모으는 **Semantic Layer(Looker)** 를 공통 기반으로(처음엔 Headless BI 개발). ② 생성 AI + Semantic Layer 면 AI 가 정밀하게 분석한다. 2023 년 10 월 착수, 6 개월 PoC(달성 항목 둘, 최악엔 전부 버릴 각오로 단순 구성): FastAPI on Cloud Run(Python — 분석가 스크립트를 곧바로, Django 보다 단순 · 고성능), Next.js(Bun 이 App Router 미지원이라 비 App Router), CSS in JS, LangSmith 로 프롬프트를 소스에서 분리. PoC 산출물을 그대로 제품화 — Shopper 의 분석 항목을 옮기고 기존 사용자 마이그레이션을 최소 범위로, AI 를 '해석 지원'으로 재정의(Action BI), 2024 년 7 월 런치, 특허. 사업 과제: BI 는 조사비(연 수백만~천만 엔대 초반)로 잡혀 결재 장벽 → 마케팅(CDP 적) 기능으로. 기술 선정을 의사결정 문서로 남겨 둔 것이 유익했다."
+            }
+          ],
+          "gate": "두 달성 항목"
+        },
+        {
+          "name": "출시",
+          "what": "기존 Urumo Shopper 분석 항목을 옮기는 것을 최소 범위로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AI + BIのプロダクト新規開発について赤裸々に紹介します",
+              "url": "https://zenn.dev/reizist/articles/5955b9735a1d2a",
+              "publisher": "フェズ",
+              "date": "2025-09-12",
+              "summary": "생성 AI + BI 'Urumo BI' 개발 1 년 회고. 계기 ① 기존 BI 둘(Urumo Explorer · Urumo Shopper)이 분석 SQL 을 앱에 직접 코딩 — 분석 로직 수정에 웹 릴리스가 필요하고, 같은 분석을 따로 만들어 수치가 미묘하게 다르기도 → 분석 로직을 한곳에 모으는 **Semantic Layer(Looker)** 를 공통 기반으로(처음엔 Headless BI 개발). ② 생성 AI + Semantic Layer 면 AI 가 정밀하게 분석한다. 2023 년 10 월 착수, 6 개월 PoC(달성 항목 둘, 최악엔 전부 버릴 각오로 단순 구성): FastAPI on Cloud Run(Python — 분석가 스크립트를 곧바로, Django 보다 단순 · 고성능), Next.js(Bun 이 App Router 미지원이라 비 App Router), CSS in JS, LangSmith 로 프롬프트를 소스에서 분리. PoC 산출물을 그대로 제품화 — Shopper 의 분석 항목을 옮기고 기존 사용자 마이그레이션을 최소 범위로, AI 를 '해석 지원'으로 재정의(Action BI), 2024 년 7 월 런치, 특허. 사업 과제: BI 는 조사비(연 수백만~천만 엔대 초반)로 잡혀 결재 장벽 → 마케팅(CDP 적) 기능으로. 기술 선정을 의사결정 문서로 남겨 둔 것이 유익했다."
+            }
+          ]
+        },
+        {
+          "name": "재정의",
+          "what": "AI 를 데이터 해석 보조로 좁혔다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AI + BIのプロダクト新規開発について赤裸々に紹介します",
+              "url": "https://zenn.dev/reizist/articles/5955b9735a1d2a",
+              "publisher": "フェズ",
+              "date": "2025-09-12",
+              "summary": "생성 AI + BI 'Urumo BI' 개발 1 년 회고. 계기 ① 기존 BI 둘(Urumo Explorer · Urumo Shopper)이 분석 SQL 을 앱에 직접 코딩 — 분석 로직 수정에 웹 릴리스가 필요하고, 같은 분석을 따로 만들어 수치가 미묘하게 다르기도 → 분석 로직을 한곳에 모으는 **Semantic Layer(Looker)** 를 공통 기반으로(처음엔 Headless BI 개발). ② 생성 AI + Semantic Layer 면 AI 가 정밀하게 분석한다. 2023 년 10 월 착수, 6 개월 PoC(달성 항목 둘, 최악엔 전부 버릴 각오로 단순 구성): FastAPI on Cloud Run(Python — 분석가 스크립트를 곧바로, Django 보다 단순 · 고성능), Next.js(Bun 이 App Router 미지원이라 비 App Router), CSS in JS, LangSmith 로 프롬프트를 소스에서 분리. PoC 산출물을 그대로 제품화 — Shopper 의 분석 항목을 옮기고 기존 사용자 마이그레이션을 최소 범위로, AI 를 '해석 지원'으로 재정의(Action BI), 2024 년 7 월 런치, 특허. 사업 과제: BI 는 조사비(연 수백만~천만 엔대 초반)로 잡혀 결재 장벽 → 마케팅(CDP 적) 기능으로. 기술 선정을 의사결정 문서로 남겨 둔 것이 유익했다."
+            }
+          ]
+        }
+      ],
+      "people": "분석가는 의미 계층의 로직을, 모델은 해석을 맡는다."
+    }
+  },
   "domain": "fez-inc.jp",
   "one_liner": "전국 15 유통 · 1 억 ID 의 실구매 데이터로 메이커의 광고와 분석을 돕는 리테일 데이터 플랫폼 'Urumo' 의 회사 — BigQuery 를 쓴 만큼 내는 용량 과금으로 옮기되 느려지지 않게 상한과 경계를 설계했고, 1 분 최소 과금이 짧은 쿼리를 벌할 땐 초 단위 과금으로 넘었다",
   "business_model": "フェズ는 드러그스토어 · 슈퍼 · 홈센터 등 **전국 15 유통**과 데이터를 연계해(제 3 자 제공 허락), 약 1 억 ID 의 실구매 데이터를 모은 리테일 데이터 플랫폼 **Urumo** 를 운영한다.\n\n돈은 양쪽에서 들어온다. **메이커**(대형 소비재 중심 600 브랜드 이상)에게는 구매 데이터로 타기팅하고 구매 효과까지 보여 주는 광고 솔루션 **Urumo Ads**, 생성 AI 로 구매 데이터를 분석하는 **Urumo BI**, 매장 · 영업을 돕는 **트레이드 마케팅 컨설**을 판다. **소매**에게는 가진 구매 데이터로 광고 영역까지 새 수익을 만드는 **데이터 매네타이즈 · 리테일 미디어 운용**과 데이터 기반 구축을 지원한다.\n\n기술 글은 이 구매 데이터가 모이는 BigQuery 기반의 비용 · 성능과, 그 위의 dbt 집계 로직에 모여 있다.",
@@ -153,7 +271,37 @@
       ],
       "features": [
         "bigquery-editions-fluid-scaling"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "BigQuery 프로젝트를 운영 배치 · 사람 쿼리 · 개발로 나눈다",
+          "INFORMATION_SCHEMA.JOBS 로 시간대별 슬롯 사용량을 본다",
+          "Editions Reservation 을 baseline 0 · autoscale 상한만으로 만든다",
+          "프로젝트를 Reservation 에 할당하고 누락(온디맨드로 새는 것)을 매일 점검",
+          "비용과 p95 실행 · 대기 시간을 이행 전후로 비교하는 대시보드"
+        ],
+        "needs": [
+          "BigQuery",
+          "INFORMATION_SCHEMA",
+          "Looker Studio",
+          "Terraform(선택)"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "Standard 와 Enterprise 중 무엇 — 슬롯 상한이 기준",
+          "Reservation 을 몇 개로 나눌지",
+          "짧은 쿼리가 많으면 Fluid Scaling 을 켤지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "Google Cloud의 네오게임즈 사례와 인젠트의 데이터 웨어하우스 운영 최적화 웨비나처럼 DWH 운영 비용을 다루는 국내 사례는 있다. BigQuery Editions 예약을 baseline 0과 autoscale로 나눠 유통 데이터 비용을 맞춘 공개 사례는 못 봤다.",
+          "examples": [
+            "네오게임즈",
+            "인젠트"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "길게 자란 집계 SQL 을 쪼개 고칠 수 있게 한다",
@@ -192,7 +340,35 @@
       ],
       "features": [
         "urumo-bi-semantic-layer-ai"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "긴 CTE 모델에서 역할이 분명한 CTE 를 골라 이름을 붙인다",
+          "그 CTE 를 dbt macro 또는 별도 모델로 떼어 낸다",
+          "떼어 낸 단위마다 입력 · 기대 출력 고정 데이터로 단위 시험(dbt unit tests)",
+          "지표 정의를 semantic layer(dbt Semantic Layer 또는 Cube) 한곳에 모은다",
+          "BI 화면은 그 지표만 불러 쓴다"
+        ],
+        "needs": [
+          "dbt",
+          "BigQuery",
+          "dbt unit tests",
+          "Cube 또는 Looker"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "macro 로 뗄지, 중간 모델로 물질화할지",
+          "지표 이름 · 정의의 주인(분석가 · 엔지니어)"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "에어프레미아가 Snowflake를 도입해 파이프라인을 정비한 사례, 'DBT와 Airflow 도입하며 마주한 7가지 문제들' 같은 국내 글은 있다. 긴 CTE를 쪼개 dbt unit test·semantic layer로 옮긴 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "에어프레미아"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다",
@@ -231,7 +407,36 @@
       ],
       "features": [
         "consented-idpos-clean-room-ads"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "제휴 소매 한 곳과 구매 데이터(가명 ID) 제공 계약 · 동의 범위 확인",
+          "가명 ID 해시로 구매 세그먼트를 만든다",
+          "광고 매체의 맞춤 타깃(해시 업로드)으로 배신",
+          "노출군 · 비노출군 구매율을 클린룸 또는 집계 단위로 비교 리포트",
+          "데이터 종류(위탁 · 제3자 제공)별 사용 허용 표를 코드로 강제"
+        ],
+        "needs": [
+          "BigQuery",
+          "광고 매체 API(Meta · Google)",
+          "데이터 클린룸(Ads Data Hub 등)",
+          "개인정보 법무 검토"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "한국 개인정보보호법 · 가명정보 결합 규정에 맞는 동의 범위",
+          "최소 집계 단위(몇 명 이하는 숨길지)",
+          "구매 효과를 무엇으로 잴지(증분 · 단순 비교)"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "이마트가 구매 데이터와 매장 인프라로 리테일 미디어 네트워크(RMN)를 키우고 있고(미디어펜·리테일톡), 유통가 전반이 구매 데이터를 광고 상품으로 판다(연합뉴스). 다만 여러 소매를 묶은 중립 사업자가 아니라 유통사가 직접 한다는 점이 다르다.",
+          "examples": [
+            "이마트"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1442,6 +1647,113 @@
       "publisher": "フェズ",
       "date": "2024-04-22",
       "summary": "(2022 년 12 월 글 재게재) 리테일 업계를 소매 · 메이커 · 소비자로 나누고 서비스 영역을 광고 · 판촉 · 매장으로 정의, 솔루션을 묶는 개념이 **Urumo**. **Urumo Ads** 는 광고 영역의 OMO 솔루션 — 광고 시책과 IDPOS 데이터를 통합해 타기팅 · 효과 검증(Facebook · Instagram 광고의 인지~구매 효과 일관 분석). 판촉 영역에 Urumo Shopper(본부 상담 특화 구매 대시보드) · Urumo Explorer(구매 × 행동 데이터 분석)."
+    }
+  ],
+  "signature": {
+    "name": "15 유통 구매 데이터로 광고를 겨누고 '구매 효과'까지 잇는 Urumo Ads",
+    "what": "소매에서 제3자 제공 허락을 받은 ID-POS 구매 데이터를 광고 매체 데이터와 데이터 클린룸(Google Ads Data Hub) 안에서 잇는다. 구매 기반 타기팅 · 세그먼트 탐색으로 광고를 내고, 광고를 본 사람이 실제로 샀는지까지 보여 준다. 메이커가 돈을 내는 이유가 '구매로 이어졌다'는 증명이라 돈에 가장 가깝다.",
+    "domain": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다",
+    "proof": [
+      {
+        "text": "Urumo Ads 이용 **600 브랜드 이상**(2026년 1월), 대형 소비재 메이커 중심",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Urumo Ads - 株式会社フェズ",
+            "url": "https://fez-inc.jp/urumo/ads",
+            "publisher": "フェズ",
+            "summary": "구매 데이터와 주요 광고 매체를 연계해 디지털 광고의 플래닝 · 타기팅 · 리포팅을 최적화 — 2026 년 1 월 600 브랜드 이상 이용. 리치와 구매 양축의 미디어 플랜 자동 산출(특허), 구매 타기팅 · 유사 오디언스 · 배신 전 구매 친화 세그먼트 탐색 '세그먼트 파인더'(특허), 광고 효과뿐 아니라 **구매 효과**까지 가시화. 15 유통에서 제 3 자 제공 허락을 받아 적법하게 활용."
+          },
+          {
+            "title": "メーカー向けソリューション - 株式会社フェズ",
+            "url": "https://fez-inc.jp/manufactures",
+            "publisher": "フェズ",
+            "summary": "메이커용 — 리테일 데이터 플랫폼 **Urumo** 위에서 구매 데이터 분석 · 광고 · 판촉 · 매장 시책 · 구매 효과 검증까지 마케팅 PDCA 를 풀퍼널로 지원, 대형 소비재 메이커 중심 600 브랜드 이상 도입. **Urumo BI**(생성 AI 로 전문 지식 없이 구매 데이터 분석, 15 유통 ID 횡단, 분석 결과를 Urumo Ads 배신 · 구매 검증에 그대로) · **Urumo Ads** · **트레이드 마케팅 컨설**(기업 연수 · 오프라인 진출 지원 등)."
+          }
+        ]
+      },
+      {
+        "text": "미디어 플랜 자동 산출 · 세그먼트 파인더는 특허라고 밝힌다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Urumo Ads - 株式会社フェズ",
+            "url": "https://fez-inc.jp/urumo/ads",
+            "publisher": "フェズ",
+            "summary": "구매 데이터와 주요 광고 매체를 연계해 디지털 광고의 플래닝 · 타기팅 · 리포팅을 최적화 — 2026 년 1 월 600 브랜드 이상 이용. 리치와 구매 양축의 미디어 플랜 자동 산출(특허), 구매 타기팅 · 유사 오디언스 · 배신 전 구매 친화 세그먼트 탐색 '세그먼트 파인더'(특허), 광고 효과뿐 아니라 **구매 효과**까지 가시화. 15 유통에서 제 3 자 제공 허락을 받아 적법하게 활용."
+          }
+        ]
+      },
+      {
+        "text": "광고주의 매출 상승폭 · Fez 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "위탁 제공 / 제3자 제공 데이터를 나누고 동의받은 것만 광고에",
+        "detail": "2022년 개정 개인정보보호법에 맞춰 쓰는 범위를 데이터 종류로 가른다",
+        "domain": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다"
+      },
+      {
+        "name": "데이터 클린룸에서 광고 노출과 구매를 잇기",
+        "detail": "개인을 특정하지 않고 구매 효과를 잰다 (Google Ads Data Hub)",
+        "domain": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다"
+      },
+      {
+        "name": "Analytics Hub 한정 공개 리스팅",
+        "detail": "소매 · 제휴사와 파일 없이 BigQuery 위에서 데이터를 주고받는다",
+        "domain": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다"
+      },
+      {
+        "name": "Semantic Layer(Looker) 위의 생성 AI 분석",
+        "detail": "분석 로직을 한곳에 모아 Urumo BI 결과를 그대로 광고 배신에 쓴다",
+        "domain": "길게 자란 집계 SQL 을 쪼개 고칠 수 있게 한다"
+      },
+      {
+        "name": "BigQuery Editions + Fluid Scaling",
+        "detail": "구매 데이터 기반을 느려지지 않게, 쓴 만큼만 내고 돌린다",
+        "domain": "15 유통의 구매 데이터를 느려지지 않게, 쓴 만큼만 내고 돌린다"
+      }
+    ],
+    "point": "데이터 자체보다 **'동의받은 범위 안에서 광고와 구매를 잇는 경로'**가 상품이다."
+  },
+  "money_chain": [
+    {
+      "domain": "15 유통의 구매 데이터를 느려지지 않게, 쓴 만큼만 내고 돌린다",
+      "problem": "배치 · 낮 시간 조회 · 애드혹으로 부하가 출렁여 온디맨드 과금이 비싸다",
+      "solution": "Editions(Enterprise) baseline 0 · autoscale 상한 + Fluid Scaling 초 단위 과금",
+      "change": "Reservation 비용 약 8할 감 · 데이터 기반 GCP 비용 8월 약 37% 감 예상 · p95 악화 없음",
+      "revenue": "데이터 제품 원가 ↓ → 마진 ↑",
+      "stream": "Urumo Ads(메이커 광고)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "BigQuery Editions + Fluid Scaling でパフォーマンスを落とさずコストを激減させた話",
+          "url": "https://zenn.dev/fuktig/articles/037c3bd6e80390",
+          "publisher": "フェズ",
+          "date": "2026-08-27",
+          "summary": "데이터 플랫폼 그룹. BigQuery 가 기반의 중심 — 일일 배치 ETL(dbt · Dataform) · 낮에 몰리는 프로덕트 참조 · 수시 애드혹, **부하의 파도가 뚜렷**하다. 스캔량은 못 줄이지만 슬롯 사용률에 기복이 있어 온디맨드 → **Editions(용량 과금)**. baseline 0 이 안 되던 초기엔 보류. Standard 는 Reservation 최대 1,600 슬롯이라 온디맨드 때의 2,000 을 지키려 Enterprise. Reservation 넷(운영 데이터 레이크 · 운영 DWH · 개발 · 검증) — 환경을 먼저 나누고, 운영은 '기반이 돌리는 배치'와 '사람이 치는 쿼리'로 나누고, 운영은 프로젝트 단위 · 비운영은 폴더 단위 할당, **baseline 0 · autoscale 상한만** 설계(커밋 할인은 안 씀). 할당 누락 프로젝트는 조용히 온디맨드로 과금. 전사 전개에서 **최소 과금 1 분** 때문에 짧은 쿼리가 많은 프로덕트가 이행을 보류(운영 잡 대부분이 60 초 미만) → 2026 년 6 월 GA 된 **Fluid Scaling**(초 단위 과금)을 Reservation 단위 DDL 한 줄로 켜고 끔. 효과는 비용과 함께 실행 · 체감 · 큐 대기 분위수, 배치 완료 시각 · 프로덕트 응답 시간으로 본다. 결과: 2026 년 2 월 sandbox · develop(800 슬롯), 4 월 production(2,000) 이행 — 1 월 합계 100 대비 이행 전(1~4 월) 평균 106 → 이행 후(5~7 월) 90, 1~1.5 할 감(다른 시책 · 스토리지 포함이라 참고값). 2026 년 8 월 12 일 Fluid Scaling 켬 → Reservation API 비용 약 8 할 감(설정 전 100 → 약 17~21), 데이터 기반 Google Cloud 비용 전체는 7 월 대비 8 월 약 37% 감 예상. 실행 · 체감 · 큐 대기 p95 모두 악화 없음(잡 수가 1 할 줄어 개선이라 주장하진 않음). 문서상 대가는 유휴 슬롯 공유 배분의 흔들림뿐 — 1 관리 프로젝트 = 1 Reservation 이라 무관."
+        }
+      ]
+    },
+    {
+      "domain": "길게 자란 집계 SQL 을 쪼개 고칠 수 있게 한다",
+      "problem": "BI 제품마다 분석 SQL 을 따로 짜 수치가 어긋나고, 고치려면 웹 릴리스가 필요하다",
+      "solution": "Semantic Layer(Looker) 공통 백엔드 + 복잡한 dbt 모델을 macro 로 분해",
+      "change": "분석가가 릴리스 없이 로직 수정 · 제품 간 수치 일치 · 생성 AI 분석",
+      "revenue": "Urumo BI 판매",
+      "stream": "Urumo BI(구매 데이터 분석)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "소매가 맡긴 구매 데이터를, 동의받은 범위 안에서만 광고에 잇는다",
+      "problem": "소매의 구매 데이터를 광고에 쓰려면 개인정보 · 동의 문제가 걸린다",
+      "solution": "제공 형태 구분 · 동의 데이터만 · 데이터 클린룸 · Analytics Hub",
+      "change": "광고를 구매 기준으로 겨누고 구매 효과를 보여 준다",
+      "revenue": "메이커 광고비 · 소매의 리테일 미디어 수익",
+      "stream": "Urumo Ads(메이커 광고)",
+      "confidence": "inferred"
     }
   ]
 }

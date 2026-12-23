@@ -6,7 +6,7 @@
   "category": "커머스",
   "status": "in_progress",
   "hold_reason": "수익원 '법인 · 광고(보육 급식 · 노벨티 · Ad Oisix)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-30 — creators.oisix.co.jp archive 제목 약 130 편 / 블로그 검색 '広告' · '保育' · '法人' · 'AdOisix' 에 해당 글 없음 — 블로그가 EC · 데이터 · SRE 중심). 도메인 셋은 모두 기능을 채웠다. 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 그쪽 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "oisix.co.jp",
   "one_liner": "유기 채소 · 밀키트를 주간 정기 박스로 보내는 식품 택배(옛 オイシックス・ラ・大地) — 25 년 EC 를 REBORN 으로 새로 짓고, 품절이 가린 수요를 반사실로 잰다",
   "business_model": "オイシックス(2026-07-01 オイシックス・ラ・大地 에서 사명 변경)는 **유기 · 특별 재배 채소 등 안전성에 배려한 식품 택배** 회사다(홈페이지 · 상장사). 개인용 브랜드는 **Oisix · らでぃっしゅぼーや · 大地を守る会** 셋이고, 밀키트 **Kit Oisix** 가 대표 상품이다. 법인용으로 **보육 시설 급식 · 제철 채소 노벨티 · 정기 회원 대상 광고 Ad Oisix** 가 있다.\n\n기술 블로그가 보여 주는 Oisix 의 심장은 **주간 정기 박스** 다 — 매주 목요일 새 상품이 공개되고 고객 기호에 맞춘 박스가 제안되며(일부 상품은 주초에 미리 카트에 들어간다), 고객은 다음 주 배송까지 자유롭게 바꾼다. 이 주기가 추천(과거에 안 산 상품 권하기) · 수요 예측(Kit Oisix 제조 수 · 재고 · 품절 대체) · 해지율(입회 직후의 '알기 어려움')의 문제를 만든다. 그리고 2000 년 창업부터 돌아온 EC 코드베이스를 **Oisix REBORN** 으로 새로 짓는 중이다.",
@@ -135,7 +135,62 @@
       ],
       "features": [
         "reborn-eks-dapr-openapi"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/oisix/reborn-eks-architecture.jpg",
+          "caption": "**REBORN 의 현재 구성** — 앞단 CDN · ALB 뒤 EKS 에서 BFF · Backend API(Spring Boot)가 Dapr 사이드카와 돌고, Argo CD 가 배포한다",
+          "source": {
+            "title": "Oisix REBORNプロジェクト - レガシーシステムのモダナイゼーションにおけるAmazon EKSの活用",
+            "url": "https://creators.oisix.co.jp/entry/2025/04/23/180142",
+            "publisher": "オイシックス",
+            "date": "2025-04-23",
+            "summary": "Oisix REBORN 제3세대 — EKS 위 BFF/Backend API 를 Helm · Dapr · Argo CD 로 배포 · 운영하는 구성."
+          }
+        },
+        {
+          "src": "/reveng/img/oisix/pod-termination-timing.webp",
+          "caption": "**전: Pod 를 끄는 순간의 틈** — Endpoint 갱신이 끝나기 전에 preStop · SIGTERM 이 끝나면 새 연결이 오류가 난다(패턴 2). preStop 여백으로 패턴 1 처럼",
+          "source": {
+            "title": "ほぼゼロダウンタイムな Pod 再起動戦略（EKS + Dapr + AWS LB）",
+            "url": "https://creators.oisix.co.jp/entry/2025/10/07/180348",
+            "publisher": "オイシックス",
+            "date": "2025-10-07",
+            "summary": "EKS + Dapr + AWS LB 에서 Pod 교체 때 튀던 500 · 503 을 preStop 여백 · Readiness Gate 로 거의 없앤 방법."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAPI 명세 저장소 하나 — PR 로 계약 리뷰",
+          "OpenAPI Generator 로 BFF · API 코드 생성",
+          "공통 Helm 차트 + 서비스별 values, Argo CD 로 동기화",
+          "Pod 에 preStop sleep · Readiness Gate 를 넣어 교체 중 오류 재기",
+          "옛 EC 의 일부 화면만 새 BFF 로 옮기기"
+        ],
+        "needs": [
+          "Kubernetes(EKS)",
+          "Helm",
+          "Argo CD",
+          "OpenAPI Generator",
+          "AWS Load Balancer Controller"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "오늘의집 MSA 전환기와 메가존디지털의 MSA 전환 사례처럼 레거시를 쪼개 옮긴 국내 사례는 있지만, Dapr · OpenAPI 계약 저장소 · Argo CD 를 묶은 공개 사례는 못 봤다.",
+          "examples": [
+            "오늘의집",
+            "메가존디지털"
+          ]
+        },
+        "decide": [
+          "Dapr 같은 추상화 층을 쓸지 — 작은 팀엔 짐일 수 있다",
+          "어느 화면부터 옮길지",
+          "preStop 여백 초"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "주간 정기 박스의 추천과 수요 예측 — 사지 않은 것을 권하고, 품절이 가린 수요를 반사실로 잰다",
@@ -196,7 +251,70 @@
       ],
       "features": [
         "weekly-box-rec-demand-counterfactual"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/oisix/aa-test-pvalue-before.webp",
+          "caption": "**전: A/A 테스트가 거짓 유의를 낸다** — 사용자 × 주 단위로 집계하자 p 값이 0 근처에 몰렸다(기대는 고르게 50)",
+          "source": {
+            "title": "Oisix「あなたにおすすめ」導入の軌跡と効果検証",
+            "url": "https://creators.oisix.co.jp/entry/2025/04/18/095250",
+            "publisher": "オイシックス",
+            "date": "2025-04-18",
+            "summary": "\"あなたにおすすめ\" 를 시험 도입해 매출이 오른다는 확실한 반응을 얻어 전 디바이스로 넓혔고, 그 효과 검증(A/A 테스트로 집계 단위 바로잡기 · 다중 비교)을 정리."
+          }
+        },
+        {
+          "src": "/reveng/img/oisix/aa-test-pvalue-after.webp",
+          "caption": "**사용자 단위로 고친 뒤** — 사용자별 구매액 평균으로 집계하자 p 값 분포가 고르게 됐다",
+          "source": {
+            "title": "Oisix「あなたにおすすめ」導入の軌跡と効果検証",
+            "url": "https://creators.oisix.co.jp/entry/2025/04/18/095250",
+            "publisher": "オイシックス",
+            "date": "2025-04-18",
+            "summary": "\"あなたにおすすめ\" 를 시험 도입해 매출이 오른다는 확실한 반응을 얻어 전 디바이스로 넓혔고, 그 효과 검증(A/A 테스트로 집계 단위 바로잡기 · 다중 비교)을 정리."
+          }
+        },
+        {
+          "src": "/reveng/img/oisix/counterfactual-data-split.webp",
+          "caption": "**반사실 평가용 데이터 나누기** — 바뀐 상품 × 바뀐 고객군을 Test, 성질이 비슷한 세그먼트를 Validation 으로",
+          "source": {
+            "title": "売れたはずの数量が分からない！？ECサイトの需要予測評価における課題と反実仮想による解決策",
+            "url": "https://creators.oisix.co.jp/entry/2025/07/09/103602",
+            "publisher": "オイシックス",
+            "date": "2025-07-09",
+            "summary": "품절 예상으로 바꿔 넣은 상품의 '팔렸을 수량' 을 반사실로 되살려 수요 예측을 평가하는 방법."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "구매 이력으로 상품 추천(처음엔 행렬 분해 · 협업 필터링)",
+          "이미 카트에 미리 넣은 상품은 학습 · 평가에서 빼기",
+          "A/A 테스트로 집계 단위(사용자)가 맞는지 먼저 확인",
+          "품절로 대체된 상품의 팔렸을 수량을 비슷한 고객군으로 추정해 예측 평가"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch(GNN 은 나중)",
+          "데이터 웨어하우스(Snowflake · BigQuery)",
+          "A/B 테스트 집계"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "컬리 기술블로그가 데이터사이언스팀의 예측모델 개발 · 운영을 공개하지만, 정기 박스 추천이나 품절이 가린 수요를 반사실로 재는 내용은 확인하지 못했다.",
+          "examples": [
+            "컬리"
+          ]
+        },
+        "decide": [
+          "추천 노출 자리 · 개수",
+          "반사실 추정에 쓸 고객군 기준",
+          "다중 비교 보정 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR",
@@ -235,7 +353,47 @@
       ],
       "features": [
         "beginner-churn-clicknavigator-lcp-cvr"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/oisix/lcp-cvr-new-user.png",
+          "caption": "**신규 사용자 페이지의 LCP 와 CVR** — 1 초 미만을 1 로 두면 1~2 초는 약 0.73, 2~3 초는 약 0.59",
+          "source": {
+            "title": "Core Web Vitalsの改善は売上に直結するのか？ データが示すCVRとの密接な関係",
+            "url": "https://creators.oisix.co.jp/entry/2025/11/07/130708",
+            "publisher": "オイシックス",
+            "date": "2025-11-07",
+            "summary": "자사 데이터로 본 LCP 와 CVR — 신규 사용자 페이지는 응답이 1 초를 넘으면 CVR 이 1 초 미만 대비 0.27 줄었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "해지자 설문 문항 3 개(왜 · 언제 · 무엇을 몰랐나)",
+          "입회 후 주차별 해지율 · 주문 여부 · 박스 열람 여부 집계",
+          "'정기 박스가 제안돼 있어요' 안내를 신규 회원에게만 A/B",
+          "RUM 으로 LCP 를 재 1 초 단위 CVR 비교"
+        ],
+        "needs": [
+          "행동 로그 · 데이터 웨어하우스",
+          "A/B 테스트 도구",
+          "web-vitals(RUM)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "채널톡 블로그가 자사몰 정기배송 성공 사례와 리텐션 전략을 다루지만, 입회 직후 해지율과 LCP · CVR 을 엮은 국내 공개 분석은 찾지 못했다.",
+          "examples": [
+            "채널톡"
+          ]
+        },
+        "decide": [
+          "해지율을 재는 기간(주차) 정의",
+          "안내를 언제 · 몇 번 보여 줄지",
+          "CVR 의 분자(카트 추가 · 주문)"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1494,6 +1652,317 @@
       "publisher": "オイシックス",
       "summary": "Oisix 기술 스택 2025 년도판(제3세대 쪽).",
       "date": "2026-02-12"
+    }
+  ],
+  "ai_build": {
+    "summary": "개인 추천은 GNN 을 직접 학습해 주 단위로 돌리고, 보완 상품은 이름을 밝히지 않은 LLM 으로 라벨을 뽑아 검색 · 재정렬한다 — 자체 모델에 LLM 을 얹은 혼합형",
+    "agent": {
+      "type": "대화형 에이전트가 아니라 상품 추천 시스템(개인 추천 · LLM 보완 상품 추천)",
+      "loop": "구매 이력 · 상품 속성 그래프 → GNN 주간 학습 · 추론 → MMR 다양화 · 노출 후 무반응 제외 → 화면 / 상품 설명문 → LLM 이 보완 상품 라벨과 이유 추출 → 키워드 · 부분 일치 검색 → LLM 재정렬 → 추천 목록",
+      "harness": "자체(주간 배치 파이프라인)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Oisix「あなたにおすすめ」を支える機械学習システム",
+          "url": "https://creators.oisix.co.jp/entry/2025/02/25/120858",
+          "publisher": "オイシックス",
+          "summary": "구매 이력으로 기호를 학습해 과거에 사지 않은 상품 중심으로 추천하는 개인화 기능 — 기존은 룰 기반(리타깃팅 '다시 사기'). 정기 구독자에게 주초 미리 카트에 들어가는 상품은 진짜 기호가 아니라 레이팅에서 제외. 서비스 전체 매출 향상 확인.",
+          "date": "2025-02-25"
+        },
+        {
+          "title": "LLMを用いた補完商品推薦の開発",
+          "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+          "publisher": "オイシックス",
+          "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+          "date": "2025-07-07"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GNN 추천 모델(GraphConv)",
+        "role": "사용자 · 상품 · 상품 속성 그래프로 개인별 상품 순위 산출",
+        "origin": "자체 설계 · 학습(Pointwise loss), 신상품 · 사용자 임베딩은 0 으로 두고 이웃에서 표현을 모음",
+        "kind": "own",
+        "provider": "Oisix",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Oisix「あなたにおすすめ」を支える機械学習システム",
+            "url": "https://creators.oisix.co.jp/entry/2025/02/25/120858",
+            "publisher": "オイシックス",
+            "summary": "구매 이력으로 기호를 학습해 과거에 사지 않은 상품 중심으로 추천하는 개인화 기능 — 기존은 룰 기반(리타깃팅 '다시 사기'). 정기 구독자에게 주초 미리 카트에 들어가는 상품은 진짜 기호가 아니라 레이팅에서 제외. 서비스 전체 매출 향상 확인.",
+            "date": "2025-02-25"
+          }
+        ]
+      },
+      {
+        "name": "LLM(이름 비공개)",
+        "role": "설명문에서 보완 상품 라벨 · 선택 이유 추출, 후보 상품 재정렬",
+        "origin": "어느 모델인지 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLMを用いた補完商品推薦の開発",
+            "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+            "publisher": "オイシックス",
+            "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+            "date": "2025-07-07"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "구매 주기가 주 단위면 학습 · 추론도 주간 배치로 충분하다",
+      "평점만으로 부족하면 상품명 토큰 · 가격 구간 · 온도대 같은 속성을 그래프 노드로 넣어 신상품도 권한다",
+      "모델 출력을 그대로 쓰지 말고 MMR 로 같은 구분이 몰리지 않게 하고 이미 보고 지나친 상품은 뺀다",
+      "LLM 에게 라벨과 함께 이유를 내게 해 오류 분석과 프롬프트 개선에 쓴다",
+      "재정렬은 상품 × 라벨 조합 수만큼 호출이 늘어 비용과 정확도를 저울질한다"
+    ],
+    "process": {
+      "summary": "과제 확인(수작업 병목) → 모델 설계 → 부서와 출력 검토 · 후처리 → 효과 검증 → 운영 도입 검토",
+      "kind": "식품 EC",
+      "steps": [
+        {
+          "name": "과제 확인",
+          "what": "보완 상품을 사람이 고르던 수작업이 병목이었다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMを用いた補完商品推薦の開発",
+              "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+              "publisher": "オイシックス",
+              "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+              "date": "2025-07-07"
+            }
+          ]
+        },
+        {
+          "name": "라벨 추출",
+          "what": "LLM 이 설명문에서 보완 상품 라벨과 이유를 뽑는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMを用いた補完商品推薦の開発",
+              "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+              "publisher": "オイシックス",
+              "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+              "date": "2025-07-07"
+            }
+          ]
+        },
+        {
+          "name": "검색 · 재정렬",
+          "what": "라벨로 후보를 찾고 LLM 이 관련성을 채점해 낮은 것을 뺀다",
+          "gate": "정확도와 처리 비용의 균형",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMを用いた補完商品推薦の開発",
+              "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+              "publisher": "オイシックス",
+              "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+              "date": "2025-07-07"
+            }
+          ]
+        },
+        {
+          "name": "출력 검토",
+          "what": "개인 추천 목록을 부서 · 사업부 멤버와 보며 후처리를 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Oisix「あなたにおすすめ」を支える機械学習システム",
+              "url": "https://creators.oisix.co.jp/entry/2025/02/25/120858",
+              "publisher": "オイシックス",
+              "summary": "구매 이력으로 기호를 학습해 과거에 사지 않은 상품 중심으로 추천하는 개인화 기능 — 기존은 룰 기반(리타깃팅 '다시 사기'). 정기 구독자에게 주초 미리 카트에 들어가는 상품은 진짜 기호가 아니라 레이팅에서 제외. 서비스 전체 매출 향상 확인.",
+              "date": "2025-02-25"
+            }
+          ]
+        },
+        {
+          "name": "효과 검증",
+          "what": "도입 뒤 효과를 검증한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Oisix「あなたにおすすめ」導入の軌跡と効果検証",
+              "url": "https://creators.oisix.co.jp/entry/2025/04/18/095250",
+              "publisher": "オイシックス",
+              "summary": "'あなたにおすすめ' 도입 경위와 효과 검증.",
+              "date": "2025-04-18"
+            }
+          ]
+        }
+      ],
+      "people": "데이터 과학 쪽이 모델을 짓고, 사업부 멤버가 추천 목록을 함께 보며 고칠 점을 낸다.",
+      "cadence": "개인 추천 학습 · 추론은 주 1회"
+    },
+    "money": {
+      "unit": "식품 정기 택배 판매(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "Oisix · らでぃっしゅぼーや · 大地を守る会 정기 박스와 단품으로 판다. AI 추천의 별도 가격은 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TOP｜オイシックス株式会社",
+              "url": "https://www.oisix.co.jp/",
+              "publisher": "オイシックス",
+              "summary": "オイシックス・ラ・大地 는 2026-07-01 'オイシックス株式会社' 로 사명 변경. 유기 · 특별 재배 채소 등 안전성에 배려한 식품 택배. 개인용: Oisix 본점 · 산직 주문 시장 · おいトク · 매장, らでぃっしゅぼーや, 大地を守る会. 법인용: 보육 시설 급식 서비스 · 제철 채소 노벨티 · 정기 회원 대상 광고 Ad Oisix. 뉴스: Kit Oisix 신상품. IR 페이지가 있다(상장사)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 재정렬은 상품 × 라벨 조합 수만큼 호출이 늘어 처리 비용을 따진다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMを用いた補完商品推薦の開発",
+              "url": "https://creators.oisix.co.jp/entry/2025/07/07/085622",
+              "publisher": "オイシックス",
+              "summary": "LLM 으로 함께 사면 좋은 보완 상품을 추천하는 기능 개발.",
+              "date": "2025-07-07"
+            }
+          ]
+        },
+        {
+          "text": "GNN 주간 학습 · 추론 배치 인프라",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Oisix「あなたにおすすめ」を支える機械学習システム",
+              "url": "https://creators.oisix.co.jp/entry/2025/02/25/120858",
+              "publisher": "オイシックス",
+              "summary": "구매 이력으로 기호를 학습해 과거에 사지 않은 상품 중심으로 추천하는 개인화 기능 — 기존은 룰 기반(리타깃팅 '다시 사기'). 정기 구독자에게 주초 미리 카트에 들어가는 상품은 진짜 기호가 아니라 레이팅에서 제외. 서비스 전체 매출 향상 확인.",
+              "date": "2025-02-25"
+            }
+          ]
+        }
+      ],
+      "margin": "추천은 객단가 · 정기 박스 유지로 회수한다. LLM 은 상품 수에 비례해 한 번씩 돌리는 배치라 주문 수에 비례하지 않는다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "추천 모델은 원가로 두고 장바구니 추가 상품 매출로 회수한다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "입회 직후 '정기 박스가 여기 있어요' — 2 주차 해지를 줄인 가설 검증",
+    "what": "Oisix 는 주간 정기 박스 구독으로 번다. 입회 2 주차에 떠나는 사람 절반 이상은 주문한 적이 없고, 정기 박스를 열어 본 적도 없었다. 박스가 제안돼 있다는 것을 알기 쉽게 안내하자 2 주차 해지율이 내려갔다 — 구독 매출을 지키는 데 가장 가까이 닿은 기술(분석 → 가설 → 화면 시책)이다.",
+    "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR",
+    "proof": [
+      {
+        "text": "**2 주차 해지율 3.6pt 개선(감소)**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "入会直後の解約率改善に向けた仮説検証プロセス",
+            "url": "https://creators.oisix.co.jp/entry/2025/11/26/141512",
+            "publisher": "オイシックス",
+            "date": "2025-11-26",
+            "summary": "입회 직후 해지 가설 검증 — 정기 박스가 제안돼 있음을 알기 쉽게 하자 2 주차 해지율이 3.6pt 낮아졌다."
+          }
+        ]
+      },
+      {
+        "text": "신규 사용자 페이지는 응답 1 초를 넘으면 CVR 이 **0.27(1 초 미만 = 1 기준) 줄었다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Core Web Vitalsの改善は売上に直結するのか？ データが示すCVRとの密接な関係",
+            "url": "https://creators.oisix.co.jp/entry/2025/11/07/130708",
+            "publisher": "オイシックス",
+            "date": "2025-11-07",
+            "summary": "자사 데이터로 본 LCP 와 CVR — 신규 사용자 페이지는 응답이 1 초를 넘으면 CVR 이 1 초 미만 대비 0.27 줄었다."
+          }
+        ]
+      },
+      {
+        "text": "해지 감소로 늘어난 매출 금액은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "해지자 인터뷰 · 설문으로 가설",
+        "detail": "'정기인 줄 몰랐다' · '주문 안 했는데 왔다' — 불만이 아니라 이해 부족",
+        "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR"
+      },
+      {
+        "name": "행동 로그로 가설 뒷받침",
+        "detail": "Snowflake — 2 주차 해지 최다, 그 절반 이상 미주문, 정기 박스 미열람자 다수",
+        "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR"
+      },
+      {
+        "name": "화면 안내 한 줄로 검증",
+        "detail": "정기 박스가 제안돼 있음을 알리는 안내(ClickNavigator)",
+        "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR"
+      },
+      {
+        "name": "페이지 속도를 CVR 로 환산",
+        "detail": "LCP 1 초 단위로 CVR 을 나눠 속도 개선의 값어치를 잰다",
+        "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR"
+      }
+    ],
+    "point": "새 기능이 아니라 **떠나는 사람이 무엇을 몰랐는지**를 데이터로 좁혀 한 줄로 고친 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "25 년 된 EC 를 멈추지 않고 새로 짓는다 — REBORN 제3세대(EKS · Dapr · OpenAPI)와 레거시 데드 코드 발굴",
+      "problem": "25 년 된 EC 가 복잡해져 유연 · 빠른 릴리스가 어렵다",
+      "solution": "REBORN 제3세대 — EKS · Dapr · OpenAPI · Argo CD, Pod 교체 무중단",
+      "change": "릴리스가 빨라지고 배포 때 오류가 거의 없어짐",
+      "revenue": "시책을 빨리 내 EC 매출 성장을 막지 않음",
+      "stream": "식품 정기 택배 EC(Oisix · らでぃっしゅぼーや · 大地を守る会)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "주간 정기 박스의 추천과 수요 예측 — 사지 않은 것을 권하고, 품절이 가린 수요를 반사실로 잰다",
+      "problem": "추천이 약하면 새 상품과의 만남이 적고, 수요 예측이 틀리면 품절 · 폐기가 난다",
+      "solution": "GNN 추천(미리 카트에 든 상품 제외) + 반사실로 품절이 가린 수요 평가",
+      "change": "추천으로 매출이 오른다는 확실한 반응(회사 설명, 수치 없음) · 예측 평가 정확도 ↑",
+      "revenue": "객단가 ↑ · 폐기 손실 ↓",
+      "stream": "식품 정기 택배 EC(Oisix · らでぃっしゅぼーや · 大地を守る会)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Oisix「あなたにおすすめ」導入の軌跡と効果検証",
+          "url": "https://creators.oisix.co.jp/entry/2025/04/18/095250",
+          "publisher": "オイシックス",
+          "date": "2025-04-18",
+          "summary": "\"あなたにおすすめ\" 를 시험 도입해 매출이 오른다는 확실한 반응을 얻어 전 디바이스로 넓혔고, 그 효과 검증(A/A 테스트로 집계 단위 바로잡기 · 다중 비교)을 정리."
+        }
+      ]
+    },
+    {
+      "domain": "정기 구독이 떠나지 않게 — 입회 직후 해지율과 페이지 속도(LCP) · CVR",
+      "problem": "입회 직후 정기 박스를 몰라 2 주차에 해지한다 · 느린 페이지가 전환을 깎는다",
+      "solution": "정기 박스 안내 시책 · LCP 와 CVR 상관 계측",
+      "change": "2 주차 해지율 3.6pt 감소 · 1 초 넘으면 신규 CVR 0.27 감소 확인(회사 발표)",
+      "revenue": "정기 구독 유지 → 정기 택배 매출",
+      "stream": "식품 정기 택배 EC(Oisix · らでぃっしゅぼーや · 大地を守る会)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "入会直後の解約率改善に向けた仮説検証プロセス",
+          "url": "https://creators.oisix.co.jp/entry/2025/11/26/141512",
+          "publisher": "オイシックス",
+          "date": "2025-11-26",
+          "summary": "입회 직후 해지 가설 검증 — 정기 박스가 제안돼 있음을 알기 쉽게 하자 2 주차 해지율이 3.6pt 낮아졌다."
+        },
+        {
+          "title": "Core Web Vitalsの改善は売上に直結するのか？ データが示すCVRとの密接な関係",
+          "url": "https://creators.oisix.co.jp/entry/2025/11/07/130708",
+          "publisher": "オイシックス",
+          "date": "2025-11-07",
+          "summary": "자사 데이터로 본 LCP 와 CVR — 신규 사용자 페이지는 응답이 1 초를 넘으면 CVR 이 1 초 미만 대비 0.27 줄었다."
+        }
+      ]
     }
   ]
 }

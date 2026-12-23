@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "남의 시스템이 무슨 일을 겪고 있는지 보여 주는 것이 제품인 회사",
   "business_model": "고객이 자기 인프라·애플리케이션에서 뿜어내는 **로그·지표·트레이스를 받아 저장하고 보여 준다.** FY2025 매출 **34억 3천만 달러(+28%)**. 이 사업의 성격은 두 숫자에 있다 — **순액유지율 약 120%** 이고 **고객의 54%가 제품 4개 이상**을 쓴다(1년 전 49%). 한 번 데이터를 들여보내면 그 위에 얹는 제품이 늘어난다는 뜻이고, 2025년에만 400개가 넘는 기능을 내놓은 이유가 거기 있다.\n\n앞서 판 회사들과 다른 자리가 하나 있다. **원가가 고객의 사정에 달려 있다.** 고객이 로그를 많이 뿜으면 우리 저장 비용이 오르는데, 얼마나 뿜을지는 고객이 정한다 — 그리고 사고가 났을 때 가장 많이 뿜는다. **가장 값이 필요한 순간에 가장 비싸진다.**",
   "products": [
@@ -126,7 +126,74 @@
       ],
       "features": [
         "demand-driven-ingestion"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/datadog/ingest-architecture.webp",
+          "caption": "**전: 다 받고 나중에 거른다** — 라이브 프로세스 데이터를 실시간으로 모으던 원래 구조",
+          "source": {
+            "title": "Scaling down to speed up: How we improved efficiency of live process metrics by 100x",
+            "url": "https://www.datadoghq.com/blog/engineering/scaling-process-pipeline-efficiency/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-08-12",
+            "summary": "보고 있는 것만 모으도록 바꿔 트래픽을 100배 줄인 기록."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/ingest-peak-drop.webp",
+          "caption": "**피크 볼륨** — 보고 있는 호스트만 받게 바꾼 뒤 초당 50만에서 약 5천 메시지로",
+          "source": {
+            "title": "Scaling down to speed up: How we improved efficiency of live process metrics by 100x",
+            "url": "https://www.datadoghq.com/blog/engineering/scaling-process-pipeline-efficiency/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-08-12",
+            "summary": "보고 있는 것만 모으도록 바꿔 트래픽을 100배 줄인 기록."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/ingest-scale-down.webp",
+          "caption": "**서비스 축소** — 라이브 데이터 서비스의 규모를 크게 줄였다",
+          "source": {
+            "title": "Scaling down to speed up: How we improved efficiency of live process metrics by 100x",
+            "url": "https://www.datadoghq.com/blog/engineering/scaling-process-pipeline-efficiency/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-08-12",
+            "summary": "보고 있는 것만 모으도록 바꿔 트래픽을 100배 줄인 기록."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "에이전트가 지표를 1초마다 보내되, 서버는 \"구독 중인 호스트\" 목록만 받는다",
+          "대시보드가 열린 호스트 id 를 Redis 에 TTL 로 기록(구독)",
+          "인테이크가 구독 목록에 없는 호스트 데이터를 즉시 버린다",
+          "구독 상태가 바뀌면 에이전트에 보내는 주기를 바꾼다",
+          "받은 메시지 수 · 버린 비율 대시보드"
+        ],
+        "needs": [
+          "Go",
+          "Kafka 또는 NATS",
+          "Redis",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "구독 TTL",
+          "사용자당 최대 호스트 수 — 글은 50",
+          "에이전트 쪽에서 아예 안 보낼지 서버에서 버릴지",
+          "라이브 외의 장기 지표는 따로 받을지"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "와탭랩스·제니퍼소프트·엑셈이 국내 APM·옵저버빌리티 에이전트를 판다. 대시보드 구독 여부에 따라 수집 주기를 바꾸는 방식까지 공개된 것은 아니다.",
+          "examples": [
+            "와탭랩스",
+            "제니퍼소프트",
+            "엑셈"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "저장·멀티테넌시",
@@ -195,7 +262,72 @@
       ],
       "features": [
         "husky-exactly-once"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/datadog/husky-architecture.webp",
+          "caption": "**Husky 전체 구조** — 수집 · 저장 · 질의를 한 이벤트 저장 엔진에서",
+          "source": {
+            "title": "Husky: Exactly-once ingestion and multi-tenancy at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-deep-dive/",
+            "publisher": "Datadog Engineering",
+            "date": "2023-02-22",
+            "summary": "정확히 한 번 수집과 멀티테넌시를 같은 저장 엔진에서 함께 푼 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/husky-routed-events.webp",
+          "caption": "**정해 둔 샤드로 보낸다** — Shard Router 가 이벤트를 배정된 샤드로 보내 같은 이벤트가 늘 같은 곳에서 판정된다",
+          "source": {
+            "title": "Husky: Exactly-once ingestion and multi-tenancy at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-deep-dive/",
+            "publisher": "Datadog Engineering",
+            "date": "2023-02-22",
+            "summary": "정확히 한 번 수집과 멀티테넌시를 같은 저장 엔진에서 함께 푼 과정."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/husky-shard-uniform.webp",
+          "caption": "**재균형 효과** — salt 를 바꿔 가며 샤드당 메시지 비율이 점점 고르게",
+          "source": {
+            "title": "Husky: Exactly-once ingestion and multi-tenancy at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-deep-dive/",
+            "publisher": "Datadog Engineering",
+            "date": "2023-02-22",
+            "summary": "정확히 한 번 수집과 멀티테넌시를 같은 저장 엔진에서 함께 푼 과정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "이벤트에 id 를 붙여 테넌트 + id 해시로 샤드를 정한다",
+          "샤드 배정표를 FoundationDB · etcd 에 두고 라우터가 읽는다",
+          "샤드 안에서 id 로 중복 판정(테이블 키 유니크)",
+          "salt 를 바꿔 핫 샤드를 다른 노드로 옮긴다",
+          "작은 조각 파일을 뒤에서 합치는 컴팩터"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "Kafka",
+          "FoundationDB 또는 etcd",
+          "S3 + Parquet"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "중복 판정 창의 길이",
+          "salt 변경 시 옛 샤드 데이터 처리",
+          "테넌트당 샤드 수 자동 조정 기준",
+          "작은 규모면 ClickHouse ReplacingMergeTree 로 충분한지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "와탭랩스가 SaaS 옵저버빌리티를 운영해 멀티테넌트 저장이 필요한 같은 처지지만, 샤드 배정·salt 재배치 같은 내부 구조는 공개된 글에서 찾지 못했다.",
+          "examples": [
+            "와탭랩스"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "실시간 시계열",
@@ -279,7 +411,72 @@
       ],
       "features": [
         "monocle-timeseries"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/datadog/rtdb-node.webp",
+          "caption": "**실시간 시계열 DB 노드** — 수집 파이프라인과 저장 엔진 Monocle 이 한 노드에",
+          "source": {
+            "title": "Evolving our real-time timeseries storage again: Built in Rust for performance at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/rust-timeseries-engine/",
+            "publisher": "Datadog Engineering",
+            "date": "2025",
+            "summary": "Redis 를 떠난 이유를 대가로 적은 시계열 저장 재설계."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/monocle-components.webp",
+          "caption": "**Monocle 내부** — 샤드마다 자기 LSM 트리를 단일 스레드 스케줄러 위에서 돌린다",
+          "source": {
+            "title": "Evolving our real-time timeseries storage again: Built in Rust for performance at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/rust-timeseries-engine/",
+            "publisher": "Datadog Engineering",
+            "date": "2025",
+            "summary": "Redis 를 떠난 이유를 대가로 적은 시계열 저장 재설계."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/radix-tree-buffer.webp",
+          "caption": "**공유 radix 트리 집계 버퍼** — 워커마다 배열을 드는 대신 트리를 나눠 써 메모리를 줄인다",
+          "source": {
+            "title": "Evolving our real-time timeseries storage again: Built in Rust for performance at scale",
+            "url": "https://www.datadoghq.com/blog/engineering/rust-timeseries-engine/",
+            "publisher": "Datadog Engineering",
+            "date": "2025",
+            "summary": "Redis 를 떠난 이유를 대가로 적은 시계열 저장 재설계."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "시계열 키 해시로 샤드를 정하고 샤드마다 스레드 하나",
+          "샤드 memtable → 일정 크기면 디스크 파일(LSM)",
+          "겹침을 허용하고 주기적으로 몰아서 합치는 컴팩션",
+          "최근 시간 창의 점을 시계열 단위 LRU 캐시에",
+          "메모리 · 동시 질의 한도를 넘으면 즉시 거절"
+        ],
+        "needs": [
+          "Rust",
+          "tokio 또는 단일 스레드 런타임",
+          "RocksDB (처음엔 직접 LSM 대신)",
+          "DDSketch"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "직접 LSM 을 짤지 RocksDB 를 쓸지",
+          "컴팩션 계층 수",
+          "캐시 시간 창",
+          "질의 비용 추정 방법"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "마크베이스가 국산 시계열 DBMS 를 만들고 LS ELECTRIC 과 산업제어용 초고속 시계열 DBMS 를 함께 개발한다. 산업 IoT 용이라 SaaS 모니터링의 시계열별 샤드 구조와는 대상이 다르다.",
+          "examples": [
+            "마크베이스"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "질의·대시보드",
@@ -363,7 +560,83 @@
       ],
       "features": [
         "husky-query-engine"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/datadog/query-planner.webp",
+          "caption": "**플래너** — 일주일짜리 질의를 시간 조각으로 쪼개 병렬로 돌린다",
+          "source": {
+            "title": "Inside Husky's query engine: Real-time access to 100 trillion events",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-query-architecture/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-10-01",
+            "summary": "질의의 96.6%가 실제 데이터를 안 읽고 끝나게 만든 4단 구조와 셔플 샤딩."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/query-result-cache.webp",
+          "caption": "**결과 캐시 적중률** — 위젯 · 모니터가 같은 질의를 반복해서 조각 단위 캐시가 잘 맞는다",
+          "source": {
+            "title": "Inside Husky's query engine: Real-time access to 100 trillion events",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-query-architecture/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-10-01",
+            "summary": "질의의 96.6%가 실제 데이터를 안 읽고 끝나게 만든 4단 구조와 셔플 샤딩."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/query-pruning-sankey.webp",
+          "caption": "**읽기 전에 걸러 낸다** — 1,000개 조각 중 대부분이 실제로 읽히기 전에 빠진다",
+          "source": {
+            "title": "Inside Husky's query engine: Real-time access to 100 trillion events",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-query-architecture/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-10-01",
+            "summary": "질의의 96.6%가 실제 데이터를 안 읽고 끝나게 만든 4단 구조와 셔플 샤딩."
+          }
+        },
+        {
+          "src": "/reveng/img/datadog/query-shuffle-sharding.webp",
+          "caption": "**셔플 샤딩** — 테넌트마다 리더 부분집합을 겹치게 배정해 한 테넌트가 전체를 막지 못한다",
+          "source": {
+            "title": "Inside Husky's query engine: Real-time access to 100 trillion events",
+            "url": "https://www.datadoghq.com/blog/engineering/husky-query-architecture/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-10-01",
+            "summary": "질의의 96.6%가 실제 데이터를 안 읽고 끝나게 만든 4단 구조와 셔플 샤딩."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "질의를 시간 조각으로 쪼개는 플래너",
+          "조각 메타데이터(최소 · 최대값)로 안 읽을 조각을 거른다",
+          "조각 단위 결과 캐시 — 데이터가 불변이라 무효화 없음",
+          "테넌트마다 리더 부분집합을 주는 셔플 샤딩",
+          "부분 결과를 먼저 흘려보내는 스트리밍 응답"
+        ],
+        "needs": [
+          "Go",
+          "S3 + Parquet",
+          "Redis (결과 캐시)",
+          "DuckDB 또는 DataFusion"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "조각 크기(시간 단위)",
+          "테넌트당 리더 수",
+          "캐시 키 설계",
+          "텍스트 검색의 n-gram 길이"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "와탭랩스 등 국내 모니터링 제품에 대시보드가 있지만, 시간 조각 플래너·조각 결과 캐시·셔플 샤딩 같은 질의 계층 설계를 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "와탭랩스"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2355,6 +2628,55 @@
       "publisher": "Datadog Engineering",
       "date": "2025-10-01",
       "summary": "질의의 96.6%가 실제 데이터를 안 읽고 끝나게 만든 4단 구조와 셔플 샤딩."
+    },
+    {
+      "title": "Bits Investigation (Bits AI SRE)",
+      "url": "https://www.datadoghq.com/product/ai/bits-ai-sre/",
+      "publisher": "Datadog",
+      "date": "2026-12-23",
+      "summary": "알림이 울리면 곧바로 스스로 조사해 몇 분 안에 근본 원인을 짚는 SRE 에이전트. 원인 후보를 병렬로 살피고 코드 수정을 제안하며 조사마다 배운다. 외부 AI 제공사에는 데이터를 보관하지 않는 조건(zero data retention)을 건다."
+    },
+    {
+      "title": "Bits AI (docs)",
+      "url": "https://docs.datadoghq.com/bits_ai/",
+      "publisher": "Datadog Docs",
+      "date": "2026-12-23",
+      "summary": "Bits 는 개발·보안·운영 업무를 돕고 첫 당번으로 스스로 움직일 수 있다. Autonomous Ops 는 정한 범위를 지켜보다 문제가 나면 분류하고 다음 조치를 권하거나 가드레일 안에서 직접 고친다. Bits Investigation·Code·Security Analyst·Chat·Detection·Remediation 과 Agent Builder 가 있다."
+    },
+    {
+      "title": "Introducing Bits Investigation, your AI on-call teammate",
+      "url": "https://www.datadoghq.com/blog/bits-ai-sre/",
+      "publisher": "Datadog Blog",
+      "date": "2025-06-10",
+      "summary": "Bits Investigation 정식 출시. 프롬프트 없이 알림에서 바로 조사를 시작하고, 지난 알림의 기억으로 패턴을 알아보며, 사람이 틀린 곳을 고치거나 맞은 곳을 강화하면 다음 조사에 반영한다. Slack 으로 결과를 알리고 대화로 추가 분석을 요청할 수 있다."
+    },
+    {
+      "title": "Introducing Toto: A state-of-the-art time series foundation model by Datadog",
+      "url": "https://www.datadoghq.com/blog/datadog-time-series-foundation-model/",
+      "publisher": "Datadog Blog",
+      "date": "2024-07-11",
+      "summary": "관측 데이터에 맞춘 시계열 예측 기반 모델 Toto 를 직접 만들었다. 약 1조 개 데이터 점(익명화한 지표 7,500억 개 포함)으로 학습했고, 공개 벤치마크와 자체 관측 벤치마크에서 다른 영샷 모델을 앞섰다고 밝힌다. Watchdog 와 Bits AI 의 이상 탐지·예측을 개선하는 데 쓴다."
+    },
+    {
+      "title": "How to use AI tools more effectively: Tips from Datadog engineers",
+      "url": "https://www.datadoghq.com/blog/how-to-use-ai-more-effectively/",
+      "publisher": "Datadog Blog",
+      "date": "2025-08-19",
+      "summary": "Datadog 개발자들이 코딩 에이전트를 쓰는 요령. 문제·원하는 실행·문제의 경계를 먼저 분명히 적고, 구현 전에 계획 단계를 두며, MCP 서버로 에이전트를 사내 도구에 잇고, 답보다 푸는 방법을 묻는 데 AI 를 쓴다."
+    },
+    {
+      "title": "Datadog Pricing — AI Credits",
+      "url": "https://www.datadoghq.com/pricing/?product=ai-credits",
+      "publisher": "Datadog",
+      "date": "2026-12-23",
+      "summary": "AI Credits 는 500크레딧당 월 500달러부터(연간 청구), 온디맨드는 크레딧당 1.30달러. 기능별 예상 소모: 자율 조사 약 2.5, 코드 수정 약 5, 채팅 메시지 약 0.5, 에이전트 실행 약 1, 테스트 생성 약 7, DB 최적화 약 0.3 크레딧."
+    },
+    {
+      "title": "AI Credits (docs)",
+      "url": "https://docs.datadoghq.com/account_management/billing/ai_credits/",
+      "publisher": "Datadog Docs",
+      "date": "2026-12-23",
+      "summary": "Datadog 의 AI 제품은 AI Credit 으로 계량·청구한다. Bits Chat·Investigation·Code·Agent Builder·Database Optimization·Remediation 이 크레딧을 쓴다. 매월 1일 초기화되고 약정 크레딧은 이월되지 않는다. Turbo 모드 응답은 크레딧을 최대 두 배 쓴다."
     }
   ],
   "domain": "datadoghq.com",
@@ -2401,5 +2723,326 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "보고 있는 것만 모은다 — 수요 기반 수집",
+    "what": "지금 누군가의 화면에 떠 있는 호스트만 Kafka 로 1초마다 알리고, 인테이크가 그 호스트의 라이브 프로세스 데이터만 받아 들어오는 자리에서 거른다. 고객이 뿜는 양이 곧 원가가 되는 사업이라, 받지 않아도 되는 것을 안 받는 기술이 매출총이익에 가장 가깝다.",
+    "domain": "수집 (ingestion)",
+    "proof": [
+      {
+        "text": "피크 트래픽이 초당 **50만 → 약 5천 메시지**, 약 **100배** 감소",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling down to speed up: How we improved efficiency of live process metrics by 100x",
+            "url": "https://www.datadoghq.com/blog/engineering/scaling-process-pipeline-efficiency/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-08-12",
+            "summary": "보고 있는 것만 모으도록 바꿔 트래픽을 100배 줄인 기록."
+          }
+        ]
+      },
+      {
+        "text": "라이브 데이터 서버 메모리 **85%** · CPU **33%** 감소, 인프라 **98%** 축소(600코어 · 1TiB 이상 회수)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling down to speed up: How we improved efficiency of live process metrics by 100x",
+            "url": "https://www.datadoghq.com/blog/engineering/scaling-process-pipeline-efficiency/",
+            "publisher": "Datadog Engineering",
+            "date": "2025-08-12",
+            "summary": "보고 있는 것만 모으도록 바꿔 트래픽을 100배 줄인 기록."
+          }
+        ]
+      },
+      {
+        "text": "이 절감이 매출총이익률을 **얼마나** 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "화면에 뜬 호스트를 구독으로 알린다",
+        "detail": "사용자당 최대 50대, 1초마다 Kafka 로 (host subscription)",
+        "domain": "수집 (ingestion)"
+      },
+      {
+        "name": "인테이크에서 거른다",
+        "detail": "라이브 데이터 서버까지 보내고 거르던 것을 들어오는 자리에서",
+        "domain": "수집 (ingestion)"
+      },
+      {
+        "name": "파이프라인마다 짧게 사는 전용 클러스터",
+        "detail": "잡의 성격에 맞는 인스턴스, 3시간 수명",
+        "domain": "수집 (ingestion)"
+      },
+      {
+        "name": "잡을 세로 · 가로로 쪼개고 S3 체크포인트",
+        "detail": "14시간 롤업 하나를 1시간 미만 여러 개로 — 스팟이 죽어도 덜 잃는다",
+        "domain": "수집 (ingestion)"
+      }
+    ],
+    "point": "더 빨리 처리하는 대신 **아무도 안 보는 데이터를 처음부터 안 받는** 쪽으로 문제를 바꾼 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "수집 (ingestion)",
+      "problem": "고객이 뿜는 라이브 데이터를 다 받으면 원가가 고객 사정에 끌려간다",
+      "solution": "수요 기반 수집 + 인테이크 필터링",
+      "change": "트래픽 약 100배 감소 · 인프라 98% 축소",
+      "revenue": "매출총이익 ↑",
+      "stream": "사용량 기반 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "저장·멀티테넌시",
+      "problem": "중복 없이 받고 테넌트끼리 서로 느리게 만들지 않아야 한다",
+      "solution": "Husky — 정해 둔 샤드로 보내 자기 테이블로 중복 판정, salt 를 넣은 일관 해싱 재균형",
+      "change": "샤드당 메시지 비율이 시간이 갈수록 고르게",
+      "revenue": "로그 · 이벤트 제품을 한 엔진에 얹어 교차 판매",
+      "stream": "제품 교차 판매",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "실시간 시계열",
+      "problem": "실시간 지표 저장을 다섯 번 갈아엎을 만큼 규모가 커졌다",
+      "solution": "Rust LSM 엔진 Monocle · 공유 radix 트리 집계 버퍼 · 비용 스케줄러",
+      "change": "집계 처리량 약 70% 상승 · 워커당 배열이면 2,100 GiB 이던 메모리를 자릿수 단위로 축소",
+      "revenue": "지표 원가 ↓",
+      "stream": "사용량 기반 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "질의·대시보드",
+      "problem": "대시보드 · 모니터가 같은 질의를 반복하고 한 테넌트의 비싼 질의가 남을 느리게 한다",
+      "solution": "4단 분리 · 조각 단위 결과 캐시 · 셔플 샤딩 · 존맵 프루닝",
+      "change": "결과 캐시 적중률 80% · 질의의 96.6% 가 실제 데이터를 안 읽고 끝남",
+      "revenue": "질의 원가 ↓ · 여러 제품을 한 화면에서",
+      "stream": "제품 교차 판매",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "시계열 모델 Toto 는 직접 만들고, Bits 에이전트는 이름을 밝히지 않은 외부 AI 제공사 모델 위에 자기 관측 데이터를 얹는다 — 혼합형",
+    "agent": {
+      "type": "자율 SRE·운영 에이전트(Bits AI — Investigation·Code·Chat·Remediation 등)",
+      "loop": "알림 발생 → 프롬프트 없이 조사 시작 → 지표·로그·트레이스를 병렬로 대조 → 근본 원인과 영향 요약 → 코드 수정·조치 제안(가드레일 안에서 실행) → 사람 피드백을 기억해 다음 조사에 반영",
+      "harness": "자체(Bits Agent Builder·Autonomous Ops, Datadog MCP Server 제공)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Bits Investigation (Bits AI SRE)",
+          "url": "https://www.datadoghq.com/product/ai/bits-ai-sre/",
+          "publisher": "Datadog",
+          "date": "2026-12-23",
+          "summary": "알림이 울리면 곧바로 스스로 조사해 몇 분 안에 근본 원인을 짚는 SRE 에이전트. 원인 후보를 병렬로 살피고 코드 수정을 제안하며 조사마다 배운다. 외부 AI 제공사에는 데이터를 보관하지 않는 조건(zero data retention)을 건다."
+        },
+        {
+          "title": "Bits AI (docs)",
+          "url": "https://docs.datadoghq.com/bits_ai/",
+          "publisher": "Datadog Docs",
+          "date": "2026-12-23",
+          "summary": "Bits 는 개발·보안·운영 업무를 돕고 첫 당번으로 스스로 움직일 수 있다. Autonomous Ops 는 정한 범위를 지켜보다 문제가 나면 분류하고 다음 조치를 권하거나 가드레일 안에서 직접 고친다. Bits Investigation·Code·Security Analyst·Chat·Detection·Remediation 과 Agent Builder 가 있다."
+        },
+        {
+          "title": "Introducing Bits Investigation, your AI on-call teammate",
+          "url": "https://www.datadoghq.com/blog/bits-ai-sre/",
+          "publisher": "Datadog Blog",
+          "date": "2025-06-10",
+          "summary": "Bits Investigation 정식 출시. 프롬프트 없이 알림에서 바로 조사를 시작하고, 지난 알림의 기억으로 패턴을 알아보며, 사람이 틀린 곳을 고치거나 맞은 곳을 강화하면 다음 조사에 반영한다. Slack 으로 결과를 알리고 대화로 추가 분석을 요청할 수 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Toto (Time Series Optimized Transformer for Observability)",
+        "role": "시계열 예측·이상 탐지 — Watchdog·Bits AI 개선",
+        "origin": "자체 학습(약 1조 데이터 점)",
+        "kind": "own",
+        "provider": "Datadog",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Toto: A state-of-the-art time series foundation model by Datadog",
+            "url": "https://www.datadoghq.com/blog/datadog-time-series-foundation-model/",
+            "publisher": "Datadog Blog",
+            "date": "2024-07-11",
+            "summary": "관측 데이터에 맞춘 시계열 예측 기반 모델 Toto 를 직접 만들었다. 약 1조 개 데이터 점(익명화한 지표 7,500억 개 포함)으로 학습했고, 공개 벤치마크와 자체 관측 벤치마크에서 다른 영샷 모델을 앞섰다고 밝힌다. Watchdog 와 Bits AI 의 이상 탐지·예측을 개선하는 데 쓴다."
+          }
+        ]
+      },
+      {
+        "name": "Bits AI 의 언어 모델",
+        "role": "조사 추론·대화·코드 수정",
+        "origin": "외부 AI 서비스 제공사(이름 비공개, 데이터 미보관 조건)",
+        "kind": "external",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Bits Investigation (Bits AI SRE)",
+            "url": "https://www.datadoghq.com/product/ai/bits-ai-sre/",
+            "publisher": "Datadog",
+            "date": "2026-12-23",
+            "summary": "알림이 울리면 곧바로 스스로 조사해 몇 분 안에 근본 원인을 짚는 SRE 에이전트. 원인 후보를 병렬로 살피고 코드 수정을 제안하며 조사마다 배운다. 외부 AI 제공사에는 데이터를 보관하지 않는 조건(zero data retention)을 건다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트보다 데이터가 먼저다 — 실제 장애 수천 건으로 조사 능력을 시험한다",
+      "지표 예측처럼 구조화된 일은 범용 LLM 대신 전용 기반 모델을 직접 학습한다",
+      "조치는 사용자가 정한 가드레일 안에서만 실행하고 모든 실행 기록을 남긴다",
+      "사람이 고친 판단을 기억으로 쌓아 다음 조사에 쓴다"
+    ],
+    "process": {
+      "summary": "문제와 원하는 실행·경계를 먼저 적고 → 구현 전에 계획 단계를 두고 → MCP 로 에이전트를 사내 도구에 잇고 → 답보다 푸는 방법을 묻는다",
+      "kind": "플랫폼",
+      "steps": [
+        {
+          "name": "문제 정의",
+          "what": "문제, 원하는 실행 방식, 필요한 도메인 지식·참고 자료를 먼저 적어 준다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to use AI tools more effectively: Tips from Datadog engineers",
+              "url": "https://www.datadoghq.com/blog/how-to-use-ai-more-effectively/",
+              "publisher": "Datadog Blog",
+              "date": "2025-08-19",
+              "summary": "Datadog 개발자들이 코딩 에이전트를 쓰는 요령. 문제·원하는 실행·문제의 경계를 먼저 분명히 적고, 구현 전에 계획 단계를 두며, MCP 서버로 에이전트를 사내 도구에 잇고, 답보다 푸는 방법을 묻는 데 AI 를 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "계획",
+          "what": "구현 전에 에이전트와 계획 단계를 둬서 고치는 시간을 줄인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to use AI tools more effectively: Tips from Datadog engineers",
+              "url": "https://www.datadoghq.com/blog/how-to-use-ai-more-effectively/",
+              "publisher": "Datadog Blog",
+              "date": "2025-08-19",
+              "summary": "Datadog 개발자들이 코딩 에이전트를 쓰는 요령. 문제·원하는 실행·문제의 경계를 먼저 분명히 적고, 구현 전에 계획 단계를 두며, MCP 서버로 에이전트를 사내 도구에 잇고, 답보다 푸는 방법을 묻는 데 AI 를 쓴다."
+            }
+          ],
+          "gate": "계획이 맞는지 사람이 본 뒤 구현으로"
+        },
+        {
+          "name": "도구 연결",
+          "what": "AI 클라이언트를 MCP 서버에 이어 사내 스택의 도구에 접근하게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to use AI tools more effectively: Tips from Datadog engineers",
+              "url": "https://www.datadoghq.com/blog/how-to-use-ai-more-effectively/",
+              "publisher": "Datadog Blog",
+              "date": "2025-08-19",
+              "summary": "Datadog 개발자들이 코딩 에이전트를 쓰는 요령. 문제·원하는 실행·문제의 경계를 먼저 분명히 적고, 구현 전에 계획 단계를 두며, MCP 서버로 에이전트를 사내 도구에 잇고, 답보다 푸는 방법을 묻는 데 AI 를 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "관점 넓히기",
+          "what": "정답을 시키기보다 어떻게 풀어야 하는지를 묻는 데 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to use AI tools more effectively: Tips from Datadog engineers",
+              "url": "https://www.datadoghq.com/blog/how-to-use-ai-more-effectively/",
+              "publisher": "Datadog Blog",
+              "date": "2025-08-19",
+              "summary": "Datadog 개발자들이 코딩 에이전트를 쓰는 요령. 문제·원하는 실행·문제의 경계를 먼저 분명히 적고, 구현 전에 계획 단계를 두며, MCP 서버로 에이전트를 사내 도구에 잇고, 답보다 푸는 방법을 묻는 데 AI 를 쓴다."
+            }
+          ]
+        }
+      ],
+      "people": "사람이 문제를 정의하고 계획을 확인하며, 에이전트가 구현과 조사를 맡는다(개발자 팁 글 기준)."
+    },
+    "money": {
+      "unit": "AI Credit(작업량 단위) — 기존 사용량 구독과 따로 청구",
+      "price": [
+        {
+          "text": "AI Credits 500크레딧당 월 500달러부터(연간 청구), 온디맨드는 크레딧당 1.30달러.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Datadog Pricing — AI Credits",
+              "url": "https://www.datadoghq.com/pricing/?product=ai-credits",
+              "publisher": "Datadog",
+              "date": "2026-12-23",
+              "summary": "AI Credits 는 500크레딧당 월 500달러부터(연간 청구), 온디맨드는 크레딧당 1.30달러. 기능별 예상 소모: 자율 조사 약 2.5, 코드 수정 약 5, 채팅 메시지 약 0.5, 에이전트 실행 약 1, 테스트 생성 약 7, DB 최적화 약 0.3 크레딧."
+            }
+          ]
+        },
+        {
+          "text": "예상 소모: 자율 조사 약 2.5, 코드 수정 약 5, 채팅 메시지 약 0.5, 에이전트 실행 약 1, 테스트 생성 약 7 크레딧. Turbo 모드는 최대 두 배.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Datadog Pricing — AI Credits",
+              "url": "https://www.datadoghq.com/pricing/?product=ai-credits",
+              "publisher": "Datadog",
+              "date": "2026-12-23",
+              "summary": "AI Credits 는 500크레딧당 월 500달러부터(연간 청구), 온디맨드는 크레딧당 1.30달러. 기능별 예상 소모: 자율 조사 약 2.5, 코드 수정 약 5, 채팅 메시지 약 0.5, 에이전트 실행 약 1, 테스트 생성 약 7, DB 최적화 약 0.3 크레딧."
+            },
+            {
+              "title": "AI Credits (docs)",
+              "url": "https://docs.datadoghq.com/account_management/billing/ai_credits/",
+              "publisher": "Datadog Docs",
+              "date": "2026-12-23",
+              "summary": "Datadog 의 AI 제품은 AI Credit 으로 계량·청구한다. Bits Chat·Investigation·Code·Agent Builder·Database Optimization·Remediation 이 크레딧을 쓴다. 매월 1일 초기화되고 약정 크레딧은 이월되지 않는다. Turbo 모드 응답은 크레딧을 최대 두 배 쓴다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 AI 제공사 모델 추론 비용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Bits Investigation (Bits AI SRE)",
+              "url": "https://www.datadoghq.com/product/ai/bits-ai-sre/",
+              "publisher": "Datadog",
+              "date": "2026-12-23",
+              "summary": "알림이 울리면 곧바로 스스로 조사해 몇 분 안에 근본 원인을 짚는 SRE 에이전트. 원인 후보를 병렬로 살피고 코드 수정을 제안하며 조사마다 배운다. 외부 AI 제공사에는 데이터를 보관하지 않는 조건(zero data retention)을 건다."
+            }
+          ]
+        },
+        {
+          "text": "Toto 학습에 든 자체 연산(약 1조 데이터 점)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing Toto: A state-of-the-art time series foundation model by Datadog",
+              "url": "https://www.datadoghq.com/blog/datadog-time-series-foundation-model/",
+              "publisher": "Datadog Blog",
+              "date": "2024-07-11",
+              "summary": "관측 데이터에 맞춘 시계열 예측 기반 모델 Toto 를 직접 만들었다. 약 1조 개 데이터 점(익명화한 지표 7,500억 개 포함)으로 학습했고, 공개 벤치마크와 자체 관측 벤치마크에서 다른 영샷 모델을 앞섰다고 밝힌다. Watchdog 와 Bits AI 의 이상 탐지·예측을 개선하는 데 쓴다."
+            }
+          ]
+        }
+      ],
+      "margin": "LLM 원가가 작업 복잡도에 따라 출렁이므로 크레딧이라는 중간 단위로 받고, 약정 크레딧은 이월하지 않아 쓰지 않은 몫이 남는다. 외부 모델 원가는 공개되지 않았다.",
+      "calc": [
+        {
+          "text": "약정 단가는 크레딧당 1달러(500달러/500), 온디맨드는 1.30달러 — 자율 조사 1건(약 2.5크레딧)은 약 2.5~3.25달러, 코드 수정 1건(약 5크레딧)은 약 5~6.5달러.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Datadog Pricing — AI Credits",
+              "url": "https://www.datadoghq.com/pricing/?product=ai-credits",
+              "publisher": "Datadog",
+              "date": "2026-12-23",
+              "summary": "AI Credits 는 500크레딧당 월 500달러부터(연간 청구), 온디맨드는 크레딧당 1.30달러. 기능별 예상 소모: 자율 조사 약 2.5, 코드 수정 약 5, 채팅 메시지 약 0.5, 에이전트 실행 약 1, 테스트 생성 약 7, DB 최적화 약 0.3 크레딧."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "에이전트 작업은 토큰이 아니라 작업 종류별 예상 크레딧으로 보여 줘야 고객이 예산을 세운다"
+      ]
+    }
+  }
 }

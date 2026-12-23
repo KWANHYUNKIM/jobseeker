@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "vercel.com",
   "one_liner": "프런트엔드를 배포하던 회사가 에이전트가 코드를 돌리는 자리를 판다",
   "business_model": "쓴 만큼 내는 호스팅과 구독을 섞어 판다. Hobby 는 무료, Pro 는 사용자당 월 20달러, 엔터프라이즈는 커스텀이다. 매출은 컴퓨트와 대역폭과 엣지 요청, 그리고 Blob 저장이나 Analytics 같은 부가에서 나온다. 2026년 2월 ARR 3억 4,000만 달러로 2025년 말 3억 500만에서 전년 대비 86% 자랐다. 2025년 9월 시리즈 F 로 3억 달러를 기업가치 93억 달러에 조달해 누적 8억 6,300만 달러가 됐다. 고객에 OpenAI 와 Under Armour 와 Perplexity 가 있다. **유통의 뿌리가 오픈소스다.** Next.js 주간 다운로드가 2억 회이고 31만 9,000개 넘는 회사가 쓴다. Amazon 과 IBM, McDonald's, Bank of America, Siemens 가 그 안에 있다. AI SDK 도 주간 300만 회다. 전략이 프런트엔드 클라우드에서 AI 클라우드로 옮겨 갔다. v0 하나가 ARR 약 4,200만 달러로 전체의 21% 안팎이고, 2026년 8~9월 엔지니어링 글 열 편 중 넷이 에이전트 실행과 자격증명 이야기다(재구성).",
@@ -110,7 +110,46 @@
       ],
       "features": [
         "cache-holding-what-cannot-be-lost"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vercel/build-db-shadow.webp",
+          "caption": "**섀도 이중 쓰기 대시보드** — 4시간 동안 Redis 와 DynamoDB 가 받은 쓰기 수를 나란히 놓고 일치율 99.998% 를 본다",
+          "source": {
+            "title": "How we migrated the database behind every Vercel build",
+            "url": "https://vercel.com/blog/how-we-migrated-the-database-behind-every-vercel-build",
+            "publisher": "Vercel",
+            "date": "2026-08-11",
+            "summary": "웜풀의 상태(컨테이너 인증 토큰·상태·배포 청구 매핑)를 Redis 에 두고 있었는데 그 상태가 부채가 됐다 — 잃으면 인증도 청구도 무너진다. DynamoDB 로 옮겨 내구성을 얻었지만 P95 확인 시간이 1.29ms 에서 5.13ms 로, P90 에서는 약 17배 나빠졌다. 지연 비율을 하드코딩하는 배치 방식은 저장소 속도에 대한 적히지 않은 의존을 하나 더 만들어 버렸고, 대신 공급 호출을 동시에 돌려 각 웜풀이 앞의 것을 기다리지 않게 했다. 다섯 단계 피처 플래그로 옮겼고 2026년 4월에 끝냈다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 저장소(Redis)와 새 저장소(DynamoDB · PostgreSQL)에 같이 쓰는 래퍼",
+          "피처 플래그 다섯 단계: 옛 전용 → 이중 쓰기 → 섀도 읽기 → 새 주 → 새 전용",
+          "섀도 읽기 때 두 답을 비교해 불일치를 로그 · 지표로",
+          "일치율 · 지연 대시보드를 보고 단계를 올리기"
+        ],
+        "needs": [
+          "Redis",
+          "DynamoDB 또는 PostgreSQL",
+          "피처 플래그(LaunchDarkly · Unleash 또는 환경 변수)",
+          "Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "이중 쓰기·섀도 읽기로 Redis 를 DynamoDB·PostgreSQL 로 옮긴 국내 회사 공개 사례를 검색어를 바꿔 찾았지만, 스트랭글러 피그 같은 일반 해설 개인 글만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "다음 단계로 넘어갈 일치율 기준",
+          "불일치가 나면 어느 쪽을 정답으로 볼지",
+          "웜풀 공급을 동시 호출로 바꿀 때 동시성 한도"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트를 안전하게 실행한다",
@@ -194,7 +233,49 @@
       ],
       "features": [
         "contain-the-consequences-not-the-process"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vercel/sandbox-network-boundary.webp",
+          "caption": "**네트워크 경계를 microVM 밖에** — 워크로드의 DNS · 나가는 트래픽을 호스트의 방화벽 · 도메인 정책이 거른다",
+          "source": {
+            "title": "A sandbox without a network boundary is only half a sandbox",
+            "url": "https://vercel.com/blog/a-sandbox-without-a-network-boundary-is-only-half-a-sandbox",
+            "publisher": "Vercel",
+            "date": "2026-08-11",
+            "summary": "microVM 은 코드가 호스트나 다른 워크로드에 닿는 것을 막지만, 데이터를 빼내거나 내부 서비스를 탐지하거나 환경 안의 자격증명을 쓰는 것은 막지 못한다. 격리는 이그레스 통제 없이는 프로세스를 가둘 뿐 그 결과는 가두지 못한다. microVM 바깥의 호스트 기반 방화벽이 아웃바운드 TCP·DNS 를 투명하게 리디렉션하고 TLS 핸드셰이크의 SNI 로 도메인 정책을 강제하며, 자격증명 주입과 요청 검사를 위해 TLS 를 선택적으로 종료한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Firecracker 또는 gVisor 로 코드 실행 샌드박스",
+          "샌드박스의 나가는 TCP · DNS 를 호스트 프록시로 돌리기",
+          "프록시가 TLS ClientHello 의 SNI 로 허용 도메인만 통과",
+          "CIDR 허용 목록",
+          "외부 API 토큰은 실행 때 짧은 수명으로 발급해 주입"
+        ],
+        "needs": [
+          "Firecracker 또는 gVisor",
+          "iptables / nftables",
+          "Envoy 또는 자체 SNI 프록시",
+          "OIDC"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "래블업이 PC 에서 AI 에이전트를 실행하는 '에이아이고 2.0'을 냈고, 국내 언론도 클라우드 빅3·아카마이의 에이전트 샌드박스를 다룬다. SNI 기반 송신 허용 목록과 토큰 주입까지 갖춘 국내 에이전트 실행 샌드박스는 찾지 못했다.",
+          "examples": [
+            "래블업 에이아이고"
+          ]
+        },
+        "decide": [
+          "TLS 를 언제 종료해 요청 본문까지 볼지",
+          "정책 갱신을 재시작 없이 하는 방법",
+          "허용 도메인 기본값"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "컴퓨트를 어떤 모양으로든",
@@ -270,7 +351,82 @@
       ],
       "features": [
         "scale-to-one-not-zero"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vercel/fluid-cold-starts.webp",
+          "caption": "**콜드 스타트를 다섯 방향에서** — scale to one · Fluid · 예측 스케일링 · 바이트코드 캐시 · 롤링 릴리스",
+          "source": {
+            "title": "Scale to one: How Fluid solves cold starts",
+            "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+            "publisher": "Vercel",
+            "date": "2025-09-18",
+            "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/fluid-concurrency.webp",
+          "caption": "**전: 요청마다 인스턴스** — 기존 서버리스는 셋을 띄우고, Fluid 는 하나가 겹쳐 받는다",
+          "source": {
+            "title": "Scale to one: How Fluid solves cold starts",
+            "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+            "publisher": "Vercel",
+            "date": "2025-09-18",
+            "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/fluid-improvement.webp",
+          "caption": "**후: 앱 크기별 개선** — TTFB 12~27%, 청구 실행 시간 48~58% 감소",
+          "source": {
+            "title": "Scale to one: How Fluid solves cold starts",
+            "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+            "publisher": "Vercel",
+            "date": "2025-09-18",
+            "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/fluid-rolling-release.webp",
+          "caption": "**롤링 릴리스** — 한 번에 넘기면 새 인스턴스가 몰려 뜨고, 단계로 넘기면 고르게 데운다",
+          "source": {
+            "title": "Scale to one: How Fluid solves cold starts",
+            "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+            "publisher": "Vercel",
+            "date": "2025-09-18",
+            "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Node 함수 서버 하나가 여러 요청을 동시에 받게(이벤트 루프 그대로)",
+          "트래픽이 없어도 인스턴스 1개를 남기는 오토스케일 하한",
+          "요청마다 CPU 실사용 시간(process.cpuUsage)을 재서 기록",
+          "CPU 시간 + 메모리 · 시간으로 청구서 계산",
+          "새 버전은 트래픽 비율을 단계로 올려 배포"
+        ],
+        "needs": [
+          "Node.js",
+          "Kubernetes(HPA min=1) 또는 Fly.io Machines",
+          "Prometheus",
+          "Stripe"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "클라우드타입이 개발자용 구독형 PaaS 로 앱 배포를 제공하며 더벤처스 투자를 받았고, 바이브 코딩 앱 배포용 'Ale AI'도 냈다. CPU 실사용 시간 과금(Fluid compute)까지 같은지는 확인하지 못했다.",
+          "examples": [
+            "클라우드타입"
+          ]
+        },
+        "decide": [
+          "인스턴스당 동시 요청 상한",
+          "살려 둔 1개 값을 누가 내는지",
+          "CPU 시간 단가와 메모리 단가"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "요청마다 알맞은 길을 찾는다",
@@ -309,7 +465,83 @@
       ],
       "features": [
         "shard-size-set-by-production"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vercel/cdn-request-path.webp",
+          "caption": "**전 · 후 요청 경로** — 경로마다 HEAD 다음 GET 을 하던 것을 샤드 GET 한 번 + 색인 조회로",
+          "source": {
+            "title": "How we cut CDN metadata lookup latency by 91%",
+            "url": "https://vercel.com/blog/how-we-cut-cdn-metadata-lookup-latency-by-91-percent",
+            "publisher": "Vercel Blog",
+            "date": "2026-09-10",
+            "summary": "모든 요청이 CDN 을 지나고 CDN 은 초당 평균 8천만 개 넘는 라우팅 명령을 실행한다. 요청 경로가 프레임워크 라우팅 규칙으로 여러 대상 경로에 대응하고(/blog/[slug], .rsc 등), 블룸 필터가 없는 경로를 거른 뒤 남은 경로는 정확한 메타데이터 조회가 필요하다. 전에는 대상 경로마다 객체 하나로 저장해 따로 가져와 캐시했다 — 큰 배포는 경로가 수십만 개이고 배포마다 새 캐시 키가 생겨 경로마다 첫 조회가 미스였다(종속된 HEAD 와 GET). 여러 경로를 크기 제한된 샤드로 묶어 한 번 가져오면 여러 경로가 데워지게 했다. 샤드는 정렬된 키·값을 번갈아 쓴 JSONL 에 인라인 색인(고정폭 Base64 포인터 — 제자리 해독)을 둬 이진 탐색으로 O(log n) 에 찾고 일치한 값만 파싱한다. Bulk Redirects·블룸 필터의 형식을 빌렸고, 데이터 배치와 조회 구조를 분리한 공유 라이브러리로. 첫 메타데이터 가져오기가 이미 어느 샤드에 있는지 알려 추가 왕복이 없다. 처음엔 수 MB 샤드로 배포당 샤드 몇 개를 기대했지만 프로세스별 작은 LRU 의 적중률이 낮았고(요청이 지역의 여러 프로세스에 흩어짐) 큰 샤드 전송이 비쌌다. 운영 실험으로 약 200KB 에 정착 — 큰 샤드는 LRU 미스가 느리고 작은 샤드는 지역 캐시 미스가 잦다. 운영(2026-08-05~12): P99 215.8→19.1ms(91%), 평균 8.59→1.81ms(79%), 표준편차 44.9→19.0ms(58%). 앞부분 압축(front-coding), 중복 제거 문서 분할, 전용 직렬화는 샤드를 크게 줄였지만 시뮬레이션상 지연 이득이 작아 인코딩·호환·배포 작업을 들이지 않았다. 오프라인 하네스로 모든 경로를 두 방식으로 찾아 비교한 뒤, 기능 플래그 뒤 섀도 모드로 무작위 요청 표본에서 두 조회를 다 하며 옛 결과를 서빙하고 몇 주 불일치를 봤다 — 옛 인코딩(RFC 2047)의 버그(이모지가 두 단어로 쪼개질 때)를 찾았다. 빌드에서 필요 없어진 단계를 걷어 약 16.6초, 배포 단계 전체 약 10%, 메타데이터가 많은 배포는 약 25% 빨라졌다. 큰 사이트의 P99 경로 해석이 약 두 배 빨라졌다. Build Output API 계약은 그대로."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/cdn-indexed-jsonl.webp",
+          "caption": "**색인 JSONL 샤드** — 고정 폭 오프셋으로 이진 탐색하고 필요한 한 줄만 파싱",
+          "source": {
+            "title": "How we cut CDN metadata lookup latency by 91%",
+            "url": "https://vercel.com/blog/how-we-cut-cdn-metadata-lookup-latency-by-91-percent",
+            "publisher": "Vercel Blog",
+            "date": "2026-09-10",
+            "summary": "모든 요청이 CDN 을 지나고 CDN 은 초당 평균 8천만 개 넘는 라우팅 명령을 실행한다. 요청 경로가 프레임워크 라우팅 규칙으로 여러 대상 경로에 대응하고(/blog/[slug], .rsc 등), 블룸 필터가 없는 경로를 거른 뒤 남은 경로는 정확한 메타데이터 조회가 필요하다. 전에는 대상 경로마다 객체 하나로 저장해 따로 가져와 캐시했다 — 큰 배포는 경로가 수십만 개이고 배포마다 새 캐시 키가 생겨 경로마다 첫 조회가 미스였다(종속된 HEAD 와 GET). 여러 경로를 크기 제한된 샤드로 묶어 한 번 가져오면 여러 경로가 데워지게 했다. 샤드는 정렬된 키·값을 번갈아 쓴 JSONL 에 인라인 색인(고정폭 Base64 포인터 — 제자리 해독)을 둬 이진 탐색으로 O(log n) 에 찾고 일치한 값만 파싱한다. Bulk Redirects·블룸 필터의 형식을 빌렸고, 데이터 배치와 조회 구조를 분리한 공유 라이브러리로. 첫 메타데이터 가져오기가 이미 어느 샤드에 있는지 알려 추가 왕복이 없다. 처음엔 수 MB 샤드로 배포당 샤드 몇 개를 기대했지만 프로세스별 작은 LRU 의 적중률이 낮았고(요청이 지역의 여러 프로세스에 흩어짐) 큰 샤드 전송이 비쌌다. 운영 실험으로 약 200KB 에 정착 — 큰 샤드는 LRU 미스가 느리고 작은 샤드는 지역 캐시 미스가 잦다. 운영(2026-08-05~12): P99 215.8→19.1ms(91%), 평균 8.59→1.81ms(79%), 표준편차 44.9→19.0ms(58%). 앞부분 압축(front-coding), 중복 제거 문서 분할, 전용 직렬화는 샤드를 크게 줄였지만 시뮬레이션상 지연 이득이 작아 인코딩·호환·배포 작업을 들이지 않았다. 오프라인 하네스로 모든 경로를 두 방식으로 찾아 비교한 뒤, 기능 플래그 뒤 섀도 모드로 무작위 요청 표본에서 두 조회를 다 하며 옛 결과를 서빙하고 몇 주 불일치를 봤다 — 옛 인코딩(RFC 2047)의 버그(이모지가 두 단어로 쪼개질 때)를 찾았다. 빌드에서 필요 없어진 단계를 걷어 약 16.6초, 배포 단계 전체 약 10%, 메타데이터가 많은 배포는 약 25% 빨라졌다. 큰 사이트의 P99 경로 해석이 약 두 배 빨라졌다. Build Output API 계약은 그대로."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/cdn-shard-size.webp",
+          "caption": "**샤드 크기 고르기** — 너무 크면 LRU 미스가 느리고 너무 작으면 지역 미스가 잦다. 운영값 약 200KB",
+          "source": {
+            "title": "How we cut CDN metadata lookup latency by 91%",
+            "url": "https://vercel.com/blog/how-we-cut-cdn-metadata-lookup-latency-by-91-percent",
+            "publisher": "Vercel Blog",
+            "date": "2026-09-10",
+            "summary": "모든 요청이 CDN 을 지나고 CDN 은 초당 평균 8천만 개 넘는 라우팅 명령을 실행한다. 요청 경로가 프레임워크 라우팅 규칙으로 여러 대상 경로에 대응하고(/blog/[slug], .rsc 등), 블룸 필터가 없는 경로를 거른 뒤 남은 경로는 정확한 메타데이터 조회가 필요하다. 전에는 대상 경로마다 객체 하나로 저장해 따로 가져와 캐시했다 — 큰 배포는 경로가 수십만 개이고 배포마다 새 캐시 키가 생겨 경로마다 첫 조회가 미스였다(종속된 HEAD 와 GET). 여러 경로를 크기 제한된 샤드로 묶어 한 번 가져오면 여러 경로가 데워지게 했다. 샤드는 정렬된 키·값을 번갈아 쓴 JSONL 에 인라인 색인(고정폭 Base64 포인터 — 제자리 해독)을 둬 이진 탐색으로 O(log n) 에 찾고 일치한 값만 파싱한다. Bulk Redirects·블룸 필터의 형식을 빌렸고, 데이터 배치와 조회 구조를 분리한 공유 라이브러리로. 첫 메타데이터 가져오기가 이미 어느 샤드에 있는지 알려 추가 왕복이 없다. 처음엔 수 MB 샤드로 배포당 샤드 몇 개를 기대했지만 프로세스별 작은 LRU 의 적중률이 낮았고(요청이 지역의 여러 프로세스에 흩어짐) 큰 샤드 전송이 비쌌다. 운영 실험으로 약 200KB 에 정착 — 큰 샤드는 LRU 미스가 느리고 작은 샤드는 지역 캐시 미스가 잦다. 운영(2026-08-05~12): P99 215.8→19.1ms(91%), 평균 8.59→1.81ms(79%), 표준편차 44.9→19.0ms(58%). 앞부분 압축(front-coding), 중복 제거 문서 분할, 전용 직렬화는 샤드를 크게 줄였지만 시뮬레이션상 지연 이득이 작아 인코딩·호환·배포 작업을 들이지 않았다. 오프라인 하네스로 모든 경로를 두 방식으로 찾아 비교한 뒤, 기능 플래그 뒤 섀도 모드로 무작위 요청 표본에서 두 조회를 다 하며 옛 결과를 서빙하고 몇 주 불일치를 봤다 — 옛 인코딩(RFC 2047)의 버그(이모지가 두 단어로 쪼개질 때)를 찾았다. 빌드에서 필요 없어진 단계를 걷어 약 16.6초, 배포 단계 전체 약 10%, 메타데이터가 많은 배포는 약 25% 빨라졌다. 큰 사이트의 P99 경로 해석이 약 두 배 빨라졌다. Build Output API 계약은 그대로."
+          }
+        },
+        {
+          "src": "/reveng/img/vercel/cdn-p99.webp",
+          "caption": "**결과** — P99 경로 메타데이터 조회 215.8ms → 19.1ms(91% 감소)",
+          "source": {
+            "title": "How we cut CDN metadata lookup latency by 91%",
+            "url": "https://vercel.com/blog/how-we-cut-cdn-metadata-lookup-latency-by-91-percent",
+            "publisher": "Vercel Blog",
+            "date": "2026-09-10",
+            "summary": "모든 요청이 CDN 을 지나고 CDN 은 초당 평균 8천만 개 넘는 라우팅 명령을 실행한다. 요청 경로가 프레임워크 라우팅 규칙으로 여러 대상 경로에 대응하고(/blog/[slug], .rsc 등), 블룸 필터가 없는 경로를 거른 뒤 남은 경로는 정확한 메타데이터 조회가 필요하다. 전에는 대상 경로마다 객체 하나로 저장해 따로 가져와 캐시했다 — 큰 배포는 경로가 수십만 개이고 배포마다 새 캐시 키가 생겨 경로마다 첫 조회가 미스였다(종속된 HEAD 와 GET). 여러 경로를 크기 제한된 샤드로 묶어 한 번 가져오면 여러 경로가 데워지게 했다. 샤드는 정렬된 키·값을 번갈아 쓴 JSONL 에 인라인 색인(고정폭 Base64 포인터 — 제자리 해독)을 둬 이진 탐색으로 O(log n) 에 찾고 일치한 값만 파싱한다. Bulk Redirects·블룸 필터의 형식을 빌렸고, 데이터 배치와 조회 구조를 분리한 공유 라이브러리로. 첫 메타데이터 가져오기가 이미 어느 샤드에 있는지 알려 추가 왕복이 없다. 처음엔 수 MB 샤드로 배포당 샤드 몇 개를 기대했지만 프로세스별 작은 LRU 의 적중률이 낮았고(요청이 지역의 여러 프로세스에 흩어짐) 큰 샤드 전송이 비쌌다. 운영 실험으로 약 200KB 에 정착 — 큰 샤드는 LRU 미스가 느리고 작은 샤드는 지역 캐시 미스가 잦다. 운영(2026-08-05~12): P99 215.8→19.1ms(91%), 평균 8.59→1.81ms(79%), 표준편차 44.9→19.0ms(58%). 앞부분 압축(front-coding), 중복 제거 문서 분할, 전용 직렬화는 샤드를 크게 줄였지만 시뮬레이션상 지연 이득이 작아 인코딩·호환·배포 작업을 들이지 않았다. 오프라인 하네스로 모든 경로를 두 방식으로 찾아 비교한 뒤, 기능 플래그 뒤 섀도 모드로 무작위 요청 표본에서 두 조회를 다 하며 옛 결과를 서빙하고 몇 주 불일치를 봤다 — 옛 인코딩(RFC 2047)의 버그(이모지가 두 단어로 쪼개질 때)를 찾았다. 빌드에서 필요 없어진 단계를 걷어 약 16.6초, 배포 단계 전체 약 10%, 메타데이터가 많은 배포는 약 25% 빨라졌다. 큰 사이트의 P99 경로 해석이 약 두 배 빨라졌다. Build Output API 계약은 그대로."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "배포 때 경로 → 메타데이터를 JSONL 로 써서 경로순 정렬",
+          "고정 폭 오프셋 색인을 머리에 붙인 샤드(약 200KB)로 자르기",
+          "경로를 해시로 샤드에 배정 + 블룸 필터",
+          "라우터가 샤드를 한 번 받아 프로세스 LRU 에 두고 이진 탐색",
+          "P99 조회 지연을 재어 샤드 크기 조정"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "객체 저장소(S3)",
+          "LRU 캐시",
+          "블룸 필터 라이브러리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "씨디네트웍스와 스피디(패스틀리 파트너) 같은 국내 CDN·엣지 사업자가 있다. 다만 배포 경로 메타데이터를 샤드와 블룸 필터로 나눠 라우팅하는 내부 기법을 공개한 국내 글은 없다.",
+          "examples": [
+            "씨디네트웍스",
+            "스피디"
+          ]
+        },
+        "decide": [
+          "샤드 크기(회사는 운영에서 약 200KB 로 정했다)",
+          "지역 공유 캐시를 둘지",
+          "블룸 필터 오탐률"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2189,6 +2421,147 @@
     "Neon 과 정반대 답이다 — Neon 은 일이 멈추면 컴퓨트가 정지한다 를 정의적 기능으로 삼는데 Vercel 은 0 으로 내리는 대신 1 로 내린다. 다루는 것이 다르기 때문으로 보인다 — Neon 은 수천 개의 산발적으로 쓰이는 데이터베이스(대부분이 놀고 있다), Vercel 은 사용자가 지금 기다리는 웹 요청(첫 인상이 콜드 스타트면 안 된다). 같은 문제에 정반대 답이고 둘 다 맞다(재구성).",
     "CDN 메타데이터 샤드(2026-09-10)의 약 200KB 는 어떤 트래픽 분포에서 정한 값인지, 지역마다 다른지 글에 없다. 같은 기간 libheif 취약점 공개(09-18)는 아직 안 읽었다."
   ],
+  "ai_build": {
+    "summary": "v0 는 Anthropic Sonnet 을 바탕 모델로 빌리고 RAG·Quick Edit·AutoFix 모델을 직접 붙인 합성 모델이다 — 혼합형.",
+    "agent": {
+      "type": "웹 앱 생성 에이전트(v0)",
+      "loop": "요청 → 프레임워크 지식을 RAG 로 넣는다 → 바탕 모델이 생성(좁은 수정은 Quick Edit 모델로 보낸다) → 스트리밍 중에 AutoFix 모델이 오류를 고친다 → 배포",
+      "harness": "자체 합성 모델 구조 — 바탕 모델을 바꿔 끼워도 나머지 단계는 그대로다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing the v0 composite model family",
+          "url": "https://vercel.com/blog/v0-composite-model-family",
+          "publisher": "Vercel",
+          "date": "2025-06-01",
+          "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Sonnet 4 · Sonnet 3.7",
+        "role": "바탕 생성 모델(v0-1.5-md 는 Sonnet 4, v0-1.0-md 는 Sonnet 3.7)",
+        "origin": "외부 최신 모델. 오픈 모델 미세 조정은 상용 모델에 크게 뒤진다고 봤다(2025년 6월 기준)",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the v0 composite model family",
+            "url": "https://vercel.com/blog/v0-composite-model-family",
+            "publisher": "Vercel",
+            "date": "2025-06-01",
+            "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+          }
+        ]
+      },
+      {
+        "name": "AutoFix 모델",
+        "role": "스트리밍 출력의 오류 수정",
+        "origin": "자체 맞춤 후처리 모델",
+        "kind": "own",
+        "provider": "Vercel",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the v0 composite model family",
+            "url": "https://vercel.com/blog/v0-composite-model-family",
+            "publisher": "Vercel",
+            "date": "2025-06-01",
+            "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+          }
+        ]
+      },
+      {
+        "name": "Quick Edit 모델",
+        "role": "문구 수정·문법 오류 같은 좁은 편집",
+        "origin": "속도에 맞춘 자체 경로라고만 적었고 바탕이 무엇인지는 없다",
+        "kind": "unknown",
+        "provider": "Vercel",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Introducing the v0 composite model family",
+            "url": "https://vercel.com/blog/v0-composite-model-family",
+            "publisher": "Vercel",
+            "date": "2025-06-01",
+            "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "바탕 모델은 빌리고, 최신 프레임워크 지식(RAG)과 오류 수정 단계를 자기 것으로 둔다",
+      "작은 수정은 빠르고 싼 경로로 나눠 보낸다",
+      "바탕 모델은 새 모델이 나오면 바로 바꿔 끼울 수 있게 떼어 둔다"
+    ],
+    "money": {
+      "unit": "토큰 종량(v0 모델 API) + 호스팅 사용량",
+      "price": [
+        {
+          "text": "v0 모델 API 는 100만 토큰당 — v0 Mini 입력 0.10달러·출력 0.50달러, v0 Pro 입력 2달러·출력 10달러, v0 Max 입력 4달러·출력 20달러.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "v0 Pricing",
+              "url": "https://v0.app/pricing",
+              "publisher": "Vercel",
+              "date": "2026-12-23",
+              "summary": "v0 모델 API 는 100만 토큰당 값을 받는다 — v0 Mini 입력 0.10달러·출력 0.50달러, v0 Pro 입력 2달러·출력 10달러, v0 Max 입력 4달러·출력 20달러(캐시 쓰기·읽기는 따로)."
+            }
+          ]
+        },
+        {
+          "text": "호스팅은 Pro 사용자당 월 20달러, 엔터프라이즈는 맞춤.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Vercel revenue, valuation & funding",
+              "url": "https://sacra.com/c/vercel/",
+              "publisher": "Sacra",
+              "date": "2026",
+              "summary": "2026년 2월 ARR 3억 4,000만 달러(2025년 말 3억 500만에서), 전년 대비 86% 성장. 2025년 9월 30일 시리즈 F 3억 달러를 기업가치 93억 달러에 조달했고 총 조달액은 8억 6,300만 달러. Next.js 주간 다운로드 2억 회, AI SDK 주간 300만 회, v0 이 ARR 약 4,200만 달러로 전체의 21% 안팎."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "바탕 모델(Anthropic) 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing the v0 composite model family",
+              "url": "https://vercel.com/blog/v0-composite-model-family",
+              "publisher": "Vercel",
+              "date": "2025-06-01",
+              "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+            }
+          ]
+        }
+      ],
+      "margin": "남의 바탕 모델 원가 위에 자체 단계(RAG·AutoFix)와 배포 호스팅을 얹어 받는다 — 생성된 앱이 Vercel 위에 배포되면 호스팅 매출로 이어진다.",
+      "calc": [
+        {
+          "text": "v0 Pro 의 출력 단가(100만 토큰 10달러)는 입력의 5배, v0 Max 는 Pro 의 2배다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "v0 Pricing",
+              "url": "https://v0.app/pricing",
+              "publisher": "Vercel",
+              "date": "2026-12-23",
+              "summary": "v0 모델 API 는 100만 토큰당 값을 받는다 — v0 Mini 입력 0.10달러·출력 0.50달러, v0 Pro 입력 2달러·출력 10달러, v0 Max 입력 4달러·출력 20달러(캐시 쓰기·읽기는 따로)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "토큰 종량으로 받되, 생성물을 자기 호스팅에 배포하게 해 두 번 번다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "How we migrated the database behind every Vercel build",
@@ -2245,6 +2618,114 @@
       "publisher": "Vercel Blog",
       "date": "2026-09-10",
       "summary": "모든 요청이 CDN 을 지나고 CDN 은 초당 평균 8천만 개 넘는 라우팅 명령을 실행한다. 요청 경로가 프레임워크 라우팅 규칙으로 여러 대상 경로에 대응하고(/blog/[slug], .rsc 등), 블룸 필터가 없는 경로를 거른 뒤 남은 경로는 정확한 메타데이터 조회가 필요하다. 전에는 대상 경로마다 객체 하나로 저장해 따로 가져와 캐시했다 — 큰 배포는 경로가 수십만 개이고 배포마다 새 캐시 키가 생겨 경로마다 첫 조회가 미스였다(종속된 HEAD 와 GET). 여러 경로를 크기 제한된 샤드로 묶어 한 번 가져오면 여러 경로가 데워지게 했다. 샤드는 정렬된 키·값을 번갈아 쓴 JSONL 에 인라인 색인(고정폭 Base64 포인터 — 제자리 해독)을 둬 이진 탐색으로 O(log n) 에 찾고 일치한 값만 파싱한다. Bulk Redirects·블룸 필터의 형식을 빌렸고, 데이터 배치와 조회 구조를 분리한 공유 라이브러리로. 첫 메타데이터 가져오기가 이미 어느 샤드에 있는지 알려 추가 왕복이 없다. 처음엔 수 MB 샤드로 배포당 샤드 몇 개를 기대했지만 프로세스별 작은 LRU 의 적중률이 낮았고(요청이 지역의 여러 프로세스에 흩어짐) 큰 샤드 전송이 비쌌다. 운영 실험으로 약 200KB 에 정착 — 큰 샤드는 LRU 미스가 느리고 작은 샤드는 지역 캐시 미스가 잦다. 운영(2026-08-05~12): P99 215.8→19.1ms(91%), 평균 8.59→1.81ms(79%), 표준편차 44.9→19.0ms(58%). 앞부분 압축(front-coding), 중복 제거 문서 분할, 전용 직렬화는 샤드를 크게 줄였지만 시뮬레이션상 지연 이득이 작아 인코딩·호환·배포 작업을 들이지 않았다. 오프라인 하네스로 모든 경로를 두 방식으로 찾아 비교한 뒤, 기능 플래그 뒤 섀도 모드로 무작위 요청 표본에서 두 조회를 다 하며 옛 결과를 서빙하고 몇 주 불일치를 봤다 — 옛 인코딩(RFC 2047)의 버그(이모지가 두 단어로 쪼개질 때)를 찾았다. 빌드에서 필요 없어진 단계를 걷어 약 16.6초, 배포 단계 전체 약 10%, 메타데이터가 많은 배포는 약 25% 빨라졌다. 큰 사이트의 P99 경로 해석이 약 두 배 빨라졌다. Build Output API 계약은 그대로."
+    },
+    {
+      "title": "Introducing the v0 composite model family",
+      "url": "https://vercel.com/blog/v0-composite-model-family",
+      "publisher": "Vercel",
+      "date": "2025-06-01",
+      "summary": "v0 모델(v0-1.5-md·v0-1.5-lg·v0-1.0-md)은 RAG 로 넣는 전문 지식, 최신 LLM 의 추론, 자체 스트리밍 후처리 모델(AutoFix)의 오류 수정을 합친 합성 구조다. v0-1.0-md 는 Anthropic Sonnet 3.7, v0-1.5-md 는 Sonnet 4 를 바탕 모델로 쓰고, 작은 수정은 속도에 맞춘 Quick Edit 모델로 보낸다. 오픈 모델 미세 조정은 v0 과제에서 상용 모델에 크게 뒤진다고 판단했다."
+    },
+    {
+      "title": "v0 Pricing",
+      "url": "https://v0.app/pricing",
+      "publisher": "Vercel",
+      "date": "2026-12-23",
+      "summary": "v0 모델 API 는 100만 토큰당 값을 받는다 — v0 Mini 입력 0.10달러·출력 0.50달러, v0 Pro 입력 2달러·출력 10달러, v0 Max 입력 4달러·출력 20달러(캐시 쓰기·읽기는 따로)."
+    }
+  ],
+  "signature": {
+    "name": "하나를 살려 두고 여럿을 받는 함수 (Fluid Compute · scale to one · Active CPU 과금)",
+    "what": "인스턴스를 0 이 아니라 1 로 내려 첫 방문자의 콜드 스타트를 없애고, 한 인스턴스가 여러 요청을 동시에 받으며, 코드가 일하는 동안만 CPU 값을 받는다. 매출이 사용량 기반 호스팅에서 나오므로 '같은 일을 더 적은 청구 시간에' 돌리는 이 구조가 돈에 가장 가깝다.",
+    "domain": "컴퓨트를 어떤 모양으로든",
+    "proof": [
+      {
+        "text": "앱 크기별로 TTFB **12~27% 감소**, 청구된 실행 시간 **48~58% 감소**를 회사가 그래프로 공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scale to one: How Fluid solves cold starts",
+            "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+            "publisher": "Vercel",
+            "date": "2025-09-18",
+            "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+          }
+        ]
+      },
+      {
+        "text": "Fluid 로 바꾼 뒤 Vercel 매출 · 마진이 어떻게 변했는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "scale to one",
+        "detail": "쓰는 앱이면 인스턴스 하나를 늘 데워 둔다 — 적게 쓰는 앱일수록 콜드 스타트를 겪던 구조를 끊는다",
+        "domain": "컴퓨트를 어떤 모양으로든"
+      },
+      {
+        "name": "함수 내 동시성",
+        "detail": "요청마다 인스턴스를 띄우지 않고 한 인스턴스가 여러 요청을 받는다",
+        "domain": "컴퓨트를 어떤 모양으로든"
+      },
+      {
+        "name": "Active CPU 과금",
+        "detail": "DB · 모델 응답을 기다리는 시간은 CPU 값을 받지 않는다",
+        "domain": "컴퓨트를 어떤 모양으로든"
+      },
+      {
+        "name": "롤링 릴리스",
+        "detail": "배포 때 트래픽을 한 번에 넘기지 않아 콜드 스타트가 몰리지 않는다",
+        "domain": "컴퓨트를 어떤 모양으로든"
+      }
+    ],
+    "point": "과금 단위와 실행 구조를 같이 바꿨다 — **기다리는 시간을 안 받는 대신 한 인스턴스에 더 태워** 원가를 맞춘다."
+  },
+  "money_chain": [
+    {
+      "domain": "자기 인프라를 옮긴다",
+      "problem": "빌드와 청구를 잇는 매핑을 캐시(Redis)에 두어 잃으면 그 빌드는 청구되지 않는다",
+      "solution": "DynamoDB 로 옮기고 이중 쓰기 → 섀도 읽기 → 전환의 다섯 단계 롤아웃",
+      "change": "일치율 99.998% 를 보며 무중단 이행",
+      "revenue": "청구 누락 방지",
+      "stream": "사용량 기반 호스팅",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트를 안전하게 실행한다",
+      "problem": "에이전트가 돌리는 코드가 밖으로 자격증명 · 데이터를 내보낼 수 있다",
+      "solution": "microVM 바깥 호스트 방화벽 · SNI 도메인 정책 · 런타임 토큰(Vercel Connect)",
+      "change": "샌드박스 안 코드가 정책을 못 건드린다 · 토큰 회전 불필요",
+      "revenue": "에이전트 실행 사용량 ↑",
+      "stream": "AI 제품 (v0 등)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "컴퓨트를 어떤 모양으로든",
+      "problem": "적게 쓰는 앱일수록 콜드 스타트를 겪고, AI 요청은 대부분 기다리는 시간인데 그 시간까지 낸다",
+      "solution": "scale to one + 함수 내 동시성 + Active CPU 과금",
+      "change": "TTFB 12~27% ↓ · 청구 실행 시간 48~58% ↓",
+      "revenue": "고객 이탈 ↓ · 인스턴스당 처리량 ↑",
+      "stream": "사용량 기반 호스팅",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Scale to one: How Fluid solves cold starts",
+          "url": "https://vercel.com/blog/scale-to-one-how-fluid-solves-cold-starts",
+          "publisher": "Vercel",
+          "date": "2025-09-18",
+          "summary": "대부분의 서버리스가 유휴일 때 0 으로 내려가지만 Vercel 은 언제나 인스턴스 하나를 살려 둔다 — 트래픽이 적으면 0 으로 내리는 것이 곧 거의 모든 첫 상호작용을 콜드 스타트로 만들기 때문이다. 추가 비용은 없고 앱이 쓰일 때만 낸다. Pro·엔터프라이즈 운영 배포는 최근 14일 안에 호출됐으면 따뜻하게 유지되고, 브랜치 배포는 엔터프라이즈에서 최대 3일이다."
+        }
+      ]
+    },
+    {
+      "domain": "요청마다 알맞은 길을 찾는다",
+      "problem": "경로마다 메타데이터를 HEAD · GET 두 번 물어 CDN 조회가 느리다",
+      "solution": "약 200KB 색인 JSONL 샤드 + 블룸 필터 + 두 겹 캐시",
+      "change": "P99 조회 91% 감소(215.8ms → 19.1ms) · 배포 약 10% 단축",
+      "revenue": "엣지 요청 처리 원가 ↓",
+      "stream": "사용량 기반 호스팅",
+      "confidence": "inferred"
     }
   ]
 }

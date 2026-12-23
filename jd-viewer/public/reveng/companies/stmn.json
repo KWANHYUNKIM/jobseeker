@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "stmn.co.jp",
   "one_liner": "사내 커뮤니케이션 SaaS TUNAG — 8년 묵은 코드를 떼어 보안 검사를 필수 관문으로 만들고, 돌아가는 KMP 앱은 버리지 않고 iPad 로 옮긴다",
   "business_model": "**종업원 인게이지먼트 SaaS TUNAG**(사내 커뮤니케이션·제도 운영 플랫폼)가 주력이고, 팬 커뮤니티 플랫폼 **FANTS** 가 둘째 사업이다.\n\n2025년 3분기 그룹 ARR **30.7억 엔**, TUNAG **이용 기업 1,266 사**·**평균 MRR 20.2만 엔**. 3분기 단일 매출 **10.25억 엔(+44.6%)**. 부대 서비스 매출이 성장을 이끌고 있다.\n\n기술 글은 드물고 행사 후기가 많다. 읽을 만한 글은 **오래된 레포의 품질 관문**과 **모바일 자산의 재사용**에 대한 판단이다 — 둘 다 '있는 것을 어떻게 다루나' 라는 질문이다(이 사이트의 해석).",
@@ -97,7 +97,58 @@
       ],
       "features": [
         "split-the-vendor-code"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stmn/codeql-duration.webp",
+          "caption": "**전: 평균 약 20분** — Datadog 으로 본 CodeQL 실행 시간. 벤더 라이브러리를 떼어 낸 뒤 그래프가 바닥으로 떨어진다",
+          "source": {
+            "title": "10年モノのリポジトリでCodeQLが20分かかっていた理由が「8年前の遺物」だった話",
+            "url": "https://tech.stmn.co.jp/entry/codeql-code-quality",
+            "publisher": "stmn tech blog",
+            "date": "2026-08-26",
+            "summary": "메인 레포에서 **GitHub CodeQL** 이 평균 **약 20분** 걸려 PR 피드백이 늦고, **PR 필수 품질 게이트**로 둘 수 없었다. Datadog CI/CD Optimization 으로 실행 시간을 분석하고, 도입자가 이미 없는 블랙박스 코드를 **git 이력·blame** 으로 거슬러 **약 8년 전 서드파티에서 사 온 거대한 라이브러리**를 찾았다. 모놀리식으로 유지하지 않고 **라이프사이클이 다른 소프트웨어로 별 레포에 떼어** 독립 관리했다(메인 레포에서 **235MB** 제거). CodeQL 평균 **20분 → 3분**, **PR 필수 게이트**로 정식 설정해 보안 위험이 있는 코드의 머지를 CI 에서 막는다. **원인 세부**: git blame 으로 찾은 것은 약 8년 전 서드파티에서 산 **관리 화면용 UI 라이브러리** — 사내가 짠 JS 나 비즈니스 로직이 아니라 정적 파일로 레포에 놓여 있던 벤더 코드였고, CodeQL 은 그 구석구석을 충실히 스캔하고 있었다. 라이브러리 자체는 **약 100MB**(메인 레포에서 지운 레거시 코드는 235MB). **빌드**: 창업(2016년 7월)부터 Rails Sprockets 기반 에셋 빌드를 7년 넘게 쓰다 2023년 가을 **Yarn + esbuild** 로 바꿨다. 벤더 라이브러리는 원래 gulp 설정이었지만 도입 때부터 webpack 빌드로 개발돼 현대화에 도움이 됐다. 떼어 낸 라이브러리는 **Bootstrap 4.0.0(alpha)** 기반이라 꽤 레거시 — Tailwind CSS v4.3 로 바꾸는 프로젝트는 **아직 손대지 않았다**(그 페이지들을 쓰는 사용자는 TUNAG 전체보다 적다). 교훈: **CI 시간 단축은 보안 관문화의 절대 조건**(느리면 필수 체크로 못 두어 형식화된다), **라이프사이클이 다른 거대 코드는 별 레포로**, **git 이력은 사람이 떠난 지식을 구하는 가장 강한 문서**."
+          }
+        },
+        {
+          "src": "/reveng/img/stmn/initial-commit-2016.webp",
+          "caption": "**10년 된 레포** — 2016년 첫 커밋. 도입자가 남지 않은 코드를 git 이력으로 거슬러 올라갔다",
+          "source": {
+            "title": "10年モノのリポジトリでCodeQLが20分かかっていた理由が「8年前の遺物」だった話",
+            "url": "https://tech.stmn.co.jp/entry/codeql-code-quality",
+            "publisher": "stmn tech blog",
+            "date": "2026-08-26",
+            "summary": "메인 레포에서 **GitHub CodeQL** 이 평균 **약 20분** 걸려 PR 피드백이 늦고, **PR 필수 품질 게이트**로 둘 수 없었다. Datadog CI/CD Optimization 으로 실행 시간을 분석하고, 도입자가 이미 없는 블랙박스 코드를 **git 이력·blame** 으로 거슬러 **약 8년 전 서드파티에서 사 온 거대한 라이브러리**를 찾았다. 모놀리식으로 유지하지 않고 **라이프사이클이 다른 소프트웨어로 별 레포에 떼어** 독립 관리했다(메인 레포에서 **235MB** 제거). CodeQL 평균 **20분 → 3분**, **PR 필수 게이트**로 정식 설정해 보안 위험이 있는 코드의 머지를 CI 에서 막는다. **원인 세부**: git blame 으로 찾은 것은 약 8년 전 서드파티에서 산 **관리 화면용 UI 라이브러리** — 사내가 짠 JS 나 비즈니스 로직이 아니라 정적 파일로 레포에 놓여 있던 벤더 코드였고, CodeQL 은 그 구석구석을 충실히 스캔하고 있었다. 라이브러리 자체는 **약 100MB**(메인 레포에서 지운 레거시 코드는 235MB). **빌드**: 창업(2016년 7월)부터 Rails Sprockets 기반 에셋 빌드를 7년 넘게 쓰다 2023년 가을 **Yarn + esbuild** 로 바꿨다. 벤더 라이브러리는 원래 gulp 설정이었지만 도입 때부터 webpack 빌드로 개발돼 현대화에 도움이 됐다. 떼어 낸 라이브러리는 **Bootstrap 4.0.0(alpha)** 기반이라 꽤 레거시 — Tailwind CSS v4.3 로 바꾸는 프로젝트는 **아직 손대지 않았다**(그 페이지들을 쓰는 사용자는 TUNAG 전체보다 적다). 교훈: **CI 시간 단축은 보안 관문화의 절대 조건**(느리면 필수 체크로 못 두어 형식화된다), **라이프사이클이 다른 거대 코드는 별 레포로**, **git 이력은 사람이 떠난 지식을 구하는 가장 강한 문서**."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "CI 에 CodeQL(또는 Semgrep)을 PR 마다 돌리고 실행 시간을 기록",
+          "시간이 가장 많이 드는 디렉터리 · 파일을 분석 로그로 찾기",
+          "git log · blame 으로 그 코드가 언제 · 왜 들어왔는지 추적",
+          "외부에서 들여온 큰 코드를 별 레포(또는 패키지)로 떼고 스캔 대상에서 제외",
+          "빨라진 검사를 PR 필수 체크(branch protection)로 지정"
+        ],
+        "needs": [
+          "GitHub Actions",
+          "GitHub CodeQL",
+          "git",
+          "CI 실행 시간 대시보드(Datadog 등)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "CodeQL·Semgrep 정적 분석으로 두 번 찾았지만 도구 비교·튜토리얼 개인 글뿐, 오래된 레포에 보안 관문을 세운 국내 회사 도입기는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "떼어 낸 코드를 누가 · 어떤 주기로 보안 검사할지",
+          "필수 게이트로 둘 실행 시간 상한(몇 분까지)",
+          "스캔 제외 경로 목록 — 글에 공개되지 않음"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "돌아가는 모바일 자산을 새 기기로 옮긴다",
@@ -121,7 +172,38 @@
       ],
       "features": [
         "kmp-add-swiftui-only"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Kotlin Multiplatform shared 모듈에 ViewModel · API 클라이언트를 둔다",
+          "Android 태블릿 앱(Jetpack Compose)으로 방문자 → 담당자 호출 화면",
+          "expect/actual 로 플랫폼별 HTTP 엔진(Ktor) 분리",
+          "iOS 앱에 SwiftUI 화면 + shared ViewModel 래퍼, SKIE 로 Flow 연결",
+          "호출 시 담당자에게 푸시 · 메신저 알림"
+        ],
+        "needs": [
+          "Kotlin Multiplatform",
+          "Ktor",
+          "SKIE",
+          "SwiftUI",
+          "Jetpack Compose",
+          "Xcode Cloud 또는 Fastlane",
+          "푸시 알림(FCM/APNs)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "코틀린 멀티플랫폼은 정식 출시 소개 기사와 브런치 글만 나오고, 기존 모바일 자산을 태블릿 접수 앱으로 옮긴 국내 회사 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "알림 채널(푸시 · 메신저 · 문자) — 한국은 카카오톡 · 슬랙 연동이 흔하다",
+          "태블릿 고정(키오스크) 모드 운영 방법",
+          "CI 를 하나로 합칠지 둘로 둘지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "살롱 운영 화면을 TUNAG 에서 떼어 낸다",
@@ -145,7 +227,83 @@
       ],
       "features": [
         "fants-dashboard-nextjs"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stmn/fants-dashboard-architecture.webp",
+          "caption": "**구조** — Container 가 Hooks · Adapter(Data Access · Mapper)로 API 를 부르고, Presentational 은 Pages → Atoms 로 그리기만 한다",
+          "source": {
+            "title": "FANTS ダッシュボードを支えるフロントエンド技術",
+            "url": "https://tech.stmn.co.jp/entry/2021/12/01/191318",
+            "publisher": "stmn tech blog",
+            "date": "2021-12-01",
+            "summary": "**FANTS** 는 구독형 **온라인 팬 살롱 플랫폼**(살롱 개설에 필요한 시스템·기획을 원스톱 제공, 당시 **100 살롱 이상**). **FANTS 대시보드** 는 살롱 오너가 로고·사용자 관리 등을 설정하는 관리 화면. FANTS 는 **TUNAG 코드를 바탕으로** 시작해 관리 화면도 TUNAG 관리 화면 코드에 FANTS 기능을 더하는 형태였는데 — TUNAG 고유 사양이 섞여 알기 어렵고, 프런트가 **Rails erb** 라 확장이 어렵고, 개발 속도가 떨어져 **Next.js 로 리뉴얼**. **Next.js**: CRA 로도 코드 분할·prefetch 는 되지만 구현 비용이 들고 Next.js 는 기본 제공; 인증이 필요하고 SEO 가 필요 없어 SSR·SG 없이 **CSR**; 창업 때부터 React 라 Nuxt.js 보다 학습 비용이 낮다. **SWR**: API 응답을 Redux 로 관리하던 비동기 보일러플레이트와 캐시 구현의 어려움 때문에 서버 상태는 SWR, 진짜 클라이언트 상태는 적어 **useContext + useState**. **Styled-Components**: zero-runtime **Linaria** 도 봤지만 성능 차가 불확실하고 관리 화면이라 성능 요구가 크지 않아 제외. **Storybook**(Chromatic 호스팅, CI 배포) — VRT 는 아직. **컴포넌트**: Atomic Design 명명만 따르고 책임은 독자적(Atoms·Molecules 범용, Organisms 도메인 — Container/Presentational 로 나눠 hooks·context 의존을 Container 에), 너무 잘게 쪼갰다며 Templates 와 Organisms 를 합칠 생각. **apis**: Adapter 층 — axios 인터셉터로 **JSON:API 역직렬화와 카멜케이스 변환**, 엔드포인트별 파일, 복잡할 때만 mapper."
+          }
+        },
+        {
+          "src": "/reveng/img/stmn/fants-header-color.webp",
+          "caption": "**오너 설정 화면** — 살롱 헤더의 배경색 · 문자색을 색 선택기로 고른다",
+          "source": {
+            "title": "FANTS ダッシュボードを支えるフロントエンド技術",
+            "url": "https://tech.stmn.co.jp/entry/2021/12/01/191318",
+            "publisher": "stmn tech blog",
+            "date": "2021-12-01",
+            "summary": "**FANTS** 는 구독형 **온라인 팬 살롱 플랫폼**(살롱 개설에 필요한 시스템·기획을 원스톱 제공, 당시 **100 살롱 이상**). **FANTS 대시보드** 는 살롱 오너가 로고·사용자 관리 등을 설정하는 관리 화면. FANTS 는 **TUNAG 코드를 바탕으로** 시작해 관리 화면도 TUNAG 관리 화면 코드에 FANTS 기능을 더하는 형태였는데 — TUNAG 고유 사양이 섞여 알기 어렵고, 프런트가 **Rails erb** 라 확장이 어렵고, 개발 속도가 떨어져 **Next.js 로 리뉴얼**. **Next.js**: CRA 로도 코드 분할·prefetch 는 되지만 구현 비용이 들고 Next.js 는 기본 제공; 인증이 필요하고 SEO 가 필요 없어 SSR·SG 없이 **CSR**; 창업 때부터 React 라 Nuxt.js 보다 학습 비용이 낮다. **SWR**: API 응답을 Redux 로 관리하던 비동기 보일러플레이트와 캐시 구현의 어려움 때문에 서버 상태는 SWR, 진짜 클라이언트 상태는 적어 **useContext + useState**. **Styled-Components**: zero-runtime **Linaria** 도 봤지만 성능 차가 불확실하고 관리 화면이라 성능 요구가 크지 않아 제외. **Storybook**(Chromatic 호스팅, CI 배포) — VRT 는 아직. **컴포넌트**: Atomic Design 명명만 따르고 책임은 독자적(Atoms·Molecules 범용, Organisms 도메인 — Container/Presentational 로 나눠 hooks·context 의존을 Container 에), 너무 잘게 쪼갰다며 Templates 와 Organisms 를 합칠 생각. **apis**: Adapter 층 — axios 인터셉터로 **JSON:API 역직렬화와 카멜케이스 변환**, 엔드포인트별 파일, 복잡할 때만 mapper."
+          }
+        },
+        {
+          "src": "/reveng/img/stmn/fants-content-list.webp",
+          "caption": "**콘텐츠 목록** — 오너가 살롱의 콘텐츠 칸을 만들고 관리한다",
+          "source": {
+            "title": "FANTS ダッシュボードを支えるフロントエンド技術",
+            "url": "https://tech.stmn.co.jp/entry/2021/12/01/191318",
+            "publisher": "stmn tech blog",
+            "date": "2021-12-01",
+            "summary": "**FANTS** 는 구독형 **온라인 팬 살롱 플랫폼**(살롱 개설에 필요한 시스템·기획을 원스톱 제공, 당시 **100 살롱 이상**). **FANTS 대시보드** 는 살롱 오너가 로고·사용자 관리 등을 설정하는 관리 화면. FANTS 는 **TUNAG 코드를 바탕으로** 시작해 관리 화면도 TUNAG 관리 화면 코드에 FANTS 기능을 더하는 형태였는데 — TUNAG 고유 사양이 섞여 알기 어렵고, 프런트가 **Rails erb** 라 확장이 어렵고, 개발 속도가 떨어져 **Next.js 로 리뉴얼**. **Next.js**: CRA 로도 코드 분할·prefetch 는 되지만 구현 비용이 들고 Next.js 는 기본 제공; 인증이 필요하고 SEO 가 필요 없어 SSR·SG 없이 **CSR**; 창업 때부터 React 라 Nuxt.js 보다 학습 비용이 낮다. **SWR**: API 응답을 Redux 로 관리하던 비동기 보일러플레이트와 캐시 구현의 어려움 때문에 서버 상태는 SWR, 진짜 클라이언트 상태는 적어 **useContext + useState**. **Styled-Components**: zero-runtime **Linaria** 도 봤지만 성능 차가 불확실하고 관리 화면이라 성능 요구가 크지 않아 제외. **Storybook**(Chromatic 호스팅, CI 배포) — VRT 는 아직. **컴포넌트**: Atomic Design 명명만 따르고 책임은 독자적(Atoms·Molecules 범용, Organisms 도메인 — Container/Presentational 로 나눠 hooks·context 의존을 Container 에), 너무 잘게 쪼갰다며 Templates 와 Organisms 를 합칠 생각. **apis**: Adapter 층 — axios 인터셉터로 **JSON:API 역직렬화와 카멜케이스 변환**, 엔드포인트별 파일, 복잡할 때만 mapper."
+          }
+        },
+        {
+          "src": "/reveng/img/stmn/fants-storybook.webp",
+          "caption": "**Storybook** — 버튼 · 입력 같은 범용 부품을 따로 모아 관리한다",
+          "source": {
+            "title": "FANTS ダッシュボードを支えるフロントエンド技術",
+            "url": "https://tech.stmn.co.jp/entry/2021/12/01/191318",
+            "publisher": "stmn tech blog",
+            "date": "2021-12-01",
+            "summary": "**FANTS** 는 구독형 **온라인 팬 살롱 플랫폼**(살롱 개설에 필요한 시스템·기획을 원스톱 제공, 당시 **100 살롱 이상**). **FANTS 대시보드** 는 살롱 오너가 로고·사용자 관리 등을 설정하는 관리 화면. FANTS 는 **TUNAG 코드를 바탕으로** 시작해 관리 화면도 TUNAG 관리 화면 코드에 FANTS 기능을 더하는 형태였는데 — TUNAG 고유 사양이 섞여 알기 어렵고, 프런트가 **Rails erb** 라 확장이 어렵고, 개발 속도가 떨어져 **Next.js 로 리뉴얼**. **Next.js**: CRA 로도 코드 분할·prefetch 는 되지만 구현 비용이 들고 Next.js 는 기본 제공; 인증이 필요하고 SEO 가 필요 없어 SSR·SG 없이 **CSR**; 창업 때부터 React 라 Nuxt.js 보다 학습 비용이 낮다. **SWR**: API 응답을 Redux 로 관리하던 비동기 보일러플레이트와 캐시 구현의 어려움 때문에 서버 상태는 SWR, 진짜 클라이언트 상태는 적어 **useContext + useState**. **Styled-Components**: zero-runtime **Linaria** 도 봤지만 성능 차가 불확실하고 관리 화면이라 성능 요구가 크지 않아 제외. **Storybook**(Chromatic 호스팅, CI 배포) — VRT 는 아직. **컴포넌트**: Atomic Design 명명만 따르고 책임은 독자적(Atoms·Molecules 범용, Organisms 도메인 — Container/Presentational 로 나눠 hooks·context 의존을 Container 에), 너무 잘게 쪼갰다며 Templates 와 Organisms 를 합칠 생각. **apis**: Adapter 층 — axios 인터셉터로 **JSON:API 역직렬화와 카멜케이스 변환**, 엔드포인트별 파일, 복잡할 때만 mapper."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Next.js(CSR) 관리 화면에 오너 로그인",
+          "SWR + axios 로 백엔드 API 호출, 응답을 프런트 모양으로 바꾸는 층",
+          "살롱 설정 화면 — 로고 · 헤더 색 · 콘텐츠 목록",
+          "범용 부품을 Storybook 에 모으기",
+          "기존 관리 화면의 해당 메뉴를 새 화면으로 옮기고 옛 메뉴 닫기"
+        ],
+        "needs": [
+          "Next.js",
+          "SWR",
+          "axios",
+          "Styled-Components 또는 Tailwind",
+          "Storybook"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "미용실 원장용 예약·관리 앱 공비서 원장님이 있지만, 사내 소통 앱(TUNAG)에서 살롱 운영 화면을 떼어 낸 구조와는 다르다.",
+          "examples": [
+            "공비서"
+          ]
+        },
+        "decide": [
+          "두 제품이 공유하는 백엔드 API 를 어디서 나눌지",
+          "JSON:API 형식을 유지할지",
+          "시각 회귀 테스트(VRT) 도입 여부 — 글 시점에는 없었다"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1089,6 +1247,248 @@
       "publisher": "stmn tech blog",
       "date": "2021-12-01",
       "summary": "**FANTS** 는 구독형 **온라인 팬 살롱 플랫폼**(살롱 개설에 필요한 시스템·기획을 원스톱 제공, 당시 **100 살롱 이상**). **FANTS 대시보드** 는 살롱 오너가 로고·사용자 관리 등을 설정하는 관리 화면. FANTS 는 **TUNAG 코드를 바탕으로** 시작해 관리 화면도 TUNAG 관리 화면 코드에 FANTS 기능을 더하는 형태였는데 — TUNAG 고유 사양이 섞여 알기 어렵고, 프런트가 **Rails erb** 라 확장이 어렵고, 개발 속도가 떨어져 **Next.js 로 리뉴얼**. **Next.js**: CRA 로도 코드 분할·prefetch 는 되지만 구현 비용이 들고 Next.js 는 기본 제공; 인증이 필요하고 SEO 가 필요 없어 SSR·SG 없이 **CSR**; 창업 때부터 React 라 Nuxt.js 보다 학습 비용이 낮다. **SWR**: API 응답을 Redux 로 관리하던 비동기 보일러플레이트와 캐시 구현의 어려움 때문에 서버 상태는 SWR, 진짜 클라이언트 상태는 적어 **useContext + useState**. **Styled-Components**: zero-runtime **Linaria** 도 봤지만 성능 차가 불확실하고 관리 화면이라 성능 요구가 크지 않아 제외. **Storybook**(Chromatic 호스팅, CI 배포) — VRT 는 아직. **컴포넌트**: Atomic Design 명명만 따르고 책임은 독자적(Atoms·Molecules 범용, Organisms 도메인 — Container/Presentational 로 나눠 hooks·context 의존을 Container 에), 너무 잘게 쪼갰다며 Templates 와 Organisms 를 합칠 생각. **apis**: Adapter 층 — axios 인터셉터로 **JSON:API 역직렬화와 카멜케이스 변환**, 엔드포인트별 파일, 복잡할 때만 mapper."
+    },
+    {
+      "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+      "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+      "publisher": "株式会社スタメン",
+      "date": "2026-11-17",
+      "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "버리지 않고 얹는다 — KMP 수부 앱을 iPad 로 넓히기",
+    "what": "방문자가 태블릿에서 담당자를 불러 알림을 보내는 TUNAG 수부 앱을, 다시 만들지 않고 Kotlin Multiplatform 공통 로직 위에 SwiftUI 화면만 얹어 iPad 로 넓혔다. 주력 매출인 TUNAG 의 쓰임새를 넓히는 일이라 이 회사 기술 글 가운데 돈에 가장 가깝다(이 사이트의 해석).",
+    "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다",
+    "proof": [
+      {
+        "text": "iPad 대응이 이용 기업 수나 매출에 준 효과는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "2022년부터 로직을 KMM 공통 모듈에 둔다",
+        "detail": "장래 iOS 대응을 내다본 Android 엔지니어의 판단 (Kotlin Multiplatform)",
+        "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다"
+      },
+      {
+        "name": "shared ViewModel 을 얇은 Swift Wrapper 로 감싼다",
+        "detail": "로직은 그대로, 화면만 SwiftUI 로 새로 (ObservableObject)",
+        "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다"
+      },
+      {
+        "name": "SKIE 로 Kotlin 타입을 Swift 답게",
+        "detail": "StateFlow → AsyncSequence, sealed interface → Swift 패턴 매치",
+        "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다"
+      },
+      {
+        "name": "expect/actual ApiClient 로 플랫폼별 HTTP 엔진",
+        "detail": "같은 호출 코드, iOS 는 Darwin 엔진 (Ktor)",
+        "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다"
+      },
+      {
+        "name": "iOS 빌드 · 배포는 Xcode Cloud",
+        "detail": "App Store 연동이 쉬운 쪽을 골랐다, Android 는 CircleCI 그대로"
+      }
+    ],
+    "point": "다시 만들면 기능이 늘지 않는다. **돌아가는 자산을 지키고 사람을 새 기능에 쓰는 판단**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "10년 된 레포에 보안 관문을 세운다",
+      "problem": "CodeQL 이 20분 걸려 보안 검사를 PR 필수 관문으로 둘 수 없었다",
+      "solution": "8년 전 벤더 라이브러리를 별 레포로 떼어 20분 → 3분, 필수 게이트화",
+      "change": "모든 PR 이 보안 검사를 거친다 · 피드백이 빨라진다",
+      "revenue": "기업 고객의 보안 요구 충족 → 해지 방지 · 월정액 지킴",
+      "stream": "TUNAG(종업원 인게이지먼트 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "돌아가는 모바일 자산을 새 기기로 옮긴다",
+      "problem": "수부 앱이 Android 태블릿에서만 돈다",
+      "solution": "KMP 공통 로직 위에 SwiftUI 화면만 얹어 iPad 대응",
+      "change": "iPad 를 쓰는 기업도 수부 앱을 쓸 수 있다",
+      "revenue": "TUNAG 쓰임새 확대 → 이용 기업 · MRR ↑",
+      "stream": "TUNAG(종업원 인게이지먼트 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "살롱 운영 화면을 TUNAG 에서 떼어 낸다",
+      "problem": "살롱 관리 화면이 TUNAG 관리 화면에 얹혀 사양이 섞이고 확장이 막혔다",
+      "solution": "Next.js 로 FANTS 전용 대시보드를 떼어 냄",
+      "change": "살롱 오너용 기능을 빨리 낸다",
+      "revenue": "살롱 개설 · 유지 → FANTS 매출",
+      "stream": "FANTS(커뮤니티 인게이지먼트)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "TUNAG 제품 안의 AI 기능은 공개 자료로 확인하지 못했고, 확인된 것은 인프라 이전에 Claude Code 와 Google Cloud 의 AI Skills 를 써서 반년 예상을 2.5개월로 줄였다는 개발 쪽 활용이다.",
+    "agent": {
+      "type": "개발용 코딩 에이전트(인프라 이전) — 제품 기능 아님",
+      "loop": "AI Skills 다섯 단계 → AI 가 조사 · 설계 · 생성, 모르면 선택지로 사람에게 질문 → 단계마다 사람이 확인 → 사람이 하나씩 실제 환경에 반영",
+      "harness": "외부(Claude Code + Google Cloud 가 준 AI Skills)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+          "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+          "publisher": "株式会社スタメン",
+          "date": "2026-11-17",
+          "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude(Claude Code)",
+        "role": "이전 조사 · 설계 · 코드 생성",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+            "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+            "publisher": "株式会社スタメン",
+            "date": "2026-11-17",
+            "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+          }
+        ]
+      },
+      {
+        "name": "TUNAG 제품 안 AI",
+        "role": "확인 못 함",
+        "origin": "공개 자료에 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "이전 작업을 단계로 나눈 스킬을 에이전트에 주고 단계마다 사람이 확인한다",
+      "사람이 걱정거리를 내고 AI 에 영향 범위를 찾게 한다(예: 요청 크기 한도)",
+      "AI 산출물은 그대로 쓰지 않고 하나씩 확인해 반영한다"
+    ],
+    "money": {
+      "unit": "기업 구독(TUNAG) — AI 과금 확인 못 함",
+      "price": [
+        {
+          "text": "TUNAG 를 기업에 구독으로 판다. 평균 MRR 20.2만 엔, 스톡 비율 83.9%. AI 기능으로 따로 받는 값은 확인 못 함.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2025年12月期 第3四半期 決算説明資料",
+              "url": "https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20251114/20251114503308.pdf",
+              "publisher": "株式会社スタメン",
+              "date": "2025-11-14",
+              "summary": "사업 둘 — **종업원 인게이지먼트(TUNAG)** 와 **커뮤니티 인게이지먼트(FANTS)**. 3분기 그룹 ARR **30.7억 엔**(전년 동기 22.9억), **TUNAG 이용 기업 1,266 사**(전년 동기 972 사), TUNAG **평균 MRR 20.2만 엔**, TUNAG 매출 스톡 비율 83.9%. 3분기(단일) 연결 매출 **10.25억 엔(+44.6%)**, 영업이익률 4.4%(일시적 매입 비용 증가). FANTS 사업 ARR 은 전년 대비 배증. 부대 서비스 매출이 성장을 이끈다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "개발 AI 도구 사용료(금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발 원가를 줄이는 쪽에서만 확인된다 — 이전 실동 약 2인월.",
+      "calc": [
+        {
+          "text": "예상 반년(약 6개월) → 실제 약 2.5개월이면 기간이 약 58% 줄었다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 를 값에 얹지 않고 개발 기간 단축으로 회수한다"
+      ]
+    },
+    "process": {
+      "summary": "AI Skills 로 이전 한 벌을 먼저 만들고 → AI 가 묻고 사람이 답하고 → 단계마다 사람이 확인하고 → 사람이 하나씩 반영해 본번을 바꾼다",
+      "kind": "SaaS 회사(개발 과정)",
+      "steps": [
+        {
+          "name": "조사 · 설계 · 생성",
+          "what": "AI Skills 다섯 단계를 Claude Code 로 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ]
+        },
+        {
+          "name": "질문",
+          "what": "모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ]
+        },
+        {
+          "name": "사람 확인",
+          "what": "단계마다 사람이 확인 · 판단",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ],
+          "gate": "단계별 사람 확인"
+        },
+        {
+          "name": "반영",
+          "what": "AI 산출물을 하나씩 확인해 실제 환경에 반영(PR 130건 넘게)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TUNAG を AWS から Google Cloud へ移行しました！TAP と AI Skills で進めた約2.5か月の全体像",
+              "url": "https://tech.stmn.co.jp/entry/2026/11/17/100002",
+              "publisher": "株式会社スタメン",
+              "date": "2026-11-17",
+              "summary": "2026년 10월 TUNAG 본체를 AWS 에서 Google Cloud 로 옮겼다. AI 에이전트(주로 Claude Code)로 Google Cloud 팀이 준 이전용 AI Skills 를 썼다 — 다섯 단계로 AI 가 조사 · 설계 · 생성을 맡고 사람은 단계마다 확인해 판단하며, 모르는 것은 AI 가 선택지를 붙여 사람에게 묻는다. 반년쯤 걸릴 줄 알았던 이전이 약 2.5개월(실동 약 2인월, PR 130건 넘게)에 끝났다. AI 가 만든 것은 그대로 쓰지 않고 하나씩 확인했고, Cloud Run 요청 크기 한도(HTTP/1 32MiB)에 걸리는 이미지 업로드를 AI 에 찾게 해 전환 전에 고쳤다. 스펙 결정처럼 사람이 조사 · 판단한 부분도 많아 전부 자동은 아니었다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 조사 · 생성을 맡고, 사람은 걱정거리를 내고 스펙을 정하고 확인한다.",
+      "cadence": "약 2.5개월 · 실동 약 2인월"
+    }
+  }
 }

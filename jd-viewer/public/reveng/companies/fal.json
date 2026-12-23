@@ -1,0 +1,2195 @@
+{
+  "slug": "fal",
+  "name": "팔",
+  "name_en": "fal.ai",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "fal.ai",
+  "one_liner": "이미지 · 영상 모델을 남보다 빨리 돌려 출력 단위로 파는 회사 — 그래서 4 비트 행렬곱 뒤의 작은 연산 하나, 콜드 스타트의 가중치 적재 몇 초가 곧 마진이다",
+  "business_model": "fal 은 생성 미디어(이미지 · 영상 · 오디오 · 3D) 전용 추론 플랫폼이다. 1,300 개 넘는 모델을 API 하나로 내놓고(Model APIs), 고객이 자기 모델을 올려 돌리는 GPU 서버리스(fal Serverless)와 학습용 클러스터(fal Compute)를 함께 판다. 개발자 250 만 명 이상이 쓰고, Quora 의 Poe 는 이미지 · 영상 생성의 절반을 fal 에 맡긴다고 밝혔다. 2025 년 12 월 1.4 억 달러 시리즈 D(Sequoia · Kleiner Perkins · NVIDIA)를 받았고 당시 직원은 70 명이었다.\n\n앞서 본 Replicate 가 'GPU 초'를, OpenRouter 가 '충전 수수료'를 판다면 fal 은 **모델 API 에서는 결과물 한 개 값**을 받는다 — 이미지 한 장, 메가픽셀, 영상 1 초. 같은 결과를 더 적은 GPU 시간으로 내면 그 차이가 그대로 fal 몫이 되는 구조라, Fireworks 처럼 커널 · 양자화 · 증류에 엔지니어링을 몰아넣는다. 한편 Serverless 에서는 Modal · Replicate 처럼 GPU 를 초 단위로 받으므로 콜드 스타트를 줄이는 일이 고객의 비용을 줄이는 일이 된다.\n\n2026 년에는 남의 공개 가중치 모델을 직접 사후 학습해 내놓기 시작했다. MiniMax H3 를 다듬은 H3 Max 가 그 첫 사례로, 학습 · 서빙 · 판매가 전부 자기 플랫폼 안에서 돈다.\n\n**요금** — Model API 는 모델마다 출력 단위 값을 선불 크레딧에서 뗀다: FLUX.1 [schnell] 메가픽셀당 $0.003, FLUX.1 [dev] $0.025, Nano Banana Pro 이미지당 $0.15, H3 Max 영상 초당 $0.05(Turbo $0.025), Kling v3 Pro 초당 $0.14, Veo 3.1 Fast 초당 $0.15. 서버 오류와 대기열 시간은 받지 않는다. Serverless GPU 는 시간 단가를 초 단위로: H100 $4.50/h(최저 $2.49), H200 $6.00/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h, RTX PRO 6000 $4.00/h. 전용 용량 · 맞춤 학습은 영업 계약.",
+  "products": [
+    "Model APIs(1,300 개 이상 엔드포인트)",
+    "fal Serverless",
+    "fal Compute",
+    "H3 Max",
+    "Falcon 추론 엔진",
+    "fal MCP Server",
+    "fal Agent"
+  ],
+  "revenue_streams": [
+    {
+      "name": "Model API 출력 과금",
+      "how": "모델마다 출력 단위 값 — 이미지 · 메가픽셀 · 영상 초 · 1,000 글자. FLUX.1 [dev] 메가픽셀당 $0.025, H3 Max 영상 초당 $0.05, Veo 3.1 Fast 초당 $0.15. 선불 크레딧에서 차감, 서버 오류 · 대기열 시간은 청구 안 함.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ],
+      "amount": "모델별 출력 단가"
+    },
+    {
+      "name": "Serverless GPU 초 과금",
+      "how": "시간 단가 ÷ 3,600 을 러너가 살아 있는 초만큼(H100 $4.50/h → $0.00125/s). 다중 GPU 는 GPU 수 × 시간. PENDING · 이미지 받기 · 5xx 는 받지 않는다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ],
+      "amount": "H100 $4.50/h ~ B300 $12.99/h"
+    },
+    {
+      "name": "Enterprise 예약 · 맞춤 학습",
+      "how": "머신 종류별 GPU 를 24 시간 예약(계약 단가)하고 넘치는 만큼은 공유 풀로 버스트(시세 단가). 맞춤 모델 학습 · 전용 인프라 · SLA, 학습 클러스터(fal Compute) 대여.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "H3 Max: Built with fal Inference and Training",
+          "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+          "publisher": "fal",
+          "date": "2026-09-17",
+          "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+        },
+        {
+          "title": "fal Enterprise",
+          "url": "https://fal.ai/enterprise",
+          "publisher": "fal",
+          "date": "",
+          "summary": "맞춤 모델 · 전용 서버리스 인프라 · SLA, 대기업용 맞춤 학습. 개발자 250 만 명 이상, Quora 의 Poe 이미지 · 영상 생성 50% 를 fal 이 맡는다."
+        }
+      ],
+      "amount": "계약(비공개)"
+    }
+  ],
+  "domain_map": {
+    "title": "fal 도메인 지도",
+    "question": "모델 하나가 학습에서 고객의 API 호출까지 어떤 층을 지나나",
+    "kind": "flow",
+    "code": "flowchart LR\n  T[\"<b>fal Compute</b><br/>• 사후 학습<br/>• GB200 클러스터\"]:::list --> S[\"<b>fal Serverless</b><br/>• 러너 · 자동 확장<br/>• 콜드 스타트\"]:::list\n  S --> M[\"<b>Model APIs</b><br/>• 출력 단위 과금\"]:::list\n  K[\"<b>추론 가속</b><br/>• FP4 · 커널 결합<br/>• 스텝 증류 · 추측 디코딩\"]:::list --> S\n  T -->|\"양자화 인식 증류\"| K\n  M --> C[\"<b>고객 앱</b>\"]\n  class K accent"
+  },
+  "domains": [
+    {
+      "name": "한 장을 1 초 안에 — 미디어 모델 추론 가속",
+      "why": "이미지 한 장의 값은 '순전파 횟수 × 한 번의 값'으로 정해진다. 모델 API 를 출력 단위로 파는 회사에서 이 식을 줄이는 일은 커널 · 양자화 · 증류 · 프롬프트 확장 LLM 까지 한 책임이라 한 경계로 묶었다. 증류는 학습이지만 목적이 서빙 비용이라 학습 도메인이 아니라 여기에 둔다.",
+      "tech": [
+        {
+          "tech": "NVFP4 행렬곱 + 에필로그 결합",
+          "solves": "Blackwell 하드웨어 4 비트로 행렬곱을 싸게 하고, 그 뒤의 RMSNorm · SwiGLU 를 같은 커널 안에서 끝내 HBM 왕복을 없앤다.",
+          "limits": "4 비트 그대로는 색이 빠진다. 품질은 커널이 아니라 학습(QAD)으로 되찾아야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Serving sub-second Ideogram v4 without quality loss",
+              "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+              "publisher": "fal",
+              "date": "2026-07-09",
+              "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+            }
+          ]
+        },
+        {
+          "tech": "양자화 인식 증류(QAD) + 스텝 증류",
+          "solves": "4 비트 잡음을 안고 학습해 bf16 교사를 따라가게 하고, CFG 두 가지를 하나로, 수십 스텝을 몇 스텝으로 접는다.",
+          "limits": "모델마다 학습을 다시 돌려야 한다. 손실값이 화질을 예측하지 않아 결국 눈으로 판정한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Serving sub-second Ideogram v4 without quality loss",
+              "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+              "publisher": "fal",
+              "date": "2026-07-09",
+              "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+            }
+          ]
+        },
+        {
+          "tech": "추측 디코딩(DSpark)",
+          "solves": "이미지 앞단의 프롬프트 확장 LLM 을 낮은 동시성에서도 빠르게 — 작은 초안 모델이 블록으로 토큰을 내고 본 모델이 한 번에 검증한다.",
+          "limits": "초안 모델을 그 과제 · 그 미세조정 모델에 맞춰 다시 학습해야 수락 길이가 나온다. 텐서 병렬로 더 빠르게 하면 GPU 가 놀아 운영에서는 버렸다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+              "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+              "publisher": "fal",
+              "date": "2026-07-08",
+              "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+            },
+            {
+              "title": "EAGLE-4 Technical Deepdive",
+              "url": "https://blog.fal.ai/eagle-4-technical-deepdive/",
+              "publisher": "fal",
+              "date": "2026-10-20",
+              "summary": "Fireworks 와 함께 EAGLE-4 추측 디코딩 분석과 창작 과제용 공개 데이터셋 — 이미지 · 영상 모델 앞단의 프롬프트 확장이 빠른 디코딩을 요구한다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "ideogram-fp4",
+        "prompt-expander"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/fal/ideogram-cost-equation.jpg",
+          "caption": "**이미지 한 장의 값을 쪼갠 식** — 스텝 수 × CFG 가지 수는 증류로, 한 번의 값은 4 비트 행렬곱과 에필로그 결합으로 줄인다",
+          "source": {
+            "title": "Serving sub-second Ideogram v4 without quality loss",
+            "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+            "publisher": "fal",
+            "date": "2026-07-09",
+            "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/ideogram-fp4-color.jpg",
+          "caption": "원본(위)과 4 비트 그대로(아래) — 구도는 같지만 색이 빠지고 흐려진다. 오차가 스텝마다 쌓여 생기는 문제라 후처리로는 못 고쳤다",
+          "source": {
+            "title": "Serving sub-second Ideogram v4 without quality loss",
+            "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+            "publisher": "fal",
+            "date": "2026-07-09",
+            "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/ideogram-qad.jpg",
+          "caption": "원본 · 4 비트 · QAD 비교 — 4 비트 잡음을 안고 학습한 QAD 가 원본에 가까운 색을 되찾는다",
+          "source": {
+            "title": "Serving sub-second Ideogram v4 without quality loss",
+            "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+            "publisher": "fal",
+            "date": "2026-07-09",
+            "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/dspark-throughput.jpg",
+          "caption": "프롬프트 확장 LLM 의 처리량 대 사용자당 속도 — DSpark 를 붙이면 같은 사용자 속도에서 GPU 처리량이 16.3 배",
+          "source": {
+            "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+            "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+            "publisher": "fal",
+            "date": "2026-07-08",
+            "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 이미지 모델 하나(FLUX 계열)를 diffusers 로 돌리고 스텝 수 · 지연을 잰다",
+          "공개된 few-step 증류 체크포인트로 바꿔 스텝을 줄인다",
+          "torch.compile 과 FP8 양자화를 켜고 색 · 디테일을 눈으로 비교한다",
+          "프롬프트 확장은 작은 MoE LLM 을 SGLang 에 올리고 MTP 등 내장 추측 디코딩부터 켠다",
+          "결과물 한 장당 GPU 초를 기록해 장당 값을 정한다"
+        ],
+        "needs": [
+          "Blackwell 또는 Hopper GPU 1 장",
+          "diffusers · SGLang",
+          "화질 비교용 고정 프롬프트 세트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "노타가 모델·연산 최적화로 추론을 가속하지만 LLM·온디바이스 중심이고, 이미지 생성을 1 초 안에 내는 서버 추론 서비스는 국내에서 못 봤다.",
+          "examples": [
+            "노타"
+          ]
+        },
+        "decide": [
+          "커스텀 커널까지 갈지, 컴파일러 · 기성 양자화에서 멈출지",
+          "화질 판정을 누가 어떤 프롬프트 세트로 할지",
+          "프롬프트 확장 모델 크기(세계 지식 대 속도)"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "학습에서 API 까지 — 자체 모델과 서버리스 GPU",
+      "why": "fal 은 같은 플랫폼에서 모델을 학습하고, 올리고, API 로 판다. 학습과 서빙을 떼어 보려 했으나 H3 Max 글에서 '최적화는 품질 순위를 지킬 때만 남긴다'는 학습 쪽 관문과 콜드 스타트 · 자동 확장이라는 서빙 쪽 문제가 한 모델의 출시 과정으로 함께 다뤄져 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "사람 선호 비교 + 베이지안 Elo",
+          "solves": "체크포인트마다 전체 · 프롬프트 이해 · 미학 세 축을 따로 사람에게 비교시켜, 속도 최적화가 품질을 깎았는지 바로 본다.",
+          "limits": "사람 평가는 느리고 비싸다. 자동 지표는 일부만 잡는다고 회사가 직접 밝혔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing H3 Max by fal",
+              "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+              "publisher": "fal",
+              "date": "2026-08-27",
+              "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+            }
+          ]
+        },
+        {
+          "tech": "FlashPack · 컴파일 캐시 · 3 층 /data 캐시",
+          "solves": "콜드 스타트의 대부분인 가중치 적재(SETUP)를 줄인다 — 디스크에서 GPU 로 최대 25 Gbps, 첫 러너가 컴파일한 커널을 다음 러너가 받아 쓴다.",
+          "limits": "모델 크기는 기반 모델이 정해 놓아 어떤 캐시로도 0 이 되지 않는다. 그래서 예약 용량 · 최소 러너 수로 콜드 스타트 자체를 피한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        },
+        {
+          "tech": "CPU 라우터 앱 + 머신 종류별 GPU 함대",
+          "solves": "공개 엔드포인트는 CPU 앱 하나가 받고, 가장 빠른 함대(GB200)가 차면 B200 · RTX PRO 6000 으로 넘긴다.",
+          "limits": "라우팅은 플랫폼 기능이 아니라 앱 코드라 고객이 직접 짜야 한다. 느린 함대로 넘친 요청은 지연이 길어진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "h3-max-posttrain",
+        "serverless-coldstart"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/fal/h3-max-benchmark.jpg",
+          "caption": "**H3 Max 비교표** — 베이지안 Elo 로 전체 2080 · 프롬프트 이해 2081 로 1 위, 평균 지연 3.49 초(공식 H3 는 122 초)",
+          "source": {
+            "title": "Introducing H3 Max by fal",
+            "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+            "publisher": "fal",
+            "date": "2026-08-27",
+            "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/h3-max-speed-quality.jpg",
+          "caption": "속도(가로, 로그) 대 품질(세로) — H3 Max 가 왼쪽 위 끝에 홀로 있다. 품질을 지키며 지연만 줄였다는 주장을 한 장으로 보인다",
+          "source": {
+            "title": "Introducing H3 Max by fal",
+            "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+            "publisher": "fal",
+            "date": "2026-08-27",
+            "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/request-runner-lifecycle.jpg",
+          "caption": "요청과 러너의 생애 — 러너는 PENDING · PULL · SETUP · RUNNING · IDLE 을, 요청은 IN_QUEUE · IN_PROGRESS 를 지난다. 단계마다 줄이는 손잡이가 아래 적혀 있다",
+          "source": {
+            "title": "H3 Max: Built with fal Inference and Training",
+            "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+            "publisher": "fal",
+            "date": "2026-09-17",
+            "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/fal/h3-multi-fleet-routing.jpg",
+          "caption": "공개 엔드포인트 하나 뒤의 세 함대 — CPU 앱이 GB200 을 먼저 쓰고, 차면 B200, 다시 넘치면 RTX PRO 6000 으로 보낸다",
+          "source": {
+            "title": "H3 Max: Built with fal Inference and Training",
+            "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+            "publisher": "fal",
+            "date": "2026-09-17",
+            "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 가중치 영상 · 이미지 모델 하나에 LoRA 로 자기 데이터 사후 학습",
+          "체크포인트마다 고정 프롬프트 50 개로 A/B 사람 비교를 돌려 Elo 를 매긴다",
+          "Modal · RunPod 같은 서버리스 GPU 에 올리고 콜드 스타트를 단계별로 잰다",
+          "가중치를 safetensors 로 로컬 NVMe 에 캐시하고 최소 러너 1 개를 띄워 둔다",
+          "출력 1 개당 GPU 초로 API 값을 매긴다"
+        ],
+        "needs": [
+          "학습용 GPU(H100 몇 장)",
+          "서버리스 GPU 또는 쿠버네티스 + 큐",
+          "선호 비교 도구(간단한 웹 페이지)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "드롭샷 AI·지로 같은 국내 영상 생성 서비스는 있지만 자체 모델 학습에서 서버리스 GPU API 까지 개발자에게 파는 형태는 아니다.",
+          "examples": [
+            "드롭샷 AI",
+            "지로"
+          ]
+        },
+        "decide": [
+          "품질을 몇 축으로 나눠 물을지",
+          "최소 러너 수(유휴 비용 대 콜드 스타트)",
+          "기반 모델 크기 — 한 노드에 들어가는지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "signature": {
+    "name": "품질 순위를 지키는 최적화만 남기는 '학습-서빙 공동 설계'",
+    "what": "fal 은 출력 단위로 값을 받으므로 같은 결과를 더 적은 GPU 시간에 내는 만큼 남는다. Ideogram V4 는 4 비트 · CFG 접기 · 스텝 증류로 6 배, H3 Max 는 사후 학습과 자체 엔진 Falcon 으로 공식 엔드포인트의 약 35 배 처리량을 냈고, 어느 쪽이든 사람 비교에서 품질이 떨어지면 그 최적화는 버렸다.",
+    "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속",
+    "proof": [
+      {
+        "text": "Ideogram V4 1K 생성 2.75 초 → 0.44 초(6 배), 눈에 띄는 품질 손실 없음",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Serving sub-second Ideogram v4 without quality loss",
+            "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+            "publisher": "fal",
+            "date": "2026-07-09",
+            "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+          }
+        ]
+      },
+      {
+        "text": "H3 Max 5 초 영상을 약 3 초에, 공식 H3 대비 약 35 배 처리량, 사람 선호 1 위",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing H3 Max by fal",
+            "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+            "publisher": "fal",
+            "date": "2026-08-27",
+            "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+          }
+        ]
+      },
+      {
+        "text": "이 최적화가 매출 · 마진에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "NVFP4 + 에필로그 결합",
+        "detail": "RMSNorm head_dim 256 재방문, SwiGLU 열 재배치",
+        "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속"
+      },
+      {
+        "name": "양자화 인식 증류",
+        "detail": "4 비트 잡음을 안고 학습, CFG 를 한 가지로",
+        "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속"
+      },
+      {
+        "name": "추측 디코딩 DSpark",
+        "detail": "프롬프트 확장 16 배",
+        "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속"
+      },
+      {
+        "name": "사람 선호 Elo 관문",
+        "detail": "순위를 잃는 최적화는 폐기",
+        "domain": "학습에서 API 까지 — 자체 모델과 서버리스 GPU"
+      },
+      {
+        "name": "콜드 스타트 줄이기",
+        "detail": "FlashPack · 컴파일 캐시 · 예약 용량",
+        "domain": "학습에서 API 까지 — 자체 모델과 서버리스 GPU"
+      }
+    ],
+    "point": "= 결과물 단위로 파는 회사에게 속도는 기능이 아니라 원가다."
+  },
+  "money_chain": [
+    {
+      "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속",
+      "problem": "고화질 이미지 · 영상 모델은 한 장 · 1 초에 GPU 를 오래 쓴다",
+      "solution": "4 비트 · 커널 결합 · 증류 · 추측 디코딩",
+      "change": "같은 결과물을 GPU 시간 몇 분의 일로 낸다",
+      "revenue": "출력 단위 값 — 원가가 줄어든 만큼 마진",
+      "stream": "Model API 출력 과금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Serving sub-second Ideogram v4 without quality loss",
+          "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+          "publisher": "fal",
+          "date": "2026-07-09",
+          "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+        },
+        {
+          "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+          "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+          "publisher": "fal",
+          "date": "2026-07-08",
+          "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+        },
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ]
+    },
+    {
+      "domain": "학습에서 API 까지 — 자체 모델과 서버리스 GPU",
+      "problem": "자기 모델을 올린 고객은 콜드 스타트 · 버스트 때 기다리고, 그 시간에도 GPU 값을 낸다",
+      "solution": "청구 안 하는 PENDING · PULL, FlashPack · 캐시, 예약 + 버스트, 다중 함대 라우팅",
+      "change": "고객이 같은 트래픽을 더 짧은 GPU 시간과 덜 들쭉날쭉한 지연으로 처리",
+      "revenue": "GPU 초 · 예약 계약",
+      "stream": "Serverless GPU 초 과금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "H3 Max: Built with fal Inference and Training",
+          "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+          "publisher": "fal",
+          "date": "2026-09-17",
+          "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+        },
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "매출 규모는 공개되지 않았다(시리즈 D 금액만 확인).",
+    "H3 Max 판매 수익을 MiniMax 와 어떻게 나누는지 공개되지 않았다.",
+    "Ideogram V4 서빙이 Ideogram 과의 계약인지 fal 의 자체 API 상품인지, 증류 가중치의 소유가 누구인지 확인하지 못했다.",
+    "Falcon 엔진의 구조는 이름과 역할 외에 공개되지 않았다."
+  ],
+  "features": [
+    {
+      "key": "ideogram-fp4",
+      "name": "Ideogram V4 서빙 — 4 비트는 빠르지만 색을 먹는다",
+      "short": "FP4 · 증류",
+      "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "이미지 API 는 장당 값을 받는다. 2.75 초 걸리던 한 장을 0.44 초에 내면 같은 GPU 로 6 배를 팔 수 있다. 그런데 사용자는 색이 조금만 빠져도 알아본다 — 빠르기만 하고 다르면 팔 수 없다.",
+        "metrics": [
+          {
+            "label": "1K 생성 시간",
+            "value": "2.75 초 → 0.44 초(6 배)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "label": "CFG",
+            "value": "두 가지 → 한 가지(트랜스포머 값 절반)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "4 비트 첫 결과를 봤을 때",
+          "thought": "구도는 맞는데 빨강이 빠지고 채도가 내려갔다. 처음엔 후처리로 색을 되살리려 했지만, 오차가 디노이징 스텝마다 쌓여 잠재 공간에서 이미 사라진 색이라 픽셀에서 되돌릴 수 없었다고 밝혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "증류 손실이 내려가는데 그림이 그대로일 때",
+          "thought": "확산 모델의 학습 손실은 화질을 예측하지 않는다는 것을 어렵게 배웠다고 적었다. 그래서 마지막 판정은 숫자가 아니라 눈으로 하기로 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "순전파",
+            "what": "디노이징 한 스텝 × CFG 가지 하나의 트랜스포머 실행."
+          },
+          {
+            "name": "교사 · 학생",
+            "what": "bf16 원본(고정)과 4 비트 · 적은 스텝 학생."
+          },
+          {
+            "name": "에필로그",
+            "what": "행렬곱 결과가 HBM 에 쓰이기 직전에 붙이는 연산."
+          }
+        ],
+        "invariants": [
+          "최종 서빙 그래프는 적은 스텝 · 한 가지 · 4 비트다.",
+          "품질 판정은 원본 bf16 과의 눈 비교로 한다.",
+          "행렬곱 결과는 HBM 에 한 번만 쓴다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "트랜스포머 행렬곱을 NVFP4 로 돌린다(Blackwell 하드웨어 지원)",
+            "why": "한 번의 순전파를 싸게, 메모리도 줄여 동시성을 늘린다"
+          },
+          {
+            "step": "RMSNorm · SwiGLU 를 행렬곱 에필로그에 결합한다 — head_dim 256 은 타일을 다시 찾아가는 3 회 접근, SwiGLU 는 가중치 열을 미리 엇갈려 배치",
+            "why": "작은 연산 하나가 HBM 왕복을 부르면 4 비트로 번 것을 다 먹는다"
+          },
+          {
+            "step": "양자화 인식 증류(QAD): 4 비트로 반올림한 학생을 STE 로 학습해 bf16 교사의 속도장(velocity)을 MSE 로 따라가게 한다",
+            "why": "4 비트 잡음에 강한 가중치 영역으로 옮겨 색을 되찾는다"
+          },
+          {
+            "step": "교사는 CFG 두 가지를 다 돌린 안내 속도를 내고, 학생은 조건 가지 하나로 그것을 바로 맞춘다",
+            "why": "서빙에서 CFG 를 없애 값을 절반으로"
+          },
+          {
+            "step": "GAN 없는 자체 분포 정합 증류로 스텝을 몇 개로 줄이고, 이미 강한 학생에 GAN 을 붙여 선명도를 마무리한 뒤 다시 QAD 로 4 비트화",
+            "why": "가장 큰 곱수인 스텝 수를 줄이되 학습이 무너지지 않게"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "4 비트로 갈까?",
+            "chosen": "NVFP4",
+            "alternatives": [
+              "bf16 · FP8 유지"
+            ],
+            "tradeoff": "4 비트 그대로는 색이 빠진다. 품질을 되찾는 학습 단계가 모델마다 따로 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "행렬곱 뒤의 작은 연산을 어떻게?",
+            "chosen": "에필로그 결합(맞춤 CUTLASS 에필로그)",
+            "alternatives": [
+              "별도 커널로 두기"
+            ],
+            "tradeoff": "CUTLASS 기본 에필로그는 타일을 한 방향으로 한 번만 돌아서 head_dim 256 RMSNorm 을 못 한다. 타일을 다시 찾아가는 일정과 방문자(visitor)를 직접 짜야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "SwiGLU 의 gate · up 이 멀리 떨어진 문제는?",
+            "chosen": "가중치 포장 때 열을 한 번 엇갈려 배치",
+            "alternatives": [
+              "타일 간 동기화"
+            ],
+            "tradeoff": "가중치 레이아웃이 원본과 달라져 그 모델 전용 포장 단계가 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "색 빠짐을 어디서 고치나?",
+            "chosen": "모델 안에서 — QAD",
+            "alternatives": [
+              "출력 후처리(채도 · 휘도 보정)"
+            ],
+            "tradeoff": "후처리를 먼저 해 봤으나 실패했다. 모델별로 학습을 돌려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "증류할 때 양자화를 학습에 넣나?",
+            "chosen": "STE 로 반올림을 통과시켜 학생이 자기 잡음을 안고 학습",
+            "alternatives": [
+              "얼린 4 비트 학생을 교사와 MSE 비교만(단순 증류)"
+            ],
+            "tradeoff": "단순 증류는 손실만 내려가고 그림은 안 나아졌다. QAD 는 학습 그래프가 복잡하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "CFG 두 가지를 어떻게?",
+            "chosen": "증류할 때 안내 속도를 조건 가지 하나가 직접 맞추게 접는다",
+            "alternatives": [
+              "서빙에서 두 번 돌리기"
+            ],
+            "tradeoff": "안내 강도를 서빙 때 손으로 바꿀 수 없다. 대신 스텝 구간마다 다른 안내 강도를 학습에 넣었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "question": "스텝 증류에 GAN 을 언제 쓰나?",
+            "chosen": "GAN 없는 분포 정합으로 먼저, GAN 은 마지막 마무리에 안정 장치 없이",
+            "alternatives": [
+              "DMD2 처럼 처음부터 GAN 을 보조 항으로"
+            ],
+            "tradeoff": "두 단계 학습이라 시간이 든다. 학생이 약할 때 GAN 을 붙이면 판별기가 이겨 무너지기 때문이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NVFP4 · CUTLASS Epilogue Visitor Tree",
+            "role": "4 비트 행렬곱과 결합 연산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          },
+          {
+            "tech": "STE 기반 QAD · 분포 정합 증류(DMD 계열)",
+            "role": "품질 회복 · 스텝 축소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Serving sub-second Ideogram v4 without quality loss",
+                "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+                "publisher": "fal",
+                "date": "2026-07-09",
+                "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "prompt-expander",
+          "via": "Ideogram V4 파이프라인",
+          "contract": "확장된 프롬프트가 이 4 비트 모델로 들어간다. 이미지가 빨라지면 확장 단계가 병목이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "h3-max-posttrain",
+          "via": "사후 학습 인프라",
+          "contract": "같은 확산 트랜스포머 사후 학습 · 증류 기술이 H3 Max 에도 쓰인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "비용 식의 세 곱수를 줄이는 순서",
+          "question": "무엇을 어떤 순서로 줄였나",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>bf16 원본</b><br/>• 많은 스텝<br/>• CFG 두 가지\"]:::list --> B[\"<b>FP4 + 에필로그 결합</b>\"]\n  B --> C[\"<b>QAD</b><br/>• 색 회복<br/>• CFG 접기\"]:::list\n  C --> D[\"<b>스텝 증류</b><br/>• GAN 없이 → GAN 마무리\"]:::list\n  D --> E[\"<b>다시 QAD</b>\"]\n  E --> F[\"<b>서빙</b><br/>• 0.44 초\"]:::list\n  class C accent"
+        },
+        {
+          "title": "4 비트가 화질을 깎는 경로와 버린 해법",
+          "question": "색 빠짐은 어디서 생기고 무엇이 실패했나",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>FP4 순전파</b>\"] --> E[\"<b>스텝마다 작은 속도 오차</b>\"]\n  E -->|\"다음 스텝 입력으로\"| E\n  E --> L[\"<b>잠재 공간에서 색 소실</b>\"]\n  L --> P[\"<b>후처리 보정</b>\"]:::quiet\n  P -->|\"실패: 픽셀엔 이미 없음\"| X[\"<b>버림</b>\"]\n  L --> N[\"<b>단순 증류</b>\"]:::quiet\n  N -->|\"손실만 감소\"| X\n  L --> Z[\"<b>QAD · STE</b>\"]:::accent\n  Z --> OK[\"<b>원본에 가까운 색</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Serving sub-second Ideogram v4 without quality loss",
+          "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+          "publisher": "fal",
+          "date": "2026-07-09",
+          "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+        }
+      ]
+    },
+    {
+      "key": "prompt-expander",
+      "name": "프롬프트 확장 — 이미지가 빨라지자 LLM 이 병목이 됐다",
+      "short": "프롬프트 확장 가속",
+      "domain": "한 장을 1 초 안에 — 미디어 모델 추론 가속",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "짧은 프롬프트를 장면 묘사로 늘려 주는 확장기가 Ideogram V4 화질을 끌어올린다. 그런데 약 600 토큰을 쓰는 확장이 일반 API 로는 15 초~1 분이 걸려, 몇 초짜리 이미지 생성보다 길어진다.",
+        "metrics": [
+          {
+            "label": "운영 속도",
+            "value": "830 tok/s(TP=1, 수락 길이 4.6)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "같은 사용자 속도에서 16 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "label": "확장 시간",
+            "value": "2 초 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "모델 크기를 고를 때",
+          "thought": "작은 모델이 빠를 것 같지만 LLM 추론은 메모리 대역폭에 묶여 0.8B 가 9B 보다 10 배 빠르지 않다고 봤다. 세계 지식이 화질을 정하니, 활성 파라미터가 3B 인 35B MoE 가 속도와 지식의 접점이라고 판단했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "1000 tok/s 를 넘겼을 때",
+          "thought": "TP=4 로 1000 tok/s 를 넘겼지만 GPU 가 놀았다. 기록보다 GPU 1 장당 값이 중요해 운영은 TP=1 에 남겼다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "확장기",
+            "what": "사용자 프롬프트를 JSON 장면 묘사로 바꾸는 미세조정 LLM."
+          },
+          {
+            "name": "초안 모델(drafter)",
+            "what": "토큰 블록을 미리 내는 작은 모델(MTP · DFlash · DSpark)."
+          },
+          {
+            "name": "수락 길이",
+            "what": "본 모델이 한 번 검증에서 받아들인 초안 토큰 수."
+          }
+        ],
+        "invariants": [
+          "추측 디코딩은 본 모델의 출력 분포를 바꾸지 않는다.",
+          "확장은 낮은 동시성에서도 사용자당 빨라야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "397B MoE 를 기준으로 0.8B~27B 밀집 · 35B MoE 를 비교해 35B MoE(FP8)를 고른다",
+            "why": "세계 지식이 화질을 정하고, 대역폭 병목이라 작은 모델의 속도 이득이 작다"
+          },
+          {
+            "step": "397B 의 문체 · JSON 형식을 PEFT 로 35B 에 옮긴다(MoE 가중치는 얼림)",
+            "why": "작은 모델이 형식 오류 · 화풍 부족을 보였다"
+          },
+          {
+            "step": "SGLang + FlashInfer 로 328 tok/s, MTP 헤드로 500 tok/s",
+            "why": "낮은 동시성 서빙 엔진을 먼저 고른다"
+          },
+          {
+            "step": "DFlash 를 자기 데이터 25 만 개로 웜스타트 재학습해 700 tok/s",
+            "why": "남의 체크포인트는 미세조정 모델과 분포가 달라 수락이 낮다"
+          },
+          {
+            "step": "DSpark 를 TorchSpec 에 직접 구현해 DFlash 체크포인트에서 웜스타트, vLLM · SGLang 을 패치해 SGLang 으로 서빙",
+            "why": "공개 학습기는 은닉 상태 약 38TB 를 디스크에 저장해야 했다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "확장 모델 크기는?",
+            "chosen": "35B MoE(활성 3B) FP8",
+            "alternatives": [
+              "4B 소형 · 397B 대형"
+            ],
+            "tradeoff": "35B 도 한 GPU 에 올리려면 FP8 이 필요하고, 397B 보다 화풍이 약해 증류가 따로 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "큰 모델 문체를 어떻게 옮기나?",
+            "chosen": "PEFT(MoE 가중치 얼림)",
+            "alternatives": [
+              "온라인 · 오프라인 증류"
+            ],
+            "tradeoff": "PEFT 는 MTP 헤드를 학습하지 않아 MTP 수락이 조금 떨어졌다. MoE 를 학습하면 모델이 능력 밖을 시도해 장면이 깨졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "남의 API 로 돌릴까?",
+            "chosen": "직접 서빙",
+            "alternatives": [
+              "외부 LLM API"
+            ],
+            "tradeoff": "미세조정 모델이라 남이 못 돌린다. 서빙 최적화를 전부 직접 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "초안 모델을 무엇으로?",
+            "chosen": "DSpark(DFlash 블록 예측 + 마르코프 헤드)",
+            "alternatives": [
+              "MTP 헤드 · 기성 DFlash 체크포인트"
+            ],
+            "tradeoff": "새로 나온 방식이라 vLLM · SGLang 을 직접 패치해야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "초안 모델 학습을 처음부터 할까?",
+            "chosen": "기존 가중치에서 웜스타트",
+            "alternatives": [
+              "25 만 개로 처음부터"
+            ],
+            "tradeoff": "처음부터는 데이터 다양성이 모자라 수락이 낮았다. 웜스타트는 이전 체크포인트에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "DSpark 학습기의 은닉 상태 저장 방식을 따를까?",
+            "chosen": "TorchSpec 에 직접 구현(추론 · 학습 분리)",
+            "alternatives": [
+              "공개 학습기로 약 38TB 저장"
+            ],
+            "tradeoff": "구현 · 유지 부담이 fal 에 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "question": "텐서 병렬로 더 빠르게 할까?",
+            "chosen": "운영은 TP=1(830 tok/s)",
+            "alternatives": [
+              "TP=4(1000 tok/s 초과)"
+            ],
+            "tradeoff": "사용자당 속도가 조금 느리다. TP=4 는 GPU 를 크게 놀려 값이 맞지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "SGLang · FlashInfer · TRT-LLM MoE 커널",
+            "role": "낮은 동시성 LLM 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          },
+          {
+            "tech": "TorchSpec · DSpark",
+            "role": "초안 모델 학습 · 추측 디코딩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+                "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+                "publisher": "fal",
+                "date": "2026-07-08",
+                "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "ideogram-fp4",
+          "via": "Ideogram V4 파이프라인",
+          "contract": "확장된 JSON 장면 묘사를 이미지 모델에 넘긴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "serverless-coldstart",
+          "via": "멀티 앱 라우팅",
+          "contract": "H3 Max 처럼 확장 · 안전 검사 · 과금은 CPU 라우터 앱이, 생성은 GPU 앱이 맡는 구조와 맞물린다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "확장기 속도가 오른 단계",
+          "question": "무엇을 바꿀 때마다 얼마나 빨라졌나",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>SGLang 기본</b><br/>• 328 tok/s\"]:::list --> B[\"<b>MTP 헤드</b><br/>• 500 tok/s\"]:::list\n  B --> C[\"<b>DFlash 웜스타트</b><br/>• 700 tok/s\"]:::list\n  C --> D[\"<b>DSpark</b><br/>• 830 tok/s · TP=1\"]:::list\n  D -.->|\"TP=4: 1000+ 이지만 GPU 놂\"| E[\"<b>운영 안 함</b>\"]:::quiet\n  class D accent"
+        },
+        {
+          "title": "초안 모델이 못 따라올 때",
+          "question": "수락 길이가 왜 낮았고 어떻게 돌아왔나",
+          "kind": "failure",
+          "code": "flowchart TD\n  M[\"<b>미세조정 35B</b>\"] --> O[\"<b>기성 초안 모델</b>\"]\n  O -->|\"분포 불일치 · 수락 2.4~2.5\"| R{\"처음부터 재학습?\"}\n  R -->|\"예: 25 만 개\"| L[\"<b>다양성 부족 · 수락 낮음</b>\"]:::quiet\n  L -->|\"되돌림\"| W\n  R -->|\"아니오\"| W[\"<b>기존 가중치 웜스타트</b>\"]:::accent\n  W --> OK[\"<b>수락 3.9~4.6</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+          "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+          "publisher": "fal",
+          "date": "2026-07-08",
+          "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+        },
+        {
+          "title": "EAGLE-4 Technical Deepdive",
+          "url": "https://blog.fal.ai/eagle-4-technical-deepdive/",
+          "publisher": "fal",
+          "date": "2026-10-20",
+          "summary": "Fireworks 와 함께 EAGLE-4 추측 디코딩 분석과 창작 과제용 공개 데이터셋 — 이미지 · 영상 모델 앞단의 프롬프트 확장이 빠른 디코딩을 요구한다."
+        }
+      ]
+    },
+    {
+      "key": "h3-max-posttrain",
+      "name": "H3 Max — 남의 영상 모델을 다듬어 35 배 빠르게",
+      "short": "H3 Max 사후 학습",
+      "domain": "학습에서 API 까지 — 자체 모델과 서버리스 GPU",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "남의 모델을 빨리 돌리는 것만으로는 모델 API 장터에서 차이가 오래가지 않는다. 공개 가중치 모델을 직접 다듬어 품질과 속도를 함께 올리면 fal 에서만 살 수 있는 상품이 생긴다.",
+        "metrics": [
+          {
+            "label": "생성 시간",
+            "value": "5 초 영상 약 3 초(평균 3.49 초, 공식 H3 122 초)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "공식 H3 엔드포인트의 약 35 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              }
+            ]
+          },
+          {
+            "label": "마지막 학습",
+            "value": "GB200 NVL72 클러스터에서 1 주~10 일",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "label": "API 값",
+            "value": "영상 초당 $0.05(Turbo $0.025)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "fal pricing",
+                "url": "https://fal.ai/pricing",
+                "publisher": "fal",
+                "date": "",
+                "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "속도 최적화를 고를 때",
+          "thought": "정밀도를 낮추거나 스텝을 빼면 지연 차트는 좋아 보이지만 결과물이 조용히 나빠진다. 그래서 품질 평가 순위를 지키지 못한 최적화는 다 버리기로 했다고 밝혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "평가 방법을 정할 때",
+          "thought": "점수 하나로 합치면 무엇이 나빠졌는지 안 보인다. 전체 · 프롬프트 이해 · 미학 세 축을 따로 물어야 신호가 선명했다고 적었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "체크포인트",
+            "what": "사후 학습 중 평가 대상이 되는 모델 상태."
+          },
+          {
+            "name": "선호 비교",
+            "what": "같은 프롬프트의 두 영상 중 사람이 고른 쪽. 세 축으로 따로 묻는다."
+          },
+          {
+            "name": "Elo 순위",
+            "what": "비교를 모은 베이지안 Elo(95% 신뢰 구간)."
+          }
+        ],
+        "invariants": [
+          "최적화는 품질 순위를 지킬 때만 남는다.",
+          "모델 크기는 기반 모델이 정하고 사후 학습에서 바꾸지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "공개 가중치 MiniMax H3 에 새 데이터를 넣어 사후 학습(프롬프트 충실도 · 화질 중심)",
+            "why": "기반 능력은 지키고 사람들이 알아보는 질을 올린다"
+          },
+          {
+            "step": "확산 트랜스포머용 사후 학습 · 강화학습 인프라로 스텝 수와 스텝당 값을 함께 줄인다",
+            "why": "추론 시간은 스텝 수 × 스텝 값이고 둘 다 학습이 정한다"
+          },
+          {
+            "step": "체크포인트마다 사람 비교를 세 축으로 돌려 베이지안 Elo 를 매긴다",
+            "why": "자동 지표는 일부만 잡는다"
+          },
+          {
+            "step": "추론 팀이 학습 중에 자체 엔진 Falcon 으로 옮기며(원래 sglang) 서빙 구조를 같이 정한다",
+            "why": "학습과 서빙 결정이 서로를 바꾼다"
+          },
+          {
+            "step": "다중 노드 GB200 으로 서빙하고, 출시 첫 주 50% 할인으로 Model API 에 올린다",
+            "why": "한 노드에 편하게 안 들어가는 크기다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 처음부터 학습하나?",
+            "chosen": "공개 가중치 MiniMax H3 사후 학습",
+            "alternatives": [
+              "처음부터 사전 학습"
+            ],
+            "tradeoff": "모델 크기 · 구조는 기반 모델에 묶인다. 판매 수익을 어떻게 나누는지도 공개되지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              },
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "품질을 무엇으로 재나?",
+            "chosen": "사람 선호 비교 세 축 + 베이지안 Elo",
+            "alternatives": [
+              "자동 지표 · 합친 점수 하나"
+            ],
+            "tradeoff": "사람 평가는 느리고 비싸 체크포인트를 자주 못 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              }
+            ]
+          },
+          {
+            "question": "어떤 속도 최적화를 남기나?",
+            "chosen": "품질 순위를 지키는 것만",
+            "alternatives": [
+              "지연을 줄이는 것은 다"
+            ],
+            "tradeoff": "지연 차트에서 더 좋아 보이는 기법도 버려야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              },
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "학습과 추론 최적화를 따로 하나?",
+            "chosen": "학습 중에 추론 팀이 같이 설계",
+            "alternatives": [
+              "학습 뒤 서빙 팀에 넘기기"
+            ],
+            "tradeoff": "연구와 커널 작업 두 능력이 한 회사에 있어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              }
+            ]
+          },
+          {
+            "question": "추론 엔진은?",
+            "chosen": "자체 엔진 Falcon 으로 이식",
+            "alternatives": [
+              "sglang 유지"
+            ],
+            "tradeoff": "엔진을 직접 유지해야 한다. 큰 계약 고객에게는 같은 작업을 따로 해 준다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "한 노드에 안 들어가면?",
+            "chosen": "다중 노드 추론(리더 노드가 요청을 받음)",
+            "alternatives": [
+              "더 작게 자르기"
+            ],
+            "tradeoff": "노드 사이 통신 · 장애 범위가 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "fal Compute(GB200 NVL72 클러스터)",
+            "role": "사후 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing H3 Max by fal",
+                "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+                "publisher": "fal",
+                "date": "2026-08-27",
+                "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+              },
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "tech": "Falcon",
+            "role": "자체 추론 엔진(커널 · 양자화 · 컴파일)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "serverless-coldstart",
+          "via": "fal Serverless 배포",
+          "contract": "학습된 가중치가 FlashPack 으로 러너에 적재되고 CPU 라우터 뒤 GPU 함대가 서빙한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "ideogram-fp4",
+          "via": "증류 · 양자화 기술",
+          "contract": "확산 트랜스포머의 스텝 · 정밀도 축소 기법을 공유한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "학습에서 출시까지의 관문",
+          "question": "H3 Max 가 어떤 관문을 지나 API 가 됐나",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>MiniMax H3</b><br/>• 공개 가중치\"]:::list --> P[\"<b>사후 학습</b><br/>• 새 데이터<br/>• 스텝 · 비용 축소\"]:::list\n  P --> E[\"<b>사람 비교 세 축</b><br/>• 베이지안 Elo\"]:::list\n  E -->|\"순위 유지\"| F[\"<b>Falcon 이식</b>\"]\n  E -->|\"순위 하락: 버림\"| P\n  F --> S[\"<b>다중 노드 서빙</b>\"]\n  S --> A[\"<b>Model API</b>\"]\n  class E accent"
+        },
+        {
+          "title": "체크포인트의 상태",
+          "question": "체크포인트는 어떻게 버려지거나 출시되나",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 학습중\n  학습중 --> 평가중: 체크포인트\n  평가중 --> 학습중: 순위 하락 · 최적화 폐기\n  평가중 --> 후보: 세 축 모두 유지\n  후보 --> 출시: Falcon 이식 · 서빙 검증\n  출시 --> [*]"
+        },
+        {
+          "title": "빨라졌는데 나빠졌을 때",
+          "question": "속도 최적화가 품질 관문에서 걸리면 무엇이 일어나나",
+          "kind": "failure",
+          "code": "flowchart TD\n  O[\"<b>속도 기법</b><br/>• 정밀도 낮춤<br/>• 스텝 제거\"]:::list --> L[\"<b>지연 차트 개선</b>\"]\n  L --> H{\"사람 비교 순위 유지?\"}\n  H -->|\"아니오\"| R[\"<b>기법 폐기</b>\"]:::accent\n  H -->|\"예\"| K[\"<b>유지</b>\"]\n  R -->|\"다른 기법 시도\"| O"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing H3 Max by fal",
+          "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+          "publisher": "fal",
+          "date": "2026-08-27",
+          "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+        },
+        {
+          "title": "H3 Max: Built with fal Inference and Training",
+          "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+          "publisher": "fal",
+          "date": "2026-09-17",
+          "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+        },
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ]
+    },
+    {
+      "key": "serverless-coldstart",
+      "name": "서버리스 러너 — 콜드 스타트 524 초 중 496 초가 가중치 적재다",
+      "short": "러너 · 콜드 스타트",
+      "domain": "학습에서 API 까지 — 자체 모델과 서버리스 GPU",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "자기 모델을 올린 고객은 GPU 를 초로 낸다. 몰릴 때 새 러너가 뜨는 동안 사용자는 기다리고, 가중치를 싣는 SETUP 에도 값이 붙는다. 콜드 스타트가 길면 고객은 러너를 늘 켜 두고 유휴에 돈을 낸다.",
+        "metrics": [
+          {
+            "label": "콜드 스타트 예시",
+            "value": "PENDING 26 초 · 이미지 받기 1.56 초 · SETUP 496 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "label": "FlashPack",
+            "value": "디스크 → GPU 최대 25 Gbps",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "label": "규모",
+            "value": "하루 수십억 요청 · 엔드포인트 수천 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "청구 시점을 정할 때",
+          "thought": "하드웨어를 기다리는 PENDING 과 이미지 받기는 고객이 줄일 수 없는 시간이다. 그 값을 받으면 고객이 fal 의 용량 부족에 돈을 내는 셈이라, 거기는 fal 이 떠안고 고객 코드가 도는 SETUP 부터 받는 쪽을 고른 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "함대가 꽉 찼을 때",
+          "thought": "가장 빠른 GB200 함대가 차면 기다리게 할지 느린 함대에서 만들지를 골라야 했다. H3 Max 는 기다리지 않고 넘기는 쪽을 골랐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "러너",
+            "what": "앱 하나를 돌리는 GPU 컨테이너. PENDING → DOCKER_PULL → SETUP → IDLE ↔ RUNNING."
+          },
+          {
+            "name": "요청",
+            "what": "IN_QUEUE → IN_PROGRESS → COMPLETED."
+          },
+          {
+            "name": "함대",
+            "what": "머신 종류 하나에 묶인 GPU 앱."
+          }
+        ],
+        "invariants": [
+          "대기열 크기 제한은 없고 재시도 가능한 러너 실패는 다시 줄에 선다.",
+          "PENDING · DOCKER_PULL 과 5xx 실패는 청구하지 않는다.",
+          "자동 확장 설정은 재배포 없이 바뀐다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청이 줄에 서고, 빈 러너가 있으면 바로 시작한다",
+            "why": "버스트를 버리지 않고 흡수한다"
+          },
+          {
+            "step": "없으면 max_concurrency 아래이고 scaling_delay 가 지났을 때 러너를 더한다",
+            "why": "짧은 튐에 러너를 마구 띄우지 않으려고"
+          },
+          {
+            "step": "스케줄러는 이미지를 가진 노드를 고르고, 받더라도 바뀐 층만 받는다",
+            "why": "DOCKER_PULL 을 0 에 가깝게"
+          },
+          {
+            "step": "SETUP 에서 FlashPack 으로 가중치를 흘려 넣고 컴파일 캐시를 받아 쓰며, /data 는 로컬 NVMe → 데이터센터 캐시 → 객체 저장소 3 층",
+            "why": "콜드 스타트의 대부분이 가중치 적재다"
+          },
+          {
+            "step": "min_concurrency · concurrency_buffer · keep_alive 로 따뜻한 러너를 남기고, 큰 고객은 예약 용량 위로 공유 풀에 버스트한다",
+            "why": "콜드 스타트를 줄이는 것보다 피하는 것이 빠르다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어느 상태부터 값을 받나?",
+            "chosen": "SETUP 부터(PENDING · DOCKER_PULL 무료)",
+            "alternatives": [
+              "러너 요청 순간부터"
+            ],
+            "tradeoff": "하드웨어 부족 · 이미지 받기 시간은 fal 원가가 된다. 대신 SETUP 의 가중치 적재는 고객이 낸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "fal pricing",
+                "url": "https://fal.ai/pricing",
+                "publisher": "fal",
+                "date": "",
+                "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+              },
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "대기열에 한도를 둘까?",
+            "chosen": "한도 없음 + 재시도 가능한 실패는 다시 줄에",
+            "alternatives": [
+              "넘치면 거절(429)"
+            ],
+            "tradeoff": "몰릴 때 요청이 오래 기다릴 수 있다. 지연은 대시보드에서 Request Startup 으로 따로 보인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "가중치를 어떻게 싣나?",
+            "chosen": "자체 오픈소스 로더 FlashPack(GDS 없이 25 Gbps)",
+            "alternatives": [
+              "일반 safetensors 적재"
+            ],
+            "tradeoff": "로더 형식으로 가중치를 다시 포장해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "컴파일을 러너마다 하나?",
+            "chosen": "첫 러너가 컴파일한 커널을 캐시해 다음 러너가 받아 씀",
+            "alternatives": [
+              "러너마다 torch.compile"
+            ],
+            "tradeoff": "캐시 무효화 · 버전 관리를 플랫폼이 맡아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "용량을 어떻게 보장하나?",
+            "chosen": "계약 예약(24 시간) + 공유 풀 버스트",
+            "alternatives": [
+              "전부 공유 풀"
+            ],
+            "tradeoff": "예약분은 쓰지 않아도 값이 나간다. 버스트는 경합 때 PENDING 이 길고 시세가 바뀐다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "가장 빠른 함대가 차면?",
+            "chosen": "CPU 라우터 앱이 다음 함대로 넘김(오류가 늘면 뒤로)",
+            "alternatives": [
+              "대기열에서 기다림 · 부팅 때 대체 머신 지정"
+            ],
+            "tradeoff": "라우팅은 앱 코드라 고객이 직접 짠다. 넘친 요청은 느린 GPU 에서 만들어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "FlashPack",
+            "role": "가중치 고속 적재",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "tech": "min_concurrency · concurrency_buffer · keep_alive · scaling_delay",
+            "role": "자동 확장 손잡이",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          },
+          {
+            "tech": "OpenTelemetry · 로그 드레인",
+            "role": "외부 관측 연동",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "H3 Max: Built with fal Inference and Training",
+                "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+                "publisher": "fal",
+                "date": "2026-09-17",
+                "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "h3-max-posttrain",
+          "via": "배포",
+          "contract": "H3 Max 가 이 러너 · 라우팅 구조로 서빙된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "prompt-expander",
+          "via": "CPU 라우터 앱",
+          "contract": "검증 · 프롬프트 확장 · 안전 검사 · 과금은 GPU 가 필요 없는 앱이 맡는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청이 러너를 만나기까지",
+          "question": "요청 하나의 대기 시간은 어디서 생기나",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>IN_QUEUE</b>\"] --> I{\"빈 러너?\"}\n  I -->|\"있음\"| R[\"<b>RUNNING</b>\"]\n  I -->|\"없음\"| A[\"<b>자동 확장</b><br/>• max_concurrency<br/>• scaling_delay\"]:::list\n  A --> C[\"<b>콜드 스타트</b><br/>• PENDING · PULL 무료<br/>• SETUP 유료\"]:::list\n  C --> R\n  R --> D[\"<b>COMPLETED</b>\"]\n  class C accent"
+        },
+        {
+          "title": "러너의 상태와 청구",
+          "question": "러너가 어느 상태일 때 값이 붙나",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> PENDING: 무료\n  PENDING --> DOCKER_PULL: 무료 · 캐시면 건너뜀\n  DOCKER_PULL --> SETUP: 청구 시작\n  SETUP --> IDLE\n  IDLE --> RUNNING: 요청\n  RUNNING --> IDLE\n  IDLE --> DRAINING: keep_alive 끝\n  DRAINING --> TERMINATING\n  TERMINATING --> [*]"
+        },
+        {
+          "title": "가장 빠른 함대가 꽉 찼을 때",
+          "question": "버스트 때 요청은 어디로 가나",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> CPU[\"<b>CPU 라우터 앱</b><br/>• 검증 · 확장<br/>• 안전 · 과금\"]:::list\n  CPU --> G{\"GB200 빈 자리?\"}\n  G -->|\"예\"| GB[\"<b>GB200 함대</b>\"]:::accent\n  G -->|\"아니오\"| B{\"B200 빈 자리?\"}\n  B -->|\"예\"| BB[\"<b>B200 함대</b>\"]\n  B -->|\"아니오\"| RT{\"RTX PRO 6000?\"}\n  RT -->|\"예\"| RR[\"<b>RTX PRO 6000</b>\"]:::quiet\n  RT -->|\"모두 참\"| QQ[\"<b>대기열(실패 아님)</b>\"]\n  QQ -->|\"자리 나면\"| G"
+        }
+      ],
+      "sources": [
+        {
+          "title": "H3 Max: Built with fal Inference and Training",
+          "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+          "publisher": "fal",
+          "date": "2026-09-17",
+          "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+        },
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "남의 공개 가중치 모델을 직접 사후 학습(H3 Max)하고 Ideogram 같은 남의 모델은 4 비트 · 증류로 다시 깎아 서빙한다 — 1,300 개 엔드포인트 대부분은 외부 모델이고 엔진 Falcon 이 자기 것이다",
+    "agent": {
+      "type": "에이전트가 아니라 생성 미디어 추론 플랫폼. fal Agent · MCP 서버로 에이전트가 모델을 부르게 한다",
+      "loop": "요청 → 대기열 → (CPU 라우터 앱: 검증 · 프롬프트 확장 · 안전 검사) → GPU 러너에서 생성 → 출력 단위로 크레딧 차감",
+      "harness": "Model APIs(대기열 · 자동 확장 · 오류 처리 내장), fal Serverless(Python 앱 · fal deploy), MCP 서버(1,000 개 넘는 모델)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "H3 Max: Built with fal Inference and Training",
+          "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+          "publisher": "fal",
+          "date": "2026-09-17",
+          "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+        },
+        {
+          "title": "fal pricing",
+          "url": "https://fal.ai/pricing",
+          "publisher": "fal",
+          "date": "",
+          "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "H3 Max",
+        "role": "영상 생성(텍스트 · 이미지 · 레퍼런스 → 영상)",
+        "origin": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습",
+        "kind": "tuned",
+        "provider": "MiniMax(기반) · fal(사후 학습)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing H3 Max by fal",
+            "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+            "publisher": "fal",
+            "date": "2026-08-27",
+            "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+          }
+        ]
+      },
+      {
+        "name": "Ideogram V4(4 비트 · 적은 스텝 판)",
+        "role": "이미지 생성 — fal 이 QAD · 스텝 증류한 서빙판",
+        "origin": "Ideogram 의 모델을 fal 이 증류 · 양자화",
+        "kind": "tuned",
+        "provider": "Ideogram(원본) · fal(증류)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Serving sub-second Ideogram v4 without quality loss",
+            "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+            "publisher": "fal",
+            "date": "2026-07-09",
+            "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+          }
+        ]
+      },
+      {
+        "name": "Qwen3.6 35B MoE 확장기 + DSpark 초안 모델",
+        "role": "Ideogram V4 프롬프트 확장",
+        "origin": "Qwen 공개 가중치에 PEFT, 초안 모델은 fal 이 웜스타트 학습",
+        "kind": "tuned",
+        "provider": "Alibaba Qwen(기반) · fal",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+            "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+            "publisher": "fal",
+            "date": "2026-07-08",
+            "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+          }
+        ]
+      },
+      {
+        "name": "외부 모델 API(Kling · Veo · Seedance · Nano Banana · FLUX 등)",
+        "role": "장터의 대부분 — 남이 만든 모델을 fal 이 서빙하거나 중계",
+        "origin": "각 연구소",
+        "kind": "external",
+        "provider": "Kuaishou · Google · ByteDance · Black Forest Labs 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "fal pricing",
+            "url": "https://fal.ai/pricing",
+            "publisher": "fal",
+            "date": "",
+            "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+          }
+        ]
+      },
+      {
+        "name": "Falcon",
+        "role": "자체 추론 엔진 — 커널 · 양자화 · 컴파일",
+        "origin": "fal ML 팀",
+        "kind": "own",
+        "provider": "fal",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "H3 Max: Built with fal Inference and Training",
+            "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+            "publisher": "fal",
+            "date": "2026-09-17",
+            "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 이미지 모델 하나를 서버리스 GPU 에 올리고 장당 GPU 초를 잰다",
+      "few-step 증류판 · FP8 로 바꿔 장당 값을 줄이고 눈으로 비교한다",
+      "콜드 스타트를 단계별로 재고 가중치 캐시 · 최소 러너로 줄인다",
+      "출력 단위 값 = 장당 GPU 초 × GPU 초 단가 × 마진으로 매긴다",
+      "공개 가중치 모델 사후 학습은 마지막 — 사람 비교 평가부터 만든다"
+    ],
+    "money": {
+      "unit": "Model API 는 출력 1 개(이미지 · 메가픽셀 · 영상 초), Serverless 는 GPU 초",
+      "price": [
+        {
+          "text": "H3 Max 영상 초당 $0.05 · Turbo $0.025, FLUX.1 [dev] 메가픽셀당 $0.025, Nano Banana Pro 이미지당 $0.15",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "fal pricing",
+              "url": "https://fal.ai/pricing",
+              "publisher": "fal",
+              "date": "",
+              "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+            }
+          ]
+        },
+        {
+          "text": "Serverless H100 $4.50/h(최저 $2.49/h), B200 $7.99/h, GB200 $9.99/h — 초 단위",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "fal pricing",
+              "url": "https://fal.ai/pricing",
+              "publisher": "fal",
+              "date": "",
+              "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+            }
+          ]
+        },
+        {
+          "text": "Enterprise 예약 용량은 계약 단가, 버스트는 시세",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU(GB200 · B200 · H100 등) — 출력 1 개당 GPU 시간이 원가",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            },
+            {
+              "title": "Serving sub-second Ideogram v4 without quality loss",
+              "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+              "publisher": "fal",
+              "date": "2026-07-09",
+              "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+            }
+          ]
+        },
+        {
+          "text": "청구하지 않는 PENDING · 이미지 받기 · 5xx · 대기열 시간",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "fal pricing",
+              "url": "https://fal.ai/pricing",
+              "publisher": "fal",
+              "date": "",
+              "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+            }
+          ]
+        },
+        {
+          "text": "사후 학습 · 증류 학습(H3 Max 마지막 학습 1 주~10 일, 실험은 더 길었다)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        }
+      ],
+      "margin": "Model API 는 값이 출력 단위로 고정돼 있어 같은 출력을 내는 GPU 시간을 줄일수록 남는다. Ideogram 6 배 · H3 Max 35 배 같은 속도 개선이 곧 원가 절감이다(추정). Serverless 는 GPU 초를 되파는 구조라 남는 몫이 GPU 조달 단가와 이용률에 달린다.",
+      "calc": [
+        {
+          "text": "H3 Max 5 초 영상 = 5 × $0.05 = $0.25, Turbo 는 $0.125",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "fal pricing",
+              "url": "https://fal.ai/pricing",
+              "publisher": "fal",
+              "date": "",
+              "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+            }
+          ]
+        },
+        {
+          "text": "H100 정가 $4.50/h ÷ 3,600 = $0.00125/s — 2 장으로 60 초면 120 GPU 초 = $0.15(요금 페이지 예시와 같다)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "fal pricing",
+              "url": "https://fal.ai/pricing",
+              "publisher": "fal",
+              "date": "",
+              "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+            }
+          ]
+        },
+        {
+          "text": "Ideogram V4 한 장이 2.75 초 → 0.44 초면 같은 GPU 1 시간에 약 1,309 장 → 약 8,182 장(이론값, 대기 · 앞뒤 처리 제외)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Serving sub-second Ideogram v4 without quality loss",
+              "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+              "publisher": "fal",
+              "date": "2026-07-09",
+              "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "처음에는 GPU 초에 마진을 붙인 출력 단가로 시작하고, 최적화로 GPU 초가 줄면 값은 그대로 두거나 일부만 내린다",
+        "대기 · 이미지 받기 시간을 받지 않으면 고객이 믿지만 그 원가를 직접 줄여야 한다",
+        "출시 할인(H3 Max 첫 주 50%)으로 새 모델 수요를 시험한다"
+      ]
+    },
+    "process": {
+      "summary": "공개 가중치 모델을 고르고 → 자기 클러스터에서 사후 학습하고 → 체크포인트마다 사람 비교로 순위를 확인해 순위를 잃는 최적화는 버리고 → 자체 엔진으로 옮겨 서빙하고 → 할인으로 출시해 외부 벤치마크로 다시 확인한다.",
+      "kind": "추론 플랫폼 겸 모델 사후 학습",
+      "steps": [
+        {
+          "name": "사후 학습",
+          "what": "공개 가중치 MiniMax H3 에 새 데이터, 확산 트랜스포머용 사후 학습 · 강화학습 인프라로 스텝 · 스텝값 축소. GB200 NVL72 에서 마지막 학습 1 주~10 일",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing H3 Max by fal",
+              "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+              "publisher": "fal",
+              "date": "2026-08-27",
+              "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+            },
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        },
+        {
+          "name": "사람 선호 평가",
+          "what": "체크포인트마다 12 개 경쟁 모델과 세 축(전체 · 프롬프트 이해 · 미학) 비교, 베이지안 Elo 95% 신뢰 구간",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing H3 Max by fal",
+              "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+              "publisher": "fal",
+              "date": "2026-08-27",
+              "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+            }
+          ],
+          "gate": "품질 순위를 잃는 최적화는 폐기"
+        },
+        {
+          "name": "추론 공동 설계",
+          "what": "학습 중에 추론 팀이 Falcon 으로 이식하고 다중 노드 서빙을 설계",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing H3 Max by fal",
+              "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+              "publisher": "fal",
+              "date": "2026-08-27",
+              "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+            },
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        },
+        {
+          "name": "서빙 배포",
+          "what": "Serverless 다중 노드 · CPU 라우터 + 세 GPU 함대, FlashPack 으로 콜드 스타트 단축",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        },
+        {
+          "name": "출시 · 외부 확인",
+          "what": "출시 첫 주 50% 할인, Artificial Analysis · Design Arena 독립 벤치마크 1 위로 다시 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing H3 Max by fal",
+              "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+              "publisher": "fal",
+              "date": "2026-08-27",
+              "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+            },
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ],
+          "gate": "독립 벤치마크"
+        },
+        {
+          "name": "도그푸딩",
+          "what": "자기 ML 팀이 4 년 동안 Serverless 를 직접 써서 신뢰성 · 관측 기능을 만들었고, 고객도 같은 대시보드를 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "H3 Max: Built with fal Inference and Training",
+              "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+              "publisher": "fal",
+              "date": "2026-09-17",
+              "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+            }
+          ]
+        }
+      ],
+      "people": "직원 70 명(2025 년 12 월). fal Research(사후 학습)와 추론 팀(커널 · 엔진)이 한 모델에서 같이 일한다.",
+      "cadence": "H3 Max 출시 2026-08-26, 마지막 학습 1 주~10 일"
+    }
+  },
+  "sources": [
+    {
+      "title": "fal pricing",
+      "url": "https://fal.ai/pricing",
+      "publisher": "fal",
+      "date": "",
+      "summary": "Serverless GPU 는 시간 단가를 초 단위로 청구(H100 정가 $4.50/h · 최저 $2.49/h, B200 $7.99/h, GB200 $9.99/h, B300 $12.99/h). SETUP · IDLE · RUNNING · DRAINING · TERMINATING 동안 청구, PENDING · DOCKER_PULL 과 5xx 실패는 청구 안 함. Model API 는 모델마다 출력 단위 값(이미지 · 메가픽셀 · 영상 초)을 선불 크레딧에서 뗀다."
+    },
+    {
+      "title": "Serving sub-second Ideogram v4 without quality loss",
+      "url": "https://blog.fal.ai/serving-sub-second-ideogram-v4-without-quality-loss/",
+      "publisher": "fal",
+      "date": "2026-07-09",
+      "summary": "1K 해상도 Ideogram V4 생성을 2.75 초에서 0.44 초로(6 배). 비용 = 순전파 횟수(스텝 × CFG 가지) × 한 번의 값 — NVFP4 와 에필로그 결합(RMSNorm head_dim 256 재방문, SwiGLU 열 재배치), 양자화 인식 증류(QAD)로 색 빠짐 회복 · CFG 를 한 가지로 접기, GAN 없는 분포 정합 증류 뒤 GAN 으로 마무리하는 스텝 증류."
+    },
+    {
+      "title": "How We Achieved ~1000 tok/s and 16x Throughput with DSpark for Ideogram V4 Prompt Expander",
+      "url": "https://blog.fal.ai/how-we-achieved-1000-tok-s-and-16x-throughput-with-dspark-for-ideogram-v4-prompt-expander/",
+      "publisher": "fal",
+      "date": "2026-07-08",
+      "summary": "프롬프트 확장기(약 600 토큰)를 397B MoE 대신 35B MoE(FP8)에 PEFT 로 문체를 옮기고, MTP(500 tok/s) → DFlash 재학습 · 웜스타트(700 tok/s) → DSpark 를 TorchSpec 에 직접 구현. TP=4 로 1000 tok/s 를 넘겼지만 운영은 TP=1 · 830 tok/s · 수락 길이 4.6, 같은 상호작용성에서 처리량 16 배."
+    },
+    {
+      "title": "Introducing H3 Max by fal",
+      "url": "https://blog.fal.ai/introducing-h3-max-by-fal/",
+      "publisher": "fal",
+      "date": "2026-08-27",
+      "summary": "공개 가중치 MiniMax H3 를 fal Research 가 사후 학습하고 추론 팀이 속도를 최적화한 H3 Max — 5 초 영상을 3 초 안쪽, 공식 H3 엔드포인트의 약 35 배 처리량. 12 개 모델과 사람 선호 비교(전체 · 프롬프트 이해 · 미학, 베이지안 Elo)에서 1 위. 품질 순위를 지키는 최적화만 남겼다. GB200 NVL72 에서 학습 · 서빙."
+    },
+    {
+      "title": "H3 Max: Built with fal Inference and Training",
+      "url": "https://blog.fal.ai/h3-max-built-with-fal-inference-and-training/",
+      "publisher": "fal",
+      "date": "2026-09-17",
+      "summary": "fal Compute(16 노드 이상 학습 클러스터) → Serverless(하루 수십억 요청 · 수천 엔드포인트) → Model APIs(1,300 개 이상). 콜드 스타트는 PENDING · DOCKER_PULL · SETUP 으로 나뉘고 예시에서 SETUP 이 524 초 중 496 초. FlashPack(최대 25 Gbps) · 컴파일 캐시 · 3 층 /data 캐시, 자동 확장 손잡이 4 개, CPU 라우터 앱이 GB200 → B200 → RTX PRO 6000 순으로 넘친다. 자체 추론 엔진 Falcon 으로 sglang 에서 옮겼다."
+    },
+    {
+      "title": "Our Series D: Scaling fal",
+      "url": "https://blog.fal.ai/our-series-d-scaling-fal/",
+      "publisher": "fal",
+      "date": "2025-12-09",
+      "summary": "1.4 억 달러 시리즈 D(Sequoia · Kleiner Perkins · NVIDIA 신규), 직원 70 명, Generative Media Fund 발표."
+    },
+    {
+      "title": "fal and AWS: Building for the Next Phase of Generative Media",
+      "url": "https://blog.fal.ai/fal-and-aws-building-for-the-next-phase-of-generative-media/",
+      "publisher": "fal",
+      "date": "2026-05-19",
+      "summary": "AWS 전략적 제휴 — 개발자 250 만 명 이상, Amazon MGM Studios · Canva · Adobe 가 이미지 · 영상 · 오디오 · 3D 를 날마다 돌린다."
+    },
+    {
+      "title": "fal Enterprise",
+      "url": "https://fal.ai/enterprise",
+      "publisher": "fal",
+      "date": "",
+      "summary": "맞춤 모델 · 전용 서버리스 인프라 · SLA, 대기업용 맞춤 학습. 개발자 250 만 명 이상, Quora 의 Poe 이미지 · 영상 생성 50% 를 fal 이 맡는다."
+    },
+    {
+      "title": "About fal",
+      "url": "https://fal.ai/about",
+      "publisher": "fal",
+      "date": "",
+      "summary": "사명은 창작의 확장 — 생성 미디어 모델에 가장 빠른 추론을 제공해 느린 속도와 높은 비용을 넘는다."
+    },
+    {
+      "title": "EAGLE-4 Technical Deepdive",
+      "url": "https://blog.fal.ai/eagle-4-technical-deepdive/",
+      "publisher": "fal",
+      "date": "2026-10-20",
+      "summary": "Fireworks 와 함께 EAGLE-4 추측 디코딩 분석과 창작 과제용 공개 데이터셋 — 이미지 · 영상 모델 앞단의 프롬프트 확장이 빠른 디코딩을 요구한다."
+    }
+  ]
+}

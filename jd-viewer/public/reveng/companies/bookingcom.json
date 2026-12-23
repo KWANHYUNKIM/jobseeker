@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "booking.com",
   "one_liner": "세계 최대의 숙박 예약 플랫폼 — 그리고 자기 백업이 자기 자신에게 묶여 있던 것을 글로 적어 낸 회사",
   "business_model": "묵을 곳을 중개하고 그 거래에서 몫을 뗀다. 공개 수치는 모회사 Booking Holdings 기준이다 — 2025년 총 여행 예약액 1,861억 달러(+12%), 객실 밤 12억(+8%), 조정 EBITDA 99억 달러 초과(+20%), 순이익률 20.1%. 220개국 이상에서 소비자 브랜드 다섯(Booking.com·Priceline·Agoda·KAYAK·OpenTable)으로 판다. Booking.com 단독의 매출·수수료율은 이 자료에 없다. 확실한 것은 규모다 — 숙소 약 440만 곳(대체 숙박 390만), 직원 24,000명 이상.\n\n**이 문서의 도메인 둘은 예약이 아니라 예약을 받치는 것들의 규율이다.** 하나는 백업이 자기 자신에게 묶여 있던 것을 끊는 이야기이고 다른 하나는 웨어하우스의 품질을 앞단으로 옮기는 이야기인데, 둘 다 회사가 스스로 흠을 밝히며 시작한다. 예약·검색·가격 같은 본체 도메인을 안 세운 것은 그쪽 시스템 글을 아직 못 읽어서지 없다고 판단해서가 아니다(재구성).\n\n그래도 이 둘이 사업과 무관하지 않다. 숙소 440만 곳과 사업부 여덟이 같은 창고를 쓰는 회사에서 **작은 어긋남은 국소적으로 끝나지 않는다** — 한쪽은 복구 못 하는 재해로, 다른 쪽은 아무도 못 믿는 숫자로 돌아온다(재구성).",
@@ -94,7 +94,72 @@
       ],
       "features": [
         "break-the-backup-loop"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bookingcom/backup-circular-dependency.webp",
+          "caption": "**전: 서로 묶인 고리** — Bacula Director 는 dbadb 를 백업하고, dbadb 를 복구하려면 다시 Director 가 필요하다",
+          "source": {
+            "title": "Breaking the Loop: How we migrated our backup catalog for 250+ MySQL clusters to AWS",
+            "url": "https://medium.com/booking-com-development/breaking-the-loop-how-we-migrated-our-backup-catalog-for-250-mysql-clusters-to-aws-6f5a53a519b9",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-02-19",
+            "summary": "백업 오케스트레이터의 카탈로그가 자기가 지켜야 할 온프렘 DB 안에 있던 순환 의존성을 끊은 기록. 버린 대안과 실패한 시도를 함께 적는다. 2025-05-09 사내 발행분을 공개용으로 고쳐 썼다."
+          }
+        },
+        {
+          "src": "/reveng/img/bookingcom/bacula-onprem-architecture.webp",
+          "caption": "**전: 카탈로그가 dbadb 복제 체인 안에** — Director · Storage Daemon · File Daemon 과 카탈로그 위치",
+          "source": {
+            "title": "Breaking the Loop: How we migrated our backup catalog for 250+ MySQL clusters to AWS",
+            "url": "https://medium.com/booking-com-development/breaking-the-loop-how-we-migrated-our-backup-catalog-for-250-mysql-clusters-to-aws-6f5a53a519b9",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-02-19",
+            "summary": "백업 오케스트레이터의 카탈로그가 자기가 지켜야 할 온프렘 DB 안에 있던 순환 의존성을 끊은 기록. 버린 대안과 실패한 시도를 함께 적는다. 2025-05-09 사내 발행분을 공개용으로 고쳐 썼다."
+          }
+        },
+        {
+          "src": "/reveng/img/bookingcom/bacula-catalog-on-rds.webp",
+          "caption": "**후: 카탈로그를 Amazon RDS 로** — 리전 간 복제본까지 두고 온프렘 백업 대상과 떼어 놓았다",
+          "source": {
+            "title": "Breaking the Loop: How we migrated our backup catalog for 250+ MySQL clusters to AWS",
+            "url": "https://medium.com/booking-com-development/breaking-the-loop-how-we-migrated-our-backup-catalog-for-250-mysql-clusters-to-aws-6f5a53a519b9",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-02-19",
+            "summary": "백업 오케스트레이터의 카탈로그가 자기가 지켜야 할 온프렘 DB 안에 있던 순환 의존성을 끊은 기록. 버린 대안과 실패한 시도를 함께 적는다. 2025-05-09 사내 발행분을 공개용으로 고쳐 썼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL 한 대를 Bacula(또는 Percona XtraBackup + 스크립트)로 매일 백업",
+          "백업 카탈로그를 백업 대상과 다른 곳(관리형 DB)에 둔다",
+          "불변 저장소(S3 Object Lock)에 사본",
+          "주 1 회 다른 서버에 실제 복구 리허설",
+          "복구 성공 · 소요 시간 대시보드"
+        ],
+        "needs": [
+          "MySQL",
+          "Bacula 또는 XtraBackup",
+          "AWS RDS · S3",
+          "Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "웅진프리드라이프의 AWS Elastic Disaster Recovery 클라우드 DR, kt cloud 의 '백업만으로는 부족하다, 공공 DR' 글처럼 DR · 백업 사례는 있다. 백업 카탈로그를 대상과 떼어 두고 불변 사본 · 정기 복구 리허설까지 묶은 공개 사례는 찾지 못했다.",
+          "examples": [
+            "웅진프리드라이프",
+            "kt cloud"
+          ]
+        },
+        "decide": [
+          "보관 기간",
+          "카탈로그 자체의 백업 방식",
+          "복구 리허설 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "품질을 마지막 관문이 아니라 생애주기로 옮긴다",
@@ -163,7 +228,61 @@
       ],
       "features": [
         "shift-left-dwh-quality"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bookingcom/dwh-compounding-defects.webp",
+          "caption": "**공유 웨어하우스의 복리 효과** — 원천 하나의 결함이 여러 하류 모델 · 대시보드로 번진다",
+          "source": {
+            "title": "Broken Windows of Data",
+            "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-06-15",
+            "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/bookingcom/dwh-quality-lifecycle.webp",
+          "caption": "**품질을 생애주기로** — 모델 정렬 → 로컬 개발 → CI/CD 검사 → AI 리뷰 → 사람 리뷰 → 배포 후 모니터링",
+          "source": {
+            "title": "Broken Windows of Data",
+            "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-06-15",
+            "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "원천 → 스테이징 → 마트 세 층 dbt 프로젝트",
+          "SQL 쓰기 전 입도 · 소유 · 이름을 적는 모델 설계서",
+          "CI 에서 dbt test(유일 · not null · 관계)",
+          "머지 전 사람 리뷰 체크리스트",
+          "배포 후 행 수 · 신선도 모니터링"
+        ],
+        "needs": [
+          "dbt",
+          "Snowflake 또는 BigQuery",
+          "GitHub Actions",
+          "Airflow"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쏘카 'Analytics Engineering with dbt', 당근의 dbt 기반 공통 데이터 레이어, 어피닛 'DBT를 활용해 준실시간으로' 등 dbt 로 모델 설계 · 테스트 · 운영을 엮은 국내 사례가 여럿 있다.",
+          "examples": [
+            "쏘카",
+            "당근",
+            "어피닛"
+          ]
+        },
+        "decide": [
+          "모델 리뷰를 의무로 할 범위",
+          "AI 리뷰를 넣을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사내 인프라의 한계를 미리 잰다",
@@ -187,7 +306,59 @@
       ],
       "features": [
         "partition-ratio-load"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bookingcom/kafka-capacity-scale-up.webp",
+          "caption": "**부하 올리기** — 스케줄러가 비율을 올리면 capacity-api 가 대상 컨슈머에 파티션을 더 몰아 준다",
+          "source": {
+            "title": "How We Built Automated Capacity Testing for Kafka Consumers",
+            "url": "https://medium.com/booking-com-development/how-we-built-automated-capacity-testing-for-kafka-consumers-1853623bce78",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-09-14",
+            "summary": "HTTP 서비스용 자동 용량 시험 플랫폼을 Kafka 컨슈머로 넓힌 이야기. 로드밸런서처럼 트래픽 비율을 돌릴 손잡이가 Kafka 엔 없어, 부하를 '파티션 비율'로 바꿨다. 스케줄러는 비율로 생각하고, Kafka 용량 API 가 비율을 실제 파티션 할당으로 옮기고, 컨슈머와 함께 도는 클라이언트 라이브러리의 맞춤 assignor 가 대상 인스턴스에 우선순위를 줘 파티션을 더 가져가게 한다. 건강 판정은 생존·CPU/메모리 여유·컨슈머 랙·처리량/오류의 합성, 모든 명령에 TTL 을 달아 제어기가 죽어도 원래 할당으로 돌아온다. 부하 곡선이 약 1/P 단위로 이산적이라는 한계를 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/bookingcom/kafka-capacity-reset.webp",
+          "caption": "**되돌리기** — 시험이 끝나면 기본 할당 전략으로 돌리고 시험 상태를 지운다",
+          "source": {
+            "title": "How We Built Automated Capacity Testing for Kafka Consumers",
+            "url": "https://medium.com/booking-com-development/how-we-built-automated-capacity-testing-for-kafka-consumers-1853623bce78",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-09-14",
+            "summary": "HTTP 서비스용 자동 용량 시험 플랫폼을 Kafka 컨슈머로 넓힌 이야기. 로드밸런서처럼 트래픽 비율을 돌릴 손잡이가 Kafka 엔 없어, 부하를 '파티션 비율'로 바꿨다. 스케줄러는 비율로 생각하고, Kafka 용량 API 가 비율을 실제 파티션 할당으로 옮기고, 컨슈머와 함께 도는 클라이언트 라이브러리의 맞춤 assignor 가 대상 인스턴스에 우선순위를 줘 파티션을 더 가져가게 한다. 건강 판정은 생존·CPU/메모리 여유·컨슈머 랙·처리량/오류의 합성, 모든 명령에 TTL 을 달아 제어기가 죽어도 원래 할당으로 돌아온다. 부하 곡선이 약 1/P 단위로 이산적이라는 한계를 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "컨슈머 그룹 하나를 고르고 기준 처리량 측정",
+          "커스텀 파티션 assignor 로 대상 인스턴스에 파티션 비율 올리기",
+          "lag · 오류율로 건강 판정, 나쁘면 즉시 되돌림",
+          "TTL 임대로 시험이 죽어도 자동 복귀",
+          "인스턴스당 지속 처리량 리포트"
+        ],
+        "needs": [
+          "Kafka",
+          "Java 또는 Kotlin(Kafka Client)",
+          "Prometheus"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "우아한형제들 '카프카 컨슈머에 동적 쓰로틀링 적용하기' 가 컨슈머 처리량 한계를 다루지만, 파티션 비율을 일부러 올려 인스턴스 한계를 재고 자동으로 되돌리는 시험과는 목적이 다르다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "부하 단계 크기",
+          "건강 판정 문턱",
+          "시험 허용 시간대"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1469,6 +1640,200 @@
       "publisher": "Booking.com Engineering",
       "date": "2026-09-14",
       "summary": "HTTP 서비스용 자동 용량 시험 플랫폼을 Kafka 컨슈머로 넓힌 이야기. 로드밸런서처럼 트래픽 비율을 돌릴 손잡이가 Kafka 엔 없어, 부하를 '파티션 비율'로 바꿨다. 스케줄러는 비율로 생각하고, Kafka 용량 API 가 비율을 실제 파티션 할당으로 옮기고, 컨슈머와 함께 도는 클라이언트 라이브러리의 맞춤 assignor 가 대상 인스턴스에 우선순위를 줘 파티션을 더 가져가게 한다. 건강 판정은 생존·CPU/메모리 여유·컨슈머 랙·처리량/오류의 합성, 모든 명령에 TTL 을 달아 제어기가 죽어도 원래 할당으로 돌아온다. 부하 곡선이 약 1/P 단위로 이산적이라는 한계를 적는다."
+    },
+    {
+      "title": "Under the hood of Booking.com’s search engine",
+      "url": "https://medium.com/booking-com-development/under-the-hood-of-booking-coms-search-engine-556d45341e2c",
+      "publisher": "Booking.com Engineering",
+      "date": "2026-11-21",
+      "summary": "앱 · 웹 · Google · ChatGPT 같은 AI 비서 · 메타서치 · 이메일 어디에 나오든 가용성 · 가격 · 순서는 같은 검색 엔진에서 나온다. 순위는 다단계다 — 가벼운 랭킹 모델이 정적 신호로 수천 건을 추리고, 비싼 ML 모델이 과거 예약 · 여행 이력 · 맥락으로 개인화해 다시 매기고, 사업 사례별 끼워 넣기가 덮어쓴다. 비싼 모델은 추린 목록만 본다. (Medium 본문은 봇 차단이라 공식 RSS 피드 전문으로 읽었다)"
     }
-  ]
+  ],
+  "money_chain": [
+    {
+      "problem": "백업 카탈로그가 백업 대상 DB 안에 있어 그 DB 를 잃으면 복구 수단도 잃는다",
+      "solution": "Bacula 카탈로그를 Amazon RDS 로 꺼내 고리를 끊는다",
+      "change": "MySQL 체인 250 개 이상의 복구 경로 확보",
+      "revenue": "장애 때 예약 중단 위험 ↓",
+      "stream": "숙박 예약 중개",
+      "confidence": "inferred",
+      "domain": "지키는 것 안에 지킬 수단을 두지 않는다"
+    },
+    {
+      "problem": "사업부 여덟이 쓰는 웨어하우스에서 작은 결함이 하류로 번진다",
+      "solution": "설계 · 개발 · 리뷰 · 배포 후로 품질 책임을 흩는다",
+      "change": "지표 · 대시보드 신뢰 유지",
+      "revenue": "가격 · 마케팅 판단 오류 ↓(추정)",
+      "stream": "숙박 예약 중개",
+      "confidence": "inferred",
+      "domain": "품질을 마지막 관문이 아니라 생애주기로 옮긴다"
+    },
+    {
+      "problem": "예약 뒤 서비스 · Kafka 컨슈머가 인스턴스 하나를 잃어도 버티는지 모른다",
+      "solution": "파티션 할당을 부하 조절 장치로 쓰는 자동 용량 시험",
+      "change": "N-1 복원력 · 과잉 할당을 실측",
+      "revenue": "가용성 유지 · 인프라 비용 ↓",
+      "stream": "숙박 예약 중개",
+      "confidence": "inferred",
+      "domain": "사내 인프라의 한계를 미리 잰다"
+    }
+  ],
+  "ai_build": {
+    "summary": "검색 순위는 가벼운 랭킹 모델과 개인화 ML 모델을 단계로 쌓아 매기고, 데이터 모델 리뷰에는 AI 사전 리뷰를 둔다 — 쓰는 모델 이름은 둘 다 공개되지 않았다",
+    "agent": {
+      "type": "데이터 웨어하우스 모델(dbt) 코드 리뷰 보조",
+      "loop": "모델 리뷰(코드 이전) → 로컬 검증 → CI 검사 · 점수 → AI 사전 리뷰가 의심 패턴 표시 → 사람 리뷰",
+      "harness": "공개 안 됨",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Broken Windows of Data",
+          "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+          "publisher": "Booking.com Engineering",
+          "date": "2026-06-15",
+          "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "공개 안 됨",
+        "role": "사내 리뷰 지침 적용 · 의심 패턴 표시",
+        "origin": "회사가 모델 · 제공사를 밝히지 않았다(원문을 이번에 다시 열지 못했다)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "가벼운 랭킹 모델(이름 비공개)",
+        "role": "정적 신호로 수천 건 검색 결과를 짧은 목록으로 추린다",
+        "origin": "자체 검색 엔진 안의 모델이다. 직접 학습했는지는 글에 적지 않았다",
+        "kind": "unknown",
+        "provider": "Booking.com 검색 엔진(모델 출처 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Under the hood of Booking.com’s search engine",
+            "url": "https://medium.com/booking-com-development/under-the-hood-of-booking-coms-search-engine-556d45341e2c",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-11-21",
+            "summary": "앱 · 웹 · Google · ChatGPT 같은 AI 비서 · 메타서치 · 이메일 어디에 나오든 가용성 · 가격 · 순서는 같은 검색 엔진에서 나온다. 순위는 다단계다 — 가벼운 랭킹 모델이 정적 신호로 수천 건을 추리고, 비싼 ML 모델이 과거 예약 · 여행 이력 · 맥락으로 개인화해 다시 매기고, 사업 사례별 끼워 넣기가 덮어쓴다. 비싼 모델은 추린 목록만 본다. (Medium 본문은 봇 차단이라 공식 RSS 피드 전문으로 읽었다)"
+          }
+        ]
+      },
+      {
+        "name": "개인화 ML 랭킹 모델(이름 비공개)",
+        "role": "짧은 목록을 과거 예약 · 여행 이력 · 맥락으로 개인화해 다시 매긴다",
+        "origin": "자체 검색 엔진 안의 모델이다. 직접 학습했는지는 글에 적지 않았다",
+        "kind": "unknown",
+        "provider": "Booking.com 검색 엔진(모델 출처 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Under the hood of Booking.com’s search engine",
+            "url": "https://medium.com/booking-com-development/under-the-hood-of-booking-coms-search-engine-556d45341e2c",
+            "publisher": "Booking.com Engineering",
+            "date": "2026-11-21",
+            "summary": "앱 · 웹 · Google · ChatGPT 같은 AI 비서 · 메타서치 · 이메일 어디에 나오든 가용성 · 가격 · 순서는 같은 검색 엔진에서 나온다. 순위는 다단계다 — 가벼운 랭킹 모델이 정적 신호로 수천 건을 추리고, 비싼 ML 모델이 과거 예약 · 여행 이력 · 맥락으로 개인화해 다시 매기고, 사업 사례별 끼워 넣기가 덮어쓴다. 비싼 모델은 추린 목록만 본다. (Medium 본문은 봇 차단이라 공식 RSS 피드 전문으로 읽었다)"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "품질을 마지막 리뷰 한 곳에 몰지 말고 모델 리뷰 · 로컬 검증 · CI · AI 사전 리뷰 · 사람 리뷰로 생애주기에 나눈다",
+      "AI 는 지침을 기계적으로 적용하고 사람은 사업 로직이 말이 되는지를 본다",
+      "순위는 싼 모델로 먼저 추리고 비싼 개인화 모델은 짧은 목록에만 돌린다"
+    ],
+    "process": {
+      "summary": "코드 이전 모델 리뷰 → 로컬 검증 → CI 점수 → AI 사전 리뷰 → 사람 리뷰",
+      "kind": "플랫폼(여행 예약)",
+      "steps": [
+        {
+          "name": "모델 리뷰",
+          "what": "코드를 쓰기 전에 모델링을 함께 검토한다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Broken Windows of Data",
+              "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+              "publisher": "Booking.com Engineering",
+              "date": "2026-06-15",
+              "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+            }
+          ]
+        },
+        {
+          "name": "검증과 점수",
+          "what": "약 1,000개 dbt 모델을 dbt-score 로 잰다",
+          "gate": "검사 통과율 · 점수 기준",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Broken Windows of Data",
+              "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+              "publisher": "Booking.com Engineering",
+              "date": "2026-06-15",
+              "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+            }
+          ]
+        },
+        {
+          "name": "AI 사전 리뷰",
+          "what": "AI 가 사내 리뷰 지침으로 의심스러운 패턴을 먼저 짚는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Broken Windows of Data",
+              "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+              "publisher": "Booking.com Engineering",
+              "date": "2026-06-15",
+              "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+            }
+          ]
+        },
+        {
+          "name": "사람 리뷰",
+          "what": "사람이 사업 로직과 유지 보수성을 판단한다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Broken Windows of Data",
+              "url": "https://medium.com/booking-com-development/broken-windows-of-data-7f7d12ce2cd0",
+              "publisher": "Booking.com Engineering",
+              "date": "2026-06-15",
+              "summary": "여러 팀이 함께 쓰는 데이터 웨어하우스에서 품질 검사를 마지막 관문이 아니라 생애주기 전체로 옮긴 기록. 너무 엄하게 시작해 마찰이 생겼던 것까지 적는다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 지침 적용, 사람은 판단"
+    },
+    "money": {
+      "unit": "숙박 예약 중개 수수료 — AI 리뷰는 사내 도구다",
+      "price": [
+        {
+          "text": "예약이 일어날 때 몫을 뗀다. 모회사 기준 2025년 객실 밤 12억. 수수료율은 이 자료에 없다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Booking Holdings — Factsheet",
+              "url": "https://www.bookingholdings.com/about/factsheet/",
+              "publisher": "Booking Holdings",
+              "date": "",
+              "summary": "모회사의 공개 지표. 2025년 총 여행 예약액·객실 밤 수·EBITDA 와 브랜드 구성을 담고 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 리뷰 사용료 — 공개 안 됨",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 여덟 사업부가 함께 쓰는 웨어하우스의 결함 비용을 줄이는 쪽이다"
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "zulip.com",
   "one_liner": "주제로 나눠 담는 오픈소스 팀 채팅 — 비영리 재단이 회사를 통째로 소유하는 구조로 옮겨 갔다",
   "business_model": "클라우드로 쓰거나 100% 오픈소스 소프트웨어를 직접 호스팅한다. 제품의 중심은 주제 기반 대화이고 **일급 스레드**를 핵심으로 든다. 요금은 별도 페이지로 넘겨 이 사이클에서 확인하지 못했다.\n\n소유 구조가 특이하다. 십 년 동안 줄립을 이끌어 온 **Kandra Labs 를 비영리 재단이 완전히 소유**하며 **다른 주주도 부채도 없다**(2026-05). 회사는 클라우드와 상업 서비스를 계속하되 재단의 공익 사명에 맞춘다 — 모질라·시그널·위키피디아를 본뜬 구조로, **한 사람의 재임 기간을 넘어 사명을 지키려는 것**이라고 적는다.\n\n규모로 드는 숫자는 이렇다 — 수천 개 회사와 오픈소스 프로젝트, 2026년 4월 릴리스에 기여자 160명의 커밋 5,500개, 남는 팀원 12명의 누적 커밋 2만 5,000개.",
@@ -161,7 +161,37 @@
       ],
       "features": [
         "walk-the-graph-in-one-query"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "PostgreSQL 에 user_group · group_subgroup(직접 하위만) 테이블",
+          "재귀 CTE 로 사용자의 간접 멤버십 확인 질의 하나",
+          "권한 설정 값을 그룹 id 로 저장(관리자 · 구성원도 시스템 그룹)",
+          "everyone · nobody 는 질의 없이 처리",
+          "메시지 전송 경로에서 질의 수 · 지연 측정"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Django",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버웍스·잔디·카카오워크가 국내 팀 메신저다. 중첩 사용자 그룹으로 권한을 짓고 재귀 질의로 멤버십을 푸는 설계를 공개한 국내 글은 찾지 못했다.",
+          "examples": [
+            "네이버웍스",
+            "잔디",
+            "카카오워크"
+          ]
+        },
+        "decide": [
+          "순환을 막는 검사 위치",
+          "캐시를 둘지",
+          "옛 역할 설정 이전 순서"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -701,6 +731,111 @@
       "publisher": "Zulip",
       "date": "2025-03-20",
       "summary": "수천 개 조직을 그룹 기반 권한 체계로 매끄럽게 옮긴 이야기다(글쓴이 Tim Abbott). 남들이 어떻게 하는지를 먼저 인용해 물린다 — 깃허브 문서는 **각 하위 팀이 부모 팀을 하나만 갖는다**고 적고 깃랩도 하위 그룹이 직속 부모 하나에만 속한다고 적는데, 줄립은 그 단일 부모 제약을 버리고 **비순환 하위 그룹 그래프로 임의 중첩**을 택했다. 어려운 점은 이것이 **지연에 민감한 애플리케이션**이라는 것이다. 수치를 든다 — 짧은 다이렉트 메시지 하나를 처리해 전달하는 데 **25~50밀리초**가 들고 그 안에 **데이터베이스 질의 7개**가 들어간다. 질의 하나가 더 붙으면 **0.3에서 2밀리초**의 지연이 는다. 그래서 흔한 경우(`role:everyone`·`role:nobody`)는 미리 가져와 질의를 아예 없애고, 관리자가 채널 12개 이상에 한꺼번에 구독시키는 일도 **질의 두 개**로 끝내도록 짰다(단순하게 짰다면 수십 개가 됐을 일이다). 규모도 적는다 — 서버 구현이 약 2,400줄이고 시험이 약 3,600줄이며, 줄립 전체 데이터베이스 마이그레이션 약 800개 가운데 **115개가 이 작업**이었다. 대가는 분명하다: 자주 오는 경우를 미리 가져오는 만큼 복잡도가 는다. 저장과 해석 방식도 적는다 — 그룹의 구성원은 하위 그룹과 개별 사용자의 아무 조합이나 될 수 있는데 **직접 하위 그룹만 구성원으로 저장하고**, 어떤 사용자가 그 그룹의 구성원인지 확인하는 코드가 하위 그룹 그래프를 걸어 간다. 그 걸어 가기를 **포스트그레스의 공통 테이블 식(CTE) 질의**로 해서, 행위자가 어떤 권한을 갖는지 또는 (간접이라도) 어떤 그룹의 구성원인지를 **최적화된 질의 하나로 일관되게** 확인한다. 이전은 큰 전환 하나를 **작고 안전한 전환들의 긴 연속으로 쪼개** 했고, 옛 역할 기반 권한을 새 체계 안의 **시스템 그룹으로 표현**해 옮겼다. 미리 가져오기는 이렇게 한다 — 채널에 메시지를 보내는 요청을 처리할 때 채널 객체를 가져오는 질의에 `can_send_message_group` 의 이름을 함께 실어 온다. 옛 모형은 관리자가 드롭다운에서 필요한 최소 역할(관리자·중재자·구성원·손님)을 고르는 형태였다고만 적고 스키마는 밝히지 않는다. 남은 성능 문제나 한계도 따로 적지 않는다."
+    },
+    {
+      "title": "AI integrations",
+      "url": "https://zulip.readthedocs.io/en/latest/production/ai-integrations.html",
+      "publisher": "Zulip",
+      "summary": "Zulip 서버 10.x 에 주제 요약 베타가 있다. Zulip 전용 프롬프트에 기성 외부 LLM 을 쓰고, 요청한 사용자가 볼 수 있는 최근 메시지만 보낸다(이모지 반응·이미지·파일 제외). OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙이고, 토큰 단가와 사용자당 월 AI 비용 상한을 서버 설정으로 둔다. Zulip Cloud 에는 아직 없고, Cloud 고객 데이터로 LLM 을 학습하지 않는다. 토큰의 90% 넘게가 입력이며 2025년 초 경험으로는 약 70B 모델이 약 8B 모델보다 훨씬 쓸 만했다고 적는다."
+    },
+    {
+      "title": "Plans and pricing | Zulip",
+      "url": "https://zulip.com/plans/",
+      "publisher": "Zulip",
+      "summary": "요금제별 기능 비교표에 AI / LLM 연동 항목이 있다. 이번에 받은 본문에서는 금액 숫자를 읽지 못했다."
     }
-  ]
+  ],
+  "money_chain": [
+    {
+      "domain": "지연에 민감한 곳에서 권한을 유연하게 짓는다",
+      "problem": "메시지마다 권한을 확인하는데 질의 하나가 0.3~2ms 를 더한다",
+      "solution": "비순환 그룹 그래프 + 재귀 CTE 한 질의 + 흔한 경우 미리 가져오기",
+      "change": "유연한 권한을 지연 손해 없이 — 수천 개 조직 이전",
+      "revenue": "큰 조직 · 오픈소스 커뮤니티의 세밀한 권한 요구 충족 → 클라우드 · 상업 서비스",
+      "stream": "클라우드와 상업 서비스",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "주제 요약 베타는 Zulip 전용 프롬프트에 남의 기성 LLM 을 붙이고, 어느 모델을 쓸지는 자체 호스팅 운영자가 고른다 — 외부 모델형.",
+    "agent": {
+      "type": "주제 요약(베타)",
+      "loop": "요약 요청 → 사용자가 볼 수 있는 최근 메시지만 모음(이모지 · 이미지 · 파일 제외) → Zulip 전용 프롬프트 + 외부 LLM → 요약",
+      "harness": "자체 — OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙인다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI integrations",
+          "url": "https://zulip.readthedocs.io/en/latest/production/ai-integrations.html",
+          "publisher": "Zulip",
+          "summary": "Zulip 서버 10.x 에 주제 요약 베타가 있다. Zulip 전용 프롬프트에 기성 외부 LLM 을 쓰고, 요청한 사용자가 볼 수 있는 최근 메시지만 보낸다(이모지 반응·이미지·파일 제외). OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙이고, 토큰 단가와 사용자당 월 AI 비용 상한을 서버 설정으로 둔다. Zulip Cloud 에는 아직 없고, Cloud 고객 데이터로 LLM 을 학습하지 않는다. 토큰의 90% 넘게가 입력이며 2025년 초 경험으로는 약 70B 모델이 약 8B 모델보다 훨씬 쓸 만했다고 적는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "운영자가 고른 기성 LLM",
+        "role": "주제 요약",
+        "origin": "외부 모델 또는 운영자가 직접 호스팅한 모델(약 70B 권장 경험)",
+        "kind": "external",
+        "provider": "운영자가 고른 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI integrations",
+            "url": "https://zulip.readthedocs.io/en/latest/production/ai-integrations.html",
+            "publisher": "Zulip",
+            "summary": "Zulip 서버 10.x 에 주제 요약 베타가 있다. Zulip 전용 프롬프트에 기성 외부 LLM 을 쓰고, 요청한 사용자가 볼 수 있는 최근 메시지만 보낸다(이모지 반응·이미지·파일 제외). OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙이고, 토큰 단가와 사용자당 월 AI 비용 상한을 서버 설정으로 둔다. Zulip Cloud 에는 아직 없고, Cloud 고객 데이터로 LLM 을 학습하지 않는다. 토큰의 90% 넘게가 입력이며 2025년 초 경험으로는 약 70B 모델이 약 8B 모델보다 훨씬 쓸 만했다고 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "주제로 나뉜 대화가 곧 맥락이라 주제 단위로 요약한다",
+      "권한 모델을 그대로 지켜 사용자가 볼 수 있는 메시지만 보낸다",
+      "토큰 단가와 사용자당 월 상한을 서버 설정으로 둔다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 자체 호스팅 서버가 토큰 단가와 사용자당 월 상한을 정한다",
+      "price": [
+        {
+          "text": "주제 요약은 아직 Zulip Cloud 에 없다. 요금제 비교표에 AI / LLM 연동 항목은 있으나 금액은 이번에 읽지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI integrations",
+              "url": "https://zulip.readthedocs.io/en/latest/production/ai-integrations.html",
+              "publisher": "Zulip",
+              "summary": "Zulip 서버 10.x 에 주제 요약 베타가 있다. Zulip 전용 프롬프트에 기성 외부 LLM 을 쓰고, 요청한 사용자가 볼 수 있는 최근 메시지만 보낸다(이모지 반응·이미지·파일 제외). OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙이고, 토큰 단가와 사용자당 월 AI 비용 상한을 서버 설정으로 둔다. Zulip Cloud 에는 아직 없고, Cloud 고객 데이터로 LLM 을 학습하지 않는다. 토큰의 90% 넘게가 입력이며 2025년 초 경험으로는 약 70B 모델이 약 8B 모델보다 훨씬 쓸 만했다고 적는다."
+            },
+            {
+              "title": "Plans and pricing | Zulip",
+              "url": "https://zulip.com/plans/",
+              "publisher": "Zulip",
+              "summary": "요금제별 기능 비교표에 AI / LLM 연동 항목이 있다. 이번에 받은 본문에서는 금액 숫자를 읽지 못했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 토큰 — 90% 넘게가 입력 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI integrations",
+              "url": "https://zulip.readthedocs.io/en/latest/production/ai-integrations.html",
+              "publisher": "Zulip",
+              "summary": "Zulip 서버 10.x 에 주제 요약 베타가 있다. Zulip 전용 프롬프트에 기성 외부 LLM 을 쓰고, 요청한 사용자가 볼 수 있는 최근 메시지만 보낸다(이모지 반응·이미지·파일 제외). OpenAI Python SDK 로 아무 OpenAI 호환 엔드포인트에 붙이고, 토큰 단가와 사용자당 월 AI 비용 상한을 서버 설정으로 둔다. Zulip Cloud 에는 아직 없고, Cloud 고객 데이터로 LLM 을 학습하지 않는다. 토큰의 90% 넘게가 입력이며 2025년 초 경험으로는 약 70B 모델이 약 8B 모델보다 훨씬 쓸 만했다고 적는다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가는 자체 호스팅 운영자가 지고, Zulip 은 고객 데이터로 학습하지 않는다는 약속을 판다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "요약은 입력이 대부분이니 모델 가격은 입력 토큰 단가로 비교한다"
+      ]
+    }
+  }
 }

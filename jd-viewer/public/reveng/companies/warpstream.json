@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "warpstream.com",
   "one_liner": "디스크를 아예 없애고 객체 저장소만으로 도는 Kafka — 저장 계층이 아니라 네트워킹 계층으로 쓴다",
   "business_model": "Kafka 를 더 싸게 돌려 준다. **줄이는 대상이 특이하다.** 저장 비용이 아니라 가용영역 사이의 네트워크 비용이다(재구성). 제로 디스크 구조로 로컬 디스크도 캐시도 EBS 볼륨도 쓰지 않고 오롯이 객체 저장소에서 돈다. S3 를 저장 계층만이 아니라 네트워킹 계층으로 써서 가용영역 사이의 비용을 없앤다. 고객의 클라우드 안에서 돌고 데이터는 고객 쪽에 남는다. 회사는 Kafka 비용을 80% 이상 줄인다고 주장하며, 에이전트나 노드나 vCPU 당 과금이 없고 복제에도 추가 요금을 받지 않는다. 옮길 로컬 데이터가 없기 때문이다. 소유 구조가 두 겹으로 바뀌었다. 2024년 9월 Confluent 가 인수했고 2026년 3월 17일 IBM 이 Confluent 인수를 완료했다. 회사는 인수 뒤에도 자기 제품과 블로그를 이어 간다.",
@@ -160,7 +160,80 @@
       ],
       "features": [
         "order-only-before-reading"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/warpstream/lazylog-1.webp",
+          "caption": "**전: 응답 전에 시퀀싱** — 배치를 올리고 제어 평면에 커밋까지 끝내야 손님에게 답한다",
+          "source": {
+            "title": "The Art of Being Lazy(log): Lower Latency and Higher Availability With Delayed Sequencing",
+            "url": "https://www.warpstream.com/blog/the-art-of-being-lazy-log-lower-latency-and-higher-availability-with-delayed-sequencing",
+            "publisher": "WarpStream",
+            "date": "2026-02-04",
+            "summary": "객체 저장소만으로 도는 탓에 생기는 지연을 없애려고, 순서 배정(시퀀싱)을 응답 이후로 미룬다. 내구성은 객체 저장소가 즉시 책임지고 순서는 배경에서 붙는다. S3 Express One Zone 과 합쳐 중앙값 33ms·p99 50ms(70% 감소, 비용 증가 없음)를 얻었지만 오프셋을 0으로 돌려주고 멱등·트랜잭션 클라이언트를 거절하며 외부 일관성을 잃는다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/lazylog-3.webp",
+          "caption": "**후: 응답 먼저, 커밋은 뒤에** — 파일을 올리면 바로 답하고 제어 평면 커밋은 배경에서",
+          "source": {
+            "title": "The Art of Being Lazy(log): Lower Latency and Higher Availability With Delayed Sequencing",
+            "url": "https://www.warpstream.com/blog/the-art-of-being-lazy-log-lower-latency-and-higher-availability-with-delayed-sequencing",
+            "publisher": "WarpStream",
+            "date": "2026-02-04",
+            "summary": "객체 저장소만으로 도는 탓에 생기는 지연을 없애려고, 순서 배정(시퀀싱)을 응답 이후로 미룬다. 내구성은 객체 저장소가 즉시 책임지고 순서는 배경에서 붙는다. S3 Express One Zone 과 합쳐 중앙값 33ms·p99 50ms(70% 감소, 비용 증가 없음)를 얻었지만 오프셋을 0으로 돌려주고 멱등·트랜잭션 클라이언트를 거절하며 외부 일관성을 잃는다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/lazylog-4.webp",
+          "caption": "**결과** — 생산 지연 P50 32.8ms · P99 48.9ms",
+          "source": {
+            "title": "The Art of Being Lazy(log): Lower Latency and Higher Availability With Delayed Sequencing",
+            "url": "https://www.warpstream.com/blog/the-art-of-being-lazy-log-lower-latency-and-higher-availability-with-delayed-sequencing",
+            "publisher": "WarpStream",
+            "date": "2026-02-04",
+            "summary": "객체 저장소만으로 도는 탓에 생기는 지연을 없애려고, 순서 배정(시퀀싱)을 응답 이후로 미룬다. 내구성은 객체 저장소가 즉시 책임지고 순서는 배경에서 붙는다. S3 Express One Zone 과 합쳐 중앙값 33ms·p99 50ms(70% 감소, 비용 증가 없음)를 얻었지만 오프셋을 0으로 돌려주고 멱등·트랜잭션 클라이언트를 거절하며 외부 일관성을 잃는다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/lazylog-5.webp",
+          "caption": "**제어 평면이 안 닿을 때** — 커밋 단계에서 실패하면 오류를 돌려주는 길",
+          "source": {
+            "title": "The Art of Being Lazy(log): Lower Latency and Higher Availability With Delayed Sequencing",
+            "url": "https://www.warpstream.com/blog/the-art-of-being-lazy-log-lower-latency-and-higher-availability-with-delayed-sequencing",
+            "publisher": "WarpStream",
+            "date": "2026-02-04",
+            "summary": "객체 저장소만으로 도는 탓에 생기는 지연을 없애려고, 순서 배정(시퀀싱)을 응답 이후로 미룬다. 내구성은 객체 저장소가 즉시 책임지고 순서는 배경에서 붙는다. S3 Express One Zone 과 합쳐 중앙값 33ms·p99 50ms(70% 감소, 비용 증가 없음)를 얻었지만 오프셋을 0으로 돌려주고 멱등·트랜잭션 클라이언트를 거절하며 외부 일관성을 잃는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Kafka 프로토콜 일부(Produce · Fetch)를 받는 상태 없는 에이전트",
+          "배치를 수백 ms 모아 S3 에 파일 하나로 쓰기",
+          "PostgreSQL 에 (파티션, 시작 오프셋, 파일, 범위) 메타데이터를 트랜잭션으로 기록",
+          "Fetch 는 메타데이터로 파일 · 바이트 범위를 찾아 S3 에서 읽기",
+          "시퀀싱을 응답 뒤로 미루고 배경 스캔으로 빠진 파일 처리"
+        ],
+        "needs": [
+          "Go",
+          "S3 또는 MinIO",
+          "PostgreSQL",
+          "franz-go 등 Kafka 프로토콜 라이브러리"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Kafka 프로토콜을 받아 S3 에 바로 쓰는 디스크 없는 스트리밍 서비스를 국내에서 찾았지만 없었다. 국내에 진출한 컨플루언트는 브로커 디스크 기반이고 외국 회사다.",
+          "examples": []
+        },
+        "decide": [
+          "배치 시간(지연과 S3 요청 비용의 맞바꿈)",
+          "작은 파일을 언제 합칠지(compaction)",
+          "제어 평면을 무엇으로 만들지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "다른 Kafka 에서 옮겨 온다",
@@ -259,7 +332,80 @@
       ],
       "features": [
         "feel-the-destination-early"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/warpstream/orbit-0.webp",
+          "caption": "**옮기는 길** — 프로듀서 → 원본 Kafka → WarpStream 에이전트 → 컨슈머",
+          "source": {
+            "title": "Move Fast And Don't Break Things: Automatic Apache Kafka Migrations With Orbit",
+            "url": "https://www.warpstream.com/blog/orbit-kafka-auto-migration",
+            "publisher": "WarpStream",
+            "date": "2026-08-18",
+            "summary": "다른 Kafka 에서 옮겨 올 때 데이터와 컨슈머는 이미 풀려 있었지만 프로듀서가 남아 있었다 — 네 걸음의 수동 절차와 점검 창, 모든 팀의 동시 조율. 에이전트마다 produce 요청만 전달하는 제한된 프록시를 두어 팀마다 자기 속도로 오게 하고, 프록시가 도착지의 느린 지연을 미리 흉내 내 프로듀서가 컷오버 전에 튜닝되게 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/orbit-1.webp",
+          "caption": "**토픽별 상태 기계** — REJECT → PROXY → MIGRATING → COMPLETE, 지연이 안 빠지면 PROXY 로 되돌아간다",
+          "source": {
+            "title": "Move Fast And Don't Break Things: Automatic Apache Kafka Migrations With Orbit",
+            "url": "https://www.warpstream.com/blog/orbit-kafka-auto-migration",
+            "publisher": "WarpStream",
+            "date": "2026-08-18",
+            "summary": "다른 Kafka 에서 옮겨 올 때 데이터와 컨슈머는 이미 풀려 있었지만 프로듀서가 남아 있었다 — 네 걸음의 수동 절차와 점검 창, 모든 팀의 동시 조율. 에이전트마다 produce 요청만 전달하는 제한된 프록시를 두어 팀마다 자기 속도로 오게 하고, 프록시가 도착지의 느린 지연을 미리 흉내 내 프로듀서가 컷오버 전에 튜닝되게 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/orbit-2.webp",
+          "caption": "**컷오버 전후 처리량** — 프록시에서 직접 쓰기로 넘어가는 순간",
+          "source": {
+            "title": "Move Fast And Don't Break Things: Automatic Apache Kafka Migrations With Orbit",
+            "url": "https://www.warpstream.com/blog/orbit-kafka-auto-migration",
+            "publisher": "WarpStream",
+            "date": "2026-08-18",
+            "summary": "다른 Kafka 에서 옮겨 올 때 데이터와 컨슈머는 이미 풀려 있었지만 프로듀서가 남아 있었다 — 네 걸음의 수동 절차와 점검 창, 모든 팀의 동시 조율. 에이전트마다 produce 요청만 전달하는 제한된 프록시를 두어 팀마다 자기 속도로 오게 하고, 프록시가 도착지의 느린 지연을 미리 흉내 내 프로듀서가 컷오버 전에 튜닝되게 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/orbit-3.webp",
+          "caption": "**지연 흉내** — 컷오버 전 프록시가 일부러 295ms 를 붙들어 두어 컷오버 뒤 300ms 와 맞춘다",
+          "source": {
+            "title": "Move Fast And Don't Break Things: Automatic Apache Kafka Migrations With Orbit",
+            "url": "https://www.warpstream.com/blog/orbit-kafka-auto-migration",
+            "publisher": "WarpStream",
+            "date": "2026-08-18",
+            "summary": "다른 Kafka 에서 옮겨 올 때 데이터와 컨슈머는 이미 풀려 있었지만 프로듀서가 남아 있었다 — 네 걸음의 수동 절차와 점검 창, 모든 팀의 동시 조율. 에이전트마다 produce 요청만 전달하는 제한된 프록시를 두어 팀마다 자기 속도로 오게 하고, 프록시가 도착지의 느린 지연을 미리 흉내 내 프로듀서가 컷오버 전에 튜닝되게 한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 Kafka 토픽을 오프셋 그대로 읽어 새 쪽에 쓰는 복제기",
+          "컨슈머 그룹 오프셋 복제",
+          "produce 요청만 원본으로 넘기는 얇은 프록시",
+          "토픽별 상태(PROXY → MIGRATING → COMPLETE)와 지연 기준 자동 롤백"
+        ],
+        "needs": [
+          "Go",
+          "Kafka",
+          "PostgreSQL(상태)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "데브시스터즈가 Kafka Streams 를 쿠버네티스로 옮긴 경험과 비용 절감을 공개했다. 오프셋을 보존하며 다른 Kafka 클러스터에서 옮겨 오는 이전 도구와는 범위가 다르다.",
+          "examples": [
+            "데브시스터즈"
+          ]
+        },
+        "decide": [
+          "컷오버 판단 지연 기준",
+          "가끔 도는 프로듀서를 찾는 관찰 기간(회사는 24시간)",
+          "멱등 프로듀서 ID 를 어떻게 이어받을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "클러스터 안에서 무슨 일이 있었는지 본다",
@@ -343,7 +489,69 @@
       ],
       "features": [
         "not-going-to-win-benchmarks"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/warpstream/events-0.webp",
+          "caption": "**Events Explorer** — 에이전트 로그를 이벤트 종류 · 시간 · 필터로 찾는다",
+          "source": {
+            "title": "Kafka Isn't a Database, But We Gave It a Query Engine Anyway",
+            "url": "https://www.warpstream.com/blog/warpstream-events-built-in-observability-powered-by-kafka",
+            "publisher": "WarpStream",
+            "date": "2026-03-20",
+            "summary": "관측 데이터를 별도 인프라에 두는 대신 자기 Kafka 토픽에 넣고 자체 벡터화 질의 엔진을 붙였다. 사이드카 DB 나 로그 집계 파이프라인은 운영 부담과 비용을 더해 회사의 존재 이유와 모순되기에 접었다. 행 지향 저장 위에 질의 엔진을 얹은 것이라 벤치마크에서 이길 수 없다고 스스로 적으면서, 대신 추가 인프라 없이 고객 환경 안에서 도는 것을 골랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/events-1.webp",
+          "caption": "**시간 막대 보기** — 같은 질의를 시간별 건수 그래프로",
+          "source": {
+            "title": "Kafka Isn't a Database, But We Gave It a Query Engine Anyway",
+            "url": "https://www.warpstream.com/blog/warpstream-events-built-in-observability-powered-by-kafka",
+            "publisher": "WarpStream",
+            "date": "2026-03-20",
+            "summary": "관측 데이터를 별도 인프라에 두는 대신 자기 Kafka 토픽에 넣고 자체 벡터화 질의 엔진을 붙였다. 사이드카 DB 나 로그 집계 파이프라인은 운영 부담과 비용을 더해 회사의 존재 이유와 모순되기에 접었다. 행 지향 저장 위에 질의 엔진을 얹은 것이라 벤치마크에서 이길 수 없다고 스스로 적으면서, 대신 추가 인프라 없이 고객 환경 안에서 도는 것을 골랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/warpstream/events-2.webp",
+          "caption": "**파이프라인 로그** — 파이프라인 설정과 그 실행 로그를 한 화면에서",
+          "source": {
+            "title": "Kafka Isn't a Database, But We Gave It a Query Engine Anyway",
+            "url": "https://www.warpstream.com/blog/warpstream-events-built-in-observability-powered-by-kafka",
+            "publisher": "WarpStream",
+            "date": "2026-03-20",
+            "summary": "관측 데이터를 별도 인프라에 두는 대신 자기 Kafka 토픽에 넣고 자체 벡터화 질의 엔진을 붙였다. 사이드카 DB 나 로그 집계 파이프라인은 운영 부담과 비용을 더해 회사의 존재 이유와 모순되기에 접었다. 행 지향 저장 위에 질의 엔진을 얹은 것이라 벤치마크에서 이길 수 없다고 스스로 적으면서, 대신 추가 인프라 없이 고객 환경 안에서 도는 것을 골랐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "에이전트 운영 로그를 JSON 으로 내부 Kafka 토픽에 쓰기",
+          "토픽을 시간 범위로 훑는 간단한 질의 API(필터 · 건수)",
+          "메모리 상한 · 동시 질의 2개 제한",
+          "로그 검색 · 시간 막대 화면"
+        ],
+        "needs": [
+          "Go",
+          "Kafka",
+          "React"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "플러스인포가 메시징 미들웨어 통합 모니터링 솔루션을 냈다(데일리시큐). 클러스터 운영 로그를 내부 토픽에 쌓아 질의하는 내장 관측 기능과는 다르다.",
+          "examples": [
+            "플러스인포"
+          ]
+        },
+        "decide": [
+          "담을 이벤트 종류 — 고객 메시지는 담지 않는다",
+          "보존 기간",
+          "질의를 본 에이전트와 분리할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2014,6 +2222,228 @@
       "publisher": "Confluent",
       "date": "2024-09",
       "summary": "Confluent 가 WarpStream 을 인수했다. BYOC(고객 자기 클라우드에서 도는) 축을 맡는다. 2026-03-17 에는 IBM 이 Confluent 인수를 완료했다."
+    },
+    {
+      "title": "WarpStream Pricing",
+      "url": "https://www.warpstream.com/pricing",
+      "publisher": "WarpStream (Confluent)",
+      "date": "2026-12-23",
+      "summary": "쓰기 처리량을 GiB 단위 계층으로 계량한다 — 첫 50TiB 는 GiB 당 1센트, 이후 0.0075 · 0.0055 · 0.004 · 0.003달러. 에이전트 VM 과 객체 저장소는 고객 클라우드가 낸다."
+    },
+    {
+      "title": "Ask Your Cluster Anything: The WarpStream MCP Server",
+      "url": "https://www.warpstream.com/blog/ask-your-cluster-anything-the-warpstream-mcp-server",
+      "publisher": "WarpStream",
+      "date": "2026-04-16",
+      "summary": "Claude · Cursor · Windsurf 같은 AI 비서를 WarpStream 클러스터에 잇는 MCP 서버. 30개 넘는 도구(list_virtual_clusters · list_topics · diagnostics_status · events_query 등)로 상태 · 이벤트 로그 · ACL 판정 · 토픽을 묻는다. 주소는 console.warpstream.com/mcp, 인증은 기존 API 키를 HTTP 헤더로 넘기며, MCP 설정 화면에서 만든 키는 읽기 전용이고 고른 워크스페이스로 범위가 묶인다. 콘솔에서 클라이언트별 설정 조각을 만들어 준다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델을 만들지 않고 MCP 서버로 고객이 쓰는 Claude · Cursor 같은 AI 비서가 클러스터 상태와 이벤트 로그를 읽게 한다 — 모델은 고객 몫이다",
+    "agent": {
+      "type": "고객의 AI 비서를 Kafka 호환 클러스터에 잇는 MCP 서버",
+      "loop": "운영자가 IDE · 채팅에서 질문 → AI 비서가 MCP 도구 선택(diagnostics_status · events_query 등) → WarpStream 이 상태 · 로그 질의 결과 반환 → AI 가 문제를 정리해 답한다",
+      "harness": "자체 MCP 서버(표준 HTTP 전송) — 에이전트 쪽은 고객의 Cursor · Claude Desktop · Windsurf · Claude Code",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Ask Your Cluster Anything: The WarpStream MCP Server",
+          "url": "https://www.warpstream.com/blog/ask-your-cluster-anything-the-warpstream-mcp-server",
+          "publisher": "WarpStream",
+          "date": "2026-04-16",
+          "summary": "Claude · Cursor · Windsurf 같은 AI 비서를 WarpStream 클러스터에 잇는 MCP 서버. 30개 넘는 도구(list_virtual_clusters · list_topics · diagnostics_status · events_query 등)로 상태 · 이벤트 로그 · ACL 판정 · 토픽을 묻는다. 주소는 console.warpstream.com/mcp, 인증은 기존 API 키를 HTTP 헤더로 넘기며, MCP 설정 화면에서 만든 키는 읽기 전용이고 고른 워크스페이스로 범위가 묶인다. 콘솔에서 클라이언트별 설정 조각을 만들어 준다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고른 AI 비서(Claude · Cursor · Windsurf 등)",
+        "role": "질문 해석 · 도구 호출 · 결과 정리",
+        "origin": "WarpStream 의 모델이 아니다 — 고객이 쓰는 외부 AI 비서가 MCP 도구를 부른다",
+        "kind": "external",
+        "provider": "고객이 고른 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Ask Your Cluster Anything: The WarpStream MCP Server",
+            "url": "https://www.warpstream.com/blog/ask-your-cluster-anything-the-warpstream-mcp-server",
+            "publisher": "WarpStream",
+            "date": "2026-04-16",
+            "summary": "Claude · Cursor · Windsurf 같은 AI 비서를 WarpStream 클러스터에 잇는 MCP 서버. 30개 넘는 도구(list_virtual_clusters · list_topics · diagnostics_status · events_query 등)로 상태 · 이벤트 로그 · ACL 판정 · 토픽을 묻는다. 주소는 console.warpstream.com/mcp, 인증은 기존 API 키를 HTTP 헤더로 넘기며, MCP 설정 화면에서 만든 키는 읽기 전용이고 고른 워크스페이스로 범위가 묶인다. 콘솔에서 클라이언트별 설정 조각을 만들어 준다."
+          }
+        ]
+      },
+      {
+        "name": "자체 모델",
+        "role": "공개 자료에 WarpStream 이 만들거나 다듬은 모델은 없다",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "이미 있는 운영 데이터(진단 · 이벤트 질의 엔진)를 MCP 도구로 감싼다",
+      "AI 에 주는 키는 읽기 전용 · 워크스페이스 범위로 따로 만들어 실수로 바꾸는 일을 막는다",
+      "콘솔이 클라이언트별 설정 조각을 만들어 줘 붙이는 데 몇 분이면 되게 한다"
+    ],
+    "money": {
+      "unit": "쓰기 처리량 GiB 단위 계층 과금(BYOC)",
+      "price": [
+        {
+          "text": "쓰기 처리량 첫 50TiB 는 GiB 당 0.01달러, 그 위로 0.0075 · 0.0055 · 0.004 · 0.003달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "WarpStream Pricing",
+              "url": "https://www.warpstream.com/pricing",
+              "publisher": "WarpStream (Confluent)",
+              "date": "2026-12-23",
+              "summary": "쓰기 처리량을 GiB 단위 계층으로 계량한다 — 첫 50TiB 는 GiB 당 1센트, 이후 0.0075 · 0.0055 · 0.004 · 0.003달러. 에이전트 VM 과 객체 저장소는 고객 클라우드가 낸다."
+            }
+          ]
+        },
+        {
+          "text": "MCP 서버 별도 요금은 글과 가격표에 없다 — 기존 처리량 요금 안에서 쓰는 것으로 보인다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Ask Your Cluster Anything: The WarpStream MCP Server",
+              "url": "https://www.warpstream.com/blog/ask-your-cluster-anything-the-warpstream-mcp-server",
+              "publisher": "WarpStream",
+              "date": "2026-04-16",
+              "summary": "Claude · Cursor · Windsurf 같은 AI 비서를 WarpStream 클러스터에 잇는 MCP 서버. 30개 넘는 도구(list_virtual_clusters · list_topics · diagnostics_status · events_query 등)로 상태 · 이벤트 로그 · ACL 판정 · 토픽을 묻는다. 주소는 console.warpstream.com/mcp, 인증은 기존 API 키를 HTTP 헤더로 넘기며, MCP 설정 화면에서 만든 키는 읽기 전용이고 고른 워크스페이스로 범위가 묶인다. 콘솔에서 클라이언트별 설정 조각을 만들어 준다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "에이전트 VM 과 객체 저장소는 고객 클라우드에서 고객이 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "WarpStream Pricing",
+              "url": "https://www.warpstream.com/pricing",
+              "publisher": "WarpStream (Confluent)",
+              "date": "2026-12-23",
+              "summary": "쓰기 처리량을 GiB 단위 계층으로 계량한다 — 첫 50TiB 는 GiB 당 1센트, 이후 0.0075 · 0.0055 · 0.004 · 0.003달러. 에이전트 VM 과 객체 저장소는 고객 클라우드가 낸다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 와 무관하다 — 데이터 평면 원가를 고객이 지고 회사는 제어 평면과 처리량 요금을 받는다.",
+      "calc": [
+        {
+          "text": "50TiB = 51,200GiB × 0.01달러 = 512달러",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "WarpStream Pricing",
+              "url": "https://www.warpstream.com/pricing",
+              "publisher": "WarpStream (Confluent)",
+              "date": "2026-12-23",
+              "summary": "쓰기 처리량을 GiB 단위 계층으로 계량한다 — 첫 50TiB 는 GiB 당 1센트, 이후 0.0075 · 0.0055 · 0.004 · 0.003달러. 에이전트 VM 과 객체 저장소는 고객 클라우드가 낸다."
+            }
+          ]
+        }
+      ],
+      "build": []
+    }
+  },
+  "signature": {
+    "name": "디스크 없이 객체 저장소만으로 도는 Kafka + 지연 시퀀싱 (Lightning Topics)",
+    "what": "에이전트가 로컬 디스크 없이 배치를 객체 저장소에 바로 쓰고, 순서(오프셋) 배정은 성공 응답 뒤 배경에서 붙인다. 가용영역 사이 복제 트래픽이 사라져 Kafka 의 가장 큰 비용을 없애면서, 객체 저장소 탓에 늘던 지연을 줄였다. 고객 클라우드에서 쓰기 처리량으로 과금하는 BYOC 스트리밍의 바탕이다.",
+    "domain": "디스크 없이 스트리밍한다",
+    "proof": [
+      {
+        "text": "S3 Express One Zone 과 지연 시퀀싱으로 생산 지연 **중앙값 33ms · p99 50ms**(70% 감소), **비용 증가 없음**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The Art of Being Lazy(log): Lower Latency and Higher Availability With Delayed Sequencing",
+            "url": "https://www.warpstream.com/blog/the-art-of-being-lazy-log-lower-latency-and-higher-availability-with-delayed-sequencing",
+            "publisher": "WarpStream",
+            "date": "2026-02-04",
+            "summary": "객체 저장소만으로 도는 탓에 생기는 지연을 없애려고, 순서 배정(시퀀싱)을 응답 이후로 미룬다. 내구성은 객체 저장소가 즉시 책임지고 순서는 배경에서 붙는다. S3 Express One Zone 과 합쳐 중앙값 33ms·p99 50ms(70% 감소, 비용 증가 없음)를 얻었지만 오프셋을 0으로 돌려주고 멱등·트랜잭션 클라이언트를 거절하며 외부 일관성을 잃는다."
+          }
+        ]
+      },
+      {
+        "text": "쓰기 처리량 GiB 단위 계층 과금 — 첫 50TiB 는 **GiB 당 1센트**, 에이전트 VM · 객체 저장소는 고객 클라우드가 낸다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "WarpStream Pricing",
+            "url": "https://www.warpstream.com/pricing",
+            "publisher": "WarpStream (Confluent)",
+            "date": "2026-12-23",
+            "summary": "쓰기 처리량을 GiB 단위 계층으로 계량한다 — 첫 50TiB 는 GiB 당 1센트, 이후 0.0075 · 0.0055 · 0.004 · 0.003달러. 에이전트 VM 과 객체 저장소는 고객 클라우드가 낸다."
+          }
+        ]
+      },
+      {
+        "text": "고객이 실제로 얼마를 아꼈는지, 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "로컬 디스크 없는 에이전트",
+        "detail": "내구성은 객체 저장소 하나에 맡기고 에이전트는 상태 없이 늘리고 줄인다",
+        "domain": "디스크 없이 스트리밍한다"
+      },
+      {
+        "name": "중앙 제어 평면이 오프셋을 정한다",
+        "detail": "어떤 에이전트든 어떤 파티션의 쓰기를 받는다",
+        "domain": "디스크 없이 스트리밍한다"
+      },
+      {
+        "name": "시퀀싱을 응답 뒤로 미루기",
+        "detail": "읽기 전에만 끝나면 된다 — 배경 스캔(느린 경로)이 빠진 파일까지 결국 순서를 붙인다",
+        "domain": "디스크 없이 스트리밍한다"
+      },
+      {
+        "name": "Ripcord 모드",
+        "detail": "제어 평면이 죽으면 객체 저장소를 서비스 디스커버리로 써서 쓰기를 잇는다",
+        "domain": "디스크 없이 스트리밍한다"
+      },
+      {
+        "name": "Orbit 으로 옮겨 오기",
+        "detail": "오프셋을 보존한 연속 복제 + produce 프록시로 팀마다 자기 속도로 이전",
+        "domain": "다른 Kafka 에서 옮겨 온다"
+      }
+    ],
+    "point": "줄이는 것이 저장이 아니라 **가용영역 간 네트워크 비용**이다 — 그 대가인 지연을 '순서는 나중에' 로 되찾았다."
+  },
+  "money_chain": [
+    {
+      "domain": "디스크 없이 스트리밍한다",
+      "problem": "Kafka 는 가용영역 사이 복제 트래픽 비용이 크고, 객체 저장소만 쓰면 지연이 길다",
+      "solution": "제로 디스크 에이전트 + 중앙 시퀀싱 + 지연 시퀀싱(Lightning Topics)",
+      "change": "가용영역 간 비용 제거 · 생산 지연 70% 감소",
+      "revenue": "쓰기 처리량 기반 과금",
+      "stream": "BYOC 스트리밍",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "다른 Kafka 에서 옮겨 온다",
+      "problem": "다른 Kafka 에서 옮기려면 모든 팀이 같은 점검 창에 프로듀서를 바꿔야 한다",
+      "solution": "Orbit 연속 복제 + produce 프록시 + 지연 흉내 + 자동 롤백 상태 기계",
+      "change": "컷오버 창 몇 초 · 팀마다 자기 속도",
+      "revenue": "이전 장벽 ↓ → 신규 고객 ↑",
+      "stream": "이전 · 부가 제품",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "클러스터 안에서 무슨 일이 있었는지 본다",
+      "problem": "클러스터 안 일을 보려면 별도 DB · 로그 파이프라인이 필요해 비용이 는다",
+      "solution": "관측 이벤트를 자기 Kafka 토픽에 담고 자체 벡터화 질의 엔진 · Events Explorer",
+      "change": "새 인프라 없이 고객 환경 안에서 조회",
+      "revenue": "제품 부가 가치 · 이탈 방지",
+      "stream": "이전 · 부가 제품",
+      "confidence": "inferred"
     }
   ]
 }

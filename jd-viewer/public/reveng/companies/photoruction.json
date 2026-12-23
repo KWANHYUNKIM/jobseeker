@@ -6,7 +6,112 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 '건설 AI×BPO(옵션)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — Zenn Publication RSS 19편: Android·AI 개발 방식·해커톤 작품 글뿐 / Zenn 검색 API '建設BPO'·'フォトラクション'·'Photoruction' — 걸린 것은 2021~2025 년의 사내 행사·Android 글뿐). 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. BPO 업무 처리 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "제품의 도면 읽기 · 검사 전처리 모델은 공개하지 않았지만, 해커톤 시제품 Genba Live Agent 는 Azure OpenAI 와 Azure AI Document Intelligence 로 7개 전문 에이전트를 돌렸다",
+    "agent": {
+      "type": "건설 업무 AI × BPO(반자동 업무 대행)",
+      "loop": "현장이 사진·도면·검사 기록을 올린다 → 구조화 → AI 가 전처리 → BPO 담당자가 마무리",
+      "harness": "공개 안 됨",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Photoruction（フォトラクション）-建築・土木の生産支援クラウド-",
+          "url": "https://www.photoruction.com/",
+          "publisher": "株式会社フォトラクション",
+          "date": "2026-09-27",
+          "summary": "SaaS 와 AI-BPO 로 건설 생산을 표준화하는 올인원 건설 플랫폼. 사진 관리부터 BIM 까지 — 스마트폰·태블릿으로 찍기만 하면 자동 정리, 전자 흑판·대장 작성. 클라우드형 건설 BPO — 건설업용 서비스를 소프트웨어에서 골라 실행해 업무를 반자동화. 프로젝트마다 데이터·열람 권한 관리."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "공개 안 됨",
+        "role": "제품의 도면 읽기 · 검사 전처리 · 서류 구조화",
+        "origin": "공개 안 됨(현장 업무에서 설계한다고만 밝힘)",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Azure OpenAI Service(모델 이름 비공개)",
+        "role": "Genba Live Agent 시제품 — Vision · Function Calling · 7개 전문 에이전트와 총괄 에이전트의 추론",
+        "origin": "Microsoft Agent Hackathon 2026 시제품에서 부른 외부 모델. 제품 적용 여부는 공개 안 됨",
+        "kind": "external",
+        "provider": "Microsoft(Azure OpenAI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "建設現場の図面と写真をつなぐ、品質確認付きAIエージェントを作ってみた【Microsoft Agent Hackathon】",
+            "url": "https://zenn.dev/shuichiro_n/articles/378f5c356972f6",
+            "publisher": "Photoruction 엔지니어 (Zenn)",
+            "date": "2026-06-01",
+            "summary": "Genba Live Agent 프로토타입. Azure AI Document Intelligence(prebuilt-layout)로 도면 PDF 의 글 · 표 · 위치를 뽑고, Azure OpenAI Service 로 Vision · Function Calling · 7개 전문 에이전트의 추론을 돌린다. 출력 품질은 AI 자신이 Coverage · Grounding · Actionability 세 축으로 잰다. 본 운용에는 커스텀 모델화가 더 필요하다고 적는다."
+          },
+          {
+            "title": "Microsoft Agent Hackathon 2026 開発後記 〜 AIが答える現場確認から、AIが進める現場確認へ 〜",
+            "url": "https://zenn.dev/photoruction_bl/articles/6699cd1fa04894",
+            "publisher": "Photoruction (Zenn)",
+            "date": "2026-07-17",
+            "summary": "Genba Live Agent 가 기업 부문 2위. 7개 전문 에이전트 위에 다음 할 일을 정하는 총괄 에이전트(Live Workspace Agent)를 두었다. 에이전트를 너무 쪼개면 추론 횟수 · 비용 · 지연이 늘었다. 해커톤용 데모로 끝내지 않겠다고 적는다."
+          }
+        ]
+      },
+      {
+        "name": "Azure AI Document Intelligence(prebuilt-layout)",
+        "role": "Genba Live Agent 시제품 — 도면 PDF 에서 글 · 표 · 위치 정보 추출",
+        "origin": "Azure 기성 모델. 본 운용에는 커스텀 모델화가 더 필요하다고 적는다",
+        "kind": "external",
+        "provider": "Microsoft",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "建設現場の図面と写真をつなぐ、品質確認付きAIエージェントを作ってみた【Microsoft Agent Hackathon】",
+            "url": "https://zenn.dev/shuichiro_n/articles/378f5c356972f6",
+            "publisher": "Photoruction 엔지니어 (Zenn)",
+            "date": "2026-06-01",
+            "summary": "Genba Live Agent 프로토타입. Azure AI Document Intelligence(prebuilt-layout)로 도면 PDF 의 글 · 표 · 위치를 뽑고, Azure OpenAI Service 로 Vision · Function Calling · 7개 전문 에이전트의 추론을 돌린다. 출력 품질은 AI 자신이 Coverage · Grounding · Actionability 세 축으로 잰다. 본 운용에는 커스텀 모델화가 더 필요하다고 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "현장 데이터를 먼저 구조화하고 AI 는 그 위에서 전처리만 한다",
+      "사람(BPO)이 마지막 판단을 맡는다",
+      "에이전트 수보다 역할을 어떻게 나누느냐가 중요하다 — 너무 쪼개면 추론 횟수 · 비용 · 지연이 늘어 다음 할 일을 정하는 총괄 에이전트를 하나 둔다"
+    ],
+    "money": {
+      "unit": "이용자 수 월정액 + AI×BPO 옵션",
+      "price": [
+        {
+          "text": "이용자 수에 따른 월정액이고 데이터 용량으로는 늘지 않는다. 건설 AI×BPO 는 옵션 요금이다. 금액은 공개하지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "料金プラン | Photoruction",
+              "url": "https://www.photoruction.com/pricing",
+              "publisher": "株式会社フォトラクション",
+              "date": "2026-09-27",
+              "summary": "이용자 수에 따른 월정액 · 데이터 용량에 따른 증감 없음(연간 비용 고정, 사진·도면·동영상이 늘어도 추가 비용 없음) · 시공 관리 클라우드·리소스 관리 클라우드는 같은 요금 · 무료 트라이얼 · 건설 특화 AI×BPO 서비스는 옵션 이용료 · 플랜별 조작 설명회·삭제 데이터 복원·BPO 커스터마이즈 차이."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 추론과 BPO 인력",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 가 전처리를 맡을수록 BPO 인력 원가가 준다.",
+      "calc": [],
+      "build": [
+        "소프트웨어는 좌석으로, 업무 대행은 건수 옵션으로 받는다(사이트의 해석)"
+      ]
+    }
+  },
   "domain": "photoruction.com",
   "one_liner": "건설 생산 클라우드 Photoruction — 현장이 올린 도면을 뒤에서 가공하는 두 경로, 5년 손대지 못한 Windows·C# 변환 서버를 사내 표준 ECS Fargate 로 옮기며 '구현보다 현상 파악이 무겁다' 를 배웠고, 도면 잘라내기는 기존 SQS 를 유용해 Lambda 를 API 에서 직접 부르고 결과만 큐로 돌려받는다",
   "business_model": "건설 회사에 사진·도면·BIM 을 다루는 시공 관리 클라우드를 판다 — 이용자 수에 따른 월정액, 데이터 용량으로는 요금이 늘지 않는다. 건설 특화 AI×BPO(업무를 소프트웨어에서 골라 반자동으로 맡기는 서비스)는 옵션 요금. 금액은 공개하지 않는다.",
@@ -102,7 +207,51 @@
       ],
       "features": [
         "drawing-converter-fargate"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/photoruction/drawing-crop-lambda.webp",
+          "caption": "**도면 잘라내기 비동기 흐름** — 앱이 API Gateway 로 Lambda 를 부르면 SQS · WorkerCron 을 거쳐 잡 상태가 DB 에 쌓이고, 앱은 상태(처리 중 · 성공 · 실패)를 폴링한다",
+          "source": {
+            "title": "AI時代こそアーキテクチャを理解しよう（Lambda×SQS）",
+            "url": "https://zenn.dev/photoruction_bl/articles/b66dfdff60005f",
+            "publisher": "Photoruction Tech Blog (Zenn)",
+            "date": "2026-06-18",
+            "summary": "건설 현장 도면에서 잘라 낼 범위를 지정하면 Lambda 가 S3 의 도면 이미지를 잘라 서류를 자동 생성하는 '도면 잘라내기' 기능 — 앱 서버가 잡 ID 를 발급·기록하고 Lambda 를 직접 기동 → 결과를 SQS 로 → WorkerCron 이 SQS 를 감시해 잡 상태 갱신 → 프런트가 몇 초 간격 폴링. 일반적인 SQS → Lambda '황금 패턴' 대신 이 구성인 이유는 기존 SQS 를 유용할 수 있었고 새 SQS 는 DLQ·재시도 설계가 늘기 때문."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PDF 도면 업로드 → S3",
+          "S3 이벤트로 SQS 에 변환 잡 넣기",
+          "컨테이너 워커가 PDF 를 페이지 이미지로 변환 (Fargate 또는 VM 한 대)",
+          "잡 테이블에 상태 기록, 화면은 폴링",
+          "도면의 범위를 잘라 서류 PDF 로 만드는 기능"
+        ],
+        "needs": [
+          "AWS S3",
+          "SQS",
+          "ECS Fargate",
+          "Python (pdf2image · Pillow)",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "팀워크가 '스마트 건설 도면' 7만 장을 넘긴 건설 현장 도면 관리 서비스를 하고, 포비콘 등 콘테크 스타트업이 있다. PDF 변환 파이프라인 구조는 공개 근거가 없다.",
+          "examples": [
+            "팀워크",
+            "포비콘"
+          ]
+        },
+        "decide": [
+          "큰 파일의 시간 제한 · 재시도",
+          "동시 실행 수 · 스케일 정책",
+          "실패 알림 방법"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -452,6 +601,86 @@
       "publisher": "Photoruction Tech Blog (Zenn)",
       "date": "2026-06-18",
       "summary": "건설 현장 도면에서 잘라 낼 범위를 지정하면 Lambda 가 S3 의 도면 이미지를 잘라 서류를 자동 생성하는 '도면 잘라내기' 기능 — 앱 서버가 잡 ID 를 발급·기록하고 Lambda 를 직접 기동 → 결과를 SQS 로 → WorkerCron 이 SQS 를 감시해 잡 상태 갱신 → 프런트가 몇 초 간격 폴링. 일반적인 SQS → Lambda '황금 패턴' 대신 이 구성인 이유는 기존 SQS 를 유용할 수 있었고 새 SQS 는 DLQ·재시도 설계가 늘기 때문."
+    },
+    {
+      "title": "建設現場の図面と写真をつなぐ、品質確認付きAIエージェントを作ってみた【Microsoft Agent Hackathon】",
+      "url": "https://zenn.dev/shuichiro_n/articles/378f5c356972f6",
+      "publisher": "Photoruction 엔지니어 (Zenn)",
+      "date": "2026-06-01",
+      "summary": "Genba Live Agent 프로토타입. Azure AI Document Intelligence(prebuilt-layout)로 도면 PDF 의 글 · 표 · 위치를 뽑고, Azure OpenAI Service 로 Vision · Function Calling · 7개 전문 에이전트의 추론을 돌린다. 출력 품질은 AI 자신이 Coverage · Grounding · Actionability 세 축으로 잰다. 본 운용에는 커스텀 모델화가 더 필요하다고 적는다."
+    },
+    {
+      "title": "Microsoft Agent Hackathon 2026 開発後記 〜 AIが答える現場確認から、AIが進める現場確認へ 〜",
+      "url": "https://zenn.dev/photoruction_bl/articles/6699cd1fa04894",
+      "publisher": "Photoruction (Zenn)",
+      "date": "2026-07-17",
+      "summary": "Genba Live Agent 가 기업 부문 2위. 7개 전문 에이전트 위에 다음 할 일을 정하는 총괄 에이전트(Live Workspace Agent)를 두었다. 에이전트를 너무 쪼개면 추론 횟수 · 비용 · 지연이 늘었다. 해커톤용 데모로 끝내지 않겠다고 적는다."
+    }
+  ],
+  "signature": {
+    "name": "도면 가공을 API 에서 떼어 낸 비동기 처리 (큐 · 워커 → ECS Fargate)",
+    "what": "현장이 올린 도면의 형식 변환 · 결합 · 분해와 도면 잘라내기를 API 요청 밖의 큐 · 워커로 돌리고, 손으로 띄우던 Windows · .NET 워커를 사내 표준 ECS Fargate 로 옮겼다. 요금이 데이터 용량에 안 붙으니 무거운 가공을 싸고 안 깨지게 돌리는 것이 마진이다.",
+    "domain": "현장이 올린 도면을 뒤에서 가공한다",
+    "proof": [
+      {
+        "text": "이용자 수에 따른 월정액, **데이터 용량으로는 요금이 늘지 않는다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "料金プラン | Photoruction",
+            "url": "https://www.photoruction.com/pricing",
+            "publisher": "株式会社フォトラクション",
+            "date": "2026-09-27",
+            "summary": "이용자 수에 따른 월정액 · 데이터 용량에 따른 증감 없음(연간 비용 고정, 사진·도면·동영상이 늘어도 추가 비용 없음) · 시공 관리 클라우드·리소스 관리 클라우드는 같은 요금 · 무료 트라이얼 · 건설 특화 AI×BPO 서비스는 옵션 이용료 · 플랜별 조작 설명회·삭제 데이터 복원·BPO 커스터마이즈 차이."
+          }
+        ]
+      },
+      {
+        "text": "컨테이너화가 비용 · 장애에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Lambda 가 도면을 자르고 SQS → WorkerCron → 잡 테이블",
+        "detail": "화면은 상태(처리 중 · 성공 · 실패)를 폴링",
+        "domain": "현장이 올린 도면을 뒤에서 가공한다"
+      },
+      {
+        "name": "Windows · .NET 변환 워커를 ECS Fargate 컨테이너로",
+        "detail": "사내에서 이미 쓰는 운영 방식에 맞춘다",
+        "domain": "현장이 올린 도면을 뒤에서 가공한다"
+      },
+      {
+        "name": "로그는 CloudWatch Logs, 메트릭은 Datadog, 배포는 GitHub Actions",
+        "domain": "현장이 올린 도면을 뒤에서 가공한다"
+      },
+      {
+        "name": "운영과 같은 시험을 못 하는 ZIP 기능은 범위에서 뺀다",
+        "detail": "위험을 줄인 단계별 이전",
+        "domain": "현장이 올린 도면을 뒤에서 가공한다"
+      }
+    ],
+    "point": "**구현은 생성 AI 로 며칠, 시간은 현상 파악과 동작 확인에** — 오래 손대지 못한 서버를 표준 운영 안으로 들였다."
+  },
+  "money_chain": [
+    {
+      "domain": "현장이 올린 도면을 뒤에서 가공한다",
+      "problem": "수십 GB · 며칠 걸리는 도면 가공이 무겁고, 손으로 띄운 서버가 저사양 70~100% · 고사양 30% 로 치우쳐 쌓였다",
+      "solution": "큐 · 워커 비동기 처리를 ECS Fargate 로 표준화",
+      "change": "수동 배포 · 서버별 로그 정리, 판단 · 인수인계 · 장애 대응 비용 ↓ (수치 없음)",
+      "revenue": "용량 무관 월정액의 원가 ↓ → 마진",
+      "stream": "클라우드 이용료(이용자 수 월정액)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "図面ファイル非同期処理基盤のコンテナ化でやったこと",
+          "url": "https://zenn.dev/photoruction_bl/articles/9cc3a37caccdaf",
+          "publisher": "Photoruction Tech Blog (Zenn)",
+          "date": "2026-02-24",
+          "summary": "사용자가 올린 도면 파일(이미지/PDF)의 형식 변환·결합·분해를 맡는 '변환 서버'(Windows 서버 + .NET/C#, 큐 폴링 → S3 → 변환 → S3, GUI 로 손으로 기동·설정) — 주요 개발이 약 5년 전 일단락된 뒤 수작업과 암묵지가 쌓였다. 사내에서 이미 쓰는 ECS Fargate 로 옮겨 로그를 CloudWatch Logs 로, 배포를 GitHub Actions 로. 구현은 생성 AI 로 며칠이었지만 가장 무거웠던 건 현상 파악과 동작 확인 — 수십 GB·며칠 걸리는 ZIP 다운로드, C# 안의 Java 프로세스 기동 잔재."
+        }
+      ]
     }
   ]
 }

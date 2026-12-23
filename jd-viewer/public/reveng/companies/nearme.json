@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "nearme.jp",
   "one_liner": "같은 방향 사람을 AI 로 묶는 공항 송영 · 택시 셰어 승차 — 사전 예약이 들어올 때마다 상승 조합을 다시 짜고, 배차 조와 확정 시점을 시스템이 쥔다",
   "business_model": "NearMe 는 **같은 방향으로 가는 사람들을 한 차에 태우는 '셰어 승차(相乗り)'** 서비스를 운영한다. 대표는 **공항 송영** — 자택 · 호텔과 전국 공항을 도어투도어로 잇고, 자체 AI 로 경로를 최적화하며 같은 방향 이용자를 매칭해 싸게 태운다. 그 밖에 공항 전세 하이어 · 택시(정액), 관광 · 전세 점보 택시, 도시 안 **택시 셰어 승차**(최대 50% 할인, 사전 예약 · 24시간), 지자체 · 기업과 연계한 **지역 셔틀**, 운행 회사에 파는 **법인용 LINE 배차 시스템**이 있다(홈페이지).\n\n차량과 드라이버는 운행 회사의 것이다 — NearMe 는 주문을 모아 상승 조합을 짜고 운행 회사의 차량 · 드라이버에 배정한다(배차 조 · 예약 틀 글). 일반 운전자와 승객을 잇는 '라이드셰어' 와는 다르다고 스스로 적는다(시각표 글). 요금 배분 · 수수료 구조는 읽은 자료에 없다.",
@@ -139,7 +139,83 @@
       ],
       "features": [
         "shared-ride-order-state"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nearme/order-states.webp",
+          "caption": "**주문 상태** — 신청 → 수락/거절 → 완료, 어디서든 취소",
+          "source": {
+            "title": "相乗り配車の注文処理について",
+            "url": "https://tech.nearme.jp/blog/2022-03-23-order-processing-for-ride-sharing/",
+            "publisher": "NearMe",
+            "summary": "주문 신청 → 배차 가부 확인 → 배차 완료, 그 사이 취소. 사전 예약 주문이 쌓이는 동안 주문이 들어올 때마다 상승 조합을 다시 계산하고 운행(Trip)이 가(仮) 상태를 오간다. '배차 확정 뒤 다른 운행으로 바뀌지 않는다' 는 제약은 설정으로 바꿀 수 있고 운용 번잡함과 배차 효율의 트레이드오프다. 탑승 하루 전쯤 운행 단위로 픽업 시각 폭을 줄이는 시간 확정(Finalize) — 완전히 확정하면 추가 상승이 거의 안 생겨 폭을 조금 남긴다.",
+            "date": "2022-03-23"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/reassign-on-apply.webp",
+          "caption": "**주문 D 가 들어오면** — B 가 D 쪽 트립으로 옮겨 가고, D 가 거절되면 다시 A 와 묶인다",
+          "source": {
+            "title": "相乗り配車の注文処理について",
+            "url": "https://tech.nearme.jp/blog/2022-03-23-order-processing-for-ride-sharing/",
+            "publisher": "NearMe",
+            "summary": "주문 신청 → 배차 가부 확인 → 배차 완료, 그 사이 취소. 사전 예약 주문이 쌓이는 동안 주문이 들어올 때마다 상승 조합을 다시 계산하고 운행(Trip)이 가(仮) 상태를 오간다. '배차 확정 뒤 다른 운행으로 바뀌지 않는다' 는 제약은 설정으로 바꿀 수 있고 운용 번잡함과 배차 효율의 트레이드오프다. 탑승 하루 전쯤 운행 단위로 픽업 시각 폭을 줄이는 시간 확정(Finalize) — 완전히 확정하면 추가 상승이 거의 안 생겨 폭을 조금 남긴다.",
+            "date": "2022-03-23"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/trip-finalize-states.webp",
+          "caption": "**운행 확정 단계 추가** — 수락과 완료 사이에 '확정(Finalized)'을 둔다",
+          "source": {
+            "title": "相乗り配車の注文処理について",
+            "url": "https://tech.nearme.jp/blog/2022-03-23-order-processing-for-ride-sharing/",
+            "publisher": "NearMe",
+            "summary": "주문 신청 → 배차 가부 확인 → 배차 완료, 그 사이 취소. 사전 예약 주문이 쌓이는 동안 주문이 들어올 때마다 상승 조합을 다시 계산하고 운행(Trip)이 가(仮) 상태를 오간다. '배차 확정 뒤 다른 운행으로 바뀌지 않는다' 는 제약은 설정으로 바꿀 수 있고 운용 번잡함과 배차 효율의 트레이드오프다. 탑승 하루 전쯤 운행 단위로 픽업 시각 폭을 줄이는 시간 확정(Finalize) — 완전히 확정하면 추가 상승이 거의 안 생겨 폭을 조금 남긴다.",
+            "date": "2022-03-23"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/finalize-then-apply.webp",
+          "caption": "**확정 뒤의 주문** — 확정된 Trip1 에 C 가 붙고, B 가 취소돼도 트립은 유지된다",
+          "source": {
+            "title": "相乗り配車の注文処理について",
+            "url": "https://tech.nearme.jp/blog/2022-03-23-order-processing-for-ride-sharing/",
+            "publisher": "NearMe",
+            "summary": "주문 신청 → 배차 가부 확인 → 배차 완료, 그 사이 취소. 사전 예약 주문이 쌓이는 동안 주문이 들어올 때마다 상승 조합을 다시 계산하고 운행(Trip)이 가(仮) 상태를 오간다. '배차 확정 뒤 다른 운행으로 바뀌지 않는다' 는 제약은 설정으로 바꿀 수 있고 운용 번잡함과 배차 효율의 트레이드오프다. 탑승 하루 전쯤 운행 단위로 픽업 시각 폭을 줄이는 시간 확정(Finalize) — 완전히 확정하면 추가 상승이 거의 안 생겨 폭을 조금 남긴다.",
+            "date": "2022-03-23"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문(신청 · 수락 · 거절 · 완료 · 취소)과 운행(가 · 확정) 상태 테이블",
+          "주문이 들어오면 출발지 · 시각이 가까운 가 운행에 붙이거나 새로 만든다",
+          "운행 단위 수락 · 확정 API",
+          "확정 하루 전 픽업 시각 범위를 좁혀 알림",
+          "취소 시 운행 재계산"
+        ],
+        "needs": [
+          "Python 또는 Go",
+          "PostgreSQL",
+          "OR-Tools",
+          "LINE 또는 SMS 알림"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "위홈의 정찰제 공항 밴 '위홈밴'(beSUCCESS)과 씨엘모빌리티가 공항 · 예약형 이동을 다루지만, 사전 예약을 합승 운행으로 묶었다 확정하는 방식인지는 공개되지 않았다.",
+          "examples": [
+            "위홈",
+            "씨엘모빌리티"
+          ]
+        },
+        "decide": [
+          "픽업 시각 폭(넓을수록 상승이 잘 되지만 불편)",
+          "확정 뒤 운행을 바꿀 수 있게 할지",
+          "상승 조건 — 우회 시간 한도"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다",
@@ -208,7 +284,82 @@
       ],
       "features": [
         "auto-dispatch-lns"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nearme/dispatch-gantt.webp",
+          "caption": "**배차 조 화면** — 차량별 시간 축에 트립을 늘어놓은 계획표. 사람이 하루 약 6시간 짜던 것",
+          "source": {
+            "title": "配車組作業（6時間 / 日）を自動化した話",
+            "url": "https://tech.nearme.jp/blog/2023-11-02-automated-dispatch-assignment/",
+            "publisher": "NearMe",
+            "summary": "상승으로 묶인 트립을 차량에 배정하는 '배차 조' 를 사람이 하루 약 6시간(하네다 송영 하루 3회 × 2시간) 하던 것을 자동화. 메인 시스템과 따로 Kubernetes 위 배치로 — DB 에서 차량 · 트립을 읽어 배차 조 검증(정원 · 짐 · 운행 가능 시간 · 겹침 · 앞뒤 이동 시간)과 트립 점수(탑승 인원 · 상승 쉬움 예측)로 순서대로 배정하고 GraphQL 배차 관리 API 를 부른다. 심층 강화학습 도입 계획.",
+            "date": "2023-11-02"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/dispatch-batch-arch.webp",
+          "caption": "**자동 배차 구조** — 배치가 일정 간격으로 차량 · 트립을 읽고 배차 관리 API 로 결과를 쓴다",
+          "source": {
+            "title": "配車組作業（6時間 / 日）を自動化した話",
+            "url": "https://tech.nearme.jp/blog/2023-11-02-automated-dispatch-assignment/",
+            "publisher": "NearMe",
+            "summary": "상승으로 묶인 트립을 차량에 배정하는 '배차 조' 를 사람이 하루 약 6시간(하네다 송영 하루 3회 × 2시간) 하던 것을 자동화. 메인 시스템과 따로 Kubernetes 위 배치로 — DB 에서 차량 · 트립을 읽어 배차 조 검증(정원 · 짐 · 운행 가능 시간 · 겹침 · 앞뒤 이동 시간)과 트립 점수(탑승 인원 · 상승 쉬움 예측)로 순서대로 배정하고 GraphQL 배차 관리 API 를 부른다. 심층 강화학습 도입 계획.",
+            "date": "2023-11-02"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/lns-before-after.webp",
+          "caption": "**LNS 재구축 전 · 후** — 따로 공항에 가던 차들을 묶어 경로를 다시 짠다",
+          "source": {
+            "title": "巨大近傍探索による継続的な最適化",
+            "url": "https://tech.nearme.jp/blog/2024-12-27-large-neighborhood-search-for-continuous-optimization/",
+            "publisher": "NearMe",
+            "summary": "주문마다 상승을 최적화하는 방식(정해진 시각에 한꺼번에 마감하는 방식보다 배차 수배가 쉽고 직전까지 최적화) — 계산 자원 때문에 시간 · 공간이 가까운 주문끼리만 다시 계산해 부분 해가 '진부화' 한다. 주문 수가 늘자 거대 근방 탐색(LNS, 사내 별명 '가라퐁')으로 해를 주기적으로 부수고 다시 짓는다.",
+            "date": "2024-12-27"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/lns-architecture.webp",
+          "caption": "**LNS 배치 구조** — 실시간 처리와 별도로 LNS Job 이 해를 다시 짓고 차량을 재배정한다",
+          "source": {
+            "title": "巨大近傍探索による継続的な最適化",
+            "url": "https://tech.nearme.jp/blog/2024-12-27-large-neighborhood-search-for-continuous-optimization/",
+            "publisher": "NearMe",
+            "summary": "주문마다 상승을 최적화하는 방식(정해진 시각에 한꺼번에 마감하는 방식보다 배차 수배가 쉽고 직전까지 최적화) — 계산 자원 때문에 시간 · 공간이 가까운 주문끼리만 다시 계산해 부분 해가 '진부화' 한다. 주문 수가 늘자 거대 근방 탐색(LNS, 사내 별명 '가라퐁')으로 해를 주기적으로 부수고 다시 짓는다.",
+            "date": "2024-12-27"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "차량 · 드라이버 · 운행 가능 시간 테이블",
+          "트립을 정원 · 짐 · 시간 겹침으로 검증",
+          "간단한 점수(인원 · 간격) 순 그리디 배정",
+          "OR-Tools VRP 로 일부 트립을 부수고 다시 짜는 LNS 배치",
+          "배정 결과를 차량별 간트 화면으로"
+        ],
+        "needs": [
+          "Python",
+          "OR-Tools",
+          "Kubernetes CronJob 또는 cron",
+          "PostgreSQL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "현대차 · 기아 '셔클'이 수요응답형 교통(DRT)과 광주 자율주행차 배차를 AI 로 맡는다(전남일보 · 엔지니어링저널 'AI로 배차, 경로 최적화'). 배정 알고리즘(LNS 등) 세부는 공개되지 않았다.",
+          "examples": [
+            "셔클"
+          ]
+        },
+        "decide": [
+          "배치 주기",
+          "점수 가중치",
+          "LNS 로 부술 범위 · 시간 제한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "다른 앱 · LINE · 지자체 셔틀이 같은 배차 엔진을 쓰게 여는 외부 API 와 멀티테넌트",
@@ -232,7 +383,82 @@
       ],
       "features": [
         "external-api-relay"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nearme/external-internal.webp",
+          "caption": "**외부 시스템과 내부 시스템** — 중계 서비스 하나가 바깥 요청을 안쪽 배차 시스템으로 넘긴다",
+          "source": {
+            "title": "外部向けAPIプラットフォームの設計について",
+            "url": "https://tech.nearme.jp/blog/2022-12-30-external-api-platform/",
+            "publisher": "NearMe",
+            "summary": "상승 배차의 외부용 API 플랫폼 — 다른 앱에서 주문하거나 LINE 미니 앱 같은 새 채널 UI 를 만들게 한다. 외부 연계처 '조직' → '서비스'(지역 셔틀 · 스쿨 송영 등, 멀티테넌트) → '애플리케이션'(인증 정보 · Webhook URL, 주문의 출처 키). 인증은 조직용 server_token 과 사용자용 access_token(외부 사용자 연계 또는 OAuth client_id/secret).",
+            "date": "2022-12-30"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/token-flow.webp",
+          "caption": "**토큰 두 종류** — 조직용 server token 과 사용자용 access token",
+          "source": {
+            "title": "外部向けAPIプラットフォームの設計について",
+            "url": "https://tech.nearme.jp/blog/2022-12-30-external-api-platform/",
+            "publisher": "NearMe",
+            "summary": "상승 배차의 외부용 API 플랫폼 — 다른 앱에서 주문하거나 LINE 미니 앱 같은 새 채널 UI 를 만들게 한다. 외부 연계처 '조직' → '서비스'(지역 셔틀 · 스쿨 송영 등, 멀티테넌트) → '애플리케이션'(인증 정보 · Webhook URL, 주문의 출처 키). 인증은 조직용 server_token 과 사용자용 access_token(외부 사용자 연계 또는 OAuth client_id/secret).",
+            "date": "2022-12-30"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/webhook-flow.webp",
+          "caption": "**Webhook 알림** — 배차 결과 · 상태 변화를 연계처에 이벤트로 돌려준다",
+          "source": {
+            "title": "外部向けAPIプラットフォームの設計について",
+            "url": "https://tech.nearme.jp/blog/2022-12-30-external-api-platform/",
+            "publisher": "NearMe",
+            "summary": "상승 배차의 외부용 API 플랫폼 — 다른 앱에서 주문하거나 LINE 미니 앱 같은 새 채널 UI 를 만들게 한다. 외부 연계처 '조직' → '서비스'(지역 셔틀 · 스쿨 송영 등, 멀티테넌트) → '애플리케이션'(인증 정보 · Webhook URL, 주문의 출처 키). 인증은 조직용 server_token 과 사용자용 access_token(외부 사용자 연계 또는 OAuth client_id/secret).",
+            "date": "2022-12-30"
+          }
+        },
+        {
+          "src": "/reveng/img/nearme/rest-graphql-translate.webp",
+          "caption": "**REST ↔ GraphQL 변환** — 안쪽 GraphQL 을 바깥 REST 로 바꿔 계약을 지킨다",
+          "source": {
+            "title": "外部向けAPIプラットフォームの設計について",
+            "url": "https://tech.nearme.jp/blog/2022-12-30-external-api-platform/",
+            "publisher": "NearMe",
+            "summary": "상승 배차의 외부용 API 플랫폼 — 다른 앱에서 주문하거나 LINE 미니 앱 같은 새 채널 UI 를 만들게 한다. 외부 연계처 '조직' → '서비스'(지역 셔틀 · 스쿨 송영 등, 멀티테넌트) → '애플리케이션'(인증 정보 · Webhook URL, 주문의 출처 키). 인증은 조직용 server_token 과 사용자용 access_token(외부 사용자 연계 또는 OAuth client_id/secret).",
+            "date": "2022-12-30"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "조직 · 서비스 · 애플리케이션 테이블로 테넌트 분리",
+          "서버 토큰과 사용자 토큰 발급",
+          "주문 생성 · 조회 REST API(내부 호출을 감싸는 중계층)",
+          "상태 변화 Webhook(서명 포함)",
+          "Postman 컬렉션과 API 문서"
+        ],
+        "needs": [
+          "FastAPI 또는 Express",
+          "OAuth2 client credentials",
+          "OpenAPI",
+          "Webhook 서명(HMAC)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "셔클 플랫폼이 서울시 상암 자율주행택시 · 지자체 DRT 에 적용되지만, 외부 앱 · 메신저가 같은 배차 엔진을 쓰도록 연 공개 API · 멀티테넌트 구조는 확인하지 못했다.",
+          "examples": [
+            "셔클"
+          ]
+        },
+        "decide": [
+          "요금 · 호출 한도(글에 없음)",
+          "Webhook 재시도 정책",
+          "테넌트별 데이터 격리 수준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1232,6 +1458,337 @@
       "publisher": "NearMe",
       "summary": "공항 송영 셰어 승차의 빈자리를 채우는 시각표 — 이미 있는 운행 예정 목록을 보여 주고 희망 시간 · 위치가 조금 어긋나도 고르게 한다(매칭 가능 영역 표시). 앞서 '시간을 옮기면 탈 수 있다' 추천(어긋난 만큼 저렴). 일반 라이드셰어(일반 운전자-승객 매칭)와는 다르다.",
       "date": "2024-03-22"
+    },
+    {
+      "title": "AIエージェントによる相乗りマッチングの最適化",
+      "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+      "publisher": "NearMe",
+      "date": "2026-12-16",
+      "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+    },
+    {
+      "title": "数理最適化とAIエージェントを用いたシフト組み",
+      "url": "https://tech.nearme.jp/blog/2025-06-30-shift-scheduling-with-optimization-and-ai-agents/",
+      "publisher": "NearMe",
+      "date": "2025-06-30",
+      "summary": "운행 회사의 드라이버 시프트를 OR-Tools CP-SAT 로 최적화하고, \"이 드라이버는 목요일 쉬게\" 같은 요청은 Azure OpenAI 에 보내 설정 YAML 의 차분 JSON 으로 바꾼 뒤 다시 최적화한다. 계산은 솔버가, 입력 작성은 에이전트가 맡는다. 제약 준수는 운행 회사 담당자와 이중으로 확인했다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "상승 트립을 차량에 싣는 자동 배차 배치 + 낡은 상승 해를 부수고 다시 짓는 LNS",
+    "what": "같은 방향 승객을 묶은 트립을 메인 시스템 밖 Kubernetes 배치가 정원 · 짐 · 운행 가능 시간을 검증해 점수 순으로 차량에 배정하고, 주문이 늘며 낡아 가는 부분 해는 대규모 근방 탐색(LNS)으로 다시 짠다. 한 차에 더 많이 태우고 하루에 더 많이 돌수록 운임이 늘므로 돈에 가장 가까운 기술이다.",
+    "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다",
+    "proof": [
+      {
+        "text": "사람이 하던 배차 조 작업(하네다 공항 송영 기준 하루 3회 · 회당 약 2시간, **하루 약 6시간**)을 자동화했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "配車組作業（6時間 / 日）を自動化した話",
+            "url": "https://tech.nearme.jp/blog/2023-11-02-automated-dispatch-assignment/",
+            "publisher": "NearMe",
+            "summary": "상승으로 묶인 트립을 차량에 배정하는 '배차 조' 를 사람이 하루 약 6시간(하네다 송영 하루 3회 × 2시간) 하던 것을 자동화. 메인 시스템과 따로 Kubernetes 위 배치로 — DB 에서 차량 · 트립을 읽어 배차 조 검증(정원 · 짐 · 운행 가능 시간 · 겹침 · 앞뒤 이동 시간)과 트립 점수(탑승 인원 · 상승 쉬움 예측)로 순서대로 배정하고 GraphQL 배차 관리 API 를 부른다. 심층 강화학습 도입 계획.",
+            "date": "2023-11-02"
+          }
+        ]
+      },
+      {
+        "text": "자동 배차 · 재최적화로 상승률이나 매출이 얼마나 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "메인 시스템과 분리된 K8s 배치가 DB 를 읽고 GraphQL 배차 API 로만 쓴다",
+        "detail": "배차 알고리즘을 메인과 따로 바꾼다",
+        "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다"
+      },
+      {
+        "name": "배차 조 검증 — 정원 · 짐 · 운행 가능 시간 · 겹침 · 앞뒤 이동 시간",
+        "detail": "배정할 수 있는 차량을 먼저 추린다",
+        "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다"
+      },
+      {
+        "name": "트립 점수(인원 · 짐 · 간격 · 상승 발생 예측 ML) 높은 순 배정",
+        "detail": "규칙 기반으로 시작하고 강화학습을 계획",
+        "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다"
+      },
+      {
+        "name": "LNS 로 해의 일부를 부수고 다시 짓기",
+        "detail": "주문마다 가까운 것끼리만 다시 계산해 낡은 해를 주기적으로 고친다",
+        "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다"
+      },
+      {
+        "name": "주문 × 운행 두 층 상태로 가(仮) 운행과 확정을 가른다",
+        "detail": "조합이 바뀌어도 확정된 것은 지킨다",
+        "domain": "사전 예약이 쌓이는 동안 상승 조합이 계속 바뀌는 주문과 운행을, 언제 확정할지 정한다"
+      }
+    ],
+    "point": "솜씨 좋은 배차 담당자가 퍼즐처럼 하던 일을 **검증 + 점수 + 재구축** 세 단계로 쪼개 기계에 옮겼다."
+  },
+  "money_chain": [
+    {
+      "domain": "사전 예약이 쌓이는 동안 상승 조합이 계속 바뀌는 주문과 운행을, 언제 확정할지 정한다",
+      "problem": "사전 예약이 쌓이는 동안 상승 조합이 계속 바뀌어 사용자는 픽업 시각을 모르고, 운행사는 무엇이 확정인지 모른다",
+      "solution": "주문 × 운행 두 층 상태 전이, 주문마다 재계산한 가(仮) 운행과 운행 단위 확정",
+      "change": "직전까지 상승을 최적화하면서도 확정된 운행은 지킨다",
+      "revenue": "상승이 잘 성립해 한 차의 승객 · 운임이 는다",
+      "stream": "셰어 승차 · 전세 운임(B2C)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "상승으로 묶인 운행을 차량 · 드라이버에 배정하고, 주문이 늘어도 해가 낡지 않게 다시 짠다",
+      "problem": "배차 조를 사람이 하루 약 6시간 하고 결과가 솜씨에 따라 갈리며, 주문마다 최적화한 해는 낡아 간다",
+      "solution": "분리된 자동 배차 배치(검증 + 점수 순 배정) + LNS 재구축",
+      "change": "배차 조 6시간 자동화 · 배차 실수 감소 · 주문 확정 응답 단축",
+      "revenue": "차량당 하루 운행 수가 늘어 운임 수입 ↑",
+      "stream": "셰어 승차 · 전세 운임(B2C)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "다른 앱 · LINE · 지자체 셔틀이 같은 배차 엔진을 쓰게 여는 외부 API 와 멀티테넌트",
+      "problem": "지자체 셔틀 · LINE 미니 앱 같은 다른 채널이 같은 배차 엔진을 쓸 길이 없다",
+      "solution": "조직 → 서비스 → 애플리케이션 멀티테넌트, 토큰 두 종류, Webhook, GraphQL → REST 중계",
+      "change": "연계처마다 전용 서비스를 관리 화면째 쓴다",
+      "revenue": "외부 연계 · 지역 셔틀 계약",
+      "stream": "법인용 LINE 배차 시스템 · 외부 API",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "상승 매칭의 \"독자 AI\" 는 직접 짠 수리 최적화(거대 근방 탐색 + OR-Tools)이고, 그 탐색법을 고쳐 쓰는 층에 OpenAI 의 Codex CLI 를 얹었다 — 자체 최적화와 외부 에이전트의 혼합형.",
+    "agent": {
+      "type": "탐색 코드를 스스로 고쳐 쓰는 최적화 에이전트 + 대화로 시프트 조건을 바꾸는 에이전트",
+      "loop": "기존 최적화 결과·설문 → 에이전트가 탐색 코드를 쓰고 실행 → 기존 검증 로직과 API 가 제약 위반을 기계적으로 거른다 → 사람이 경로를 보고 승인 → 결과와 판단을 Markdown 에 기록",
+      "harness": "자체 하네스(Docker 컨테이너 안 Codex CLI + Python 런타임, 프록시로 네트워크 격리)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AIエージェントによる相乗りマッチングの最適化",
+          "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+          "publisher": "NearMe",
+          "date": "2026-12-16",
+          "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "자체 상승 매칭 최적화 엔진",
+        "role": "예약 조합·배차",
+        "origin": "직접 만든 메타 전략(거대 근방 탐색)에 국소 탐색은 OR-Tools",
+        "kind": "own",
+        "provider": "NearMe",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIエージェントによる相乗りマッチングの最適化",
+            "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+            "publisher": "NearMe",
+            "date": "2026-12-16",
+            "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+          }
+        ]
+      },
+      {
+        "name": "Codex CLI 의 모델(이름 미기재)",
+        "role": "탐색 코드 작성·수정",
+        "origin": "외부 에이전트 — 모델 이름은 적지 않았다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIエージェントによる相乗りマッチングの最適化",
+            "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+            "publisher": "NearMe",
+            "date": "2026-12-16",
+            "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+          }
+        ]
+      },
+      {
+        "name": "Azure OpenAI(모델 미기재)",
+        "role": "자연어 시프트 요청을 설정 차분 JSON 으로 바꾼다",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "Microsoft Azure · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "数理最適化とAIエージェントを用いたシフト組み",
+            "url": "https://tech.nearme.jp/blog/2025-06-30-shift-scheduling-with-optimization-and-ai-agents/",
+            "publisher": "NearMe",
+            "date": "2025-06-30",
+            "summary": "운행 회사의 드라이버 시프트를 OR-Tools CP-SAT 로 최적화하고, \"이 드라이버는 목요일 쉬게\" 같은 요청은 Azure OpenAI 에 보내 설정 YAML 의 차분 JSON 으로 바꾼 뒤 다시 최적화한다. 계산은 솔버가, 입력 작성은 에이전트가 맡는다. 제약 준수는 운행 회사 담당자와 이중으로 확인했다."
+          }
+        ]
+      },
+      {
+        "name": "OR-Tools CP-SAT",
+        "role": "시프트·조합 최적화 계산",
+        "origin": "구글의 오픈소스 솔버를 그대로 쓴다",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIエージェントによる相乗りマッチングの最適化",
+            "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+            "publisher": "NearMe",
+            "date": "2026-12-16",
+            "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+          },
+          {
+            "title": "数理最適化とAIエージェントを用いたシフト組み",
+            "url": "https://tech.nearme.jp/blog/2025-06-30-shift-scheduling-with-optimization-and-ai-agents/",
+            "publisher": "NearMe",
+            "date": "2025-06-30",
+            "summary": "운행 회사의 드라이버 시프트를 OR-Tools CP-SAT 로 최적화하고, \"이 드라이버는 목요일 쉬게\" 같은 요청은 Azure OpenAI 에 보내 설정 YAML 의 차분 JSON 으로 바꾼 뒤 다시 최적화한다. 계산은 솔버가, 입력 작성은 에이전트가 맡는다. 제약 준수는 운행 회사 담당자와 이중으로 확인했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사람이 짠 범용 최적화를 바닥에 두고, 그날 데이터에 맞춘 탐색만 에이전트에게 맡기는 \"바뀌는 층\" 을 하나 더한다",
+      "에이전트 컨테이너에는 인증 정보를 두지 않고, 프록시가 미리 정한 SELECT·GraphQL 만 통과시킨다",
+      "검증을 API 쪽에서도 한다 — 에이전트가 컨테이너 안 검증 코드를 고쳐도 빠져나갈 수 없다",
+      "LLM 에게는 계산을 시키지 않고 솔버 입력(YAML)만 쓰게 한다"
+    ],
+    "money": {
+      "unit": "승차 운임(AI 를 따로 받지 않음)",
+      "price": [
+        {
+          "text": "AI 값을 따로 받지 않는다 — 공항 송영 셰어 승차, 택시 셰어 승차(최대 50% 할인) 같은 운임으로 받는다. 운임 중 NearMe 몫은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NearMe — 홈",
+              "url": "https://nearme.jp/",
+              "publisher": "NearMe",
+              "summary": "공항 송영 셰어 승차를 \"독자 AI 로 경로를 최적화하고 같은 방향 이용자를 매칭해\" 싸게 태운다고 적는다. 택시 셰어 승차는 최대 50% 할인, 사전 예약·24시간."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "운행 원가 — 1운행당 상승 조 수가 늘면 필요한 운행이 줄어 운행 원가가 내려가고 조이익이 는다고 회사가 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ]
+        },
+        {
+          "text": "에이전트 실행용 모델 사용료(금액 미기재)",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 값을 받는 쪽이 아니라 원가를 줄이는 쪽에 있다 — 도입 기간에 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 나누지 않았다).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 운임은 그대로 두고, 1운행당 태우는 조 수를 지표로 최적화에 돈을 쓴다"
+      ]
+    },
+    "process": {
+      "summary": "에이전트가 탐색법을 바꿔 시도한다 → 기존 검증이 기계적으로 판정한다 → 사용자 부담을 계산한다 → 갱신 직전 데이터를 다시 읽는다 → 사람이 승인한다 → Markdown 에 지식을 쌓는다",
+      "kind": "모빌리티 플랫폼(자체 최적화)",
+      "steps": [
+        {
+          "name": "탐색",
+          "what": "에이전트가 기존 코드를 참고해 아직 없는 탐색법을 쓰고 돌린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ]
+        },
+        {
+          "name": "기계 검증",
+          "what": "제약 충족을 기존 검증 로직과 API 가 다시 확인한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ],
+          "gate": "검증 통과"
+        },
+        {
+          "name": "영향 계산",
+          "what": "예약마다 마중 시각·승차 시간·주행 거리 변화를 계산하고, 승차 시간이 30분 넘게 느는 변경은 탐색 중에도 버린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ]
+        },
+        {
+          "name": "직전 재확인",
+          "what": "갱신 직전에 예약·운행·설정을 다시 읽고 확정된 운행은 뺀다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ]
+        },
+        {
+          "name": "사람 승인",
+          "what": "제안 경로를 사람이 눈으로 보고 운행 계획 반영 여부를 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ],
+          "gate": "사람 승인"
+        },
+        {
+          "name": "기록",
+          "what": "탐색법·결과·실패 이유·사람 판단을 Markdown 에 남기고 다음 의뢰 때 읽힌다. 쓸 만한 탐색법은 본 로직에 넣는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AIエージェントによる相乗りマッチングの最適化",
+              "url": "https://tech.nearme.jp/blog/2026-12-16-mutable-optimization-with-ai-agents/",
+              "publisher": "NearMe",
+              "date": "2026-12-16",
+              "summary": "사람이 짠 최적화(메타 전략은 자체 로직, 국소 탐색은 OR-Tools) 위에 에이전트가 탐색 코드를 스스로 쓰고 고치는 층을 더했다. Codex CLI·Python 런타임을 Docker 컨테이너에 넣고 바깥 통신은 미리 정한 SELECT·GraphQL 만 통과시키는 프록시로 막으며 인증 정보는 컨테이너에 두지 않는다. 검증은 기존 로직과 API 가 하고, 반영은 사람이 경로를 보고 정한다. 지식은 Markdown 에 쌓는다. 2026년 11월 2~24일 1운행당 평균 상승 조 수가 직전 4주보다 약 10%, 전년 같은 기간보다 약 7% 늘었다(AI 단독 기여는 분리 안 함)."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 탐색·검증·제안서를 만들고, 운행 계획에 넣을지는 사람이 정한다."
+    }
+  }
 }

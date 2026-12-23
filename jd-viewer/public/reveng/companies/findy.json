@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "findy.co.jp",
   "one_liner": "엔지니어 매칭 Findy 와 개발 생산성 SaaS Findy Team+ — GitHub 를 재서 개인은 페어와이즈 랭킹으로, 조직은 코드 품질 점수로 읽히고, 사내 문의는 부를 때만 뜨는 에이전트에 맡긴다",
   "business_model": "2014년 창업. **엔지니어**를 한가운데 둔 플랫폼이다 — 엔지니어와 기업을 잇는 **전직 매칭(Findy)** 과 **프리랜서 매칭(Findy Freelance)**, 엔지니어링 조직의 퍼포먼스를 GitHub·Jira 데이터로 가시화하는 **SaaS(Findy Team+)**, 개발 도구 리뷰 사이트(Findy Tools)와 테크 컨퍼런스 사업을 한다. 과금 방식·매출 비중은 공개 자료에서 확인하지 못했다.\n\n개발 조직을 **측정**하는 제품을 팔고 있어서, AI 코딩이 퍼지자 '개발 자본(Speed·Quality·Control)' 이라는 틀로 **AI 가 만든 코드의 품질**까지 재기 시작했다(이 사이트의 해석).",
@@ -123,7 +123,38 @@
       ],
       "features": [
         "code-quality-four-metrics-score"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "GitHub App 으로 조직 리포지토리를 연동한다",
+          "PR 머지마다 radon · lizard 로 파일별 순환 · 인지 복잡도 · 중첩 깊이 계산",
+          "네 지표를 가중합한 품질 스코어를 파일 · 리포 단위로 저장",
+          "리팩터링 전후 스코어 변화를 PR 코멘트로",
+          "AI 작성 PR(라벨 · 커밋 작성자)과 사람 PR 의 평균을 비교하는 대시보드"
+        ],
+        "needs": [
+          "GitHub App",
+          "radon · lizard · eslint complexity",
+          "PostgreSQL",
+          "Next.js"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "네 지표의 가중치 — 글에 공개되지 않음",
+          "AI 가 쓴 코드를 어떻게 가려낼지",
+          "언어별 기준값"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "국내 코드 분석 도구로 스패로우·코드마인드·슈어소프트테크가 있지만 보안 취약점이나 SW 검증용이다. AI가 쓴 코드의 복잡도를 품질 점수로 PR마다 보여 주는 서비스는 찾지 못했다.",
+          "examples": [
+            "스패로우",
+            "코드마인드",
+            "슈어소프트테크"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사내 문의 조사를 부를 때만 뜨는 에이전트에 맡긴다",
@@ -147,7 +178,37 @@
       ],
       "features": [
         "inquiry-agent-session-per-issue"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Slack 워크플로로 문의 양식을 받아 GitHub Issue 를 만든다",
+          "Issue 생성 이벤트로 GitHub Actions 를 띄운다",
+          "Actions 는 조사 대상인지 판정하고 에이전트 세션 API 만 호출",
+          "에이전트가 GitHub · Slack MCP 로 코드 · 과거 대화를 조사",
+          "답을 Issue 코멘트로, 요약을 Slack 스레드로"
+        ],
+        "needs": [
+          "Slack Workflow",
+          "GitHub Actions",
+          "Claude API(Managed Agents)",
+          "GitHub MCP · Slack MCP"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "에이전트가 읽어도 되는 리포 · 채널 범위",
+          "Agent 정의(프롬프트 · 도구)를 리포에서 관리하는 방법",
+          "사람이 검토한 뒤에 답을 낼지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "세일즈포스가 슬랙봇 AI 에이전트를 국내에 공개했고 당근·배민이 쓴다(뉴시스). 이는 벤더 제품을 쓰는 형태이고, 문의 Issue를 만들 때만 에이전트를 띄워 조사시키는 자체 구현 사례는 아니다.",
+          "examples": [
+            "당근",
+            "배달의민족"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다",
@@ -171,7 +232,72 @@
       ],
       "features": [
         "skill-score-pairwise-ranking"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/findy/skill-score.webp",
+          "caption": "**스킬 편차치 화면** — GitHub 공개 리포지토리를 해석해 언어별 점수와 합계를 낸다",
+          "source": {
+            "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+            "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-16",
+            "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+          }
+        },
+        {
+          "src": "/reveng/img/findy/pairwise-annotation.webp",
+          "caption": "**페어와이즈 어노테이션** — GitHub 사용자 둘을 짝지어 어느 쪽이 나은지(Left/Right)만 사람이 매긴다",
+          "source": {
+            "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+            "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-16",
+            "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+          }
+        },
+        {
+          "src": "/reveng/img/findy/skill-model-flow.webp",
+          "caption": "**모델 개발 흐름** — 데이터 작성 → 학습 → 평가 → 어노테이션 · 특징 보정을 되돌며 고친다",
+          "source": {
+            "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+            "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-16",
+            "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "언어 하나(예: TypeScript)만 고른다",
+          "GitHub API 로 사용자별 리포 특징(커밋 · 스타 · README · 테스트 유무)을 모은다",
+          "무작위 사용자 쌍을 만들어 사람 2명이 승패를 매기고 교차 확인",
+          "LightGBM LambdaRank 로 랭킹 학습",
+          "보류 쌍에서 사람 판단 일치율을 재고 점수를 편차치로 변환"
+        ],
+        "needs": [
+          "GitHub REST · GraphQL API",
+          "Python",
+          "LightGBM",
+          "라벨링 도구(Label Studio 등)"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "승패 판단 기준(라벨 가이드)",
+          "공개 리포가 적은 사람을 어떻게 다룰지",
+          "점수를 본인에게 보여 줄지 · 기업에만 보여 줄지(개인정보)"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "그렙(프로그래머스)이 코딩역량인증시험과 AI 역량평가로 개발자 역량을 잰다. 시험 기반이라, GitHub 활동을 학습시켜 순위를 매기는 방식과는 다르다.",
+          "examples": [
+            "그렙",
+            "프로그래머스"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "도구 리뷰 사이트의 데이터 기반을 실적 있는 도구로 빨리 짓는다",
@@ -195,7 +321,61 @@
       ],
       "features": [
         "tools-data-platform-boring-choices"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/findy/tools-architecture.png",
+          "caption": "**Findy Tools 데이터 기반 구성** — Rails 로그는 fluentbit, Aurora MySQL 은 ECS 로 BigQuery 에 모으고 dbt 로 가공",
+          "source": {
+            "title": "Findy Toolsのデータ基盤を1ヶ月前倒しで新規構築した話",
+            "url": "https://tech.findy.co.jp/entry/findy_tools_data_infrastructure_introduction",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-21",
+            "summary": "개발 도구 리뷰 사이트 **Findy Tools** 의 데이터 기반을 새로 지어 한 달 앞당겨 냈다. 로그는 **fluentbit** 로 BigQuery 에(공수 적고 추가 비용이 BigQuery API 뿐). Aurora MySQL 의 전송은 **Private Link(난이도 高·혜택 小)·서드파티 ETL(비용 高)** 을 버리고 **Private Subnet 의 ECS + 사내 실적 있는 Embulk**. 가공은 GUI 가 있는 Dataform 대신 Git 에 익숙한 멤버를 고려해 **dbt**. 에러 알림은 Lambda→SNS 대신 **전부 Terraform 으로** 관리되는 방식. Python 관리는 Docker(Dockerfile 유지 부담) 대신 **uv**. 로컬에서 Embulk Docker 가 어렵고 uv+dbt 명령이 길어 래퍼를 만들었다. **목표**: 방문자의 **행동 로그**(ECS 의 Rails API 로그)와 **데모그래픽 데이터**(Aurora MySQL)를 이어 분석하게 하는 것. 분석 주체는 BI 로 보는 **비즈니스 쪽**, SQL 로직은 데이터 엔지니어가 관리. 웹앱은 **AWS**, 데이터·ML 기반은 **Google Cloud** 라 클라우드를 건넌다; DWH 는 분석 담당자가 UI 에 익숙한 **BigQuery 필수**; 즉시성이 필요한 데이터가 없어 **하루 배치**로 설계(실제는 더 짧은 간격이 됐다). Embulk 는 **CloudWatch Events 가 정시에 ECS 기동**, dbt 는 **GitHub Actions 스케줄**로 lake 층을 가공. 로그 전송 실패 지점 넷 중 **BigQuery 송신 실패만 데이터 팀이 감시**(Cloud Logging → Cloud Monitoring → Slack), 나머지는 웹앱 팀 담당. Findy Tools 는 2024-01-23 출시."
+          }
+        },
+        {
+          "src": "/reveng/img/findy/tools-monitoring.png",
+          "caption": "**감시 · 알림** — GCP · AWS 양쪽의 전송 작업 실패를 Slack 으로 모은다",
+          "source": {
+            "title": "Findy Toolsのデータ基盤を1ヶ月前倒しで新規構築した話",
+            "url": "https://tech.findy.co.jp/entry/findy_tools_data_infrastructure_introduction",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-21",
+            "summary": "개발 도구 리뷰 사이트 **Findy Tools** 의 데이터 기반을 새로 지어 한 달 앞당겨 냈다. 로그는 **fluentbit** 로 BigQuery 에(공수 적고 추가 비용이 BigQuery API 뿐). Aurora MySQL 의 전송은 **Private Link(난이도 高·혜택 小)·서드파티 ETL(비용 高)** 을 버리고 **Private Subnet 의 ECS + 사내 실적 있는 Embulk**. 가공은 GUI 가 있는 Dataform 대신 Git 에 익숙한 멤버를 고려해 **dbt**. 에러 알림은 Lambda→SNS 대신 **전부 Terraform 으로** 관리되는 방식. Python 관리는 Docker(Dockerfile 유지 부담) 대신 **uv**. 로컬에서 Embulk Docker 가 어렵고 uv+dbt 명령이 길어 래퍼를 만들었다. **목표**: 방문자의 **행동 로그**(ECS 의 Rails API 로그)와 **데모그래픽 데이터**(Aurora MySQL)를 이어 분석하게 하는 것. 분석 주체는 BI 로 보는 **비즈니스 쪽**, SQL 로직은 데이터 엔지니어가 관리. 웹앱은 **AWS**, 데이터·ML 기반은 **Google Cloud** 라 클라우드를 건넌다; DWH 는 분석 담당자가 UI 에 익숙한 **BigQuery 필수**; 즉시성이 필요한 데이터가 없어 **하루 배치**로 설계(실제는 더 짧은 간격이 됐다). Embulk 는 **CloudWatch Events 가 정시에 ECS 기동**, dbt 는 **GitHub Actions 스케줄**로 lake 층을 가공. 로그 전송 실패 지점 넷 중 **BigQuery 송신 실패만 데이터 팀이 감시**(Cloud Logging → Cloud Monitoring → Slack), 나머지는 웹앱 팀 담당. Findy Tools 는 2024-01-23 출시."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "웹 서버 로그를 fluentbit 로 BigQuery 에 바로 넣는다",
+          "운영 DB 는 매일 Embulk 를 ECS 예약 작업으로 돌려 BigQuery 로 복사",
+          "dbt 로 페이지뷰 · 리뷰 집계 모델",
+          "Terraform 으로 인프라를 코드화",
+          "작업 실패를 Slack 알림으로"
+        ],
+        "needs": [
+          "fluentbit",
+          "Embulk",
+          "AWS ECS",
+          "BigQuery",
+          "dbt",
+          "Terraform"
+        ],
+        "difficulty": "하",
+        "decide": [
+          "실시간이 필요한지(대부분 하루 한 번이면 충분)",
+          "DB 연결 방식 — Private Link 와 서드파티 ETL 은 비용 대비 효과로 버렸다"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "디지포머싸스랩이 SaaS 500종을 다루는 거래 플랫폼을 연다는 기사(지디넷코리아)는 있다. B2B 도구 리뷰 사이트를 짓고 데이터 기반을 꾸린 국내 사례는 찾지 못했다.",
+          "examples": [
+            "디지포머싸스랩"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1583,6 +1763,305 @@
       "publisher": "Findy Tech Blog",
       "date": "2024-12-21",
       "summary": "개발 도구 리뷰 사이트 **Findy Tools** 의 데이터 기반을 새로 지어 한 달 앞당겨 냈다. 로그는 **fluentbit** 로 BigQuery 에(공수 적고 추가 비용이 BigQuery API 뿐). Aurora MySQL 의 전송은 **Private Link(난이도 高·혜택 小)·서드파티 ETL(비용 高)** 을 버리고 **Private Subnet 의 ECS + 사내 실적 있는 Embulk**. 가공은 GUI 가 있는 Dataform 대신 Git 에 익숙한 멤버를 고려해 **dbt**. 에러 알림은 Lambda→SNS 대신 **전부 Terraform 으로** 관리되는 방식. Python 관리는 Docker(Dockerfile 유지 부담) 대신 **uv**. 로컬에서 Embulk Docker 가 어렵고 uv+dbt 명령이 길어 래퍼를 만들었다. **목표**: 방문자의 **행동 로그**(ECS 의 Rails API 로그)와 **데모그래픽 데이터**(Aurora MySQL)를 이어 분석하게 하는 것. 분석 주체는 BI 로 보는 **비즈니스 쪽**, SQL 로직은 데이터 엔지니어가 관리. 웹앱은 **AWS**, 데이터·ML 기반은 **Google Cloud** 라 클라우드를 건넌다; DWH 는 분석 담당자가 UI 에 익숙한 **BigQuery 필수**; 즉시성이 필요한 데이터가 없어 **하루 배치**로 설계(실제는 더 짧은 간격이 됐다). Embulk 는 **CloudWatch Events 가 정시에 ECS 기동**, dbt 는 **GitHub Actions 스케줄**로 lake 층을 가공. 로그 전송 실패 지점 넷 중 **BigQuery 송신 실패만 데이터 팀이 감시**(Cloud Logging → Cloud Monitoring → Slack), 나머지는 웹앱 팀 담당. Findy Tools 는 2024-01-23 출시."
+    }
+  ],
+  "ai_build": {
+    "summary": "문의 조사 에이전트는 Anthropic Managed Agents 위에서 Claude(claude-sonnet-5)를 빌려 쓰고, 스킬 편차치는 GitHub 데이터로 직접 학습한 순위 모델이다 — 혼합형이다.",
+    "agent": {
+      "type": "사내 문의 조사 에이전트 — GitHub Issue 에 출처 달린 답을 단다",
+      "loop": "Slack 워크플로 → GitHub Issue 생성 → GitHub Actions 는 실행 여부만 판정하고 세션 하나를 만든다 → Managed Agent 가 GitHub MCP 로 이슈 · 지정 저장소를 조사 → 이슈에 출처 달린 답, Slack 에 요약",
+      "harness": "외부(Anthropic Managed Agents — 루프 · 샌드박스 · 세션을 Anthropic 이 운영). 에이전트 정의는 저장소 파일을 정본으로 두고 Claude Code 스킬로 diff → 승인 → apply 한다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Claude Managed Agentsで作る問い合わせ調査エージェント — 全体構成とAgent定義の管理",
+          "url": "https://tech.findy.co.jp/entry/2026/08/21/070000",
+          "publisher": "Findy Tech Blog",
+          "date": "2026-08-21",
+          "summary": "개발 밖의 **토일**, 그중 **문의 조사**를 AI 에 맡겼다. Slack 워크플로 → GitHub Issue → **GitHub Actions** 가 기동 여부 판정과 세션 생성 API 호출만 → **Anthropic Managed Agents** 가 GitHub·Slack MCP 로 조사해 Issue 에 답·Slack 에 요약. 문의가 올 때만 세션이 떠서 **상시 가동 프로세스·컨테이너가 없다**. Agent(시스템 프롬프트·모델·MCP)는 조사 대상 시스템마다, Environment·Vault 는 조직에 한 벌. 범위 밖 질문은 추측하지 않고 범위 밖이라고 답한다. Agent 정의는 **레포 파일을 정본**으로 diff → 승인 → apply(IaC 처럼); 갱신은 **버전이 한 판 쌓이고**, 돌고 있는 세션은 **만들어진 버전 그대로** 간다. **워크플로**는 Guard(Issue 번호)·Build·Call·Notify(실패 시만) 네 단계, **특정 라벨** Issue 만, 판정은 job 레벨 `if` 라 조건 밖이면 runner 도 안 뜬다; POST 가 2xx 인지만 보고 끝 — **폴링 안 함**. 세션에 넘기는 `<inquiry_context>` 는 **리포지토리 이름과 Issue 번호 둘뿐 — 질문 내용은 안 넣는다**; 무엇을 어떻게 조사할지는 Agent 의 시스템 프롬프트에. `vault_ids` 를 빠뜨려도 세션은 성공하고 GitHub MCP 만 인증 실패 — **에러가 안 나 알아채기 어렵다**. Agent 는 검색 요약이 아니라 **코드·Issue 본문·PR diff 같은 1차 정보**까지 판다. Slack 에는 결론 요약과 Issue 링크만. diff 는 전송 전 검사(이름 공간·내장 툴셋 혼입·MCP URL 허용 목록), 이름 **완전 일치 2건 이상이면 중단**; apply 는 승인 뒤 **가져온 버전 번호로** 갱신(사이에 누가 바꿨으면 실패), 쓴 뒤 다시 가져와 일치·1건을 확인하고서야 성공 보고. Agent 설정 변경이 **보통 PR** 이 됐다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "claude-sonnet-5",
+        "role": "문의 조사 · 답변",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Claude Managed Agentsで作る問い合わせ調査エージェント — 全体構成とAgent定義の管理",
+            "url": "https://tech.findy.co.jp/entry/2026/08/21/070000",
+            "publisher": "Findy Tech Blog",
+            "date": "2026-08-21",
+            "summary": "개발 밖의 **토일**, 그중 **문의 조사**를 AI 에 맡겼다. Slack 워크플로 → GitHub Issue → **GitHub Actions** 가 기동 여부 판정과 세션 생성 API 호출만 → **Anthropic Managed Agents** 가 GitHub·Slack MCP 로 조사해 Issue 에 답·Slack 에 요약. 문의가 올 때만 세션이 떠서 **상시 가동 프로세스·컨테이너가 없다**. Agent(시스템 프롬프트·모델·MCP)는 조사 대상 시스템마다, Environment·Vault 는 조직에 한 벌. 범위 밖 질문은 추측하지 않고 범위 밖이라고 답한다. Agent 정의는 **레포 파일을 정본**으로 diff → 승인 → apply(IaC 처럼); 갱신은 **버전이 한 판 쌓이고**, 돌고 있는 세션은 **만들어진 버전 그대로** 간다. **워크플로**는 Guard(Issue 번호)·Build·Call·Notify(실패 시만) 네 단계, **특정 라벨** Issue 만, 판정은 job 레벨 `if` 라 조건 밖이면 runner 도 안 뜬다; POST 가 2xx 인지만 보고 끝 — **폴링 안 함**. 세션에 넘기는 `<inquiry_context>` 는 **리포지토리 이름과 Issue 번호 둘뿐 — 질문 내용은 안 넣는다**; 무엇을 어떻게 조사할지는 Agent 의 시스템 프롬프트에. `vault_ids` 를 빠뜨려도 세션은 성공하고 GitHub MCP 만 인증 실패 — **에러가 안 나 알아채기 어렵다**. Agent 는 검색 요약이 아니라 **코드·Issue 본문·PR diff 같은 1차 정보**까지 판다. Slack 에는 결론 요약과 Issue 링크만. diff 는 전송 전 검사(이름 공간·내장 툴셋 혼입·MCP URL 허용 목록), 이름 **완전 일치 2건 이상이면 중단**; apply 는 승인 뒤 **가져온 버전 번호로** 갱신(사이에 누가 바꿨으면 실패), 쓴 뒤 다시 가져와 일치·1건을 확인하고서야 성공 보고. Agent 설정 변경이 **보통 PR** 이 됐다."
+          }
+        ]
+      },
+      {
+        "name": "스킬 편차치 ver.3 순위 모델",
+        "role": "GitHub 활동으로 엔지니어 스킬 점수 매기기",
+        "origin": "자체 학습 — 언어별 6개 모델, 사람이 붙인 쌍 비교 라벨로 순위 학습",
+        "kind": "own",
+        "provider": "Findy",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+            "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-16",
+            "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+          }
+        ]
+      },
+      {
+        "name": "매칭 AI(이름 비공개)",
+        "role": "엔지니어 스킬과 구인표 해석",
+        "origin": "자체 AI 라고만 적는다",
+        "kind": "unknown",
+        "provider": "Findy",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "サービス | ファインディ株式会社",
+            "url": "https://findy.co.jp/service",
+            "publisher": "ファインディ株式会社",
+            "date": "2026-09-26",
+            "summary": "2014년 창업. 서비스 넷과 행사 하나 — **Findy**(하이스킬 엔지니어 전직 매칭, 자체 AI 가 엔지니어 스킬과 구인표를 해석), **Findy Freelance**(프리랜서·부업 엔지니어와 업무 위탁 안건 매칭), **Findy Team+**(GitHub·Jira 를 연동해 엔지니어링 조직의 퍼포먼스를 가시화, 일·영·한 사이트), **Findy Tools**(개발 도구 리뷰 사이트), 테크 컨퍼런스 사업."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "가끔 오는 일은 상시 서버 대신 요청이 올 때만 세션을 여는 관리형 에이전트로 돌린다",
+      "에이전트 정의(프롬프트 · 모델 · MCP)는 저장소 파일을 정본으로 두고 PR 로 바꾼다",
+      "조사 범위는 연결한 MCP 와 지정 저장소로 정하고 범위 밖 질문은 추측하지 말고 돌려보낸다",
+      "스킬 점수는 쌍 비교 라벨 + 순위 학습으로 만들고, 사람 판단과의 일치율로 잰다"
+    ],
+    "money": {
+      "unit": "매칭(전직 · 업무 위탁)과 개발 조직 지표 SaaS — 과금 방식 비공개",
+      "price": [
+        {
+          "text": "Findy · Findy Freelance 는 엔지니어와 기업을 잇고, Findy Team+ 는 GitHub · Jira 를 연동해 개발 조직을 재는 SaaS 다. 금액과 과금 방식은 공개 자료에서 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "サービス | ファインディ株式会社",
+              "url": "https://findy.co.jp/service",
+              "publisher": "ファインディ株式会社",
+              "date": "2026-09-26",
+              "summary": "2014년 창업. 서비스 넷과 행사 하나 — **Findy**(하이스킬 엔지니어 전직 매칭, 자체 AI 가 엔지니어 스킬과 구인표를 해석), **Findy Freelance**(프리랜서·부업 엔지니어와 업무 위탁 안건 매칭), **Findy Team+**(GitHub·Jira 를 연동해 엔지니어링 조직의 퍼포먼스를 가시화, 일·영·한 사이트), **Findy Tools**(개발 도구 리뷰 사이트), 테크 컨퍼런스 사업."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude 토큰 — 문의가 올 때만 세션이 돈다",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "상시 실행 기반이 없어 기다리는 시간의 비용이 들지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Managed Agentsで作る問い合わせ調査エージェント — 全体構成とAgent定義の管理",
+              "url": "https://tech.findy.co.jp/entry/2026/08/21/070000",
+              "publisher": "Findy Tech Blog",
+              "date": "2026-08-21",
+              "summary": "개발 밖의 **토일**, 그중 **문의 조사**를 AI 에 맡겼다. Slack 워크플로 → GitHub Issue → **GitHub Actions** 가 기동 여부 판정과 세션 생성 API 호출만 → **Anthropic Managed Agents** 가 GitHub·Slack MCP 로 조사해 Issue 에 답·Slack 에 요약. 문의가 올 때만 세션이 떠서 **상시 가동 프로세스·컨테이너가 없다**. Agent(시스템 프롬프트·모델·MCP)는 조사 대상 시스템마다, Environment·Vault 는 조직에 한 벌. 범위 밖 질문은 추측하지 않고 범위 밖이라고 답한다. Agent 정의는 **레포 파일을 정본**으로 diff → 승인 → apply(IaC 처럼); 갱신은 **버전이 한 판 쌓이고**, 돌고 있는 세션은 **만들어진 버전 그대로** 간다. **워크플로**는 Guard(Issue 번호)·Build·Call·Notify(실패 시만) 네 단계, **특정 라벨** Issue 만, 판정은 job 레벨 `if` 라 조건 밖이면 runner 도 안 뜬다; POST 가 2xx 인지만 보고 끝 — **폴링 안 함**. 세션에 넘기는 `<inquiry_context>` 는 **리포지토리 이름과 Issue 번호 둘뿐 — 질문 내용은 안 넣는다**; 무엇을 어떻게 조사할지는 Agent 의 시스템 프롬프트에. `vault_ids` 를 빠뜨려도 세션은 성공하고 GitHub MCP 만 인증 실패 — **에러가 안 나 알아채기 어렵다**. Agent 는 검색 요약이 아니라 **코드·Issue 본문·PR diff 같은 1차 정보**까지 판다. Slack 에는 결론 요약과 Issue 링크만. diff 는 전송 전 검사(이름 공간·내장 툴셋 혼입·MCP URL 허용 목록), 이름 **완전 일치 2건 이상이면 중단**; apply 는 승인 뒤 **가져온 버전 번호로** 갱신(사이에 누가 바꿨으면 실패), 쓴 뒤 다시 가져와 일치·1건을 확인하고서야 성공 보고. Agent 설정 변경이 **보통 PR** 이 됐다."
+            }
+          ]
+        }
+      ],
+      "margin": "사내 에이전트는 비용을 줄이는 쪽이고, 스킬 모델은 매칭 품질을 올려 매출로 이어지는 쪽이다(해석).",
+      "calc": [],
+      "build": [
+        "매칭이 성사될 때 받는 구조라면 스킬 모델의 정확도가 곧 매출이다(해석)"
+      ]
+    },
+    "process": {
+      "summary": "쌍 비교 라벨을 여럿이 서로 검토해 만들고 → 언어별로 순위 학습하고 → 사람 판단과 맞는지 숫자와 분포로 확인하고 → 어긋나면 특징량 가설부터 다시 세운다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "학습 데이터",
+          "what": "저장소 둘 중 어느 쪽이 나은지 사람이 고른 쌍 비교 라벨 — 기준을 먼저 글로 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+              "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+              "publisher": "Findy Tech Blog",
+              "date": "2024-12-16",
+              "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+            }
+          ],
+          "gate": "크로스 리뷰"
+        },
+        {
+          "name": "순위 학습",
+          "what": "언어별 모델로 쌍의 승패를 학습하고 승패 시뮬레이션으로 점수를 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+              "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+              "publisher": "Findy Tech Blog",
+              "date": "2024-12-16",
+              "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "여러 사람의 판단과 같은 승패를 내는가 — 6개 언어 모두 8할 이상, 점수 분포도 정성 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+              "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+              "publisher": "Findy Tech Blog",
+              "date": "2024-12-16",
+              "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+            }
+          ],
+          "gate": "사람 판단 8할 이상 일치"
+        },
+        {
+          "name": "특징량 반복",
+          "what": "가설 → 실험 → 결과 확인 → 가설 수정을 되풀이한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+              "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+              "publisher": "Findy Tech Blog",
+              "date": "2024-12-16",
+              "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+            }
+          ]
+        },
+        {
+          "name": "에이전트 설정 변경",
+          "what": "설정은 PR 로 바꾸고 범위를 넓히는 변경은 리뷰를 거친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Claude Managed Agentsで作る問い合わせ調査エージェント — 全体構成とAgent定義の管理",
+              "url": "https://tech.findy.co.jp/entry/2026/08/21/070000",
+              "publisher": "Findy Tech Blog",
+              "date": "2026-08-21",
+              "summary": "개발 밖의 **토일**, 그중 **문의 조사**를 AI 에 맡겼다. Slack 워크플로 → GitHub Issue → **GitHub Actions** 가 기동 여부 판정과 세션 생성 API 호출만 → **Anthropic Managed Agents** 가 GitHub·Slack MCP 로 조사해 Issue 에 답·Slack 에 요약. 문의가 올 때만 세션이 떠서 **상시 가동 프로세스·컨테이너가 없다**. Agent(시스템 프롬프트·모델·MCP)는 조사 대상 시스템마다, Environment·Vault 는 조직에 한 벌. 범위 밖 질문은 추측하지 않고 범위 밖이라고 답한다. Agent 정의는 **레포 파일을 정본**으로 diff → 승인 → apply(IaC 처럼); 갱신은 **버전이 한 판 쌓이고**, 돌고 있는 세션은 **만들어진 버전 그대로** 간다. **워크플로**는 Guard(Issue 번호)·Build·Call·Notify(실패 시만) 네 단계, **특정 라벨** Issue 만, 판정은 job 레벨 `if` 라 조건 밖이면 runner 도 안 뜬다; POST 가 2xx 인지만 보고 끝 — **폴링 안 함**. 세션에 넘기는 `<inquiry_context>` 는 **리포지토리 이름과 Issue 번호 둘뿐 — 질문 내용은 안 넣는다**; 무엇을 어떻게 조사할지는 Agent 의 시스템 프롬프트에. `vault_ids` 를 빠뜨려도 세션은 성공하고 GitHub MCP 만 인증 실패 — **에러가 안 나 알아채기 어렵다**. Agent 는 검색 요약이 아니라 **코드·Issue 본문·PR diff 같은 1차 정보**까지 판다. Slack 에는 결론 요약과 Issue 링크만. diff 는 전송 전 검사(이름 공간·내장 툴셋 혼입·MCP URL 허용 목록), 이름 **완전 일치 2건 이상이면 중단**; apply 는 승인 뒤 **가져온 버전 번호로** 갱신(사이에 누가 바꿨으면 실패), 쓴 뒤 다시 가져와 일치·1건을 확인하고서야 성공 보고. Agent 설정 변경이 **보통 PR** 이 됐다."
+            }
+          ],
+          "gate": "PR 리뷰"
+        }
+      ],
+      "people": "라벨은 여러 사람이 서로 검토하고, ML 엔지니어가 특징량을 설계한다. 사내 에이전트 설정 변경은 사람이 승인한다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "GitHub 활동으로 엔지니어 스킬을 점수화하는 스킬 편차치",
+    "what": "공개 리포지토리를 언어별(6개 언어) 모델로 해석해 엔지니어 스킬을 점수로 보여 준다. ver.3 은 GitHub 사용자 둘을 무작위로 짝지어 사람이 승패를 매긴 데이터로 랭킹을 학습했다. 전직 매칭에서 엔지니어와 구인을 잇는 첫 신호라 돈에 가장 가깝다.",
+    "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다",
+    "proof": [
+      {
+        "text": "6개 언어 모두 **사람의 승패 판단을 80% 이상** 모방",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GitHubからエンジニアスキルを可視化する「スキル偏差値」を大幅リニューアルした話",
+            "url": "https://tech.findy.co.jp/entry/skill-deviation-v3-ml",
+            "publisher": "Findy Tech Blog",
+            "date": "2024-12-16",
+            "summary": "Findy 가 GitHub 를 머신러닝으로 해석해 엔지니어 스킬을 보여 주는 **스킬 편차치** ver.3 — 2017년 출시 뒤 가장 큰 개편으로 알고리즘과 학습 데이터 만드는 법 자체를 바꿨다. 배경은 **언어별 점수** 정확도 요구와, LLM·AI 에이전트 이후 '서비스 개발·운영에 직결하는 능력' 을 평가할 필요. 리포지토리를 **Python·JavaScript·TypeScript·Go·Ruby·PHP** 로 나누고, GitHub 사용자 둘을 **무작위로 짝지은 페어와이즈** 데이터에 사람이 **승패 어노테이션**(라벨 기준을 명확히 해 교차 리뷰)을 붙여 **랭킹 학습**. 특징은 언어마다 다르다(예: 어떤 언어는 README 길이가 중요, 보일러플레이트에 README 가 충실한 언어는 아님) → **언어별 모델** — 그래서 6개 언어로 한정. 더 복잡한 모델도 검토했지만 언어별 개별 모델이라는 제약과 특징 설계로 **단순한 모델**로 충분. 평가는 '여러 사람의 판단과 같은 승패를 내는가' — 6개 언어 모두 **사람 판단을 80% 이상** 모방. 특징 상세·모델 정확도는 사외비. **스코어링**: 계산할 사용자와 다른 사용자들의 **승패를 시뮬레이션**해 스코어를 내고, 일반 편차치 공식에 넣은 뒤 **언어마다 다른 척도를 정규화**. **어노테이션 편향 억제** — 언어 경험자가 판단(예: 사내 Ruby 상시 사용자에게 기준 작성 의뢰), 라벨 기준을 말로 적어 공유, 여러 사람 교차 리뷰. **평가**는 정성 데이터라 평가 함수만으로 못 정한다 — 정량(승패 정답률·편차치 분포가 정규분포를 따르는가)과 정성(사람이 편차치의 타당성 확인)을 함께, 어긋나면 **어노테이션부터 다시**. 언어별 특징은 가설 → 실험 → 위화감이면 가설 수정 → 평가 기준과 결과의 어긋남을 반복해 적정화."
+          }
+        ]
+      },
+      {
+        "text": "자체 AI 가 엔지니어 스킬과 구인표를 해석해 매칭한다고 밝힌다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "サービス | ファインディ株式会社",
+            "url": "https://findy.co.jp/service",
+            "publisher": "ファインディ株式会社",
+            "date": "2026-09-26",
+            "summary": "2014년 창업. 서비스 넷과 행사 하나 — **Findy**(하이스킬 엔지니어 전직 매칭, 자체 AI 가 엔지니어 스킬과 구인표를 해석), **Findy Freelance**(프리랜서·부업 엔지니어와 업무 위탁 안건 매칭), **Findy Team+**(GitHub·Jira 를 연동해 엔지니어링 조직의 퍼포먼스를 가시화, 일·영·한 사이트), **Findy Tools**(개발 도구 리뷰 사이트), 테크 컨퍼런스 사업."
+          }
+        ]
+      },
+      {
+        "text": "스킬 편차치가 매칭 · 채용 성사율에 준 효과와 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "무작위 페어와이즈 승패 어노테이션",
+        "detail": "절대 점수 대신 '둘 중 누가 낫나'를 사람이 매기고 교차 리뷰한다",
+        "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다"
+      },
+      {
+        "name": "랭킹 학습",
+        "detail": "승패 데이터로 상대 순위를 배운다",
+        "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다"
+      },
+      {
+        "name": "언어별 개별 모델",
+        "detail": "언어마다 중요한 특징(README 길이 등)이 달라 6개 언어로 한정",
+        "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다"
+      },
+      {
+        "name": "단순한 모델 + 특징 설계",
+        "detail": "복잡한 모델 대신 제약과 특징으로 충분한 정확도",
+        "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다"
+      }
+    ],
+    "point": "'좋은 엔지니어'를 정의하지 않고 **사람의 상대 비교를 모방**하게 만들었다."
+  },
+  "money_chain": [
+    {
+      "domain": "AI 가 쓴 코드의 품질을 점수로 읽힌다",
+      "problem": "AI 가 코드를 쓰는 속도가 빨라져 품질 문제 코드가 브레이크 없이 쌓인다",
+      "solution": "순환 · 인지 복잡도 · 유지보수성 지수 · 중첩 깊이를 묶은 품질 스코어",
+      "change": "부채 위치 · 리팩터링 전후 · AI 코드와 사람 코드의 차이를 숫자로 봄",
+      "revenue": "개발 조직이 SaaS 를 계속 쓴다",
+      "stream": "Findy Team+(개발 생산성 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "사내 문의 조사를 부를 때만 뜨는 에이전트에 맡긴다",
+      "problem": "개발 밖의 문의 조사 토일이 엔지니어 시간을 먹는다",
+      "solution": "Slack → GitHub Issue → Actions 가 Managed Agents 세션을 띄워 MCP 로 조사",
+      "change": "상시 프로세스 없이 문의가 올 때만 조사 · 답변",
+      "revenue": "사내 운영 비용 ↓(직접 매출 아님)",
+      "stream": "Findy Team+(개발 생산성 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "GitHub 활동으로 엔지니어 스킬을 순위 매긴다",
+      "problem": "이력서만으로는 엔지니어 실력을 알기 어렵다",
+      "solution": "GitHub 페어와이즈 랭킹 학습 · 언어별 모델",
+      "change": "스킬 점수로 엔지니어와 구인을 잇는다",
+      "revenue": "매칭 성사",
+      "stream": "Findy · Findy Freelance(엔지니어 매칭)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "도구 리뷰 사이트의 데이터 기반을 실적 있는 도구로 빨리 짓는다",
+      "problem": "도구 리뷰 사이트의 로그 · DB 를 분석할 기반이 없다",
+      "solution": "fluentbit · ECS+Embulk → BigQuery · dbt",
+      "change": "한 달 앞당겨 데이터 기반 출시",
+      "revenue": "리뷰 사이트 · 광고 상품의 근거 데이터",
+      "stream": "Findy Tools · 컨퍼런스",
+      "confidence": "inferred"
     }
   ]
 }

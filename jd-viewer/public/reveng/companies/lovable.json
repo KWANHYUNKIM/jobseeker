@@ -1,0 +1,2015 @@
+{
+  "slug": "lovable",
+  "name": "러버블",
+  "name_en": "Lovable",
+  "country": "EU",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "lovable.dev",
+  "one_liner": "말로 앱을 만드는 Lovable — 자율 에이전트를 지우고 예측 가능한 사슬로 돌아갔고, 모델 학습 대신 '실수 메모'를 검색해 넣었으며, 하루 100 만 샌드박스는 Rust 개발 서버로 갈아 끼웠다",
+  "business_model": "코드를 모르는 사람이 대화로 앱을 만들고 한 번에 배포한다. 스웨덴 회사로, 구독 요금제를 판다(세부 요금은 이번 출처에서 확인하지 않음). 앞서 본 Replit 과 같은 시장이지만, Replit 이 되돌리기 · 자가 테스트로 에이전트를 오래 돌리는 쪽이라면, Lovable 은 한때 에이전트의 자유를 줄여 예측 가능성을 샀고, 지금은 상태를 가진 샌드박스를 통째로 분기하며 다시 자유를 넓히고 있다.\n\n**요금** — Free $0 · Pro 월 $25(크레딧 100) · Business 월 $50(크레딧 100) · Enterprise. 크레딧 하나로 앱 만들기 · 대화 · 백엔드(Cloud) · 배포한 앱 안의 AI 호출(AI gateway) · 커넥터를 내고, 게시한 앱 호스팅은 무료다. 남은 월 크레딧은 이월된다.",
+  "products": [
+    "Lovable(앱 빌더)",
+    "Lovable Cloud · 배포",
+    "OJ(개발 서버)",
+    "Lovable Realtime"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "구독",
+      "how": "Pro $25 · Business $50(각 월 크레딧 100), 모자라면 충전. 만들기뿐 아니라 배포한 앱의 백엔드 · AI 호출도 크레딧으로 받아 앱이 쓰일수록 매출이 는다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Lovable Pricing",
+          "url": "https://lovable.dev/pricing",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "Free $0 · Pro $25/월(크레딧 100) · Business $50/월(크레딧 100) · Enterprise."
+        },
+        {
+          "title": "Credits and usage (Lovable Docs)",
+          "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "크레딧 하나로 앱 만들기 · 대화 · 백엔드(Cloud) · 배포한 앱의 AI 호출(AI gateway) · 커넥터를 낸다. 게시한 앱 호스팅은 무료, 월 크레딧은 이월."
+        }
+      ],
+      "amount": "월 $0 · $25 · $50 + 충전"
+    }
+  ],
+  "domain_map": {
+    "title": "요청 하나가 공개 앱이 되기까지",
+    "question": "사용자의 한 마디는 어디를 지나나?",
+    "code": "flowchart LR\n  U[\"<b>사용자</b>\"] --> A[\"<b>에이전트</b><br/>• 작은 LLM 문맥 선택<br/>• 지식 파일\"]:::list\n  A --> SB[\"<b>상태 있는 샌드박스</b>\"]\n  SB --> OJ[\"<b>OJ 개발 서버</b>\"]:::accent\n  OJ --> PV[\"<b>미리보기</b>\"]\n  PV --> U\n  SB --> SC[\"<b>보안 검사</b>\"]\n  SC --> PUB[\"<b>게시</b>\"]\n  RT[\"<b>Realtime</b>\"]:::quiet --> U"
+  },
+  "signature": {
+    "name": "실수 메모의 확장 법칙 — 지식 파일",
+    "what": "모델을 미세조정하는 대신, 깨진 앱의 대화에서 반복 실수를 짧은 글로 적어 검색해 넣었다. 파일이 늘수록 에이전트가 더 믿을 만해졌고, 회사는 이것을 2024 년 말 급성장의 결정적 요인으로 꼽았다.",
+    "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일",
+    "proof": [
+      {
+        "text": "지식 파일 작업이 2024 년 말 도약에 결정적이었다고 공동창업자가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built Lovable and why we keep rebuilding it",
+            "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+          }
+        ]
+      },
+      {
+        "text": "Lovable Stack Overflow 초기판이 사용자가 막히는 비율을 5% 줄였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built Lovable and why we keep rebuilding it",
+            "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+          }
+        ]
+      },
+      {
+        "text": "매출에 준 효과는 숫자로 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "문제 좁히기",
+        "detail": "새 앱 · 고정 스택",
+        "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일"
+      },
+      {
+        "name": "예측 가능한 도구 사슬",
+        "detail": "자율 에이전트 코드 삭제, 태그 파싱",
+        "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일"
+      },
+      {
+        "name": "빠른 편집-확인 고리",
+        "detail": "살아 있는 개발 서버 · 증분 타입 검사 · OJ",
+        "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사"
+      },
+      {
+        "name": "기계째 분기 · 병합",
+        "detail": "메모리 · CPU · 디스크 체크포인트(Camille)",
+        "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사"
+      }
+    ],
+    "point": "= 똑똑한 모델보다 반복 실수를 빨리 막는 장치가 먼저였다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일",
+      "problem": "자율 에이전트가 수렁에 빠지고 같은 실수가 반복된다",
+      "solution": "예측 가능한 사슬 + 지식 파일 검색",
+      "change": "결과가 예측 가능해지고 막히는 비율 감소",
+      "revenue": "구독 유지 · 증가",
+      "stream": "구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we built Lovable and why we keep rebuilding it",
+          "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+        }
+      ]
+    },
+    {
+      "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사",
+      "problem": "미리보기 · 검사가 느리고, 실시간 데이터 권한과 앱 보안이 기업 판매를 막는다",
+      "solution": "OJ · Realtime · 게시 전 보안 검사",
+      "change": "편집 한 바퀴 단축, 권한 즉시 반영, 열린 RLS 수정",
+      "revenue": "기업 고객 확대",
+      "stream": "구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Every preview runs on OJ",
+          "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+        },
+        {
+          "title": "Lovable Realtime: our own realtime service",
+          "url": "https://lovable.dev/blog/lovable-realtime-service",
+          "publisher": "Lovable",
+          "date": "2026-09-05",
+          "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+        },
+        {
+          "title": "Find it, fix it, ship it",
+          "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일",
+      "why": "에이전트의 자유도와 지식 파일은 둘 다 '모델이 무엇을 할 수 있고 무엇을 보는가'를 다룬다. 회사도 같은 글에서 '모델이 할 수 있는 것과 볼 수 있는 것을 함께 다듬었다'고 정리해 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "예측 가능한 도구 사슬 + 태그 파싱",
+          "solves": "끝나는 시점이 예측되는 편집",
+          "limits": "모델이 결과를 보고 스스로 고치는 능력을 못 쓴다 — 미리보기로 사람이 다음 수를 정하게 해 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Lovable and why we keep rebuilding it",
+              "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+            }
+          ]
+        },
+        {
+          "tech": "지식 파일 + 검색",
+          "solves": "학습 없이 반복 실수 감소",
+          "limits": "검색이 놓치면 지시가 빠진다 — 문제 · 해결 사례 검색으로 넓혔다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we built Lovable and why we keep rebuilding it",
+              "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "bounded-agent",
+        "knowledge-files"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/lovable/plan-2023.webp",
+          "caption": "**2023 년 봄의 원래 계획** — 시장 · 시점 · 문제 · 해법 · 비전. 지금 제품과 거의 같다고 공동창업자가 회고한다",
+          "source": {
+            "title": "How we built Lovable and why we keep rebuilding it",
+            "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "React + Vite 고정 템플릿 하나",
+          "사용자 요청 → 작은 모델로 관련 파일 선택 → 큰 모델이 파일 변경을 태그로 출력 → 파싱 · 적용",
+          "개발 서버를 띄워 둔 채 미리보기 갱신",
+          "깨진 대화를 모아 '실수 · 피하는 법' 마크다운 파일 작성, 요청마다 임베딩 검색으로 3 개 넣기"
+        ],
+        "needs": [
+          "Vite",
+          "LLM API 두 개(작은 · 큰)",
+          "pgvector 같은 임베딩 검색",
+          "Docker 샌드박스"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "식스샵의 대화형 웹사이트 제작 AI 에이전트, 스페이스플로 '젠카우', 제논 '제노스 2.0' 같은 국산 AI 앱 · 웹 빌더가 있다. 고정 템플릿 · 지식 파일로 에이전트 자유도를 줄이는 내부 방식은 공개되지 않았다.",
+          "examples": [
+            "식스샵",
+            "스페이스플로",
+            "제논"
+          ]
+        },
+        "decide": [
+          "템플릿 스택 선택",
+          "한 요청에서 바꿀 수 있는 파일 수 상한",
+          "지식 파일을 누가 언제 쓸지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사",
+      "why": "개발 서버 · 실시간 데이터 · 보안 검사는 사용자 앱이 실제로 도는 땅이다. 셋 다 '하루 수백만 샌드박스 규모에서 빠르고 안전하게'라는 같은 제약을 받아 한 경계로 묶었다.",
+      "tech": [
+        {
+          "tech": "OJ(Rust · Oxc · 내장 V8)",
+          "solves": "미리보기 시작 · 갱신 · 타입 검사 단축",
+          "limits": "지원하지 않는 플러그인 · 동적 설정은 엔진으로 돌아간다 — 네이티브 구현 경로를 늘린다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Every preview runs on OJ",
+              "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+            }
+          ]
+        },
+        {
+          "tech": "상태 있는 샌드박스(메모리 · CPU · 디스크 체크포인트)",
+          "solves": "며칠 뒤에도 같은 환경을 몇 초에 복원, 앱 · DB 째 분기",
+          "limits": "체크포인트 저장 비용 — 세부는 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Lovable and why we keep rebuilding it",
+              "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+            }
+          ]
+        },
+        {
+          "tech": "CDC → NATS → 권한 투영",
+          "solves": "권한 변경 즉시 반영 · 필드 노출 차단",
+          "limits": "서비스를 직접 운영 — 40 일 개발 · 단계 전환으로 위험을 줄였다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Lovable Realtime: our own realtime service",
+              "url": "https://lovable.dev/blog/lovable-realtime-service",
+              "publisher": "Lovable",
+              "date": "2026-09-05",
+              "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "oj-devserver",
+        "realtime-service",
+        "security-scan"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/lovable/oj-lint.webp",
+          "caption": "**타입 인식 린트 비교** — tsgolint 80.5 초 · 23.9GB 대 OJ 22.4 초 · 3.9GB",
+          "source": {
+            "title": "Every preview runs on OJ",
+            "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+          }
+        },
+        {
+          "src": "/reveng/img/lovable/oj-typecheck-p95.webp",
+          "caption": "**빌드 타입 검사 95 분위 시간** — OJ 로 옮긴 순간 약 절반으로 떨어진다",
+          "source": {
+            "title": "Every preview runs on OJ",
+            "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+          }
+        },
+        {
+          "src": "/reveng/img/lovable/oj-hmr.webp",
+          "caption": "**미리보기 갱신 지연** — 서버에서 편집기까지 시간당 p50 · p90, Vite 와 OJ 비교",
+          "source": {
+            "title": "Every preview runs on OJ",
+            "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+          }
+        },
+        {
+          "src": "/reveng/img/lovable/rt-requirements.svg",
+          "caption": "**세 요구의 교집합** — DB 무관 · 권한 재평가 · 서버가 모양 결정을 모두 만족하는 것이 없어 직접 만들었다",
+          "source": {
+            "title": "Lovable Realtime: our own realtime service",
+            "url": "https://lovable.dev/blog/lovable-realtime-service",
+            "publisher": "Lovable",
+            "date": "2026-09-05",
+            "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+          }
+        },
+        {
+          "src": "/reveng/img/lovable/rt-architecture.svg",
+          "caption": "**Realtime 구조** — Firestore 트리거 · Spanner 변경 스트림 → 브리지 → NATS → 파드 → WebSocket",
+          "source": {
+            "title": "Lovable Realtime: our own realtime service",
+            "url": "https://lovable.dev/blog/lovable-realtime-service",
+            "publisher": "Lovable",
+            "date": "2026-09-05",
+            "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+          }
+        },
+        {
+          "src": "/reveng/img/lovable/security-findings.webp",
+          "caption": "**보안 발견 패널** — 경고 수준 발견 사항과 검사 · 전체 수정 버튼",
+          "source": {
+            "title": "Find it, fix it, ship it",
+            "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Postgres LISTEN/NOTIFY(또는 Debezium)로 변경 감지",
+          "Go WebSocket 서버: 탭당 연결 하나, 구독 다중화",
+          "변경 이벤트마다 영향 구독의 쿼리를 사용자 권한으로 다시 실행",
+          "결과 해시가 같으면 건너뛰고 다르면 패치 전송",
+          "권한 테이블 변경도 같은 경로로 흘려 스트림 종료"
+        ],
+        "needs": [
+          "Go(gorilla/websocket)",
+          "NATS 또는 Redis",
+          "Postgres"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "카페24 AI 홈페이지 빌더, 백엔드엑스 'BackendX' 같은 국내 빌더는 있으나, 하루 100만 개 미리보기를 실시간 구독 · 보안 검사로 받치는 규모의 공개 사례는 찾지 못했다.",
+          "examples": [
+            "카페24",
+            "백엔드엑스"
+          ]
+        },
+        "decide": [
+          "구독 종류와 주제 이름 규칙",
+          "투영을 다시 계산할 빈도 상한",
+          "권한 철회 시 스트림을 닫을지 빈 결과를 보낼지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "bounded-agent",
+      "name": "자유도 맞추기 — 자율 에이전트 코드를 지우고 예측 가능한 사슬로",
+      "short": "자유도 맞추기",
+      "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사용자는 코드를 모르는 사람이다. 에이전트가 기술적 수렁에 빠져 언제 끝날지 모르면 사용자는 기다리다 떠난다. 예측 가능하게 끝나는 편이 덜 똑똑해 보여도 더 많이 쓰인다.",
+        "metrics": [
+          {
+            "label": "누적 프로젝트",
+            "value": "7 천만 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "label": "코드베이스 PR",
+            "value": "10 만 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "초기",
+          "thought": "모델이 빨리 좋아질 거라 보고 미래 모델용 자율 에이전트를 밀었다. 하위 에이전트에 일을 나누는 정교한 비동기 설계까지 갔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "그 결과를 보고",
+          "thought": "자유를 줄수록 수렁에 빠지고 끝나는 시점을 예측할 수 없었다. 더 자유로운 에이전트가 덜 믿을 만한 제품이 됐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "요청 한 건",
+            "what": "사용자 메시지 하나 — 예측 가능한 도구 사슬 하나."
+          },
+          {
+            "name": "편집 태그",
+            "what": "<lov-write> 처럼 코드를 감싼 XML 형태 태그 — 끝난 뒤 파싱."
+          },
+          {
+            "name": "문맥 선택 모델",
+            "what": "변경이 의존하는 파일을 고르는 미세조정한 작은 LLM."
+          }
+        ],
+        "invariants": [
+          "사람은 미리보기로 결과를 확인하고 다음 변경을 이끈다.",
+          "새 앱 · 정해진 스택만 — 실행 환경을 회사가 통제한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "새 앱만, 프런트 스택 선택지도 없애고 하나로",
+            "why": "실행을 통제하고 실패를 배운다."
+          },
+          {
+            "step": "작은 LLM 이 이번 변경에 필요한 파일(수정 안 할 파일 포함)을 고른다",
+            "why": "코딩 모델의 문맥 한계."
+          },
+          {
+            "step": "코딩 모델이 한 번의 응답에 파일 변경을 태그로 감싸 낸다",
+            "why": "당시 도구 호출이 불안정."
+          },
+          {
+            "step": "응답이 끝나면 태그를 파싱해 적용, 재시도 · 오류 처리",
+            "why": "열린 루프 없이."
+          },
+          {
+            "step": "미리보기를 보고 사람이 다음 요청",
+            "why": "사람이 방향."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어떤 문제부터?",
+            "chosen": "새 앱 만들기 + 고정 스택",
+            "alternatives": [
+              "기존 코드베이스 지원",
+              "스택 선택지"
+            ],
+            "tradeoff": "기존 프로젝트를 가진 개발자 시장을 처음엔 버렸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "에이전트 자유도는?",
+            "chosen": "자율 에이전트 코드를 거의 지우고 요청 하나 = 예측 가능한 도구 사슬",
+            "alternatives": [
+              "하위 에이전트 · 비동기 작업 위임"
+            ],
+            "tradeoff": "모델이 스스로 결과를 보고 다음 수를 고르는 능력을 쓰지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "편집을 어떻게 받나?",
+            "chosen": "XML 형태 태그로 감싼 파일 변경을 끝난 뒤 파싱",
+            "alternatives": [
+              "네이티브 도구 호출"
+            ],
+            "tradeoff": "응답 중간에 결과를 보고 고칠 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "문맥은 누가 고르나?",
+            "chosen": "미세조정한 작은 LLM",
+            "alternatives": [
+              "전체 코드 투입",
+              "임베딩 검색"
+            ],
+            "tradeoff": "작은 모델을 따로 학습 · 운영.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "누가 다음 수를 정하나?",
+            "chosen": "사람이 미리보기로",
+            "alternatives": [
+              "에이전트가 스스로 반복"
+            ],
+            "tradeoff": "사람이 더 자주 개입해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "미세조정한 작은 LLM",
+            "role": "변경 의존 파일 선택",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "tech": "<lov-write> 태그 파서",
+            "role": "파일 변경 적용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "knowledge-files",
+          "via": "문맥",
+          "contract": "지식 파일이 같은 문맥에 더해진다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "oj-devserver",
+          "via": "미리보기",
+          "contract": "변경은 살아 있는 개발 서버로 바로 반영.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 한 건의 사슬",
+          "question": "열린 루프 없이 편집은 어떻게 적용되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>사용자 요청</b>\"] --> C[\"<b>작은 LLM</b><br/>• 의존 파일 선택\"]:::list\n  C --> M[\"<b>코딩 모델</b><br/>• 태그로 파일 변경\"]:::list\n  M --> P[\"<b>파싱 · 적용</b>\"]:::accent\n  P --> V[\"<b>미리보기</b>\"]\n  V -->|\"다음 요청\"| U"
+        },
+        {
+          "title": "자율 에이전트가 깨진 곳",
+          "question": "왜 에이전트 코드를 지웠나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>자율 에이전트</b>\"] --> B[\"<b>하위 에이전트 위임</b>\"]\n  B --> C[\"<b>기술적 수렁</b>\"]\n  C --> D[\"<b>끝나는 시점 예측 불가</b>\"]\n  D --> E[\"<b>사용자 이탈</b>\"]\n  E -->|\"되돌림\"| F[\"<b>요청 하나 = 정해진 사슬</b>\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we built Lovable and why we keep rebuilding it",
+          "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+        }
+      ]
+    },
+    {
+      "key": "knowledge-files",
+      "name": "지식 파일 — 모델을 학습시키는 대신 실수 메모를 검색해 넣는다",
+      "short": "지식 파일",
+      "domain": "에이전트에게 얼마나 맡길까 — 자유도 줄이기와 지식 파일",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "같은 실수가 앱마다 반복됐다. 모델을 미세조정하면 몇 주가 걸리지만, 고친 법을 짧은 글로 적어 검색해 넣으면 다음 사용자부터 바로 덜 막힌다. 회사는 이것을 2024 년 말 급성장의 결정적 요인으로 본다.",
+        "metrics": [
+          {
+            "label": "Lovable Stack Overflow 초기판",
+            "value": "사용자가 막히는 비율 5% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2023 계획",
+          "thought": "제품이 만든 데이터로 모델을 미세조정해 실패할 때마다 시스템이 나아지게 한다는 계획이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "2024",
+          "thought": "더 간단한 길이 있었다. 깨진 앱의 대화 기록을 엔지니어가 읽고 '이 실수를 이렇게 피하라'를 짧게 적으면 됐다. 파일이 늘수록 에이전트가 믿을 만해져 '확장 법칙'이라 불렀다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "지식 파일",
+            "what": "반복 실수와 피하는 법을 적은 짧은 글(예: lucide-react 에 있는 아이콘만)."
+          },
+          {
+            "name": "문제 · 해결 사례",
+            "what": "Lovable Stack Overflow 가 검색해 주는 과거 문제와 해법."
+          }
+        ],
+        "invariants": [
+          "지식은 모델 가중치가 아니라 글로 둔다.",
+          "관련 있는 파일만 검색해 문맥에 넣는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "깨진 앱의 대화 기록을 엔지니어가 읽는다",
+            "why": "반복 실수 찾기."
+          },
+          {
+            "step": "실수와 피하는 법을 짧은 지식 파일로 쓴다",
+            "why": "학습 없이 바로 적용."
+          },
+          {
+            "step": "요청마다 검색 단계가 관련 파일을 골라 문맥에 넣는다",
+            "why": "필요한 것만."
+          },
+          {
+            "step": "과거 문제 · 해결을 검색해 주는 Lovable Stack Overflow 로 확장",
+            "why": "사람이 쓰지 않은 해법까지."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "실수를 어떻게 줄이나?",
+            "chosen": "지식 파일 + 검색",
+            "alternatives": [
+              "제품 데이터로 미세조정(원래 계획)"
+            ],
+            "tradeoff": "글로 된 지시는 모델이 무시할 수 있고, 파일이 늘면 관리가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "누가 쓰나?",
+            "chosen": "엔지니어가 실제 깨진 대화를 보고",
+            "alternatives": [
+              "모델이 자동 생성"
+            ],
+            "tradeoff": "사람 시간이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 넣나?",
+            "chosen": "검색으로 관련 파일만",
+            "alternatives": [
+              "전부 시스템 프롬프트에"
+            ],
+            "tradeoff": "검색이 놓치면 지시가 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "해법 사례도 쓰나?",
+            "chosen": "과거 문제 · 해결 검색(Lovable Stack Overflow)",
+            "alternatives": [
+              "지식 파일만"
+            ],
+            "tradeoff": "오래된 해법이 섞일 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          },
+          {
+            "question": "형식은?",
+            "chosen": "짧은 마크다운 지시",
+            "alternatives": [
+              "긴 설명 문서"
+            ],
+            "tradeoff": "맥락 설명이 부족할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "검색(RAG)",
+            "role": "관련 지식 파일 선택",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Lovable and why we keep rebuilding it",
+                "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "bounded-agent",
+          "via": "문맥",
+          "contract": "코딩 모델 문맥에 지식 파일을 더한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "실수가 지식이 되는 길",
+          "question": "한 사용자의 실패가 어떻게 다음 사용자를 돕나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  F[\"<b>깨진 앱 대화</b>\"] --> E[\"<b>엔지니어가 읽음</b>\"]\n  E --> K[\"<b>지식 파일</b>\"]:::accent\n  K --> R[\"<b>검색</b>\"]\n  Q[\"<b>다음 요청</b>\"] --> R\n  R --> M[\"<b>모델 문맥</b>\"]"
+        },
+        {
+          "title": "지식이 안 먹힐 때",
+          "question": "검색이 놓치거나 모델이 무시하면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>같은 실수 재발</b>\"] --> B{\"원인\"}\n  B -->|\"검색 누락\"| C[\"<b>검색 조건 보강</b>\"]\n  B -->|\"지시 무시\"| D[\"<b>지시 문장 수정</b>\"]:::accent\n  C --> E[\"<b>재발 감시</b>\"]\n  D --> E"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we built Lovable and why we keep rebuilding it",
+          "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+        }
+      ]
+    },
+    {
+      "key": "oj-devserver",
+      "name": "OJ — Rust 개발 서버로 하루 100 만 샌드박스를 갈아 끼우다",
+      "short": "OJ 개발 서버",
+      "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트의 속도는 고치고 확인하는 한 바퀴가 얼마나 빠른가에 달려 있다. 미리보기 시작 · 갱신 · 타입 검사가 느리면 대화가 느려진다. 하루 100 만 개 넘는 샌드박스에서 몇 초씩 줄이면 사용자 체감과 서버 비용이 함께 준다.",
+        "metrics": [
+          {
+            "label": "전환 규모",
+            "value": "하루 100 만 개 넘는 샌드박스",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "label": "모듈 응답",
+            "value": "중앙값 0.2ms, 95 분위 4.2ms",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "label": "프로세스 수",
+            "value": "6 → 2",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "label": "타입 인식 린트",
+            "value": "80.5 초 · 23.9GB → 22.4 초 · 3.9GB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "전환 원칙",
+          "thought": "앱과 플러그인은 이미 Vite 의 약속에 기대고 있다. 구조가 달라도 OJ 가 앱의 의미에 대해 의견을 가지면 안 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "엔진 없는 개발 서버",
+          "thought": "Node 람다를 Rust 로 바꿔 콜드 부트가 얼마나 줄어드는지 본 적이 있다. JavaScript 엔진을 아예 안 띄우는 것이 목표였다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "샌드박스",
+            "what": "프로젝트마다 파일과 개발 서버를 계속 띄워 두는 실행 환경."
+          },
+          {
+            "name": "모듈 그래프",
+            "what": "OJ 가 컴파일 · 캐시한 모듈 관계."
+          },
+          {
+            "name": "vent",
+            "what": "에이전트가 막힌 점을 보고하는 도구 기록."
+          }
+        ],
+        "invariants": [
+          "Vite 가 명세다 — OJ 는 Vite 동작을 따른다.",
+          "고친 문제마다 단위 · 브라우저 · 골든 테스트를 함께 낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "플래그 뒤에서 내부 → 10% → 50% → 전체로 늘린다",
+            "why": "문제가 나면 비율을 내린다."
+          },
+          {
+            "step": "에이전트 vent 중 개발 서버 언급 비율을 실시간 신호로",
+            "why": "가장 빠른 경보."
+          },
+          {
+            "step": "요청마다 span · 진단을 OpenTelemetry 로",
+            "why": "'느렸다'를 샌드박스 추적으로 답한다."
+          },
+          {
+            "step": "파일 감시 · 해석 · 컴파일(Oxc) · 모듈 그래프 · CSS · 캐시 · HTTP 를 한 프로세스의 Rust 크레이트로",
+            "why": "추상화 층을 줄인다."
+          },
+          {
+            "step": "플러그인 · 설정 · SSR 이 필요할 때만 내장 V8(Deno) 격리 공간에서",
+            "why": "Node 설치 불필요."
+          },
+          {
+            "step": "설정을 Rust 로 읽고 Tailwind 결과를 디스크에 캐시해 엔진 없이 부팅",
+            "why": "첫 페이지 27~39ms."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "Vite 를 계속 쓸까?",
+            "chosen": "Rust 로 직접 만든 Vite 호환 서버",
+            "alternatives": [
+              "Vite 유지 · 튜닝"
+            ],
+            "tradeoff": "Vite 생태계와의 호환을 계속 쫓아가야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "question": "JavaScript 가 필요하면?",
+            "chosen": "V8 · Deno 를 바이너리에 내장(처음엔 Node 사이드카)",
+            "alternatives": [
+              "Node 사이드카"
+            ],
+            "tradeoff": "바이너리 30MB → 98MB.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "question": "엔진을 늘 띄우나?",
+            "chosen": "가능하면 안 띄운다 — 설정 Rust 해석, 플러그인 네이티브 구현, CSS 캐시",
+            "alternatives": [
+              "항상 V8 기동"
+            ],
+            "tradeoff": "지원하지 않는 플러그인 · 동적 설정은 다시 엔진으로 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 전환하나?",
+            "chosen": "플래그 단계 전환, 문제 시 비율 낮춤",
+            "alternatives": [
+              "한 번에 교체"
+            ],
+            "tradeoff": "전환 기간 동안 두 서버를 유지.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "question": "문제 신호는?",
+            "chosen": "에이전트 vent 도구",
+            "alternatives": [
+              "사용자 신고"
+            ],
+            "tradeoff": "에이전트 보고에 의존 — 사람만 느끼는 문제는 늦게 잡힐 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "question": "타입 검사 · 린트는?",
+            "chosen": "tsrs(TypeScript 7 Rust 포트)를 내장, tsc 와 같은 명령줄",
+            "alternatives": [
+              "tsc · tsgolint 그대로"
+            ],
+            "tradeoff": "포트가 원본을 따라가야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Rust · Oxc",
+            "role": "개발 서버 · 컴파일",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "tech": "V8 · Deno(내장)",
+            "role": "플러그인 · SSR 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "tech": "tsrs · oxlint",
+            "role": "타입 검사 · 린트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          },
+          {
+            "tech": "OpenTelemetry",
+            "role": "샌드박스별 추적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Every preview runs on OJ",
+                "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "bounded-agent",
+          "via": "편집-확인 고리",
+          "contract": "에이전트 변경이 바로 미리보기 · 타입 오류로 돌아온다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "모듈 요청 한 건",
+          "question": "브라우저가 파일 하나를 달라고 하면?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>브라우저 요청</b>\"] --> F[\"<b>파일 찾기</b>\"]\n  F --> K{\"캐시에 있나?\"}\n  K -->|\"예\"| R[\"<b>메모리에서 응답</b>\"]:::accent\n  K -->|\"아니오\"| C[\"<b>Oxc 컴파일</b>\"]\n  C --> G[\"<b>모듈 그래프 기록 · 캐시</b>\"]\n  G --> R"
+        },
+        {
+          "title": "전환 중 문제",
+          "question": "일부 앱이 깨지면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>vent 급증 · 오래된 코드 표시 · 하이드레이션 실패</b>\"] --> B[\"<b>플래그 비율 낮춤</b>\"]:::accent\n  B --> C[\"<b>수정 + 테스트 3 종</b>\"]\n  C --> D[\"<b>비율 다시 올림</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Every preview runs on OJ",
+          "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+        }
+      ]
+    },
+    {
+      "key": "realtime-service",
+      "name": "Lovable Realtime — 권한이 바뀌면 열린 연결도 즉시 바뀐다",
+      "short": "실시간 서비스",
+      "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "기업 고객은 SCIM 으로 그룹 단위 권한을 바꾸고, 바뀐 즉시 화면에 반영되길 원한다. 브라우저가 DB 문서를 통째로 받던 구조는 권한 경로가 둘이고 필드 노출 사고 위험이 있어 기업 판매의 걸림돌이었다.",
+        "metrics": [
+          {
+            "label": "동시 구독",
+            "value": "최대 200 만 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "label": "전송량",
+            "value": "월 약 26 억 데이터 · 패치 프레임",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "label": "개발",
+            "value": "핵심 40 일, 사용자 장애 없이 전체 전환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Firestore 직접 구독을 보며",
+          "thought": "DB 에 필드 하나 추가하는 사람이 모르는 사이에 브라우저 노출을 결정하고 있었다. 숨은 큰 위험이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "대안을 고를 때",
+          "thought": "세 요구(기존 DB 그대로 · 권한 재평가 · 서버가 모양 결정)를 동시에 만족하는 것이 없었다. Convex 가 가까웠지만 DB 를 바꿔야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "구독",
+            "what": "한 탭의 WebSocket 위에 다중화된 데이터 구독(약 40 종, 7 팀 소유)."
+          },
+          {
+            "name": "투영(projection)",
+            "what": "권한을 반영해 서버가 계산한 결과."
+          },
+          {
+            "name": "변경 이벤트",
+            "what": "Firestore 트리거 · Spanner 변경 스트림에서 나온 CDC."
+          }
+        ],
+        "invariants": [
+          "권한 없는 필드는 서버를 떠나지 않는다.",
+          "권한이 철회되면 열린 스트림도 세션 중에 닫힌다.",
+          "DB 에 쓰는 코드가 구독 갱신을 직접 호출하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Firestore 트리거 · Spanner 변경 스트림을 브리지가 받아 NATS 로 발행",
+            "why": "DB 에 무관한 변경 감지."
+          },
+          {
+            "step": "각 파드는 NATS 연결 하나와 WebSocket 수천 개",
+            "why": "연결 집중."
+          },
+          {
+            "step": "와일드카드 주제(rt.data.workspace.W.project.*)로 맞는 구독을 찾는다",
+            "why": "발행자는 하나의 구체 주제만."
+          },
+          {
+            "step": "구독이 권한 반영 투영을 다시 계산 → xxh3-128 해시로 변화 없으면 생략",
+            "why": "중복 전송 방지."
+          },
+          {
+            "step": "바뀐 부분만 패치로 전송",
+            "why": "대역폭."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "브라우저가 DB 를 직접 구독할까?",
+            "chosen": "전용 Go WebSocket 서비스가 서버에서 모양 · 권한 결정",
+            "alternatives": [
+              "Firestore onSnapshot 직접",
+              "Go API 프록시(임시)"
+            ],
+            "tradeoff": "서비스 하나를 직접 운영해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "question": "기성 제품을 쓸까?",
+            "chosen": "직접 만든다",
+            "alternatives": [
+              "Ably · Pusher 같은 전송 서비스",
+              "Replicache",
+              "Supabase Realtime · Zero 같은 DB 통합형",
+              "Electric(Postgres)",
+              "Convex"
+            ],
+            "tradeoff": "변경 감지 · 영향 구독 추적 · 권한 투영을 모두 직접 구현.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "question": "메시지 버스는?",
+            "chosen": "NATS — 서버 쪽 트라이로 계층 와일드카드 매칭",
+            "alternatives": [
+              "Redis · Valkey pub/sub"
+            ],
+            "tradeoff": "새 인프라를 하나 더 운영.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "question": "연결 구조는?",
+            "chosen": "탭당 WebSocket 하나에 구독 다중화",
+            "alternatives": [
+              "구독마다 연결"
+            ],
+            "tradeoff": "한 연결이 끊기면 모든 구독이 같이 끊긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "question": "변경 감지는?",
+            "chosen": "CDC 로 자동 — 쓰는 코드가 알릴 필요 없음",
+            "alternatives": [
+              "쓰는 코드가 직접 알림"
+            ],
+            "tradeoff": "CDC 지연만큼 늦다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "question": "중복 전송은?",
+            "chosen": "투영 결과 해시 비교 후 바뀐 것만",
+            "alternatives": [
+              "매번 전송"
+            ],
+            "tradeoff": "매번 투영 재계산 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Go on GKE",
+            "role": "실시간 파드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "tech": "NATS",
+            "role": "변경 이벤트 버스",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "tech": "Firestore 트리거 · Spanner 변경 스트림",
+            "role": "CDC",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          },
+          {
+            "tech": "xxh3-128",
+            "role": "결과 중복 제거",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Lovable Realtime: our own realtime service",
+                "url": "https://lovable.dev/blog/lovable-realtime-service",
+                "publisher": "Lovable",
+                "date": "2026-09-05",
+                "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "security-scan",
+          "via": "권한 모델",
+          "contract": "같은 API 권한 체계로 노출을 막는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "변경이 화면까지",
+          "question": "DB 의 변경은 어떻게 권한을 거쳐 브라우저에 닿나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  FS[\"<b>Firestore 트리거</b>\"] --> BR[\"<b>브리지</b>\"]\n  SP[\"<b>Spanner 변경 스트림</b>\"] --> BR\n  BR --> N[\"<b>NATS</b>\"]\n  N --> POD[\"<b>실시간 파드</b><br/>• 권한 투영<br/>• 해시 비교\"]:::list\n  POD -->|\"바뀐 것만\"| WS[\"<b>브라우저 WebSocket</b>\"]\n  class POD accent"
+        },
+        {
+          "title": "권한이 철회될 때",
+          "question": "열린 연결의 사용자가 권한을 잃으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>SCIM 그룹에서 제외</b>\"] --> B[\"<b>권한 변경 이벤트</b>\"]\n  B --> C[\"<b>영향 구독 재평가</b>\"]:::accent\n  C --> D[\"<b>세션 중 스트림 종료</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Lovable Realtime: our own realtime service",
+          "url": "https://lovable.dev/blog/lovable-realtime-service",
+          "publisher": "Lovable",
+          "date": "2026-09-05",
+          "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+        }
+      ]
+    },
+    {
+      "key": "security-scan",
+      "name": "게시 전 보안 검사 — 찾고, 고치고, 막는다",
+      "short": "보안 검사",
+      "domain": "하루 100 만 개 미리보기를 빠르고 안전하게 — OJ · 실시간 · 보안 검사",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "코드를 모르는 사람이 만든 앱도 남이 쓴다. 데이터 접근 규칙이 너무 열린 앱이 사고를 내면 플랫폼 신뢰가 무너진다. 무료 계정까지 같은 보안을 주는 것이 Lovable 로 앱을 내도 된다는 근거다.",
+        "metrics": [
+          {
+            "label": "가장 흔한 문제",
+            "value": "너무 열린 데이터 접근 규칙(RLS)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "원칙",
+          "thought": "사용자가 기술 배경 없이도 보안을 맞출 수 있어야 하고, 돈을 얼마 내든 모든 앱이 안전해야 한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "오탐",
+          "thought": "공개 포럼에서 사용자 이름을 보이는 것처럼 일부러 그런 경우가 있다. 마지막 결정은 사용자에게 남겨야 한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "발견 사항(finding)",
+            "what": "검사가 찾은 보안 문제와 심각도."
+          },
+          {
+            "name": "RLS 정책",
+            "what": "누가 어떤 행을 보고 바꿀지 정하는 DB 규칙."
+          }
+        ],
+        "invariants": [
+          "게시할 때마다 검사한다.",
+          "심각한 문제가 있으면 게시를 막을 수 있다(관리자 설정).",
+          "무시 처리는 사용자가 결정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "기본값: 안전한 로그인 · 권한, 비밀값 암호화(프런트 코드에 노출 안 함)",
+            "why": "보이지 않는 보호."
+          },
+          {
+            "step": "게시할 때마다 코드 · 로직 · DB 스키마 · RLS 검사",
+            "why": "공개 전에 알린다."
+          },
+          {
+            "step": "원하면 자체 시험 체계 기반 심층 검사(무료)",
+            "why": "더 깊게."
+          },
+          {
+            "step": "Fix 를 누르면 그 문제 전용 지시를 받은 에이전트가 고친다 · 자동 수정 옵션",
+            "why": "비개발자도 고칠 수 있게."
+          },
+          {
+            "step": "심각한 발견이 있으면 게시 차단(관리자 설정)",
+            "why": "팀 통제."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "보안을 요금제로 나눌까?",
+            "chosen": "무료 계정까지 같은 기본 보안",
+            "alternatives": [
+              "유료 전용"
+            ],
+            "tradeoff": "무료 사용자 검사 비용을 회사가 진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          },
+          {
+            "question": "언제 검사하나?",
+            "chosen": "게시할 때마다 + 수시 심층 검사 (유료 정기 검사 예정)",
+            "alternatives": [
+              "요청 시에만"
+            ],
+            "tradeoff": "게시가 조금 느려질 수 있다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          },
+          {
+            "question": "누가 고치나?",
+            "chosen": "문제별 전용 지시를 받은 에이전트(Fix · 자동 수정)",
+            "alternatives": [
+              "사용자가 직접"
+            ],
+            "tradeoff": "에이전트 수정이 의도를 바꿀 수 있다 — 검토 권장.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          },
+          {
+            "question": "오탐은?",
+            "chosen": "사용자가 무시 처리 — 최종 결정은 사용자",
+            "alternatives": [
+              "강제 차단"
+            ],
+            "tradeoff": "사용자가 위험을 무시할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          },
+          {
+            "question": "팀은 어떻게 통제하나?",
+            "chosen": "관리자가 심각 발견 시 게시 차단",
+            "alternatives": [
+              "경고만"
+            ],
+            "tradeoff": "급한 게시가 막힐 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "자체 보안 스캐너(심층 검사)",
+            "role": "Lovable 앱에 흔한 문제 학습 기반 검사",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          },
+          {
+            "tech": "RLS 검사",
+            "role": "데이터 접근 규칙 점검",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Find it, fix it, ship it",
+                "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+                "publisher": "Lovable",
+                "date": "",
+                "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "bounded-agent",
+          "via": "Fix",
+          "contract": "발견 사항을 에이전트 지시로 바꿔 고친다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "게시 한 번",
+          "question": "앱이 공개되기 전 무엇을 지나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>게시</b>\"] --> S[\"<b>검사</b><br/>• 코드 · 로직<br/>• 스키마 · RLS\"]:::list\n  S --> F{\"발견?\"}\n  F -->|\"없음\"| L[\"<b>공개</b>\"]\n  F -->|\"있음\"| X[\"<b>Fix · 자동 수정</b>\"]:::accent\n  X --> S\n  F -->|\"심각 + 차단 설정\"| B[\"<b>게시 차단</b>\"]"
+        },
+        {
+          "title": "일부러 연 경우",
+          "question": "의도한 공개를 문제로 잡으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>사용자 이름 공개 경고</b>\"] --> B{\"의도한 것인가?\"}\n  B -->|\"예\"| C[\"<b>무시 처리</b>\"]:::accent\n  B -->|\"아니오\"| D[\"<b>Fix</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Find it, fix it, ship it",
+          "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "요금 · 크레딧 구조와 매출은 이번 출처에서 확인하지 않았다.",
+    "Camille(기계째 분기 · 병합)의 구현 세부는 공개되지 않았다.",
+    "'자율 에이전트를 지웠다'는 2024 년 일이며, 지금 에이전트 모드의 자유도는 이번 출처로 확인하지 않았다.",
+    "일부 글의 게시일은 페이지에서 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "How we built Lovable and why we keep rebuilding it",
+      "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+      "publisher": "Lovable",
+      "date": "",
+      "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+    },
+    {
+      "title": "Every preview runs on OJ",
+      "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+      "publisher": "Lovable",
+      "date": "",
+      "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+    },
+    {
+      "title": "Lovable Realtime: our own realtime service",
+      "url": "https://lovable.dev/blog/lovable-realtime-service",
+      "publisher": "Lovable",
+      "date": "2026-09-05",
+      "summary": "브라우저가 Firestore 를 직접 구독하던 구조를 Go WebSocket 서비스로 교체 — CDC(Firestore 트리거 · Spanner 변경 스트림) → NATS → 파드가 권한 반영 투영을 다시 계산해 바뀐 부분만 전송. 동시 구독 200 만 이상, 월 26 억 프레임, 핵심은 40 일에."
+    },
+    {
+      "title": "Find it, fix it, ship it",
+      "url": "https://lovable.dev/blog/find-it-fix-it-ship-it",
+      "publisher": "Lovable",
+      "date": "",
+      "summary": "게시할 때마다 코드 · 로직 · DB 스키마 · 행 수준 보안(RLS)을 검사하고, Fix 를 누르면 에이전트가 그 문제 전용 지시로 고친다. 가장 흔한 문제는 너무 열린 데이터 접근 규칙. 심각 문제 게시 차단 설정."
+    },
+    {
+      "title": "Lovable Pricing",
+      "url": "https://lovable.dev/pricing",
+      "publisher": "Lovable",
+      "date": "",
+      "summary": "Free $0 · Pro $25/월(크레딧 100) · Business $50/월(크레딧 100) · Enterprise."
+    },
+    {
+      "title": "Credits and usage (Lovable Docs)",
+      "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+      "publisher": "Lovable",
+      "date": "",
+      "summary": "크레딧 하나로 앱 만들기 · 대화 · 백엔드(Cloud) · 배포한 앱의 AI 호출(AI gateway) · 커넥터를 낸다. 게시한 앱 호스팅은 무료, 월 크레딧은 이월."
+    }
+  ],
+  "ai_build": {
+    "summary": "주력 코딩 모델은 공개하지 않았고, 문맥을 고르는 작은 LLM 은 직접 미세조정했다. 모델 학습 대신 '지식 파일'로 실수를 줄였다.",
+    "agent": {
+      "type": "대화형 앱 빌더 — 열린 자율 루프 대신 '요청 하나 = 예측 가능한 도구 사슬'",
+      "loop": "작은 LLM 이 관련 파일 선택 → 코딩 모델이 태그로 파일 변경 → 파싱 · 적용 → 미리보기로 사람이 다음 요청",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How we built Lovable and why we keep rebuilding it",
+          "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+          "publisher": "Lovable",
+          "date": "",
+          "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "문맥 선택용 작은 LLM",
+        "role": "변경이 의존하는 파일 고르기",
+        "origin": "자체 미세조정",
+        "provider": "Lovable",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built Lovable and why we keep rebuilding it",
+            "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+          }
+        ],
+        "kind": "own"
+      },
+      {
+        "name": "주력 코딩 모델",
+        "role": "파일 변경 생성",
+        "origin": "공개하지 않음",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": [],
+        "kind": "unknown"
+      },
+      {
+        "name": "AI gateway",
+        "role": "사용자가 만든 앱 안의 AI 기능",
+        "origin": "외부 모델 중계(크레딧 과금)",
+        "provider": "확인 못 함",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Credits and usage (Lovable Docs)",
+            "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+            "publisher": "Lovable",
+            "date": "",
+            "summary": "크레딧 하나로 앱 만들기 · 대화 · 백엔드(Cloud) · 배포한 앱의 AI 호출(AI gateway) · 커넥터를 낸다. 게시한 앱 호스팅은 무료, 월 크레딧은 이월."
+          }
+        ],
+        "kind": "external"
+      }
+    ],
+    "dev": [
+      "Claude · GPT 같은 API 를 주력으로, 관련 파일 고르는 단계만 작은 모델(또는 임베딩 검색)로",
+      "파일 변경은 정해진 태그 형식으로 받아 끝난 뒤 적용",
+      "깨진 대화를 모아 '실수 · 피하는 법' 마크다운을 쓰고 검색해 넣기",
+      "개발 서버를 띄워 둔 채 미리보기 갱신"
+    ],
+    "money": {
+      "unit": "월 구독(크레딧 100) + 충전, 크레딧 하나로 만들기 · 실행 · AI 호출",
+      "price": [
+        {
+          "text": "Free $0 · Pro $25(크레딧 100) · Business $50(크레딧 100) · Enterprise",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Lovable Pricing",
+              "url": "https://lovable.dev/pricing",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Free $0 · Pro $25/월(크레딧 100) · Business $50/월(크레딧 100) · Enterprise."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 모델 추론(모델명 비공개)",
+          "confidence": "unknown",
+          "sources": []
+        },
+        {
+          "text": "샌드박스 · 미리보기 — 하루 100 만 개 넘게, OJ 로 프로세스 6 → 2",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Every preview runs on OJ",
+              "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+            }
+          ]
+        },
+        {
+          "text": "배포한 앱의 백엔드(Cloud) · AI gateway 호출",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Credits and usage (Lovable Docs)",
+              "url": "https://docs.lovable.dev/introduction/credits-and-usage",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "크레딧 하나로 앱 만들기 · 대화 · 백엔드(Cloud) · 배포한 앱의 AI 호출(AI gateway) · 커넥터를 낸다. 게시한 앱 호스팅은 무료, 월 크레딧은 이월."
+            }
+          ]
+        }
+      ],
+      "margin": "만들 때만이 아니라 다 만든 앱이 돌아갈 때(백엔드 · AI 호출 · 커넥터)도 같은 크레딧을 쓴다. 앱이 사람들에게 쓰일수록 매출이 계속 나는 구조이고, 샌드박스 원가를 OJ 로 줄였다.",
+      "calc": [
+        {
+          "text": "Pro 기준 크레딧 1 개 ≈ $0.25($25 ÷ 100)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Lovable Pricing",
+              "url": "https://lovable.dev/pricing",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Free $0 · Pro $25/월(크레딧 100) · Business $50/월(크레딧 100) · Enterprise."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "만들기 크레딧과 실행 크레딧을 한 지갑으로",
+        "호스팅은 무료로 두고 백엔드 · AI 호출에서 받는다",
+        "샌드박스 한 개 원가(메모리 · 부팅 시간)를 먼저 재고 가격을 정한다"
+      ]
+    },
+    "process": {
+      "summary": "문제를 좁혀 실행 환경을 통제하고 → 깨진 대화를 읽어 실수 메모(지식 파일)를 쓰고 → 에이전트의 불평(vent) 신호로 문제를 잡고 → 큰 변경은 플래그로 조금씩 늘린다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "문제 좁히기",
+          "what": "새 앱 · 고정 스택으로 실행 환경 통제",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Lovable and why we keep rebuilding it",
+              "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+            }
+          ]
+        },
+        {
+          "name": "실패 읽기",
+          "what": "엔지니어가 깨진 앱 대화를 읽고 지식 파일 작성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Lovable and why we keep rebuilding it",
+              "url": "https://lovable.dev/blog/how-we-built-lovable-and-why-we-keep-rebuilding-it",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "GPT Engineer(2023)에서 Lovable 까지 — 새 앱 · 고정 스택으로 문제를 좁히고, 자율 에이전트 코드를 거의 지운 뒤 한 요청 = 예측 가능한 도구 사슬로, 미세조정 대신 '지식 파일' + 검색, 상태를 가진 샌드박스로 기계째 분기 · 병합(Camille). 프로젝트 7 천만 개 이상."
+            }
+          ]
+        },
+        {
+          "name": "에이전트 신호",
+          "what": "에이전트의 vent 도구에서 문제 비율을 실시간 신호로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Every preview runs on OJ",
+              "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+            }
+          ]
+        },
+        {
+          "name": "단계적 전환",
+          "what": "내부 → 10% → 50% → 전체, 문제 나면 비율을 낮춘다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Every preview runs on OJ",
+              "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+            }
+          ],
+          "gate": "vent 비율 · 오류"
+        },
+        {
+          "name": "고친 것마다 테스트",
+          "what": "단위 · 브라우저 · 골든 테스트",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Every preview runs on OJ",
+              "url": "https://lovable.dev/blog/every-preview-runs-on-oj",
+              "publisher": "Lovable",
+              "date": "",
+              "summary": "Rust 로 쓴 Vite 호환 개발 서버 OJ 로 하루 100 만 개 넘는 샌드박스 전환 — 플래그로 내부 → 10% → 50% → 전체, 에이전트의 '불평(vent)' 도구가 가장 빠른 신호. V8 · Deno 를 내장해 프로세스 6 → 2, 모듈 응답 중앙값 0.2ms."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 스스로 막힌 점을 보고하게 해 사람보다 빨리 알아챈다.",
+      "cadence": ""
+    }
+  }
+}

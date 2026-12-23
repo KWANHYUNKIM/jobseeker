@@ -1,0 +1,1629 @@
+{
+  "slug": "decagon",
+  "name": "데카곤",
+  "name_en": "Decagon",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "decagon.ai",
+  "one_liner": "기업 고객 상담 AI 에이전트 — 업무 절차는 말로 쓰고 위험한 단계는 코드로 막으며, 작업량 90% 를 직접 다듬은 작은 오픈 모델로 돌려 빠르게 답한다",
+  "business_model": "기업에 채팅 · 이메일 · 음성 상담 AI 에이전트를 판다. 앞서 본 Sierra 가 결과(해결)로 받는 쪽을 앞세웠다면, Decagon 은 해결 건당과 대화 건당 둘 다 내놓고 대부분 고객이 대화 건당을 고른다고 밝혔다 — '무엇이 해결인가'를 두고 다투지 않기 위해서다.\n\n**요금** — 공개 단가는 없다(견적). 대화 건당 고정 단가(물량이 크면 할인) 또는 해결 건당 더 높은 단가(이관은 무과금, 약정이 크면 할인) 중 고른다.",
+  "products": [
+    "Decagon AI 에이전트(채팅 · 이메일 · 음성)",
+    "AOP",
+    "Duet",
+    "Voice(Alto · Chord)"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "대화 건당 요금",
+      "how": "들어온 대화마다 고정 단가, 물량이 크면 할인. 대부분 고객이 선택.",
+      "amount": "대화 1 건(비공개)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing the AI Agent Economy",
+          "url": "https://decagon.ai/blog/pricing-ai-agents",
+          "publisher": "Decagon",
+          "date": "2024-12-10",
+          "summary": "대화 건당 요금과 해결 건당 요금(더 높은 단가, 이관은 무과금) 둘을 제공 — 대부분 고객은 대화 건당을 고른다. '해결'의 정의를 두고 다투지 않기 위해서."
+        }
+      ]
+    },
+    {
+      "name": "해결 건당 요금",
+      "how": "해결된 대화만 더 높은 단가, 이관은 무과금. 약정이 크면 단가 인하.",
+      "amount": "해결 1 건(비공개)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing the AI Agent Economy",
+          "url": "https://decagon.ai/blog/pricing-ai-agents",
+          "publisher": "Decagon",
+          "date": "2024-12-10",
+          "summary": "대화 건당 요금과 해결 건당 요금(더 높은 단가, 이관은 무과금) 둘을 제공 — 대부분 고객은 대화 건당을 고른다. '해결'의 정의를 두고 다투지 않기 위해서."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "상담 한 건",
+    "question": "고객 한 마디는 어떤 모델과 절차를 지나나?",
+    "code": "flowchart LR\n  C[\"<b>고객</b><br/>• 채팅 · 음성\"]:::list --> AL[\"<b>Alto(음성)</b>\"]:::quiet\n  C --> I[\"<b>역할별 작은 모델</b><br/>• 의도<br/>• 환각 탐지\"]:::list\n  I --> A[\"<b>AOP</b>\"]:::accent\n  A --> V[\"<b>코드 검증 · 도구</b>\"]\n  EV[\"<b>평가 고리</b>\"]:::quiet -.-> I\n  D[\"<b>Duet</b>\"]:::quiet -.-> A"
+  },
+  "signature": {
+    "name": "작게 다듬은 모델 여럿 — 지연 때문에 오픈 모델로",
+    "what": "큰 모델 하나 대신 의도 · 실행 · 환각 탐지 · 이관 · 음성 대화를 각각 작은 오픈 모델로 다듬었다. 빨라야 상담이 되고, 다듬을 수 있어야 정확하다 — 그래서 작업량 90% 가 오픈 모델이다.",
+    "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+    "proof": [
+      {
+        "text": "작업량 약 90% 를 오픈소스 모델로 돌린다고 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Everyone is wrong about open source AI in the enterprise",
+            "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+            "publisher": "Decagon",
+            "date": "2026-07-09",
+            "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+          }
+        ]
+      },
+      {
+        "text": "음성 대화 모델 Alto 로 해결률 5 점 이상 상승",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Alto",
+            "url": "https://decagon.ai/blog/introducing-alto",
+            "publisher": "Decagon",
+            "date": "",
+            "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+          }
+        ]
+      },
+      {
+        "text": "매출은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "자연어 업무 절차 + 코드 검증",
+        "detail": "AOP",
+        "domain": "업무 절차를 말로 쓰고 위험한 단계는 코드로 — AOP 와 Duet"
+      },
+      {
+        "name": "SFT 후 RL",
+        "detail": "GRPO · GSPO · DPO",
+        "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성"
+      },
+      {
+        "name": "오프라인 심판 → 온라인 A/B",
+        "detail": "해결률 · CSAT",
+        "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성"
+      },
+      {
+        "name": "이중 음성 구조",
+        "detail": "빠른 대화 모델 + 추론 모델",
+        "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성"
+      }
+    ],
+    "point": "= 새 용도는 큰 모델로 찾고, 굳은 용도는 작은 모델로 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "업무 절차를 말로 쓰고 위험한 단계는 코드로 — AOP 와 Duet",
+      "problem": "결정 트리 챗봇은 유지가 안 되고 개선이 느리다",
+      "solution": "말로 쓰는 AOP + 코드 가드레일 + Duet",
+      "change": "상담팀이 직접 빠르게 고친다",
+      "revenue": "대화 수 유지 · 확대",
+      "stream": "대화 건당 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Why Decagon built Agent Operating Procedures",
+          "url": "https://decagon.ai/blog/why-we-built-aop",
+          "publisher": "Decagon",
+          "date": "2025-04-08",
+          "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+        },
+        {
+          "title": "Why we built Decagon Duet on Agent Operating Procedures",
+          "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+          "publisher": "Decagon",
+          "date": "2026-04-02",
+          "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+        }
+      ]
+    },
+    {
+      "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+      "problem": "큰 모델은 느리고 비싸며 작은 모델은 부정확하다",
+      "solution": "역할별 작은 오픈 모델 미세조정 + 평가 고리",
+      "change": "빠른 응답, 음성 해결률 5 점 이상 상승",
+      "revenue": "해결 · 대화 단가 방어, 모델 원가 절감",
+      "stream": "대화 건당 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Everyone is wrong about open source AI in the enterprise",
+          "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+          "publisher": "Decagon",
+          "date": "2026-07-09",
+          "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+        },
+        {
+          "title": "Introducing Alto",
+          "url": "https://decagon.ai/blog/introducing-alto",
+          "publisher": "Decagon",
+          "date": "",
+          "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "업무 절차를 말로 쓰고 위험한 단계는 코드로 — AOP 와 Duet",
+      "why": "AOP 와 Duet 은 '에이전트의 행동을 누가 어떻게 정의하고 고치나'를 다룬다. Duet 이 AOP 로 지어졌다고 회사가 밝혀 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "자연어 절차 + 코드 검증",
+          "solves": "유연함과 안전을 함께",
+          "limits": "자연어 해석 차이 — 민감 단계는 코드로, 개선은 Duet 과 모의 대화로.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Why Decagon built Agent Operating Procedures",
+              "url": "https://decagon.ai/blog/why-we-built-aop",
+              "publisher": "Decagon",
+              "date": "2025-04-08",
+              "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+            },
+            {
+              "title": "Why we built Decagon Duet on Agent Operating Procedures",
+              "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+              "publisher": "Decagon",
+              "date": "2026-04-02",
+              "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "aop"
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "환불 · 배송 조회 두 업무를 마크다운 절차로 작성",
+          "질의를 보고 절차를 고르는 분류 단계",
+          "환불 금액 한도 · 본인 확인은 코드 함수로 검사",
+          "대화 기록을 모아 '실패한 대화 → 절차 수정안'을 LLM 이 제안"
+        ],
+        "needs": [
+          "LLM API",
+          "간단한 규칙 엔진(또는 함수)",
+          "대화 로그 저장소"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 AI 상담은 카카오 '카나나 상담매니저'(Kanana Business Connect), LG유플러스 '에이전틱 AICC', SKT AICC 처럼 이미 나와 있다. 다만 업무 절차를 자연어로 쓰고 위험한 단계만 코드로 검사하는 방식을 공개한 곳은 검색에서 보지 못했다.",
+          "examples": [
+            "카카오 Kanana Business Connect",
+            "LG유플러스 에이전틱 AICC",
+            "SKT AICC"
+          ]
+        },
+        "decide": [
+          "어떤 단계를 코드로 강제할지",
+          "절차 변경 승인 흐름",
+          "모의 대화 시험 기준"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+      "why": "미세조정 · 평가 · 음성 모델은 모두 '작은 모델을 다듬어 빠르고 정확하게'라는 한 전략의 부품이다. 회사 연구팀(Decagon Labs) 글이 같은 원칙으로 설명해 묶었다.",
+      "tech": [
+        {
+          "tech": "역할별 작은 오픈 모델 + SFT · RL",
+          "solves": "낮은 지연 · 과제 정확도",
+          "limits": "학습 인프라와 데이터가 필요 — 용도가 굳은 뒤에만 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Engineering fast, performant AI agents through fine-tuning",
+              "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-11-20",
+              "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+            },
+            {
+              "title": "Everyone is wrong about open source AI in the enterprise",
+              "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+              "publisher": "Decagon",
+              "date": "2026-07-09",
+              "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+            }
+          ]
+        },
+        {
+          "tech": "오프라인 심판 + 온라인 A/B",
+          "solves": "변경의 실제 효과 확인",
+          "limits": "심판 편향 · 잡음 — 사람 감사와 기간 연장으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The evaluation engine behind Decagon's AI agents",
+              "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-07-06",
+              "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "small-model-finetune",
+        "eval-loop",
+        "alto-voice"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/decagon/model-tradeoff.webp",
+          "caption": "**작은 모델 · 큰 모델 · 다듬은 모델** — 지연 · 계산 효율 · 추론 · 지시 따르기를 모두 갖춘 것은 다듬은 작은 모델뿐",
+          "source": {
+            "title": "Engineering fast, performant AI agents through fine-tuning",
+            "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+            "publisher": "Decagon",
+            "date": "2025-11-20",
+            "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+          }
+        },
+        {
+          "src": "/reveng/img/decagon/eval-loop.webp",
+          "caption": "**평가 고리** — 실험 변형 → 오프라인(LLM 심판 · 정답 셋) → 온라인 A/B, 결과는 다시 변형으로",
+          "source": {
+            "title": "The evaluation engine behind Decagon's AI agents",
+            "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+            "publisher": "Decagon",
+            "date": "2025-07-06",
+            "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+          }
+        },
+        {
+          "src": "/reveng/img/decagon/ab-test.webp",
+          "caption": "**온라인 A/B** — 두 변형의 해결률(76.9% · 70.4%)과 CSAT 비교 예",
+          "source": {
+            "title": "The evaluation engine behind Decagon's AI agents",
+            "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+            "publisher": "Decagon",
+            "date": "2025-07-06",
+            "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상담 로그에서 '질의 → 맞는 절차' 쌍 수천 개 만들기(개인정보 제거)",
+          "작은 오픈 모델(예: 8B 이하)을 LoRA 로 SFT",
+          "LLM 심판으로 새 모델 vs 기존 모델 오프라인 비교",
+          "트래픽 10% 로 A/B, 해결률 비교"
+        ],
+        "needs": [
+          "Hugging Face TRL · PEFT",
+          "GPU(클라우드)",
+          "vLLM 서빙",
+          "평가 스크립트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "SKT 가 클로드를 미세조정한 텔코 LLM 을 고객센터에 적용해 응답 품질을 높였다고 밝혔다(AI포스트 보도). 작은 오픈 모델을 LoRA 로 다듬고 A/B 로 바꿔 끼우는 운영을 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "SK텔레콤 텔코 LLM"
+          ]
+        },
+        "decide": [
+          "어느 역할부터 작은 모델로 바꿀지",
+          "미세조정에 쓸 최소 데이터 양",
+          "A/B 판정 기준"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "aop",
+      "name": "AOP — 결정 트리 대신 말로 쓴 업무 절차, 환불은 코드가 지킨다",
+      "short": "AOP",
+      "domain": "업무 절차를 말로 쓰고 위험한 단계는 코드로 — AOP 와 Duet",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "고객 상담은 정해진 길로 흐르지 않는다. 결정 트리는 가지가 끝없이 늘고 유지가 안 된다. 상담팀이 직접 말로 절차를 고칠 수 있어야 도입 · 개선이 빨라지고, 개선이 빨라야 해결률이 오른다.",
+        "metrics": []
+      },
+      "thinking": [
+        {
+          "at": "기존 챗봇을 보며",
+          "thought": "결정 트리는 실제 고객의 모호한 말 앞에서 무너졌다. 사람 상담원이 매뉴얼(SOP)을 따르듯 AI 에도 그런 틀이 필요하다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Duet 을 만들 때",
+          "thought": "프런티어 추론 모델을 바로 붙이면 이미 있는 흐름 · 도구를 다시 만들어야 했다. 자기 플랫폼 위에 짓는 쪽을 택했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "AOP",
+            "what": "자연어 업무 절차 + 코드 검증 단계."
+          },
+          {
+            "name": "Duet",
+            "what": "대화 기록을 분석해 AOP 개선안을 내는 AI — 자신도 AOP 로 돈다."
+          },
+          {
+            "name": "모의 대화",
+            "what": "절차를 배포 전에 시험하는 시뮬레이션."
+          }
+        ],
+        "invariants": [
+          "환불 · 본인 확인 같은 민감한 동작은 코드로 검증한다.",
+          "비개발자도 절차와 Duet 의 로직을 읽을 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "상담팀이 업무 절차를 자연어로 쓴다",
+            "why": "빠른 반복."
+          },
+          {
+            "step": "엔지니어는 같은 시간에 API 연동을 만든다",
+            "why": "병렬 작업."
+          },
+          {
+            "step": "민감 단계는 코드 검증으로 막는다",
+            "why": "가드레일."
+          },
+          {
+            "step": "Duet 이 대화 기록을 분석해 개선안을 내고 모의 대화로 시험",
+            "why": "개선 고리 단축."
+          },
+          {
+            "step": "승인된 변경을 버전으로 배포",
+            "why": "되돌릴 수 있게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "행동을 무엇으로 정의하나?",
+            "chosen": "자연어 절차(AOP)",
+            "alternatives": [
+              "결정 트리",
+              "전부 코드"
+            ],
+            "tradeoff": "자연어는 해석 여지가 있어 민감 단계는 따로 코드가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Decagon built Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-aop",
+                "publisher": "Decagon",
+                "date": "2025-04-08",
+                "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+              }
+            ]
+          },
+          {
+            "question": "누가 고치나?",
+            "chosen": "업무 담당자는 말로, 엔지니어는 연동",
+            "alternatives": [
+              "엔지니어가 전부"
+            ],
+            "tradeoff": "두 팀의 변경이 어긋날 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Decagon built Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-aop",
+                "publisher": "Decagon",
+                "date": "2025-04-08",
+                "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+              }
+            ]
+          },
+          {
+            "question": "위험한 동작은?",
+            "chosen": "코드로 검증 단계 실행",
+            "alternatives": [
+              "모델 판단에 맡김"
+            ],
+            "tradeoff": "절차마다 코드 작업이 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Decagon built Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-aop",
+                "publisher": "Decagon",
+                "date": "2025-04-08",
+                "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+              }
+            ]
+          },
+          {
+            "question": "개선 AI 를 어떻게 만들까?",
+            "chosen": "플랫폼 안에 AOP 로(Duet)",
+            "alternatives": [
+              "프런티어 모델을 밖에서 연결"
+            ],
+            "tradeoff": "플랫폼 기능 범위에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we built Decagon Duet on Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+                "publisher": "Decagon",
+                "date": "2026-04-02",
+                "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+              }
+            ]
+          },
+          {
+            "question": "개선 AI 의 로직은 누가 보나?",
+            "chosen": "AOP 라 누구나 읽는다",
+            "alternatives": [
+              "블랙박스"
+            ],
+            "tradeoff": "자연어 절차 품질에 의존한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we built Decagon Duet on Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+                "publisher": "Decagon",
+                "date": "2026-04-02",
+                "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "AOP",
+            "role": "업무 절차 정의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Decagon built Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-aop",
+                "publisher": "Decagon",
+                "date": "2025-04-08",
+                "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+              }
+            ]
+          },
+          {
+            "tech": "Duet",
+            "role": "대화 분석 · 개선안",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we built Decagon Duet on Agent Operating Procedures",
+                "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+                "publisher": "Decagon",
+                "date": "2026-04-02",
+                "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "small-model-finetune",
+          "via": "AOP 선택 모델",
+          "contract": "어느 AOP 를 쓸지 고르는 일을 미세조정한 작은 모델이 맡는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "AOP 한 건",
+          "question": "말로 쓴 절차가 어떻게 안전하게 실행되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  C[\"<b>고객 요청</b>\"] --> S[\"<b>AOP 선택</b>\"]\n  S --> A[\"<b>자연어 절차</b>\"]:::accent\n  A --> V[\"<b>코드 검증</b><br/>• 본인 확인<br/>• 환불 한도\"]:::list\n  V --> T[\"<b>도구 실행</b>\"]\n  L[\"<b>Duet</b>\"]:::quiet -.->|\"개선안\"| A"
+        },
+        {
+          "title": "검증이 막을 때",
+          "question": "민감 단계가 조건을 못 넘으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>환불 요청</b>\"] --> V{\"코드 검증 통과?\"}\n  V -->|\"아니오\"| H[\"<b>사람 이관</b>\"]:::accent\n  V -->|\"예\"| R[\"<b>환불 실행</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Why Decagon built Agent Operating Procedures",
+          "url": "https://decagon.ai/blog/why-we-built-aop",
+          "publisher": "Decagon",
+          "date": "2025-04-08",
+          "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+        },
+        {
+          "title": "Why we built Decagon Duet on Agent Operating Procedures",
+          "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+          "publisher": "Decagon",
+          "date": "2026-04-02",
+          "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+        }
+      ]
+    },
+    {
+      "key": "small-model-finetune",
+      "name": "작은 모델 미세조정 — 작업량 90% 를 오픈 모델로 돌리는 이유는 지연",
+      "short": "작은 모델 미세조정",
+      "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "한 턴에 8 초 걸리는 상담은 아무도 안 쓴다. 큰 모델은 느리고 작은 모델은 그대로는 모자라다. 작은 오픈 모델을 과제별로 깊이 다듬어야 빠르고 정확한 상담이 되고, 그래야 대화 건당 요금이 유지된다.",
+        "metrics": [
+          {
+            "label": "오픈소스 모델 작업 비중",
+            "value": "약 90%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Everyone is wrong about open source AI in the enterprise",
+                "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+                "publisher": "Decagon",
+                "date": "2026-07-09",
+                "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "오픈 모델로 옮길 때",
+          "thought": "비용 때문이 아니었다. 다른 선택지가 없었다 — 프런티어 회사의 좋은 모델은 원하는 대로 다듬을 수 없고, 작은 모델은 우리 것이 아니었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "업계 흐름을 보며",
+          "thought": "새 용도는 프런티어 모델로 시작하고, 형태가 굳으면 작은 모델로 옮겨 간다. 상담은 가장 먼저 굳은 용도다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "역할별 모델",
+            "what": "의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등."
+          },
+          {
+            "name": "학습 데이터",
+            "what": "과거 질의 + 정답 AOP 등, 개인정보를 걸러낸 것."
+          }
+        ],
+        "invariants": [
+          "모델 하나가 모든 일을 하지 않는다.",
+          "학습 데이터에서 개인정보 · 고객 지식재산을 걸러낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "에이전트를 역할별 모델로 나눈다",
+            "why": "각자 빠르고 정확하게."
+          },
+          {
+            "step": "작은 오픈 모델을 바탕으로 고른다",
+            "why": "지연 · 다듬을 자유."
+          },
+          {
+            "step": "SFT 로 기본 행동을 잡는다(예: 질의 → 맞는 AOP)",
+            "why": "예측 가능."
+          },
+          {
+            "step": "보상이 정의되는 곳은 RL(GRPO · GSPO · DPO)로 다듬는다",
+            "why": "결정 경계를 날카롭게."
+          },
+          {
+            "step": "배포에서 얻은 것을 다시 학습에 — 모듈마다 따로",
+            "why": "전체를 흔들지 않고."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "큰 모델 하나로?",
+            "chosen": "역할별 작은 모델 여러 개",
+            "alternatives": [
+              "프런티어 모델 하나"
+            ],
+            "tradeoff": "조율 · 학습 파이프라인이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Engineering fast, performant AI agents through fine-tuning",
+                "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-11-20",
+                "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+              }
+            ]
+          },
+          {
+            "question": "바탕 모델은?",
+            "chosen": "오픈 웨이트(작업량 약 90%)",
+            "alternatives": [
+              "닫힌 프런티어 모델"
+            ],
+            "tradeoff": "자체 서빙 · 학습 인프라를 운영해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Everyone is wrong about open source AI in the enterprise",
+                "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+                "publisher": "Decagon",
+                "date": "2026-07-09",
+                "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 다듬나?",
+            "chosen": "SFT 먼저, 필요한 곳만 RL",
+            "alternatives": [
+              "SFT 만",
+              "RL 만"
+            ],
+            "tradeoff": "RL 은 불안정하고 보상 모델 만들기가 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Engineering fast, performant AI agents through fine-tuning",
+                "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-11-20",
+                "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+              }
+            ]
+          },
+          {
+            "question": "공급사에 묶일까?",
+            "chosen": "모델에 묶이지 않게 여러 공급사를 계속 비교",
+            "alternatives": [
+              "한 공급사"
+            ],
+            "tradeoff": "평가 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Engineering fast, performant AI agents through fine-tuning",
+                "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-11-20",
+                "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+              }
+            ]
+          },
+          {
+            "question": "언제 미세조정을 시작하나?",
+            "chosen": "용도의 형태가 굳은 뒤",
+            "alternatives": [
+              "처음부터"
+            ],
+            "tradeoff": "초기에는 비싼 프런티어 모델 비용을 감수.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Everyone is wrong about open source AI in the enterprise",
+                "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+                "publisher": "Decagon",
+                "date": "2026-07-09",
+                "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "오픈 웨이트 작은 모델",
+            "role": "역할별 전문 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Everyone is wrong about open source AI in the enterprise",
+                "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+                "publisher": "Decagon",
+                "date": "2026-07-09",
+                "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+              },
+              {
+                "title": "Engineering fast, performant AI agents through fine-tuning",
+                "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-11-20",
+                "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+              }
+            ]
+          },
+          {
+            "tech": "SFT · RL(GRPO · GSPO · DPO)",
+            "role": "미세조정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Engineering fast, performant AI agents through fine-tuning",
+                "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-11-20",
+                "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "eval-loop",
+          "via": "변형 평가",
+          "contract": "새 모델은 평가 고리를 통과해야 배포된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "역할별 모델",
+          "question": "한 대화에 어떤 모델들이 일하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>고객 말</b>\"] --> I[\"<b>의도 파악</b>\"]\n  I --> W[\"<b>AOP 실행</b>\"]:::accent\n  W --> H[\"<b>환각 탐지</b>\"]\n  H --> E{\"이관 판단\"}\n  E -->|\"예\"| P[\"<b>사람</b>\"]\n  E -->|\"아니오\"| R[\"<b>답</b>\"]"
+        },
+        {
+          "title": "작은 모델이 모자랄 때",
+          "question": "미세조정 전 작은 모델은 어디서 틀리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>기성 작은 모델</b>\"] --> X[\"<b>AOP 선택 실수</b><br/>• 학습 데이터에 없음\"]:::list\n  X --> F[\"<b>SFT + RL</b>\"]:::accent\n  F --> OK[\"<b>큰 모델보다 정확 · 빠름</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Engineering fast, performant AI agents through fine-tuning",
+          "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+          "publisher": "Decagon",
+          "date": "2025-11-20",
+          "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+        },
+        {
+          "title": "Everyone is wrong about open source AI in the enterprise",
+          "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+          "publisher": "Decagon",
+          "date": "2026-07-09",
+          "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+        }
+      ]
+    },
+    {
+      "key": "eval-loop",
+      "name": "평가 엔진 — 오프라인 심판을 통과해야 실제 고객 A/B 로",
+      "short": "평가 엔진",
+      "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델 · 프롬프트를 계속 바꾸는데 하나가 해결률을 떨어뜨리면 대화 건당 요금의 가치가 무너진다. 바꾼 것이 정말 좋아졌는지 해결률 · CSAT 로 증명해야 고객이 변경을 받아들인다.",
+        "metrics": []
+      },
+      "thinking": [
+        {
+          "at": "평가 설계",
+          "thought": "LLM 심판만 믿으면 놓치는 경계 사례가 있다. 일부는 사람이 다시 본다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "실험 변형",
+            "what": "새 프롬프트부터 새 모델까지 바꾼 구성 하나."
+          },
+          {
+            "name": "삼중 묶음",
+            "what": "질의 · 준 맥락 · 응답."
+          },
+          {
+            "name": "정답 셋",
+            "what": "전문가가 단 이상적인 응답."
+          }
+        ],
+        "invariants": [
+          "오프라인 기준을 통과한 변형만 온라인에 간다.",
+          "고객은 실험에서 빠질 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "실제 대화에서 질의 · 맥락 · 응답 묶음을 뽑는다",
+            "why": "현실 반영."
+          },
+          {
+            "step": "LLM 심판이 관련성 · 정확성 · 자연스러움 · 공감으로 채점, 일부는 사람이 감사",
+            "why": "빠르고 넓게."
+          },
+          {
+            "step": "정답 셋으로 사실성 · 의도 범위를 잰다",
+            "why": "확실한 기준."
+          },
+          {
+            "step": "통과하면 온라인 A/B — 트래픽을 조금씩 늘린다",
+            "why": "위험 제한."
+          },
+          {
+            "step": "해결률 · CSAT 와 새로움 효과 · 드리프트를 지켜본다",
+            "why": "진짜 효과만."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇으로 채점하나?",
+            "chosen": "LLM 심판 + 사람 감사 + 정답 셋",
+            "alternatives": [
+              "사람만",
+              "LLM 만"
+            ],
+            "tradeoff": "심판 모델 자체의 편향.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 표본을 뽑나?",
+            "chosen": "문제 유형 · 고객군별 층화",
+            "alternatives": [
+              "무작위"
+            ],
+            "tradeoff": "층을 나누는 기준을 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          },
+          {
+            "question": "온라인은 한 번에?",
+            "chosen": "점진 배포",
+            "alternatives": [
+              "전체 전환"
+            ],
+            "tradeoff": "결론까지 시간이 걸린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          },
+          {
+            "question": "고객이 원치 않으면?",
+            "chosen": "실험 제외 선택권",
+            "alternatives": [
+              "전원 실험"
+            ],
+            "tradeoff": "표본이 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          },
+          {
+            "question": "응답만 평가하나?",
+            "chosen": "검색 · 추론 · 안전까지 전체",
+            "alternatives": [
+              "응답만"
+            ],
+            "tradeoff": "평가 범위가 넓어 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LLM-as-judge",
+            "role": "오프라인 채점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          },
+          {
+            "tech": "온라인 A/B",
+            "role": "해결률 · CSAT 검증",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The evaluation engine behind Decagon's AI agents",
+                "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+                "publisher": "Decagon",
+                "date": "2025-07-06",
+                "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "alto-voice",
+          "via": "모의 통화 · 그림자 운영",
+          "contract": "음성 모델도 같은 원칙으로 시험된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "평가 고리",
+          "question": "변형 하나가 운영에 들어가기까지",
+          "kind": "flow",
+          "code": "flowchart LR\n  V[\"<b>실험 변형</b>\"] --> O[\"<b>오프라인</b><br/>• LLM 심판<br/>• 정답 셋\"]:::list\n  O -->|\"통과\"| A[\"<b>온라인 A/B</b><br/>• 해결률<br/>• CSAT\"]:::list\n  A --> P[\"<b>전체 배포</b>\"]:::accent\n  A -->|\"피드백\"| V"
+        },
+        {
+          "title": "결과를 못 믿을 때",
+          "question": "A/B 가 흔들리면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>A/B 결과</b>\"] --> N{\"잡음 · 새로움 효과?\"}\n  N -->|\"예\"| W[\"<b>기간 연장 · 드리프트 감시</b>\"]:::accent\n  N -->|\"아니오\"| D[\"<b>결정</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "The evaluation engine behind Decagon's AI agents",
+          "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+          "publisher": "Decagon",
+          "date": "2025-07-06",
+          "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+        }
+      ]
+    },
+    {
+      "key": "alto-voice",
+      "name": "Alto — 지금 말할지 기다릴지를 판단하는 음성 대화 모델",
+      "short": "Alto 음성",
+      "domain": "작고 빠른 모델을 직접 다듬는다 — 미세조정 · 평가 · 음성",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "전화 상담에서 침묵이나 '잠시만요'가 길면 고객이 끊는다. 너무 빨리 답하면 확인 안 된 내용을 말한다. 이 판단을 잘하면 같은 로직으로도 해결률이 오른다.",
+        "metrics": [
+          {
+            "label": "평균 응답",
+            "value": "약 700ms(채움 말 없이)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "label": "해결률",
+            "value": "5 점 이상 상승(Chord 는 별도로 최대 7 점)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "label": "출시 전 시험",
+            "value": "모의 통화 9 천만 건 + 그림자 운영",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "이중 구조를 운영하며",
+          "thought": "빠른 대화 모델과 느린 추론 모델이 함께 돌 때, 매 턴 '지금 답할까 넘길까'가 핵심 결정이 됐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "학습 데이터",
+          "thought": "모델이 이미 대부분 맞게 해서 배울 예가 적었다. 애매한 경우를 골라 다양한 가상 회사로 바꿔 가며 학습시켰다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "대화 모델(Alto)",
+            "what": "듣고 말하며 말할 때를 판단."
+          },
+          {
+            "name": "추론 모델",
+            "what": "뒤에서 복잡한 결정 · 도구 실행."
+          },
+          {
+            "name": "통화 공유 기록",
+            "what": "확인된 사실만 말하게 하는 근거."
+          }
+        ],
+        "invariants": [
+          "확인되기 전에는 '완료됐다'고 말하지 않는다.",
+          "조회 중에도 대화를 멈추지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "작은 오픈 웨이트 모델을 바탕으로",
+            "why": "빠른 응답."
+          },
+          {
+            "step": "운영에서 배운 것을 반영한 모의 통화로 미세조정",
+            "why": "상담 대화 특화."
+          },
+          {
+            "step": "RL — 후보 응답 여럿을 '답할지 기다릴지' 판단과 정책 · 확인 사실 준수로 채점",
+            "why": "판단력."
+          },
+          {
+            "step": "모의 통화 9 천만 건 시험 → 그림자 운영",
+            "why": "고객이 듣기 전 검증."
+          },
+          {
+            "step": "이중 구조에서 추론 모델과 공유 기록으로 협업",
+            "why": "빠르면서 정확."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "음성 파이프라인 구조는?",
+            "chosen": "이중(duplex) — 빠른 대화 모델 + 느린 추론 모델 병렬",
+            "alternatives": [
+              "받아쓰기 → 추론 → 말하기 직렬"
+            ],
+            "tradeoff": "두 모델 사이 판단 실수가 생길 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "question": "기다리는 시간은?",
+            "chosen": "다음에 필요한 정보를 묻거나 진행 상황을 알린다",
+            "alternatives": [
+              "'잠시만요' 같은 채움 말"
+            ],
+            "tradeoff": "대화 흐름 설계가 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 학습하나?",
+            "chosen": "작은 오픈 모델 + 모의 통화 SFT + RL",
+            "alternatives": [
+              "프롬프트만"
+            ],
+            "tradeoff": "학습 · 시뮬레이션 인프라 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "question": "학습 예는?",
+            "chosen": "애매한 경우를 골라 정책 · 도구를 바꾼 가상 회사들",
+            "alternatives": [
+              "한 회사 대본"
+            ],
+            "tradeoff": "가상 데이터가 현실과 다를 위험.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "question": "출시 검증은?",
+            "chosen": "9 천만 건 모의 통화 + 그림자 운영",
+            "alternatives": [
+              "바로 출시"
+            ],
+            "tradeoff": "출시가 늦어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Alto(대화 모델)",
+            "role": "말할 때 · 내용 판단",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          },
+          {
+            "tech": "Chord(음성 모델)",
+            "role": "상담용 말소리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Alto",
+                "url": "https://decagon.ai/blog/introducing-alto",
+                "publisher": "Decagon",
+                "date": "",
+                "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "small-model-finetune",
+          "via": "같은 원칙",
+          "contract": "한 가지 일에 다듬은 작은 모델.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "이중 음성 에이전트",
+          "question": "듣고 말하면서 일은 어떻게 하나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 고객\n  participant A as Alto(대화)\n  participant R as 추론 모델\n  C->>A: 예약 바꿔 주세요\n  A->>R: 변경 요청\n  A->>C: 바꿀 날짜를 알려 주세요\n  R-->>A: 변경 확인됨(공유 기록)\n  A->>C: 변경 완료됐습니다"
+        },
+        {
+          "title": "너무 빨리 말할 때",
+          "question": "확인 전에 답하면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>고객 질문</b>\"] --> J{\"확인된 사실인가?\"}\n  J -->|\"아니오\"| W[\"<b>기다리며 다음 정보 묻기</b>\"]:::accent\n  J -->|\"예\"| S[\"<b>바로 답</b>\"]\n  W --> J"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Alto",
+          "url": "https://decagon.ai/blog/introducing-alto",
+          "publisher": "Decagon",
+          "date": "",
+          "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "OpenAI · Anthropic · Gemini 같은 남의 모델도 쓰지만 작업량 약 90% 는 직접 다듬은 작은 오픈 모델이 맡는다. 음성 대화 모델 Alto · 음성 모델 Chord 도 자체 — 혼합형이지만 '다듬은 것' 중심.",
+    "agent": {
+      "type": "고객 상담 AI 에이전트 — 자연어 업무 절차(AOP) + 역할별 작은 모델, 음성은 이중 구조",
+      "loop": "의도 파악 → AOP 선택 · 실행(민감 단계는 코드 검증) → 환각 탐지 → 이관 판단 → 답",
+      "harness": "자체(AOP 플랫폼)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Engineering fast, performant AI agents through fine-tuning",
+          "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+          "publisher": "Decagon",
+          "date": "2025-11-20",
+          "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+        },
+        {
+          "title": "Why Decagon built Agent Operating Procedures",
+          "url": "https://decagon.ai/blog/why-we-built-aop",
+          "publisher": "Decagon",
+          "date": "2025-04-08",
+          "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "역할별 미세조정 오픈 모델(작업량 약 90%)",
+        "role": "의도 · AOP 선택 · 환각 탐지 · 이관 판단",
+        "origin": "자체 후학습(오픈 웨이트 + SFT · RL)",
+        "kind": "tuned",
+        "provider": "Decagon",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Everyone is wrong about open source AI in the enterprise",
+            "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+            "publisher": "Decagon",
+            "date": "2026-07-09",
+            "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+          },
+          {
+            "title": "Engineering fast, performant AI agents through fine-tuning",
+            "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+            "publisher": "Decagon",
+            "date": "2025-11-20",
+            "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+          }
+        ]
+      },
+      {
+        "name": "Alto",
+        "role": "음성 대화 — 말할 때 · 내용 판단",
+        "origin": "자체 후학습(작은 오픈 웨이트 + 모의 통화 SFT · RL)",
+        "kind": "tuned",
+        "provider": "Decagon Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Alto",
+            "url": "https://decagon.ai/blog/introducing-alto",
+            "publisher": "Decagon",
+            "date": "",
+            "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+          }
+        ]
+      },
+      {
+        "name": "Chord",
+        "role": "상담용 음성 모델",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Decagon Labs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Alto",
+            "url": "https://decagon.ai/blog/introducing-alto",
+            "publisher": "Decagon",
+            "date": "",
+            "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI · Anthropic · Gemini 등",
+        "role": "일부 작업 · 실험 변형",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "각 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The evaluation engine behind Decagon's AI agents",
+            "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+            "publisher": "Decagon",
+            "date": "2025-07-06",
+            "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "처음엔 Claude · GPT 로 절차형 상담 에이전트를 만든다",
+      "로그가 쌓이면 '절차 고르기'처럼 굳은 단계부터 작은 오픈 모델로 미세조정",
+      "LLM 심판 + 소량 A/B 로 교체 판정",
+      "음성은 빠른 대화 모델과 추론 모델을 나눈다"
+    ],
+    "money": {
+      "unit": "대화 1 건 또는 해결 1 건(고객 선택)",
+      "price": [
+        {
+          "text": "대화 건당 고정 단가(물량 할인) — 대부분 고객이 선택",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing the AI Agent Economy",
+              "url": "https://decagon.ai/blog/pricing-ai-agents",
+              "publisher": "Decagon",
+              "date": "2024-12-10",
+              "summary": "대화 건당 요금과 해결 건당 요금(더 높은 단가, 이관은 무과금) 둘을 제공 — 대부분 고객은 대화 건당을 고른다. '해결'의 정의를 두고 다투지 않기 위해서."
+            }
+          ]
+        },
+        {
+          "text": "해결 건당 더 높은 단가, 이관은 무과금",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing the AI Agent Economy",
+              "url": "https://decagon.ai/blog/pricing-ai-agents",
+              "publisher": "Decagon",
+              "date": "2024-12-10",
+              "summary": "대화 건당 요금과 해결 건당 요금(더 높은 단가, 이관은 무과금) 둘을 제공 — 대부분 고객은 대화 건당을 고른다. '해결'의 정의를 두고 다투지 않기 위해서."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "작은 오픈 모델 서빙 GPU — 작업량 약 90%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Everyone is wrong about open source AI in the enterprise",
+              "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+              "publisher": "Decagon",
+              "date": "2026-07-09",
+              "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+            }
+          ]
+        },
+        {
+          "text": "미세조정 · RL 학습과 모의 통화 9 천만 건 시험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Engineering fast, performant AI agents through fine-tuning",
+              "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-11-20",
+              "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+            },
+            {
+              "title": "Introducing Alto",
+              "url": "https://decagon.ai/blog/introducing-alto",
+              "publisher": "Decagon",
+              "date": "",
+              "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+            }
+          ]
+        },
+        {
+          "text": "외부 프런티어 모델 토큰(일부)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The evaluation engine behind Decagon's AI agents",
+              "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-07-06",
+              "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+            }
+          ]
+        }
+      ],
+      "margin": "대화 건당으로 받으면 매출은 대화량에 비례하고, 한 대화의 원가는 모델이 작을수록 낮다. 그래서 굳은 업무를 작은 오픈 모델로 옮길수록 남는다. 해결 건당으로 받을 때보다 '해결이냐 아니냐' 분쟁이 없어 영업 · 정산 비용도 줄어든다.",
+      "calc": [],
+      "build": [
+        "처음엔 대화 건당 — 예측 가능하고 분쟁이 없다",
+        "해결 건당은 해결률이 충분히 높아진 뒤 선택지로",
+        "대화 1 건 원가(모델 호출 수 × 단가)를 재고, 작은 모델로 옮길 단계를 원가 큰 순서로"
+      ]
+    },
+    "process": {
+      "summary": "오프라인 심판과 정답 셋을 통과한 변형만 → 실제 고객 A/B 로 조금씩 늘리고 → 굳은 업무는 작은 오픈 모델로 SFT → RL 하며 → 음성 모델은 모의 통화 9 천만 건과 그림자 운영 뒤에 낸다.",
+      "kind": "앱 + 자체 모델",
+      "steps": [
+        {
+          "name": "오프라인 평가",
+          "what": "LLM 심판(관련성 · 정확성 · 자연스러움 · 공감) + 사람 감사 + 정답 셋",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The evaluation engine behind Decagon's AI agents",
+              "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-07-06",
+              "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+            }
+          ],
+          "gate": "오프라인 기준"
+        },
+        {
+          "name": "온라인 A/B",
+          "what": "트래픽 점진 확대, 해결률 · CSAT",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The evaluation engine behind Decagon's AI agents",
+              "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-07-06",
+              "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+            }
+          ],
+          "gate": "A/B"
+        },
+        {
+          "name": "미세조정",
+          "what": "SFT 후 RL(GRPO · GSPO · DPO)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Engineering fast, performant AI agents through fine-tuning",
+              "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+              "publisher": "Decagon",
+              "date": "2025-11-20",
+              "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+            }
+          ]
+        },
+        {
+          "name": "음성 검증",
+          "what": "모의 통화 9 천만 건 → 그림자 운영",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Alto",
+              "url": "https://decagon.ai/blog/introducing-alto",
+              "publisher": "Decagon",
+              "date": "",
+              "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+            }
+          ],
+          "gate": "그림자 운영"
+        },
+        {
+          "name": "에이전트 개선",
+          "what": "Duet 이 대화를 분석해 AOP 수정안 — 자기 절차도 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Why we built Decagon Duet on Agent Operating Procedures",
+              "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+              "publisher": "Decagon",
+              "date": "2026-04-02",
+              "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+            }
+          ]
+        }
+      ],
+      "people": "상담팀은 말로 절차를 쓰고, 엔지니어는 연동 · 코드 검증을 병렬로.",
+      "cadence": ""
+    }
+  },
+  "open_questions": [
+    "대화 · 해결 단가는 공개되지 않았다.",
+    "바탕 오픈 모델의 이름 · 크기는 공개되지 않았다.",
+    "Alto 글의 게시일은 페이지에서 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "Why Decagon built Agent Operating Procedures",
+      "url": "https://decagon.ai/blog/why-we-built-aop",
+      "publisher": "Decagon",
+      "date": "2025-04-08",
+      "summary": "결정 트리 대신 자연어 업무 절차(AOP) — 업무 담당자는 말로, 엔지니어는 연동을 병렬로. 환불 · 본인 확인 같은 민감한 단계는 코드로 검증한다."
+    },
+    {
+      "title": "Why we built Decagon Duet on Agent Operating Procedures",
+      "url": "https://decagon.ai/blog/why-we-built-decagon-duet-on-agent-operating-procedures",
+      "publisher": "Decagon",
+      "date": "2026-04-02",
+      "summary": "대화 기록을 분석해 에이전트 개선안을 내는 Duet 을 프런티어 모델 직결 대신 AOP 위에 지었다 — 플랫폼 안 도구를 그대로 쓰고, 비개발자도 로직을 본다. Duet 이 자기 절차도 고친다."
+    },
+    {
+      "title": "Pricing the AI Agent Economy",
+      "url": "https://decagon.ai/blog/pricing-ai-agents",
+      "publisher": "Decagon",
+      "date": "2024-12-10",
+      "summary": "대화 건당 요금과 해결 건당 요금(더 높은 단가, 이관은 무과금) 둘을 제공 — 대부분 고객은 대화 건당을 고른다. '해결'의 정의를 두고 다투지 않기 위해서."
+    },
+    {
+      "title": "Engineering fast, performant AI agents through fine-tuning",
+      "url": "https://decagon.ai/blog/fine-tuning-ai-agents",
+      "publisher": "Decagon",
+      "date": "2025-11-20",
+      "summary": "하나의 큰 모델 대신 의도 파악 · 업무 실행 · 환각 탐지 · 이관 판단 등 역할별 작은 모델을 SFT 후 RL(GRPO · GSPO · DPO)로 다듬는다. 학습 데이터에서 개인정보를 걸러낸다."
+    },
+    {
+      "title": "Everyone is wrong about open source AI in the enterprise",
+      "url": "https://decagon.ai/blog/everyone-is-wrong-about-open-source-ai-in-the-enterprise",
+      "publisher": "Decagon",
+      "date": "2026-07-09",
+      "summary": "작업량의 약 90% 를 오픈소스 모델로 돌린다 — 비용이 아니라 지연 때문. 작고 빠른 모델을 과제에 맞게 깊이 미세조정하려면 오픈 웨이트밖에 없었다."
+    },
+    {
+      "title": "Introducing Alto",
+      "url": "https://decagon.ai/blog/introducing-alto",
+      "publisher": "Decagon",
+      "date": "",
+      "summary": "이중(duplex) 음성 에이전트의 대화 모델 Alto — 말할지 기다릴지를 판단. 작은 오픈 웨이트 모델을 모의 통화로 미세조정 + RL, 9 천만 건 모의 통화 시험 후 그림자 운영. 평균 약 700ms 응답, 해결률 5 점 이상 상승."
+    },
+    {
+      "title": "The evaluation engine behind Decagon's AI agents",
+      "url": "https://decagon.ai/blog/evaluation-engine-ai-agents",
+      "publisher": "Decagon",
+      "date": "2025-07-06",
+      "summary": "OpenAI · Anthropic · Gemini 등 모델과 자체 미세조정 모델을 섞어 쓴다. 변형(variant)마다 오프라인(LLM 심판 + 정답 셋) → 온라인 A/B(해결률 · CSAT)로 점진 배포."
+    }
+  ]
+}

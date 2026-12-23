@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "음식이 식기 전에 닿아야 하는 물류를 앱으로 만든 회사",
   "business_model": "가게에서 중개 수수료와 광고비를, 주문자에게 배달비를 받고, B마트로 상품을 직접 판다. 이 회사의 손익 구조에는 앞선 세 회사에 없는 특징이 하나 있다 — **라이더에게 나가는 돈이 매출과 함께 커진다.** 2025년 매출은 5조 2,830억으로 처음 5조를 넘었지만 영업이익은 5,929억으로 7.5% 줄었고, 같은 해 라이더 외주용역비가 3조 1,542억으로 41% 늘었다. 주문이 늘수록 사람과 차가 더 움직여야 하는 사업이라, 규모가 커진다고 이익률이 따라 오르지 않는다.",
   "revenue_total": "2025년 매출 5조 2,830억 (첫 5조 돌파)",
@@ -106,7 +106,36 @@
       ],
       "features": [
         "order-reception"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "가게 단말용 SSE 엔드포인트 하나(주문 알림만)",
+          "주문 생성 시 해당 가게 연결로 이벤트 push",
+          "이벤트 id · Last-Event-ID 로 끊긴 뒤 다시 받기",
+          "중요 알림은 단말 ack 를 받고 못 받으면 재전송",
+          "연결 수 · 지연을 재는 대시보드"
+        ],
+        "needs": [
+          "Spring Boot 또는 Node.js",
+          "SSE",
+          "Redis Pub/Sub",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족"
+          ]
+        },
+        "decide": [
+          "ack 없을 때 재전송 간격과 횟수",
+          "프록시 · 로드밸런서의 연결 유지 시간",
+          "여러 서버 사이 이벤트 전달 방식(Redis Pub/Sub 등)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "배차",
@@ -157,7 +186,37 @@
       ],
       "features": [
         "rider-dispatch"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "OSM 한국 지도로 OSRM 서버 띄우기",
+          "주문 · 라이더 위치를 받아 실거리 행렬 계산",
+          "가까운 라이더에게 한 건씩 주는 탐욕 배차",
+          "같은 출발지 · 도착지 결과를 Redis 에 캐시",
+          "두 건 묶음 배차를 시간 제약(음식 식음) 안에서만 허용"
+        ],
+        "needs": [
+          "OSRM",
+          "OpenStreetMap",
+          "Redis",
+          "Kafka 또는 단순 큐",
+          "Python 또는 Go"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족"
+          ]
+        },
+        "decide": [
+          "묶음 배차 허용 조건과 시간 한도",
+          "캐시 키 격자 크기 · 만료",
+          "지역 파티션 경계"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "가게 노출",
@@ -194,7 +253,36 @@
       ],
       "features": [
         "store-exposure"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "위치 · 시각 기준으로 영업 중 · 배달 가능 가게를 거르는 API",
+          "가게 정보 캐시 한 층(Redis)",
+          "정렬 규칙 하나(거리 · 평점) + 광고 슬롯 자리",
+          "느린 하위 API 에 타임아웃 · 서킷 브레이커",
+          "부하 테스트로 초당 조회 한계 재기"
+        ],
+        "needs": [
+          "Spring WebFlux 또는 Node.js",
+          "Redis",
+          "Resilience4j",
+          "PostGIS"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족"
+          ]
+        },
+        "decide": [
+          "광고 슬롯과 자연 순위를 섞는 규칙",
+          "캐시 층 수와 만료",
+          "서킷이 열렸을 때 빠지는 정보 표시 방식"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "커머스 물류(B마트)",
@@ -245,7 +333,34 @@
       ],
       "features": [
         "bmart-fulfillment"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "가용 · 입고예정 · 할당 재고 세 칸 테이블",
+          "주문 시 할당 재고를 원자적으로 잡기",
+          "주문을 출고 단위(Shipment)로 쪼개기",
+          "출고 대기열과 피킹 목록 출력"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "트랜잭션 · 행 잠금",
+          "작업 큐"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족(B마트) 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족(B마트)"
+          ]
+        },
+        "decide": [
+          "입고예정 재고를 팔 수 있게 할지",
+          "할당이 풀리는 시간 한도",
+          "Shipment 를 나누는 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "정산",
@@ -282,7 +397,35 @@
       ],
       "features": [
         "settlement"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 · 수수료 · 할인 · 배달비를 모으는 일 배치",
+          "가게별 정산금 계산과 명세서 생성",
+          "사장님이 보는 정산 내역 화면",
+          "지급 파일 생성(실제 이체는 수동)",
+          "계산 결과 재실행 · 대조 스크립트"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "배치(Spring Batch 또는 cron)",
+          "CSV/엑셀 출력"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족"
+          ]
+        },
+        "decide": [
+          "지급 주기(일 · 주)",
+          "정정 처리 방식과 시간 창",
+          "PG 수수료 반영 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사장님 입점·계약 승인",
@@ -306,7 +449,35 @@
       ],
       "features": [
         "auto-approve"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "계약 요청 테이블 + 처리 상태 레코드",
+          "워커가 10초마다 후보를 조회(무작위 시작 시각)",
+          "Redis SETNX 로 건 단위 선점",
+          "사람 판단이 필요 없는 규칙만 자동 승인",
+          "실패 · 보류 건 재확인 큐"
+        ],
+        "needs": [
+          "Spring Boot 또는 Python",
+          "Redis",
+          "MySQL 읽기 복제본"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "배달의민족 자신이 한국 서비스다. 웹 검색이 막혀(모든 검색 경로가 봇 확인 · 사용량 제한으로 대기 중) 다른 국내 사례를 확인하지 못했다.",
+          "examples": [
+            "배달의민족"
+          ]
+        },
+        "decide": [
+          "자동 승인 규칙 목록",
+          "락 만료 시간",
+          "Redis 와 DB 가 어긋날 때 정리 주기"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -3026,5 +3197,283 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "초당 수십만 번 다시 계산되는 가게 목록 (가게노출 시스템)",
+    "what": "사용자 위치와 지금 시각으로 보일 가게를 매번 실시간으로 계산해 내려준다. 광고비는 가게가 목록에서 더 잘 보이려고 내는 돈이라, 이 목록이 늦거나 틀리면 광고 지면 자체가 무너진다 — 배민의 기술 가운데 광고 매출에 가장 가까이 닿아 있다.",
+    "domain": "가게 노출",
+    "proof": [
+      {
+        "text": "십여 개 시스템의 정보를 모아 **초당 수십만 조회**를 감당한다는 회사 소개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "배달의민족 최전방 시스템! '가게노출 시스템'을 소개합니다",
+            "url": "https://techblog.woowahan.com/2667/",
+            "publisher": "우아한형제들 기술블로그",
+            "summary": "십여 개 외부 시스템과 수십 개 실시간 정보를 조합해 시간·위치 기반으로 가게를 노출하는 시스템. 초당 수십만 조회, 3단 캐시(Redis→Redis→DynamoDB), WebFlux·Resilience4j 사용."
+          }
+        ]
+      },
+      {
+        "text": "목록 개선이 광고 매출 · 주문 전환을 **얼마나** 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "위치 · 시각을 컨텍스트로 받아 목록을 실시간 계산",
+        "detail": "지역별 목록을 미리 만들어 두지 않는다",
+        "domain": "가게 노출"
+      },
+      {
+        "name": "3단 캐시 — 서비스향 Redis → 원래 모양 Redis → DynamoDB 원본",
+        "detail": "미스를 층마다 흡수한다",
+        "domain": "가게 노출"
+      },
+      {
+        "name": "WebFlux · Reactor 비동기 조합",
+        "detail": "십여 개 시스템을 동시에 불러 모은다",
+        "domain": "가게 노출"
+      },
+      {
+        "name": "서킷 브레이커로 느린 곳을 끊고 화면은 돌려준다",
+        "detail": "일부 정보 없이라도 목록을 그린다",
+        "domain": "가게 노출"
+      }
+    ],
+    "point": "광고 지면은 **빠르고 늘 떠 있어야** 팔린다. 실시간 계산 + 층층 캐시 + 끊어 내기가 한 벌이다."
+  },
+  "money_chain": [
+    {
+      "problem": "주문 알림이 가게에 늦게 닿거나 방화벽에 막혀 접수가 밀린다",
+      "solution": "SSE 단방향 알림으로 서버가 가게 단말에 밀어 준다",
+      "change": "접수 지연 · 누락 감소(추정)",
+      "revenue": "성사 주문 ↑",
+      "stream": "중개 수수료·배달비",
+      "confidence": "inferred",
+      "domain": "주문 접수"
+    },
+    {
+      "problem": "직선거리 배차가 실제 이동과 어긋나 배달이 늦어진다",
+      "solution": "OSRM 실거리 + Kafka 지역 리파티션 이벤트 배차",
+      "change": "배차 정확도 상승(회사 글 제목, 수치는 확인 못 함)",
+      "revenue": "배달 완료 ↑ · 라이더 비용 효율",
+      "stream": "중개 수수료·배달비",
+      "confidence": "inferred",
+      "domain": "배차"
+    },
+    {
+      "problem": "초당 수십만 번 조회되는 목록이 늦거나 끊긴다",
+      "solution": "실시간 계산 + 3단 캐시 + 서킷 브레이커",
+      "change": "목록이 늘 뜬다",
+      "revenue": "광고 지면 유지",
+      "stream": "광고",
+      "confidence": "inferred",
+      "domain": "가게 노출"
+    },
+    {
+      "problem": "없는 재고를 팔아 주문이 취소된다",
+      "solution": "OMS 재고 통합(가용 · 입고예정 · 할당) + Shipment 분리",
+      "change": "품절 취소 감소 · 출고 피크 평준화",
+      "revenue": "B마트 판매 ↑",
+      "stream": "상품 판매(B마트)",
+      "confidence": "inferred",
+      "domain": "커머스 물류(B마트)"
+    },
+    {
+      "problem": "하루 100만 건 넘는 주문의 정산이 늦고 사장님이 검증하기 어렵다",
+      "solution": "일정산 파이프라인 + 사장님광장 공개 + PG 이중화",
+      "change": "매일 지급 · 내역 공개",
+      "revenue": "가게 이탈 방지",
+      "stream": "중개 수수료·배달비",
+      "confidence": "inferred",
+      "domain": "정산"
+    },
+    {
+      "problem": "업주 · 광고 계약 승인이 최대 13분 가까이 기다린다",
+      "solution": "상태 레코드 + 10초 폴링 + Redis 건 단위 선점",
+      "change": "대기 10초 이내(회사 글)",
+      "revenue": "광고 계약 개시가 빨라짐",
+      "stream": "광고",
+      "confidence": "inferred",
+      "domain": "사장님 입점·계약 승인"
+    }
+  ],
+  "ai_build": {
+    "summary": "배달 도착 시간 예측 · 허위 리뷰 탐지 같은 AI 서비스 수십 개를 데이터 과학자가 직접 학습해 MLOps 로 운영한다 — 자체형이다.",
+    "agent": {
+      "type": "에이전트가 아니라 예측 모델 수십 개(AI 서비스)",
+      "loop": "데이터 준비 → 모델 생성 · 테스트 → 배포해 서비스에 적용 · 모니터링 → 최신 데이터로 주기 재학습",
+      "harness": "자체 MLOps 플랫폼",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+          "url": "https://techblog.woowahan.com/11582/",
+          "publisher": "우아한형제들 기술블로그",
+          "date": "",
+          "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "배달 도착 시간 예측 모델",
+        "role": "음식이 언제 도착하는지 예측",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "우아한형제들",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+            "url": "https://techblog.woowahan.com/11582/",
+            "publisher": "우아한형제들 기술블로그",
+            "date": "",
+            "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+          }
+        ]
+      },
+      {
+        "name": "허위 리뷰 예측 모델",
+        "role": "누가 허위로 리뷰를 쓰는지 예측",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "우아한형제들",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+            "url": "https://techblog.woowahan.com/11582/",
+            "publisher": "우아한형제들 기술블로그",
+            "date": "",
+            "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델은 데이터 과학자가, 플랫폼과 서비스 적용은 엔지니어가 맡는다",
+      "모델은 시간이 지나면 낡으니 데이터 준비부터 적용까지를 파이프라인으로 묶어 주기적으로 재학습한다",
+      "데이터 · 구조 · 하이퍼파라미터를 실험 추적으로 남겨 재현하고 거슬러 갈 수 있게 한다"
+    ],
+    "money": {
+      "unit": "중개 수수료 · 배달비 · 광고 — AI 를 따로 팔지 않는다",
+      "price": [
+        {
+          "text": "AI 에 따로 값을 매기지 않는다 — 2025년 매출 5조 2,830억 원, 그중 음식배달 · 중개형 커머스 4조 4,956억 원.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "우아한형제들, 매출 5조 고지 달성…영업익은 7% 감소",
+              "url": "https://dealsite.co.kr/articles/160018/068030",
+              "publisher": "딜사이트",
+              "date": "2026-04",
+              "summary": "2025년 매출 5조 2,830억(첫 5조 돌파), 영업이익 5,929억(-7.5%). 라이더 외주용역비 3조 1,542억으로 41% 급증."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 재학습 · 운영 — 손으로 하면 유지보수 비용이 커진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ]
+        }
+      ],
+      "margin": "도착 예측이 정확할수록 주문 경험이 좋아지고 허위 리뷰를 걸러 가게 신뢰를 지킨다 — 효과 금액은 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "예측 모델은 플랫폼 하나로 여러 서비스에 붙여 한 모델당 운영비를 낮춘다(해석)"
+      ]
+    },
+    "process": {
+      "summary": "데이터를 준비하고 → 데이터 과학자가 모델을 만들어 시험하고 → 엔지니어가 서비스에 붙여 지켜보고 → 낡으면 파이프라인으로 다시 학습한다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "데이터 준비",
+          "what": "학습할 데이터를 모은다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ]
+        },
+        {
+          "name": "모델 생성",
+          "what": "예측 모델을 개발하고 테스트한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ]
+        },
+        {
+          "name": "서비스 적용",
+          "what": "배포하고 배달 서비스팀과 협의해 적용 · 모니터링",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ],
+          "gate": "서비스팀 협의"
+        },
+        {
+          "name": "재학습",
+          "what": "워크플로 플랫폼과 파이프라인으로 주기적으로 다시 학습한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ]
+        },
+        {
+          "name": "실험 추적",
+          "what": "모든 버전과 메타데이터를 남겨 재현성 · 추적성을 지킨다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "배민 앱에도 AI 서비스가? AI 서비스와 MLOps 도입기",
+              "url": "https://techblog.woowahan.com/11582/",
+              "publisher": "우아한형제들 기술블로그",
+              "date": "",
+              "summary": "'음식이 언제 도착하는지 예측'을 포함해 수십 개의 AI 서비스가 서비스에 적용돼 있으며 MLOps 플랫폼으로 배포·운영한다는 글."
+            }
+          ]
+        }
+      ],
+      "people": "데이터 과학자가 모델을, 엔지니어가 플랫폼과 서비스 적용을 맡는다.",
+      "cadence": ""
+    }
+  }
 }

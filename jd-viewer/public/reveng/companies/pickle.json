@@ -1,0 +1,2641 @@
+{
+  "slug": "pickle",
+  "name": "피클",
+  "name_en": "Pickle",
+  "country": "US",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "pickle.com",
+  "one_liner": "대신 전화하고 예약 · 결제까지 하는 개인 AI 에이전트 — 회사도 못 꺼내는 자격 증명 금고와, 분당 $0.003 으로 움직이는 실시간 캐릭터 몸",
+  "business_model": "피클은 사용자가 자기 AI 캐릭터를 키우며 대화하고 일을 맡기는 앱이다. 미국 캘리포니아 법인 Pickle, Inc. 가 만들고 화면은 한국어 · 영어 · 일본어로 낸다. 피클은 클라우드 브라우저로 웹사이트에서 예약 · 주문 · 해지를 하고, 웹으로 안 되면 전화를 건다. 친구의 피클과 약속을 잡기도 한다. 앞서 본 Sierra · Decagon 이 기업에 상담 에이전트를 팔았다면 피클은 개인에게 직접 판다. 그래서 개인 계정과 카드를 맡겨도 된다는 근거가 제품의 첫 조건이 된다.\n\n한국에서는 모든 계정이 무료이고, 대화와 맡긴 일이 하루 사용량 한도를 쓴다. 한도는 새벽 4 시에 초기화된다. 기다리기 싫은 사용자가 한도 초기화 티켓을 사는 것이 공개된 돈줄이다. 예전 유료 구독 피클 플러스는 판매를 멈췄다. 자기 서비스를 피클에 연결하는 커넥터 등록은 지금 무료다.\n\n**요금** — 한국은 전 계정 무료(하루 사용량 한도, 새벽 4 시 초기화). 전체 초기화 티켓 5,900 원, 절반 초기화 티켓 3,500 원. 온보딩을 마치면 1 장, 친구 3 명을 달성하면 3 장을 준다. 피클 플러스는 판매가 끝났고 구독자에게 티켓 30 장을 줬다. 다른 나라의 요금은 공개 자료에서 찾지 못했다.",
+  "products": [
+    "피클 앱(iOS · Android)",
+    "3D 월드 · Critter(iOS)",
+    "커넥터 등록(브라우저 · MCP 연동)"
+  ],
+  "revenue_streams": [
+    {
+      "name": "한도 초기화 티켓",
+      "how": "하루 사용량 한도에 닿으면 티켓으로 바로 되돌린다. 전체 초기화 5,900 원(0% 로), 절반 초기화 3,500 원(50% 내림). 대신 거는 전화 횟수도 같은 비율로 돌아온다.",
+      "amount": "전체 5,900원 · 절반 3,500원",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "초기화 티켓 쓰기",
+          "url": "https://pickle.com/help/credits/reset-tickets",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "전체 초기화 티켓 5,900 원, 절반 초기화 티켓 3,500 원. 온보딩 1 장, 친구 3 명 달성 3 장. 기한 없음, 대신 거는 전화 횟수도 같은 비율로 되돌린다."
+        },
+        {
+          "title": "요금제 확인하기",
+          "url": "https://pickle.com/help/credits/plans",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "한국은 모든 계정 무료, 하루 사용량 한도는 새벽 4 시 초기화. 피클 플러스는 판매를 멈췄고 구독자에게 초기화 티켓 30 장을 줬다."
+        }
+      ]
+    },
+    {
+      "name": "피클 플러스 구독(판매 종료)",
+      "how": "예전 유료 구독. 지금은 판매하지 않고 다음 결제일에 갱신되지 않는다. 가격은 공개 자료에서 찾지 못했다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "요금제 확인하기",
+          "url": "https://pickle.com/help/credits/plans",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "한국은 모든 계정 무료, 하루 사용량 한도는 새벽 4 시 초기화. 피클 플러스는 판매를 멈췄고 구독자에게 초기화 티켓 30 장을 줬다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "부탁 한마디가 끝난 일이 되기까지",
+    "question": "피클은 무엇으로 일하고 무엇을 지키나?",
+    "code": "flowchart LR\n  U[\"<b>채팅 · 통화</b>\"] --> A[\"<b>에이전트</b><br/>• 제공사 LLM<br/>• 확인 카드\"]:::list\n  A --> B[\"<b>원격 브라우저 · 전화</b>\"]\n  B --> V[\"<b>자격 증명 금고</b><br/>• 기록 후 사용<br/>• 값 마스킹\"]:::list\n  class V accent\n  A --> C[\"<b>클론</b><br/>• 읽기 · 대화만\"]:::list\n  U --> K[\"<b>Critter 몸</b><br/>• 257 리그 채널\"]:::list\n  A --> LIM{\"하루 한도\"}\n  LIM -->|\"닿음\"| TK[\"<b>초기화 티켓</b>\"]"
+  },
+  "signature": {
+    "name": "회사도 못 꺼내는 자격 증명 금고 — 개인이 계정과 카드를 맡길 근거",
+    "what": "피클이 대신 하는 일은 결국 남의 계정으로 로그인하고 카드로 결제하는 일이다. 토큰과 비밀번호를 AWS Nitro 금고 안에서만 쓰고, 쓰기 전에 지울 수 없는 기록을 남기며, 실행 중 코드가 공개 소스와 같은지 기기가 확인한 뒤에만 키를 맡긴다. 이 근거가 없으면 맡길 일이 없고, 맡길 일이 없으면 한도도 티켓도 없다.",
+    "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력",
+    "proof": [
+      {
+        "text": "금고 소스를 공개하고, 운영 중 금고 측정값을 누구나 대조할 수 있게 했다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "pickle-com/credential-enclave",
+            "url": "https://github.com/pickle-com/credential-enclave",
+            "publisher": "GitHub(Pickle)",
+            "date": "",
+            "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+          },
+          {
+            "title": "피클에서의 개인정보 보호",
+            "url": "https://pickle.com/privacy",
+            "publisher": "Pickle",
+            "date": "",
+            "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+          }
+        ]
+      },
+      {
+        "text": "쓰기 전 기록은 365 일 동안 AWS 루트 사용자도 지울 수 없다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How your Pickle protects your privacy",
+            "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+          }
+        ]
+      },
+      {
+        "text": "금고가 가입 · 결제 · 티켓 판매에 준 효과는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "재현 빌드 + AWS 증명서 + Rekor",
+        "detail": "태그 커밋 빌드 측정값을 공개 원장에 남기고 기기가 대조",
+        "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력"
+      },
+      {
+        "name": "기기 원본 키 · 기한부 파생 키",
+        "detail": "iCloud 키체인, grant 1~30 일",
+        "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력"
+      },
+      {
+        "name": "쓰기 전 기록",
+        "detail": "S3 Object Lock, 서명 · 암호화",
+        "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력"
+      },
+      {
+        "name": "브라우저 마스킹 · Link 1 회용 카드",
+        "detail": "모델은 칸만 지정, 가맹점도 실제 번호를 모른다",
+        "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력"
+      }
+    ],
+    "point": "= 회사를 위협으로 놓고 설계해야 개인이 열쇠를 맡긴다."
+  },
+  "money_chain": [
+    {
+      "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력",
+      "problem": "에이전트가 계정과 카드를 써야 하는데 회사를 믿으라고만 할 수 없다",
+      "solution": "공개 검증되는 금고 + 쓰기 전 기록 + 값 마스킹",
+      "change": "예약 · 결제 · 메일 같은 일을 맡길 수 있게 된다",
+      "revenue": "맡긴 일이 한도를 쓴다 → 티켓 구매",
+      "stream": "한도 초기화 티켓",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How your Pickle protects your privacy",
+          "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+        },
+        {
+          "title": "사용량 한도는 어떻게 되나요?",
+          "url": "https://pickle.com/help/credits/usage-credits",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+        }
+      ]
+    },
+    {
+      "domain": "말하는 몸 — Critter 의 실시간 연기",
+      "problem": "실시간 아바타는 스트림마다 GPU 한 장이라 무료 앱이 감당 못 한다",
+      "solution": "리그 값만 보내고 기기에서 그린다",
+      "change": "분당 약 $0.003 원가로 캐릭터가 말에 맞춰 움직인다",
+      "revenue": "대화가 늘어 맥락이 쌓인다 — 3D 월드 통화 대화 자체는 한도를 쓰지 않는다",
+      "stream": "한도 초기화 티켓",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we make Critter act in real time",
+          "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+        },
+        {
+          "title": "사용량 한도는 어떻게 되나요?",
+          "url": "https://pickle.com/help/credits/usage-credits",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "맡긴 열쇠 — 자격 증명 금고와 대신 입력",
+      "why": "토큰 보관과 입력값 채우기는 같은 금고 프로그램이 하고, 회사도 두 글을 한 묶음(개인정보 글 · 보안 페이지)으로 설명한다. 친구의 피클에게 무엇을 말할지(클론)도 같은 글에서 다루지만, 공개 자료가 정책 수준이라 기능으로 떼지 않고 이 경계의 기술로만 둔다.",
+      "tech": [
+        {
+          "tech": "AWS Nitro Enclaves + 공개 소스 · 증명서 · Rekor",
+          "solves": "회사가 토큰을 몰래 꺼내거나 쓰지 못하게 하고, 그 사실을 밖에서 확인하게 한다",
+          "limits": "iPhone 앱 소스와 앱이 받는 보안 프로그램은 아직 공개되지 않아 그 두 점은 회사 설명을 믿어야 한다. 앱 공개와 재현 빌드 비교를 다음 단계로 밝혔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            },
+            {
+              "title": "pickle-com/credential-enclave",
+              "url": "https://github.com/pickle-com/credential-enclave",
+              "publisher": "GitHub(Pickle)",
+              "date": "",
+              "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+            }
+          ]
+        },
+        {
+          "tech": "쓰기 전 기록(S3 Object Lock, 365 일)",
+          "solves": "흔적 없는 사용을 막는다",
+          "limits": "대화 · 기억을 읽는 것은 금고가 기록하지 않는다 — 직원 열람은 내부 도구 로그로만 남는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            }
+          ]
+        },
+        {
+          "tech": "브라우저 마스킹 · 1 회용 카드",
+          "solves": "모델과 가맹점이 실제 값을 보지 않게",
+          "limits": "채운 값은 작업 프로세스와 원격 브라우저(Kernel)에 평문으로 간다. 금고 밖 운영 정책을 믿어야 하는 구간이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            }
+          ]
+        },
+        {
+          "tech": "클론 — 읽기 · 대화 도구만, 서버가 공유 안 된 연결 조회를 거절",
+          "solves": "친구의 피클과 말할 때 예약 · 결제 · 파일 변경을 못 하게",
+          "limits": "'비는지만 말해'를 실제 문장으로 옮기는 판단은 모델이 하므로 틀릴 수 있다. 별도 검사기를 더하겠다고 밝혔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "credential-enclave",
+        "secret-fill-payment"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pickle/enclave.webp",
+          "caption": "**메일 하나를 읽는 길** — 원본 키는 iPhone 에 두고 파생 키만 증명 확인 뒤 금고로, 토큰은 금고 안에서만 Google 을 부르고 메일 내용만 피클에 돌아온다",
+          "source": {
+            "title": "How your Pickle protects your privacy",
+            "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/access-log.webp",
+          "caption": "**접근 기록 화면** — 최근 7 일 읽음 · 보냄 · 지움 횟수와 시간별 기록, 빠지거나 바뀐 기록이 없는지 기기의 키로 확인했다는 표시",
+          "source": {
+            "title": "피클에서의 개인정보 보호",
+            "url": "https://pickle.com/privacy",
+            "publisher": "Pickle",
+            "date": "",
+            "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/browser-phones.webp",
+          "caption": "**피클 전용 브라우저** — 채팅에서 KTX 예매를 맡기자 휴대폰과 분리된 피클의 브라우저가 코레일에 접속하고, 사용자는 브라우저 열기로 넘겨받을 수 있다",
+          "source": {
+            "title": "피클에서의 개인정보 보호",
+            "url": "https://pickle.com/privacy",
+            "publisher": "Pickle",
+            "date": "",
+            "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/clone.webp",
+          "caption": "**친구에게 말하는 클론** — 공유 규칙을 모델이 해석하고, 클론은 읽기 · 대화 도구만 가지며 공유 안 된 연결 조회는 서버가 거절한다",
+          "source": {
+            "title": "How your Pickle protects your privacy",
+            "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기기에서 키를 만들고 서버에는 암호문만 저장(Web Crypto 또는 iOS Keychain)",
+          "OAuth 토큰을 쓰는 작은 프록시 하나를 별도 격리 환경(Nitro Enclave 또는 Confidential VM)에 둔다",
+          "프록시는 기록을 먼저 쓰고(S3 Object Lock) 확인 뒤에만 API 호출",
+          "에이전트에는 메일 내용만, 브라우저 입력은 '항목 + 칸' 지시로만",
+          "재현 빌드 측정값 공개는 최소 버전에서 뺀다 — 나중에 붙인다"
+        ],
+        "needs": [
+          "AWS Nitro Enclaves",
+          "S3 Object Lock",
+          "Playwright 또는 클라우드 브라우저",
+          "Stripe Link",
+          "OAuth(Google API)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "라온시큐어가 AI 에이전트용 신원 인증 사업을 시작했고, 한국IBM은 에이전트용 신원 · 자격 증명 통합 해법을 내놨다. 하지만 개인 사용자의 자격 증명을 격리 환경에 맡겨 대신 입력해 주는 소비자용 금고는 못 봤다.",
+          "examples": [
+            "라온시큐어",
+            "한국IBM"
+          ]
+        },
+        "decide": [
+          "grant 기본 기간",
+          "기록 저장 실패 시 재시도 정책",
+          "카드 정보 중 모델이 읽게 둘 필드",
+          "원격 브라우저를 직접 운영할지 빌릴지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "말하는 몸 — Critter 의 실시간 연기",
+      "why": "얼굴 · 머리 · 몸 · 평가는 한 글에서 한 파이프라인으로 설명된다. 몸 물리층은 머리 값만 받아 움직이므로 떼면 섬이 되지만, 학습 없는 층이라는 결정과 평가 방법이 따로 크기를 가져 기능 둘로 나눈다.",
+      "tech": [
+        {
+          "tech": "리그 + 기기 렌더링",
+          "solves": "모습이 흘러가지 않고, 해상도가 서버 비용과 무관해진다",
+          "limits": "리그에 없는 모습 · 동작은 못 한다. 기기에 자산과 렌더러가 있어야 해서 지금은 iOS 3D 월드에서만 Critter 가 연기한다(기본 채팅 통화는 목소리만).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            },
+            {
+              "title": "피클과 통화하기",
+              "url": "https://pickle.com/help/chat/voice-call",
+              "publisher": "Pickle 도움말",
+              "date": "",
+              "summary": "기본 채팅 통화는 목소리만 — 화면 속 모습은 말에 맞춰 움직이지 않는다. 음성은 녹음하지 않고 글자로 바뀌어 대화로 남는다."
+            }
+          ]
+        },
+        {
+          "tech": "말이 끝나기 전 추론",
+          "solves": "200ms 대화 틈에 가까이",
+          "limits": "버리는 초안만큼 추론 비용이 든다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        },
+        {
+          "tech": "학습 없는 물리층",
+          "solves": "데이터가 없는 귀 · 꼬리를 움직인다",
+          "limits": "말의 뜻을 모른다 — LLM 도구 호출로 몸을 지시하는 것이 다음 단계.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "voice-to-rig",
+        "body-physics-eval"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pickle/rig-table.webp",
+          "caption": "**세 방식 비교표** — 영상 확산 · 신경 트윈 · 리그를 연기 범위, 모습을 쥔 곳, 기기로 가는 것, 스트림당 GPU 로 견준다",
+          "source": {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/rig-architecture.webp",
+          "caption": "**목소리에서 257 채널까지** — Audio2Face-3D 의 68 표정 채널과 머리 모델의 6 자세 채널이 합성층에서 얼굴 리타깃 · 몸 물리를 거쳐 리그 값이 된다",
+          "source": {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/rig-streaming.webp",
+          "caption": "**말이 끝나기 전에 시작한다** — 사용자 말 · 차례 판단 · LLM · TTS · 동작 추론 시간표, 첫 음성 약 +0.5 초",
+          "source": {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/rig-preference.webp",
+          "caption": "**블라인드 선호 결과** — 250 판단 중 리그 86.8%, 영상 확산 10.8%, 둘 다 아님 2.4%",
+          "source": {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        },
+        {
+          "src": "/reveng/img/pickle/rig-latency-cost.webp",
+          "caption": "**지연과 원가** — 반응 +400ms 대 +800ms, 분당 $0.003 대 $0.10~0.37(로그 눈금)",
+          "source": {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Blender 공개 캐릭터 하나를 골라 리그를 웹(three.js)이나 Unity 에 띄운다",
+          "음성 → 표정은 Audio2Face-3D 같은 공개 모델로, blendshape 이름 매핑부터",
+          "머리 자세는 오디오 에너지 · 피치로 단순 규칙부터 시작",
+          "몸은 머리 각도에 지연 · 관성만 거는 물리층",
+          "WebSocket 으로 프레임당 숫자만 보낸다 — 말 끝나기 전 추론은 최소 버전에서 뺀다"
+        ],
+        "needs": [
+          "Blender",
+          "three.js 또는 Unity",
+          "NVIDIA Audio2Face-3D",
+          "LiveKit 또는 WebRTC",
+          "TTS API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 실시간 대화형 AI 휴먼이 있지만 주로 실사 영상 생성 방식이라 리그 값을 보내 기기에서 그리는 구조와 다르다. 세부는 이번에 확인하지 않았다.",
+          "examples": [
+            "딥브레인AI"
+          ]
+        },
+        "decide": [
+          "증폭 배율과 부위별 지연 값",
+          "기준으로 삼을 애니메이션 타이밍",
+          "평가 방법(쌍 비교 인원 · 대화 수)"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "credential-enclave",
+      "name": "자격 증명 금고 — 회사도 토큰을 꺼낼 수 없게",
+      "short": "자격 증명 금고",
+      "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "피클은 앱을 닫아 둔 동안에도 메일을 읽고 일정을 맞추고 사이트에 로그인한다. 그러려면 서버 쪽 어딘가에서 사용자의 OAuth 토큰과 비밀번호가 평문이 되어야 한다. 그 자리를 회사가 들여다볼 수 있다면 사용자는 계정을 맡길 이유가 없고, 맡기지 않으면 에이전트가 할 일이 없다.",
+        "metrics": [
+          {
+            "label": "기록 보존",
+            "value": "쓰기 전에 남긴 기록을 365 일 동안 AWS 루트 사용자도 지우거나 덮어쓸 수 없다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          },
+          {
+            "label": "접근 유지 기간(grant)",
+            "value": "1~30 일, 앱을 쓰는 동안 갱신",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "처음 위협 모델을 정할 때",
+          "thought": "회사 직원 전원이 한꺼번에 나쁜 마음을 먹어도 두 문장이 지켜져야 한다고 적었다. 우리 말 · 우리가 관리하는 키 · 우리가 돌린 검사는 증거가 아니라고 스스로 못 박은 것이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "메일 읽기와 토큰 쓰기를 가를 때",
+          "thought": "항공편 시간을 찾는 데 필요한 건 메일 내용이지 메일함 열쇠가 아니다. 그렇다면 내용은 서버로 보내되 열쇠는 금고에 묶어 둘 수 있다고 보았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "앱 쪽 검증을 설명할 때",
+          "thought": "금고는 밖에서 확인되지만 iPhone 앱 소스는 아직 공개되지 않았다. 원본 키를 기기에 두고 맞는 금고에만 파생 키를 준다는 두 가지는 아직 회사 설명을 믿어야 한다고 스스로 적었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "원본 키(master key)",
+            "what": "앱이 iPhone 에서 만들어 iCloud 키체인에 두는 키. 서버로 보내지 않는다."
+          },
+          {
+            "name": "사용자 키 · 파생 키",
+            "what": "원본 키에서 만든 키. 토큰을 암호화하고, 확인된 금고에만 기한을 붙여 맡긴다."
+          },
+          {
+            "name": "자격 증명 기록",
+            "what": "암호화된 토큰 · 앱 비밀번호 · 금고 값. 금고 밖에는 암호문만 있다(PostgreSQL)."
+          },
+          {
+            "name": "노드(Credential Enclave)",
+            "what": "AWS Nitro Enclave 안에서 도는 공개 프로그램. 상태는 메모리에만 있다."
+          },
+          {
+            "name": "grant",
+            "what": "앱을 닫아 둔 동안 쓸 권한을 미리 준 것. 1~30 일."
+          },
+          {
+            "name": "사용 기록",
+            "what": "자격 증명을 쓰기 전에 남기는 서명된 기록. 사용자 키에서 만든 로그 키로 암호화."
+          }
+        ],
+        "invariants": [
+          "토큰을 금고 밖으로 꺼내는 연산은 없다 — 피클(AI)과 회사 서버가 받는 것은 요청 결과뿐이다.",
+          "기록 저장이 확인되지 않으면 금고는 그 자격 증명을 쓰지 않는다.",
+          "grant 가 끝나거나 거둬지면 금고는 들고 있던 파생 키를 지운다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "앱이 기기에서 원본 키를 만들어 iCloud 키체인에 둔다",
+            "why": "키의 주인을 회사가 아니라 기기로 두려고."
+          },
+          {
+            "step": "Google 연결 시 Google 이 토큰을 금고로 바로 발급, 사용자 키로 암호화해 서버에 저장",
+            "why": "서버에는 암호문만 남는다."
+          },
+          {
+            "step": "앱의 보안 프로그램이 금고의 증명서(AWS 서명) · Rekor 원장 · 운영자 승인 서명을 확인",
+            "why": "지금 도는 코드가 공개된 태그 빌드인지 기기가 직접 본다."
+          },
+          {
+            "step": "확인된 노드에만 기한 붙은 사용자 키를 그 노드만 열 수 있게 봉인해 맡긴다",
+            "why": "앱이 닫혀 있어도 일하려면 서버 쪽에 키가 있어야 한다."
+          },
+          {
+            "step": "피클이 메일을 원하면 금고가 서비스 주소를 확인하고 기록부터 저장한다",
+            "why": "쓴 흔적이 없는 사용을 구조적으로 막는다."
+          },
+          {
+            "step": "저장 확인 뒤 토큰을 붙여 노드 안에서 끝나는 TLS 로 Google 을 호출, 메일 내용만 돌려준다",
+            "why": "평문 토큰이 금고 밖 네트워크에 나오지 않게."
+          },
+          {
+            "step": "앱이 기록을 복호화해 접근 기록 화면에 보여 준다",
+            "why": "사용자가 자기 기기에서 직접 읽는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "평문 토큰이 생기는 자리를 어디에 둘까?",
+            "chosen": "서버 쪽 AWS Nitro Enclave(노드)",
+            "alternatives": [
+              "사용자 기기에서만 쓰기",
+              "일반 서버 프로세스"
+            ],
+            "tradeoff": "에이전트는 앱이 닫혀 있어도 일해야 해서 기기만으로는 안 된다. 대신 Nitro 하드웨어와 AWS 를 믿어야 하고, 금고 안 코드를 바꿀 때마다 공개 · 재검증 절차를 밟아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "question": "금고를 믿게 하는 근거는 무엇인가?",
+            "chosen": "공개 소스 + 재현 빌드 측정값 + AWS 증명서 + Rekor 공개 원장",
+            "alternatives": [
+              "회사의 보안 설명",
+              "회사 키로 한 서명"
+            ],
+            "tradeoff": "새 버전을 내려면 저장소에 먼저 공개하고 태그 워크플로가 서명해야 해서 급한 수정도 공개 절차를 거친다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              },
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "토큰을 잠그는 키와 토큰을 어떻게 나눌까?",
+            "chosen": "원본 키는 기기, 파생 키만 확인된 금고에 기한부로",
+            "alternatives": [
+              "서버가 키를 보관하는 KMS 방식"
+            ],
+            "tradeoff": "키를 잃으면 회사도 되찾아 줄 수 없다 — 카드와 연결을 다시 추가해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "앱을 닫아 둔 동안의 권한은?",
+            "chosen": "1~30 일 grant, 쓰는 동안 갱신, 끝나면 파생 키 삭제",
+            "alternatives": [
+              "무기한 위임",
+              "매번 앱 승인"
+            ],
+            "tradeoff": "기간 동안 앱을 열지 않으면 접근이 꺼져 예약 작업이 멈출 수 있다. 브라우저에 남은 로그인 쿠키는 grant 와 별개라 저절로 사라지지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          },
+          {
+            "question": "회사가 몰래 쓰는 것을 어떻게 막나?",
+            "chosen": "쓰기 전에 서명 · 암호화한 기록을 S3 Object Lock 에 저장, 확인 없으면 실행 안 함",
+            "alternatives": [
+              "쓴 뒤 기록",
+              "회사 내부 감사 로그"
+            ],
+            "tradeoff": "기록 저장소가 느리거나 멈추면 계정 사용 자체가 멈춘다. 저장 비용도 1 년치 쌓인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "question": "금고가 지키는 범위를 어디까지 잡나?",
+            "chosen": "자격 증명(토큰 · 비밀번호 · 카드 번호)만",
+            "alternatives": [
+              "대화 · 기억까지 사용자 키로 암호화"
+            ],
+            "tradeoff": "메일 내용 · 여행 일정처럼 읽은 결과는 서버와 AI 제공사가 처리하고 AWS 관리 키로만 암호화된다. 직원 열람은 별도 도구 기록으로만 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "question": "일을 어디서 나눠 돌릴까?",
+            "chosen": "금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다",
+            "alternatives": [
+              "한 실행 환경에서 모두"
+            ],
+            "tradeoff": "작업마다 환경을 오가야 해서 구조가 복잡해진다. 파일 프로그램은 금고와 내부망에 닿지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "AWS Nitro Enclaves",
+            "role": "자격 증명이 평문이 되는 격리 실행 환경",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "tech": "AWS 증명서(attestation) · Sigstore Rekor",
+            "role": "실행 중 코드가 공개 태그 빌드인지 확인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "tech": "iCloud 키체인 · Google Block Store",
+            "role": "원본 키 보관과 기기 이전",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              }
+            ]
+          },
+          {
+            "tech": "S3 Object Lock",
+            "role": "365 일 지울 수 없는 사용 기록",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          },
+          {
+            "tech": "PostgreSQL",
+            "role": "암호화된 자격 증명 기록 저장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "pickle-com/credential-enclave",
+                "url": "https://github.com/pickle-com/credential-enclave",
+                "publisher": "GitHub(Pickle)",
+                "date": "",
+                "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "secret-fill-payment",
+          "via": "금고 해제 요청",
+          "contract": "브라우저 도구가 어느 항목을 어느 칸에 넣을지 지정하면 금고가 기록 뒤 값을 풀어 준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Google · Microsoft · Slack · Notion",
+          "via": "노드 안에서 끝나는 TLS",
+          "contract": "토큰을 붙인 요청을 보내고 응답 내용만 피클에 돌려준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "voice-to-rig",
+          "via": "같은 에이전트",
+          "contract": "Critter 로 대화하며 맡긴 일도 같은 금고를 거친다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "에이전트가 읽은 내용과 사용자의 허락을 어떻게 가를 것인가(프롬프트 주입)",
+            "why_hard": "모델은 사용자 요청과 메일 속 문장을 같은 텍스트로 읽는다. '이 메일을 다른 주소로 전달하라'는 문장이 허락인지 공격인지 데이터 안에 표시가 없다.",
+            "current_best": "토큰 보호 · 기록으로 흔적은 남기되, 범위 판단은 모델 지시와 사용자 재확인에 맡긴다. 그 대가로 모델이 판단을 틀리면 막지 못한다고 회사 스스로 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "메일 하나를 읽을 때",
+          "question": "토큰은 어디서 쓰이고 무엇만 밖으로 나오나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant D as <b>iPhone 앱</b>\n  participant P as <b>피클 서버</b>\n  participant E as <b>Credential Enclave</b>\n  participant L as <b>기록 저장소</b>\n  participant G as <b>Google</b>\n  D->>E: <b>증명서 확인</b> 후 파생 키 위임(기한부)\n  P->>E: 메일 요청\n  E->>L: 사용 기록 저장\n  L-->>E: 저장 확인\n  E->>G: 토큰 붙여 호출\n  G-->>E: 메일 내용\n  E-->>P: 메일 내용만"
+        },
+        {
+          "title": "grant 의 상태",
+          "question": "금고는 언제 키를 들고 언제 버리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 검증대기\n  검증대기 --> 위임됨: <b>증명 일치</b>\n  위임됨 --> 위임됨: 앱 사용으로 갱신\n  위임됨 --> 만료: 1~30 일 지남\n  위임됨 --> 만료: 사용자가 거둠\n  만료 --> 검증대기: 앱에서 새 grant\n  만료 --> [*]: 파생 키 삭제"
+        },
+        {
+          "title": "기록이 저장되지 않을 때",
+          "question": "흔적 없이 계정을 쓰는 길이 있나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>자격 증명 사용 요청</b>\"] --> W[\"<b>기록 저장 시도</b>\"]\n  W --> C{\"저장 확인?\"}\n  C -->|\"예\"| U[\"<b>토큰 사용</b>\"]\n  C -->|\"아니오\"| X[\"<b>요청 거절</b><br/>• 계정 안 씀<br/>• 작업 실패로 보고\"]:::list\n  class X accent\n  V[\"<b>증명 불일치</b>\"] -->|\"키 안 줌\"| X"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How your Pickle protects your privacy",
+          "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+        },
+        {
+          "title": "pickle-com/credential-enclave",
+          "url": "https://github.com/pickle-com/credential-enclave",
+          "publisher": "GitHub(Pickle)",
+          "date": "",
+          "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+        },
+        {
+          "title": "피클에서의 개인정보 보호",
+          "url": "https://pickle.com/privacy",
+          "publisher": "Pickle",
+          "date": "",
+          "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+        }
+      ]
+    },
+    {
+      "key": "secret-fill-payment",
+      "name": "대신 입력과 결제 — 값은 넣되 AI 는 못 보게",
+      "short": "대신 입력 · 결제",
+      "domain": "맡긴 열쇠 — 자격 증명 금고와 대신 입력",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "예약 · 주문 · 구독 해지처럼 피클이 대신 하는 일 대부분은 로그인과 결제 화면을 지난다. 모델이 비밀번호와 카드 번호를 직접 읽으면 대화 기록 · 스크린샷 · AI 제공사로 값이 새어 나갈 길이 생긴다. 값은 칸에 들어가되 모델은 끝까지 모르게 해야 일을 맡길 수 있다.",
+        "metrics": [
+          {
+            "label": "1 회용 결제",
+            "value": "Stripe Link 연결 시 승인한 가맹점 · 금액에만 쓰이는 카드를 한 번 발급",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          },
+          {
+            "label": "사용량",
+            "value": "맡긴 일은 하루 사용량 한도를 쓴다(새벽 4 시 초기화)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "피클에게 일 맡기기",
+                "url": "https://pickle.com/help/tasks/delegate",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "실제 브라우저로 사람처럼 웹에서 일하고, 웹으로 안 되면 전화를 건다. 필요한 조건만 묻고, 진행 전에 카드로 확인한다. 앱을 닫아도 일은 계속된다."
+              },
+              {
+                "title": "사용량 한도는 어떻게 되나요?",
+                "url": "https://pickle.com/help/credits/usage-credits",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "입력값이 금고를 떠나는 순간",
+          "thought": "값을 칸에 넣는 순간 평문은 금고 밖, 작업 프로세스와 원격 브라우저로 나간다. 금고 바깥의 보안 정책을 믿어야 하는 구간이 남는다는 것을 회사가 직접 밝혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "결제 화면 금액이 바뀔 때",
+          "thought": "25,000 원에 동의했는데 수수료와 팁이 붙어 31,000 원이 됐다면 그건 같은 동의가 아니다. 금액이 작아도 다시 물어야 한다고 보았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "카드 정보를 어디까지 가릴지",
+          "thought": "끝 네 자리 · 유효기간 · 명의자 · 우편번호까지 숨기면 결제 화면을 채울 수 없다. 번호와 CVC 만 금고에 묶고 나머지는 읽게 두는 선에서 타협한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "금고 항목(Vault item)",
+            "what": "사이트 비밀번호 · TOTP 키 · 카드 번호와 CVC · API 키. 휴대폰에서 암호화."
+          },
+          {
+            "name": "입력 지시",
+            "what": "모델이 고르는 두 가지 — 어느 항목을, 어느 칸에."
+          },
+          {
+            "name": "원격 브라우저",
+            "what": "사용자마다 따로 주어지는 클라우드 브라우저(미국은 Kernel, 일부 지역은 지역 서버)."
+          },
+          {
+            "name": "결제 확인 카드",
+            "what": "상품 · 합계 · 날짜를 보여 주고 승인 · 거절을 받는 채팅 카드."
+          },
+          {
+            "name": "1 회용 카드",
+            "what": "Link 가 승인한 가맹점 · 금액에만 발급하는 카드."
+          }
+        ],
+        "invariants": [
+          "값이 채워진 뒤 모델이 읽는 페이지 텍스트에서는 그 값이 가려진다.",
+          "노출된 비밀이 감지되면 스크린샷 · PDF 를 만들지 않는다.",
+          "동의한 금액보다 늘어나면 늘어난 몫을 보여 주고 다시 묻는다.",
+          "저장한 로그인은 그 사이트 · 하위 주소 · 같은 서비스의 나라별 사이트에만 채워진다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "채팅에서 일을 받고 꼭 필요한 조건만 묻는다",
+            "why": "이미 정한 것은 다시 묻지 않는다."
+          },
+          {
+            "step": "진행 전 무엇을 어떤 조건으로 할지 카드로 확인",
+            "why": "되돌리기 어려운 일은 맡긴 범위 안에서만."
+          },
+          {
+            "step": "원격 브라우저에서 사이트를 연다, 로그인이 필요하면 모델이 항목과 칸을 지정",
+            "why": "모델은 값이 아니라 위치만 다룬다."
+          },
+          {
+            "step": "금고가 기록을 남기고 값을 풀어 작업 프로세스 → 원격 브라우저 칸에 넣는다",
+            "why": "사용 흔적을 남긴 뒤에만 값이 나간다."
+          },
+          {
+            "step": "브라우저 도구가 페이지 텍스트에서 값을 가리고, 스크린샷 · PDF 전에 노출을 검사",
+            "why": "결과를 통해 모델에게 값이 돌아오지 않게."
+          },
+          {
+            "step": "결제는 Link 1 회용 카드나 저장 카드로, 금액이 바뀌면 다시 묻는다",
+            "why": "실제 카드 번호를 가맹점에도 넘기지 않으려고."
+          },
+          {
+            "step": "사용자만 할 수 있는 단계(자동 입력 방지 등)는 브라우저를 넘겨준다",
+            "why": "사람 확인을 우회하지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델에게 비밀 값을 어떻게 다루게 할까?",
+            "chosen": "항목 이름과 칸만 지정하게 하고 값은 금고가 채운다",
+            "alternatives": [
+              "모델이 값을 받아 직접 입력"
+            ],
+            "tradeoff": "입력 지시가 틀리면(엉뚱한 칸) 모델은 값을 못 보니 스스로 알아채기 어렵다 — 브라우저 도구가 막아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "사이트 로그인 저장하기",
+                "url": "https://pickle.com/help/connect/save-login",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "로그인은 금고에 저장, 필요한 값만 풀려 입력되고 AI 결과에서는 가려진다. 저장한 로그인은 그 사이트와 하위 주소 · 나라별 사이트에만 채워진다. TOTP 키도 맡길 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "채운 값이 결과로 되돌아오는 길을 어떻게 막나?",
+            "chosen": "페이지 텍스트 마스킹 + 스크린샷 · PDF 직전 노출 검사, 브라우저 도구가 강제",
+            "alternatives": [
+              "모델 지시로만 '읽지 마라'"
+            ],
+            "tradeoff": "노출이 감지되면 스크린샷을 거부하니, 화면 확인이 필요한 일이 멈출 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "사용자 기기 브라우저를 쓸까, 따로 둘까?",
+            "chosen": "사용자마다 분리된 클라우드 브라우저(미국 Kernel), 작업 뒤 닫고 로그인 상태만 암호화 보관",
+            "alternatives": [
+              "사용자 기기 브라우저 원격 조종"
+            ],
+            "tradeoff": "기기에 저장된 로그인을 쓸 수 없어 사이트 로그인을 금고에 따로 저장해야 한다. 평문 값은 원격 브라우저 회사까지 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "피클에서의 개인정보 보호",
+                "url": "https://pickle.com/privacy",
+                "publisher": "Pickle",
+                "date": "",
+                "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+              },
+              {
+                "title": "개인정보 처리방침",
+                "url": "https://pickle.com/ko/privacy-policy",
+                "publisher": "Pickle, Inc.",
+                "date": "",
+                "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+              }
+            ]
+          },
+          {
+            "question": "결제 수단을 어떻게 넘길까?",
+            "chosen": "Stripe Link 지갑의 1 회용 카드(승인한 가맹점 · 금액)",
+            "alternatives": [
+              "저장 카드 번호 그대로 입력"
+            ],
+            "tradeoff": "Link 를 쓰면 결제마다 사용자가 승인해야 해서 완전 위임은 안 된다. 저장 카드도 남겨 둬 두 길을 다 운영한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "카드 저장하기",
+                "url": "https://pickle.com/help/connect/save-card",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "카드 번호 · CVC 는 휴대폰에서 암호화돼 금고로. 끝 네 자리 · 유효기간 · 명의자 · 우편번호는 결제 화면에 넣어야 해서 피클이 읽을 수 있다. Link by Stripe 결제는 매번 승인."
+              }
+            ]
+          },
+          {
+            "question": "금액이 바뀌면?",
+            "chosen": "늘어난 몫을 보여 주고 다시 묻는다, 팁은 대신 정하지 않는다",
+            "alternatives": [
+              "허용 오차 안이면 진행"
+            ],
+            "tradeoff": "결제가 한 번 더 멈춘다. 대신 '이미 정했다면 다시 묻지 않는다'로 횟수를 줄인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "결제 전에 어떻게 확인하나요?",
+                "url": "https://pickle.com/help/tasks/confirm-before-payment",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "동의한 상품 · 금액 안에서만 결제, 금액이 늘면 늘어난 몫을 보여 주고 다시 묻는다. 화면이 끊기면 다시 결제하지 않고 먼저 확인, 같은 오류로 두 번 실패하면 멈춘다."
+              }
+            ]
+          },
+          {
+            "question": "결제 중 화면이 끊기면?",
+            "chosen": "다시 결제하지 않고 먼저 결제 여부를 확인, 같은 오류 두 번이면 멈춘다",
+            "alternatives": [
+              "재시도"
+            ],
+            "tradeoff": "사용자가 직접 확인해야 하는 일이 남는다 — 대신 이중 결제를 피한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "결제 전에 어떻게 확인하나요?",
+                "url": "https://pickle.com/help/tasks/confirm-before-payment",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "동의한 상품 · 금액 안에서만 결제, 금액이 늘면 늘어난 몫을 보여 주고 다시 묻는다. 화면이 끊기면 다시 결제하지 않고 먼저 확인, 같은 오류로 두 번 실패하면 멈춘다."
+              }
+            ]
+          },
+          {
+            "question": "값을 어느 사이트에 채울까?",
+            "chosen": "저장한 사이트 · 하위 주소 · 나라별 사이트로 제한, 비밀 정보는 '특정 사이트에서만 사용' 선택",
+            "alternatives": [
+              "모델이 고른 아무 사이트"
+            ],
+            "tradeoff": "같은 서비스라도 새 도메인이면 다시 저장 · 설정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "사이트 로그인 저장하기",
+                "url": "https://pickle.com/help/connect/save-login",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "로그인은 금고에 저장, 필요한 값만 풀려 입력되고 AI 결과에서는 가려진다. 저장한 로그인은 그 사이트와 하위 주소 · 나라별 사이트에만 채워진다. TOTP 키도 맡길 수 있다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Kernel 클라우드 브라우저",
+            "role": "미국 계정의 웹 작업",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "개인정보 처리방침",
+                "url": "https://pickle.com/ko/privacy-policy",
+                "publisher": "Pickle, Inc.",
+                "date": "",
+                "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+              }
+            ]
+          },
+          {
+            "tech": "Stripe Link",
+            "role": "1 회용 카드 결제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              },
+              {
+                "title": "개인정보 처리방침",
+                "url": "https://pickle.com/ko/privacy-policy",
+                "publisher": "Pickle, Inc.",
+                "date": "",
+                "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+              }
+            ]
+          },
+          {
+            "tech": "Credential Enclave",
+            "role": "값을 기록 뒤 해제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          },
+          {
+            "tech": "브라우저 도구(마스킹 · 노출 검사)",
+            "role": "모델 쪽 결과에서 비밀 제거",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How your Pickle protects your privacy",
+                "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "credential-enclave",
+          "via": "해제 요청 + 사용 기록",
+          "contract": "항목 · 칸을 보내고, 기록 저장 뒤 값을 받는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Kernel",
+          "via": "원격 브라우저 세션",
+          "contract": "평문 입력값과 작업에 필요한 대화 내용이 간다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Stripe Link",
+          "via": "지갑 승인",
+          "contract": "가맹점 · 금액 승인을 보내고 1 회용 카드를 받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "로그인 칸 하나를 채울 때",
+          "question": "비밀번호는 어디를 지나고 모델은 무엇을 보나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  M[\"<b>모델</b><br/>• 항목 지정<br/>• 칸 지정\"]:::list --> E[\"<b>금고</b><br/>• 기록 저장<br/>• 값 해제\"]:::list\n  E --> W[\"<b>작업 프로세스</b>\"]\n  W --> B[\"<b>원격 브라우저</b>\"]:::accent\n  B --> MASK[\"<b>마스킹된 페이지</b>\"]\n  MASK -->|\"결과\"| M"
+        },
+        {
+          "title": "금액이 바뀌거나 화면이 끊길 때",
+          "question": "결제가 정상 경로를 벗어나면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>결제 화면</b>\"] --> A{\"동의한 금액?\"}\n  A -->|\"늘어남\"| ASK[\"<b>늘어난 몫 보여 주고 다시 묻기</b>\"]\n  ASK -->|\"승인\"| PAY[\"<b>결제</b>\"]\n  A -->|\"같음\"| PAY\n  PAY --> D{\"화면 끊김?\"}\n  D -->|\"예\"| CHK[\"<b>재결제 대신 결제 여부 확인</b>\"]:::accent\n  CHK -->|\"같은 오류 2 번\"| STOP[\"<b>멈추고 알림</b>\"]\n  CHK -->|\"미결제 확인\"| P\n  S[\"<b>비밀 노출 감지</b>\"] -->|\"스크린샷 거부\"| STOP"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How your Pickle protects your privacy",
+          "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+        },
+        {
+          "title": "사이트 로그인 저장하기",
+          "url": "https://pickle.com/help/connect/save-login",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "로그인은 금고에 저장, 필요한 값만 풀려 입력되고 AI 결과에서는 가려진다. 저장한 로그인은 그 사이트와 하위 주소 · 나라별 사이트에만 채워진다. TOTP 키도 맡길 수 있다."
+        },
+        {
+          "title": "카드 저장하기",
+          "url": "https://pickle.com/help/connect/save-card",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "카드 번호 · CVC 는 휴대폰에서 암호화돼 금고로. 끝 네 자리 · 유효기간 · 명의자 · 우편번호는 결제 화면에 넣어야 해서 피클이 읽을 수 있다. Link by Stripe 결제는 매번 승인."
+        },
+        {
+          "title": "결제 전에 어떻게 확인하나요?",
+          "url": "https://pickle.com/help/tasks/confirm-before-payment",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "동의한 상품 · 금액 안에서만 결제, 금액이 늘면 늘어난 몫을 보여 주고 다시 묻는다. 화면이 끊기면 다시 결제하지 않고 먼저 확인, 같은 오류로 두 번 실패하면 멈춘다."
+        },
+        {
+          "title": "피클에게 일 맡기기",
+          "url": "https://pickle.com/help/tasks/delegate",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "실제 브라우저로 사람처럼 웹에서 일하고, 웹으로 안 되면 전화를 건다. 필요한 조건만 묻고, 진행 전에 카드로 확인한다. 앱을 닫아도 일은 계속된다."
+        }
+      ]
+    },
+    {
+      "key": "voice-to-rig",
+      "name": "목소리에서 리그 값으로 — 픽셀 대신 숫자를 보낸다",
+      "short": "목소리 → 리그",
+      "domain": "말하는 몸 — Critter 의 실시간 연기",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "피클은 오래 대화할수록 사용자를 잘 아는 개인 AI 를 목표로 하고, 사람은 도구보다 '존재'와 더 자주 말할 것이라고 본다. 그 존재가 실시간으로 움직이려면 스트림마다 GPU 를 한 장씩 묶는 영상 생성으로는 무료 앱의 원가를 감당할 수 없다.",
+        "metrics": [
+          {
+            "label": "출력",
+            "value": "257 개 리그 제어 채널, 60fps",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "label": "반응 지연",
+            "value": "말이 끝난 뒤 첫 반응 +400ms(영상 확산 +800ms)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "label": "GPU",
+            "value": "스트림당 L40S 의 10 분의 1, 분당 약 $0.003(AWS 정가 기준)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "아바타 방식을 고를 때",
+          "thought": "영상 확산은 무엇이든 그리지만 프레임마다 캐릭터를 새로 만들어 모습이 흘러간다. NeRF · 3DGS 는 학습 데이터 밖 동작(크게 돌기, 어깨 으쓱)에서 무너진다. 모습을 자산에 고정하는 리그라면 둘 다 피할 수 있다고 보았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "모습을 정할 때",
+          "thought": "사람에 가까울수록 작은 오류가 섬뜩하게 읽힌다. AI 임을 숨기지 않는 생명체 모습이 정직하다고 판단했지만, 그 귀와 꼬리를 담은 모션 캡처 데이터는 어디에도 없다는 값을 치렀다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "지연 예산을 잡을 때",
+          "thought": "사람끼리 말 차례가 넘어가는 틈은 200ms 안팎이다. 말이 끝난 뒤에 생각하기 시작하면 이미 늦는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "리그",
+            "what": "캐릭터 안의 뼈대와 표정 컨트롤. 모습은 지오메트리 · 스키닝에 있다."
+          },
+          {
+            "name": "표정 채널",
+            "what": "Audio2Face-3D 가 내는 68 개 blendshape 가중치(60fps)."
+          },
+          {
+            "name": "머리 자세 채널",
+            "what": "머리 회전 · 이동 6 개 값."
+          },
+          {
+            "name": "리그 제어 값",
+            "what": "한 프레임에 257 개 숫자 — 기기로 가는 것은 영상이 아니라 이것이다."
+          },
+          {
+            "name": "초안 응답",
+            "what": "사용자가 말하는 동안 LLM 이 미리 만든 답과 그 동작."
+          }
+        ],
+        "invariants": [
+          "화면은 기기에서 정해진 규칙으로 그린다 — 해상도가 올라가도 서버 비용은 같다.",
+          "사용자가 말을 이어 가면 초안 응답과 동작은 버린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 말하는 동안 차례 판단이 후보 시점을 잡고 LLM 이 초안 답을 쓴다",
+            "why": "200ms 틈 안에 들어가려면 미리 시작해야 한다."
+          },
+          {
+            "step": "초안 음성을 TTS 로 만들고 표정 모델 · 머리 모델이 동작을 추론",
+            "why": "말과 동작을 같이 준비한다."
+          },
+          {
+            "step": "말이 이어지면 초안을 버리고 계속 듣는다",
+            "why": "끼어들지 않는다."
+          },
+          {
+            "step": "말이 끝나 차례가 확정되면(약 +0.3 초) 준비한 답과 동작을 보낸다",
+            "why": "첫 음성은 약 +0.5 초."
+          },
+          {
+            "step": "얼굴 경로: 이름으로 맞춘 매핑 · 입술 닫힘 · 깜빡임 · 시선 · 한계 처리로 리그에 옮긴다",
+            "why": "사람 얼굴 값을 생명체 얼굴로."
+          },
+          {
+            "step": "몸 경로: 머리 6 값에서 몸 전체를 만든다(다음 기능)",
+            "why": "몸 데이터가 없어서."
+          },
+          {
+            "step": "257 채널 60fps 를 기기로 보내 기기에서 렌더링",
+            "why": "영상 스트림 대신 숫자 수백 개."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "살아 있는 몸을 무엇으로 그릴까?",
+            "chosen": "리그 + 생성한 동작 값",
+            "alternatives": [
+              "영상 확산",
+              "신경 트윈(NeRF",
+              "3DGS)"
+            ],
+            "tradeoff": "리그에 없는 동작(새 옷, 그린 적 없는 모습)은 할 수 없다. 캐릭터를 사람이 미리 만들어 둬야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "어디서 렌더링할까?",
+            "chosen": "사용자 기기",
+            "alternatives": [
+              "서버에서 영상으로 인코딩해 전송"
+            ],
+            "tradeoff": "기기 성능에 화질이 묶이고 앱마다 렌더러를 맞춰야 한다. 대신 480p 든 4K 든 서버 비용은 같다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "캐릭터 모습은?",
+            "chosen": "Blender Studio 의 공개 캐릭터 Critter(CC BY 4.0)",
+            "alternatives": [
+              "실사 사람"
+            ],
+            "tradeoff": "생명체 몸에 맞는 모션 캡처 데이터가 없어 몸 동작을 따로 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "얼굴은 무엇이 움직이나?",
+            "chosen": "NVIDIA Audio2Face-3D(68 blendshape, 60fps)를 리그로 리타깃",
+            "alternatives": [
+              "얼굴 모델 직접 학습"
+            ],
+            "tradeoff": "사람 얼굴 기준이라 생명체 얼굴에 옮기는 매핑 · 이득 · 한계를 손으로 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "200ms 틈을 어떻게 맞출까?",
+            "chosen": "말이 끝나기 전에 답과 동작을 미리 만들고, 말이 이어지면 버린다",
+            "alternatives": [
+              "말이 끝난 뒤 생성 시작"
+            ],
+            "tradeoff": "버려지는 초안만큼 LLM · TTS · 동작 추론을 더 쓴다. 그림의 시간표도 이상적인 조건 기준이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 기기로 보낼까?",
+            "chosen": "프레임당 수백 개 숫자(257 채널)",
+            "alternatives": [
+              "영상 스트림"
+            ],
+            "tradeoff": "기기에 리그 자산과 렌더러가 있어야 해서 iOS 3D 월드처럼 지원하는 곳에서만 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              },
+              {
+                "title": "사용량 한도는 어떻게 되나요?",
+                "url": "https://pickle.com/help/credits/usage-credits",
+                "publisher": "Pickle 도움말",
+                "date": "",
+                "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NVIDIA Audio2Face-3D",
+            "role": "목소리 → 표정 68 채널",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "머리 자세 모델",
+            "role": "목소리 → 머리 6 채널",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "LLM · TTS(제공사 모델)",
+            "role": "초안 답과 음성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              },
+              {
+                "title": "개인정보 처리방침",
+                "url": "https://pickle.com/ko/privacy-policy",
+                "publisher": "Pickle, Inc.",
+                "date": "",
+                "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+              }
+            ]
+          },
+          {
+            "tech": "L40S GPU",
+            "role": "스트림당 0.1 장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "Blender Critter 리그",
+            "role": "기기 렌더링 자산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "body-physics-eval",
+          "via": "머리 자세 6 채널",
+          "contract": "머리 회전 · 이동 값을 넘기면 몸 전체 각도가 돌아온다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "ElevenLabs · xAI",
+          "via": "TTS 호출",
+          "contract": "피클이 말할 텍스트를 보내고 음성을 받는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "credential-enclave",
+          "via": "같은 에이전트",
+          "contract": "통화 중에 맡긴 일도 금고를 거친다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "말의 뜻에 맞는 몸짓",
+            "why_hard": "지금 몸은 자기 목소리만 듣는다. '이리 와' 하며 손짓하려면 말의 뜻을 알아야 하는데 동작 모델은 소리만 받는다.",
+            "current_best": "LLM 이 도구 호출로 몸을 지시하게 하겠다는 방향. 그 전까지는 뜻과 무관한 리듬 동작만 하고, 듣는 동작은 인과 확산 모델로 검증 중이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "목소리 하나가 257 개 숫자가 되기까지",
+          "question": "어떤 모델이 무엇을 만들고 무엇이 기기로 가나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  V[\"<b>캐릭터 목소리</b>\"] --> F[\"<b>Audio2Face-3D</b><br/>• 68 표정 채널<br/>• 60fps\"]:::list\n  V --> H[\"<b>머리 동작 모델</b><br/>• 6 자세 채널\"]:::list\n  F --> S[\"<b>동작 합성층</b><br/>• 얼굴 리타깃<br/>• 몸 물리\"]:::list\n  H --> S\n  S --> R[\"<b>257 리그 채널</b>\"]:::accent\n  R --> D[\"<b>기기 렌더링</b>\"]"
+        },
+        {
+          "title": "미리 만든 답의 상태",
+          "question": "초안은 언제 쓰이고 언제 버려지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 듣는중\n  듣는중 --> 초안생성: 차례 후보\n  초안생성 --> 듣는중: <b>말이 이어짐 → 버림</b>\n  초안생성 --> 확정: 말이 끝남(+0.3 초)\n  확정 --> 재생: 첫 음성 +0.5 초\n  재생 --> 듣는중"
+        },
+        {
+          "title": "초안이 틀렸을 때",
+          "question": "미리 만든 답이 쓸모없어지면 무엇을 잃나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  U[\"<b>사용자 말 계속</b>\"] --> X[\"<b>초안 폐기</b>\"]:::accent\n  X --> C[\"<b>버린 비용</b><br/>• LLM 토큰<br/>• TTS · 동작 추론\"]:::list\n  X -->|\"다시\"| L[\"<b>계속 듣기</b>\"]\n  L -->|\"새 차례 후보\"| D[\"<b>새 초안</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we make Critter act in real time",
+          "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+        }
+      ]
+    },
+    {
+      "key": "body-physics-eval",
+      "name": "몸은 머리를 따라간다 — 학습 없는 물리층과 블라인드 평가",
+      "short": "몸 물리 · 평가",
+      "domain": "말하는 몸 — Critter 의 실시간 연기",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "머리 동작은 사람 영상에서 옮겨 오지만 몸은 그렇지 않다. 사람 뼈대로 학습한 몸짓 모델은 귀와 꼬리를 모른다. 몸이 굳어 있으면 리그를 고른 이유가 사라진다.",
+        "metrics": [
+          {
+            "label": "블라인드 선호",
+            "value": "250 판단 중 리그 86.8%, 영상 확산 10.8%, 둘 다 아님 2.4%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "label": "평가 규모",
+            "value": "평가자 25 명 × 대화 10 쌍",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "label": "증폭",
+            "value": "머리 회전 3.5 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "머리 모델을 생명체에 얹었을 때",
+          "thought": "사람 대화 영상으로 배운 모델이라 가장 큰 회전이 6.5~8 도에 그쳤다. 연기해야 하는 생명체에게 그건 가만히 있는 것으로 읽혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "좋은 동작의 기준을 찾을 때",
+          "thought": "취향을 말로 정하면 끝없이 흔들린다. Critter 가 나온 영화의 머리 동작 약 100 개를 재서, 공격(attack) 구간 약 0.2 초와 가운데 두 프레임이 거리의 절반을 맡는 타이밍을 목표로 삼았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "평가를 설계할 때",
+          "thought": "확산 아바타는 사람 얼굴에 맞춰져 있어 생명체를 사진 한 장으로 움직이는 건 그 쪽에 불리하다. 그래도 지금 이 캐릭터를 띄울 수 있는 두 길을 출시된 그대로 비교한다고 단서를 달았다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "물리층",
+            "what": "학습 가중치가 0 인 계산층. 머리 자세를 받아 몸 각도를 만든다."
+          },
+          {
+            "name": "부위별 지연 · 이득",
+            "what": "가슴이 먼저, 꼬리가 마지막 — 관성이 뼈 사슬을 타고 내려간다."
+          },
+          {
+            "name": "영화 기준값",
+            "what": "원작 영화에서 잰 공격 구간 0.2 초와 가운데 프레임 비율."
+          },
+          {
+            "name": "쌍 비교 판단",
+            "what": "같은 에이전트 · 목소리 · 대화를 두 방식으로 돌린 영상 한 쌍에 대한 선택."
+          }
+        ],
+        "invariants": [
+          "몸은 머리를 지연 · 관성 · 무게로 따라갈 뿐 스스로 생성되지 않는다.",
+          "파라미터 변경은 자동 측정 검사를 통과해야 사람 비교로 간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "머리 6 값을 조건화하고 회전을 3.5 배 증폭",
+            "why": "사람 크기 동작은 생명체에게 정지로 읽힌다."
+          },
+          {
+            "step": "활성 a(t) 를 구해 부위별 지연 · 이득을 건다",
+            "why": "가슴 먼저, 꼬리 나중."
+          },
+          {
+            "step": "정지 마찰(stiction) 추적 · 형태 축 분배",
+            "why": "작은 떨림을 거르고 몸 전체에 나눈다."
+          },
+          {
+            "step": "각도 한계를 걸고 쿼터니언으로 합친다",
+            "why": "리그가 꺾이지 않게."
+          },
+          {
+            "step": "에이전트 루프로 파라미터를 바꾸고 영화 기준값 자동 검사",
+            "why": "사람이 볼 후보를 거른다."
+          },
+          {
+            "step": "사람이 두 동작을 보고 나은 쪽을 고른다",
+            "why": "취향이 들어오는 유일한 자리."
+          },
+          {
+            "step": "영상 확산 아바타와 블라인드 쌍 비교, 지연은 프레임 타임스탬프로 20 턴 중앙값",
+            "why": "출시된 대안과 같은 조건으로."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "몸 동작을 어떻게 만들까?",
+            "chosen": "머리 자세에서 물리층으로 유도(학습 없음)",
+            "alternatives": [
+              "사람 뼈대 몸짓 생성 모델",
+              "몸 모델 직접 학습"
+            ],
+            "tradeoff": "몸이 말의 뜻을 따르지 못하고 머리 리듬만 따른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "작은 머리 동작을 어떻게 살릴까?",
+            "chosen": "회전 3.5 배 증폭",
+            "alternatives": [
+              "원래 크기 유지"
+            ],
+            "tradeoff": "과장이 지나치면 모든 끄덕임이 연기처럼 보일 위험 — 한계 각도로 묶는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "부위 간 움직임은?",
+            "chosen": "부위별 지연 · 관성(가슴 → 꼬리)",
+            "alternatives": [
+              "전신 동시 회전"
+            ],
+            "tradeoff": "파라미터 수가 늘어 손으로 맞추기 어렵다 — 그래서 에이전트 루프로 튜닝한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "좋은 동작의 잣대는?",
+            "chosen": "원작 영화에서 잰 타이밍(공격 0.2 초)",
+            "alternatives": [
+              "평가자 감각만으로"
+            ],
+            "tradeoff": "영화 한 편의 스타일에 묶인다. 다른 캐릭터에는 다시 재야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "튜닝을 누가 하나?",
+            "chosen": "에이전트가 바꾸고 자동 검사, 마지막은 사람이 둘 중 고름",
+            "alternatives": [
+              "사람이 직접 파라미터 조정",
+              "완전 자동"
+            ],
+            "tradeoff": "사람 눈이 병목이고 한 사람의 취향이 들어간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "무엇과 견줄까?",
+            "chosen": "출시된 실시간 영상 확산 아바타를 공식 연동 기본 설정으로",
+            "alternatives": [
+              "자기 이전 버전과만 비교"
+            ],
+            "tradeoff": "확산 쪽에 불리한 조건(생명체 · 사진 한 장)이라는 단서를 달아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "question": "원가를 어떻게 비교할까?",
+            "chosen": "자기 GPU 원가($0.003/분) 대 남의 소매가($0.10~0.37/분)",
+            "alternatives": [
+              "원가 대 원가"
+            ],
+            "tradeoff": "이윤이 섞인 비교라는 한계를 회사가 직접 밝혔다 — 두 자릿수 차이는 구조에서 온다고 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "물리층(가중치 0)",
+            "role": "머리 → 몸 각도",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "쿼터니언 합성 · 각도 한계",
+            "role": "리그 안정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "에이전트 튜닝 루프",
+            "role": "파라미터 탐색 + 자동 검사",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          },
+          {
+            "tech": "블라인드 쌍 비교",
+            "role": "살아 있음 · 자연스러움 판정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "voice-to-rig",
+          "via": "머리 자세 6 채널 → 몸 각도",
+          "contract": "머리 값을 받아 몸 · 꼬리 각도를 257 채널에 더한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "사람이 아닌 몸의 동작 데이터",
+            "why_hard": "몸짓 모델은 사람 뼈대 데이터로만 학습된다. 귀 · 꼬리가 있는 몸의 대화 동작은 모아 둔 데이터가 없고, 모으려면 애니메이터의 손이 든다.",
+            "current_best": "머리 리듬에서 물리로 유도한다. 대가로 몸짓이 말의 뜻과 무관하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we make Critter act in real time",
+                "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+                "publisher": "Pickle Research",
+                "date": "",
+                "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "6 개 값이 몸이 되는 길",
+          "question": "머리 자세가 어떻게 꼬리까지 가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  H[\"<b>머리 6 값</b>\"] --> A[\"<b>증폭 3.5 배</b>\"]\n  A --> T[\"<b>활성 a(t)</b>\"]\n  T --> P[\"<b>부위별 지연</b><br/>• 가슴 먼저<br/>• 꼬리 마지막\"]:::list\n  P --> L[\"<b>각도 한계 · 쿼터니언</b>\"]:::accent\n  L --> R[\"<b>몸 리그 값</b>\"]"
+        },
+        {
+          "title": "튜닝 루프",
+          "question": "파라미터 하나가 운영에 들어가기까지 무엇을 통과하나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  C[\"<b>에이전트가 파라미터 변경</b>\"] --> AUTO{\"영화 기준 자동 검사\"}\n  AUTO -->|\"불합격\"| C\n  AUTO -->|\"합격\"| HUM[\"<b>사람이 두 동작 비교</b>\"]:::accent\n  HUM -->|\"이전이 나음\"| C\n  HUM -->|\"새 것이 나음\"| ADOPT[\"<b>채택</b>\"]"
+        },
+        {
+          "title": "몸이 엉뚱하게 움직일 때",
+          "question": "증폭 · 물리가 어긋나면 어디서 멈추나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>머리 모델 잡음 · 큰 회전</b>\"] --> S[\"<b>정지 마찰 추적</b>\"]\n  S -->|\"작은 떨림\"| DROP[\"<b>무시</b>\"]\n  S -->|\"큰 동작\"| LIM[\"<b>각도 한계</b>\"]:::accent\n  LIM --> OK[\"<b>꺾이지 않는 몸</b>\"]\n  M[\"<b>뜻과 어긋난 몸짓</b>\"] -->|\"지금은 못 막음\"| OPEN[\"<b>LLM 도구 호출로 지시(계획)</b>\"]:::quiet"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we make Critter act in real time",
+          "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+          "publisher": "Pickle Research",
+          "date": "",
+          "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+        }
+      ]
+    }
+  ],
+  "eras": [],
+  "open_questions": [
+    "어떤 일에 어느 LLM(Google · OpenAI · Anthropic · xAI)을 쓰는지, 회사 서버에서 도는 모델이 무엇인지 공개되지 않았다.",
+    "머리 동작 모델을 직접 학습했는지 공개 모델을 썼는지 글에 나오지 않는다.",
+    "한국 밖 요금과 피클 플러스의 옛 가격을 찾지 못했다.",
+    "티켓 매출 · 사용자 수 같은 숫자는 공개되지 않았다.",
+    "두 연구 글의 발행일이 페이지에 나오지 않는다(Critter 글은 2026 년 7 월 기준 가격을 쓴다).",
+    "이용자 · 매출 규모, 투자 정보는 이번에 확인하지 않았다(웹 검색 제한)."
+  ],
+  "sources": [
+    {
+      "title": "How your Pickle protects your privacy",
+      "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+      "publisher": "Pickle Research",
+      "date": "",
+      "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+    },
+    {
+      "title": "How we make Critter act in real time",
+      "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+      "publisher": "Pickle Research",
+      "date": "",
+      "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+    },
+    {
+      "title": "pickle-com/credential-enclave",
+      "url": "https://github.com/pickle-com/credential-enclave",
+      "publisher": "GitHub(Pickle)",
+      "date": "",
+      "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+    },
+    {
+      "title": "피클에서의 개인정보 보호",
+      "url": "https://pickle.com/privacy",
+      "publisher": "Pickle",
+      "date": "",
+      "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+    },
+    {
+      "title": "초기화 티켓 쓰기",
+      "url": "https://pickle.com/help/credits/reset-tickets",
+      "publisher": "Pickle 도움말",
+      "date": "",
+      "summary": "전체 초기화 티켓 5,900 원, 절반 초기화 티켓 3,500 원. 온보딩 1 장, 친구 3 명 달성 3 장. 기한 없음, 대신 거는 전화 횟수도 같은 비율로 되돌린다."
+    },
+    {
+      "title": "요금제 확인하기",
+      "url": "https://pickle.com/help/credits/plans",
+      "publisher": "Pickle 도움말",
+      "date": "",
+      "summary": "한국은 모든 계정 무료, 하루 사용량 한도는 새벽 4 시 초기화. 피클 플러스는 판매를 멈췄고 구독자에게 초기화 티켓 30 장을 줬다."
+    },
+    {
+      "title": "사용량 한도는 어떻게 되나요?",
+      "url": "https://pickle.com/help/credits/usage-credits",
+      "publisher": "Pickle 도움말",
+      "date": "",
+      "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+    },
+    {
+      "title": "피클에게 일 맡기기",
+      "url": "https://pickle.com/help/tasks/delegate",
+      "publisher": "Pickle 도움말",
+      "date": "",
+      "summary": "실제 브라우저로 사람처럼 웹에서 일하고, 웹으로 안 되면 전화를 건다. 필요한 조건만 묻고, 진행 전에 카드로 확인한다. 앱을 닫아도 일은 계속된다."
+    },
+    {
+      "title": "개인정보 처리방침",
+      "url": "https://pickle.com/ko/privacy-policy",
+      "publisher": "Pickle, Inc.",
+      "date": "",
+      "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+    },
+    {
+      "title": "커넥터 등록",
+      "url": "https://pickle.com/connectors",
+      "publisher": "Pickle",
+      "date": "",
+      "summary": "내 서비스를 피클에 연결 — 브라우저 연동(개발 없음) 또는 MCP 서버 + OAuth. 지금은 등록 신청 · 심사 · 등록에 비용을 받지 않는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "말은 Google · OpenAI · Anthropic · xAI 모델을 빌리고, 목소리 · 귀는 ElevenLabs · Soniox · Deepgram 에 맡긴다. 직접 만든 것은 자격 증명 금고와 캐릭터의 몸(Audio2Face-3D 위의 리타깃 · 물리층)이다 — 빌린 머리에 자기 손발.",
+    "agent": {
+      "type": "개인 AI 에이전트 — 채팅 · 통화로 일을 받아 자기 클라우드 브라우저 · 전화 · 연결 앱으로 대신 처리",
+      "loop": "요청 → 꼭 필요한 조건만 묻기 → 확인 카드 → 브라우저 · 전화 · 앱 도구 실행(비밀 값은 금고가 채움) → 금액 · 조건이 바뀌면 다시 묻기 → 결과와 확인 화면 보고. 앱을 닫아도 일은 이어진다.",
+      "harness": "자체로 보이지만 구조는 공개되지 않았다. 웹 작업은 Kernel 클라우드 브라우저(미국) 또는 지역 브라우저 서버, 통화 전송은 LiveKit.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "피클에게 일 맡기기",
+          "url": "https://pickle.com/help/tasks/delegate",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "실제 브라우저로 사람처럼 웹에서 일하고, 웹으로 안 되면 전화를 건다. 필요한 조건만 묻고, 진행 전에 카드로 확인한다. 앱을 닫아도 일은 계속된다."
+        },
+        {
+          "title": "결제 전에 어떻게 확인하나요?",
+          "url": "https://pickle.com/help/tasks/confirm-before-payment",
+          "publisher": "Pickle 도움말",
+          "date": "",
+          "summary": "동의한 상품 · 금액 안에서만 결제, 금액이 늘면 늘어난 몫을 보여 주고 다시 묻는다. 화면이 끊기면 다시 결제하지 않고 먼저 확인, 같은 오류로 두 번 실패하면 멈춘다."
+        },
+        {
+          "title": "개인정보 처리방침",
+          "url": "https://pickle.com/ko/privacy-policy",
+          "publisher": "Pickle, Inc.",
+          "date": "",
+          "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "언어 모델(이름 비공개)",
+        "role": "대화 · 판단 · 도구 선택",
+        "origin": "처리방침상 AI 제공자 — 어떤 일에 어느 모델인지는 밝히지 않았다",
+        "kind": "external",
+        "provider": "Google · OpenAI · Anthropic · xAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "개인정보 처리방침",
+            "url": "https://pickle.com/ko/privacy-policy",
+            "publisher": "Pickle, Inc.",
+            "date": "",
+            "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+          }
+        ]
+      },
+      {
+        "name": "호스팅 제공자 위의 모델(이름 비공개)",
+        "role": "일부 응답 생성",
+        "origin": "Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter 가 회사를 위해 호스팅. 일부 모델은 회사 서버에서 돈다고만 밝혔다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "개인정보 처리방침",
+            "url": "https://pickle.com/ko/privacy-policy",
+            "publisher": "Pickle, Inc.",
+            "date": "",
+            "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+          }
+        ]
+      },
+      {
+        "name": "음성 인식",
+        "role": "통화 · 음성 입력을 글로",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "Soniox · Deepgram",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "개인정보 처리방침",
+            "url": "https://pickle.com/ko/privacy-policy",
+            "publisher": "Pickle, Inc.",
+            "date": "",
+            "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+          }
+        ]
+      },
+      {
+        "name": "음성 합성",
+        "role": "피클의 목소리",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "ElevenLabs · xAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "개인정보 처리방침",
+            "url": "https://pickle.com/ko/privacy-policy",
+            "publisher": "Pickle, Inc.",
+            "date": "",
+            "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+          }
+        ]
+      },
+      {
+        "name": "Audio2Face-3D",
+        "role": "목소리 → 표정 68 채널",
+        "origin": "NVIDIA 모델을 자기 GPU 에서 돌린다",
+        "kind": "external",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        ]
+      },
+      {
+        "name": "머리 동작 모델",
+        "role": "목소리 → 머리 자세 6 채널",
+        "origin": "사람 대화 영상으로 학습된 모델 — 직접 학습했는지는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        ]
+      },
+      {
+        "name": "몸 물리층",
+        "role": "머리 → 몸 · 꼬리",
+        "origin": "자체 설계, 학습 가중치 0",
+        "kind": "own",
+        "provider": "Pickle",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we make Critter act in real time",
+            "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+            "publisher": "Pickle Research",
+            "date": "",
+            "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM API 하나로 '조건 묻기 → 확인 카드 → 도구' 루프를 짠다",
+      "웹 작업은 Playwright 나 클라우드 브라우저, 비밀 값은 모델에게 주지 말고 칸 지시만 받는다",
+      "토큰은 별도 격리 프록시에서만 쓰고 쓰기 전에 기록",
+      "결제는 Stripe Link 같은 1 회용 카드로 위임",
+      "캐릭터는 영상 생성 대신 리그 값을 보내 기기에서 그린다"
+    ],
+    "process": {
+      "summary": "금고 코드는 공개 저장소에 먼저 올리고 → 태그 빌드 측정값을 공개 원장에 서명하고 → 운영자 서명으로 배포를 승인하고 → 기기가 확인한 금고에만 키를 맡긴다. 캐릭터 동작은 에이전트가 바꾸고 자동 검사를 거쳐 사람이 고른 뒤 블라인드 평가로 견준다.",
+      "kind": "앱 회사(모델은 빌려 쓴다)",
+      "steps": [
+        {
+          "name": "공개 먼저",
+          "what": "사용자 키를 다루는 프로그램을 바꾸려면 새 프로그램을 저장소에 먼저 공개한다",
+          "gate": "태그 커밋",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "pickle-com/credential-enclave",
+              "url": "https://github.com/pickle-com/credential-enclave",
+              "publisher": "GitHub(Pickle)",
+              "date": "",
+              "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+            }
+          ]
+        },
+        {
+          "name": "측정값 서명",
+          "what": "태그 푸시가 시작한 워크플로가 빌드 측정값을 Sigstore Rekor 에 서명해 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "pickle-com/credential-enclave",
+              "url": "https://github.com/pickle-com/credential-enclave",
+              "publisher": "GitHub(Pickle)",
+              "date": "",
+              "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+            },
+            {
+              "title": "피클에서의 개인정보 보호",
+              "url": "https://pickle.com/privacy",
+              "publisher": "Pickle",
+              "date": "",
+              "summary": "보안 소개 페이지 — 기기에서 만든 키로 암호화, 금고 · 브라우저 · 파일 작업 공간을 서로 떼어 둔다, 공개 코드와 실행 중인 금고의 측정값을 누구나 대조할 수 있다."
+            }
+          ]
+        },
+        {
+          "name": "배포 승인",
+          "what": "운영자 서명이 그 릴리스를 그 환경에 승인한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "pickle-com/credential-enclave",
+              "url": "https://github.com/pickle-com/credential-enclave",
+              "publisher": "GitHub(Pickle)",
+              "date": "",
+              "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+            }
+          ]
+        },
+        {
+          "name": "기기 검증",
+          "what": "앱이 AWS 증명서 · 원장 · 승인을 확인한 노드에만 기한부 키를 맡긴다",
+          "gate": "측정값 일치",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "pickle-com/credential-enclave",
+              "url": "https://github.com/pickle-com/credential-enclave",
+              "publisher": "GitHub(Pickle)",
+              "date": "",
+              "summary": "금고 공개 소스. 운영자(회사 전원)를 방어 대상으로 두고, 태그 커밋 빌드 측정값을 Rekor 공개 원장 · AWS 증명서로 기기가 확인한 뒤에만 사용자 키를 맡긴다. 쓰기 전 기록은 S3 Object Lock."
+            },
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            }
+          ]
+        },
+        {
+          "name": "동작 튜닝",
+          "what": "에이전트 루프가 파라미터를 바꾸고 영화 기준 자동 검사, 사람이 둘 중 고른다",
+          "gate": "자동 검사 + 사람 선택",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        },
+        {
+          "name": "블라인드 평가",
+          "what": "같은 에이전트 · 목소리 · 대화로 출시된 대안과 쌍 비교(25 명 × 10 대화)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 배포 승인 서명과 동작의 취향(둘 중 고르기)을 맡고, 에이전트가 파라미터 탐색과 자동 검사를 한다."
+    },
+    "money": {
+      "unit": "하루 사용량 한도(무료) + 한도 초기화 티켓",
+      "price": [
+        {
+          "text": "한국은 전 계정 무료, 하루 한도 새벽 4 시 초기화",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "요금제 확인하기",
+              "url": "https://pickle.com/help/credits/plans",
+              "publisher": "Pickle 도움말",
+              "date": "",
+              "summary": "한국은 모든 계정 무료, 하루 사용량 한도는 새벽 4 시 초기화. 피클 플러스는 판매를 멈췄고 구독자에게 초기화 티켓 30 장을 줬다."
+            },
+            {
+              "title": "사용량 한도는 어떻게 되나요?",
+              "url": "https://pickle.com/help/credits/usage-credits",
+              "publisher": "Pickle 도움말",
+              "date": "",
+              "summary": "답 · 기본 채팅 통화 · 맡긴 일 · 예약 작업이 한도를 쓴다. 3D 월드 통화 대화와 아침 루틴은 쓰지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "전체 초기화 티켓 5,900 원 · 절반 초기화 티켓 3,500 원(기한 없음)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "초기화 티켓 쓰기",
+              "url": "https://pickle.com/help/credits/reset-tickets",
+              "publisher": "Pickle 도움말",
+              "date": "",
+              "summary": "전체 초기화 티켓 5,900 원, 절반 초기화 티켓 3,500 원. 온보딩 1 장, 친구 3 명 달성 3 장. 기한 없음, 대신 거는 전화 횟수도 같은 비율로 되돌린다."
+            }
+          ]
+        },
+        {
+          "text": "커넥터 등록 · 심사는 지금 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "커넥터 등록",
+              "url": "https://pickle.com/connectors",
+              "publisher": "Pickle",
+              "date": "",
+              "summary": "내 서비스를 피클에 연결 — 브라우저 연동(개발 없음) 또는 MCP 서버 + OAuth. 지금은 등록 신청 · 심사 · 등록에 비용을 받지 않는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "응답마다 외부 LLM 토큰(Google · OpenAI · Anthropic · xAI)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "개인정보 처리방침",
+              "url": "https://pickle.com/ko/privacy-policy",
+              "publisher": "Pickle, Inc.",
+              "date": "",
+              "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+            }
+          ]
+        },
+        {
+          "text": "음성 인식 · 합성 · 잡음 제거 · 전화 회선",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "개인정보 처리방침",
+              "url": "https://pickle.com/ko/privacy-policy",
+              "publisher": "Pickle, Inc.",
+              "date": "",
+              "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+            }
+          ]
+        },
+        {
+          "text": "사용자별 클라우드 브라우저(Kernel 등)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "개인정보 처리방침",
+              "url": "https://pickle.com/ko/privacy-policy",
+              "publisher": "Pickle, Inc.",
+              "date": "",
+              "summary": "AI 제공자는 Google · OpenAI · Anthropic · xAI 와 모델을 호스팅하는 Azure · Baseten · Cerebras · CoreWeave · Fireworks AI · LiveKit · OpenRouter. 음성 인식 Soniox · Deepgram, 음성 합성 ElevenLabs · xAI, 클라우드 브라우저 Kernel, 결제 Stripe. 일부 모델은 회사 서버에서 돈다."
+            },
+            {
+              "title": "How your Pickle protects your privacy",
+              "url": "https://pickle.com/how-your-pickle-protects-your-privacy",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "토큰은 AWS Nitro 금고(Credential Enclave) 안에서만 쓰고, 원본 키는 iPhone 에, 쓰기 전에 기록을 남기며(365 일 삭제 불가), 브라우저 입력값은 가리고, 결제는 Stripe Link 1 회용 카드. 클론은 읽기 · 대화 도구만 갖는다."
+            }
+          ]
+        },
+        {
+          "text": "Critter 몸 GPU — 스트림당 L40S 0.1 장, 분당 약 $0.003",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        },
+        {
+          "text": "금고 노드와 1 년치 쓰기 전 기록 저장",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "무료 사용자의 원가를 하루 한도로 묶고, 한도를 넘게 쓰려는 사람에게만 티켓을 판다. 원가가 대부분 남의 모델 토큰이라 한도 크기가 곧 손익선이다. 캐릭터 몸은 원가가 거의 없어 3D 월드 통화 대화를 한도 밖에 둘 수 있었던 것으로 보인다.",
+      "calc": [
+        {
+          "text": "절반 티켓 두 장(7,000 원)보다 전체 티켓 한 장(5,900 원)이 1,100 원 싸다 — 50% 당 2,950 원 대 3,500 원",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "초기화 티켓 쓰기",
+              "url": "https://pickle.com/help/credits/reset-tickets",
+              "publisher": "Pickle 도움말",
+              "date": "",
+              "summary": "전체 초기화 티켓 5,900 원, 절반 초기화 티켓 3,500 원. 온보딩 1 장, 친구 3 명 달성 3 장. 기한 없음, 대신 거는 전화 횟수도 같은 비율로 되돌린다."
+            }
+          ]
+        },
+        {
+          "text": "Critter 몸 1 시간 = 60 분 × $0.003 = 약 $0.18. 같은 1 시간을 영상 확산 스트림 소매가($0.16~0.22/분)로 사면 $9.6~13.2",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we make Critter act in real time",
+              "url": "https://pickle.com/how-we-make-critter-act-in-real-time",
+              "publisher": "Pickle Research",
+              "date": "",
+              "summary": "Blender Studio 의 Critter 를 실시간 대화 캐릭터로 — 픽셀 대신 리그 값을 만든다. 얼굴은 Audio2Face-3D(68 채널 60fps), 머리는 6 채널 자세 모델, 몸은 학습 없는 물리층. 말이 끝나기 전에 답과 동작을 미리 만든다. 블라인드 평가 86.8% 가 리그를 골랐고, 원가는 분당 약 $0.003."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "남의 LLM 을 쓰면 무제한 정액보다 '하루 한도 + 되돌리기 상품'이 원가를 묶기 쉽다",
+        "되돌리는 상품은 작은 단위를 비싸게(절반 3,500 원) 두어 큰 단위로 유도한다",
+        "원가가 거의 없는 기능(리그 몸)은 한도 밖에 두어 머무는 시간을 늘린다"
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "prisma.io",
   "one_liner": "타입스크립트에서 데이터베이스를 다루는 계층을 만드는 회사 — 오년 된 러스트 엔진을 스스로 걷어냈다",
   "business_model": "ORM 자체는 공짜이고 앞으로도 늘 그럴 것이라고 적는다. 파는 것은 그 옆의 관리형 서비스다 — 질의 하나를 연산 하나로 세는 Prisma Postgres, 요청·메모리(GB·시간 0.006달러)·CPU(활성 vCPU·시간 0.064달러)로 받는 Compute, 전역 캐시 Accelerate. 요금제는 무료·월 10달러·49달러·129달러·맞춤이고 **좌석당 과금이 없다.**\n\n**공짜로 까는 것이 파는 것의 입구**라 그 계층이 어디서 도느냐가 곧 사업의 범위가 된다 — 서버리스와 엣지에서 안 돌면 그만큼 팔 자리도 준다(재구성).\n\n이 엔진에 오픈소스를 깔고 관리형을 파는 회사가 여럿인데(클릭하우스·그라파나·오스제드) 여기는 **판매 대상이 데이터베이스가 아니라 그 앞의 계층**이라는 점이 다르다.",
@@ -94,7 +94,67 @@
       ],
       "features": [
         "rust-to-typescript-query-compiler"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/prisma/rust-engine-arch.png",
+          "caption": "**전: 러스트 질의 엔진** — Prisma Client 가 별도 바이너리 엔진에 질의를 넘기고 엔진이 DB 와 말한다",
+          "source": {
+            "title": "From Rust to TypeScript: A New Chapter for Prisma ORM",
+            "url": "https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm",
+            "publisher": "Prisma",
+            "date": "2025-01-30",
+            "summary": "존 해럴이 2025년 1월 30일에 쓴 글로, 오년 된 러스트 질의 엔진을 걷어내는 이유를 적는다. 처음 러스트를 고른 이유는 되도록 여러 언어를 위한 ORM 을 만들고 싶었고, 성능과 시스템 수준 접근이 그 목적에 자연스러웠기 때문이다. 그런데 문제가 쌓였다. 패키지 크기가 약 14MB(gzip 7MB)여서 서버리스 환경의 콜드 스타트에 부담이었고, 러스트와 자바스크립트 사이를 오갈 때마다 데이터를 옮겨 담는 값이 특히 큰 질의에서 크게 붙었으며, 러스트와 타입스크립트를 둘 다 아는 사람이 필요하다는 기술 장벽과 운영체제·OpenSSL 버전마다 따로 바이너리를 내야 하는 배포 부담이 있었다. 게다가 요즘 자바스크립트 런타임과 서버리스·엣지 환경은 큰 러스트 바이너리와 늘 맞지는 않는다. 새 구조는 질의 컴파일러다 — WASM 이 질의 계획을 만들고 실행은 전부 타입스크립트에서 하며, 네이티브 바이너리 의존이 사라져 클라우드플레어 워커스·데노·번·버셀 엣지에서 돈다. 결과로 패키지가 약 1.6MB(gzip 600KB)로 85~90% 줄었고, 레코드 2만 5천 건을 읽는 findMany 가 185밀리초에서 55밀리초로 3.4배 빨라졌다. 물린 대안은 이 글에 없고, 큰 전환이라 매끄럽게 넘어가는 일이 필요하다고만 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/prisma/driver-adapter-arch.png",
+          "caption": "**드라이버 어댑터** — 엔진은 SQL 만 만들고 실제 연결은 JS 드라이버가 맡는다",
+          "source": {
+            "title": "From Rust to TypeScript: A New Chapter for Prisma ORM",
+            "url": "https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm",
+            "publisher": "Prisma",
+            "date": "2025-01-30",
+            "summary": "존 해럴이 2025년 1월 30일에 쓴 글로, 오년 된 러스트 질의 엔진을 걷어내는 이유를 적는다. 처음 러스트를 고른 이유는 되도록 여러 언어를 위한 ORM 을 만들고 싶었고, 성능과 시스템 수준 접근이 그 목적에 자연스러웠기 때문이다. 그런데 문제가 쌓였다. 패키지 크기가 약 14MB(gzip 7MB)여서 서버리스 환경의 콜드 스타트에 부담이었고, 러스트와 자바스크립트 사이를 오갈 때마다 데이터를 옮겨 담는 값이 특히 큰 질의에서 크게 붙었으며, 러스트와 타입스크립트를 둘 다 아는 사람이 필요하다는 기술 장벽과 운영체제·OpenSSL 버전마다 따로 바이너리를 내야 하는 배포 부담이 있었다. 게다가 요즘 자바스크립트 런타임과 서버리스·엣지 환경은 큰 러스트 바이너리와 늘 맞지는 않는다. 새 구조는 질의 컴파일러다 — WASM 이 질의 계획을 만들고 실행은 전부 타입스크립트에서 하며, 네이티브 바이너리 의존이 사라져 클라우드플레어 워커스·데노·번·버셀 엣지에서 돈다. 결과로 패키지가 약 1.6MB(gzip 600KB)로 85~90% 줄었고, 레코드 2만 5천 건을 읽는 findMany 가 185밀리초에서 55밀리초로 3.4배 빨라졌다. 물린 대안은 이 글에 없고, 큰 전환이라 매끄럽게 넘어가는 일이 필요하다고만 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/prisma/query-compiler-arch.webp",
+          "caption": "**후: 질의 컴파일러** — 컴파일러가 질의 계획을 만들고 클라이언트가 드라이버 어댑터로 실행한다",
+          "source": {
+            "title": "From Rust to TypeScript: A New Chapter for Prisma ORM",
+            "url": "https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm",
+            "publisher": "Prisma",
+            "date": "2025-01-30",
+            "summary": "존 해럴이 2025년 1월 30일에 쓴 글로, 오년 된 러스트 질의 엔진을 걷어내는 이유를 적는다. 처음 러스트를 고른 이유는 되도록 여러 언어를 위한 ORM 을 만들고 싶었고, 성능과 시스템 수준 접근이 그 목적에 자연스러웠기 때문이다. 그런데 문제가 쌓였다. 패키지 크기가 약 14MB(gzip 7MB)여서 서버리스 환경의 콜드 스타트에 부담이었고, 러스트와 자바스크립트 사이를 오갈 때마다 데이터를 옮겨 담는 값이 특히 큰 질의에서 크게 붙었으며, 러스트와 타입스크립트를 둘 다 아는 사람이 필요하다는 기술 장벽과 운영체제·OpenSSL 버전마다 따로 바이너리를 내야 하는 배포 부담이 있었다. 게다가 요즘 자바스크립트 런타임과 서버리스·엣지 환경은 큰 러스트 바이너리와 늘 맞지는 않는다. 새 구조는 질의 컴파일러다 — WASM 이 질의 계획을 만들고 실행은 전부 타입스크립트에서 하며, 네이티브 바이너리 의존이 사라져 클라우드플레어 워커스·데노·번·버셀 엣지에서 돈다. 결과로 패키지가 약 1.6MB(gzip 600KB)로 85~90% 줄었고, 레코드 2만 5천 건을 읽는 findMany 가 185밀리초에서 55밀리초로 3.4배 빨라졌다. 물린 대안은 이 글에 없고, 큰 전환이라 매끄럽게 넘어가는 일이 필요하다고만 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "스키마 파일에서 TypeScript 타입을 생성한다",
+          "findMany 같은 질의 객체를 SQL 과 파라미터로 바꾸는 계획기(순수 TS)",
+          "pg · Neon serverless 드라이버를 꽂는 어댑터 인터페이스",
+          "결과 행을 중첩 객체로 매핑"
+        ],
+        "needs": [
+          "TypeScript",
+          "PostgreSQL",
+          "node-postgres · @neondatabase/serverless",
+          "(선택) Rust → WASM"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "국산 TypeScript ORM·질의 계획기를 찾지 못했다. 국내 기술블로그에는 TypeORM·Prisma를 쓰는 글(직방의 TypeORM QueryBuilder)만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "계획기를 WASM 으로 할지 TS 로 할지",
+          "관계 질의를 JOIN 으로 할지 여러 질의로 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "어디서든 도는 데이터 계층을 만든다",
@@ -146,7 +206,34 @@
       ],
       "features": [
         "edge-connection-and-cache"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Cloudflare Workers 에서 HTTP 기반 Postgres 드라이버로 질의",
+          "연결 풀 프록시(PgBouncer 등)를 DB 앞에 둔다",
+          "질의 결과를 KV 에 TTL · SWR 로 캐시",
+          "질의 수를 세어 연산 단위 과금 초안"
+        ],
+        "needs": [
+          "Cloudflare Workers",
+          "PostgreSQL",
+          "PgBouncer",
+          "Workers KV"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드가 완전관리형 서버리스 DB를 출시했다(지디넷코리아). 엣지 런타임에서 HTTP 드라이버·풀 프록시·KV 캐시로 데이터 계층을 묶는 국내 서비스는 찾지 못했다.",
+          "examples": [
+            "네이버클라우드"
+          ]
+        },
+        "decide": [
+          "캐시 키와 무효화 규칙",
+          "무료 한도"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1181,6 +1268,294 @@
       "url": "https://www.prisma.io/docs/accelerate",
       "publisher": "Prisma",
       "summary": "엣지·서버리스에서 데이터베이스에 붙는 문제를 다루는 제품 문서다. 연결 고갈이 실제로 나는 고장이라고 못 박고, 15개 넘는 지역에 걸친 전역 연결 풀을 대신 관리한다고 적는다. 캐시는 300곳 넘는 지점에서 답해 레디스나 멤캐시드를 따로 두지 않아도 된다고 밝힌다. 쓰는 법은 간단하다 — 아무 질의에나 cacheStrategy 를 붙이면 TTL 이나 stale-while-revalidate 로 엣지에서 결과를 캐시한다(예로 든 것이 TTL 60초에 SWR 10초 창이다). 다만 질의 크기·타임아웃·응답 크기·요금제별 제한 같은 한도 숫자는 이 문서에 없고 대가도 따로 적지 않는다. 중요한 제약이 둘 있다 — 질의 캐싱은 Prisma Postgres 에서는 지원하지 않으며 당장의 계획에도 없다고 적고, 독립 제품으로서의 Accelerate 는 2026년 12월 1일에 접는다는 공지가 붙어 있다."
+    },
+    {
+      "title": "Prisma MCP Server",
+      "url": "https://www.prisma.io/mcp",
+      "publisher": "Prisma",
+      "date": "2026-12-23",
+      "summary": "Prisma MCP 서버로 AI 도구에서 Prisma Postgres 데이터베이스 · Prisma Compute 배포 · 오브젝트 스토리지를 다룬다 — 질의 실행, 앱 로그 확인, 배포 관리를 대화로 한다."
+    },
+    {
+      "title": "Prisma with AI coding tools",
+      "url": "https://www.prisma.io/docs/ai",
+      "publisher": "Prisma",
+      "date": "2026-12-23",
+      "summary": "Cursor · Grok Bot · Codex · Windsurf · GitHub Copilot · ChatGPT 연동 안내. Prisma ORM 8 패키지에는 버전에 맞춘 에이전트용 스킬이 들어 있어 prisma skills sync 로 맞춘다. MCP 서버(mcp.prisma.io/mcp)는 데이터베이스 생성 · SQL 실행 · 자동 백업 복원 · 오브젝트 스토리지 · Compute 배포 · 앱 로그 · 환경 변수를 다룬다. 문서 검색용 공개 검색 엔드포인트도 둔다."
+    },
+    {
+      "title": "2026 in review: The year \"Claude dropped my database\"",
+      "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+      "publisher": "Prisma",
+      "date": "2026-12-18",
+      "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+    },
+    {
+      "title": "One ChatGPT Plugin To Deploy It All",
+      "url": "https://www.prisma.io/blog/one-chatgpt-plugin-to-deploy-it-all",
+      "publisher": "Prisma",
+      "date": "2026-11-03",
+      "summary": "ChatGPT 용 공식 Prisma 플러그인 출시. ChatGPT 와 Codex 를 Prisma ORM · Prisma Postgres · Prisma Compute 에 이어 프롬프트 하나로 앱을 만들고 DB 를 세우고 배포한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "러스트 엔진을 걷어낸 TypeScript 질의 컴파일러",
+    "what": "ORM 은 공짜이고 돈은 그 옆의 관리형 Postgres · 컴퓨트 · 캐시에서 난다. 공짜 ORM 이 서버리스와 엣지에서 돌아야 그 자리에서 Prisma Postgres 를 팔 수 있으므로, 큰 네이티브 바이너리를 없앤 질의 컴파일러가 매출의 입구다.",
+    "domain": "질의를 어디서 만들지 정한다",
+    "proof": [
+      {
+        "text": "패키지가 **약 1.6MB(gzip 600KB)로 85~90% 줄고**, 2만 5천 건 findMany 가 **185ms → 55ms(3.4 배)**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Rust to TypeScript: A New Chapter for Prisma ORM",
+            "url": "https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm",
+            "publisher": "Prisma",
+            "date": "2025-01-30",
+            "summary": "존 해럴이 2025년 1월 30일에 쓴 글로, 오년 된 러스트 질의 엔진을 걷어내는 이유를 적는다. 처음 러스트를 고른 이유는 되도록 여러 언어를 위한 ORM 을 만들고 싶었고, 성능과 시스템 수준 접근이 그 목적에 자연스러웠기 때문이다. 그런데 문제가 쌓였다. 패키지 크기가 약 14MB(gzip 7MB)여서 서버리스 환경의 콜드 스타트에 부담이었고, 러스트와 자바스크립트 사이를 오갈 때마다 데이터를 옮겨 담는 값이 특히 큰 질의에서 크게 붙었으며, 러스트와 타입스크립트를 둘 다 아는 사람이 필요하다는 기술 장벽과 운영체제·OpenSSL 버전마다 따로 바이너리를 내야 하는 배포 부담이 있었다. 게다가 요즘 자바스크립트 런타임과 서버리스·엣지 환경은 큰 러스트 바이너리와 늘 맞지는 않는다. 새 구조는 질의 컴파일러다 — WASM 이 질의 계획을 만들고 실행은 전부 타입스크립트에서 하며, 네이티브 바이너리 의존이 사라져 클라우드플레어 워커스·데노·번·버셀 엣지에서 돈다. 결과로 패키지가 약 1.6MB(gzip 600KB)로 85~90% 줄었고, 레코드 2만 5천 건을 읽는 findMany 가 185밀리초에서 55밀리초로 3.4배 빨라졌다. 물린 대안은 이 글에 없고, 큰 전환이라 매끄럽게 넘어가는 일이 필요하다고만 적는다."
+          }
+        ]
+      },
+      {
+        "text": "컴파일러 전환 뒤 클라우드플레어 워커스 · 데노 · 번 · 버셀 엣지에서 돈다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Rust to TypeScript: A New Chapter for Prisma ORM",
+            "url": "https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm",
+            "publisher": "Prisma",
+            "date": "2025-01-30",
+            "summary": "존 해럴이 2025년 1월 30일에 쓴 글로, 오년 된 러스트 질의 엔진을 걷어내는 이유를 적는다. 처음 러스트를 고른 이유는 되도록 여러 언어를 위한 ORM 을 만들고 싶었고, 성능과 시스템 수준 접근이 그 목적에 자연스러웠기 때문이다. 그런데 문제가 쌓였다. 패키지 크기가 약 14MB(gzip 7MB)여서 서버리스 환경의 콜드 스타트에 부담이었고, 러스트와 자바스크립트 사이를 오갈 때마다 데이터를 옮겨 담는 값이 특히 큰 질의에서 크게 붙었으며, 러스트와 타입스크립트를 둘 다 아는 사람이 필요하다는 기술 장벽과 운영체제·OpenSSL 버전마다 따로 바이너리를 내야 하는 배포 부담이 있었다. 게다가 요즘 자바스크립트 런타임과 서버리스·엣지 환경은 큰 러스트 바이너리와 늘 맞지는 않는다. 새 구조는 질의 컴파일러다 — WASM 이 질의 계획을 만들고 실행은 전부 타입스크립트에서 하며, 네이티브 바이너리 의존이 사라져 클라우드플레어 워커스·데노·번·버셀 엣지에서 돈다. 결과로 패키지가 약 1.6MB(gzip 600KB)로 85~90% 줄었고, 레코드 2만 5천 건을 읽는 findMany 가 185밀리초에서 55밀리초로 3.4배 빨라졌다. 물린 대안은 이 글에 없고, 큰 전환이라 매끄럽게 넘어가는 일이 필요하다고만 적는다."
+          }
+        ]
+      },
+      {
+        "text": "전환이 유료 서비스 가입 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "WASM 이 질의 계획을 만든다",
+        "detail": "계획만 WASM 으로 — 네이티브 바이너리 의존이 사라진다",
+        "domain": "질의를 어디서 만들지 정한다"
+      },
+      {
+        "name": "실행은 TypeScript 에서",
+        "detail": "언어 경계를 넘을 때마다 데이터를 옮겨 담던 값이 없어진다",
+        "domain": "질의를 어디서 만들지 정한다"
+      },
+      {
+        "name": "드라이버 어댑터",
+        "detail": "JS 데이터베이스 드라이버를 그대로 꽂아 엣지용 드라이버도 쓴다",
+        "domain": "질의를 어디서 만들지 정한다"
+      },
+      {
+        "name": "Accelerate 전역 캐시 · 연결 풀",
+        "detail": "서버리스의 연결 고갈을 막고 질의마다 TTL · SWR 지정",
+        "domain": "어디서든 도는 데이터 계층을 만든다"
+      }
+    ],
+    "point": "공짜 계층이 **어디서 도느냐가 곧 팔 수 있는 자리**다 — 그래서 5년 된 엔진을 되돌렸다."
+  },
+  "money_chain": [
+    {
+      "domain": "질의를 어디서 만들지 정한다",
+      "problem": "러스트 엔진 바이너리가 커서 서버리스 콜드 스타트에 부담, 큰 질의에서 언어 경계 비용",
+      "solution": "WASM 질의 계획 + TypeScript 실행 + 드라이버 어댑터",
+      "change": "패키지 85~90% 감소, 큰 질의 3.4배 빠름",
+      "revenue": "ORM 사용자 ↑ → 컴퓨트 이용",
+      "stream": "컴퓨트",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "어디서든 도는 데이터 계층을 만든다",
+      "problem": "큰 네이티브 바이너리는 엣지 · 서버리스와 안 맞는다",
+      "solution": "엣지 런타임 지원 + Accelerate 전역 캐시 · 연결 풀",
+      "change": "엣지에서 돌고 연결 고갈 없음",
+      "revenue": "Prisma Postgres 연산 · 캐시 과금",
+      "stream": "관리형 데이터베이스와 캐시",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Prisma 는 모델을 만들지도 빌리지도 않고, 남의 코딩 에이전트(Claude Code · Codex · Cursor)가 데이터베이스를 안전하게 다루도록 MCP 서버 · 에이전트용 스킬 · 마이그레이션 그래프를 판다 — 에이전트를 고객으로 둔 도구 회사다.",
+    "agent": {
+      "type": "외부 코딩 에이전트가 쓰는 DB 도구(MCP 서버 · 스킬 · CLI)",
+      "loop": "사용자의 에이전트 → Prisma 스킬로 사용법을 읽고 → CLI 로 마이그레이션 그래프 질의 · 계획 → Prisma 가 마이그레이션을 쓰고 본번 전에 손실 여부를 검사 → MCP 로 DB · 배포 · 로그 관리",
+      "harness": "자체(MCP 서버 · CLI · 스킬), 에이전트는 외부",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Prisma with AI coding tools",
+          "url": "https://www.prisma.io/docs/ai",
+          "publisher": "Prisma",
+          "date": "2026-12-23",
+          "summary": "Cursor · Grok Bot · Codex · Windsurf · GitHub Copilot · ChatGPT 연동 안내. Prisma ORM 8 패키지에는 버전에 맞춘 에이전트용 스킬이 들어 있어 prisma skills sync 로 맞춘다. MCP 서버(mcp.prisma.io/mcp)는 데이터베이스 생성 · SQL 실행 · 자동 백업 복원 · 오브젝트 스토리지 · Compute 배포 · 앱 로그 · 환경 변수를 다룬다. 문서 검색용 공개 검색 엔드포인트도 둔다."
+        },
+        {
+          "title": "2026 in review: The year \"Claude dropped my database\"",
+          "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+          "publisher": "Prisma",
+          "date": "2026-12-18",
+          "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+        },
+        {
+          "title": "Prisma MCP Server",
+          "url": "https://www.prisma.io/mcp",
+          "publisher": "Prisma",
+          "date": "2026-12-23",
+          "summary": "Prisma MCP 서버로 AI 도구에서 Prisma Postgres 데이터베이스 · Prisma Compute 배포 · 오브젝트 스토리지를 다룬다 — 질의 실행, 앱 로그 확인, 배포 관리를 대화로 한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "사용자가 고른 코딩 에이전트(Claude Code · Codex · Cursor · Copilot 등)",
+        "role": "앱 · 스키마 작성, DB 운영",
+        "origin": "외부 — Prisma 는 모델을 돌리지 않는다",
+        "kind": "external",
+        "provider": "Anthropic · OpenAI 등 사용자 선택",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Prisma with AI coding tools",
+            "url": "https://www.prisma.io/docs/ai",
+            "publisher": "Prisma",
+            "date": "2026-12-23",
+            "summary": "Cursor · Grok Bot · Codex · Windsurf · GitHub Copilot · ChatGPT 연동 안내. Prisma ORM 8 패키지에는 버전에 맞춘 에이전트용 스킬이 들어 있어 prisma skills sync 로 맞춘다. MCP 서버(mcp.prisma.io/mcp)는 데이터베이스 생성 · SQL 실행 · 자동 백업 복원 · 오브젝트 스토리지 · Compute 배포 · 앱 로그 · 환경 변수를 다룬다. 문서 검색용 공개 검색 엔드포인트도 둔다."
+          },
+          {
+            "title": "One ChatGPT Plugin To Deploy It All",
+            "url": "https://www.prisma.io/blog/one-chatgpt-plugin-to-deploy-it-all",
+            "publisher": "Prisma",
+            "date": "2026-11-03",
+            "summary": "ChatGPT 용 공식 Prisma 플러그인 출시. ChatGPT 와 Codex 를 Prisma ORM · Prisma Postgres · Prisma Compute 에 이어 프롬프트 하나로 앱을 만들고 DB 를 세우고 배포한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트가 머릿속으로 스키마를 추적하지 않게 상태를 질의할 수 있는 그래프로 바꾼다",
+      "위험한 명령(리셋)을 아예 없애고 손실 거부 규칙을 DB 안에 저장한다",
+      "패키지 버전에 맞춘 에이전트용 스킬을 같이 낸다",
+      "MCP 서버와 ChatGPT 플러그인으로 에이전트가 배포까지 하게 한다"
+    ],
+    "money": {
+      "unit": "사용량 과금(연산 · 저장 · 요청 · CPU) + 월 기본료",
+      "price": [
+        {
+          "text": "Free 0달러 · Starter 월 10달러 · Pro 월 49달러 · Business 월 129달러. Postgres 는 질의 하나를 연산 하나로 세어 초과분(Starter 100만 건당 8달러 · Pro 2달러 · Business 1달러)과 저장 GB 초과분을 받고, Compute 는 요청 100만 건당 1달러 · 메모리 GB 시간 0.006달러 · 활성 vCPU 시간 0.064달러를 받는다. MCP 서버와 스킬은 따로 값을 매기지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Prisma — Pricing",
+              "url": "https://www.prisma.io/pricing",
+              "publisher": "Prisma",
+              "date": "2026-12-23",
+              "summary": "Free 0달러 · Starter 월 10달러 · Pro 월 49달러 · Business 월 129달러. Compute 포함 요청 100만 · 500만 · 2,000만 · 1억 건, 초과 요청 100만 건당 1달러 · 메모리 GB 시간 0.006달러 · 활성 vCPU 시간 0.064달러 · 나가는 대역폭 GB 당 0.025달러. Postgres 포함 연산 20만 · 100만 · 1,000만 · 5,000만, 초과 연산 100만 건당 8 · 2 · 1달러, 저장 초과 GB 당 2.00 · 1.50 · 1.00달러. 유료 등급마다 지출 한도."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "데이터베이스 · 컴퓨트 인프라 — 모델 추론 원가는 없다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Prisma — Pricing",
+              "url": "https://www.prisma.io/pricing",
+              "publisher": "Prisma",
+              "date": "2026-12-23",
+              "summary": "Free 0달러 · Starter 월 10달러 · Pro 월 49달러 · Business 월 129달러. Compute 포함 요청 100만 · 500만 · 2,000만 · 1억 건, 초과 요청 100만 건당 1달러 · 메모리 GB 시간 0.006달러 · 활성 vCPU 시간 0.064달러 · 나가는 대역폭 GB 당 0.025달러. Postgres 포함 연산 20만 · 100만 · 1,000만 · 5,000만, 초과 연산 100만 건당 8 · 2 · 1달러, 저장 초과 GB 당 2.00 · 1.50 · 1.00달러. 유료 등급마다 지출 한도."
+            }
+          ]
+        }
+      ],
+      "margin": "에이전트가 DB 를 많이 만들고 질의를 많이 날릴수록 사용량 매출이 늘고, 모델 원가는 에이전트 쪽이 진다.",
+      "calc": [
+        {
+          "text": "연산만 보면 — Starter 에서 월 1,000만 연산을 쓰면 포함분 100만을 뺀 900만 건 × 100만 건당 8달러 = 72달러 + 기본 10달러 = 82달러, Pro 는 1,000만 연산이 포함돼 49달러다. 이 사용량부터는 Pro 가 싸다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Prisma — Pricing",
+              "url": "https://www.prisma.io/pricing",
+              "publisher": "Prisma",
+              "date": "2026-12-23",
+              "summary": "Free 0달러 · Starter 월 10달러 · Pro 월 49달러 · Business 월 129달러. Compute 포함 요청 100만 · 500만 · 2,000만 · 1억 건, 초과 요청 100만 건당 1달러 · 메모리 GB 시간 0.006달러 · 활성 vCPU 시간 0.064달러 · 나가는 대역폭 GB 당 0.025달러. Postgres 포함 연산 20만 · 100만 · 1,000만 · 5,000만, 초과 연산 100만 건당 8 · 2 · 1달러, 저장 초과 GB 당 2.00 · 1.50 · 1.00달러. 유료 등급마다 지출 한도."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "에이전트용 도구는 무료로 열고, 에이전트가 만든 사용량에서 받는다"
+      ]
+    },
+    "process": {
+      "summary": "에이전트가 그래프로 현재 스키마 버전을 묻고 → CLI 로 마이그레이션을 계획하면 Prisma 가 쓰고 → 본번 전에 손실 · 상태를 검사하고 → 실패하면 다시 돌린다",
+      "kind": "개발 도구 · 플랫폼",
+      "steps": [
+        {
+          "name": "상태 질의",
+          "what": "prisma migration graph 로 버전 지도를 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2026 in review: The year \"Claude dropped my database\"",
+              "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+              "publisher": "Prisma",
+              "date": "2026-12-18",
+              "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+            }
+          ]
+        },
+        {
+          "name": "계획 · 작성",
+          "what": "prisma migration plan — 마이그레이션은 Prisma 가 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2026 in review: The year \"Claude dropped my database\"",
+              "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+              "publisher": "Prisma",
+              "date": "2026-12-18",
+              "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+            }
+          ]
+        },
+        {
+          "name": "본번 검사",
+          "what": "데이터 손실 단계 · 예상과 다른 DB 상태면 거부",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2026 in review: The year \"Claude dropped my database\"",
+              "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+              "publisher": "Prisma",
+              "date": "2026-12-18",
+              "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+            }
+          ],
+          "gate": "손실 거부 규칙"
+        },
+        {
+          "name": "복구",
+          "what": "실패하면 다시 실행, 이미 된 단계는 건너뜀 · 리셋 명령 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2026 in review: The year \"Claude dropped my database\"",
+              "url": "https://www.prisma.io/blog/2026-in-review-claude-dropped-my-database",
+              "publisher": "Prisma",
+              "date": "2026-12-18",
+              "summary": "2026년 에이전트가 데이터베이스를 운영하면서 달마다 \"에이전트가 DB 를 지웠다\"는 글이 나왔다(그중 하나는 Prisma 가 리셋을 제안하고 Claude Code 가 받아들인 경우). 원인을 에이전트가 아니라 도구로 본다 — 리셋으로 빠져나가기, 엉뚱한 DB 에 실행, 브랜치 간 충돌 마이그레이션, 행 수준 보안 누락. SQL 파일 묶음은 에이전트가 상태를 추적하기 어렵다. Prisma ORM 8 은 마이그레이션 그래프(스키마 버전 지도)로 바꾸고 마이그레이션은 에이전트가 아니라 Prisma 가 쓰며, 리셋 명령을 없애고, 실패하면 다시 돌려 이미 된 단계는 건너뛰고, 본번 DB 에 데이터 손실 거부 규칙을 저장하고, 행 수준 보안을 스키마에 선언하게 했다."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트가 운전하고, 사람은 무엇을 지킬지(손실 거부 규칙 · 행 수준 보안)를 정한다."
+    }
+  }
 }

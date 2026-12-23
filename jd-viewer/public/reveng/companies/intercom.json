@@ -1,0 +1,1943 @@
+{
+  "slug": "intercom",
+  "name": "인터콤",
+  "name_en": "Intercom",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "intercom.com",
+  "one_liner": "AI 상담원 Fin 을 해결 건당 0.99 달러에 판다 — 그래서 검색 · 재정렬을 직접 학습하고, 모든 개선을 해결률 A/B 로 판정한다",
+  "business_model": "고객 상담 플랫폼(좌석 요금)과 AI 상담원 Fin(해결 건당 0.99 달러)을 판다. Fin 은 Intercom 위에서도, Zendesk · Salesforce 같은 다른 헬프데스크 위에서도 쓸 수 있다. 앞서 본 Sierra 가 결과 과금을 '좌석이 없는 회사의 선택'으로 설명했다면, Intercom 은 좌석 사업을 가진 채 해결 건 과금을 더한 경우다. 해결 한 건의 원가를 줄이려 상용 재정렬기 대신 자체 모델을 학습했다.\n\n**요금** — Fin 은 해결 건당 $0.99 이고, Intercom 위에서 쓰려면 Essential · Advanced · Expert 좌석이 하나 이상 필요하다. Fin 은 2023 년 GPT-4 로 시작해 평균 해결률 23% → 52%, Claude 로 바꾼 Fin 2 이후 66% 까지 올랐고 고객은 6,000 곳을 넘는다.",
+  "products": [
+    "Fin AI Agent",
+    "Copilot",
+    "Intercom 상담 플랫폼"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Fin 해결 건 요금",
+      "how": "해결 건당 $0.99. 평균 해결률 66%, 고객 6,000 곳 이상.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Intercom pricing (web archive)",
+          "url": "https://www.intercom.com/pricing",
+          "publisher": "Intercom",
+          "date": "",
+          "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+        },
+        {
+          "title": "The next leap forward for Fin (Fin 3)",
+          "url": "https://ideas.fin.ai/p/fin-3-puts-you-in-the-drivers-seat",
+          "publisher": "Fin(Intercom)",
+          "date": "2025-10-17",
+          "summary": "Fin 은 2023 년 GPT-4 로 시작. 상담 대화로 학습한 자체 모델 5 개가 운영 중, 평균 해결률 66%, 고객 6,000 곳 이상."
+        }
+      ],
+      "amount": "해결 1 건 $0.99"
+    },
+    {
+      "name": "상담 플랫폼 좌석",
+      "how": "Essential · Advanced · Expert 요금제의 상담원 좌석.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Intercom pricing (web archive)",
+          "url": "https://www.intercom.com/pricing",
+          "publisher": "Intercom",
+          "date": "",
+          "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "질문 하나가 해결 한 건이 되기까지",
+    "question": "Fin 은 어디서 문서를 찾고 무엇으로 판정받나?",
+    "code": "flowchart LR\n  U[\"<b>고객 질문</b>\"] --> Q[\"<b>대화 요약 → 질의</b>\"]\n  Q --> V[\"<b>의미 검색</b><br/>• 미세조정 임베딩<br/>• 상위 40\"]:::list\n  V --> R[\"<b>재정렬</b><br/>• Fin-cx-reranker\"]:::list\n  R --> B[\"<b>문맥 예산</b>\"]\n  B --> G[\"<b>답변 생성</b>\"]:::accent\n  G --> RES{\"해결?\"}\n  RES -->|\"예\"| BILL[\"<b>0.99 달러</b>\"]\n  RES -->|\"아니오\"| HUMAN[\"<b>상담원</b>\"]"
+  },
+  "signature": {
+    "name": "상용보다 나은 자체 재정렬기 — 해결 건 원가를 낮추고 해결률을 올린다",
+    "what": "Fin 은 해결 건당 돈을 받으므로 '맞는 문서를 넣는 것'이 곧 매출이다. LLM 재정렬기로 품질을 확인한 뒤, 그 점수를 교사로 삼아 작은 ModernBERT 재정렬기를 학습해 상용 Cohere 보다 높은 품질에 비용 80% 절감을 얻었다.",
+    "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+    "proof": [
+      {
+        "text": "150 만 대화 A/B 에서 해결률이 유의미하게 올랐다(p<0.01), 재정렬 비용 80% 절감",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How We Built a World-Class Reranker for Fin",
+            "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+          }
+        ]
+      },
+      {
+        "text": "해결 건당 0.99 달러",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Intercom pricing (web archive)",
+            "url": "https://www.intercom.com/pricing",
+            "publisher": "Intercom",
+            "date": "",
+            "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+          }
+        ]
+      },
+      {
+        "text": "해결률 상승 폭은 경쟁상 이유로 비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "점수형 LLM 재정렬 병렬화",
+        "detail": "5 초 → 1 초 미만, 비용 8 분의 1",
+        "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬"
+      },
+      {
+        "name": "LLM 점수로 작은 모델 증류",
+        "detail": "ModernBERT + RankNet",
+        "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬"
+      },
+      {
+        "name": "Fin 인용 + LLM 점수로 검색 미세조정",
+        "detail": "Snowflake Arctic 2 + InfoNCE",
+        "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬"
+      },
+      {
+        "name": "해결률 A/B",
+        "detail": "모든 교체의 최종 관문",
+        "domain": "해결로 재고 해결로 받는다 — 해결률 실험과 건당 요금"
+      }
+    ],
+    "point": "= 비싼 LLM 으로 정답을 만들고, 싼 모델이 그 정답을 배우게 한다."
+  },
+  "money_chain": [
+    {
+      "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+      "problem": "상용 재정렬기는 비싸고 LLM 재정렬은 느리며, 검색이 맞는 문서를 놓친다",
+      "solution": "LLM 점수를 교사로 자체 재정렬 · 검색 모델 학습",
+      "change": "해결률 상승, 재정렬 비용 80% 절감, 지연 그대로",
+      "revenue": "해결 건 ↑ · 건당 원가 ↓",
+      "stream": "Fin 해결 건 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How We Built a World-Class Reranker for Fin",
+          "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+        },
+        {
+          "title": "Finetuning Retrieval for Fin",
+          "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+        }
+      ]
+    },
+    {
+      "domain": "해결로 재고 해결로 받는다 — 해결률 실험과 건당 요금",
+      "problem": "중간 지표가 좋아져도 매출과 이어지는지 모른다",
+      "solution": "해결률 A/B 를 교체 관문으로",
+      "change": "매출에 닿는 개선만 운영에 들어간다",
+      "revenue": "해결 건 요금",
+      "stream": "Fin 해결 건 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Intercom pricing (web archive)",
+          "url": "https://www.intercom.com/pricing",
+          "publisher": "Intercom",
+          "date": "",
+          "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+        },
+        {
+          "title": "How We Built a World-Class Reranker for Fin",
+          "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+      "why": "검색 · LLM 재정렬 · 자체 재정렬은 한 RAG 파이프라인의 앞뒤 단계이고, 회사도 세 글을 같은 날 연작으로 냈다. 서로가 서로의 학습 데이터가 되므로 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "ModernBERT 교차 인코더(Fin-cx-reranker)",
+          "solves": "상용 품질 이상 · 비용 80% 절감 · 150ms 지연",
+          "limits": "영어만 — 다국어 확장과 더 강한 모델로 재라벨 중.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ]
+        },
+        {
+          "tech": "미세조정 임베딩(Arctic 2 + InfoNCE)",
+          "solves": "검색 단계에서 맞는 문서를 더 많이",
+          "limits": "교체할 때 문서 3 억 개 재임베딩 — 자주 못 바꾼다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Finetuning Retrieval for Fin",
+              "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "llm-reranker",
+        "custom-reranker",
+        "retrieval-finetune"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/intercom/rag-flow.webp",
+          "caption": "**Fin 의 RAG 흐름** — 질의 → 벡터 검색 → 재정렬 → 상위 구절 → 답변 생성",
+          "source": {
+            "title": "How We Built a World-Class Reranker for Fin",
+            "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+          }
+        },
+        {
+          "src": "/reveng/img/intercom/reranker-model.webp",
+          "caption": "**Fin-cx-reranker 구조** — 질의와 구절을 ModernBERT 에 함께 넣고 평균 풀링 → 선형층으로 점수",
+          "source": {
+            "title": "How We Built a World-Class Reranker for Fin",
+            "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+          }
+        },
+        {
+          "src": "/reveng/img/intercom/llm-rerank-flow.webp",
+          "caption": "**LLM 재정렬기 위치** — 벡터 검색 K 개를 LLM 이 매기고 문맥 예산만큼 잘라 답변 생성",
+          "source": {
+            "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+            "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+          }
+        },
+        {
+          "src": "/reveng/img/intercom/output-tokens.webp",
+          "caption": "**출력 토큰 줄이기** — 목록 형식을 Dict 로 바꿔 28%, 5 점 미만 생략으로 63% 더 줄였다",
+          "source": {
+            "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+            "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+          }
+        },
+        {
+          "src": "/reveng/img/intercom/parallel-rerank.webp",
+          "caption": "**병렬 재정렬** — 40 개를 10 개씩 넷으로 나눠 LLM 이 동시에 매기고, BGE 가 동점을 가른다",
+          "source": {
+            "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+            "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "도움말 문서를 구절로 쪼개 임베딩(오픈 모델) · 벡터 DB 저장",
+          "질의 → 상위 40 → LLM 점수형 재정렬(4 분할 병렬, 5 점 미만 생략)",
+          "시간 초과 조각은 오픈 교차 인코더로 대체",
+          "LLM 점수 로그를 쌓아 작은 교차 인코더(예: 한국어 BERT)를 RankNet 으로 학습",
+          "답변 생성은 상위 구절만"
+        ],
+        "needs": [
+          "pgvector 또는 Qdrant",
+          "sentence-transformers",
+          "bge-reranker",
+          "LLM API",
+          "Hugging Face Transformers"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "채널톡 ALF 가 RAG 기반 AI 상담으로 해결률 80% 를 내세우고(지디넷코리아 · 한국경제), 토스도 AI 상담 서비스로 연 300시간을 아꼈다는 글을 냈다. LLM 점수 로그로 자체 재정렬기를 증류한 공개 사례는 찾지 못했다.",
+          "examples": [
+            "채널톡 ALF",
+            "토스"
+          ]
+        },
+        "decide": [
+          "후보 수 K 와 병렬 분할 수",
+          "문맥 예산 토큰 수",
+          "한국어 바탕 인코더 선택"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "해결로 재고 해결로 받는다 — 해결률 실험과 건당 요금",
+      "why": "해결률 측정과 건당 요금은 같은 '해결'이라는 단위를 쓴다. 판정 기준이 곧 청구 기준이라 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "해결률 A/B",
+          "solves": "개선이 매출에 닿는지 판정",
+          "limits": "수십만 대화가 있어야 유의미 — 작은 고객사 단위로는 못 잰다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "resolution-ab"
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "대화 종료 시 '해결 · 이관 · 재문의' 상태 기록",
+          "실험 그룹 무작위 배정(대화 id 해시)",
+          "해결률 · 답변률 · 지연 · 비용 대시보드",
+          "유의성 검정(비율 차이 z 검정)"
+        ],
+        "needs": [
+          "이벤트 로그 DB",
+          "간단한 통계 스크립트"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "채널톡 ALF 는 '상담 해결률' 을 핵심 지표로 공개한다. 국내에서도 시트 과금에서 성과 과금으로 옮겨 가자는 논의(브런치 · 조선일보)가 있지만, 해결 건당 요금을 공개적으로 매기는 국내 상담 AI 는 확인하지 못했다.",
+          "examples": [
+            "채널톡 ALF"
+          ]
+        },
+        "decide": [
+          "'해결'의 정의(며칠 안 재문의 없음 등)",
+          "최소 표본 크기"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "llm-reranker",
+      "name": "LLM 재정렬기 — 5 초 걸리던 것을 1 초 안으로",
+      "short": "LLM 재정렬",
+      "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "오픈소스 교차 인코더는 품질이 모자랐다. LLM 에게 구절마다 점수를 매기게 하면 품질은 오르지만 상담 응답이 5 초 늦어진다. 지연을 상담 고객이 견딜 수준으로 줄여야 해결률 상승을 실제로 쓸 수 있었다.",
+        "metrics": [
+          {
+            "label": "추가 지연",
+            "value": "약 5 초 → 1 초 미만(P50 +0.9 초)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "label": "비용",
+            "value": "약 8 배 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "label": "Copilot A/B",
+            "value": "도움 비율 +3pp, 답변 비율 +2pp",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 버전을 돌려 보고",
+          "thought": "구절 40 개 × 200 토큰이면 입력만 8 천 토큰이고, 출력 토큰도 많아 느렸다. 형식이 틀리거나 id 가 빠지는 일도 있었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "병렬로 나눌 때",
+          "thought": "벡터 검색 순서대로 자르면 첫 조각에 좋은 후보가 몰린다. 그리고 따로 채점하는 일꾼들이 서로 다른 잣대를 쓸 수 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "질의",
+            "what": "대화를 요약한 짧은 검색어."
+          },
+          {
+            "name": "구절(passage)",
+            "what": "도움말 문서를 잘게 나눈 조각, 벡터로 저장."
+          },
+          {
+            "name": "후보 40 개",
+            "what": "벡터 검색이 돌려준 상위 K=40 구절."
+          },
+          {
+            "name": "문맥 예산",
+            "what": "답변 생성에 넣을 수 있는 토큰 한도(예: 1,500 토큰)."
+          },
+          {
+            "name": "일꾼(worker)",
+            "what": "구절 10 개씩 받아 점수를 매기는 병렬 LLM 호출."
+          }
+        ],
+        "invariants": [
+          "모든 일꾼은 같은 채점 기준표와 예시를 쓴다.",
+          "한 조각이 시간 초과되면 그 조각은 BGE 로 대신 매긴다 — 요청은 끝까지 간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "벡터 검색으로 후보 40 개",
+            "why": "빠르지만 미묘한 관련성은 놓친다."
+          },
+          {
+            "step": "라운드로빈으로 4 묶음(0,4,8… / 1,5,9…)",
+            "why": "검색 순서의 편향을 고르게."
+          },
+          {
+            "step": "묶음마다 같은 프롬프트(기준표 + 예시)로 LLM 이 점수, 5 점 미만은 생략",
+            "why": "출력 토큰을 줄인다."
+          },
+          {
+            "step": "짧은 타임아웃 · 재시도 없음, 넘으면 BGE 로 대체",
+            "why": "가장 느린 일꾼이 전체 지연을 정한다."
+          },
+          {
+            "step": "점수로 합쳐 정렬, 동점 · 빈칸은 BGE 로 채움",
+            "why": "병합."
+          },
+          {
+            "step": "문맥 예산만큼 잘라 답변 생성",
+            "why": "좋은 구절만."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "LLM 에게 어떻게 묻나?",
+            "chosen": "점수형(pointwise)",
+            "alternatives": [
+              "순서형(listwise)",
+              "쌍 비교(pairwise)"
+            ],
+            "tradeoff": "쌍 비교가 품질은 낫다는 연구가 있지만 호출 수가 너무 많다. 순서형은 A/B 에서 해결률 같고 지연 +40% · 비용 +15%.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "출력 형식은?",
+            "chosen": "공백 없는 Dict, 5 점 미만 생략",
+            "alternatives": [
+              "List[Tuple] 전체 출력"
+            ],
+            "tradeoff": "생략된 구절의 낮은 점수 정보는 잃는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "id 토큰도 뺄까?",
+            "chosen": "남긴다",
+            "alternatives": [
+              "id 를 빼 20% 더 절약"
+            ],
+            "tradeoff": "절약을 포기 — 빼 보니 모델이 id 와 점수를 헷갈렸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 나누나?",
+            "chosen": "라운드로빈 4 분할 병렬",
+            "alternatives": [
+              "순서대로 자르기",
+              "한 번에 40 개"
+            ],
+            "tradeoff": "일꾼 수만큼 시간 초과 확률이 커진다(1-(1-p)^N).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "일꾼끼리 잣대를 어떻게 맞추나?",
+            "chosen": "명확한 기준표 + 소수 예시",
+            "alternatives": [
+              "일꾼별 점수 정규화"
+            ],
+            "tradeoff": "프롬프트가 길어진다(캐시로 상쇄).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "느린 일꾼은?",
+            "chosen": "타임아웃 후 재시도 없이 BGE 로 대체",
+            "alternatives": [
+              "재시도"
+            ],
+            "tradeoff": "그 조각만 품질이 낮아진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "question": "Copilot 처럼 출처가 섞이면?",
+            "chosen": "종류별(사내 · 공개 · 과거 대화)로 따로 검색 · 채점 후 다양성 규칙으로 합침",
+            "alternatives": [
+              "한 풀로 섞기"
+            ],
+            "tradeoff": "합치는 규칙을 손으로 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LLM(점수형 재정렬)",
+            "role": "구절 관련도 1~10 점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "tech": "BGE 교차 인코더",
+            "role": "동점 처리 · 시간 초과 대체",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          },
+          {
+            "tech": "프롬프트 캐시",
+            "role": "고정 지시 비용 제거",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+                "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "custom-reranker",
+          "via": "LLM 점수를 학습 라벨로",
+          "contract": "LLM 재정렬기의 순위가 자체 재정렬 모델의 교사가 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "retrieval-finetune",
+          "via": "재정렬 로그",
+          "contract": "LLM 고득점 · Fin 인용 구절이 검색 학습의 정답이 된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "병렬 LLM 재정렬",
+          "question": "40 개를 어떻게 1 초 안에 매기나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질의 + 후보 40</b>\"] --> RR[\"<b>라운드로빈 4 분할</b>\"]\n  RR --> W1[\"<b>LLM 10 개</b>\"]\n  RR --> W2[\"<b>LLM 10 개</b>\"]\n  RR --> W3[\"<b>LLM 10 개</b>\"]\n  RR --> W4[\"<b>LLM 10 개</b>\"]\n  W1 & W2 & W3 & W4 --> M[\"<b>병합 정렬</b>\"]:::accent\n  BGE[\"<b>BGE</b>\"]:::quiet -->|\"동점 · 빈칸\"| M\n  M --> CTX[\"<b>문맥 예산만큼</b>\"]"
+        },
+        {
+          "title": "일꾼이 늦을 때",
+          "question": "한 조각이 시간 초과되면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  W[\"<b>일꾼 호출</b>\"] --> T{\"타임아웃?\"}\n  T -->|\"예\"| B[\"<b>그 조각만 BGE 로</b>\"]:::accent\n  T -->|\"아니오\"| OK[\"<b>LLM 점수</b>\"]\n  B --> M[\"<b>병합</b>\"]\n  OK --> M\n  F[\"<b>형식 오류 · id 누락</b>\"] --> B"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+          "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+        }
+      ]
+    },
+    {
+      "key": "custom-reranker",
+      "name": "자체 재정렬 모델 — 상용 재정렬기를 이기고 비용은 80% 줄이다",
+      "short": "자체 재정렬",
+      "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Cohere 상용 재정렬기는 좋지만 비쌌고, LLM 재정렬기는 여전히 0.9 초를 더했다. 상담 영어 영역에 맞춘 작은 모델을 직접 만들면 원가 · 공급사 의존 · 지연을 함께 줄인다. 해결 건당 0.99 달러를 받는 구조에서 원가는 곧 마진이다.",
+        "metrics": [
+          {
+            "label": "오프라인(FinRank-en-v1) MAP",
+            "value": "0.521 → 0.612(+17.5%) vs Cohere Rerank v3.5",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "label": "재정렬 비용",
+            "value": "80% 절감",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "label": "온라인 A/B",
+            "value": "150 만 대화, 지연 변화 없음(P50 약 150ms), 해결률 유의미 상승(p<0.01), 효과 크기 비공개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "label": "학습 데이터",
+            "value": "실제 질의 40 만 개 × 후보 40 개 = 1,600 만 쌍",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "대안을 고를 때",
+          "thought": "오픈소스 BGE-large · BGE-m3 는 품질이 모자라고 LLM 재정렬은 느렸다. 영어 상담 영역에 좁혀 상용 품질을 넘을 수 있을지가 질문이었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "질의",
+            "what": "대화를 요약한 짧은 검색어."
+          },
+          {
+            "name": "구절(passage)",
+            "what": "도움말 문서를 잘게 나눈 조각, 벡터로 저장."
+          },
+          {
+            "name": "후보 40 개",
+            "what": "벡터 검색이 돌려준 상위 K=40 구절."
+          },
+          {
+            "name": "문맥 예산",
+            "what": "답변 생성에 넣을 수 있는 토큰 한도(예: 1,500 토큰)."
+          },
+          {
+            "name": "교사 순위",
+            "what": "LLM 재정렬기가 매긴 구절 순위 — 학습 라벨."
+          }
+        ],
+        "invariants": [
+          "새 재정렬기는 오프라인 → 과거 대화 재실행 → 온라인 A/B 세 단계를 모두 통과해야 바뀐다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "LLM 재정렬기로 실제 질의 40 만 개의 후보 40 개에 순위를 매긴다",
+            "why": "사람 라벨 없이 대량 교사 신호."
+          },
+          {
+            "step": "[CLS] 질의 [SEP] 구절 [SEP] 를 ModernBERT-large 에 넣고 평균 풀링 → 선형층 점수",
+            "why": "교차 인코더."
+          },
+          {
+            "step": "RankNet 쌍 손실로 학습",
+            "why": "순서를 어기는 쌍에 벌점."
+          },
+          {
+            "step": "오프라인 벤치마크(3,000 질의, 앱 1,000 개 이상)",
+            "why": "IR 지표로 비교."
+          },
+          {
+            "step": "과거 대화 1,500 건(앱 685 개)을 고정 파이프라인에 재실행",
+            "why": "학습에 없던 앱까지 일반화 확인."
+          },
+          {
+            "step": "150 만 대화 A/B",
+            "why": "해결률로 최종 판정."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "재정렬기를 사 오나 만드나?",
+            "chosen": "영어 상담 전용 모델을 직접",
+            "alternatives": [
+              "Cohere Rerank v3.5 계속",
+              "LLM 재정렬기"
+            ],
+            "tradeoff": "영어 외 언어는 아직 안 된다 — 확장은 진행 중.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "바탕 모델은?",
+            "chosen": "ModernBERT-large(8,192 토큰 문맥)",
+            "alternatives": [
+              "BERT · RoBERTa · DeBERTaV3"
+            ],
+            "tradeoff": "큰 인코더라 GPU 가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "라벨은 누가?",
+            "chosen": "LLM 점수형 재정렬기",
+            "alternatives": [
+              "사람 라벨"
+            ],
+            "tradeoff": "교사 LLM 의 오류를 그대로 배운다 — 더 강한 모델로 재라벨 예정.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "손실 함수는?",
+            "chosen": "RankNet(쌍 순서)",
+            "alternatives": [
+              "점수 회귀"
+            ],
+            "tradeoff": "쌍 수가 K(K-1)/2 로 늘어 학습 계산이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 바꿀지 판정하나?",
+            "chosen": "세 단계(오프라인 · 재실행 · A/B), 최종은 해결률",
+            "alternatives": [
+              "오프라인 지표만"
+            ],
+            "tradeoff": "A/B 기간 동안 교체가 늦어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "효과 크기를 공개하나?",
+            "chosen": "해결률 상승의 크기는 비공개",
+            "alternatives": [
+              "공개"
+            ],
+            "tradeoff": "외부에서 효과를 검증하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "ModernBERT-large",
+            "role": "교차 인코더 바탕",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "tech": "Hugging Face Transformers",
+            "role": "학습 구현",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "tech": "RankNet 손실",
+            "role": "순위 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          }
+        ]
+      },
+      "research": {
+        "papers": [
+          {
+            "title": "Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder (ModernBERT)",
+            "authors": "Warner 외",
+            "year": "2024",
+            "venue": "arXiv 2412.13663",
+            "url": "https://arxiv.org/abs/2412.13663",
+            "takeaway": "Fin 재정렬기의 바탕 인코더 — 8K 문맥이 긴 도움말 구절을 한 번에 본다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "connections": [
+        {
+          "to": "llm-reranker",
+          "via": "교사 라벨",
+          "contract": "LLM 순위로 학습.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "resolution-ab",
+          "via": "A/B",
+          "contract": "해결률로 교체 판정.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "세 단계 평가 깔때기",
+          "question": "새 재정렬기는 어떻게 운영에 들어가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>오프라인</b><br/>• 3,000 질의<br/>• MAP · NDCG\"]:::list --> B[\"<b>과거 대화 재실행</b><br/>• 1,500 대화<br/>• 685 앱\"]:::list\n  B --> C[\"<b>온라인 A/B</b><br/>• 150 만 대화<br/>• 해결률\"]:::list\n  C --> D[\"<b>교체</b>\"]:::accent"
+        },
+        {
+          "title": "교사가 틀리면",
+          "question": "LLM 라벨이 잘못되면 어디로 새나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>LLM 라벨 오류</b>\"] --> M[\"<b>재정렬기가 오류를 학습</b>\"]\n  M --> E[\"<b>오프라인 지표는 좋아 보임</b>\"]\n  E --> AB{\"A/B 해결률\"}\n  AB -->|\"상승 없음\"| X[\"<b>교체 안 함</b>\"]:::accent\n  T -->|\"개선\"| R[\"<b>더 강한 모델로 재라벨</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How We Built a World-Class Reranker for Fin",
+          "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+        }
+      ]
+    },
+    {
+      "key": "retrieval-finetune",
+      "name": "검색 모델 미세조정 — Fin 이 실제로 인용한 문서가 정답",
+      "short": "검색 미세조정",
+      "domain": "맞는 문서를 먼저 찾는다 — Fin 의 검색과 재정렬",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "재정렬은 검색이 가져온 40 개 안에서만 고른다. 검색 단계에서 맞는 문서를 놓치면 뒤에서 못 살린다. 그런데 임베딩 모델을 바꿀 때마다 문서 3 억 개를 다시 임베딩해야 해서, 한 번 바꿀 때 확실히 좋아져야 했다.",
+        "metrics": [
+          {
+            "label": "재임베딩 대상",
+            "value": "3 억 개 넘는 문서",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "label": "NDCG@10",
+            "value": "Arctic 2 67.65% · Voyage-Large-3 71.88% → 미세조정 78.77%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "label": "A/B",
+            "value": "영어 · 비영어 모두 해결률 · 답변 발송률 유의미 상승(p<0.01), 비용 · 지연 안정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "시작할 때",
+          "thought": "어떤 공개 모델은 수십억 개 예시로 학습했다. 작은 자사 데이터로 이길 수 있을지 회의적이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "MTEB 순위표를 보며",
+          "thought": "일반 벤치마크 1 위가 우리 영역에서 1 위는 아니다. 매달 새 1 위가 나와도 따라갈 수 없다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "질의",
+            "what": "대화를 요약한 짧은 검색어."
+          },
+          {
+            "name": "구절(passage)",
+            "what": "도움말 문서를 잘게 나눈 조각, 벡터로 저장."
+          },
+          {
+            "name": "후보 40 개",
+            "what": "벡터 검색이 돌려준 상위 K=40 구절."
+          },
+          {
+            "name": "문맥 예산",
+            "what": "답변 생성에 넣을 수 있는 토큰 한도(예: 1,500 토큰)."
+          },
+          {
+            "name": "어려운 정답",
+            "what": "Fin 이 답변에 쓰고 LLM 재정렬기도 높게 매긴 문서."
+          },
+          {
+            "name": "어려운 오답",
+            "what": "Fin 이 안 쓰고 LLM 도 낮게 매긴 문서."
+          }
+        ],
+        "invariants": [
+          "검색은 사용자가 있는 작업공간 문서만 가져온다.",
+          "학습에는 데이터 사용을 허락한 앱의 데이터만 쓴다.",
+          "질의 벡터는 검색에만 쓰고 바로 버린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "후보 모델 7 개를 자사 시험셋(약 3,000 질의, 정답 ≤3 · 오답 10)으로 비교",
+            "why": "일반 순위표 대신 우리 데이터로."
+          },
+          {
+            "step": "미세조정 가능 · 다국어 · 도구 지원을 보고 Snowflake Arctic 2 를 바탕으로",
+            "why": "Voyage 는 닫힌 모델, Stella 는 구조가 특이."
+          },
+          {
+            "step": "LLM 재정렬 실험 로그에서 약 200 만 질의의 어려운 정답 · 오답 추출",
+            "why": "이미 있는 로그가 학습 데이터."
+          },
+          {
+            "step": "정답 1 + 오답 4 로 InfoNCE 대조 학습, 2 에폭",
+            "why": "질의와 정답을 가깝게."
+          },
+          {
+            "step": "영어 · 비영어 각각 A/B",
+            "why": "해결률로 판정."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "기성 모델을 갈아탈까, 미세조정할까?",
+            "chosen": "자사 데이터로 미세조정",
+            "alternatives": [
+              "MTEB 최신 1 위로 교체"
+            ],
+            "tradeoff": "자체 학습 · 평가 파이프라인을 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "바탕 모델은?",
+            "chosen": "Snowflake Arctic 2(568M, 다국어, XLM-RoBERTa)",
+            "alternatives": [
+              "Voyage-Large-3(최고 성능, 닫힌 모델)",
+              "Stella 1.5B"
+            ],
+            "tradeoff": "출발점 성능은 Voyage · Stella 보다 낮다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "큰 모델을 운영에 쓸까?",
+            "chosen": "10 억 미만으로 제한",
+            "alternatives": [
+              "Voyage-Large 운영"
+            ],
+            "tradeoff": "Voyage 는 규모를 키우는 데 실패해 더 큰 모델의 가능성은 시험하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "정답을 어떻게 정하나?",
+            "chosen": "Fin 이 인용 + LLM 고득점",
+            "alternatives": [
+              "사람 라벨",
+              "클릭 로그"
+            ],
+            "tradeoff": "Fin 의 기존 습관이 정답에 섞인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "검색 방식은?",
+            "chosen": "의미 검색만(BM25 · 하이브리드 안 씀)",
+            "alternatives": [
+              "하이브리드 검색"
+            ],
+            "tradeoff": "정확한 단어 일치가 중요한 질의에 약할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "다국어는?",
+            "chosen": "다국어 바탕 모델 하나로 영어 · 비영어 파이프라인을 합칠 가능성",
+            "alternatives": [
+              "언어별 모델(bge · e5)"
+            ],
+            "tradeoff": "한 모델의 언어별 편차.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Snowflake Arctic Embed L v2.0",
+            "role": "검색 임베딩 바탕 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "tech": "InfoNCE 대조 학습",
+            "role": "미세조정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "tech": "AWS(자체 학습 인프라)",
+            "role": "데이터를 외부에 안 보냄",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "llm-reranker",
+          "via": "로그",
+          "contract": "재정렬 점수로 정답 · 오답을 뽑는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "resolution-ab",
+          "via": "A/B",
+          "contract": "해결률로 판정.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "학습 데이터가 생기는 곳",
+          "question": "사람 라벨 없이 정답을 어디서 얻나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>실제 질의 200 만</b>\"] --> S[\"<b>검색 상위 40</b>\"]\n  S --> L[\"<b>LLM 점수</b>\"]\n  S --> F[\"<b>Fin 인용 여부</b>\"]\n  L & F --> P[\"<b>어려운 정답 / 오답</b>\"]:::accent\n  P --> T[\"<b>InfoNCE 학습</b>\"]"
+        },
+        {
+          "title": "교체가 비싼 이유",
+          "question": "모델을 잘못 바꾸면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>새 임베딩 모델</b>\"] --> R[\"<b>문서 3 억 개 재임베딩</b>\"]:::accent\n  R --> AB{\"A/B 해결률\"}\n  AB -->|\"나빠짐\"| BACK[\"<b>이전 인덱스로 복귀</b><br/>• 두 인덱스 유지 비용\"]:::list\n  AB -->|\"좋아짐\"| GO[\"<b>교체</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Finetuning Retrieval for Fin",
+          "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+        }
+      ]
+    },
+    {
+      "key": "resolution-ab",
+      "name": "해결률 A/B — 모든 개선을 '사람 없이 해결했나'로 판정",
+      "short": "해결률 A/B",
+      "domain": "해결로 재고 해결로 받는다 — 해결률 실험과 건당 요금",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Fin 은 해결 건당 0.99 달러로 팔린다. 검색 · 재정렬 개선이 해결률을 올리면 매출이 바로 는다. 그래서 정밀도 · NDCG 같은 중간 지표가 아니라 해결률을 최종 판정 기준으로 쓴다.",
+        "metrics": [
+          {
+            "label": "Fin 요금",
+            "value": "해결 건당 0.99 달러(좌석 하나 이상 필요)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Intercom pricing (web archive)",
+                "url": "https://www.intercom.com/pricing",
+                "publisher": "Intercom",
+                "date": "",
+                "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+              }
+            ]
+          },
+          {
+            "label": "재정렬 A/B 규모",
+            "value": "150 만 대화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "오프라인 지표가 좋아졌을 때",
+          "thought": "사용자는 정밀도 · 재현율 · NDCG 에 관심 없다. Fin 이 질문에 답했는지만 본다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "해결률",
+            "what": "사람 개입 없이 Fin 이 해결한 대화 비율 — 주 지표."
+          },
+          {
+            "name": "답변 발송률",
+            "what": "되묻지 않고 답을 보낸 비율 — 보조 지표."
+          },
+          {
+            "name": "해결 건",
+            "what": "과금 단위."
+          }
+        ],
+        "invariants": [
+          "새 구성은 해결률 A/B 를 통과해야 운영에 들어간다.",
+          "비용 · 지연은 보조 감시 지표로 함께 본다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "대화를 두 갈래로 나눈다(기존 · 새 구성)",
+            "why": "같은 기간 비교."
+          },
+          {
+            "step": "해결률(주) · 답변 발송률(보조) · 인용 수 · 비용 · 지연을 잰다",
+            "why": "좋아진 것과 나빠진 것을 함께."
+          },
+          {
+            "step": "영어 · 비영어를 따로 시험",
+            "why": "언어별 차이."
+          },
+          {
+            "step": "p<0.01 이면 교체",
+            "why": "통계적 유의성."
+          },
+          {
+            "step": "효과 크기는 외부에 숫자로 밝히지 않는다",
+            "why": "경쟁상 이유."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "최종 판정 지표는?",
+            "chosen": "해결률",
+            "alternatives": [
+              "NDCG · 정밀도 같은 검색 지표",
+              "고객 만족도 설문"
+            ],
+            "tradeoff": "해결 판정 자체가 정확해야 하고, 효과를 보려면 큰 표본(수십만~150 만 대화)이 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              },
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              }
+            ]
+          },
+          {
+            "question": "요금 단위는?",
+            "chosen": "해결 건당 0.99 달러",
+            "alternatives": [
+              "좌석 단가만",
+              "대화 수"
+            ],
+            "tradeoff": "해결률이 떨어지면 매출도 바로 준다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Intercom pricing (web archive)",
+                "url": "https://www.intercom.com/pricing",
+                "publisher": "Intercom",
+                "date": "",
+                "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "좌석과 섞나?",
+            "chosen": "Fin 을 Intercom 에서 쓰려면 좌석 하나 이상 필요",
+            "alternatives": [
+              "Fin 만 단독 판매"
+            ],
+            "tradeoff": "Fin 만 원하는 고객에게 진입 장벽 — 대신 다른 헬프데스크에도 붙일 수 있게 열었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Intercom pricing (web archive)",
+                "url": "https://www.intercom.com/pricing",
+                "publisher": "Intercom",
+                "date": "",
+                "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "언어를 섞어 시험하나?",
+            "chosen": "영어 · 비영어 A/B 를 따로",
+            "alternatives": [
+              "한 번에"
+            ],
+            "tradeoff": "시험 기간이 길어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          },
+          {
+            "question": "결과를 공개하나?",
+            "chosen": "방법 · 유의성은 공개, 효과 크기는 비공개",
+            "alternatives": [
+              "모두 공개"
+            ],
+            "tradeoff": "외부 검증이 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              },
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "A/B 실험 체계",
+            "role": "해결률 비교",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How We Built a World-Class Reranker for Fin",
+                "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+              },
+              {
+                "title": "Finetuning Retrieval for Fin",
+                "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+                "publisher": "Fin(Intercom) /research",
+                "date": "2025-09-11",
+                "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "custom-reranker",
+          "via": "A/B",
+          "contract": "재정렬기 교체 판정.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "retrieval-finetune",
+          "via": "A/B",
+          "contract": "검색 모델 교체 판정.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "개선 하나가 매출이 되기까지",
+          "question": "검색 개선은 어떻게 돈이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  I[\"<b>검색 · 재정렬 개선</b>\"] --> AB[\"<b>해결률 A/B</b>\"]:::accent\n  AB -->|\"p<0.01\"| DEP[\"<b>운영 교체</b>\"]\n  DEP --> RES[\"<b>해결 건 ↑</b>\"]\n  RES --> REV[\"<b>0.99 달러 × 해결 건</b>\"]"
+        },
+        {
+          "title": "지표가 어긋날 때",
+          "question": "오프라인은 좋은데 해결률이 그대로면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  O[\"<b>오프라인 지표 상승</b>\"] --> AB{\"해결률\"}\n  AB -->|\"변화 없음\"| N[\"<b>교체 안 함</b>\"]:::accent\n  AB -->|\"상승 · 비용 급증\"| C[\"<b>비용 · 지연 재검토</b>\"]\n  AB -->|\"상승\"| Y[\"<b>교체</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How We Built a World-Class Reranker for Fin",
+          "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+        },
+        {
+          "title": "Finetuning Retrieval for Fin",
+          "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+        },
+        {
+          "title": "Intercom pricing (web archive)",
+          "url": "https://www.intercom.com/pricing",
+          "publisher": "Intercom",
+          "date": "",
+          "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "fin.ai 와 intercom.com 은 자동 접근이 막혀 인터넷 보관소 사본으로 읽었다.",
+    "해결 판정을 누가 어떻게 하는지(자동 · 고객 확인)는 이번 출처에 없다.",
+    "해결률 상승 폭은 회사가 공개하지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+      "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+      "publisher": "Fin(Intercom) /research",
+      "date": "2025-09-11",
+      "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+    },
+    {
+      "title": "How We Built a World-Class Reranker for Fin",
+      "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+      "publisher": "Fin(Intercom) /research",
+      "date": "2025-09-11",
+      "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+    },
+    {
+      "title": "Finetuning Retrieval for Fin",
+      "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+      "publisher": "Fin(Intercom) /research",
+      "date": "2025-09-11",
+      "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+    },
+    {
+      "title": "Intercom pricing (web archive)",
+      "url": "https://www.intercom.com/pricing",
+      "publisher": "Intercom",
+      "date": "",
+      "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+    },
+    {
+      "title": "The next leap forward for Fin (Fin 3)",
+      "url": "https://ideas.fin.ai/p/fin-3-puts-you-in-the-drivers-seat",
+      "publisher": "Fin(Intercom)",
+      "date": "2025-10-17",
+      "summary": "Fin 은 2023 년 GPT-4 로 시작. 상담 대화로 학습한 자체 모델 5 개가 운영 중, 평균 해결률 66%, 고객 6,000 곳 이상."
+    }
+  ],
+  "ai_build": {
+    "summary": "답은 Anthropic Claude(처음엔 GPT-4)가 쓰고, 검색 · 재정렬 등 자체 모델 5 개를 직접 학습했다 — 혼합형.",
+    "agent": {
+      "type": "고객 상담 AI 에이전트(Fin) — RAG(검색 → 재정렬 → 답변)",
+      "loop": "대화 요약 질의 → 의미 검색 상위 40 → 재정렬 → 문맥 예산만큼 → 답변 생성 → 해결 판정",
+      "harness": "자체(Fin AI Engine)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How We Built a World-Class Reranker for Fin",
+          "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+          "publisher": "Fin(Intercom) /research",
+          "date": "2025-09-11",
+          "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Anthropic Claude",
+        "role": "답변 생성(Fin 2 부터)",
+        "origin": "외부 모델",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fin 2: Powered by Anthropic's Claude LLM",
+            "url": "https://www.intercom.com/blog/fin-2-powered-by-anthropic-claude-llm",
+            "publisher": "Intercom",
+            "date": "2024-10-10",
+            "summary": "Fin 2 부터 Anthropic Claude 로 답한다. 수백 개 A/B 테스트로 골랐고 평균 해결률 51%."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "GPT-4",
+        "role": "첫 Fin(2023)",
+        "origin": "외부 모델(과거)",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The next leap forward for Fin (Fin 3)",
+            "url": "https://ideas.fin.ai/p/fin-3-puts-you-in-the-drivers-seat",
+            "publisher": "Fin(Intercom)",
+            "date": "2025-10-17",
+            "summary": "Fin 은 2023 년 GPT-4 로 시작. 상담 대화로 학습한 자체 모델 5 개가 운영 중, 평균 해결률 66%, 고객 6,000 곳 이상."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "Fin-cx-reranker",
+        "role": "재정렬",
+        "origin": "자체 후학습(ModernBERT 기반, LLM 라벨로 증류)",
+        "provider": "Intercom",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How We Built a World-Class Reranker for Fin",
+            "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+          }
+        ],
+        "kind": "tuned"
+      },
+      {
+        "name": "미세조정 검색 모델",
+        "role": "의미 검색 임베딩",
+        "origin": "자체 후학습(Snowflake Arctic 기반)",
+        "provider": "Intercom",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Finetuning Retrieval for Fin",
+            "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+            "publisher": "Fin(Intercom) /research",
+            "date": "2025-09-11",
+            "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+          }
+        ],
+        "kind": "tuned"
+      },
+      {
+        "name": "자체 모델 5 개(전체)",
+        "role": "상담 특화 작업",
+        "origin": "자체 학습",
+        "provider": "Intercom",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The next leap forward for Fin (Fin 3)",
+            "url": "https://ideas.fin.ai/p/fin-3-puts-you-in-the-drivers-seat",
+            "publisher": "Fin(Intercom)",
+            "date": "2025-10-17",
+            "summary": "Fin 은 2023 년 GPT-4 로 시작. 상담 대화로 학습한 자체 모델 5 개가 운영 중, 평균 해결률 66%, 고객 6,000 곳 이상."
+          }
+        ],
+        "kind": "own"
+      }
+    ],
+    "dev": [
+      "답변은 Claude · GPT API, 검색은 오픈 임베딩으로 시작",
+      "LLM 재정렬(점수형 · 병렬)로 품질을 확인하고 그 점수 로그를 쌓는다",
+      "쌓인 로그로 작은 재정렬기 · 검색 모델을 증류해 비용을 줄인다",
+      "모든 교체를 해결률 A/B 로 판정"
+    ],
+    "money": {
+      "unit": "해결 한 건 $0.99 + 상담원 좌석",
+      "price": [
+        {
+          "text": "Fin 해결 건당 $0.99, Intercom 에서 쓰려면 좌석 하나 이상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Intercom pricing (web archive)",
+              "url": "https://www.intercom.com/pricing",
+              "publisher": "Intercom",
+              "date": "",
+              "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "답변 생성 — Anthropic Claude 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fin 2: Powered by Anthropic's Claude LLM",
+              "url": "https://www.intercom.com/blog/fin-2-powered-by-anthropic-claude-llm",
+              "publisher": "Intercom",
+              "date": "2024-10-10",
+              "summary": "Fin 2 부터 Anthropic Claude 로 답한다. 수백 개 A/B 테스트로 골랐고 평균 해결률 51%."
+            }
+          ]
+        },
+        {
+          "text": "재정렬 — 상용 대신 자체 모델로 비용 80% 절감",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ]
+        },
+        {
+          "text": "LLM 재정렬 실험 — 최적화로 비용 약 8 분의 1",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+              "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+            }
+          ]
+        }
+      ],
+      "margin": "해결한 대화만 돈이 되고 못 한 대화는 원가만 남는다. 그래서 해결률을 올리고(23% → 66%) 한 대화의 원가(재정렬 · 검색)를 자체 모델로 내리는 두 방향을 동시에 민다.",
+      "calc": [
+        {
+          "text": "평균 해결률 66% 라면 대화 1 건당 기대 매출 ≈ $0.65($0.99 × 0.66)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Intercom pricing (web archive)",
+              "url": "https://www.intercom.com/pricing",
+              "publisher": "Intercom",
+              "date": "",
+              "summary": "Fin AI Agent 는 해결 건당 0.99 달러. Intercom 위에서 쓰려면 Essential · Advanced · Expert 중 좌석 하나 이상 필요, 다른 헬프데스크(Zendesk · Salesforce)에도 붙일 수 있다."
+            },
+            {
+              "title": "The next leap forward for Fin (Fin 3)",
+              "url": "https://ideas.fin.ai/p/fin-3-puts-you-in-the-drivers-seat",
+              "publisher": "Fin(Intercom)",
+              "date": "2025-10-17",
+              "summary": "Fin 은 2023 년 GPT-4 로 시작. 상담 대화로 학습한 자체 모델 5 개가 운영 중, 평균 해결률 66%, 고객 6,000 곳 이상."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "대화 1 건 원가(LLM 토큰 + 검색)를 먼저 재고, 해결 단가는 그 몇 배로",
+        "해결률이 낮을 때는 좌석 요금과 섞어 바닥을 받친다",
+        "원가가 큰 단계부터 작은 자체 모델로 바꾼다(재정렬 → 검색)"
+      ]
+    },
+    "process": {
+      "summary": "비싼 LLM 으로 먼저 품질을 확인하고 → 그 판단 기록으로 작은 자체 모델을 학습해 → 오프라인 · 과거 대화 재실행 · 온라인 A/B 세 관문을 통과해야 바꾼다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "LLM 으로 품질 확인",
+          "what": "점수형 LLM 재정렬기로 품질 상승 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Using LLMs as a Reranker for RAG: A Practical Guide",
+              "url": "https://fin.ai/research/using-llms-as-a-reranker-for-rag-a-practical-guide",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "점수형(pointwise) LLM 재정렬기 — 출력 형식 축소 · 5 점 미만 생략 · 라운드로빈 4 분할 병렬 · 프롬프트 캐시로 추가 지연 약 5 초 → 1 초 미만, 비용 약 8 분의 1. 시간 초과 조각은 BGE 로 대체."
+            }
+          ]
+        },
+        {
+          "name": "기록으로 학습",
+          "what": "LLM 점수 · Fin 인용으로 작은 재정렬 · 검색 모델 학습",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            },
+            {
+              "title": "Finetuning Retrieval for Fin",
+              "url": "https://fin.ai/research/finetuning-retrieval-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "검색 임베딩 모델을 Snowflake Arctic 2 기반으로 자사 상담 데이터(실제 질의 약 200 만, Fin 이 인용 + LLM 고득점 = 정답)로 InfoNCE 미세조정 — Voyage-Large-3 보다 앞섬. 문서 3 억 개 재임베딩이 모델 교체의 비용."
+            }
+          ]
+        },
+        {
+          "name": "오프라인 평가",
+          "what": "내부 벤치마크 MAP · NDCG",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ],
+          "gate": "오프라인 지표"
+        },
+        {
+          "name": "과거 대화 재실행",
+          "what": "고정 파이프라인으로 1,500 대화",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ],
+          "gate": "재실행"
+        },
+        {
+          "name": "온라인 A/B",
+          "what": "해결률(p<0.01)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How We Built a World-Class Reranker for Fin",
+              "url": "https://fin.ai/research/how-we-built-a-world-class-reranker-for-fin",
+              "publisher": "Fin(Intercom) /research",
+              "date": "2025-09-11",
+              "summary": "ModernBERT-large 교차 인코더를 LLM 이 매긴 순위로 RankNet 학습(실제 질의 40 만 개 × 후보 40 개). Cohere Rerank v3.5 보다 MAP +17.5%, 비용 80% 절감, 150 만 대화 A/B 에서 해결률 유의미 상승."
+            }
+          ],
+          "gate": "해결률 A/B"
+        }
+      ],
+      "people": "모든 교체의 최종 판정은 해결률.",
+      "cadence": ""
+    }
+  }
+}

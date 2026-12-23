@@ -5,7 +5,7 @@
   "country": "AU",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "canva.com",
   "one_liner": "디자인 도구인데 인쇄물을 실제로 만들어 보내는 회사 — 그래서 소프트웨어 밖에 공급망이 있다",
   "business_model": "**무료로 열어 두고 유료 구독과 기업 계약으로 회수하는 구조**다. 외부 추정 기준 **MAU 2억 6,500만** 중 **유료가 3,100만** 남짓이니, 대다수는 돈을 내지 않는다.\n\n**재무는 감사받은 공시가 없다.** 비상장이라 회사 자체 결산(2025년 매출 35억 달러)과 외부 추정(2025년 말 ARR 40억 달러, 기업가치 약 420억 달러)이 섞여 있고, 이 사이트는 그것을 **추정으로만** 적는다.\n\n**그런데 이 회사를 Figma 같은 디자인 도구와 갈라놓는 것은 재무가 아니라 인쇄다.** 사용자가 만든 디자인을 **실제 티셔츠·명함·물병으로 찍어 국제 배송**한다. 그래서 이 회사의 시스템에는 다른 SaaS 에 없는 층이 하나 더 있다 — **소프트웨어가 끝나는 자리에서 시작하는 물리 공급망**이다. 어디서 만들지, 어떻게 보낼지, 그 공장이 그 제품을 만들 수 있는지, 용량이 남았는지가 **실시간 질의의 대상**이 된다(마지막 문장은 이 사이트의 해석).\n\n**두 번째 성격은 규모의 모양이다.** 대부분이 무료 사용자이므로 **요청당 원가가 곧 이익률**이고, 그래서 이 회사 글은 '더 빠르게'보다 **'같은 일을 더 싸게'** 를 자주 다룬다 — 세션 폐기를 DB 에서 S3 로 옮긴 것도 성능이 아니라 **배포 때마다 DB 를 때리는 스탬피드**를 없애려던 것이었다.\n\n**두 기능이 같은 모양을 하고 있다 — 실시간 경로에서 관계형 데이터베이스를 지운다.** 세션 폐기는 원천을 MySQL 에 두되 게이트웨이가 읽는 것은 **S3 의 이진 청크**이고, 인쇄 라우팅은 원천을 관계형 DB 에 두되 질의가 닿는 것은 **Redis 의 샤딩된 그래프**다. 둘 다 **사본이 조금 낡을 수 있다는 것을 감수**하고(폐기는 30분 청크 창 안에서, 그래프는 비동기 생성 주기만큼) 대신 뜨거운 경로에서 DB 왕복을 없앤다.\n\n**그리고 둘 다 '확장 가능하게 만들기'보다 '확장할 필요를 없애기'를 골랐다.** 세션 쪽은 읽고-고쳐-다시 쓰는 구조를 수평으로 늘리는 대신 배치로 묶어 초당 2,000건을 냈고(\"예상 가능한 요구를 넘어선다\"), 라우팅 쪽은 그래프를 키우는 대신 **목적지 지역으로 잘라** 한 주문이 세계의 나머지를 보지 않게 했다. **그리고 둘 다 남의 것을 빌린다** — Redis 를 버린 이유가 **클러스터 자체를 우리가 운영해야 한다** 였던 것처럼, 이 회사는 **운영해야 할 것을 늘리지 않는 쪽**을 반복해서 고른다. (이 묶음은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
@@ -49,6 +49,69 @@
       "how": "디자인을 실제 인쇄물로 만들어 판다. **매출 기여를 회사가 밝힌 적이 없다** — 다만 이 사업이 있기 때문에 국제 인쇄 네트워크와 주문 라우팅 시스템이 존재한다.",
       "confidence": "unknown",
       "sources": []
+    }
+  ],
+  "signature": {
+    "name": "인쇄 주문을 어디서 만들어 어떻게 보낼지 고르는 라우팅 엔진 (그래프 + 최소비용유량)",
+    "what": "제품 · 생산지 · 배송 방법을 층으로 둔 그래프를 Redis 에 캐시하고, 최소비용유량 알고리즘을 변형해 주문마다 생산지와 배송을 고른다. 결제 전에 배송 예상일을 보여 줘야 하므로 실시간이어야 하고, 다른 디자인 도구에 없는 인쇄물 판매 매출이 바로 이 계산 위에서 나온다.",
+    "domain": "인쇄 주문 라우팅",
+    "proof": [
+      {
+        "text": "라우팅 엔진이 주문 전환 · 인쇄 매출 · 배송 비용을 얼마나 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "관계형 DB 를 진실의 원천으로, 그래프는 비동기로 만든다",
+        "detail": "운영팀은 지역별 규칙을 관계형에서 고치고, 그래프는 따로 빌드 (RDB · SQS)",
+        "domain": "인쇄 주문 라우팅"
+      },
+      {
+        "name": "그래프를 목적지 지역으로 샤딩해 Redis 에 싣는다",
+        "detail": "전체 그래프는 크다 — 질의는 한 지역 몫만 읽는다 (ElastiCache/Redis)",
+        "domain": "인쇄 주문 라우팅"
+      },
+      {
+        "name": "순회와 비용 판단을 떼어 낸다",
+        "detail": "다익스트라 대신 최소비용유량을 변형하고, 갈림길 판단은 규칙 컴포넌트가 (Orchestrator · Decision · Traversal)",
+        "domain": "인쇄 주문 라우팅"
+      },
+      {
+        "name": "세 부분(생성 · 결정 · 순회)을 따로 바꿀 수 있게 나눈다",
+        "detail": "규칙이 바뀌어도 순회 코드는 그대로",
+        "domain": "인쇄 주문 라우팅"
+      }
+    ],
+    "point": "소프트웨어가 끝나는 자리 — **공장 · 배송**을 실시간 질의로 만든 것이 이 회사만의 층이다."
+  },
+  "money_chain": [
+    {
+      "domain": "세션·인증 게이트웨이",
+      "problem": "초당 수십만 요청마다 DB 에 세션을 물을 수 없는데, 로그아웃 · 권한 무효화는 즉시 막아야 하고 배포 때마다 폐기 목록 조회가 DB 를 때린다",
+      "solution": "16바이트 정렬 항목을 S3 30분 청크로 만들고 게이트웨이가 12시간치를 메모리에 올려 이진 탐색",
+      "change": "요청당 DB 왕복 없음 · 배포 스탬피드 제거",
+      "revenue": "무료 사용자가 대다수라 요청당 원가 ↓ → 구독 마진 지킴",
+      "stream": "유료 구독 (개인·팀)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "인쇄 주문 라우팅",
+      "problem": "생산지마다 만들 수 있는 제품 · 배송 권역 · 용량이 달라, 결제 전에 배송 예상일을 실시간으로 내야 한다",
+      "solution": "Redis 에 캐시한 층 그래프 위에서 변형 최소비용유량으로 생산지 · 배송 선택",
+      "change": "결제 전 배송 예상 · 주문별 최적 생산지 (효과 수치 없음)",
+      "revenue": "인쇄물 판매 성사 · 배송 원가 ↓",
+      "stream": "인쇄물 판매 (Canva Print)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "비동기 작업 큐",
+      "problem": "큐가 수천 개라 의존 하나가 느려지면 재시도가 몰려 큰 장애로 번진다",
+      "solution": "워커가 스스로 동시성 허가를 줄였다 되돌리는 backpressure",
+      "change": "클라우드 장애 4시간에 DLQ 1건, 쿼터 초과 32.5시간에 DLQ 22건 (회사 발표)",
+      "revenue": "정산 · 메일 등 뒤쪽 일이 끊기지 않음 → 구독 · 계약 신뢰 유지",
+      "stream": "기업 계약 (Enterprise)",
+      "confidence": "inferred"
     }
   ],
   "domain_map": {
@@ -109,7 +172,72 @@
       ],
       "features": [
         "session-revocations"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/canva/revocation-before.webp",
+          "caption": "**전: 게이트웨이가 폐기 마이크로서비스를 폴링** — 게이트웨이 함대가 MySQL 뒤의 폐기 서비스에 최신 폐기를 묻는다",
+          "source": {
+            "title": "Session revocations at scale",
+            "url": "https://www.canva.dev/blog/engineering/session-revocations-at-scale/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "초당 수십만 건의 세션 검증을 하면서 '이 세션은 취소됐다'를 어떻게 모든 게이트웨이에 알릴 것인가. 배포 때마다 수백 개 파드가 MySQL 에 동시에 몰려드는 스탬피드를 없애려고 **Redis 를 버리고 S3 이진 청크**로 갔다. 버린 이유와 남은 병목을 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/canva/revocation-binary.webp",
+          "caption": "**폐기 항목 16바이트** — Principal ID 8 · Flags 2 · Timestamp 6 바이트. 길이가 같아 정렬 후 이진 탐색이 된다",
+          "source": {
+            "title": "Session revocations at scale",
+            "url": "https://www.canva.dev/blog/engineering/session-revocations-at-scale/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "초당 수십만 건의 세션 검증을 하면서 '이 세션은 취소됐다'를 어떻게 모든 게이트웨이에 알릴 것인가. 배포 때마다 수백 개 파드가 MySQL 에 동시에 몰려드는 스탬피드를 없애려고 **Redis 를 버리고 S3 이진 청크**로 갔다. 버린 이유와 남은 병목을 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/canva/revocation-s3-chunks.webp",
+          "caption": "**후: 청크 워커가 S3 에 한 번 쓰고 게이트웨이는 S3 에서 받는다** — 폐기는 DB 에서 한 번만 읽고, 최대 1000 파드가 캐시를 내려받는다",
+          "source": {
+            "title": "Session revocations at scale",
+            "url": "https://www.canva.dev/blog/engineering/session-revocations-at-scale/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "초당 수십만 건의 세션 검증을 하면서 '이 세션은 취소됐다'를 어떻게 모든 게이트웨이에 알릴 것인가. 배포 때마다 수백 개 파드가 MySQL 에 동시에 몰려드는 스탬피드를 없애려고 **Redis 를 버리고 S3 이진 청크**로 갔다. 버린 이유와 남은 병목을 함께 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "로그인 때 사용자 · 권한을 AES-GCM 으로 암호화한 쿠키를 굽고, 게이트웨이가 DB 없이 연다",
+          "로그아웃 · 권한 회수를 폐기 테이블(principal, 시각, 플래그)에 쓴다",
+          "워커가 30분마다 새 폐기를 16바이트 고정 길이 · principal 정렬 파일로 만들어 S3 에 올린다",
+          "게이트웨이가 최근 12시간치 청크를 받아 메모리에 두고 요청마다 이진 탐색",
+          "세션 수명을 12시간 안으로 잡아 오래된 청크를 버린다"
+        ],
+        "needs": [
+          "Go 또는 Rust 게이트웨이",
+          "AES-GCM",
+          "S3 (또는 MinIO)",
+          "MySQL / PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "메디스트림 'JWT 다시 읽기: 서명, 클레임, 그리고 jti', 넥스트리 'Keycloak 토큰 교환' 이 토큰 · 세션 폐기를 다루지만, 폐기 목록을 고정 길이로 묶어 게이트웨이가 DB 없이 확인하게 하는 구조는 찾지 못했다.",
+          "examples": [
+            "메디스트림",
+            "넥스트리"
+          ]
+        },
+        "decide": [
+          "청크 주기(글은 30분)와 그 사이 폐기를 어떻게 바로 알릴지",
+          "쿠키 키 교체 주기",
+          "청크를 못 받은 파드가 열고 통과시킬지 막을지 (fail-open · fail-closed)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "인쇄 주문 라우팅",
@@ -148,7 +276,73 @@
       ],
       "features": [
         "print-routing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/canva/routing-graph.webp",
+          "caption": "**층 그래프** — 제품(병 · 카드 · 티셔츠) → 생산지(멜버른 · 시드니 · 브리즈번) → 배송(이코노미 · 표준 · 특급)",
+          "source": {
+            "title": "The science of routing print orders",
+            "url": "https://www.canva.dev/blog/engineering/the-science-of-routing-print-orders/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "디자인을 인쇄해 배송하는 국제 네트워크에서 **어디서 만들어 어떻게 보낼지**를 고르는 이야기. 관계형 DB 를 진실의 원천으로 두되 그래프를 Redis 에 캐시하고, 최소비용유량 알고리즘을 변형해 쓴다. 순회와 비용 판단을 분리하려고 다익스트라를 쓰지 않았다."
+          }
+        },
+        {
+          "src": "/reveng/img/canva/routing-engine.webp",
+          "caption": "**라우팅 엔진** — Orchestrator 가 그래프를 받고(Build and Retrieval · Redis), 순회(Traversal)가 갈림길마다 Decision 에 묻는다",
+          "source": {
+            "title": "The science of routing print orders",
+            "url": "https://www.canva.dev/blog/engineering/the-science-of-routing-print-orders/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "디자인을 인쇄해 배송하는 국제 네트워크에서 **어디서 만들어 어떻게 보낼지**를 고르는 이야기. 관계형 DB 를 진실의 원천으로 두되 그래프를 Redis 에 캐시하고, 최소비용유량 알고리즘을 변형해 쓴다. 순회와 비용 판단을 분리하려고 다익스트라를 쓰지 않았다."
+          }
+        },
+        {
+          "src": "/reveng/img/canva/routing-build.webp",
+          "caption": "**그래프 갱신** — 생산지 변경이 DB 와 큐로 가고, Graph Update Service 가 Redis 그래프를 고쳐 복제본으로 퍼뜨린다",
+          "source": {
+            "title": "The science of routing print orders",
+            "url": "https://www.canva.dev/blog/engineering/the-science-of-routing-print-orders/",
+            "publisher": "Canva Engineering",
+            "date": "—",
+            "summary": "디자인을 인쇄해 배송하는 국제 네트워크에서 **어디서 만들어 어떻게 보낼지**를 고르는 이야기. 관계형 DB 를 진실의 원천으로 두되 그래프를 Redis 에 캐시하고, 최소비용유량 알고리즘을 변형해 쓴다. 순회와 비용 판단을 분리하려고 다익스트라를 쓰지 않았다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "생산지 · 만들 수 있는 제품 · 배송 권역 · 배송 방법을 Postgres 표로 둔다",
+          "표에서 '제품 → 생산지 → 배송' 층 그래프를 만들어 Redis 에 목적지 지역별로 저장",
+          "주문(품목 여러 개 · 목적지)에 대해 OR-Tools 최소비용유량으로 생산지 · 배송을 고른다",
+          "결과로 배송 예상일 · 배송비를 결제 화면에 보여 준다",
+          "생산지 용량이 차면 그 간선 용량을 줄여 다음 주문부터 다른 곳으로"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Redis",
+          "Google OR-Tools (min cost flow)",
+          "큐 (SQS 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "오프린트미 · 레드프린팅 같은 국내 온라인 인쇄 주문 서비스는 있지만, 여러 생산지 · 배송 권역을 최소비용유량으로 고르는 라우팅을 공개한 사례는 찾지 못했다.",
+          "examples": [
+            "오프린트미",
+            "레드프린팅"
+          ]
+        },
+        "decide": [
+          "간선 비용 — 배송비 · 생산 단가 · 납기를 어떻게 한 숫자로 합칠지",
+          "한 주문을 여러 생산지로 쪼개 보낼지",
+          "용량 정보를 얼마나 자주 갱신할지",
+          "글에 없는 갈림길 규칙의 실제 내용"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "비동기 작업 큐",
@@ -172,7 +366,59 @@
       ],
       "features": [
         "worker-backpressure"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/canva/backpressure-multi-spike.webp",
+          "caption": "**실제 장애: 여러 번 튄 오류** — 오류가 튈 때마다 backoff 계수가 올라가고, 4시간 동안 DLQ 는 1건만 늘었다",
+          "source": {
+            "title": "Worker Backpressure (Part 1): How we taught our queue workers to slow down",
+            "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+            "publisher": "Canva Engineering",
+            "date": "2026-09-17",
+            "summary": "수천 개 큐의 워커가 의존이 망가져도 탐욕스럽게 메시지를 당겨 불에 기름을 붓던 문제를, 공용 큐 라이브러리 안의 되먹임 루프(성공/실패 신호 → 교체 가능한 컨트롤러가 0.0~1.0 백오프 계수 → 동시 처리 허가 수)로 푼 이야기. 외부 조정자 없이 로컬 산술 두 번. 수동 확장·고정 레이트리밋·서킷 브레이커·지수 백오프·팀별 적응형 백오프를 견준다. 클라우드 장애 약 4시간 동안 DLQ 는 한 건, 32.5시간 쿼터 초과 동안 실패 180만 번 중 DLQ 22건. 대가는 처리량이라고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/canva/backpressure-sustained.webp",
+          "caption": "**실제 장애: 하루 반 이어진 과부하** — 워커가 스스로 처리량을 낮춰 버텼다",
+          "source": {
+            "title": "Worker Backpressure (Part 1): How we taught our queue workers to slow down",
+            "url": "https://www.canva.dev/blog/engineering/worker-backpressure-part-1-how-we-taught-our-queue-workers-to-slow-down/",
+            "publisher": "Canva Engineering",
+            "date": "2026-09-17",
+            "summary": "수천 개 큐의 워커가 의존이 망가져도 탐욕스럽게 메시지를 당겨 불에 기름을 붓던 문제를, 공용 큐 라이브러리 안의 되먹임 루프(성공/실패 신호 → 교체 가능한 컨트롤러가 0.0~1.0 백오프 계수 → 동시 처리 허가 수)로 푼 이야기. 외부 조정자 없이 로컬 산술 두 번. 수동 확장·고정 레이트리밋·서킷 브레이커·지수 백오프·팀별 적응형 백오프를 견준다. 클라우드 장애 약 4시간 동안 DLQ 는 한 건, 32.5시간 쿼터 초과 동안 실패 180만 번 중 DLQ 22건. 대가는 처리량이라고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "SQS(또는 Redis 큐) 워커가 폴링 전에 컨트롤러에서 동시 처리 허가 수를 받는다",
+          "처리 결과(성공 · 의존 오류)를 컨트롤러에 알려 backoff 계수를 올리고 내린다",
+          "허가 수 = 기본 동시성 × (1 − 계수)",
+          "재시도가 다 실패한 메시지만 DLQ 로",
+          "대시보드에 계수 · DLQ 깊이 · 실패율을 그린다"
+        ],
+        "needs": [
+          "SQS 또는 Redis 큐",
+          "공용 워커 라이브러리 (Java · Go · Python 어느 것이든)",
+          "Prometheus · Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "우아한형제들 '카프카 컨슈머에 동적 쓰로틀링 적용하기' 가 의존 시스템 부하에 맞춰 처리량을 줄이는 같은 문제를 풀지만, 컨트롤러가 워커마다 동시 처리 허가 수를 나눠 주는 구조와는 다르다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "어떤 오류를 '의존이 아프다'로 볼지 — 4xx 는 빼야 한다",
+          "계수를 올리고 내리는 속도(AIMD 등)",
+          "워커 인스턴스마다 따로 셀지 전체로 셀지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1542,6 +1788,13 @@
       "publisher": "Canva Engineering",
       "date": "2026-09-17",
       "summary": "수천 개 큐의 워커가 의존이 망가져도 탐욕스럽게 메시지를 당겨 불에 기름을 붓던 문제를, 공용 큐 라이브러리 안의 되먹임 루프(성공/실패 신호 → 교체 가능한 컨트롤러가 0.0~1.0 백오프 계수 → 동시 처리 허가 수)로 푼 이야기. 외부 조정자 없이 로컬 산술 두 번. 수동 확장·고정 레이트리밋·서킷 브레이커·지수 백오프·팀별 적응형 백오프를 견준다. 클라우드 장애 약 4시간 동안 DLQ 는 한 건, 32.5시간 쿼터 초과 동안 실패 180만 번 중 DLQ 22건. 대가는 처리량이라고 적는다."
+    },
+    {
+      "title": "Local Jev: multimodal LLMs in production",
+      "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+      "publisher": "Canva Engineering Blog",
+      "date": "2026-12-23",
+      "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
     }
   ],
   "eras": [
@@ -1672,5 +1925,152 @@
         }
       ]
     }
-  ]
+  ],
+  "ai_build": {
+    "summary": "이미지 검수 모델은 Qwen3.5-4B 를 직접 미세 조정해 자사 GPU 에서 돌린다 — 외부 LLM 에서 갈아탄 다듬기형(나머지 AI 기능의 모델은 확인 못 함)",
+    "agent": {
+      "type": "공개 라이브러리 이미지 검수 분류기(에이전트가 아니라 한 번 묻고 답하는 판정)",
+      "loop": "이미지 + 검수 기준 30여 개 프롬프트 → 미세 조정한 VLM → 정해진 JSON 틀에 참/거짓만 채움 → 항목별 확률을 계산해 다음 단계가 사용",
+      "harness": "자체(vLLM + XGrammar 문법 제약 + 틀을 초안으로 쓰는 자체 추측 디코딩 제안기)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Local Jev: multimodal LLMs in production",
+          "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+          "publisher": "Canva Engineering Blog",
+          "date": "2026-12-23",
+          "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Qwen3.5-4B (미세 조정)",
+        "role": "이미지 검수 — 30여 개 기준의 참/거짓과 확률",
+        "origin": "자체 미세 조정(Qwen3.5-4B 기반, LoRA·QLoRA)",
+        "kind": "tuned",
+        "provider": "Alibaba Qwen(기반 모델) · Canva(미세 조정)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Local Jev: multimodal LLMs in production",
+            "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+            "publisher": "Canva Engineering Blog",
+            "date": "2026-12-23",
+            "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+          }
+        ]
+      },
+      {
+        "name": "외부 언어 모델(이름 비공개)",
+        "role": "미세 조정 모델 이전의 이미지 검수",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Local Jev: multimodal LLMs in production",
+            "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+            "publisher": "Canva Engineering Blog",
+            "date": "2026-12-23",
+            "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+          }
+        ]
+      },
+      {
+        "name": "Magic Studio 등 디자인 생성 기능의 모델",
+        "role": "디자인·이미지 생성",
+        "origin": "공개 자료에서 확인 못 함(공식 페이지 접속 차단)",
+        "kind": "unknown",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "반복이 많고 기준이 안정된 판정만 골라 외부 모델에서 작은 공개 모델로 옮긴다",
+      "학습과 서빙에 같은 대화 틀(chat template) 함수를 써서 토큰 순서를 맞춘다",
+      "LoRA·QLoRA 로 GPU 메모리를 아끼고, 손실은 답변 부분, 나중엔 참/거짓 위치에만 건다",
+      "출력 틀이 고정이면 그 틀 자체를 초안으로 쓰는 추측 디코딩으로 생성 토큰을 줄인다"
+    ],
+    "money": {
+      "unit": "좌석 구독(개인·팀·기업) — AI 기능 별도 과금은 확인 못 함",
+      "price": [
+        {
+          "text": "유료 구독(개인·팀)과 기업 계약을 판다. 공식 가격 페이지는 봇 차단으로 열지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Canva 재무 — 회사 발표와 외부 추정이 섞여 있다",
+              "url": "https://sacra.com/c/canva/",
+              "publisher": "Sacra · 언론 보도",
+              "date": "2025~2026",
+              "summary": "비상장이라 감사받은 공시가 없다. 회사 자체 2025년 결산은 매출 35억 달러, 외부 추정으로 2025년 말 ARR 40억 달러(2024년 말 28억에서 43% 증가), MAU 2억 6,500만(유료 3,100만 이상), 2025년 8월 직원 주식 매각 기준 기업가치 약 420억 달러."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "검수용 미세 조정 모델을 자사 GPU(L40S)에서 돌린다 — 외부 LLM 비용 대비 약 85% 절감",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Local Jev: multimodal LLMs in production",
+              "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+              "publisher": "Canva Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+            }
+          ]
+        },
+        {
+          "text": "미세 조정에 드는 초기 학습 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Local Jev: multimodal LLMs in production",
+              "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+              "publisher": "Canva Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+            }
+          ]
+        }
+      ],
+      "margin": "하루 수십만 장의 반복 판정을 외부 사용료에서 자기 GPU 고정비로 바꿔 원가를 85% 줄였다. 요구가 자주 바뀌는 작은 일은 여전히 외부 모델이 낫다고 회사가 선을 긋는다.",
+      "calc": [
+        {
+          "text": "p50 지연 3.5초 → 240ms 는 약 14.6배, 회사는 15배라고 적는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Local Jev: multimodal LLMs in production",
+              "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+              "publisher": "Canva Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+            }
+          ]
+        },
+        {
+          "text": "출력 190토큰 중 정보가 담긴 것은 33토큰(약 17%) — 나머지 157토큰이 틀이라 초안으로 미리 채울 수 있었다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Local Jev: multimodal LLMs in production",
+              "url": "https://www.canva.dev/blog/engineering/local-jev-multimodal-llms-in-production/",
+              "publisher": "Canva Engineering Blog",
+              "date": "2026-12-23",
+              "summary": "공개 라이브러리에 들어오는 이미지 하루 수십만 장을 30개 넘는 기준으로 검수하는데, 외부 언어 모델 비용이 커져 Qwen3.5-4B 를 LoRA·QLoRA 로 미세 조정해 자사 GPU(L40S)에서 vLLM 으로 돌렸다. 참/거짓 위치에만 손실을 걸어 확률을 얻고, 정해진 JSON 틀을 초안으로 쓰는 추측 디코딩으로 p50 지연을 3.5초에서 240ms 로 줄였다. LLM 비용 약 85% 절감, 놓친 위반 비율 절반."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 원가 절감은 가격보다 검수 품질과 마진으로 돌아간다 — 구독 값을 바꿀 근거로 쓰지 않는다"
+      ]
+    }
+  }
 }

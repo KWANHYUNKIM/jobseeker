@@ -6,7 +6,7 @@
   "category": "기타",
   "status": "in_progress",
   "hold_reason": "수익원 '신규 사업(SanPa Navi 등)' 의 연결이 inferred 에 머물러 두 번 찾았고 두 번 다 확인하지 못했다(2026-09-27 — Zenn Publication RSS 18편: 제목에 SanPa Navi · 산업폐기물 · 신규 사업이 없다 / Zenn 검색 API 'SanPa Navi'·'EVERSTEEL 産廃'·'産業廃棄物 アプリ 画像解析'·'EVERSTEEL 新規事業' — 이 회사 글은 어노테이션 팀 글 하나(검수 AI 쪽) / 회사 뉴스 목록도 공동 연구 계약 소식뿐). 화상 해석 글은 '신규 사업 개발 담당'의 BtoB 업무 시스템이라고만 하고 제품 이름을 밝히지 않는다 — SanPa Navi 는 개인정보 방침으로만 존재가 확인된다. 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. SanPa Navi 의 발표 · 시스템 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "eversteel.co.jp",
   "one_liner": "철 스크랩 검수를 카메라와 AI 로 하는 '鉄ナビ検収AI' 의 회사 — 공장마다 다른 기간 시스템은 코드가 아니라 설정으로 변환해 잇고, 거점마다 놓인 온프레 서버는 정의 파일로 릴리스하고, 쌓인 검수 데이터는 철강사마다 RLS 로 갈라 보여 준다",
   "business_model": "주력은 **鉄ナビ検収AI** 다. 전로(電炉) 메이커 공장에 **고해상도 카메라와 온프레 서버**를 놓고, 들어오는 철 스크랩의 **등급 사정 · 위험물 · 불순물 검출 · 중량 공제**를 AI 가 판정한다 — 숙련 검수원의 고령화 · 기능 승계 문제를 풀고 24시간 가동으로 인력을 줄인다. 도입 때 현장에 붙어 공장별 검수 규칙 · 감도를 맞춘다. 2025 년 6 월부터 그 검수 데이터를 보여 주는 **鉄ナビAnalytiX** 를 새 기능으로 얹었다.\n\n회사가 내건 목표는 **철강업의 탈탄소화**다 — 철 스크랩을 녹여 쓰는 전로법이 카본 뉴트럴의 수단이고, 검수가 그 원료 품질을 쥔다. 산업폐기물 처리 사업자용 앱 **SanPa Navi** 도 있다. 요금은 공개되지 않았다.",
@@ -140,7 +140,64 @@
       ],
       "features": [
         "config-driven-factory-onboarding"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/eversteel/kensyu-ai-system.webp",
+          "caption": "**시스템 구성** — 클라우드의 검수 AI Backend 가 온프레 서버에 촬영을 지시하고, 기간 시스템과 검수 정보를 잇는다",
+          "source": {
+            "title": "「鉄ナビ検収AI」のアーキテクチャを紹介します！",
+            "url": "https://zenn.dev/eversteel_tech/articles/20250526-es_tnavi_kensyu-arch_intro",
+            "publisher": "EVERSTEEL",
+            "date": "2025-06-13",
+            "summary": "鉄ナビ検収AI 백엔드는 **카메라 시스템 · AI 해석(추론) · 공장 기간 시스템** 연계와 실시간 결과 제공을 맡는다. **TypeScript + NestJS** — 타입 · zod · DI 로 외부 연계를 보수하기 쉽게, 소인원 팀이 프런트 · 백을 같이 맡아 언어 통일. 구성: 클라우드(AI 검수 관리 · 촬영 세션 관리 · 검수 정보 관리) + 추론 서비스(AI 팀) + **온프레미스**(고객 기간 시스템 · 카메라 기기에 붙는 EVERSTEEL 온프레 서버 — 화상 전처리 · 전송, HW 팀). 기능 영역별 모듈, ID 에 **Branded Type**, 에러는 Neverthrow. 검토 중: 프레젠테이션 층 통합 · **클라우드와 엣지의 균형**(영상 처리 · 추론의 엣지화, 네트워크 단절 대응). 과제: 관측성, **공장 온보딩 간소화**(공장마다 다른 기간 시스템), 화상 데이터 증가에 따른 비용, 문서 부족."
+          }
+        },
+        {
+          "src": "/reveng/img/eversteel/portainer-terraform-architecture.webp",
+          "caption": "**릴리스 구조** — GitHub · Terraform Cloud 가 Portainer Server 를 거쳐 거점별 온프레 서버의 앱을 바꾼다",
+          "source": {
+            "title": "オンプレ × クラウドのハイブリッド環境で、大量オンプレサーバへのリリースを自動化した話 (Portainer + Terraform)",
+            "url": "https://zenn.dev/eversteel_tech/articles/a9d528adbfca39",
+            "publisher": "EVERSTEEL",
+            "date": "2026-03-16",
+            "summary": "Web 계열은 AWS, **카메라 · I/O 보드 · 기간 시스템과 밀결합한 앱은 각 고객 거점의 온프레 서버**에서 돈다. 릴리스는 담당자가 서버마다 SSH 해 docker 를 손으로 — **거점 수 × 서버 대수(이중화)** 로 공수가 늘고, 조작 실수 · 변경 추적 불가 · 리뷰 없음 · Linux/Docker 숙련자에게 속인화. **Portainer(Server + 각 서버 Agent) 설정을 Terraform(Portainer Provider)으로** 관리 — 인프라 층과 Portainer 설정 층을 나누고, 온프레 서버 정의 · 앱 정의 파일을 GitHub 에서 편집 · 리뷰 · 승인해 릴리스. 결과: 거점 · 서버가 늘어도 정의 파일 편집과 GitHub 조작만으로 끝, 변경 추적 · 리뷰 체계, 전문 지식 없이도 릴리스 가능."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공장 둘의 가짜 기간 시스템 데이터(CSV · JSON 모양을 다르게)",
+          "필드 매핑 · 값 변환 · 조건부 구조를 담는 JSON 설정 스키마",
+          "설정을 DB 에서 읽어 공통 모델로 바꾸는 변환기",
+          "공장 추가 = 설정 등록만인지 확인하는 테스트",
+          "온프레 박스 둘에 Portainer Agent + Terraform 으로 배포"
+        ],
+        "needs": [
+          "TypeScript",
+          "NestJS",
+          "PostgreSQL",
+          "Portainer",
+          "Terraform",
+          "Docker"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "금속재료연구조합이 한국철강에서 ‘철스크랩 AI 분류 시스템’을 시연했고, 경원스틸도 철 스크랩 유통에 AI 검수를 말했다. 공장마다 다른 기간 시스템을 설정만으로 잇는 구조까지는 확인하지 못했다.",
+          "examples": [
+            "금속재료연구조합",
+            "한국철강",
+            "경원스틸"
+          ]
+        },
+        "decide": [
+          "설정 스키마 표현력의 한계(코드로 빼야 할 경우)",
+          "온프레 네트워크(VPN) 구성",
+          "설정 검증 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "쌓인 검수 데이터를 철강사마다 갈라서 보여 준다",
@@ -194,7 +251,49 @@
       ],
       "features": [
         "tenant-split-scrap-analytics"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/eversteel/analytix-architecture.webp",
+          "caption": "**AnalytiX 화면(더미 값)** — 트럭 수 · 중량 · 더스트 비율 · 품목별 납입량과 순위를 공장 단위로 본다",
+          "source": {
+            "title": "鉄ナビ検収AIのデータ分析サービス「鉄ナビAnalytiX」のアーキテクチャ紹介",
+            "url": "https://zenn.dev/eversteel_tech/articles/0f818de50ea46c",
+            "publisher": "EVERSTEEL",
+            "date": "2026-02-17",
+            "summary": "**鉄ナビAnalytiX**(2025-06 제공 시작) — 검수 AI 가 모은 검수 데이터를 일차/월차 개요 · 업자/검수원별 · 상세 목록(CSV)으로 보여 준다. **여러 철강 메이커가 자사 데이터만** 보는 멀티테넌트. Next.js(Vercel) + NestJS(ECS Fargate). 브라우저가 AWS API 를 직접 부르지 않고 **Next.js `/api/[...proxy]` 경유** — HTTP-only Cookie · SameSite=Strict(CSRF) · CORS 회피 · 토큰 갱신 투명 · 백엔드 URL 은닉(직접 부르면 SameSite=None + CSRF 토큰이 필요). **인증 확인 Layout 만 Server Component, 나머지는 Client Component + SWR** — SEO 불필요 · 필터가 복잡하게 동적 · 인터랙션 많음 · SWR 캐시, 대가로 첫 표시에 로딩이 보이는 걸 허용. **PostgreSQL RLS**(Prisma Client Extensions 로 세션 변수, 맨 PrismaClient 는 주입 불가 · '기본은 RLS, 우회는 명시') — WHERE 누락 방지 · 다층 방어 · 코드 단순. **PostgreSQL + Snowflake 이중 DB**: 검수 데이터는 검수 AI 가 Snowflake 에 쌓고, AnalytiX 는 읽기만 — 검수 AI DB 직결은 실시간 안정이 최우선인 곳에 분석 부하를 주므로 기각, Snowflake 의 레이턴시는 일 · 월 집계 용도라 허용. Snowflake 는 행 접근 정책 대신 **앱 층에서 factory_id 필수** 클라이언트(조직-공장 부모자식 · 사용자별 공장 권한 표현이 복잡) — DB 강제력이 없어 리뷰 · 테스트로 확인. 인프라: ECS Fargate(ecspresso) + **Aurora Serverless v2**(사내 운용 실적 · 오토스케일로 운용 부하와 비용 최적화) · Cognito · CloudWatch · Sentry, Terraform 모듈로 dev/prod. 보안 보충: 이 프록시 구성은 요건에 맞춘 한 예 — XSS · URL 정규화 · 헤더 전달 · 캐시 · IdP 토큰 설정도 따로 검토하라."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "factory_id 붙은 검수 테이블",
+          "PostgreSQL RLS 정책 + 세션 변수 설정 미들웨어",
+          "일 · 월 집계 API",
+          "Next.js 대시보드(필터 · 순위)",
+          "HTTP-only 쿠키 로그인"
+        ],
+        "needs": [
+          "PostgreSQL RLS",
+          "Prisma",
+          "Next.js",
+          "SWR"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "철스크랩 AI 분류 시연(금속재료연구조합 · 한국철강)은 있지만, 쌓인 검수 데이터를 철강사마다 갈라 보여 주는 대시보드 서비스는 찾지 못했다.",
+          "examples": [
+            "금속재료연구조합"
+          ]
+        },
+        "decide": [
+          "집계를 Snowflake 로 뺄 시점",
+          "공장 · 회사 권한 계층",
+          "더미 · 실데이터 구분"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터셋 없이 화상 해석부터 띄운다",
@@ -218,7 +317,36 @@
       ],
       "features": [
         "llm-first-image-detection"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "현장 사진 업로드 API",
+          "Gemini Flash-Lite 에 JSON 스키마 프롬프트로 물체 목록 요청",
+          "응답 JSON sanitize · 검증",
+          "비동기 태스크(접수 → 처리 → 완료) 상태 조회",
+          "결과 화면"
+        ],
+        "needs": [
+          "Gemini API",
+          "Node.js 또는 Python",
+          "큐(SQS · Redis)",
+          "객체 저장소"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "광양제철소가 포스코 ‘폐기물 GPT’로 부산물 처리법을 찾지만 문서 질의형이고, 데이터셋 없이 현장 사진을 멀티모달 LLM 으로 해석하는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "포스코 광양제철소"
+          ]
+        },
+        "decide": [
+          "출력 JSON 스키마",
+          "지연 · 비용 한도",
+          "전용 모델로 넘어갈 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1435,6 +1563,219 @@
       "publisher": "EVERSTEEL",
       "date": "2025-12-17",
       "summary": "**신규 사업 개발 담당**(업무위탁)이 쓴 BtoB 업무 시스템의 화상 해석 · 물체 검출 기술 선정. 사내에 전용 모델을 만드는 AI 부문이 있지만, 요건이 불확실한 PoC~초기 릴리스에선 **데이터셋 없이 빠르게 가설을 돌리는 범용 LLM** 도 쥐고 있어야 한다. 요건: 현장 촬영 화상 → 다루기 쉬운 JSON(장래 BoundingBox), **20 초 이내**(UI 는 비동기로 흡수), 월 수천~수만 요청의 비용, **데이터셋 · 어노테이션 안 함**. 기각: 검출 전용 프레임워크(MMDetection · Detectron2 · YOLO — 어노테이션 · Python/GPU 운용 · 사양 확정 전 투자로 '시기상조'), Vision 전용 API(다양한 대상을 유연히 설명 못 하고 JSON 화를 자작 — 커스터마이즈 여지 부족). 벤치(장변 1800px WebP, 모델별 50회, 평균 · P50 · **P90**) — **Gemini Flash-Lite 가 P90 7 초대로 안정**, Pro 계열은 정밀하지만 무겁고 GPT 계열은 가끔 스파이크. JSON 은 GPT 의 Structured Output 이 안정적이나 속도 · 비용 · 화상 이해 균형으로 Gemini 를 택하고 **sanitize**(마크다운 펜스 · 따옴표 없는 키 · ANSI 제거)로 흡수. BoundingBox 는 Flash-Lite=전체 파악 · PoC, Pro=상세. 물체 검출은 **3 단계 비동기 태스크**로 사용자를 기다리게 하지 않는다. 3 단계: ① 전처리(해상도 조정 · WebP · 메타데이터) ② 업로드(**온라인이면 즉시, 오프라인이면 로컬 큐에 보관**) ③ 해석(Gemini 에 화상 + 프롬프트, JSON 을 저장해 **안건 화면에 비동기 반영**) — LLM 속도 변동이 UX 에 안 번진다. 채택: **Gemini 2.5 Flash-Lite**(속도 안정 · 비용 · 구현 용이 · 데이터셋 불필요). 장래: 즉시 처리는 Flash-Lite, 정밀 검출 · 배치는 **Gemini 3 Pro** 병용, 요건이 분명해지고 데이터가 쌓이면 AI 부문과 **전용 검출 모델**."
+    }
+  ],
+  "ai_build": {
+    "summary": "철 스크랩 판정 모델은 공개 자료에서 구성을 확인 못 했고, 화상 해석 일부는 Gemini 2.5 Flash-Lite 를 쓴다.",
+    "agent": {
+      "type": "검수 AI — 카메라 → 온프레 서버 판정 → 클라우드",
+      "loop": "화상 → 판정(등급 · 위험물 · 불순물) → 공장 기간 시스템 변환",
+      "harness": "자체(온프레 + 클라우드)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "「鉄ナビ検収AI」のアーキテクチャを紹介します！",
+          "url": "https://zenn.dev/eversteel_tech/articles/20250526-es_tnavi_kensyu-arch_intro",
+          "publisher": "EVERSTEEL",
+          "date": "2025-06-13",
+          "summary": "鉄ナビ検収AI 백엔드는 **카메라 시스템 · AI 해석(추론) · 공장 기간 시스템** 연계와 실시간 결과 제공을 맡는다. **TypeScript + NestJS** — 타입 · zod · DI 로 외부 연계를 보수하기 쉽게, 소인원 팀이 프런트 · 백을 같이 맡아 언어 통일. 구성: 클라우드(AI 검수 관리 · 촬영 세션 관리 · 검수 정보 관리) + 추론 서비스(AI 팀) + **온프레미스**(고객 기간 시스템 · 카메라 기기에 붙는 EVERSTEEL 온프레 서버 — 화상 전처리 · 전송, HW 팀). 기능 영역별 모듈, ID 에 **Branded Type**, 에러는 Neverthrow. 검토 중: 프레젠테이션 층 통합 · **클라우드와 엣지의 균형**(영상 처리 · 추론의 엣지화, 네트워크 단절 대응). 과제: 관측성, **공장 온보딩 간소화**(공장마다 다른 기간 시스템), 화상 데이터 증가에 따른 비용, 문서 부족."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini 2.5 Flash-Lite",
+        "role": "화상 해석 태스크",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "BtoB 向け業務システムにおける画像解析の技術選定：汎用 LLM をどう使うか",
+            "url": "https://zenn.dev/eversteel_tech/articles/c046afa79617c1",
+            "publisher": "EVERSTEEL",
+            "date": "2025-12-17",
+            "summary": "**신규 사업 개발 담당**(업무위탁)이 쓴 BtoB 업무 시스템의 화상 해석 · 물체 검출 기술 선정. 사내에 전용 모델을 만드는 AI 부문이 있지만, 요건이 불확실한 PoC~초기 릴리스에선 **데이터셋 없이 빠르게 가설을 돌리는 범용 LLM** 도 쥐고 있어야 한다. 요건: 현장 촬영 화상 → 다루기 쉬운 JSON(장래 BoundingBox), **20 초 이내**(UI 는 비동기로 흡수), 월 수천~수만 요청의 비용, **데이터셋 · 어노테이션 안 함**. 기각: 검출 전용 프레임워크(MMDetection · Detectron2 · YOLO — 어노테이션 · Python/GPU 운용 · 사양 확정 전 투자로 '시기상조'), Vision 전용 API(다양한 대상을 유연히 설명 못 하고 JSON 화를 자작 — 커스터마이즈 여지 부족). 벤치(장변 1800px WebP, 모델별 50회, 평균 · P50 · **P90**) — **Gemini Flash-Lite 가 P90 7 초대로 안정**, Pro 계열은 정밀하지만 무겁고 GPT 계열은 가끔 스파이크. JSON 은 GPT 의 Structured Output 이 안정적이나 속도 · 비용 · 화상 이해 균형으로 Gemini 를 택하고 **sanitize**(마크다운 펜스 · 따옴표 없는 키 · ANSI 제거)로 흡수. BoundingBox 는 Flash-Lite=전체 파악 · PoC, Pro=상세. 물체 검출은 **3 단계 비동기 태스크**로 사용자를 기다리게 하지 않는다. 3 단계: ① 전처리(해상도 조정 · WebP · 메타데이터) ② 업로드(**온라인이면 즉시, 오프라인이면 로컬 큐에 보관**) ③ 해석(Gemini 에 화상 + 프롬프트, JSON 을 저장해 **안건 화면에 비동기 반영**) — LLM 속도 변동이 UX 에 안 번진다. 채택: **Gemini 2.5 Flash-Lite**(속도 안정 · 비용 · 구현 용이 · 데이터셋 불필요). 장래: 즉시 처리는 Flash-Lite, 정밀 검출 · 배치는 **Gemini 3 Pro** 병용, 요건이 분명해지고 데이터가 쌓이면 AI 부문과 **전용 검출 모델**."
+          }
+        ]
+      },
+      {
+        "name": "검수 판정 모델",
+        "role": "스크랩 등급 · 위험물",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "EVERSTEEL",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "멀티모달 LLM 출력은 정리(sanitize) 후에만 저장",
+      "거점 온프레 서버 릴리스는 정의 파일로 자동화"
+    ],
+    "money": {
+      "unit": "도입 · 운용 계약",
+      "price": [
+        {
+          "text": "鉄ナビ検収AI(+AnalytiX) — 전로 메이커 공장에 AI 검수(카메라 · 온프레 서버 · 클라우드)를 도입하고 정착까지 동행한다. AnalytiX 는 그 검수 데이터의 분석 기능으로 제공된다. 요금 체계는 공개 안 됨.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "提供サービス | EVERSTEEL",
+              "url": "https://eversteel.co.jp/service/steelrecyclingaI",
+              "publisher": "EVERSTEEL",
+              "summary": "**鉄ナビ検収AI** — 숙련 기술이 필요한 철 스크랩 검수(부재의 **등급 사정**, 불순물 · **위험물 검출**, 더스트 등 **중량 공제**)를 고해상도 카메라와 화상 해석으로 AI 가 판정 → 사정의 평준화 · 안전 · 품질 확보 · **24시간 가동으로 인력 절감**. '국내 톱 셰어(자사 조사)', 국내에서 개발하는 유일한 메이커. 도입 때 실제 업무에 붙어 **정착까지 동행**, 이물 검출 우선도 · 감도 조정이나 **독자 검수 규칙** 적용도. 예정: 장표 전자화 · 성분 분석 · 반품 리포트 · 검수원 교육 · 납입 데이터 분석."
+            },
+            {
+              "title": "鉄鋼業界のAI検収システムのデータ変換モジュールについて",
+              "url": "https://zenn.dev/eversteel_tech/articles/d41ddd33f08d89",
+              "publisher": "EVERSTEEL",
+              "date": "2025-11-17",
+              "summary": "각 전로(電炉) 공장은 **독자 스크랩 관리 시스템**(역사 · 독자 요건 · 여러 ERP 벤더)을 써서 필드명 · 구조 · 값 형식 · 단위가 모두 다르다. 원래는 공장이 EVERSTEEL 사양에 맞춰 보내는 게 맞지만 **상대 기간 시스템 개수 비용 · 도입 속도 · 공장별 교섭 비용** 때문에 **EVERSTEEL 이 변환을 맡는다** — 고객 개수 불필요 · '바로 쓸 수 있다'가 영업 무기. 이전엔 공장마다 커스텀 변환 코드(코드 변경 · 배포 · 보수 · 테스트 · 도메인 지식 유실). 해법: **'코드가 아니라 설정으로'** — DB 에 저장된 JSON 설정으로 **SchemaMapper(배치) · FieldTransformer(값 변환) · ConditionalStructure(전체 조건에 따른 값 변환)** 3 단계. 새 공장 추가 리드타임이 **1~2 일**(설정 작성 → DB 등록)로 — 이전은 요약에 1~2 주, 본문에 2~4 주로 적혀 있다."
+            },
+            {
+              "title": "オンプレ × クラウドのハイブリッド環境で、大量オンプレサーバへのリリースを自動化した話 (Portainer + Terraform)",
+              "url": "https://zenn.dev/eversteel_tech/articles/a9d528adbfca39",
+              "publisher": "EVERSTEEL",
+              "date": "2026-03-16",
+              "summary": "Web 계열은 AWS, **카메라 · I/O 보드 · 기간 시스템과 밀결합한 앱은 각 고객 거점의 온프레 서버**에서 돈다. 릴리스는 담당자가 서버마다 SSH 해 docker 를 손으로 — **거점 수 × 서버 대수(이중화)** 로 공수가 늘고, 조작 실수 · 변경 추적 불가 · 리뷰 없음 · Linux/Docker 숙련자에게 속인화. **Portainer(Server + 각 서버 Agent) 설정을 Terraform(Portainer Provider)으로** 관리 — 인프라 층과 Portainer 설정 층을 나누고, 온프레 서버 정의 · 앱 정의 파일을 GitHub 에서 편집 · 리뷰 · 승인해 릴리스. 결과: 거점 · 서버가 늘어도 정의 파일 편집과 GitHub 조작만으로 끝, 변경 추적 · 리뷰 체계, 전문 지식 없이도 릴리스 가능."
+            },
+            {
+              "title": "鉄ナビ検収AIのデータ分析サービス「鉄ナビAnalytiX」のアーキテクチャ紹介",
+              "url": "https://zenn.dev/eversteel_tech/articles/0f818de50ea46c",
+              "publisher": "EVERSTEEL",
+              "date": "2026-02-17",
+              "summary": "**鉄ナビAnalytiX**(2025-06 제공 시작) — 검수 AI 가 모은 검수 데이터를 일차/월차 개요 · 업자/검수원별 · 상세 목록(CSV)으로 보여 준다. **여러 철강 메이커가 자사 데이터만** 보는 멀티테넌트. Next.js(Vercel) + NestJS(ECS Fargate). 브라우저가 AWS API 를 직접 부르지 않고 **Next.js `/api/[...proxy]` 경유** — HTTP-only Cookie · SameSite=Strict(CSRF) · CORS 회피 · 토큰 갱신 투명 · 백엔드 URL 은닉(직접 부르면 SameSite=None + CSRF 토큰이 필요). **인증 확인 Layout 만 Server Component, 나머지는 Client Component + SWR** — SEO 불필요 · 필터가 복잡하게 동적 · 인터랙션 많음 · SWR 캐시, 대가로 첫 표시에 로딩이 보이는 걸 허용. **PostgreSQL RLS**(Prisma Client Extensions 로 세션 변수, 맨 PrismaClient 는 주입 불가 · '기본은 RLS, 우회는 명시') — WHERE 누락 방지 · 다층 방어 · 코드 단순. **PostgreSQL + Snowflake 이중 DB**: 검수 데이터는 검수 AI 가 Snowflake 에 쌓고, AnalytiX 는 읽기만 — 검수 AI DB 직결은 실시간 안정이 최우선인 곳에 분석 부하를 주므로 기각, Snowflake 의 레이턴시는 일 · 월 집계 용도라 허용. Snowflake 는 행 접근 정책 대신 **앱 층에서 factory_id 필수** 클라이언트(조직-공장 부모자식 · 사용자별 공장 권한 표현이 복잡) — DB 강제력이 없어 리뷰 · 테스트로 확인."
+            }
+          ]
+        },
+        {
+          "text": "신규 사업(SanPa Navi 등) — 산업폐기물 처리 사업자 · 배출 사업자 · 스크랩 도매상의 업무용 앱. 과금 방식은 공개 안 됨.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "プライバシーポリシー(SanPa Navi)",
+              "url": "https://eversteel.co.jp/privacy_policy/sanpa_navi",
+              "publisher": "EVERSTEEL",
+              "summary": "EVERSTEEL 이 제공하는 스마트폰 앱 **'SanPa Navi'** — 주로 **산업폐기물 처리 사업자와 관련 사업자**(배출 사업자 · 협력 회사 · 스크랩 도매상 등)의 업무 이용을 상정한 서비스. 이용 기업명 · 사업자명 등 계약 정보를 보관한다."
+            },
+            {
+              "title": "BtoB 向け業務システムにおける画像解析の技術選定：汎用 LLM をどう使うか",
+              "url": "https://zenn.dev/eversteel_tech/articles/c046afa79617c1",
+              "publisher": "EVERSTEEL",
+              "date": "2025-12-17",
+              "summary": "**신규 사업 개발 담당**(업무위탁)이 쓴 BtoB 업무 시스템의 화상 해석 · 물체 검출 기술 선정. 사내에 전용 모델을 만드는 AI 부문이 있지만, 요건이 불확실한 PoC~초기 릴리스에선 **데이터셋 없이 빠르게 가설을 돌리는 범용 LLM** 도 쥐고 있어야 한다. 요건: 현장 촬영 화상 → 다루기 쉬운 JSON(장래 BoundingBox), **20 초 이내**(UI 는 비동기로 흡수), 월 수천~수만 요청의 비용, **데이터셋 · 어노테이션 안 함**. 기각: 검출 전용 프레임워크(MMDetection · Detectron2 · YOLO — 어노테이션 · Python/GPU 운용 · 사양 확정 전 투자로 '시기상조'), Vision 전용 API(다양한 대상을 유연히 설명 못 하고 JSON 화를 자작 — 커스터마이즈 여지 부족). 벤치(장변 1800px WebP, 모델별 50회, 평균 · P50 · **P90**) — **Gemini Flash-Lite 가 P90 7 초대로 안정**, Pro 계열은 정밀하지만 무겁고 GPT 계열은 가끔 스파이크. JSON 은 GPT 의 Structured Output 이 안정적이나 속도 · 비용 · 화상 이해 균형으로 Gemini 를 택하고 **sanitize**(마크다운 펜스 · 따옴표 없는 키 · ANSI 제거)로 흡수. BoundingBox 는 Flash-Lite=전체 파악 · PoC, Pro=상세. 물체 검출은 **3 단계 비동기 태스크**로 사용자를 기다리게 하지 않는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "온프레 서버 · 카메라",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "외부 LLM",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "공장에 기기와 서버를 두고 정착까지 동행하는 도입형 계약.",
+      "calc": [],
+      "build": [
+        "설치 + 운용 계약"
+      ]
+    }
+  },
+  "signature": {
+    "name": "공장을 고치지 않고 붙이는 설정 기반 변환 (鉄ナビ検収AI 연계)",
+    "what": "공장마다 다른 기간 시스템 · 카메라 데이터를 SchemaMapper · FieldTransformer · ConditionalStructure 세 단계 JSON 설정으로 맞춘다. 새 전로 공장을 붙이는 일이 코드 · 배포 없이 설정 등록으로 끝나므로, 검수 AI 를 공장 수만큼 파는 매출에 가장 가까이 닿아 있다.",
+    "domain": "공장마다 다른 기간 시스템과 카메라를, 공장을 고치지 않고 잇는다",
+    "proof": [
+      {
+        "text": "새 공장 추가가 설정 작성 → DB 등록으로 끝나 **리드타임 1~2 일**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "鉄鋼業界のAI検収システムのデータ変換モジュールについて",
+            "url": "https://zenn.dev/eversteel_tech/articles/d41ddd33f08d89",
+            "publisher": "EVERSTEEL",
+            "date": "2025-11-17",
+            "summary": "각 전로(電炉) 공장은 **독자 스크랩 관리 시스템**(역사 · 독자 요건 · 여러 ERP 벤더)을 써서 필드명 · 구조 · 값 형식 · 단위가 모두 다르다. 원래는 공장이 EVERSTEEL 사양에 맞춰 보내는 게 맞지만 **상대 기간 시스템 개수 비용 · 도입 속도 · 공장별 교섭 비용** 때문에 **EVERSTEEL 이 변환을 맡는다** — 고객 개수 불필요 · '바로 쓸 수 있다'가 영업 무기. 이전엔 공장마다 커스텀 변환 코드(코드 변경 · 배포 · 보수 · 테스트 · 도메인 지식 유실). 해법: **'코드가 아니라 설정으로'** — DB 에 저장된 JSON 설정으로 **SchemaMapper(배치) · FieldTransformer(값 변환) · ConditionalStructure(전체 조건에 따른 값 변환)** 3 단계. 새 공장 추가 리드타임이 **1~2 일**(설정 작성 → DB 등록)로 — 이전은 요약에 1~2 주, 본문에 2~4 주로 적혀 있다. 결과 요약(본문 끝): 새 공장 추가 공수 **200 시간 → 10 시간**(설정 8 · 테스트 2 · 개별 구현 0). '설정만으로는 안전하지 않다'며 **테스트는 반드시** 쓴다 — 다만 테스트 이상의 구현은 없다. 설정은 **커스터머 석세스 · 도메인 전문가**가 만들고 엔지니어는 변환 엔진 품질에 집중. 3 단계로 나눈 이유는 단일 책임(이해 · 독립 테스트 · 확장 · 재사용). 막 시작해 부족한 곳을 고치는 일이 많지만 수정이 다음 고객에게도 재사용돼 수정 폭이 줄고 있다. 다음: **MCP 로 공장 데이터 샘플에서 초기 설정 · 테스트를 자동 생성**(설정 8 시간 → 1 시간 목표) 개발 중."
+          }
+        ]
+      },
+      {
+        "text": "**국내 톱 셰어(자사 조사)** · 24시간 가동으로 인력 절감을 회사가 내세운다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "提供サービス | EVERSTEEL",
+            "url": "https://eversteel.co.jp/service/steelrecyclingaI",
+            "publisher": "EVERSTEEL",
+            "date": "",
+            "summary": "**鉄ナビ検収AI** — 숙련 기술이 필요한 철 스크랩 검수(부재의 **등급 사정**, 불순물 · **위험물 검출**, 더스트 등 **중량 공제**)를 고해상도 카메라와 화상 해석으로 AI 가 판정 → 사정의 평준화 · 안전 · 품질 확보 · **24시간 가동으로 인력 절감**. '국내 톱 셰어(자사 조사)', 국내에서 개발하는 유일한 메이커. 도입 때 실제 업무에 붙어 **정착까지 동행**, 이물 검출 우선도 · 감도 조정이나 **독자 검수 규칙** 적용도. 예정: 장표 전자화 · 성분 분석 · 반품 리포트 · 검수원 교육 · 납입 데이터 분석."
+          }
+        ]
+      },
+      {
+        "text": "도입 공장 수 · 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "3단 변환을 설정으로",
+        "detail": "필드 이름 맞추기 · 값 바꾸기 · 조건부 구조를 DB 의 JSON 으로",
+        "domain": "공장마다 다른 기간 시스템과 카메라를, 공장을 고치지 않고 잇는다"
+      },
+      {
+        "name": "온프레 릴리스를 정의 파일로",
+        "detail": "Portainer Agent 를 Terraform(Portainer Provider)으로 관리하고 GitHub 에서 리뷰",
+        "domain": "공장마다 다른 기간 시스템과 카메라를, 공장을 고치지 않고 잇는다"
+      },
+      {
+        "name": "NestJS DI 로 외부 연계를 갈아 끼우기",
+        "detail": "카메라 · 추론 · 기간 시스템을 부품으로 (Branded Type · Neverthrow)",
+        "domain": "공장마다 다른 기간 시스템과 카메라를, 공장을 고치지 않고 잇는다"
+      },
+      {
+        "name": "철강사끼리 못 보게 RLS",
+        "detail": "WHERE 를 잊어도 DB 가 거른다",
+        "domain": "쌓인 검수 데이터를 철강사마다 갈라서 보여 준다"
+      }
+    ],
+    "point": "**공장 하나 붙이는 데 코드를 쓰지 않는다.** 현장마다 다른 것을 설정으로 밀어낸 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "공장마다 다른 기간 시스템과 카메라를, 공장을 고치지 않고 잇는다",
+      "problem": "공장마다 기간 시스템 · 카메라가 달라 새 공장을 붙일 때마다 개발 · 수동 SSH 릴리스가 든다",
+      "solution": "설정 기반 3단 변환 + Portainer · Terraform 릴리스",
+      "change": "새 공장 리드타임 1~2 일 (회사 발표)",
+      "revenue": "도입 공장 ↑ → 검수 AI 매출",
+      "stream": "鉄ナビ検収AI(+AnalytiX)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "쌓인 검수 데이터를 철강사마다 갈라서 보여 준다",
+      "problem": "쌓인 검수 데이터를 보여 주되 철강사끼리 서로 보면 안 된다",
+      "solution": "PostgreSQL RLS + Snowflake 분석 분리 + factory_id 필수",
+      "change": "검수 데이터 대시보드(AnalytiX)를 새 기능으로",
+      "revenue": "검수 AI 에 얹는 부가 가치 → 유지 · 단가",
+      "stream": "鉄ナビ検収AI(+AnalytiX)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터셋 없이 화상 해석부터 띄운다",
+      "problem": "신규 사업 PoC 에 쓸 화상 해석 데이터셋이 없다",
+      "solution": "Gemini Flash-Lite 멀티모달 + JSON sanitize + 비동기 태스크",
+      "change": "데이터셋 없이 P90 7 초대 (회사 측정)",
+      "revenue": "신규 사업 검증 속도 ↑",
+      "stream": "신규 사업(SanPa Navi 등)",
+      "confidence": "inferred"
     }
   ]
 }

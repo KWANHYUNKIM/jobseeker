@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 '법인 ICT 솔루션(USEN GATE 02)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 5편 전부 사내 데이터·DX 글 / Zenn 검색 API 'USEN GATE'·'USEN ICT'·'USEN' — 걸린 것은 무관한 useNavigate·fusen 글뿐). 두 도메인의 수익원 연결이 inferred 인 채라 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 네트워크·보안·클라우드 서비스 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "usen-ict.co.jp",
   "one_liner": "USEN&U-NEXT 그룹의 법인 ICT 벤더 USEN ICT Solutions — 사내 데이터 기반을 BigQuery 대신 Snowflake·TROCCO·dbt 로 부품처럼 나눠 비용을 미리 읽고 부서마다 가르게 했고, 영업과 엔지니어가 한 계정을 쓰는 Cortex 는 롤을 만드는 쪽과 쓰는 쪽 두 층으로 갈랐다",
   "business_model": "USEN&U-NEXT GROUP 의 법인용 ICT 솔루션(USEN GATE 02) — 네트워크·보안·클라우드·AI 서비스를 한 벤더로 묶어 제안한다. 정시스(사내 IT)·보안·AI 활용 미디어를 운영해 기업 담당자와 만난다. 과금 구조와 매출은 회사 사이트에 없다.",
@@ -80,7 +80,36 @@
       ],
       "features": [
         "snowflake-over-bigquery"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Snowflake 체험 계정에 부서별 웨어하우스 2개(XS, 자동 서스펜드 60초)",
+          "CSV · SaaS 한 곳을 TROCCO 또는 Airbyte 로 적재",
+          "dbt 로 source → staging → mart 세 층 모델",
+          "웨어하우스별 크레딧 사용량을 부서별로 모아 보는 쿼리 · 대시보드"
+        ],
+        "needs": [
+          "Snowflake",
+          "TROCCO 또는 Airbyte",
+          "dbt Core / dbt Cloud CLI",
+          "SQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "스노우플레이크는 포스코타워 역삼에 한국 사무소를 두고 'Snowflake World Tour 서울'을 열고 있으며, 메가존클라우드가 국내 파트너로 도입을 돕는다. NICE평가정보는 Snowflake Marketplace 로 데이터를 공급한다. 부서별 웨어하우스를 나누는 국내 기업 공개 글까지는 보지 못했다.",
+          "examples": [
+            "메가존클라우드",
+            "NICE평가정보"
+          ]
+        },
+        "decide": [
+          "부서 수만큼 웨어하우스를 둘지, 태그로 나눌지",
+          "인제스트 도구를 고정 요금으로 갈지 사용량 요금으로 갈지",
+          "mart 층 이름 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "영업과 엔지니어가 한 계정에서 AI 기능을 나눠 쓴다",
@@ -104,7 +133,35 @@
       ],
       "features": [
         "cortex-two-tier-roles"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "계정 롤 두 개(개발자 · 이용자)와 개발자가 이용자를 상속하는 계층",
+          "Cortex 함수 사용 권한을 데이터베이스 롤에 묶고 계정 롤에 부여",
+          "이용자 전용 웨어하우스로 AI 비용 떼기",
+          "모두 Terraform Snowflake provider 로 코드화"
+        ],
+        "needs": [
+          "Snowflake Cortex",
+          "Terraform",
+          "SQL"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "스노우플레이크가 '코텍스 AI'로 국내 엔터프라이즈 시장을 넓히고 있고, 메디오피아테크가 파트너십을 맺었다(전자신문·서울경제TV). 위베어소프트는 AI 호출·보안 통합 관리 플랫폼을 내놓았다. 다만 Cortex 권한을 롤 계층으로 영업·엔지니어에게 나눠 주는 국내 구성 사례는 공개된 것이 없다.",
+          "examples": [
+            "메디오피아테크",
+            "위베어소프트"
+          ]
+        },
+        "decide": [
+          "이용자에게 허용할 Cortex 함수 목록",
+          "데이터베이스 롤 단위(스키마별 · 용도별)",
+          "사람이 늘 때 롤을 주는 절차"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -713,6 +770,103 @@
       "publisher": "USEN ICT Solutions Tech Blog (Zenn)",
       "date": "2026-08-04",
       "summary": "영업·기획·디지털 마케팅을 거친 DX 추진 담당의 글. DX 논의는 도구 이름에서 시작한다 — 스스로 데이터를 다루게 하려 했지만 Raw 데이터만으론 아무것도 알 수 없어 결국 예전 공정으로 돌아갔다. 'AI 를 도입하면' 에도 같은 구조가 있고, 간과되는 건 가장 수수한 일(데이터를 정돈하는 것)이다."
+    }
+  ],
+  "ai_build": {
+    "summary": "Snowflake Cortex 의 에이전트 · 자연어 분석을 영업까지 열면서 모델은 Snowflake 가 주는 것을 그대로 쓰고, 회사가 직접 만든 것은 만드는 쪽과 쓰는 쪽을 가른 권한 설계다 — 모델 이름은 밝히지 않았다.",
+    "agent": {
+      "type": "Snowflake Cortex Agent · Analyst 로 만든 사내 데이터 질의 에이전트",
+      "loop": "영업이 Snowflake Intelligence 에서 자연어로 질문 → 데이터 엔지니어가 만든 Cortex Agent · Semantic View 가 답 → 이용자층은 참조 · 실행만",
+      "harness": "외부(Snowflake Cortex), 권한은 Terraform 으로 짠 롤 두 층",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "❄️ Snowflake Cortex 関連の機能を使用するためのロールを設計してみた",
+          "url": "https://zenn.dev/usen_ict/articles/de11e8a1b55355",
+          "publisher": "USEN ICT Solutions Tech Blog (Zenn)",
+          "date": "2026-08-03",
+          "summary": "Snowflake 의 AI 기능(Cortex)을 전사에서 쓰기 시작하며 만든 롤 설계. 엔지니어와 영업이 같은 Snowflake 계정을 공유 — 'AI 기능은 써 주면 좋겠지만 고쳐 만들면 곤란하다'. 계정 롤과 데이터베이스 롤의 차이 · Cortex 권한을 개발자층·이용자층 두 층으로 · 실제 롤 이름과 부여 내용 · 롤 계층."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Cortex AI 기능(모델 이름 비공개)",
+        "role": "에이전트 · 검색 · 자연어 분석 · 임베딩",
+        "origin": "Snowflake 가 제공하는 기능을 그대로 쓴다",
+        "kind": "external",
+        "provider": "Snowflake",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "❄️ Snowflake Cortex 関連の機能を使用するためのロールを設計してみた",
+            "url": "https://zenn.dev/usen_ict/articles/de11e8a1b55355",
+            "publisher": "USEN ICT Solutions Tech Blog (Zenn)",
+            "date": "2026-08-03",
+            "summary": "Snowflake 의 AI 기능(Cortex)을 전사에서 쓰기 시작하며 만든 롤 설계. 엔지니어와 영업이 같은 Snowflake 계정을 공유 — 'AI 기능은 써 주면 좋겠지만 고쳐 만들면 곤란하다'. 계정 롤과 데이터베이스 롤의 차이 · Cortex 권한을 개발자층·이용자층 두 층으로 · 실제 롤 이름과 부여 내용 · 롤 계층."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사람에게는 계정 롤(배지)만, 기능의 열쇠는 데이터베이스 롤로 배지에 묶는다",
+      "원시 LLM 호출과 코딩 에이전트는 개발자에게만 열고 전용 웨어하우스로 비용을 뗀다"
+    ],
+    "money": {
+      "unit": "법인 ICT 솔루션 계약(요금 비공개)",
+      "price": [
+        {
+          "text": "요금은 회사 사이트에서 확인하지 못했다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "株式会社USEN ICT Solutions",
+              "url": "https://www.usen-ict.co.jp/",
+              "publisher": "株式会社USEN ICT Solutions",
+              "date": "2026-09-26",
+              "summary": "USEN&U-NEXT GROUP 의 법인용 ICT 솔루션 — USEN GATE 02(USEN ICT Solutions 와 USEN Smart Works 가 제공하는 법인 ICT 의 총칭): 네트워크·보안·클라우드·AI 서비스를 묶어 제안하는 '멀티 서비스 벤더'. 운영 미디어 — 통신 속도 측정, 정시스(사내 IT) 과제 칼럼, 중소기업 보안 랩, AI 현장 활용 미디어 AI-Clutch."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Cortex 사용은 전용 웨어하우스(CORTEX_WH)로 떼어 따로 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "❄️ Snowflake Cortex 関連の機能を使用するためのロールを設計してみた",
+              "url": "https://zenn.dev/usen_ict/articles/de11e8a1b55355",
+              "publisher": "USEN ICT Solutions Tech Blog (Zenn)",
+              "date": "2026-08-03",
+              "summary": "Snowflake 의 AI 기능(Cortex)을 전사에서 쓰기 시작하며 만든 롤 설계. 엔지니어와 영업이 같은 Snowflake 계정을 공유 — 'AI 기능은 써 주면 좋겠지만 고쳐 만들면 곤란하다'. 계정 롤과 데이터베이스 롤의 차이 · Cortex 권한을 개발자층·이용자층 두 층으로 · 실제 롤 이름과 부여 내용 · 롤 계층."
+            }
+          ]
+        }
+      ],
+      "margin": "사내 활용이라 고객 매출과 이어지는 구조는 공개되지 않았다.",
+      "calc": [],
+      "build": []
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "부서마다 비용이 갈리는 사내 데이터 기반을 고른다",
+      "problem": "BigQuery 식 스캔 과금은 쿼리 전에 비용을 모르고, 부서별로 비용을 나눌 수 없다",
+      "solution": "Snowflake 부서별 웨어하우스 + 고정 요금 TROCCO 인제스트 + dbt 변환",
+      "change": "월 예산이 읽히고 부서마다 비용이 갈린다",
+      "revenue": "사내 데이터 비용 ↓ (매출 직접 연결은 아님)",
+      "stream": "법인 ICT 솔루션(USEN GATE 02)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "영업과 엔지니어가 한 계정에서 AI 기능을 나눠 쓴다",
+      "problem": "영업이 AI 기능을 쓰려면 엔지니어와 같은 계정 권한을 나눠야 한다",
+      "solution": "Cortex 권한을 개발자 · 이용자 두 계정 롤로 가르고 전용 웨어하우스로 비용 분리",
+      "change": "영업이 데이터 · AI 를 직접 쓴다",
+      "revenue": "영업 제안 속도 ↑ (추정)",
+      "stream": "법인 ICT 솔루션(USEN GATE 02)",
+      "confidence": "inferred"
     }
   ]
 }

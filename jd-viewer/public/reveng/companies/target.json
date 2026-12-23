@@ -5,7 +5,7 @@
   "country": "US",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "target.com",
   "one_liner": "파는 곳이 곧 보내는 곳이다 — 그래서 주문마다 '어디서 몇 개로 쪼갤지'가 계산 문제가 된다",
   "business_model": "상품을 팔아 번다. 다만 그 상품의 거의 전부가 매장에서 나간다.\n\n2025 회계연도 순매출 1,048억 달러(전년 1,066억, −1.7%), 동일매장매출 −2.6%, 디지털 발생 동일매출 +3.1%. 매장은 1,995개, 공급망 시설 66곳, 팀원 40만 명 이상이고 미국 인구의 75% 이상이 매장에서 10마일 이내에 산다.\n\n**이 회사의 기술을 설명하는 한 숫자는 매출 규모가 아니라 이것이다 — 매출 출하의 97.6%가 매장 발이다.** 온라인으로 들어온 주문도 대부분 창고가 아니라 가게에서 나간다. 두 번째 줄기는 비상품 매출인데(멤버십·마켓플레이스·광고) 광고 매출이 9억 1,500만 달러로 순매출의 1% 미만이다(재구성).\n\n**이 엔진의 다른 커머스와 자리가 다르다**(아래 비교는 재구성). 쿠팡은 자체 물류센터를 깔아 익일배송을 만들었고 여기는 **이미 있던 매장 2,000곳을 배송 거점으로 쓴다.** 웨이페어는 매장이 없고 보내는 것이 소파와 침대다. Zalando·Allegro·무신사는 온라인이 본체이고 창고가 따로 있다.\n\n도메인 셋을 사업(매장·디지털·광고)으로 자르지 않고 **파는 곳이 곧 보내는 곳이라는 사실이 만드는 문제**로 잘랐다. 어디서 몇 개로 쪼갤지, 그 인프라의 값을 누가 책임질지, 무엇을 언제 보여줄지 — 셋 다 재고와 손님이 같은 자리에 있다는 데서 나온다(재구성).",
@@ -245,7 +245,92 @@
       "features": [
         "split-shipments",
         "inventory-placement"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/target/order-split-pipeline.webp",
+          "caption": "**주문 분할의 네 단계** — 배송 후보 생성 → 거점 배정 → 이행 옵션 생성 → 가장 싼 옵션 선택",
+          "source": {
+            "title": "Balancing Speed and Accuracy in Digital Order Fulfillment: The Next-Gen Solution",
+            "url": "https://tech.target.com/blog/balancing-speed-and-accuracy-digital-fulfillment",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "주문 하나를 어느 거점에서 몇 개의 배송으로 쪼갤지 정하는 문제. 버린 대안 둘에 이유가 각각 있다. 브루트포스 — 주문의 품목 수가 늘면 복잡도가 지수로 자라 계산상 비현실적 이 된다(품목 5개면 배송 조합 31가지, 10개면 1,023가지 — 2ⁿ−1). 그리디 — 동적 비용과 미묘한 요소를 놓쳐 비용이 더 든다, 항상 최선의 해를 보장하지 않으며 배송 수 최소화에만 집중한다. 회사가 한 줄로 요약한다 — 하나는 시간에서 실패하고 다른 하나는 해의 질에서 실패한다. 고른 것은 그리디로 초기해를 잡고 지역 탐색으로 다듬는 혼합 — Set Reassignment(배송 간 품목 이동)와 Set Merging(경제적일 때 배송 통합). 결과는 브루트포스 대비 계산 시간 약 8% 로 비용 격차의 약 91% 를 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/shipment-option-explosion.webp",
+          "caption": "**왜 다 못 따지나** — 품목 20개면 배송 후보 100만 개, 이행 옵션은 51조 개를 넘는다",
+          "source": {
+            "title": "Balancing Speed and Accuracy in Digital Order Fulfillment: The Next-Gen Solution",
+            "url": "https://tech.target.com/blog/balancing-speed-and-accuracy-digital-fulfillment",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "주문 하나를 어느 거점에서 몇 개의 배송으로 쪼갤지 정하는 문제. 버린 대안 둘에 이유가 각각 있다. 브루트포스 — 주문의 품목 수가 늘면 복잡도가 지수로 자라 계산상 비현실적 이 된다(품목 5개면 배송 조합 31가지, 10개면 1,023가지 — 2ⁿ−1). 그리디 — 동적 비용과 미묘한 요소를 놓쳐 비용이 더 든다, 항상 최선의 해를 보장하지 않으며 배송 수 최소화에만 집중한다. 회사가 한 줄로 요약한다 — 하나는 시간에서 실패하고 다른 하나는 해의 질에서 실패한다. 고른 것은 그리디로 초기해를 잡고 지역 탐색으로 다듬는 혼합 — Set Reassignment(배송 간 품목 이동)와 Set Merging(경제적일 때 배송 통합). 결과는 브루트포스 대비 계산 시간 약 8% 로 비용 격차의 약 91% 를 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/greedy-local-search.webp",
+          "caption": "**하이브리드 알고리즘** — 그리디 초기해(비용 12)를 품목 · 배송 옮기기로 다듬어 비용 10 으로",
+          "source": {
+            "title": "Balancing Speed and Accuracy in Digital Order Fulfillment: The Next-Gen Solution",
+            "url": "https://tech.target.com/blog/balancing-speed-and-accuracy-digital-fulfillment",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "주문 하나를 어느 거점에서 몇 개의 배송으로 쪼갤지 정하는 문제. 버린 대안 둘에 이유가 각각 있다. 브루트포스 — 주문의 품목 수가 늘면 복잡도가 지수로 자라 계산상 비현실적 이 된다(품목 5개면 배송 조합 31가지, 10개면 1,023가지 — 2ⁿ−1). 그리디 — 동적 비용과 미묘한 요소를 놓쳐 비용이 더 든다, 항상 최선의 해를 보장하지 않으며 배송 수 최소화에만 집중한다. 회사가 한 줄로 요약한다 — 하나는 시간에서 실패하고 다른 하나는 해의 질에서 실패한다. 고른 것은 그리디로 초기해를 잡고 지역 탐색으로 다듬는 혼합 — Set Reassignment(배송 간 품목 이동)와 Set Merging(경제적일 때 배송 통합). 결과는 브루트포스 대비 계산 시간 약 8% 로 비용 격차의 약 91% 를 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/set-reassign-merge.webp",
+          "caption": "**지역 탐색 두 수** — 배송 사이에 품목을 옮기고(Set Reassignment), 싸면 배송을 합친다(Set Merging)",
+          "source": {
+            "title": "Balancing Speed and Accuracy in Digital Order Fulfillment: The Next-Gen Solution",
+            "url": "https://tech.target.com/blog/balancing-speed-and-accuracy-digital-fulfillment",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "주문 하나를 어느 거점에서 몇 개의 배송으로 쪼갤지 정하는 문제. 버린 대안 둘에 이유가 각각 있다. 브루트포스 — 주문의 품목 수가 늘면 복잡도가 지수로 자라 계산상 비현실적 이 된다(품목 5개면 배송 조합 31가지, 10개면 1,023가지 — 2ⁿ−1). 그리디 — 동적 비용과 미묘한 요소를 놓쳐 비용이 더 든다, 항상 최선의 해를 보장하지 않으며 배송 수 최소화에만 집중한다. 회사가 한 줄로 요약한다 — 하나는 시간에서 실패하고 다른 하나는 해의 질에서 실패한다. 고른 것은 그리디로 초기해를 잡고 지역 탐색으로 다듬는 혼합 — Set Reassignment(배송 간 품목 이동)와 Set Merging(경제적일 때 배송 통합). 결과는 브루트포스 대비 계산 시간 약 8% 로 비용 격차의 약 91% 를 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/inventory-placement-positioning.webp",
+          "caption": "**주문이 오기 전 문제** — 무엇을 어느 창고에 둘지(배치)와 얼마나 둘지(포지셔닝)를 가른다",
+          "source": {
+            "title": "The Math Behind Target's Inventory and Delivery Optimization",
+            "url": "https://tech.target.com/blog/math-behind-inventory-delivery-optimization",
+            "publisher": "Target Tech",
+            "date": "2025-11-18",
+            "summary": "어느 창고에 무엇을 얼마나 둘지를 정하는 최적화. 규모는 공급망 전체에서 하루 약 20만 개의 서로 다른 품목. 제약이 축어로 적혀 있다 — 부피 한도: 창고는 정해진 부피만큼만 상품을 보관할 수 있다, 품목 취급: 일부 창고는 처리·보관할 수 있는 품목에 제한이 있다, 품목 친화도: 함께 사는 물건들은 이행을 단순하게 하려고 함께 저장해야 할 수 있다, 비즈니스 규칙: 운영팀이 잘 팔리는 상품 같은 것을 특정 창고에 두라고 요구할 수 있다, 그리고 이접 제약(재고를 두면 최소 수량 이상이어야 하고 아니면 아예 두지 않는다). 원래 문제는 수조 개 변수·수십억 개 제약이라 상용 솔버도 최적해를 찾는 데 몇 주가 걸릴 수 있다. 줄이는 방법 셋이 각각 적혀 있다 — 수요 집계: 개별 고객 위치로 계획하는 대신 창고 위치와 수요 밀도로 정의된 지역으로 수요를 묶는다; 병렬화: 일·주·월 등 여러 시간 입도로 수요를 예측한다. 모델을 차례로 돌리는 대신 병렬로 돌려 시간을 아낀다; 품목 클러스터링: 유사한 품목을 묶는 새로운 클러스터링 알고리즘( 기준은 안 적혀 있다). 그래서 수백만 변수·수십만 제약이 되고 PySpark(파이썬용 아파치 스파크 프레임워크)와 대규모 최적화에 충분한 RAM 을 갖춘 고성능 머신 위에서 상용 솔버로 푼다 — 해를 찾는 시간이 한 시간을 넘은 적이 없고 대부분 몇 분 안에 끝났다. 결과는 창고 품절 약 25~30% 감소, 배송비 약 0.4% 감소, 과포장 약 1.7% 감소. 목표가 부딪힌다고 적는다 — 배송 시간을 줄이려고 가장 가까운 창고에서 채우면 전체 배송비가 올라갈 수 있다. 한계 둘 — 수요가 계절성, 시장 흐름, 세계적 사건 으로 바뀌어 모델을 얼마나 자주 돌릴지 정하는 것이 계획을 유효하게 유지하면서 계산 자원을 과부하시키지 않는 데 결정적 이고, 공급망 노드를 더 넣으면 문제 크기가 지수로 커져 어느 지점 이상에서는 계산이 어려워질 수 있다. 버린 대안이 하나도 명시돼 있지 않고, 목적함수의 항이 글로 적혀 있지 않으며(수식은 이미지), 재실행 주기도 없고, 검증·백테스트·시뮬레이션 이야기가 전혀 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "품목 · 거점 · 재고 · 배송비 표를 CSV 로 둔다",
+          "주문 하나에 대해 '가장 많은 품목을 채우는 거점부터' 그리디 분할",
+          "배송 사이 품목 옮기기 · 배송 합치기 지역 탐색으로 비용을 줄인다",
+          "품목 수가 적을 때는 브루트포스와 비교해 비용 격차를 잰다",
+          "기대 배송일을 제약으로 넣는다"
+        ],
+        "needs": [
+          "Python",
+          "OR-Tools 또는 PuLP",
+          "pandas"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡이 한 주문을 여러 배송으로 나누는 분리배송을 하고(관련 기사 다수), 공간 색인 기반 배송 영역 관리 시스템을 기술블로그에 공개했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "배송비 함수(거리 · 무게)",
+          "지역 탐색 반복 횟수 · 시간 예산",
+          "나눠 보내기와 늦게 한 번에 보내기 중 무엇을 우선할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "비용을 청구하지 않고 보여준다",
@@ -284,7 +369,72 @@
       ],
       "features": [
         "infra-showback"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/target/showback-components.webp",
+          "caption": "**쇼백의 네 부품** — 핵심 데이터 · 인사이트 엔진 · 점수 엔진 · UI/API",
+          "source": {
+            "title": "How Infra Showback Is Shaping Target's Engineering Culture at Scale",
+            "url": "https://tech.target.com/blog/infra-showback",
+            "publisher": "Target Tech",
+            "date": "2025-04-17",
+            "summary": "제품마다 비용·기술부채·안정성 세 축의 건강 점수를 매겨 제품이 핵심 기술 모범사례에 얼마나 맞는지 실시간으로 보여주는 틀. 규모는 수백 개의 기술 제품, 수천 명의 엔지니어, 수백만 개의 자산 이고 수백 개 제품이 실제로 점수를 받고 평가된다. 버린 대안이 명시돼 있다 — 차지백(비용 청구): 차지백 모델 대신 Infra Showback 은 쇼백 모델로 돌아간다. 팀이 점수와 목표를 보게 해서 저항이 아니라 참여를 이끌어낸다. 이유는 차지백이 벌칙과 두려움에 기대는 반면 쇼백은 배움·숙련·인정 같은 내재적 동기를 쓴다는 것이고, 내재적 동기가 벌칙에 대한 두려움보다 더 나은 채택을 이끈다는 연구가 있다 고 적는다. 성과로 온라인 주문당 비용을 4년간 33% 절감, 제품의 10% 가 기술부채 위험을 크게 줄였고, 12% 가 안정성을 크게 개선했다. 대가·부작용은 적혀 있지 않다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/showback-dashboard.webp",
+          "caption": "**제품별 점수판** — 비용 · 기술부채 · 안정성 탭과 비용 점수(597) 추이",
+          "source": {
+            "title": "How Infra Showback Is Shaping Target's Engineering Culture at Scale",
+            "url": "https://tech.target.com/blog/infra-showback",
+            "publisher": "Target Tech",
+            "date": "2025-04-17",
+            "summary": "제품마다 비용·기술부채·안정성 세 축의 건강 점수를 매겨 제품이 핵심 기술 모범사례에 얼마나 맞는지 실시간으로 보여주는 틀. 규모는 수백 개의 기술 제품, 수천 명의 엔지니어, 수백만 개의 자산 이고 수백 개 제품이 실제로 점수를 받고 평가된다. 버린 대안이 명시돼 있다 — 차지백(비용 청구): 차지백 모델 대신 Infra Showback 은 쇼백 모델로 돌아간다. 팀이 점수와 목표를 보게 해서 저항이 아니라 참여를 이끌어낸다. 이유는 차지백이 벌칙과 두려움에 기대는 반면 쇼백은 배움·숙련·인정 같은 내재적 동기를 쓴다는 것이고, 내재적 동기가 벌칙에 대한 두려움보다 더 나은 채택을 이끈다는 연구가 있다 고 적는다. 성과로 온라인 주문당 비용을 4년간 33% 절감, 제품의 10% 가 기술부채 위험을 크게 줄였고, 12% 가 안정성을 크게 개선했다. 대가·부작용은 적혀 있지 않다."
+          }
+        },
+        {
+          "src": "/reveng/img/target/showback-insight.webp",
+          "caption": "**청구서 대신 처방** — \"요청 메모리의 0.85% 만 씀\"처럼 낭비를 짚고 할 일을 적는다",
+          "source": {
+            "title": "How Infra Showback Is Shaping Target's Engineering Culture at Scale",
+            "url": "https://tech.target.com/blog/infra-showback",
+            "publisher": "Target Tech",
+            "date": "2025-04-17",
+            "summary": "제품마다 비용·기술부채·안정성 세 축의 건강 점수를 매겨 제품이 핵심 기술 모범사례에 얼마나 맞는지 실시간으로 보여주는 틀. 규모는 수백 개의 기술 제품, 수천 명의 엔지니어, 수백만 개의 자산 이고 수백 개 제품이 실제로 점수를 받고 평가된다. 버린 대안이 명시돼 있다 — 차지백(비용 청구): 차지백 모델 대신 Infra Showback 은 쇼백 모델로 돌아간다. 팀이 점수와 목표를 보게 해서 저항이 아니라 참여를 이끌어낸다. 이유는 차지백이 벌칙과 두려움에 기대는 반면 쇼백은 배움·숙련·인정 같은 내재적 동기를 쓴다는 것이고, 내재적 동기가 벌칙에 대한 두려움보다 더 나은 채택을 이끈다는 연구가 있다 고 적는다. 성과로 온라인 주문당 비용을 4년간 33% 절감, 제품의 10% 가 기술부채 위험을 크게 줄였고, 12% 가 안정성을 크게 개선했다. 대가·부작용은 적혀 있지 않다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "클라우드 청구 내보내기(CSV)를 팀 · 서비스 태그로 묶는다",
+          "요청 대비 실제 사용률로 낭비 비용을 계산",
+          "서비스별 비용 · 기술부채(오래된 DB 버전 등) · 안정성(장애 수) 점수를 매긴다",
+          "팀별 점수판과 '할 일' 문장을 보여주는 대시보드"
+        ],
+        "needs": [
+          "Python",
+          "BigQuery 또는 PostgreSQL",
+          "Grafana 또는 Streamlit",
+          "클라우드 청구 내보내기"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "왓챠가 클라우드 비용 최적화용 자동 라벨링 시스템을, 쿠팡이 클라우드 사용량 관리 글을 공개했고, 옵스나우가 국내 핀옵스 솔루션을 판다.",
+          "examples": [
+            "왓챠",
+            "쿠팡",
+            "옵스나우"
+          ]
+        },
+        "decide": [
+          "세 점수를 하나로 묶는 가중치",
+          "기술부채 규칙(어느 버전 아래면 부채인지)",
+          "점수를 무시하는 팀에 무엇을 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "무엇을 언제 보여줄지 모델이 정한다",
@@ -324,7 +474,63 @@
       "features": [
         "layout-bandits",
         "repurchase-timing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/target/bandit-architecture.webp",
+          "caption": "**밴딧 구조** — 상품 · 손님 특징으로 LinUCB 를 학습하고, 클릭 · 장바구니 담기를 보상으로, Python 마이크로서비스가 실시간 추론",
+          "source": {
+            "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+            "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+          }
+        },
+        {
+          "src": "/reveng/img/target/bandit-grocery-placement.webp",
+          "caption": "**밴딧이 고른 결과** — 식료품 1번 자리에는 대체 상품 캐러셀이 47.6% 로 가장 많이 뽑혔다",
+          "source": {
+            "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+            "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "추천 캐러셀 후보(대체 · 연관 · 인기 등) 몇 개를 팔(arm)로 정한다",
+          "노출 · 클릭 로그를 쌓는다",
+          "손님 · 상품 특징으로 LinUCB 를 구현(릿지 회귀 + UCB)",
+          "요청마다 배열을 골라 내보내는 API, 지연을 잰다",
+          "일부 트래픽에서 고정 배치와 비교"
+        ],
+        "needs": [
+          "Python",
+          "NumPy",
+          "FastAPI",
+          "Kafka 또는 단순 로그 테이블",
+          "Redis"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스(TASTE 추천 파운데이션)·네이버(전 지면 행동 학습 추천 모델)가 추천 시스템을 공개했지만, 밴딧으로 캐러셀 배치를 고르는 사례는 찾지 못했다.",
+          "examples": [
+            "토스",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "보상 정의(클릭 · 장바구니 · 구매)",
+          "탐색 강도 α",
+          "특징 목록",
+          "모델 갱신 주기"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -409,6 +615,13 @@
       "publisher": "Target Tech",
       "date": "2025-03-04",
       "summary": "다시 살 때가 된 물건을 짚어 주는 추천(Buy It Again). 모델은 SLH-BIA(단기·장기 호크스 과정 모델)이고, 호크스 과정은 과거 발생을 바탕으로 미래 사건을 예측하는 수학 모델 로 과거 사건이 특정 시간 창 안에서 미래 사건의 가능성을 높이는 자기 여기 성질을 담는다. 단기와 장기를 각각 지수분포와 가우시안분포로 결합한다. 버린 대안이 둘, 수치와 함께 있다. PCIC(당시 배포돼 있던 모델, 카테고리 개인화 모델과 카테고리 내 품목 개인화 모델로 이루어진 계층 모델) — NDCG@10 0.062, 학습 2시간. SLRC(단기·평생 반복소비) — NDCG@10 0.143, 학습 1300시간. 회사가 SLRC 를 피한 이유를 적는다 — SLH-BIA 는 높은 시간 복잡도 때문에, 그리고 BIA 성능에 본질적이지 않기 때문에 협업 필터링을 피함으로써 SLRC 같은 이전 접근과 다르다. 고른 SLH-BIA 는 NDCG@10 0.131, 학습 250시간 → 최적화 뒤 약 3시간, 24시간 안에 학습을 끝냈다, 추론은 70ms 미만. 대가를 회사가 직접 한 문장으로 적는다 — 빈도로 걸러낸 카탈로그로 학습하면 부정확한 추천이 나올 수 있고, 덜 팔리는 품목을 빼서 모델을 줄이면 지연을 줄이는 데는 도움이 되지만 잠재적 반복구매를 의도치 않게 빠뜨릴 위험이 있다. 병렬화는 데이터 병렬 실행: Spark Scala 로 데이터를 다룰 만한 덩어리로 쪼갠다. A/B 는 무작위 트래픽 20% 로 2주, 결과는 클릭률 30% 이상 증가와 매출 약 30% 증가. 공개 데이터셋 ValuedShopper · Instacart · Dunnhumby 를 쓴다. Part 2 이고 Part 1 은 이 사이트가 읽지 않았다. 서빙 인프라·피처 스토어·배포 도구는 나오지 않는다."
+    },
+    {
+      "title": "GRAM: GenAI-based Related Accessory Model",
+      "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+      "publisher": "Target Tech",
+      "date": "2025-07-01",
+      "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
     }
   ],
   "features": [
@@ -3099,6 +3312,387 @@
           "publisher": "Target Tech",
           "date": "2022-10-21",
           "summary": "데이터센터에서 퍼블릭 클라우드를 거쳐 하이브리드 멀티클라우드에 이르기까지, 옮길 때마다 치른 값을 적었다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "추천 · 배치 · 쿠폰 시점 모델은 직접 짓고, LLM 은 요청마다 부르지 않고 채점 규칙을 만드는 데만 쓴다 — 자체 모델 중심에 LLM 을 보조로 둔 혼합형",
+    "agent": {
+      "type": "대화형 에이전트가 아니라 추천 · 개인화 모델 묶음(액세서리 추천, 지면 배치 밴딧, 방문 예측)",
+      "loop": "상품 속성 · 고객 행동 데이터 → (LLM 이 품목 유형 쌍의 채점 규칙 생성) → 규칙 · 모델로 일괄 채점 또는 요청마다 추론 → 화면 배치 · 쿠폰 발송 → A/B 로 효과 측정",
+      "harness": "자체(파이썬 마이크로서비스 · gRPC · 쿠버네티스 자동 확장)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "GRAM: GenAI-based Related Accessory Model",
+          "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+          "publisher": "Target Tech",
+          "date": "2025-07-01",
+          "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+        },
+        {
+          "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+          "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+          "publisher": "Target Tech",
+          "date": "2026-04-09",
+          "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GRAM 의 LLM(이름 비공개)",
+        "role": "품목 유형 쌍마다 중요 속성 · 가중치 · 채점 규칙 생성, 색 조화 같은 미적 짝 맞추기",
+        "origin": "LLM 을 쓴다고만 밝혔고 어느 모델인지는 적지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GRAM: GenAI-based Related Accessory Model",
+            "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+            "publisher": "Target Tech",
+            "date": "2025-07-01",
+            "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+          }
+        ]
+      },
+      {
+        "name": "LinUCB 밴딧",
+        "role": "상품 상세 지면의 추천 캐러셀 배치 선택(p95 25ms 미만)",
+        "origin": "자체 구현(고전 알고리즘)",
+        "kind": "own",
+        "provider": "Target",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+            "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+          }
+        ]
+      },
+      {
+        "name": "TargetRun(Bi-LSTM + 다중 헤드 어텐션)",
+        "role": "고객의 2~3주 뒤 방문 횟수 예측 → 쿠폰 시점",
+        "origin": "자체 설계 · 학습",
+        "kind": "own",
+        "provider": "Target",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TargetRun: AI-Powered Trip Prediction for Delivering Timely Offers",
+            "url": "https://tech.target.com/blog/targetrun-shopping-offers",
+            "publisher": "Target Tech",
+            "date": "2026-05-06",
+            "summary": "이 손님이 앞으로 몇 주 안에 몇 번이나 쇼핑할 것 같은가? 를 예측해 쿠폰 시점을 정한다. 예측 지평은 2주 뒤와 3주 뒤. 입력은 1년(52주)치 손님 데이터 를 손님당 26스텝 시퀀스(2주 단위)로 접은 것이다. 버린 대안은 기준 모델 하나 — Trip Count Predictor(완전연결 신경망). 이유는 전통적 모델이 쇼핑 상호작용을 하나의 이야기가 아니라 연결 없는 순간들의 나열로 다룬다 는 것. 구조는 양방향 LSTM + 멀티헤드 어텐션, 손실은 Focal Loss(드문 사건 가중), 학습에 중요도 가중(대상 재조정). A/B 는 TargetRun 20%, Trip Count Predictor 80%. 수치 — 기준 대비 15% 더 정확, 예측력 40% 이상 증가, 과대예측 44% 감소, 그리고 쿠폰을 거의 안 쓰던 손님들의 사용률 78% 리프트. 대가가 한 줄도 없다 — 쿠폰 피로·잠식·잘못된 시점에 보내는 실패가 나오지 않는다. 어디서 살지(앱·Target.com·매장)를 맞히는 것은 향후 과제라고 적고, 매장 재고·픽업·이행과의 연결은 언급되지 않는다. 학습 프레임워크·추론 지연·갱신 주기도 없다."
+          }
+        ]
+      },
+      {
+        "name": "Buy It Again(호크스 과정 모델)",
+        "role": "재구매 추천",
+        "origin": "자체 설계 · 학습",
+        "kind": "own",
+        "provider": "Target",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Elevating Guest Repurchasing Behavior Using Buy It Again Recommendations – Part 2",
+            "url": "https://tech.target.com/blog/buy-it-again-part-2",
+            "publisher": "Target Tech",
+            "date": "2025-03-04",
+            "summary": "다시 살 때가 된 물건을 짚어 주는 추천(Buy It Again). 모델은 SLH-BIA(단기·장기 호크스 과정 모델)이고, 호크스 과정은 과거 발생을 바탕으로 미래 사건을 예측하는 수학 모델 로 과거 사건이 특정 시간 창 안에서 미래 사건의 가능성을 높이는 자기 여기 성질을 담는다. 단기와 장기를 각각 지수분포와 가우시안분포로 결합한다. 버린 대안이 둘, 수치와 함께 있다. PCIC(당시 배포돼 있던 모델, 카테고리 개인화 모델과 카테고리 내 품목 개인화 모델로 이루어진 계층 모델) — NDCG@10 0.062, 학습 2시간. SLRC(단기·평생 반복소비) — NDCG@10 0.143, 학습 1300시간. 회사가 SLRC 를 피한 이유를 적는다 — SLH-BIA 는 높은 시간 복잡도 때문에, 그리고 BIA 성능에 본질적이지 않기 때문에 협업 필터링을 피함으로써 SLRC 같은 이전 접근과 다르다. 고른 SLH-BIA 는 NDCG@10 0.131, 학습 250시간 → 최적화 뒤 약 3시간, 24시간 안에 학습을 끝냈다, 추론은 70ms 미만. 대가를 회사가 직접 한 문장으로 적는다 — 빈도로 걸러낸 카탈로그로 학습하면 부정확한 추천이 나올 수 있고, 덜 팔리는 품목을 빼서 모델을 줄이면 지연을 줄이는 데는 도움이 되지만 잠재적 반복구매를 의도치 않게 빠뜨릴 위험이 있다. 병렬화는 데이터 병렬 실행: Spark Scala 로 데이터를 다룰 만한 덩어리로 쪼갠다. A/B 는 무작위 트래픽 20% 로 2주, 결과는 클릭률 30% 이상 증가와 매출 약 30% 증가. 공개 데이터셋 ValuedShopper · Instacart · Dunnhumby 를 쓴다. Part 2 이고 Part 1 은 이 사이트가 읽지 않았다. 서빙 인프라·피처 스토어·배포 도구는 나오지 않는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "요청마다 LLM 을 부르지 말고, 품목 유형 쌍 단위로 LLM 에게 채점 규칙을 한 번 만들게 한 뒤 규칙으로 전 품목을 병렬 채점한다",
+      "머천트가 아는 동반 구매 목록을 사람 개입으로 넣어 비슷한 물건만 권하는 쏠림을 줄인다",
+      "지면 배치는 A/B 를 하나씩 돌리는 대신 선형 문맥 밴딧으로 매 요청 고르되 지연 예산(25ms)을 먼저 정한다",
+      "방문 예측은 1년치 행동을 주 단위 시퀀스로 접어 시퀀스 모델로 학습하고, 드문 사건은 손실 가중으로 살린다"
+    ],
+    "process": {
+      "summary": "과제 지정 → 모델 설계(LLM 규칙 · 밴딧 · 시퀀스) → 사람 개입으로 보정 → A/B 시험 → 전면 배포",
+      "kind": "유통 회사의 데이터 과학 팀",
+      "steps": [
+        {
+          "name": "과제 지정",
+          "what": "추천 팀이 전자 · 홈 카테고리 액세서리 알고리즘을 맡는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        },
+        {
+          "name": "LLM 으로 규칙 만들기",
+          "what": "품목 유형 쌍마다 속성 중요도 · 채점 규칙을 LLM 이 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        },
+        {
+          "name": "사람 개입",
+          "what": "머천트와 동반 구매 목록을 만들어 카테고리를 넘는 추천을 더한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        },
+        {
+          "name": "A/B 시험",
+          "what": "2025-02 장바구니 플라이아웃에 넣어 상호작용 · 전환 · 귀속 수요를 잰다",
+          "gate": "사업 지표 상승",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        },
+        {
+          "name": "전면 배포",
+          "what": "2025-04 프로덕션 전면 적용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        }
+      ],
+      "people": "데이터 과학 팀이 모델을 짓고 머천트가 동반 구매 지식을 보탠다. LLM 은 규칙을 만드는 도구로만 쓴다."
+    },
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — 상품 판매 · 광고(Roundel) · 멤버십 매출을 올리는 데 쓴다",
+      "price": [
+        {
+          "text": "AI 기능의 고객 가격은 없다. 연간 광고 매출 9억 1,500만 달러, 2025 회계연도 순매출 1,048억 달러.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Target Corporation Reports Fourth Quarter and Full-Year 2025 Earnings",
+              "url": "https://corporate.target.com/press/release/2026/03/target-corporation-reports-fourth-quarter-and-full-year-2025-earnings",
+              "publisher": "Target Corporation",
+              "date": "2026-03-03",
+              "summary": "2025 회계연도 실적 발표. 연간 순매출 $104.8B — 연간 순매출이 1.7% 줄어 지난해 $106.6B 에서 $104.8B 가 됐다. 연간 동일매장매출 −2.6%, 디지털 발생 동일매출 +3.1%. 4분기 순매출 $30.5B, 동일매장매출 −2.5%(매장 −3.9%, 웹·앱 +1.9%). 매출 출하 비중 — 매장 발 97.6%(연간) · 97.4%(4분기). 매장 수는 2026년 1월 31일 기준 1,995개. 비상품 매출이 4분기에 25% 이상 늘었고, 멤버십 매출은 1년 전의 두 배 이상, 광고(Roundel)는 두 자릿수 성장, 마켓플레이스는 30% 이상 성장. 실적표의 연간 광고 매출은 $915M. 연간 GAAP EPS $8.13 · 조정 EPS $7.57(전년 $8.86)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 은 품목 유형 쌍마다 한 번 규칙을 만드는 데만 써서 호출량을 줄였다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GRAM: GenAI-based Related Accessory Model",
+              "url": "https://tech.target.com/blog/accessory-recommendations-with-llms",
+              "publisher": "Target Tech",
+              "date": "2025-07-01",
+              "summary": "홈 카테고리 액세서리 추천 GRAM — LLM 이 품목 유형 쌍마다 속성 중요도와 채점 규칙을 만들고, 그 규칙으로 수십만 품목을 일괄 채점한다. 머천트가 만든 동반 구매 목록을 사람 개입으로 더했다. 2025-02 A/B 에서 상호작용률 약 11%, 노출 대비 전환 약 12%, 귀속 수요 9% 이상 증가, 2025-04 전면 배포."
+            }
+          ]
+        },
+        {
+          "text": "밴딧 · 방문 예측 모델의 학습 · 추론 인프라(쿠버네티스 자동 확장)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+              "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+              "publisher": "Target Tech",
+              "date": "2026-04-09",
+              "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가는 사내 비용이고, 효과는 증분 수요로 돌아온다 — 지면 배치 밴딧 하나로 증분 수요 약 5,000만 달러를 추정했다.",
+      "calc": [
+        {
+          "text": "밴딧의 증분 수요 추정 5,000만 달러는 2025 회계연도 순매출 1,048억 달러의 약 0.05% 다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+              "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+              "publisher": "Target Tech",
+              "date": "2026-04-09",
+              "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+            },
+            {
+              "title": "Target Corporation Reports Fourth Quarter and Full-Year 2025 Earnings",
+              "url": "https://corporate.target.com/press/release/2026/03/target-corporation-reports-fourth-quarter-and-full-year-2025-earnings",
+              "publisher": "Target Corporation",
+              "date": "2026-03-03",
+              "summary": "2025 회계연도 실적 발표. 연간 순매출 $104.8B — 연간 순매출이 1.7% 줄어 지난해 $106.6B 에서 $104.8B 가 됐다. 연간 동일매장매출 −2.6%, 디지털 발생 동일매출 +3.1%. 4분기 순매출 $30.5B, 동일매장매출 −2.5%(매장 −3.9%, 웹·앱 +1.9%). 매출 출하 비중 — 매장 발 97.6%(연간) · 97.4%(4분기). 매장 수는 2026년 1월 31일 기준 1,995개. 비상품 매출이 4분기에 25% 이상 늘었고, 멤버십 매출은 1년 전의 두 배 이상, 광고(Roundel)는 두 자릿수 성장, 마켓플레이스는 30% 이상 성장. 실적표의 연간 광고 매출은 $915M. 연간 GAAP EPS $8.13 · 조정 EPS $7.57(전년 $8.86)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "추천 모델은 따로 값을 받지 않고, 광고 지면(리테일 미디어)의 클릭 · 전환을 올려 광고 단가로 회수한다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "지면 배치를 고르는 문맥 밴딧 (LinUCB)",
+    "what": "손님 · 상품 · 지면 · 시점을 문맥으로 놓고, 추천 캐러셀의 배열을 요청마다 LinUCB 로 고른다. 정해 둔 배치와 한 번씩 돌리던 A/B 테스트를 '항상 켜진 실험'으로 바꿨고, 회사가 수요 증가를 달러로 적은 기술이라 Target 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "무엇을 언제 보여줄지 모델이 정한다",
+    "proof": [
+      {
+        "text": "증분 수요 **$50M 리프트**, p95 추론 지연 25ms 미만",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+            "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+            "publisher": "Target Tech",
+            "date": "2026-04-09",
+            "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+          }
+        ]
+      },
+      {
+        "text": "쿠폰 시점 예측(TargetRun)은 쿠폰을 거의 안 쓰던 손님의 사용률 **78% 리프트**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TargetRun: AI-Powered Trip Prediction for Delivering Timely Offers",
+            "url": "https://tech.target.com/blog/targetrun-shopping-offers",
+            "publisher": "Target Tech",
+            "date": "2026-05-06",
+            "summary": "이 손님이 앞으로 몇 주 안에 몇 번이나 쇼핑할 것 같은가? 를 예측해 쿠폰 시점을 정한다. 예측 지평은 2주 뒤와 3주 뒤. 입력은 1년(52주)치 손님 데이터 를 손님당 26스텝 시퀀스(2주 단위)로 접은 것이다. 버린 대안은 기준 모델 하나 — Trip Count Predictor(완전연결 신경망). 이유는 전통적 모델이 쇼핑 상호작용을 하나의 이야기가 아니라 연결 없는 순간들의 나열로 다룬다 는 것. 구조는 양방향 LSTM + 멀티헤드 어텐션, 손실은 Focal Loss(드문 사건 가중), 학습에 중요도 가중(대상 재조정). A/B 는 TargetRun 20%, Trip Count Predictor 80%. 수치 — 기준 대비 15% 더 정확, 예측력 40% 이상 증가, 과대예측 44% 감소, 그리고 쿠폰을 거의 안 쓰던 손님들의 사용률 78% 리프트. 대가가 한 줄도 없다 — 쿠폰 피로·잠식·잘못된 시점에 보내는 실패가 나오지 않는다. 어디서 살지(앱·Target.com·매장)를 맞히는 것은 향후 과제라고 적고, 매장 재고·픽업·이행과의 연결은 언급되지 않는다. 학습 프레임워크·추론 지연·갱신 주기도 없다."
+          }
+        ]
+      },
+      {
+        "text": "$50M 이 매출 · 이익으로 얼마가 됐는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "요청마다 문맥 특징을 만든다",
+        "detail": "손님 · 상품 · 지면 · 시점 (Kafka 로그 · 상품 카탈로그)",
+        "domain": "무엇을 언제 보여줄지 모델이 정한다"
+      },
+      {
+        "name": "배열 후보마다 기대 보상을 선형 모델로 추정",
+        "detail": "릿지 회귀라 닫힌 형태로 빨리 풀린다",
+        "domain": "무엇을 언제 보여줄지 모델이 정한다"
+      },
+      {
+        "name": "덜 재 본 배열에 가산점 — 상한 신뢰구간(UCB)",
+        "detail": "탐색과 활용을 한 점수로",
+        "domain": "무엇을 언제 보여줄지 모델이 정한다"
+      },
+      {
+        "name": "클릭 · 장바구니 담기를 보상으로 되먹임",
+        "detail": "Python 마이크로서비스로 실시간 추론",
+        "domain": "무엇을 언제 보여줄지 모델이 정한다"
+      }
+    ],
+    "point": "A/B 를 없앤 게 아니라 **늘 켜 둔 것**이다. 선형이라 빠르고, 빨라서 매 요청에 쓸 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "주문을 어디서 몇 개의 배송으로 쪼갤 것인가",
+      "problem": "매출 출하의 97.6% 가 매장 발이라 주문마다 어느 거점에서 몇 번에 나눠 보낼지 · 무엇을 어디 둘지 정해야 하고, 다 따져 보면 계산이 폭발한다",
+      "solution": "그리디 초기해 + Set Reassignment · Set Merging 지역 탐색, 재고 배치는 차원 축소 후 LP 병렬",
+      "change": "브루트포스 대비 계산 시간 약 8% 로 비용 격차 약 91% 메움 · 창고 품절 약 25~30% 감소 · 배송비 약 0.4% 감소",
+      "revenue": "디지털 주문의 이행 원가 ↓ → 상품 판매 마진 ↑",
+      "stream": "상품 판매 — 매장과 디지털",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Balancing Speed and Accuracy in Digital Order Fulfillment: The Next-Gen Solution",
+          "url": "https://tech.target.com/blog/balancing-speed-and-accuracy-digital-fulfillment",
+          "publisher": "Target Tech",
+          "date": "2026-04-09",
+          "summary": "주문 하나를 어느 거점에서 몇 개의 배송으로 쪼갤지 정하는 문제. 버린 대안 둘에 이유가 각각 있다. 브루트포스 — 주문의 품목 수가 늘면 복잡도가 지수로 자라 계산상 비현실적 이 된다(품목 5개면 배송 조합 31가지, 10개면 1,023가지 — 2ⁿ−1). 그리디 — 동적 비용과 미묘한 요소를 놓쳐 비용이 더 든다, 항상 최선의 해를 보장하지 않으며 배송 수 최소화에만 집중한다. 회사가 한 줄로 요약한다 — 하나는 시간에서 실패하고 다른 하나는 해의 질에서 실패한다. 고른 것은 그리디로 초기해를 잡고 지역 탐색으로 다듬는 혼합 — Set Reassignment(배송 간 품목 이동)와 Set Merging(경제적일 때 배송 통합). 결과는 브루트포스 대비 계산 시간 약 8% 로 비용 격차의 약 91% 를 메운다."
+        },
+        {
+          "title": "The Math Behind Target's Inventory and Delivery Optimization",
+          "url": "https://tech.target.com/blog/math-behind-inventory-delivery-optimization",
+          "publisher": "Target Tech",
+          "date": "2025-11-18",
+          "summary": "어느 창고에 무엇을 얼마나 둘지를 정하는 최적화. 규모는 공급망 전체에서 하루 약 20만 개의 서로 다른 품목. 제약이 축어로 적혀 있다 — 부피 한도: 창고는 정해진 부피만큼만 상품을 보관할 수 있다, 품목 취급: 일부 창고는 처리·보관할 수 있는 품목에 제한이 있다, 품목 친화도: 함께 사는 물건들은 이행을 단순하게 하려고 함께 저장해야 할 수 있다, 비즈니스 규칙: 운영팀이 잘 팔리는 상품 같은 것을 특정 창고에 두라고 요구할 수 있다, 그리고 이접 제약(재고를 두면 최소 수량 이상이어야 하고 아니면 아예 두지 않는다). 원래 문제는 수조 개 변수·수십억 개 제약이라 상용 솔버도 최적해를 찾는 데 몇 주가 걸릴 수 있다. 줄이는 방법 셋이 각각 적혀 있다 — 수요 집계: 개별 고객 위치로 계획하는 대신 창고 위치와 수요 밀도로 정의된 지역으로 수요를 묶는다; 병렬화: 일·주·월 등 여러 시간 입도로 수요를 예측한다. 모델을 차례로 돌리는 대신 병렬로 돌려 시간을 아낀다; 품목 클러스터링: 유사한 품목을 묶는 새로운 클러스터링 알고리즘( 기준은 안 적혀 있다). 그래서 수백만 변수·수십만 제약이 되고 PySpark(파이썬용 아파치 스파크 프레임워크)와 대규모 최적화에 충분한 RAM 을 갖춘 고성능 머신 위에서 상용 솔버로 푼다 — 해를 찾는 시간이 한 시간을 넘은 적이 없고 대부분 몇 분 안에 끝났다. 결과는 창고 품절 약 25~30% 감소, 배송비 약 0.4% 감소, 과포장 약 1.7% 감소. 목표가 부딪힌다고 적는다 — 배송 시간을 줄이려고 가장 가까운 창고에서 채우면 전체 배송비가 올라갈 수 있다. 한계 둘 — 수요가 계절성, 시장 흐름, 세계적 사건 으로 바뀌어 모델을 얼마나 자주 돌릴지 정하는 것이 계획을 유효하게 유지하면서 계산 자원을 과부하시키지 않는 데 결정적 이고, 공급망 노드를 더 넣으면 문제 크기가 지수로 커져 어느 지점 이상에서는 계산이 어려워질 수 있다. 버린 대안이 하나도 명시돼 있지 않고, 목적함수의 항이 글로 적혀 있지 않으며(수식은 이미지), 재실행 주기도 없고, 검증·백테스트·시뮬레이션 이야기가 전혀 없다."
+        }
+      ]
+    },
+    {
+      "domain": "비용을 청구하지 않고 보여준다",
+      "problem": "수백 개 제품 · 수천 명 엔지니어 규모에서 인프라 비용과 기술부채를 누구에게 책임 지울지 모른다",
+      "solution": "청구(차지백) 대신 비용 · 기술부채 · 안정성 점수를 보여주는 Infra Showback",
+      "change": "온라인 주문당 비용 4년간 33% 절감 (회사 발표)",
+      "revenue": "주문당 기술 원가 ↓ → 디지털 판매 마진 ↑",
+      "stream": "상품 판매 — 매장과 디지털",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How Infra Showback Is Shaping Target's Engineering Culture at Scale",
+          "url": "https://tech.target.com/blog/infra-showback",
+          "publisher": "Target Tech",
+          "date": "2025-04-17",
+          "summary": "제품마다 비용·기술부채·안정성 세 축의 건강 점수를 매겨 제품이 핵심 기술 모범사례에 얼마나 맞는지 실시간으로 보여주는 틀. 규모는 수백 개의 기술 제품, 수천 명의 엔지니어, 수백만 개의 자산 이고 수백 개 제품이 실제로 점수를 받고 평가된다. 버린 대안이 명시돼 있다 — 차지백(비용 청구): 차지백 모델 대신 Infra Showback 은 쇼백 모델로 돌아간다. 팀이 점수와 목표를 보게 해서 저항이 아니라 참여를 이끌어낸다. 이유는 차지백이 벌칙과 두려움에 기대는 반면 쇼백은 배움·숙련·인정 같은 내재적 동기를 쓴다는 것이고, 내재적 동기가 벌칙에 대한 두려움보다 더 나은 채택을 이끈다는 연구가 있다 고 적는다. 성과로 온라인 주문당 비용을 4년간 33% 절감, 제품의 10% 가 기술부채 위험을 크게 줄였고, 12% 가 안정성을 크게 개선했다. 대가·부작용은 적혀 있지 않다."
+        }
+      ]
+    },
+    {
+      "domain": "무엇을 언제 보여줄지 모델이 정한다",
+      "problem": "지면 배치는 손으로 정해 정적이고, A/B 를 한 번에 하나씩 돌려서는 규모를 못 따라간다 · 쿠폰을 아무 때나 보낸다",
+      "solution": "LinUCB 문맥 밴딧으로 캐러셀 배열 선택 · LSTM 으로 다음 쇼핑 시점 예측",
+      "change": "증분 수요 $50M · 쿠폰 사용률 78% 리프트",
+      "revenue": "디지털 매출 ↑ · 멤버십 쿠폰 효율 ↑",
+      "stream": "상품 판매 — 매장과 디지털",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "What If Your Page Layout Could Learn? Optimizing with Bandits",
+          "url": "https://tech.target.com/blog/page-layout-optimization-bandits",
+          "publisher": "Target Tech",
+          "date": "2026-04-09",
+          "summary": "상품 상세 지면의 추천 캐러셀 배치를 문맥 밴딧으로 고른다. 묻는 질문이 한 줄로 적혀 있다 — 이 손님에게, 이 상품에서, 이 지면에서, 지금, 어떤 배치가 가장 잘 먹힐 것인가? 버린 대안 둘에 이유가 각각 있다. A/B 테스트 — 오늘날 레이아웃 결정 대부분은 A/B 테스트에 기댄다 인데 규모에서 한 번에 한 실험씩 레이아웃을 시험하는 것은 비현실적이 된다. 정적 배치 — 대부분의 지면 배치는 수동으로 설계되고 출시 후에는 대체로 정적 이며 개선이 느리고 일회성인 A/B 테스트 에 달린다. 고른 것은 LinUCB 정책으로, 기대 보상을 문맥 특징의 선형 함수로 모델링 하고 탐색과 활용의 균형을 위해 상한 신뢰구간 을 쓴다. 대상은 전체 지면 배치의 모듈러 빌딩 블록 중 하나인 추천 캐러셀, 지면은 트래픽을 고려한 상품 상세 페이지. 수치는 증분 수요 $50M 리프트, p95 추론 지연 25ms 미만, 그리고 첫 며칠간 시스템은 다양한 캐러셀 배열을 탐색했다. 도구는 Python 마이크로서비스 · gRPC · 쿠버네티스 오토스케일링 · 릿지 회귀. 대가·한계가 한 줄도 없다 — 탐색 비용, 콜드 스타트, 보상 지연, 실패 모드가 안 나오고, 밴딧이 실제로 학습하는 보상이 무엇인지도 명시되지 않는다(클릭률·장바구니 담기 증가로 언급될 뿐)."
+        },
+        {
+          "title": "TargetRun: AI-Powered Trip Prediction for Delivering Timely Offers",
+          "url": "https://tech.target.com/blog/targetrun-shopping-offers",
+          "publisher": "Target Tech",
+          "date": "2026-05-06",
+          "summary": "이 손님이 앞으로 몇 주 안에 몇 번이나 쇼핑할 것 같은가? 를 예측해 쿠폰 시점을 정한다. 예측 지평은 2주 뒤와 3주 뒤. 입력은 1년(52주)치 손님 데이터 를 손님당 26스텝 시퀀스(2주 단위)로 접은 것이다. 버린 대안은 기준 모델 하나 — Trip Count Predictor(완전연결 신경망). 이유는 전통적 모델이 쇼핑 상호작용을 하나의 이야기가 아니라 연결 없는 순간들의 나열로 다룬다 는 것. 구조는 양방향 LSTM + 멀티헤드 어텐션, 손실은 Focal Loss(드문 사건 가중), 학습에 중요도 가중(대상 재조정). A/B 는 TargetRun 20%, Trip Count Predictor 80%. 수치 — 기준 대비 15% 더 정확, 예측력 40% 이상 증가, 과대예측 44% 감소, 그리고 쿠폰을 거의 안 쓰던 손님들의 사용률 78% 리프트. 대가가 한 줄도 없다 — 쿠폰 피로·잠식·잘못된 시점에 보내는 실패가 나오지 않는다. 어디서 살지(앱·Target.com·매장)를 맞히는 것은 향후 과제라고 적고, 매장 재고·픽업·이행과의 연결은 언급되지 않는다. 학습 프레임워크·추론 지연·갱신 주기도 없다."
         }
       ]
     }

@@ -5,7 +5,113 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "freee 는 채팅 어시스턴트 · 세무사용 에이전트를 내고 고객의 AI 를 MCP 로 붙이게 했지만 모델 이름은 밝히지 않았다 — 외부 모델을 자기 API 위에 얹은 형으로 보인다",
+    "agent": {
+      "type": "회계 · 백오피스 업무를 대신하는 채팅 어시스턴트(freee AIアシスタント), 세무사용 통합 에이전트(freee Agent hub), 고객의 AI 를 붙이는 MCP 서버(freee-mcp)",
+      "loop": "채팅 지시 → AI 가 freee API(11개 영역 485개 이상)로 분개 등록 · 데이터 점검 · 집계 → 조작한 AI 와 권한을 로그에 남김 → 사람은 확인만 한다",
+      "harness": "자체(D4U 기술 — Cost Smart Engine · Self-Evolving Brain · Safety Guardrail · Action Autopilot) + MCP 로 외부 AI 서비스 연결",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "freee — 待ってました、AI時代！",
+          "url": "https://www.freee.co.jp/ai/",
+          "publisher": "freee株式会社",
+          "date": "2026-09",
+          "summary": "MCP 를 채택해 고객이 쓰는 AI 서비스를 freee 에 붙일 수 있고 API 가 11개 영역 485개 이상이라고 밝힌 AI 소개 페이지. freee Agent hub · freee AIアシスタント · freee カスタムオーダー · freee-mcp 와 D4U 기술(Cost Smart Engine · Self-Evolving Brain · Safety Guardrail · Action Autopilot), 어느 AI 가 어느 권한으로 조작했는지 로그가 남는다는 약속을 적었다."
+        },
+        {
+          "title": "freee AIアシスタント",
+          "url": "https://www.freee.co.jp/ai-assistant/",
+          "publisher": "freee株式会社",
+          "date": "",
+          "summary": "말로 지시하면 freee 입력과 점검을 대신하는 전용 어시스턴트를 만드는 기능. 입력 내용은 외부 AI 모델의 학습에 쓰이지 않고, 조작하는 사람의 권한 안의 데이터만 본다는 FAQ 가 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "외부 AI 모델(이름 비공개)",
+        "role": "AI 어시스턴트의 대화와 작업 실행",
+        "origin": "FAQ 가 입력 내용이 외부 AI 모델의 학습에 쓰이지 않는다고 적어 외부 모델을 쓰는 것으로 읽힌다. 제공사 이름은 없다",
+        "kind": "external",
+        "provider": "공개 안 됨",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "freee AIアシスタント",
+            "url": "https://www.freee.co.jp/ai-assistant/",
+            "publisher": "freee株式会社",
+            "date": "",
+            "summary": "말로 지시하면 freee 입력과 점검을 대신하는 전용 어시스턴트를 만드는 기능. 입력 내용은 외부 AI 모델의 학습에 쓰이지 않고, 조작하는 사람의 권한 안의 데이터만 본다는 FAQ 가 있다."
+          }
+        ]
+      },
+      {
+        "name": "고객이 쓰는 AI 서비스(MCP 로 연결)",
+        "role": "freee-mcp 를 통해 freee 데이터를 직접 읽고 쓴다",
+        "origin": "고객이 평소 쓰는 AI 서비스를 그대로 붙인다 — 모델은 고객이 고른다",
+        "kind": "external",
+        "provider": "고객이 고름",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "freee — 待ってました、AI時代！",
+            "url": "https://www.freee.co.jp/ai/",
+            "publisher": "freee株式会社",
+            "date": "2026-09",
+            "summary": "MCP 를 채택해 고객이 쓰는 AI 서비스를 freee 에 붙일 수 있고 API 가 11개 영역 485개 이상이라고 밝힌 AI 소개 페이지. freee Agent hub · freee AIアシスタント · freee カスタムオーダー · freee-mcp 와 D4U 기술(Cost Smart Engine · Self-Evolving Brain · Safety Guardrail · Action Autopilot), 어느 AI 가 어느 권한으로 조작했는지 로그가 남는다는 약속을 적었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 자료가 없어 재구성하지 않는다",
+      "업무 API 를 먼저 촘촘히 열고(11개 영역 485개 이상) 그 위에 MCP 서버를 얹으면, 고객이 가진 AI 가 그대로 손발이 된다",
+      "AI 가 누구 권한으로 무엇을 했는지 로그를 남기고 사람 권한 밖의 데이터는 못 보게 해 회계 업무의 감사 요구를 맞춘다"
+    ],
+    "money": {
+      "unit": "구독",
+      "price": [
+        {
+          "text": "자동 갱신 구독이 매출의 중심이다. 2025년 6월기 ARR 340억 엔 초과, 유료 고객 60만 곳 이상이다. AI 기능의 별도 가격은 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ファクトブック フリー株式会社 2025年10月",
+              "url": "https://corp.freee.co.jp/ir/factbook_ja.pdf",
+              "publisher": "freee 주주·투자자 정보",
+              "date": "2025-10",
+              "summary": "2025년 6월기 실적. 유료 고객이 60만 곳 이상, ARR 340억 엔 초과, 그리고 창업 이래 처음으로 흑자를 냈다. 구독 매출 비율은 자동 갱신 계약의 구독 수입을 전체 매출로 나눈 값이고, ARR 은 2025년 6월 말 시점의 MRR 기준이다."
+            }
+          ]
+        },
+        {
+          "text": "법인용 freee 회계를 「귀찮은 작업은 AI 에게」라는 문구로 판다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "freee — 統合型経営プラットフォーム",
+              "url": "https://www.freee.co.jp/",
+              "publisher": "freee",
+              "summary": "법인용 freee 회계를 「귀찮은 작업은 AI 에게」라는 문구로 소개하고 스몰 비즈니스용 통합형 경영 플랫폼을 내건다. 어떤 AI 기능이 어떤 모델로 도는지는 이 페이지에 없다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 기능을 쓰면 모델 사용료가 든다",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "공개 자료로는 판단할 수 없다.",
+      "calc": [],
+      "build": []
+    }
+  },
   "domain": "developers.freee.co.jp",
   "one_liner": "회계에서 시작해 백오피스 전체로 번진 일본 SaaS — 그 아래 인증 기반을 4년에 걸쳐 떼어냈다",
   "business_model": "중소기업의 백오피스를 클라우드 구독으로 판다. 2012년 회계 애플리케이션에서 시작해 지금은 여러 제품이 한 계정 위에 얹혀 있다. 2025년 6월기 유료 고객 60만 곳 이상, ARR 340억 엔 초과, 그리고 창업 이래 처음으로 흑자를 냈다.\n\n**그런데 이 회사의 기술 글에서 가장 값이 큰 것은 사업 수치가 아니라 후회다**(재구성). 제품이 여럿이 되자 모든 제품이 회계 DB 를 거쳐 인증 데이터를 읽는 구조가 발목을 잡았고, 회사는 그 위험을 회계 DB 가 고부하가 되어 freee 전체가 내려갈 위험이라 적는다. **한 제품의 데이터베이스가 회사 전체의 단일 실패점이 된 것이다.**\n\n그것을 떼어내는 데 4년이 걸렸고, 회사는 그것을 잘한 일로 적지 않는다 — 완료까지 시간이 오래 걸린 것을 생각하면 이것을 잘했다고 할 수는 없다. 이 엔진이 읽은 글 중 자기 프로젝트를 이렇게 적은 것은 드물다.\n\n도메인 둘을 제품(회계·인사노무·급여)으로 자르지 않고 **밑에 깔린 것을 어떻게 바꾸느냐**로 잘랐다. 하나는 모두가 기대던 인증을 떼어내는 이야기이고 다른 하나는 그 회계 데이터베이스 자체를 도는 채로 바꾸는 이야기인데, **둘 다 하나가 흔들리면 전부 흔들리는 구조에서 나온다**(재구성).",
@@ -110,7 +216,83 @@
       "features": [
         "refactor-before-you-cut",
         "swap-without-anyone-noticing"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/freee/auth-old-arch.webp",
+          "caption": "**전: 회계 DB 가 인증을 쥔 구조** — 모든 제품이 회계 DB 를 거쳐 사용자 · 사업소 · 인증을 읽었다",
+          "source": {
+            "title": "freeeの礎となる認証認可基盤のマイクロサービス化プロジェクトの経緯と振り返り",
+            "url": "https://developers.freee.co.jp/entry/migrate-to-auth-microservice",
+            "publisher": "freee Developers Hub",
+            "date": "2022-08-31",
+            "summary": "인증 · 인가 기반을 회계 DB 에서 떼어 마이크로서비스로 옮긴 4년의 경위와 반성."
+          }
+        },
+        {
+          "src": "/reveng/img/freee/auth-db-sync.webp",
+          "caption": "**신 · 구 DB 동기화** — 옛 DB 에 쓴 것을 새 인증 기반으로 비동기로 옮긴다",
+          "source": {
+            "title": "freeeの礎となる認証認可基盤のマイクロサービス化プロジェクトの経緯と振り返り",
+            "url": "https://developers.freee.co.jp/entry/migrate-to-auth-microservice",
+            "publisher": "freee Developers Hub",
+            "date": "2022-08-31",
+            "summary": "인증 · 인가 기반을 회계 DB 에서 떼어 마이크로서비스로 옮긴 4년의 경위와 반성."
+          }
+        },
+        {
+          "src": "/reveng/img/freee/auth-diff-check.webp",
+          "caption": "**신 · 구 기반 차분 확인** — 양쪽에서 읽어 비교하고 어긋나면 알린 뒤 옛 답을 돌려준다",
+          "source": {
+            "title": "freeeの礎となる認証認可基盤のマイクロサービス化プロジェクトの経緯と振り返り",
+            "url": "https://developers.freee.co.jp/entry/migrate-to-auth-microservice",
+            "publisher": "freee Developers Hub",
+            "date": "2022-08-31",
+            "summary": "인증 · 인가 기반을 회계 DB 에서 떼어 마이크로서비스로 옮긴 4년의 경위와 반성."
+          }
+        },
+        {
+          "src": "/reveng/img/freee/auth-new-arch-concept.webp",
+          "caption": "**후: 독립된 인증 기반** — 제품들이 회계 DB 대신 새 인증 기반을 직접 부른다",
+          "source": {
+            "title": "これってもしかして……認証基盤が入れ替わってる〜？",
+            "url": "https://developers.freee.co.jp/entry/replace-of-authentication",
+            "publisher": "freee Developers Hub",
+            "date": "2022-11-29",
+            "summary": "인증 기반 교체 발표회 정리 — 옛 · 새 인증 기반 개념도."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 · 조직 · 권한 테이블만 가진 인증 서비스를 따로 세우기",
+          "gRPC(Protocol Buffers) 명세로 언어별 클라이언트 생성",
+          "옛 앱의 저장 훅(after_commit)에서 새 서비스로 비동기 동기화",
+          "읽기를 양쪽에서 해 차분을 로그로 남기고 옛 답 반환",
+          "제품별 읽기 플래그 → 쓰기 일괄 전환"
+        ],
+        "needs": [
+          "Go 또는 Ruby on Rails",
+          "gRPC",
+          "Protocol Buffers",
+          "PostgreSQL 또는 MySQL",
+          "Sentry/bugsnag"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "토스뱅크가 차세대 시스템 대신 점진 전환을 고른 사례(바이라인네트워크)가 있다. 인증·권한만 떼어 내 gRPC 서비스로 만들고 양쪽을 비교 읽기한 공개 사례는 찾지 못했다.",
+          "examples": [
+            "토스뱅크"
+          ]
+        },
+        "decide": [
+          "샤딩 키 · 재분배 방식 — 글에 없음",
+          "ID 발번을 옮기는 순서",
+          "차분 허용 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다",
@@ -180,7 +362,62 @@
       "features": [
         "swap-the-floor-before-the-peak",
         "send-only-the-writes"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/freee/lwf-cpu-writer-reader.webp",
+          "caption": "**writer · reader CPU** — Local Write Forwarding 을 켜자 읽기 부하가 reader 로 옮겨 간다",
+          "source": {
+            "title": "freee人事労務の給与計算ロジックにLocal Write Forwardingを導入した話",
+            "url": "https://developers.freee.co.jp/entry/introduce-local-write-forwarding",
+            "publisher": "freee Developers Hub",
+            "date": "2024-09-19",
+            "summary": "급여계산 잡에 Aurora Local Write Forwarding 을 넣어 읽기를 reader 로 옮긴 이야기."
+          }
+        },
+        {
+          "src": "/reveng/img/freee/lwf-jobs-cpu.webp",
+          "caption": "**쌓인 급여계산 잡 수와 CPU** — 잡이 몰릴 때 writer 부하가 어떻게 움직이는지 본다",
+          "source": {
+            "title": "freee人事労務の給与計算ロジックにLocal Write Forwardingを導入した話",
+            "url": "https://developers.freee.co.jp/entry/introduce-local-write-forwarding",
+            "publisher": "freee Developers Hub",
+            "date": "2024-09-19",
+            "summary": "급여계산 잡에 Aurora Local Write Forwarding 을 넣어 읽기를 reader 로 옮긴 이야기."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "운영 쿼리 로그(slow/general log)를 모으기",
+          "새 DB(Aurora 등)에 재생해 지연 비교",
+          "양방향 레플리케이션으로 신 · 구 연결, 쓰기는 한쪽만",
+          "프록시(RDS Proxy · ProxySQL) 뒤에서 타깃만 교체해 전환",
+          "읽기 많은 배치를 레플리카로 보내기"
+        ],
+        "needs": [
+          "MySQL",
+          "Amazon Aurora",
+          "RDS Proxy 또는 ProxySQL",
+          "pt-query-digest 등 쿼리 재생 도구"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "이노테나가 무중단으로 전자결제 인프라를 교체했고(이데일리), 엑스로그는 CDC 기반 데이터 이관 특허를, 티맥스티베로는 근로복지공단 전환을 냈다. 다만 프록시 뒤에서 대상만 바꾸는 freee의 방식과 같은지는 공개 정보로 확인하지 못했다.",
+          "examples": [
+            "이노테나",
+            "엑스로그",
+            "티맥스티베로"
+          ]
+        },
+        "decide": [
+          "전환 시점(정점 이전 날짜)",
+          "되돌림 절차",
+          "레플리카 지연 허용치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "화면을 멈추지 않고 새 기반으로 옮긴다",
@@ -219,7 +456,36 @@
       ],
       "features": [
         "two-spas-one-url"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 SPA · 새 SPA 를 따로 빌드해 HTML 두 개 배포",
+          "서버 라우터가 경로 + 기능 플래그로 어느 HTML 을 줄지 결정",
+          "화면 하나를 새 SPA 로 옮기고 플래그로 일부 사용자에게 공개",
+          "이전 명령 하나로 플래그 · 경로 · 화면 ID 를 규칙대로 추가하는 스크립트",
+          "다 옮긴 화면은 옛 코드와 플래그 지우기"
+        ],
+        "needs": [
+          "React",
+          "Vite",
+          "Rails 또는 Express",
+          "기능 플래그 도구(Unleash 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "숨고가 Vue+express에서 Next.js로 옮긴 기록(요즘IT)이 있다. 옛 SPA와 새 SPA를 기능 플래그로 화면 단위로 나눠 내보내는 방식까지 같은지는 확인하지 못했다.",
+          "examples": [
+            "숨고"
+          ]
+        },
+        "decide": [
+          "공통 헤더 · 로그인 상태를 두 SPA 가 어떻게 나눌지",
+          "플래그 정리 시점",
+          "디렉터리 규칙(Feature-Sliced Design 간소판) 세부"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -291,6 +557,26 @@
       "publisher": "freee Developers Hub · shuchan (freee販売)",
       "date": "2026-09-18",
       "summary": "수십만 줄·화면 세 자릿수의 React 17 프런트엔드를, 기능 개발을 멈추지 않고 화면 단위로 새 기반에 옮기는 기록. 옛것과 새것을 별도 SPA 로 빌드하고 서버가 URL 과 플래그로 어느 HTML 을 줄지 가른다. 그래도 나눌 수 없던 것(URL 목록·화면 간 메시지)과 그 응급처치, 옛 사양을 읽는 공정과 새로 쓰는 공정을 가른 방법을 적는다. 수치는 필자가 둥글게 적었다."
+    },
+    {
+      "title": "freee — 統合型経営プラットフォーム",
+      "url": "https://www.freee.co.jp/",
+      "publisher": "freee",
+      "summary": "법인용 freee 회계를 「귀찮은 작업은 AI 에게」라는 문구로 소개하고 스몰 비즈니스용 통합형 경영 플랫폼을 내건다. 어떤 AI 기능이 어떤 모델로 도는지는 이 페이지에 없다."
+    },
+    {
+      "title": "freee — 待ってました、AI時代！",
+      "url": "https://www.freee.co.jp/ai/",
+      "publisher": "freee株式会社",
+      "date": "2026-09",
+      "summary": "MCP 를 채택해 고객이 쓰는 AI 서비스를 freee 에 붙일 수 있고 API 가 11개 영역 485개 이상이라고 밝힌 AI 소개 페이지. freee Agent hub · freee AIアシスタント · freee カスタムオーダー · freee-mcp 와 D4U 기술(Cost Smart Engine · Self-Evolving Brain · Safety Guardrail · Action Autopilot), 어느 AI 가 어느 권한으로 조작했는지 로그가 남는다는 약속을 적었다."
+    },
+    {
+      "title": "freee AIアシスタント",
+      "url": "https://www.freee.co.jp/ai-assistant/",
+      "publisher": "freee株式会社",
+      "date": "",
+      "summary": "말로 지시하면 freee 입력과 점검을 대신하는 전용 어시스턴트를 만드는 기능. 입력 내용은 외부 AI 모델의 학습에 쓰이지 않고, 조작하는 사람의 권한 안의 데이터만 본다는 FAQ 가 있다."
     }
   ],
   "features": [
@@ -2439,6 +2725,95 @@
           "summary": "인증인가 기반이 회계 DB 안에 있던 경위와 4년에 걸쳐 떼어내며 치른 값을, 반성까지 포함해 적었다."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "확정신고 정점 전에 회계 DB 를 멈추지 않고 갈아 끼운다 (Aurora 이관)",
+    "what": "가장 큰 서비스인 회계 freee 의 DB 가 최대 인스턴스에 닿아 갈 곳이 없었다. 연 1회 확정신고 정점이 날짜로 정해져 있어, NewSQL 대신 Aurora 로 옮겨 레플리카를 쓰게 했다. 정점에 서비스가 멈추면 구독 해지로 이어지니 돈에 가장 가깝다.",
+    "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다",
+    "proof": [
+      {
+        "text": "이관 뒤 **DB 관련 알람이 격감**했다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "確定申告を乗り越えるDBパフォーマンス改善 - Aurora 移行の舞台裏",
+            "url": "https://developers.freee.co.jp/entry/migrating-mysql-to-aurora",
+            "publisher": "freee Developers Hub",
+            "date": "2021-04-07",
+            "summary": "확정신고 정점 전에 회계 DB 를 MySQL 에서 Aurora 로 옮긴 뒷이야기 — 레플리카 활용, DB 알람 격감."
+          }
+        ]
+      },
+      {
+        "text": "급여계산 잡에서 reader CPU **5% → 35%**, writer CPU **20% → 40%** 로 부하가 옮겨 갔다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "freee人事労務の給与計算ロジックにLocal Write Forwardingを導入した話",
+            "url": "https://developers.freee.co.jp/entry/introduce-local-write-forwarding",
+            "publisher": "freee Developers Hub",
+            "date": "2024-09-19",
+            "summary": "급여계산 잡에 Aurora Local Write Forwarding 을 넣어 읽기를 reader 로 옮긴 이야기."
+          }
+        ]
+      },
+      {
+        "text": "이관이 해지율 · 매출에 준 영향은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "본 프로덕션 쿼리를 재생해 신 · 구 DB 를 견준다",
+        "detail": "워크로드가 다양해 인공 시나리오로는 못 잡는다",
+        "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다"
+      },
+      {
+        "name": "신 · 구 마스터 양방향 레플리케이션 + 쓰기 가능 마스터는 하나",
+        "detail": "Aurora 에 없는 마스터 승격을 직접 만들고 되돌릴 수도 있게",
+        "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다"
+      },
+      {
+        "name": "RDS Proxy 타깃 교체로 온라인 스위치오버",
+        "detail": "심야 점검 · DNS 전환 지연을 없앤다",
+        "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다"
+      },
+      {
+        "name": "Local Write Forwarding 으로 읽기 많은 잡을 reader 로",
+        "detail": "트랜잭션 안의 쓰기만 writer 로 넘긴다",
+        "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다"
+      }
+    ],
+    "point": "기술 선택을 **확정신고 날짜**가 정했다. 가장 좋은 DB 가 아니라 기한 안에 옮길 수 있는 DB 를 골랐다."
+  },
+  "money_chain": [
+    {
+      "domain": "모든 제품이 기대던 것을 떼어낸다",
+      "problem": "모든 제품이 회계 DB 를 거쳐 인증을 읽어, 회계 DB 고부하가 회사 전체 장애가 된다",
+      "solution": "인증 · 사업소 데이터를 샤딩된 별도 기반으로 떼고 gRPC 로 부르게 함",
+      "change": "단일 실패점 제거 · 인증 변경 시 제품별 갱신 부담 감소",
+      "revenue": "여러 제품 구독 유지",
+      "stream": "클라우드 백오피스 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "멈출 수 없는 데이터베이스를 돌아가는 채로 바꾼다",
+      "problem": "최대 인스턴스에 닿은 회계 DB 가 확정신고 정점을 못 버틸 위험",
+      "solution": "Aurora 이관 · 레플리카 활용 · 온라인 스위치오버 · Local Write Forwarding",
+      "change": "DB 알람 격감 · 읽기 부하 분산 (회사 발표)",
+      "revenue": "정점 장애 방지 → 구독 지킴",
+      "stream": "클라우드 백오피스 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "화면을 멈추지 않고 새 기반으로 옮긴다",
+      "problem": "수십만 줄 프런트엔드를 새 기반으로 옮기며 기능 개발을 멈출 수 없다",
+      "solution": "URL 단위로 옛 · 새 SPA 를 플래그로 나눠 화면 한 장씩 이전",
+      "change": "개발을 멈추지 않고 화면 이전",
+      "revenue": "기능 출시 속도 유지",
+      "stream": "클라우드 백오피스 구독",
+      "confidence": "inferred"
     }
   ]
 }

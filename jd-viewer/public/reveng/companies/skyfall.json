@@ -6,7 +6,7 @@
   "category": "광고",
   "status": "in_progress",
   "hold_reason": "수익원 'ポーカーチェイス(포커 게임)' · 'ポケットプレイ · SKYORDER' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — Zenn Publication RSS 15편 + 공개 글 목록 2쪽째 없음: 글은 전부 SKYFLAG · 데이터 기반 · 신입 연수 / Zenn 검색 API 'ポーカーチェイス'·'ポケットプレイ'·'SKYORDER'·'poker chase' — 0 건, 채용 페이지에도 기술 블로그 단서 없음). 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 포커 게임 · 포인트 앱 · 셀프 오더의 시스템 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "skyfall.co.jp",
   "one_liner": "앱 · 게임 안에 리워드 광고(오퍼월)를 붙여 매체엔 수익을, 광고주엔 행동한 사용자를 주는 SKYFLAG 의 회사 — 수익을 내 온 C# API 를 존중하며 Node.js 로 은퇴시켜 300ms 를 80ms 로 줄였고, 클릭에서 성과까지 세는 계측 API 는 '테스트할 수 있는 구조'로 다시 짰다",
   "business_model": "주력은 **리워드 마케팅 플랫폼 SKYFLAG** 다 — 앱 · 게임 안의 **오퍼월**에 여러 광고 안건을 늘어놓고, 사용자가 앱 설치 · 설문 · 회원가입 같은 조건을 채우면 포인트나 게임 내 통화를 준다. 매체에게는 마네타이즈, 광고주에게는 프로모션, 거기에 리서치까지 판다. 광고 클릭에서 성과까지를 일관되게 트래킹하는 계측이 매체 · 광고주 양쪽 정산의 근거다.\n\n그 밖에 배틀로얄식 포커 게임 **ポーカーチェイス**, 게임만 해도 포인트가 쌓이는 **ポケットプレイ**, 광고로 손님과 가게 모두에 이득을 주는 음식점 셀프 오더 **SKYORDER** 를 운영한다. 수수료 체계 · 매출 비중은 공개 자료에서 확인하지 못했다.",
@@ -125,7 +125,43 @@
       ],
       "features": [
         "offerwall-api-replace"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "광고 안건 · 매체 · 사용자 관심 태그 테이블",
+          "Hono + Kysely 로 오퍼월 목록 API 하나",
+          "관심 태그로 정렬해 돌려준다",
+          "수 초 로컬 캐시 + k6 부하 시험",
+          "TypeSpec 으로 스펙을 먼저 쓴다"
+        ],
+        "needs": [
+          "Node.js",
+          "TypeScript",
+          "Hono",
+          "Kysely",
+          "Zod",
+          "TypeSpec",
+          "Redis",
+          "k6"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "버즈빌 오퍼월 · 애드팝콘 · 토스애즈가 리워드 광고를 사용자에게 보여 준다.",
+          "examples": [
+            "버즈빌",
+            "애드팝콘",
+            "토스애즈"
+          ]
+        },
+        "decide": [
+          "정렬 기준(단가 · 관심 · 전환율)",
+          "캐시 시간",
+          "매체별 노출 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고 클릭에서 성과까지를 빠짐없이 정확하게 센다",
@@ -149,7 +185,38 @@
       ],
       "features": [
         "measurement-api-testable"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "클릭 id 를 붙여 광고주 페이지로 보내는 리다이렉트 엔드포인트",
+          "광고주 · MMP 의 포스트백을 받는 컨버전 엔드포인트",
+          "클릭 id 로 짝짓고 중복 · 시간 초과 · IP 이상을 거른다",
+          "성과가 확정되면 사용자에게 포인트 지급",
+          "계층 분리 + 단위 테스트"
+        ],
+        "needs": [
+          "Node.js 또는 Go",
+          "PostgreSQL",
+          "Redis",
+          "MMP 포스트백(AppsFlyer · Adjust)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "에어브릿지(에이비일팔공)가 MMP로 클릭에서 성과까지를 측정하고, 버즈빌 같은 리워드 매체는 CPA 성과를 센다.",
+          "examples": [
+            "에어브릿지",
+            "버즈빌"
+          ]
+        },
+        "decide": [
+          "부정 판정 규칙",
+          "포인트 지급 시점(즉시 · 확정 후)",
+          "클릭 유효 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -825,6 +892,168 @@
       "publisher": "Skyfall",
       "date": "2026-06-08",
       "summary": "SKYFLAG 의 핵심 **계측 API** — 클릭에서 컨버전까지 일관 트래킹해 광고주 · 매체 양쪽에 정확한 데이터를 준다. 역할 둘: **리다이렉트**(클릭 정보 저장 · 안건 페이지로, 입구)와 **컨버전**(성과 달성 감지 · 부정 대책(중복 · 변조) · 성과 저장, 출구). 정확 · 고속 · 안정이 요구되고 광고 성과에 직결. 리팩터 전: 공통 처리 중복 · 설계 방침 없음(레이어 · 책임 혼재) · 거의 모든 처리가 서비스 클래스에 · 테스트 코드 없음 → 작은 수정에도 방대한 수동 QA. 옛 시스템 리플레이스 때 속도를 우선한 탓. 방침: 책임별 클래스 · Controller/Service/Repository 레이어 · **테스트할 수 있는 형태가 목표**(DI · 모킹 쉬운 인터페이스 · 부작용 분리). 결과: 일부만 만지던 계측 API 를 다른 멤버 · 인턴도 안심하고 만지게 됐고 테스트 문화가 뿌리내렸다. 배운 것: 테스트는 나중에 붙일 수 없다 — 처음부터 테스트 가능한 설계, 설계가 개발 체험 · 생산성을 좌우한다. 고생한 점: 리팩터와 나란히 **해외 전개 중요 프로젝트**가 돌아 평소와 다른 릴리스 흐름 · 다른 팀과의 조정 비용, 불명확한 기존 사양 · '쓰이는지 모를 코드' · 본번에서만 재현되는 거동. 권고: 한꺼번에 다 고치지 말고 '안전하게 조금씩'."
+    },
+    {
+      "title": "Snowflake Cortex Analyst & Autopilotで作る自然言語データ分析基盤の実装",
+      "url": "https://zenn.dev/skyfall/articles/d1ae2986a960f5",
+      "publisher": "Skyfall Tech Blog (Zenn)",
+      "date": "2026-04-08",
+      "summary": "SKYFLAG 를 운영하는 Skyfall 데이터 엔지니어의 글. 사내 데이터 활용(부서별 데이터 마트, SQL 강습, Tableau 대시보드)을 밀었지만 SQL 습득 비용, 복잡한 질의, 비즈니스 쪽 쿼리의 정확성, 리뷰 요청이 남았다. 그래서 Snowflake 의 Cortex Analyst(자연어 → SQL 생성 · 실행)와 Semantic View Autopilot(과거 쿼리 이력으로 시맨틱 뷰 초안 자동 생성), Cortex Agent 로 자연어 데이터 분석 AI 를 만들었다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "광고 클릭에서 성과까지 세는 계측 API (리다이렉트 · 컨버전, 부정 대책)",
+    "what": "SKYFLAG 의 입구(리다이렉트)와 출구(컨버전)를 세는 계측 API 를 Controller / Service / Repository 로 나누고 DI 로 테스트를 붙였다. 이 숫자가 광고주 청구와 매체 정산의 근거라 Skyfall 의 기술 중 돈에 가장 가깝다.",
+    "domain": "광고 클릭에서 성과까지를 빠짐없이 정확하게 센다",
+    "proof": [
+      {
+        "text": "계측 API 를 다시 짜 **영향 범위가 보이고 테스트로 품질을 지키게** 됐다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "計測APIを作り直したら、チームの開発体験が変わった",
+            "url": "https://zenn.dev/skyfall/articles/c268501b030fae",
+            "publisher": "Skyfall",
+            "date": "2026-06-08",
+            "summary": "SKYFLAG 의 핵심 **계측 API** — 클릭에서 컨버전까지 일관 트래킹해 광고주 · 매체 양쪽에 정확한 데이터를 준다. 역할 둘: **리다이렉트**(클릭 정보 저장 · 안건 페이지로, 입구)와 **컨버전**(성과 달성 감지 · 부정 대책(중복 · 변조) · 성과 저장, 출구). 정확 · 고속 · 안정이 요구되고 광고 성과에 직결. 리팩터 전: 공통 처리 중복 · 설계 방침 없음(레이어 · 책임 혼재) · 거의 모든 처리가 서비스 클래스에 · 테스트 코드 없음 → 작은 수정에도 방대한 수동 QA. 옛 시스템 리플레이스 때 속도를 우선한 탓. 방침: 책임별 클래스 · Controller/Service/Repository 레이어 · **테스트할 수 있는 형태가 목표**(DI · 모킹 쉬운 인터페이스 · 부작용 분리). 결과: 일부만 만지던 계측 API 를 다른 멤버 · 인턴도 안심하고 만지게 됐고 테스트 문화가 뿌리내렸다."
+          }
+        ]
+      },
+      {
+        "text": "계측 정확도 · 정산 오류가 얼마나 줄었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "입구(리다이렉트)와 출구(컨버전)를 나눈다",
+        "detail": "컨버전 쪽에 부정 대책을 둔다",
+        "domain": "광고 클릭에서 성과까지를 빠짐없이 정확하게 센다"
+      },
+      {
+        "name": "Controller / Service / Repository + DI",
+        "detail": "서비스 클래스 하나에 몰린 처리를 쪼개 테스트 가능하게",
+        "domain": "광고 클릭에서 성과까지를 빠짐없이 정확하게 센다"
+      },
+      {
+        "name": "TypeSpec 스펙 → Orval 로 Zod 생성",
+        "detail": "스펙을 문서로 리뷰한 뒤 구현 (Hono · Kysely)",
+        "domain": "리워드 광고를 사용자 관심에 맞게 빨리 보여 준다"
+      },
+      {
+        "name": "로컬 Redis 수 초 캐시 + SQL 병렬 + 인덱스",
+        "detail": "가장 느린 API 300ms → 80ms",
+        "domain": "리워드 광고를 사용자 관심에 맞게 빨리 보여 준다"
+      }
+    ],
+    "point": "광고 회사에서 **세는 코드가 곧 청구서** — 그 코드를 누구나 안심하고 고칠 수 있게 만든 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "리워드 광고를 사용자 관심에 맞게 빨리 보여 준다",
+      "problem": "오퍼월 API 가 느리면 사용자가 떠나고 매체 수익이 준다",
+      "solution": "C# → Node.js · Hono · Kysely 재작성 + 로컬 캐시 · SQL 병렬 · 인덱스",
+      "change": "가장 느린 API 평균 300ms → 80ms, 서버 · DB 스펙 축소 (회사 글)",
+      "revenue": "오퍼월 노출 · 참여 ↑ → 리워드 광고 매출, 인프라 비용 ↓",
+      "stream": "SKYFLAG 리워드 광고(마네타이즈 · 프로모션 · 리서치)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "APIをC#からNode.js + Hono + Zod + Kysely + TypeSpecにリプレイスして3倍以上",
+          "url": "https://zenn.dev/skyfall/articles/58f71aa4f25bfa",
+          "publisher": "Skyfall",
+          "date": "2026-02-25",
+          "summary": "SKYFLAG **오퍼월 API** 리플레이스. 이유: 조직 — 팀에 C# 전문가가 없고 서버사이드 C# 채용이 어렵다 · 앱 — 옛 시스템 위에 급하게 쌓아 구조가 없고 한 엔드포인트가 여러 리소스를 반환, DB 를 사치스럽게 쓴다. 방침: 수익을 내 온 API 에 경의를 표하되 제대로 은퇴시킨다 — 캐치업 쉬운 구조 · API 를 잘게 나눠 소결합 · 성능. C# AspNetCore + Dapper → **Node.js · TypeScript · Hono · Kysely(SQL 에 가까운 타입 안전 쿼리) · Zod · TypeSpec**(인프라는 CloudFront · ALB · ECS Fargate · Aurora MySQL 그대로). 처음엔 Bun 이었지만 Datadog 트레이스가 안 돼 Node.js 로 — Hono 라 거의 안 고쳤다. 프런트 · 관리 화면이 React + TS 라 팀 친화, 엔지니어는 프런트 · 백엔드를 둘 다. 기존 OpenAPI 3.1 인터페이스를 유지 — **TypeSpec 으로 스펙을 문서로 남기고 리뷰**, emitter 가 실험적이라 openapi.yaml 에서 **Orval** 로 Zod 생성. 튜닝: 본번 레플리카 + k6 부하 시험 + Datadog · Performance Insight → 인덱스 수정 · 직렬 SQL 을 Promise.all 병렬 · **앱 로컬 Redis 에 수 초만 캐시**(Valkey 는 네트워크 RTT 가 무시 못 해 동거, 짧은 TTL 로 무효화 수고 제거) · 이중 삼중 루프와 불필요한 큰 텍스트 필드 제거. 결과: 가장 느린 API 평균 300ms → 80ms, 서버 · DB 스펙 축소, 트래픽 감소. C# 로 같은 관점으로 다시 쓰면 더 빨랐을 수 있지만 시간이 더 걸리고 유지보수가 어려웠을 것."
+        }
+      ]
+    },
+    {
+      "domain": "광고 클릭에서 성과까지를 빠짐없이 정확하게 센다",
+      "problem": "계측 API 에 테스트가 없어 작은 수정에도 수동 QA 가 크고 일부만 만질 수 있다",
+      "solution": "리다이렉트 · 컨버전을 계층으로 나누고 DI · 테스트",
+      "change": "영향 범위가 보이고 인턴도 안심하고 고친다",
+      "revenue": "성과 집계가 정확 → 광고주 청구 · 매체 정산 신뢰",
+      "stream": "SKYFLAG 리워드 광고(마네타이즈 · 프로모션 · 리서치)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "사내 자연어 데이터 분석은 Snowflake 의 Cortex Analyst · Cortex Agent 를 그대로 빌려 쓴다 — 모델은 외부 것이고, 회사는 시맨틱 뷰만 만들었다.",
+    "agent": {
+      "type": "사내 자연어 데이터 분석 챗봇(Snowflake Cortex Agent)",
+      "loop": "자연어 질문 → Cortex Agent → Cortex Analyst 가 시맨틱 뷰를 보고 SQL 생성 · 실행 → 답",
+      "harness": "외부(Snowflake Intelligence · Cortex Agent), 시맨틱 뷰는 Semantic View Autopilot 으로 쿼리 이력에서 초안을 만든다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Snowflake Cortex Analyst & Autopilotで作る自然言語データ分析基盤の実装",
+          "url": "https://zenn.dev/skyfall/articles/d1ae2986a960f5",
+          "publisher": "Skyfall Tech Blog (Zenn)",
+          "date": "2026-04-08",
+          "summary": "SKYFLAG 를 운영하는 Skyfall 데이터 엔지니어의 글. 사내 데이터 활용(부서별 데이터 마트, SQL 강습, Tableau 대시보드)을 밀었지만 SQL 습득 비용, 복잡한 질의, 비즈니스 쪽 쿼리의 정확성, 리뷰 요청이 남았다. 그래서 Snowflake 의 Cortex Analyst(자연어 → SQL 생성 · 실행)와 Semantic View Autopilot(과거 쿼리 이력으로 시맨틱 뷰 초안 자동 생성), Cortex Agent 로 자연어 데이터 분석 AI 를 만들었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Cortex Analyst(내부 모델 비공개)",
+        "role": "자연어 질문을 SQL 로 바꿔 실행",
+        "origin": "Snowflake 의 관리형 AI 기능",
+        "kind": "external",
+        "provider": "Snowflake",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Snowflake Cortex Analyst & Autopilotで作る自然言語データ分析基盤の実装",
+            "url": "https://zenn.dev/skyfall/articles/d1ae2986a960f5",
+            "publisher": "Skyfall Tech Blog (Zenn)",
+            "date": "2026-04-08",
+            "summary": "SKYFLAG 를 운영하는 Skyfall 데이터 엔지니어의 글. 사내 데이터 활용(부서별 데이터 마트, SQL 강습, Tableau 대시보드)을 밀었지만 SQL 습득 비용, 복잡한 질의, 비즈니스 쪽 쿼리의 정확성, 리뷰 요청이 남았다. 그래서 Snowflake 의 Cortex Analyst(자연어 → SQL 생성 · 실행)와 Semantic View Autopilot(과거 쿼리 이력으로 시맨틱 뷰 초안 자동 생성), Cortex Agent 로 자연어 데이터 분석 AI 를 만들었다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "먼저 부서별 데이터 마트와 대시보드로 데이터 활용의 바닥을 깐다",
+      "지표 계산 · 조인 규칙을 시맨틱 뷰 한곳에 정의해 AI 가 매번 같은 답을 내게 한다",
+      "시맨틱 뷰는 손으로 쓰지 않고 과거 쿼리 이력에서 자동 초안을 만든 뒤 다듬는다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않는다 — SKYFLAG 리워드 광고 매출 안의 내부 비용",
+      "price": [
+        {
+          "text": "고객에게 파는 것은 SKYFLAG 리워드 광고(마네타이즈 · 프로모션 · 리서치)다. 사내 AI 분석에 따로 값을 매기지 않는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "SKYFLAG",
+              "url": "https://skyflag.info/",
+              "publisher": "Skyfall",
+              "summary": "리워드를 활용한 독자 수법으로 **마네타이즈 · 프로모션 · 리서치**의 종합 마케팅 지원. 도입 사례(Paddle 'BitWalk' 다음날 잔존율 20% 향상 등)와 웨비나."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Snowflake 사용료(Cortex 기능 포함)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Snowflake Cortex Analyst & Autopilotで作る自然言語データ分析基盤の実装",
+              "url": "https://zenn.dev/skyfall/articles/d1ae2986a960f5",
+              "publisher": "Skyfall Tech Blog (Zenn)",
+              "date": "2026-04-08",
+              "summary": "SKYFLAG 를 운영하는 Skyfall 데이터 엔지니어의 글. 사내 데이터 활용(부서별 데이터 마트, SQL 강습, Tableau 대시보드)을 밀었지만 SQL 습득 비용, 복잡한 질의, 비즈니스 쪽 쿼리의 정확성, 리뷰 요청이 남았다. 그래서 Snowflake 의 Cortex Analyst(자연어 → SQL 생성 · 실행)와 Semantic View Autopilot(과거 쿼리 이력으로 시맨틱 뷰 초안 자동 생성), Cortex Agent 로 자연어 데이터 분석 AI 를 만들었다."
+            }
+          ]
+        }
+      ],
+      "margin": "데이터 엔지니어에게 몰리던 쿼리 작성 · 리뷰 요청을 줄이는 쪽에서 이득이 난다.",
+      "calc": [],
+      "build": [
+        "사내 분석 AI 는 이미 쓰는 데이터 웨어하우스의 관리형 기능을 쓰는 것이 가장 싸다"
+      ]
+    }
+  }
 }

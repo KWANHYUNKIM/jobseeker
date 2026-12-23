@@ -1,0 +1,2584 @@
+{
+  "slug": "nvidia-ai",
+  "name": "엔비디아 AI",
+  "name_en": "NVIDIA AI",
+  "country": "US",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "nvidia.com",
+  "one_liner": "GPU 회사의 AI 소프트웨어 — 모델을 NIM 컨테이너에 담고 Dynamo 로 프리필 · 디코드를 나눠 토큰당 비용을 낮추며, Nemotron 을 레시피 · RL 환경까지 공개한다",
+  "business_model": "NVIDIA 매출의 대부분은 데이터센터용 GPU 와 네트워킹 시스템에서 나온다. FY2026 매출 2,159 억 달러 가운데 데이터센터가 1,937 억 달러였다. 그 위에 NVIDIA AI Enterprise 라는 소프트웨어 구독을 GPU 개수 기준으로 판다. NIM(추론 컨테이너) · Dynamo(분산 추론) · NeMo(학습 도구)가 이 구독에 들어가고, Nemotron 같은 자체 모델은 가중치와 레시피까지 무료로 푼다.\n\n앞서 본 OpenAI 가 모델을 닫아 두고 사용량으로 받는다면, NVIDIA 는 모델을 열어 두고 그 모델을 돌리는 GPU 와 GPU 당 소프트웨어로 받는다. 소프트웨어 매출을 따로 공개하지는 않아서 이 구독이 매출에서 차지하는 몫은 알 수 없다.\n\n**요금** — NVIDIA AI Enterprise 자체 관리형은 GPU 당 1 년 $4,500(지원 포함) · 3 년 $13,500 · 5 년 $18,000 · 영구 $22,500(5 년 지원), 교육 · Inception 회원은 1/4 가격이다. 퍼블릭 클라우드 마켓플레이스에서는 GPU 시간당 $1 에 클라우드 인스턴스 비용이 붙는다. build.nvidia.com 의 호스팅 엔드포인트와 개발자 프로그램(실험용 16 GPU 까지)은 무료다. GPU 시스템 가격표는 공개하지 않는다.",
+  "products": [
+    "NVIDIA NIM",
+    "NVIDIA Dynamo",
+    "NVIDIA AI Enterprise",
+    "Nemotron",
+    "NeMo(Gym · RL · Evaluator)",
+    "build.nvidia.com",
+    "NVIDIA Blueprints"
+  ],
+  "revenue_total": "FY2026 매출 2,159 억 달러(데이터센터 1,937 억 달러)",
+  "revenue_streams": [
+    {
+      "name": "데이터센터 GPU · 시스템",
+      "how": "GPU · 시스템 · 네트워킹을 클라우드 · 기업에 판다. 가격표는 공개하지 않는다. FY2026 데이터센터 연매출 1,937 억 달러.",
+      "amount": "FY26 1,937 억 달러",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+          "publisher": "NVIDIA Newsroom",
+          "date": "2026-02",
+          "summary": "FY2026 매출 2,159 억 달러(+65%), 데이터센터 연매출 1,937 억 달러(+68%). FY2026 GAAP 매출총이익률 71.1%, 4 분기 75.0%."
+        }
+      ]
+    },
+    {
+      "name": "NVIDIA AI Enterprise 구독",
+      "how": "GPU 당 연 $4,500 · 3 년 $13,500 · 5 년 $18,000 · 영구 $22,500, 클라우드는 GPU 시간당 $1 + 인스턴스. NIM · Dynamo 운영 사용이 여기에 묶인다.",
+      "amount": "GPU 당 연 $4,500",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+          "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+          "publisher": "NVIDIA Docs",
+          "date": "",
+          "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+        },
+        {
+          "title": "NVIDIA NIM FAQ",
+          "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+          "publisher": "NVIDIA Developer Forums",
+          "date": "2024-09-11",
+          "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "NVIDIA AI 의 두 경계",
+    "question": "모델을 만드는 쪽과 돌리는 쪽은 어떻게 맞물려 돈이 되나?",
+    "code": "flowchart LR\n  subgraph M[\"공개 모델\"]\n    NT[\"<b>Nemotron 3</b>\"]\n    GY[\"<b>NeMo Gym · RL</b>\"]\n  end\n  subgraph S[\"추론 서빙\"]\n    NIM[\"<b>NIM</b>\"]\n    DY[\"<b>Dynamo</b>\"]:::accent\n  end\n  GY --> NT\n  NT --> NIM\n  NIM --> DY\n  DY --> GPU[\"<b>GPU</b><br/>• 시스템 매출<br/>• GPU 당 구독\"]:::list\n  B[\"<b>build.nvidia.com</b>\"]:::quiet --> NIM"
+  },
+  "signature": {
+    "name": "같은 GPU 에서 토큰을 더 뽑는 추론 소프트웨어(NIM + Dynamo)",
+    "what": "NVIDIA 는 추론을 계속 나가는 비용이라고 보고, GPU 한 장이 처리하는 요청 수를 늘리는 소프트웨어를 함께 낸다. 프리필 · 디코드 분리와 KV 캐시 인식 라우팅이 그 중심이고, 기업은 이를 NIM 에 담긴 채 GPU 당 구독으로 산다. 토큰당 비용이 내려가면 같은 예산으로 더 많은 GPU 를 돌릴 이유가 생긴다(이 마지막 연결은 추정).",
+    "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다",
+    "proof": [
+      {
+        "text": "Dynamo 가 GB200 NVL72 · DeepSeek-R1 에서 처리 요청을 최대 30 배 늘린다(예상 성능)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        ]
+      },
+      {
+        "text": "FY2026 데이터센터 연매출 1,937 억 달러",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026",
+            "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+            "publisher": "NVIDIA Newsroom",
+            "date": "2026-02",
+            "summary": "FY2026 매출 2,159 억 달러(+65%), 데이터센터 연매출 1,937 억 달러(+68%). FY2026 GAAP 매출총이익률 71.1%, 4 분기 75.0%."
+          }
+        ]
+      },
+      {
+        "text": "AI Enterprise 는 GPU 당 연 $4,500 로 NIM · Dynamo 를 묶는다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+            "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+            "publisher": "NVIDIA Docs",
+            "date": "",
+            "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+          },
+          {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        ]
+      },
+      {
+        "text": "소프트웨어 매출과 추론 소프트웨어가 GPU 판매에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "미리 검증한 프로필을 고르는 컨테이너",
+        "detail": "NIM 매니페스트 · 엔진 vLLM · SGLang",
+        "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다"
+      },
+      {
+        "name": "프리필 · 디코드 분리와 실시간 GPU 배분",
+        "detail": "Dynamo Planner",
+        "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다"
+      },
+      {
+        "name": "KV 겹침 점수 라우팅 · 계층 오프로드",
+        "detail": "Smart Router · KV Cache Manager · NIXL",
+        "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다"
+      },
+      {
+        "name": "토큰당 연산을 줄인 공개 모델",
+        "detail": "Nemotron 3 하이브리드 MoE · NVFP4",
+        "domain": "공개 모델 — Nemotron 을 만들고 만드는 법까지 푼다"
+      }
+    ],
+    "point": "= 칩을 파는 회사가 칩 한 장이 뽑는 토큰 수를 늘리는 소프트웨어를 GPU 개수로 같이 판다."
+  },
+  "ai_build": {
+    "summary": "Nemotron 은 직접 학습해 공개하고, 보상 모델 · 일부 모델은 남의 공개 모델을 다듬었으며, 카탈로그에는 다른 회사 모델도 올린다 — 모델보다 그 모델을 돌리는 GPU 와 소프트웨어로 버는 플랫폼형.",
+    "agent": {
+      "type": "제품 에이전트보다 에이전트를 만드는 부품 — 모델 학습용 RL 환경(NeMo Gym)과 서빙(NIM · Dynamo)",
+      "loop": "학습 프레임워크가 과제 전송 → Agent 서버가 모델 서버(생성)와 리소스 서버(도구 · 보상)를 여러 턴 오감 → 점수 매긴 궤적 반환 → GRPO 로 정책 갱신",
+      "harness": "자체 오픈소스(NeMo Gym · NeMo RL) — 환경을 독립 HTTP 서비스로 떼어 TRL · Unsloth · VeRL 과도 잇는다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+          "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+          "publisher": "NVIDIA (Hugging Face 블로그)",
+          "date": "2025-12",
+          "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Nemotron 3 Nano 30B-A3B",
+        "role": "에이전트용 소형 추론 모델",
+        "origin": "자체 사전 · 후학습(25 조 토큰, SFT · RLVR · RLHF)",
+        "kind": "own",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+            "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+            "publisher": "NVIDIA (Hugging Face 블로그)",
+            "date": "2025-12",
+            "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+          }
+        ]
+      },
+      {
+        "name": "Nemotron 3 Super · Ultra",
+        "role": "고정확도 추론 · 다중 에이전트",
+        "origin": "자체 학습(latent MoE · MTP · NVFP4 사전학습)",
+        "kind": "own",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+            "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-12",
+            "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+          },
+          {
+            "title": "build.nvidia.com",
+            "url": "https://build.nvidia.com",
+            "publisher": "NVIDIA",
+            "date": "",
+            "summary": "주요 모델의 무료 추론 엔드포인트(Nemotron 3.5 · Nemotron 3 Ultra 와 Moonshot AI 의 Kimi 등), 에이전트 도구, Blueprint, DGX Station 가이드를 모은 카탈로그."
+          }
+        ]
+      },
+      {
+        "name": "Llama Nemotron",
+        "role": "에이전트용 추론 모델군",
+        "origin": "Llama 기반에 NVIDIA 가 후학습, DeepSeek-R1 에서 증류",
+        "kind": "tuned",
+        "provider": "Meta(Llama) 기반 · NVIDIA 후학습",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NVIDIA AI Enterprise",
+            "url": "https://www.nvidia.com/en-us/data-center/products/ai-enterprise/",
+            "publisher": "NVIDIA",
+            "date": "",
+            "summary": "NIM · 프레임워크 · 라이브러리와 GPU 오케스트레이션을 묶은 상용 소프트웨어 제품군. 장기 프로덕션 브랜치, 보안 공급망, 엔터프라이즈 지원. Llama Nemotron 은 Llama 기반에 NVIDIA 가 후학습하고 DeepSeek-R1 에서 증류했다."
+          }
+        ]
+      },
+      {
+        "name": "GenRM(보상 모델)",
+        "role": "RLHF 단계에서 두 답을 비교해 점수",
+        "origin": "Qwen3-235B-A22B 를 GRPO 로 학습",
+        "kind": "tuned",
+        "provider": "Alibaba Qwen 기반 · NVIDIA 학습",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+            "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+            "publisher": "NVIDIA (Hugging Face 블로그)",
+            "date": "2025-12",
+            "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+          }
+        ]
+      },
+      {
+        "name": "카탈로그의 타사 모델(예: Moonshot AI Kimi)",
+        "role": "build.nvidia.com 무료 추론 엔드포인트",
+        "origin": "다른 회사 모델을 NVIDIA 가 호스팅",
+        "kind": "external",
+        "provider": "Moonshot AI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "build.nvidia.com",
+            "url": "https://build.nvidia.com",
+            "publisher": "NVIDIA",
+            "date": "",
+            "summary": "주요 모델의 무료 추론 엔드포인트(Nemotron 3.5 · Nemotron 3 Ultra 와 Moonshot AI 의 Kimi 등), 에이전트 도구, Blueprint, DGX Station 가이드를 모은 카탈로그."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개된 Nemotron Nano 가중치를 vLLM 쿡북으로 띄워 처리량부터 잰다",
+      "공개 후학습 데이터로 작은 SFT 를 돌려 자기 과제 형식을 가르친다",
+      "단위 테스트 · 정답 비교처럼 검증 가능한 보상 환경을 HTTP 서비스로 하나 만든다",
+      "NeMo RL 또는 TRL 의 GRPO 로 그 환경을 돌리고, 환경을 둘 이상 섞어 한쪽 과적합을 본다",
+      "가중치를 NIM 이나 vLLM 컨테이너에 담아 프로필(정밀도 · GPU 수)을 고정해 배포한다"
+    ],
+    "process": {
+      "summary": "다양성 → 품질 순으로 사전학습하고 → 긴 문맥을 늘리고 → SFT → 다중 환경 RLVR → GenRM RLHF 로 다듬고 → 공개 지표 · 안전 데이터로 평가하고 → 모델 카드와 함께 가중치 · 데이터 · 레시피를 풀고 → NIM 엔드포인트로 낸다.",
+      "kind": "GPU 회사의 공개 모델 연구 조직",
+      "steps": [
+        {
+          "name": "사전학습",
+          "what": "25 조 토큰 — 앞 94% 다양성 혼합, 뒤 6% 고품질. Super · Ultra 는 연산 대부분을 NVFP4 로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            },
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            }
+          ]
+        },
+        {
+          "name": "긴 문맥 연장",
+          "what": "512k 계속 사전학습을 4k 와 섞어 100 만 토큰 문맥, 짧은 과제 점수 유지",
+          "gate": "짧은 벤치마크 점수가 떨어지지 않을 것",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "name": "SFT",
+          "what": "다단계 · 다중 턴 추론, Reasoning ON/OFF 모드",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "name": "다중 환경 RLVR",
+          "what": "수학 · 코드 · 도구 사용 등 여러 환경을 동시에, 동기식 GRPO(NeMo Gym · NeMo RL)",
+          "gate": "검증 가능한 보상 규칙",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "name": "RLHF",
+          "what": "Qwen3-235B 기반 GenRM 이 두 답을 비교한 점수로 대화 품질을 다듬는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "Artificial Analysis Intelligence Index 등 공개 지표로 비교, 에이전트 안전 궤적 1.1 만 개 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            },
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "name": "모델 카드 · 공개",
+          "what": "Model Card++(편향 · 설명 가능성 · 프라이버시 · 안전과 보안)를 모델 옆에 두고, Hugging Face 에 가중치 · 데이터 · 레시피 공개",
+          "gate": "모델 카드 네 부속 항목 작성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Enhancing AI Transparency and Ethical Considerations with Model Card++",
+              "url": "https://developer.nvidia.com/blog/enhancing-ai-transparency-and-ethical-considerations-with-model-card/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "",
+              "summary": "NVIDIA 가 2020 년에 만든 Model Card++ — 일반 개요에 더해 편향 · 설명 가능성 · 프라이버시 · 안전과 보안 네 부속 항목을 싣고, 모델과 카드를 같은 저장소에 나란히 둔다."
+            },
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            }
+          ]
+        },
+        {
+          "name": "배포",
+          "what": "build.nvidia.com · NIM 엔드포인트와 vLLM · SGLang · TensorRT-LLM 쿡북",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            },
+            {
+              "title": "build.nvidia.com",
+              "url": "https://build.nvidia.com",
+              "publisher": "NVIDIA",
+              "date": "",
+              "summary": "주요 모델의 무료 추론 엔드포인트(Nemotron 3.5 · Nemotron 3 Ultra 와 Moonshot AI 의 Kimi 등), 에이전트 도구, Blueprint, DGX Station 가이드를 모은 카탈로그."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 데이터 혼합 비율 · RL 환경 · 검증 규칙을 설계하고, 모델은 롤아웃을 만들고 보상 모델(GenRM)도 모델이 맡는다. 배포 전 출시를 막는 위험 기준(OpenAI 의 Preparedness 같은)은 공개 자료에서 확인하지 못했다.",
+      "cadence": "Nano 2025 년 12 월 공개, Super · Ultra 는 2026 년 상반기 예고 — 지금 카탈로그에는 Nemotron 3.5 가 올라와 있다."
+    },
+    "money": {
+      "unit": "GPU 당 연 구독(AI Enterprise) · 클라우드 GPU 시간당 · GPU 시스템 판매",
+      "price": [
+        {
+          "text": "AI Enterprise 자체 관리형 GPU 당 1 년 $4,500 · 3 년 $13,500 · 4 · 5 년 $18,000 · 영구 $22,500, 교육 · Inception 1/4",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+              "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+            }
+          ]
+        },
+        {
+          "text": "클라우드 마켓플레이스 GPU 시간당 $1 + 클라우드 인스턴스 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+              "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+            }
+          ]
+        },
+        {
+          "text": "build.nvidia.com 호스팅 엔드포인트와 개발자 프로그램(실험용 16 GPU 까지)은 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA NIM FAQ",
+              "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+              "publisher": "NVIDIA Developer Forums",
+              "date": "2024-09-11",
+              "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+            },
+            {
+              "title": "build.nvidia.com",
+              "url": "https://build.nvidia.com",
+              "publisher": "NVIDIA",
+              "date": "",
+              "summary": "주요 모델의 무료 추론 엔드포인트(Nemotron 3.5 · Nemotron 3 Ultra 와 Moonshot AI 의 Kimi 등), 에이전트 도구, Blueprint, DGX Station 가이드를 모은 카탈로그."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Nemotron 학습 GPU — 25 조 토큰 사전학습과 다중 환경 RL. 학습 비용은 공개하지 않았다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "text": "무료 호스팅 엔드포인트를 돌리는 DGX Cloud 추론",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "NVIDIA NIM FAQ",
+              "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+              "publisher": "NVIDIA Developer Forums",
+              "date": "2024-09-11",
+              "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+            }
+          ]
+        },
+        {
+          "text": "장기 브랜치 유지 · CVE 패치 · SLA 지원 인력",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+              "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2024-03",
+              "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+            }
+          ]
+        }
+      ],
+      "margin": "회사 전체 GAAP 매출총이익률은 FY2026 71.1%, 2026 년 3 분기(FY27) 74.8% 다. 소프트웨어만의 이익률은 공개하지 않았다. 모델 · 도구를 무료로 풀어도, 그것이 GPU 판매와 GPU 당 구독으로 돌아오면 남는 구조다(추정).",
+      "calc": [
+        {
+          "text": "1 년 구독 $4,500 ÷ 8,760 시간 ≈ 시간당 $0.51 — 1 년 내내 돌리는 GPU 라면 클라우드 시간당 $1 의 절반쯤이다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+              "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+            }
+          ]
+        },
+        {
+          "text": "5 년 $18,000 ÷ 5 = 연 $3,600 — 1 년 가격보다 20% 싸다(회사 표현으로 5 년을 4 년 값에)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+              "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+            }
+          ]
+        },
+        {
+          "text": "데이터센터 1,937 억 ÷ 전체 2,159 억 ≈ 90% — 매출의 아홉 할이 데이터센터다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026",
+              "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+              "publisher": "NVIDIA Newsroom",
+              "date": "2026-02",
+              "summary": "FY2026 매출 2,159 억 달러(+65%), 데이터센터 연매출 1,937 억 달러(+68%). FY2026 GAAP 매출총이익률 71.1%, 4 분기 75.0%."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "작은 팀은 GPU 당 구독보다 오픈소스 vLLM · SGLang 으로 시작하고, 운영 보안 심사가 필요할 때 구독을 검토한다",
+        "추론 서비스를 판다면 GPU 시간당 원가를 먼저 재고, 프리필 캐시 적중률을 올리는 라우팅으로 토큰당 원가를 낮춘다",
+        "공개 모델을 다듬어 판다면 모델이 아니라 다듬는 작업(데이터 · 환경 · 평가)에 값을 매긴다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다",
+      "problem": "모델을 운영에 올리려면 엔진 · 설정 · 보안을 직접 맞춰야 하고, 큰 모델 추론은 GPU 를 비효율적으로 쓴다",
+      "solution": "NIM 프로필 컨테이너와 Dynamo 분리 서빙 · KV 인식 라우팅",
+      "change": "같은 GPU 로 더 많은 요청을 받고, 배포가 컨테이너 하나로 줄어든다",
+      "revenue": "GPU 당 구독 · GPU 추가 구매",
+      "stream": "NVIDIA AI Enterprise 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+          "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2024-03",
+          "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+        },
+        {
+          "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+          "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2025-03",
+          "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+        },
+        {
+          "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+          "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+          "publisher": "NVIDIA Docs",
+          "date": "",
+          "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+        }
+      ]
+    },
+    {
+      "domain": "공개 모델 — Nemotron 을 만들고 만드는 법까지 푼다",
+      "problem": "에이전트용 공개 모델이 빠르면서 정확하기 어렵고, RL 로 다듬는 도구가 닫혀 있다",
+      "solution": "하이브리드 MoE Nemotron 과 NeMo Gym · 데이터 · 레시피 공개",
+      "change": "고객이 NVIDIA GPU 에서 잘 도는 공개 모델을 자기 데이터로 다듬는다",
+      "revenue": "학습 · 추론 GPU 수요",
+      "stream": "데이터센터 GPU · 시스템",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+          "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2025-12",
+          "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+        },
+        {
+          "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+          "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+          "publisher": "NVIDIA (Hugging Face 블로그)",
+          "date": "2025-12",
+          "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+        },
+        {
+          "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+          "publisher": "NVIDIA Newsroom",
+          "date": "2026-02",
+          "summary": "FY2026 매출 2,159 억 달러(+65%), 데이터센터 연매출 1,937 억 달러(+68%). FY2026 GAAP 매출총이익률 71.1%, 4 분기 75.0%."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다",
+      "why": "NIM 과 Dynamo 는 다른 제품이지만 둘 다 '이미 만든 모델을 GPU 위에서 싸게 돌리는' 문제를 푼다. 회사도 Dynamo 를 NIM 안에 넣어 팔겠다고 밝혀 한 경계로 둔다. 모델을 만드는 쪽(Nemotron)은 학습의 문제라 따로 뗐다.",
+      "tech": [
+        {
+          "tech": "미리 검증한 프로필을 실은 컨테이너(NIM)",
+          "solves": "GPU 마다 다른 엔진 · 정밀도 · 병렬 조합을 고객이 고르지 않게 한다",
+          "limits": "매니페스트 밖 하드웨어는 '비호환 · 메모리 부족'으로 남는다 — model-free NIM 과 프로필 고정으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Model Profiles and Selection",
+              "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+            },
+            {
+              "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+              "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+              "publisher": "NVIDIA Docs",
+              "date": "",
+              "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+            }
+          ]
+        },
+        {
+          "tech": "프리필 · 디코드 분리 서빙(Dynamo)",
+          "solves": "연산 위주 · 메모리 위주 단계를 다른 GPU 에서 따로 키운다",
+          "limits": "KV 캐시를 옮기는 비용이 생긴다 — NIXL 과, 분리할지 말지를 다시 정하는 Planner 로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+              "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-03",
+              "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+            }
+          ]
+        },
+        {
+          "tech": "KV 캐시 인식 라우팅 · 계층 오프로드",
+          "solves": "같은 접두부 재계산을 피하고 재사용 캐시를 싼 저장소에 둔다",
+          "limits": "과다 캐시는 찾는 지연, 과소 캐시는 재계산 — 축출 정책으로 저울질한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+              "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-03",
+              "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "nim-packaging",
+        "dynamo-disagg"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nvidia-ai/nim-container.webp",
+          "caption": "**NIM 컨테이너의 층** — 쿠버네티스와 CUDA 위에 표준 API · Triton · TensorRT-LLM · 최적화 모델 · 맞춤 캐시를 쌓은 2024 년 소개 그림",
+          "source": {
+            "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+            "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2024-03",
+            "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/dynamo-disagg.webp",
+          "caption": "**통합 서빙과 분리 서빙** — 왼쪽은 한 GPU 묶음이 프리필(연산 위주)과 디코드(메모리 위주)를 다 하고, 오른쪽은 KV 캐시를 넘겨 두 묶음이 나눠 맡는다",
+          "source": {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/dynamo-arch.webp",
+          "caption": "**Dynamo 구성도** — API 서버 · Smart Router · 프리필/디코드 워커 · NIXL 에 Planner · 이벤트 평면 · KV Cache Manager 가 붙는다",
+          "source": {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/dynamo-planner.webp",
+          "caption": "**GPU Planner** — GPU 용량 지표를 받아 분리 서빙 · GPU 재배치 · 통합 서빙 중 하나로 요청을 보낸다",
+          "source": {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/dynamo-kv.webp",
+          "caption": "**KV 캐시 저장 계층** — GPU 메모리 아래로 호스트 메모리 · 로컬 SSD · 공유 네트워크 저장소를 둔 피라미드",
+          "source": {
+            "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+            "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-03",
+            "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "vLLM 컨테이너 하나에 OpenAI 호환 API 를 띄운다",
+          "GPU 메모리를 읽어 정밀도 · 텐서 병렬 수를 고르는 시작 스크립트(작은 프로필 표)를 만든다",
+          "vLLM 인스턴스 두세 개 앞에 접두부 해시로 같은 대화를 같은 인스턴스로 보내는 라우터를 둔다",
+          "요청마다 TTFT · 토큰 간 지연을 기록해 라우팅 효과를 본다",
+          "프리필 · 디코드 분리와 다중 노드 KV 전송은 최소 버전에서 뺀다"
+        ],
+        "needs": [
+          "vLLM 또는 SGLang",
+          "Docker · NVIDIA Container Toolkit",
+          "Redis(라우팅 색인)",
+          "GPU 클라우드 인스턴스"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "프렌들리AI 는 추론 엔진 · 서빙 플랫폼을, 래블업 Backend.AI 는 GPU 클러스터 운영을 판다. GPU 제조사가 서빙 소프트웨어를 GPU 당 구독으로 묶는 구조는 찾지 못했다.",
+          "examples": [
+            "프렌들리AI",
+            "래블업 Backend.AI"
+          ]
+        },
+        "decide": [
+          "프로필 표의 기준(메모리 몇 GB 에 어떤 정밀도)",
+          "캐시 적중과 부하 균형의 가중치",
+          "KV 를 언제 디스크로 내릴지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "공개 모델 — Nemotron 을 만들고 만드는 법까지 푼다",
+      "why": "Nemotron 모델 구조와 NeMo Gym 강화학습은 같은 모델을 만드는 앞뒤 단계라 한 경계에 둔다. 회사도 두 가지를 한 글에서 함께 공개했다. 서빙은 이미 만든 모델의 문제라 따로 뗐다.",
+      "tech": [
+        {
+          "tech": "하이브리드 Mamba-Transformer MoE",
+          "solves": "긴 문맥과 높은 처리량을 적은 활성 파라미터로",
+          "limits": "어텐션이 적어 정밀 추론을 소수 층에 기댄다 — 몇 층을 남기고 RL 로 보완한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            },
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        },
+        {
+          "tech": "NVFP4 사전학습",
+          "solves": "4 비트 부동소수로 학습 비용을 낮춘다",
+          "limits": "학습이 불안정할 수 있어 전용 레시피를 새로 맞췄다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+              "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+              "publisher": "NVIDIA Technical Blog",
+              "date": "2025-12",
+              "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+            }
+          ]
+        },
+        {
+          "tech": "검증 가능한 보상의 다중 환경 RL(NeMo Gym)",
+          "solves": "도구 사용 · 다단계 과제를 직접 해 보고 점수로 배운다",
+          "limits": "검증 규칙이 없는 대화 품질은 못 잰다 — GenRM 기반 RLHF 로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+              "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+              "publisher": "NVIDIA (Hugging Face 블로그)",
+              "date": "2025-12",
+              "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "nemotron-hybrid",
+        "nemo-gym-rl"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/nvidia-ai/nemotron3-layers.webp",
+          "caption": "**Nemotron 3 Nano 층 배치** — Mamba-2 와 MoE 쌍이 대부분이고 어텐션은 두 블록에만 들어간다(x5 · x3 · x1 · x4)",
+          "source": {
+            "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+            "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-12",
+            "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/nemotron3-latent-moe.webp",
+          "caption": "**표준 MoE 와 latent MoE** — 오른쪽은 라우팅 앞뒤에 잠재 차원 투영을 넣어 같은 비용에 전문가를 두 배로 그린다",
+          "source": {
+            "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+            "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-12",
+            "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/nemotron3-nano-throughput.webp",
+          "caption": "**지능 지수와 출력 속도** — Artificial Analysis 그래프에서 Nemotron 3 Nano 가 오른쪽 위 영역에 놓인다",
+          "source": {
+            "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+            "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+            "publisher": "NVIDIA Technical Blog",
+            "date": "2025-12",
+            "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/nemo-gym-loop.webp",
+          "caption": "**NeMo Gym 과 학습 프레임워크** — 학습 쪽이 과제를 보내면 Agent · 모델 · 리소스 서버가 궤적과 보상을 돌려준다",
+          "source": {
+            "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+            "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+            "publisher": "NVIDIA (Hugging Face 블로그)",
+            "date": "2025-12",
+            "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/nvidia-ai/nemotron3-rl-curves.webp",
+          "caption": "**다중 환경 RL 곡선** — AIME25 · GPQA · LiveCodeBench 등 여러 벤치마크가 학습 단계를 따라 함께 오르며 출렁인다",
+          "source": {
+            "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+            "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+            "publisher": "NVIDIA (Hugging Face 블로그)",
+            "date": "2025-12",
+            "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개된 소형 Nemotron 또는 다른 공개 모델을 받는다(사전학습은 하지 않는다)",
+          "공개 후학습 데이터 일부와 자기 데이터로 LoRA SFT 를 돌린다",
+          "코드 과제에 단위 테스트를 보상으로 쓰는 환경을 HTTP 서비스로 만든다",
+          "GRPO 로 그 환경을 학습하고, 다른 환경 하나를 섞어 점수가 고르게 오르는지 본다",
+          "보유 평가 세트로 전후를 비교하고 모델 카드를 쓴다"
+        ],
+        "needs": [
+          "NeMo Gym · NeMo RL 또는 TRL",
+          "Hugging Face 데이터셋",
+          "H100 급 GPU 대여",
+          "vLLM(롤아웃 생성)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "LG AI연구원 EXAONE, 업스테이지 Solar, 네이버 HyperCLOVA X SEED 가 공개 가중치를 냈다. 학습 데이터 · RL 환경까지 함께 공개한 사례는 찾지 못했다.",
+          "examples": [
+            "LG AI연구원 EXAONE",
+            "업스테이지 Solar",
+            "네이버 HyperCLOVA X SEED"
+          ]
+        },
+        "decide": [
+          "어떤 과제에 검증 규칙을 만들 수 있는지",
+          "환경 섞는 비율",
+          "보상 모델을 쓸지, 어떤 기반 모델로"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "nim-packaging",
+      "name": "NIM — 엔진 · 가중치 · 설정을 한 컨테이너에 묶는다",
+      "short": "NIM",
+      "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "기업이 공개 모델을 실제 서비스에 올리려면 엔진 고르기, 양자화, GPU 수 맞추기, 보안 패치까지 직접 해야 한다. NIM 은 이 일을 컨테이너 하나로 줄여 주고, 그 컨테이너를 운영에 쓰는 순간 GPU 당 AI Enterprise 구독이 붙는다. 앞서 본 ElevenLabs 가 글자 수 크레딧으로 받는다면, NVIDIA 는 모델 호출량이 아니라 그 모델을 돌리는 GPU 개수로 받는다.",
+        "metrics": [
+          {
+            "label": "무료 사용 범위",
+            "value": "개발자 프로그램 회원은 연구 · 개발 · 실험용으로 최대 16 GPU",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM FAQ",
+                "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+                "publisher": "NVIDIA Developer Forums",
+                "date": "2024-09-11",
+                "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+              }
+            ]
+          },
+          {
+            "label": "운영 라이선스 체험",
+            "value": "AI Enterprise 90 일 무료 체험",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM FAQ",
+                "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+                "publisher": "NVIDIA Developer Forums",
+                "date": "2024-09-11",
+                "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+              },
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          },
+          {
+            "label": "앱 쪽 수정량",
+            "value": "업계 표준 API 라서 코드 세 줄 정도로 바꿔 끼운다고 설명",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 설계",
+          "thought": "고객이 원하는 것은 가장 빠른 엔진이 아니라 '돌아가는 설정'이었을 것이다. GPU 종류 · 개수 · 정밀도 조합이 수십 가지라 고객에게 고르게 하면 대부분 틀린 조합으로 시작한다. 그래서 미리 검증한 조합을 상자 안에 넣고 시작할 때 고르게 했다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "오픈소스 엔진이 빨라질 때",
+          "thought": "vLLM · SGLang 이 몇 주 단위로 새 모델을 지원하는데 자체 엔진만 고집하면 새 모델 지원이 늦어진다. 엔진을 바꿔 끼우되 배포 · 설정 · 관리 인터페이스는 그대로 두는 쪽이 고객을 덜 흔든다고 봤을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "NIM 컨테이너",
+            "what": "엔진 하나와 런타임 · API 를 담은 이미지(nvcr.io 레지스트리)."
+          },
+          {
+            "name": "모델 매니페스트",
+            "what": "그 컨테이너가 돌릴 수 있는 프로필 목록."
+          },
+          {
+            "name": "프로필",
+            "what": "엔진 · 정밀도(bf16 · fp8 · nvfp4 등) · TP · PP · LoRA 조합 하나. 64 자 ID 로 구분."
+          },
+          {
+            "name": "라이선스",
+            "what": "개발자 프로그램(16 GPU 까지 실험) 또는 AI Enterprise(GPU 당 구독)."
+          }
+        ],
+        "invariants": [
+          "컨테이너는 시작할 때 프로필을 정확히 하나 고른다.",
+          "이미지 하나에는 엔진 하나만 들어간다.",
+          "운영(프로덕션) 사용은 AI Enterprise 라이선스 아래에서만 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "build.nvidia.com 에서 NVIDIA 가 호스팅하는 API 로 모델을 먼저 써 본다",
+            "why": "GPU 없이 시제품부터 — 무료 엔드포인트가 깔때기 입구다."
+          },
+          {
+            "step": "개발자 프로그램 또는 AI Enterprise 체험 라이선스를 받는다",
+            "why": "자기 인프라에 띄우는 순간부터 라이선스가 필요하다."
+          },
+          {
+            "step": "모델 전용 NIM 이미지를 받아 docker run 또는 Helm 으로 띄운다",
+            "why": "엔진 · 가중치 · 설정을 따로 맞추지 않게."
+          },
+          {
+            "step": "시작할 때 GPU 를 보고 매니페스트에서 맞는 프로필 하나를 골라 그 가중치만 내려받는다",
+            "why": "GPU 마다 최적 조합이 다르다."
+          },
+          {
+            "step": "업계 표준 API 로 요청을 받는다",
+            "why": "호스팅 API 에서 자가 호스팅으로 옮길 때 앱 코드를 거의 안 바꾸게."
+          },
+          {
+            "step": "프로덕션 브랜치에서 CVE 패치를 계속 받는다",
+            "why": "기업 보안 심사를 통과해야 운영에 올라간다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델마다 컨테이너를 따로 둘까, 범용 서버 하나에 모델을 꽂을까?",
+            "chosen": "둘 다 — 검증된 가중치를 실은 모델 전용 NIM 과, 런타임에 모델 경로를 받는 model-free NIM",
+            "alternatives": [
+              "범용 서버 하나만",
+              "모델 전용 이미지만"
+            ],
+            "tradeoff": "모델 전용 이미지는 모델 수만큼 늘어나 고객 쪽 컨테이너 승인 절차가 여러 번 필요하다. 그래서 승인을 이미지 하나로 줄이려는 고객용으로 model-free 를 따로 둬야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+              }
+            ]
+          },
+          {
+            "question": "어떤 추론 엔진을 넣을까?",
+            "chosen": "현재 문서 기준 vLLM · SGLang 을 NVIDIA 최적화와 함께 담고, 이미지마다 엔진 하나",
+            "alternatives": [
+              "자체 TensorRT-LLM 만 고집(2024 년 소개 그림에는 TensorRT-LLM 이 들어 있다)",
+              "엔진 여러 개를 한 이미지에"
+            ],
+            "tradeoff": "추론 기능이 모델과 엔진에 따라 달라진다 — 같은 NIM 이라도 이미지마다 되는 기능이 다르다고 문서가 밝힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+              },
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          },
+          {
+            "question": "설정을 고객이 튜닝하게 할까, 미리 정해 둘까?",
+            "chosen": "미리 검증한 프로필을 매니페스트에 싣고 시작할 때 자동으로 하나 고른다. 필요하면 프로필 ID 로 고정",
+            "alternatives": [
+              "고객이 TP · 양자화를 직접 지정",
+              "한 가지 설정만 제공"
+            ],
+            "tradeoff": "매니페스트 밖의 조합은 '비호환' 또는 '메모리 부족'으로 분류돼, 특이한 하드웨어에서는 문맥 길이를 줄이는 식으로 사용자가 다시 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Profiles and Selection",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+              }
+            ]
+          },
+          {
+            "question": "API 모양을 무엇으로 할까?",
+            "chosen": "도메인마다 업계 표준 API(LLM 은 OpenAI 호환 형식으로 보인다)",
+            "alternatives": [
+              "NVIDIA 전용 API"
+            ],
+            "tradeoff": "표준이 담지 않는 엔진 고유 기능은 표준 바깥 확장으로 따로 노출해야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          },
+          {
+            "question": "어디서 돌게 할까?",
+            "chosen": "NVIDIA 호스팅 엔드포인트는 시제품용, 운영은 고객의 클라우드 · 데이터센터 · 워크스테이션에서 자가 호스팅",
+            "alternatives": [
+              "NVIDIA 클라우드 API 로만 판매"
+            ],
+            "tradeoff": "고객이 GPU 와 쿠버네티스를 직접 운영해야 한다. NVIDIA 는 그 대가로 호출량이 아니라 GPU 개수로 돈을 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              },
+              {
+                "title": "NVIDIA NIM FAQ",
+                "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+                "publisher": "NVIDIA Developer Forums",
+                "date": "2024-09-11",
+                "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+              }
+            ]
+          },
+          {
+            "question": "돈은 무엇으로 받을까?",
+            "chosen": "GPU 당 연 $4,500 구독(클라우드 마켓플레이스는 GPU 시간당 $1)",
+            "alternatives": [
+              "토큰당 과금",
+              "좌석당 과금"
+            ],
+            "tradeoff": "GPU 를 적게 쓰는 고객에게는 사용량과 무관하게 비싸고, 많이 돌릴수록 토큰당 소프트웨어 값이 내려간다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+                "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+              }
+            ]
+          },
+          {
+            "question": "보안 · 수명은 어떻게 보장할까?",
+            "chosen": "기능 브랜치 · 장기 프로덕션 브랜치 · 정기 CVE 패치 · SLA 지원",
+            "alternatives": [
+              "오픈소스처럼 최신판만"
+            ],
+            "tradeoff": "여러 브랜치를 오래 유지하는 비용이 들고, 운영 브랜치는 최신 엔진 기능을 늦게 받는다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              },
+              {
+                "title": "NVIDIA AI Enterprise",
+                "url": "https://www.nvidia.com/en-us/data-center/products/ai-enterprise/",
+                "publisher": "NVIDIA",
+                "date": "",
+                "summary": "NIM · 프레임워크 · 라이브러리와 GPU 오케스트레이션을 묶은 상용 소프트웨어 제품군. 장기 프로덕션 브랜치, 보안 공급망, 엔터프라이즈 지원. Llama Nemotron 은 Llama 기반에 NVIDIA 가 후학습하고 DeepSeek-R1 에서 증류했다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "vLLM · SGLang",
+            "role": "현재 NIM LLM 이미지에 들어가는 추론 엔진",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+              }
+            ]
+          },
+          {
+            "tech": "TensorRT · TensorRT-LLM · Triton Inference Server",
+            "role": "2024 년 소개 그림에 그려진 NIM 의 엔진 · 서버 층",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          },
+          {
+            "tech": "Kubernetes · Helm",
+            "role": "검증된 차트로 배포 · 확장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+                "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2024-03",
+                "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+              }
+            ]
+          },
+          {
+            "tech": "NGC 레지스트리(nvcr.io)",
+            "role": "NIM 이미지 배포",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Profiles and Selection",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+              }
+            ]
+          },
+          {
+            "tech": "NIM Metadata API",
+            "role": "이미지를 받기 전에 프로필 · 하드웨어 요구를 HTTP 로 확인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Profiles and Selection",
+                "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+                "publisher": "NVIDIA Docs",
+                "date": "",
+                "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "dynamo-disagg",
+          "via": "NIM 에 Dynamo 포함",
+          "contract": "여러 노드에 걸친 분산 서빙이 필요하면 NIM 안의 Dynamo 가 프리필 · 디코드를 나눈다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nemotron-hybrid",
+          "via": "build.nvidia.com 엔드포인트 · NIM",
+          "contract": "NVIDIA 가 만든 Nemotron 을 NIM 으로 싸서 내놓는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "시제품에서 자가 호스팅까지",
+          "question": "개발자는 어떤 순서로 NIM 을 만나고 어디서 돈이 붙나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant D as 개발자\n  participant B as build.nvidia.com\n  participant L as 라이선스\n  participant N as NIM 컨테이너\n  D->>B: 무료 호스팅 API 로 시제품\n  D->>L: 개발자 프로그램 또는 <b>AI Enterprise</b>\n  D->>N: docker run · Helm\n  N->>N: GPU 감지 · 프로필 선택\n  N-->>D: 표준 API 로 응답"
+        },
+        {
+          "title": "컨테이너가 서비스가 되기까지",
+          "question": "시작 시 컨테이너는 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 이미지받음\n  이미지받음 --> 프로필선택: GPU 감지\n  프로필선택 --> 가중치다운로드: 프로필 하나 확정\n  가중치다운로드 --> 준비됨: 엔진 기동\n  준비됨 --> 서비스중\n  서비스중 --> 패치대기: CVE 공지\n  패치대기 --> 이미지받음: 새 브랜치 이미지"
+        },
+        {
+          "title": "GPU 에 맞는 프로필이 없을 때",
+          "question": "자동 선택이 실패하면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>매니페스트 대조</b>\"] --> B{\"실행 가능한 프로필?\"}\n  B -->|\"있음\"| OK[\"<b>그 프로필로 기동</b>\"]\n  B -->|\"메모리 부족\"| LM[\"<b>low memory 표시</b><br/>• 문맥 길이 축소 제안\"]:::list\n  B -->|\"비호환\"| X[\"<b>GPU 수 · 종류 변경</b>\"]:::accent\n  LM -->|\"--max-model-len 조정\"| A\n  X --> P[\"<b>프로필 ID 고정 후 재시작</b>\"]\n  P --> A"
+        }
+      ],
+      "sources": [
+        {
+          "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+          "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2024-03",
+          "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+        },
+        {
+          "title": "NVIDIA NIM FAQ",
+          "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+          "publisher": "NVIDIA Developer Forums",
+          "date": "2024-09-11",
+          "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+        },
+        {
+          "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+          "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+          "publisher": "NVIDIA Docs",
+          "date": "",
+          "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+        },
+        {
+          "title": "Model Profiles and Selection",
+          "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+          "publisher": "NVIDIA Docs",
+          "date": "",
+          "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+        },
+        {
+          "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+          "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+          "publisher": "NVIDIA Docs",
+          "date": "",
+          "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+        }
+      ]
+    },
+    {
+      "key": "dynamo-disagg",
+      "name": "Dynamo — 프리필과 디코드를 다른 GPU 에 나눠 앉힌다",
+      "short": "Dynamo",
+      "domain": "추론 서빙 — 모델을 컨테이너에 담고 GPU 를 나눠 쓴다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "추론은 한 번 쓰고 끝나는 비용이 아니라 계속 나가는 비용이다. 같은 GPU 로 더 많은 요청을 받게 해 주면 고객은 토큰당 원가가 내려가고, NVIDIA 는 그 GPU 와 소프트웨어를 판다. 모델이 커지고 추론 모델이 긴 생각을 쏟아 내면서 한 노드에 다 올리던 방식이 한계에 닿았다.",
+        "metrics": [
+          {
+            "label": "처리 요청 수",
+            "value": "GB200 NVL72 · DeepSeek-R1 에서 최대 30 배(회사가 예상 성능이라고 밝힘)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "label": "Hopper · Llama 70B",
+            "value": "처리량 2 배 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "label": "전작 Triton",
+            "value": "NGC 에서 100 만 회 이상 다운로드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "label": "오픈소스 모델 크기",
+            "value": "Triton 출시(2018) 이후 약 2,000 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "긴 입력이 몰릴 때",
+          "thought": "프리필은 연산에, 디코드는 메모리 대역에 막힌다. 한 GPU 에 둘을 같이 두면 어느 한쪽 자원이 늘 놀고, 긴 요약 요청이 몰리면 디코드가 기다린다. 나누면 각 단계를 따로 키울 수 있지만, 이번에는 그 사이로 KV 캐시를 옮기는 비용이 생긴다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "늘 나누는 게 답인가",
+          "thought": "요청 모양이 계속 바뀌는데 분리 비율을 고정하면 다시 한쪽이 논다. 그래서 '나눌지 말지'와 '몇 장씩'을 실시간으로 다시 정하는 계획기가 필요하다고 봤을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "요청",
+            "what": "입력 길이(ISL) · 출력 길이(OSL)와 SLO(TTFT · ITL)를 가진 추론 요청."
+          },
+          {
+            "name": "프리필 워커 · 디코드 워커",
+            "what": "각 단계만 맡는 GPU 묶음. 병렬화 방식이 다를 수 있다."
+          },
+          {
+            "name": "KV 캐시 블록",
+            "what": "입력을 처리해 만든 문맥. GPU · 호스트 메모리 · SSD · 네트워크 저장소에 놓인다."
+          },
+          {
+            "name": "Radix Tree 색인",
+            "what": "요청 해시로 어느 워커에 어떤 KV 블록이 있는지 추적."
+          }
+        ],
+        "invariants": [
+          "디코드는 그 요청의 KV 캐시가 도착해야 시작한다.",
+          "같은 접두부를 가진 요청은 그 KV 가 있는 워커로 보내는 것이 다시 계산하는 것보다 싸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "API 서버가 요청을 받는다(OpenAI API 등과 호환)",
+            "why": "기존 앱을 그대로 붙인다."
+          },
+          {
+            "step": "Smart Router 가 요청을 해시해 클러스터 전체 KV 블록과의 겹침 점수를 계산하고, 부하와 함께 따져 워커를 고른다",
+            "why": "시스템 프롬프트 · 다중 턴 · 에이전트 흐름은 같은 접두부를 반복한다."
+          },
+          {
+            "step": "Planner 가 GPU 용량 지표와 SLO 를 보고 분리 서빙 · 통합 서빙 · GPU 재배치 중 하나를 정한다",
+            "why": "부하 모양에 따라 정답이 바뀐다."
+          },
+          {
+            "step": "프리필 워커가 입력을 처리해 첫 토큰과 KV 캐시를 만든다",
+            "why": "연산 위주 단계는 낮은 텐서 병렬로 통신을 줄인다."
+          },
+          {
+            "step": "NIXL 이 KV 캐시를 디코드 워커로 옮긴다",
+            "why": "GPUDirect RDMA 등으로 빠르게, 네트워크 종류와 무관하게."
+          },
+          {
+            "step": "디코드 워커가 나머지 토큰을 낸다",
+            "why": "메모리 위주 단계는 높은 텐서 병렬로 대역을 늘린다."
+          },
+          {
+            "step": "KV Cache Manager 가 덜 쓰는 블록을 호스트 메모리 · SSD · 네트워크 저장소로 내린다",
+            "why": "GPU 메모리에만 두면 재사용 캐시가 너무 비싸다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "프리필과 디코드를 같은 GPU 에 둘까?",
+            "chosen": "다른 GPU · 노드로 분리하고 단계마다 병렬화를 따로 고른다",
+            "alternatives": [
+              "한 GPU · 노드에 둘 다(인플라이트 배칭)"
+            ],
+            "tradeoff": "KV 캐시를 GPU 사이로 옮겨야 하고, 그 전송 시간이 이득을 갉아먹을 수 있어 전송 라이브러리(NIXL)까지 새로 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "모든 요청을 늘 분리 서빙할까?",
+            "chosen": "Planner 가 실시간으로 분리 · 통합 · GPU 재배치를 고른다",
+            "alternatives": [
+              "분리 비율 고정"
+            ],
+            "tradeoff": "KV 전송 시간 · 큐 대기 · 두 방식의 예상 처리 시간을 계속 재야 해 운영 구성 요소가 하나 더 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "요청을 어느 워커로 보낼까?",
+            "chosen": "KV 겹침 점수와 부하를 함께 보는 라우팅",
+            "alternatives": [
+              "라운드로빈",
+              "부하만 보는 라우팅"
+            ],
+            "tradeoff": "수백 장 GPU 의 KV 위치를 Radix Tree 로 추적하고 삽입 · 축출을 관리해야 한다. 캐시 적중을 쫓다 한 워커로 몰리면 부하 균형이 깨질 수 있어 둘을 저울질한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "재사용할 KV 캐시를 어디에 둘까?",
+            "chosen": "GPU → 호스트 메모리 → 로컬 SSD → 네트워크 저장소 계층으로 내린다",
+            "alternatives": [
+              "GPU 메모리에만"
+            ],
+            "tradeoff": "너무 많이 캐시하면 찾는 지연이 늘고, 너무 적게 하면 다시 계산한다 — 회사도 이 균형을 축출 정책의 과제로 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 엔진 위에서 돌까?",
+            "chosen": "PyTorch · SGLang · TensorRT-LLM · vLLM 모두 지원",
+            "alternatives": [
+              "자사 TensorRT-LLM 전용"
+            ],
+            "tradeoff": "엔진마다 연동을 따로 유지해야 하고, 공통 기능만 쓰면 엔진 고유 최적화를 놓칠 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "GPU 간 데이터 이동을 무엇으로 할까?",
+            "chosen": "하드웨어 · 네트워크에 무관한 NIXL(UCX · GDS · S3 등 백엔드)",
+            "alternatives": [
+              "NCCL 등 특정 통신 라이브러리 직접 사용"
+            ],
+            "tradeoff": "추상화 층을 하나 더 유지해야 하고, 백엔드마다 성능 특성이 다르다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 배포할까?",
+            "chosen": "GitHub 오픈소스 + 보안 · 지원이 필요한 기업은 NIM(AI Enterprise)로",
+            "alternatives": [
+              "유료 전용"
+            ],
+            "tradeoff": "무료판이 있으니 유료 가치는 안정성 · 보안 · 지원에서만 나와야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NVIDIA Dynamo",
+            "role": "분산 · 분리 추론 서빙 프레임워크(ai-dynamo/dynamo)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "tech": "NIXL",
+            "role": "프리필 → 디코드 KV 전송, 메모리 계층 간 이동",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "tech": "GPUDirect RDMA · NVLink · Quantum · Spectrum 스위치",
+            "role": "노드 안팎 저지연 통신",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          },
+          {
+            "tech": "TensorRT-LLM · vLLM · SGLang",
+            "role": "실제 연산 엔진",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+                "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-03",
+                "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "nim-packaging",
+          "via": "NIM 마이크로서비스에 포함",
+          "contract": "기업 고객은 Dynamo 를 NIM 의 일부로 받는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nemotron-hybrid",
+          "via": "모델 구조와 서빙 비용",
+          "contract": "Nemotron 은 MoE · Mamba 로 토큰당 연산과 KV 크기를 줄이고, Dynamo 는 남은 KV 를 옮기고 재사용한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Dynamo 한 요청의 길",
+          "question": "요청은 어떤 구성 요소를 지나 토큰이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  U[\"<b>요청</b>\"] --> API[\"<b>API 서버</b>\"]\n  API --> R[\"<b>Smart Router</b><br/>• KV 겹침 점수<br/>• 부하\"]:::list\n  PL[\"<b>Planner</b>\"]:::quiet -.-> R\n  R --> PF[\"<b>프리필 워커</b>\"]\n  PF -->|\"KV 캐시\"| X[\"<b>NIXL</b>\"]:::accent\n  X --> DC[\"<b>디코드 워커</b>\"]\n  DC --> T[\"<b>토큰 스트림</b>\"]\n  DC -.-> KM[\"<b>KV Cache Manager</b>\"]:::quiet"
+        },
+        {
+          "title": "KV 블록의 일생",
+          "question": "한 번 만든 문맥은 어디로 옮겨 다니나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> GPU메모리: 프리필이 생성\n  GPU메모리 --> 디코드GPU: NIXL 전송\n  디코드GPU --> GPU메모리: 같은 접두부 재사용\n  디코드GPU --> 호스트메모리: 덜 쓰임\n  호스트메모리 --> SSD\n  SSD --> 네트워크저장소\n  호스트메모리 --> GPU메모리: 다시 적중\n  네트워크저장소 --> [*]: 축출"
+        },
+        {
+          "title": "프리필이 막힐 때",
+          "question": "긴 입력 요청이 몰리면 무엇이 바뀌나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>긴 입력 · 짧은 출력 급증</b>\"] --> B{\"프리필 큐가 SLO 를 넘나?\"}\n  B -->|\"아니오\"| K[\"<b>분리 서빙 유지</b>\"]\n  B -->|\"예\"| P[\"<b>Planner 개입</b>\"]:::accent\n  P --> S1[\"<b>디코드 GPU 를 프리필로 이동</b>\"]\n  P --> S2[\"<b>통합 서빙으로 전환</b>\"]\n  S1 -->|\"부하 회복\"| B\n  S2 -->|\"부하 회복\"| B\n  M[\"<b>KV 미적중</b>\"]:::quiet --> RC[\"<b>다시 계산</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+          "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2025-03",
+          "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+        }
+      ]
+    },
+    {
+      "key": "nemotron-hybrid",
+      "name": "Nemotron 3 — 어텐션을 몇 층만 남긴 하이브리드 MoE",
+      "short": "Nemotron 3",
+      "domain": "공개 모델 — Nemotron 을 만들고 만드는 법까지 푼다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 여럿이 동시에 도는 시스템은 토큰을 많이 쓴다. 작고 빠른 모델은 생각이 얕고, 큰 모델은 비싸다. NVIDIA 는 이 사이를 겨냥한 공개 모델을 직접 만들어 자사 GPU 에서 잘 도는 레시피까지 내놓는다. 앞서 본 OpenAI 가 모델을 닫아 두고 API 로 판다면, NVIDIA 는 모델을 열어 두고 그 모델이 돌아가는 GPU 와 소프트웨어로 번다(돈의 연결은 추정).",
+        "metrics": [
+          {
+            "label": "Nano 크기",
+            "value": "총 316 억 파라미터, 토큰당 약 36 억 활성(128 전문가 중 6 개)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "H200 한 장 · 입력 8K/출력 16K 에서 Qwen3-30B 대비 3.3 배, GPT-OSS-20B 대비 2.2 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "label": "문맥",
+            "value": "100 만 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "label": "Artificial Analysis Intelligence Index v3.0",
+            "value": "Nano 52 점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "label": "사전학습 데이터",
+            "value": "25 조 토큰(새 Common Crawl 2.5 조 포함)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "구조를 고를 때",
+          "thought": "긴 문맥을 싸게 들고 가려면 어텐션을 줄여야 하는데, 어텐션을 다 빼면 코드 · 수학처럼 정확히 짚어야 하는 일에서 약해진다. 그래서 대부분을 Mamba-2 로 두고 어텐션을 몇 층만 남기는 타협을 골랐을 것이다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "큰 모델로 갈 때",
+          "thought": "전문가 수를 늘리면 정확도는 오르지만 GPU 사이 all-to-all 통신이 늘어난다. 통신을 줄이려고 전문가 계산을 더 작은 잠재 차원에서 하자는 생각이 latent MoE 로 이어졌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "층 묶음",
+            "what": "Mamba-2 · MoE 쌍을 반복하고 사이사이 어텐션을 끼운 블록(Nano 는 x5 · x3 · x1 · x4)."
+          },
+          {
+            "name": "전문가(expert)",
+            "what": "토큰마다 라우터가 일부만 고르는 FFN 대체 모듈."
+          },
+          {
+            "name": "추론 모드",
+            "what": "Reasoning ON/OFF 와 생각 토큰 상한(thinking budget)."
+          }
+        ],
+        "invariants": [
+          "토큰마다 전체 전문가 중 일부만 계산한다.",
+          "어텐션 층은 소수만 두고 나머지 순서 처리는 Mamba-2 가 맡는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "25 조 토큰을 두 단계로 사전학습 — 앞 94% 는 다양성, 뒤 6% 는 고품질 자료",
+            "why": "넓게 배운 뒤 정확도를 다듬는다."
+          },
+          {
+            "step": "512k 길이로 계속 사전학습(CPT)하며 4k 와 섞는다",
+            "why": "긴 문맥을 늘리면서 짧은 과제 점수를 지킨다."
+          },
+          {
+            "step": "Super · Ultra 는 연산 대부분을 NVFP4 로 사전학습",
+            "why": "4 비트 부동소수로 학습 비용을 낮춘다."
+          },
+          {
+            "step": "추론 시 라우터가 토큰마다 전문가 일부만 깨우고, Mamba 층이 긴 문맥을 적은 메모리로 따라간다",
+            "why": "토큰당 연산과 메모리를 함께 줄인다."
+          },
+          {
+            "step": "MTP 로 한 번에 여러 토큰을 예측(Super · Ultra)",
+            "why": "긴 추론 · 코드 생성에서 지연을 줄이고 추측 디코딩에 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "뼈대를 순수 Transformer 로 할까?",
+            "chosen": "Mamba-2 와 MoE 를 번갈아 쌓고 어텐션(GQA)은 몇 층만",
+            "alternatives": [
+              "순수 Transformer",
+              "순수 상태공간 모델"
+            ],
+            "tradeoff": "어텐션이 적어 정밀한 관계 파악을 그 몇 층에 기대야 하고, Mamba 층을 잘 돌리는 커널 · 엔진 지원이 Transformer 만큼 넓지 않다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              },
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "모든 파라미터를 매 토큰 쓸까?",
+            "chosen": "MoE — Nano 는 128 전문가 중 6 개",
+            "alternatives": [
+              "같은 크기의 dense 모델"
+            ],
+            "tradeoff": "활성 파라미터는 작아도 316 억 전체를 메모리에 올려야 하고, 전문가 배분이 기울면 GPU 사이 부하가 갈린다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "큰 모델에서 전문가를 어떻게 늘릴까?",
+            "chosen": "latent MoE — 잠재 차원으로 줄여 라우팅 · 계산 후 되돌린다. 같은 비용에 전문가 4 배",
+            "alternatives": [
+              "표준 MoE 로 전문가 수만 늘림"
+            ],
+            "tradeoff": "투영 층이 하나씩 더 붙고, 좁은 잠재 차원에서 정보가 덜 실릴 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "question": "학습 정밀도를 무엇으로 할까?",
+            "chosen": "Super · Ultra 는 NVFP4 로 사전학습, 안정성을 위해 레시피를 새로 맞춤",
+            "alternatives": [
+              "BF16 · FP8"
+            ],
+            "tradeoff": "4 비트 학습은 불안정해 전용 레시피가 필요했고, 이 형식을 빠르게 돌리는 것은 NVIDIA 최신 GPU 다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "question": "긴 문맥을 어떻게 줄까?",
+            "chosen": "512k 계속 사전학습으로 100 만 토큰 문맥, 4k 와 섞어 짧은 과제 점수 유지",
+            "alternatives": [
+              "검색 · 청크 쪼개기에 맡김"
+            ],
+            "tradeoff": "긴 시퀀스 학습 단계가 더 들고, 짧은 과제가 떨어지지 않게 섞는 비율을 따로 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "생각을 얼마나 시킬까?",
+            "chosen": "Reasoning ON/OFF 와 생각 토큰 상한을 채팅 템플릿에서 배운다",
+            "alternatives": [
+              "늘 생각하는 모델",
+              "생각 없는 모델 따로"
+            ],
+            "tradeoff": "두 모드를 한 모델에 가르쳐야 하고, 상한을 낮추면 어려운 문제에서 정확도가 떨어질 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "무엇까지 공개할까?",
+            "chosen": "가중치 · 데이터 대부분 · 학습 레시피 · 학습 프레임워크",
+            "alternatives": [
+              "가중치만",
+              "비공개"
+            ],
+            "tradeoff": "경쟁사도 레시피를 가져다 쓸 수 있다. 라이선스는 NVIDIA Open Model License 다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              },
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Mamba-2 · GQA 어텐션 · MoE",
+            "role": "하이브리드 뼈대",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "tech": "latent MoE · MTP",
+            "role": "Super · Ultra 의 효율 장치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "tech": "NVFP4",
+            "role": "4 비트 부동소수 사전학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "tech": "vLLM · SGLang · TensorRT-LLM 쿡북 · llama.cpp",
+            "role": "배포 경로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "nemo-gym-rl",
+          "via": "후학습 파이프라인",
+          "contract": "사전학습한 뼈대를 SFT → RLVR → RLHF 로 에이전트용으로 다듬는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "nim-packaging",
+          "via": "NIM 엔드포인트",
+          "contract": "공개 가중치를 NIM 으로 싸 build.nvidia.com 에 올린다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Nano 의 층 쌓기",
+          "question": "어텐션은 몇 층이고 나머지는 무엇인가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>블록 x5</b><br/>• Mamba-2 · MoE 반복<br/>• 어텐션 1\"]:::list --> B[\"<b>블록 x3</b><br/>• Mamba-2 · MoE\"]:::list\n  B --> C[\"<b>블록 x1</b><br/>• 어텐션 포함\"]:::list\n  C --> D[\"<b>블록 x4</b><br/>• Mamba-2 · MoE\"]:::list\n  R[\"<b>라우터</b><br/>• 128 중 6\"]:::accent -.-> B"
+        },
+        {
+          "title": "학습 단계",
+          "question": "모델은 어떤 순서로 만들어지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 다양성사전학습: 94%\n  다양성사전학습 --> 품질사전학습: 6%\n  품질사전학습 --> 긴문맥연장: 512k CPT\n  긴문맥연장 --> SFT\n  SFT --> RLVR\n  RLVR --> RLHF\n  RLHF --> 공개: 가중치 · 데이터 · 레시피"
+        },
+        {
+          "title": "전문가를 늘리면 막히는 곳",
+          "question": "큰 모델에서 MoE 통신이 병목이 되면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>전문가 수 증가</b>\"] --> B{\"all-to-all 통신이 늘었나?\"}\n  B -->|\"아니오\"| OK[\"<b>표준 MoE 유지</b>\"]\n  B -->|\"예\"| L[\"<b>latent MoE</b><br/>• 잠재 차원으로 축소<br/>• 같은 비용에 전문가 4 배\"]:::list\n  L --> Q{\"정확도 유지?\"}\n  Q -->|\"아니오\"| T[\"<b>잠재 차원 · 전문가 수 재조정</b>\"]:::accent\n  T -->|\"다시 학습\"| L\n  Q -->|\"예\"| OK2[\"<b>Super · Ultra 적용</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+          "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2025-12",
+          "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+        },
+        {
+          "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+          "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+          "publisher": "NVIDIA (Hugging Face 블로그)",
+          "date": "2025-12",
+          "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+        },
+        {
+          "title": "NVIDIA Nemotron",
+          "url": "https://developer.nvidia.com/nemotron",
+          "publisher": "NVIDIA Developer",
+          "date": "",
+          "summary": "가중치 · 학습 데이터 · 레시피를 공개하는 Nemotron 모델군(Bolt · Nano · Lightning · Super · Ultra). vLLM · SGLang · Ollama · llama.cpp 로 돌리거나 NIM 엔드포인트로 쓴다."
+        }
+      ]
+    },
+    {
+      "key": "nemo-gym-rl",
+      "name": "NeMo Gym — 여러 환경에서 한꺼번에 정답을 확인하며 강화학습",
+      "short": "NeMo Gym",
+      "domain": "공개 모델 — Nemotron 을 만들고 만드는 법까지 푼다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 모델은 한 번 답하는 능력보다 도구를 여러 번 부르고 계획을 지키는 능력이 중요하다. 그 능력은 사람 시연보다 직접 해 보고 점수를 받는 강화학습에서 나온다. NVIDIA 는 Nemotron 을 다듬으며 쓴 RL 환경을 라이브러리로 공개해, 고객이 자기 모델을 같은 방식으로 다듬게 한다(그 작업은 NVIDIA GPU 위에서 돈다).",
+        "metrics": [
+          {
+            "label": "RL 환경",
+            "value": "10 개 이상, 수학 · 코드 · 추론 · 도구 사용 90 만 건 이상 과제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "label": "후학습 데이터",
+            "value": "1,300 만 샘플(이전 공개의 약 3 배)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "label": "에이전트 안전 데이터",
+            "value": "도구 쓰는 흐름 약 1.1 만 개 라벨 궤적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              },
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기존 RL 도구를 쓰려다",
+          "thought": "회사는 다단계 롤아웃 조율, 깨지기 쉬운 도구 연동, 학습 루프와 충돌하는 조율 로직, 느린 롤아웃 수집을 한계로 꼽았다. 환경을 학습 코드 안에 넣으면 환경 하나 고칠 때마다 학습 코드를 건드려야 한다는 것이 걸렸을 것이다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "한 벤치마크에 맞추지 않으려고",
+          "thought": "환경 하나씩 차례로 학습하면 마지막 환경에만 맞춰지고 앞에서 배운 것을 잊을 수 있다. 여러 환경을 동시에 돌리면 보상 곡선은 들쭉날쭉해도 고르게 오른다고 판단했다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "환경",
+            "what": "과제 · 도구 · 검증 가능한 보상 규칙을 묶은 HTTP 서비스."
+          },
+          {
+            "name": "롤아웃(궤적)",
+            "what": "과제 하나에 대한 모델의 다중 턴 시도와 그 보상."
+          },
+          {
+            "name": "GenRM",
+            "what": "두 답을 비교해 근거와 점수를 내는 생성형 보상 모델."
+          }
+        ],
+        "invariants": [
+          "RLVR 의 보상은 검증 규칙(정답 · 테스트 · 형식)으로 매긴다.",
+          "환경은 학습 프레임워크와 독립적으로 고치고 배포한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "SFT — 다단계 · 다중 턴 추론과 ON/OFF 모드를 가르친다",
+            "why": "RL 이 시작할 바닥을 만든다."
+          },
+          {
+            "step": "학습 프레임워크(NeMo RL)가 과제 프롬프트를 NeMo Gym 에 보낸다",
+            "why": "환경은 따로 떨어진 HTTP 서비스다."
+          },
+          {
+            "step": "Agent 서버가 정책 모델 서버(생성)와 리소스 서버(도구 · 보상)를 오가며 다중 턴 궤적을 모은다",
+            "why": "도구 호출 · 코드 실행을 실제로 해 봐야 점수를 매길 수 있다."
+          },
+          {
+            "step": "점수 매긴 궤적을 돌려주면 동기식 GRPO 로 정책을 갱신한다",
+            "why": "여러 환경을 동시에 섞어 고르게 오르게."
+          },
+          {
+            "step": "GenRM 이 두 답을 비교해 매긴 점수로 RLHF 를 한 번 더 돌린다",
+            "why": "정답이 없는 대화 품질은 규칙으로 못 잰다."
+          },
+          {
+            "step": "환경 · 데이터 · 레시피를 공개한다",
+            "why": "고객이 같은 루프를 자기 과제에 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "RL 환경을 학습 코드 안에 둘까?",
+            "chosen": "독립 HTTP 서비스로 떼고 학습 프레임워크와 분리",
+            "alternatives": [
+              "학습 루프에 환경 내장"
+            ],
+            "tradeoff": "서비스 사이 통신과 조율이 늘고, 롤아웃 서버들을 따로 운영해야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "환경을 차례로 학습할까, 동시에 할까?",
+            "chosen": "수학 · 코드 · 질의응답 · 지시 따르기 · 도구 사용 등 여러 환경을 동시에",
+            "alternatives": [
+              "환경별 순차 학습"
+            ],
+            "tradeoff": "환경별 보상 곡선이 크게 출렁이고(공개 그래프에서 보인다), 환경 사이 섞는 비율을 따로 맞춰야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "보상을 무엇으로 매길까?",
+            "chosen": "먼저 검증 가능한 보상(RLVR), 그다음 대화 품질은 RLHF",
+            "alternatives": [
+              "사람 선호 보상만"
+            ],
+            "tradeoff": "검증 규칙을 만들 수 있는 과제에서만 RLVR 이 되고, 나머지는 보상 모델에 기대야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "RLHF 보상 모델을 어떻게 만들까?",
+            "chosen": "Qwen3-235B-A22B 를 GRPO 로 학습한 생성형 보상 모델(GenRM) — 두 답의 장단점을 따져 순위를 낸다",
+            "alternatives": [
+              "점수 하나만 내는 스칼라 보상 모델"
+            ],
+            "tradeoff": "2,350 억 파라미터 모델을 보상 계산에 계속 돌려야 하고, 다른 회사의 기반 모델에 기댄다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "GRPO 를 동기로 돌릴까, 비동기로 돌릴까?",
+            "chosen": "Nano 는 동기식 GRPO(NeMo RL 은 비동기도 지원)",
+            "alternatives": [
+              "비동기 RL"
+            ],
+            "tradeoff": "느린 롤아웃을 기다리는 동안 학습 GPU 가 쉴 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "question": "환경과 데이터를 공개할까?",
+            "chosen": "환경 · RL 데이터 · 인프라를 오픈소스로",
+            "alternatives": [
+              "사내 전용"
+            ],
+            "tradeoff": "공개 데이터가 평가 벤치마크와 겹치면 점수 해석이 어려워진다(추정). 대신 고객이 같은 도구로 자기 모델을 다듬는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              },
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "question": "에이전트 안전은 어떻게 다룰까?",
+            "chosen": "도구 쓰는 흐름 약 1.1 만 개 궤적을 담은 안전 데이터셋을 공개",
+            "alternatives": [
+              "안전 평가를 비공개로"
+            ],
+            "tradeoff": "데이터셋은 평가 재료일 뿐 배포 전 통과 기준을 정해 주지 않는다 — 기준은 쓰는 쪽이 정해야 한다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "NeMo Gym",
+            "role": "RL 환경 구축 · 롤아웃 조율(Agent · 모델 · 리소스 서버)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "tech": "NeMo RL",
+            "role": "GRPO 등 RL 학습 엔진, FP8 · 비동기 RL 지원",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+                "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+                "publisher": "NVIDIA (Hugging Face 블로그)",
+                "date": "2025-12",
+                "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+              }
+            ]
+          },
+          {
+            "tech": "NeMo Evaluator · Data Designer",
+            "role": "평가 · 합성 데이터 도구(공개)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          },
+          {
+            "tech": "Hugging Face 데이터셋",
+            "role": "사전 · 후학습 · RL 데이터 공개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+                "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+                "publisher": "NVIDIA Technical Blog",
+                "date": "2025-12",
+                "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "nemotron-hybrid",
+          "via": "후학습",
+          "contract": "사전학습한 Nemotron 3 를 받아 에이전트 행동을 다듬고 최종 모델을 낸다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "TRL · Unsloth · VeRL",
+          "via": "프레임워크 연동",
+          "contract": "NeMo Gym 환경을 다른 학습 프레임워크에서도 쓴다(일부는 진행 중).",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "NeMo Gym 이 RL 루프에 끼는 자리",
+          "question": "궤적과 보상은 누가 만들고 누가 받나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant T as NeMo RL\n  participant A as Agent 서버\n  participant M as 모델 서버\n  participant R as 리소스 서버\n  T->>A: 과제 프롬프트\n  loop 다중 턴\n    A->>M: 생성 요청\n    M-->>A: 행동 · 도구 호출\n    A->>R: 도구 실행 · 검증\n    R-->>A: 결과 · 보상\n  end\n  A-->>T: <b>궤적 + 보상</b>\n  T->>T: GRPO 갱신 · 정책 재적재"
+        },
+        {
+          "title": "롤아웃 하나의 상태",
+          "question": "과제 하나는 어떤 상태를 거쳐 학습 신호가 되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 과제받음\n  과제받음 --> 생성중\n  생성중 --> 도구호출: 행동 출력\n  도구호출 --> 생성중: 결과 덧붙임\n  생성중 --> 검증: 최종 답\n  검증 --> 점수: 규칙 통과 여부\n  점수 --> [*]: 학습 프레임워크로"
+        },
+        {
+          "title": "도구나 검증이 깨질 때",
+          "question": "롤아웃이 실패하면 학습은 어떻게 되나?(재구성)",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>도구 호출</b>\"] --> B{\"리소스 서버 응답?\"}\n  B -->|\"정상\"| V[\"<b>검증 규칙 적용</b>\"]\n  B -->|\"오류 · 시간 초과\"| E[\"<b>오류를 결과로 덧붙임</b>\"]\n  E -->|\"다음 턴\"| A\n  V --> C{\"규칙 통과?\"}\n  C -->|\"예\"| P[\"<b>높은 보상</b>\"]\n  C -->|\"아니오\"| N[\"<b>낮은 보상</b>\"]:::accent\n  N --> G[\"<b>GRPO 가 그 행동을 덜 하게</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+          "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+          "publisher": "NVIDIA (Hugging Face 블로그)",
+          "date": "2025-12",
+          "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+        },
+        {
+          "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+          "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+          "publisher": "NVIDIA Technical Blog",
+          "date": "2025-12",
+          "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "AI Enterprise 등 소프트웨어 매출을 따로 공개하지 않아 GPU 판매와 구독의 비중을 알 수 없다.",
+    "2024 년 NIM 소개 그림은 TensorRT-LLM 을, 2026 년 문서는 vLLM · SGLang 을 엔진으로 적는다. 언제 왜 바뀌었는지는 확인하지 못했다.",
+    "Dynamo 의 30 배는 회사가 '예상 성능'이라고 단 수치다.",
+    "build.nvidia.com 무료 크레딧의 구체적 한도는 확인하지 못했다.",
+    "Nemotron 학습에 든 GPU 수 · 비용은 공개되지 않았다.",
+    "출시 전 위험 능력 평가로 배포를 막는 기준이 있는지는 공개 자료에서 찾지 못했다.",
+    "카탈로그에 올라온 Nemotron 3.5 계열의 기술 내용은 열어 보지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "NVIDIA NIM Offers Optimized Inference Microservices for Deploying AI Models at Scale",
+      "url": "https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "2024-03",
+      "summary": "NIM 은 업계 표준 API · 도메인 코드 · 최적화 추론 엔진 · 엔터프라이즈 런타임을 담은 컨테이너다. 카탈로그에서 무료로 시제품을 만들고, AI Enterprise 90 일 라이선스로 자기 인프라에 띄운다."
+    },
+    {
+      "title": "NVIDIA NIM FAQ",
+      "url": "https://forums.developer.nvidia.com/t/nvidia-nim-faq/300317",
+      "publisher": "NVIDIA Developer Forums",
+      "date": "2024-09-11",
+      "summary": "개발자 프로그램 회원은 NIM API 엔드포인트를 무료로 쓰고, 내려받은 NIM 을 연구 · 개발 · 실험용으로 최대 16 GPU 까지 쓸 수 있다. 운영용 보안 · 지원은 AI Enterprise(90 일 무료 체험)."
+    },
+    {
+      "title": "NVIDIA NIM for LLM and VLM Documentation (2.1.8)",
+      "url": "https://docs.nvidia.com/nim/large-language-models/latest/introduction.html",
+      "publisher": "NVIDIA Docs",
+      "date": "",
+      "summary": "NIM LLM · VLM 은 오픈소스 엔진 vLLM · SGLang 을 NVIDIA 최적화와 함께 담는다. 이미지 하나에 엔진 하나, 모델 전용 NIM 과 런타임에 모델을 지정하는 model-free NIM 두 갈래."
+    },
+    {
+      "title": "Model Profiles and Selection",
+      "url": "https://docs.nvidia.com/nim/large-language-models/latest/profiles.html",
+      "publisher": "NVIDIA Docs",
+      "date": "",
+      "summary": "모델 전용 NIM 은 매니페스트에 미리 검증된 프로필(엔진 · 정밀도 · TP · PP · LoRA)을 싣고, 컨테이너가 시작할 때 GPU 에 맞는 프로필을 정확히 하나 고른다. 메모리가 모자라면 'low memory' 로 따로 표시한다."
+    },
+    {
+      "title": "Introducing NVIDIA Dynamo, A Low-Latency Distributed Inference Framework for Scaling Reasoning AI Models",
+      "url": "https://developer.nvidia.com/blog/introducing-nvidia-dynamo-a-low-latency-distributed-inference-framework-for-scaling-reasoning-ai-models/",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "2025-03",
+      "summary": "Triton 의 뒤를 잇는 분산 추론 프레임워크 — 프리필 · 디코드 분리, GPU Planner, KV 캐시 인식 Smart Router, KV 캐시 오프로드, NIXL. GB200 NVL72 에서 DeepSeek-R1 처리 요청 최대 30 배(예상치). 오픈소스이며 NIM 에도 들어간다."
+    },
+    {
+      "title": "NVIDIA AI Enterprise Licensing Guide — Pricing",
+      "url": "https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/latest/pricing.html",
+      "publisher": "NVIDIA Docs",
+      "date": "",
+      "summary": "자체 관리 시스템: GPU 당 연 $4,500(지원 포함), 2 년 $9,000, 3 년 $13,500, 4 · 5 년 $18,000, 영구 $22,500(5 년 지원). 교육 · Inception 은 1/4. 퍼블릭 클라우드 마켓플레이스는 GPU 시간당 $1 + 클라우드 인스턴스 비용."
+    },
+    {
+      "title": "NVIDIA AI Enterprise",
+      "url": "https://www.nvidia.com/en-us/data-center/products/ai-enterprise/",
+      "publisher": "NVIDIA",
+      "date": "",
+      "summary": "NIM · 프레임워크 · 라이브러리와 GPU 오케스트레이션을 묶은 상용 소프트웨어 제품군. 장기 프로덕션 브랜치, 보안 공급망, 엔터프라이즈 지원. Llama Nemotron 은 Llama 기반에 NVIDIA 가 후학습하고 DeepSeek-R1 에서 증류했다."
+    },
+    {
+      "title": "build.nvidia.com",
+      "url": "https://build.nvidia.com",
+      "publisher": "NVIDIA",
+      "date": "",
+      "summary": "주요 모델의 무료 추론 엔드포인트(Nemotron 3.5 · Nemotron 3 Ultra 와 Moonshot AI 의 Kimi 등), 에이전트 도구, Blueprint, DGX Station 가이드를 모은 카탈로그."
+    },
+    {
+      "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+      "publisher": "NVIDIA Newsroom",
+      "date": "2026-02",
+      "summary": "FY2026 매출 2,159 억 달러(+65%), 데이터센터 연매출 1,937 억 달러(+68%). FY2026 GAAP 매출총이익률 71.1%, 4 분기 75.0%."
+    },
+    {
+      "title": "NVIDIA Announces Financial Results for Third Quarter Fiscal 2027",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+      "publisher": "NVIDIA Newsroom",
+      "date": "2026-11",
+      "summary": "2026 년 10 월 25 일로 끝난 분기 매출 1,158 억 달러(+103%), 데이터센터 1,076 억 달러. GAAP 매출총이익률 74.8%."
+    },
+    {
+      "title": "Inside NVIDIA Nemotron 3: Techniques, Tools, and Data That Make It Efficient and Accurate",
+      "url": "https://developer.nvidia.com/blog/inside-nvidia-nemotron-3-techniques-tools-and-data-that-make-it-efficient-and-accurate/",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "2025-12",
+      "summary": "Nemotron 3(Nano · Super · Ultra) — 하이브리드 Mamba-Transformer MoE, NeMo Gym 다중 환경 RL, 100 만 토큰 문맥, Super · Ultra 는 latent MoE · MTP · NVFP4 사전학습. 가중치 · 데이터 · 레시피 공개."
+    },
+    {
+      "title": "NVIDIA Nemotron 3 Nano: efficient, open, intelligent models",
+      "url": "https://huggingface.co/blog/nvidia/nemotron-3-nano-efficient-open-intelligent-models",
+      "publisher": "NVIDIA (Hugging Face 블로그)",
+      "date": "2025-12",
+      "summary": "Nano 30B-A3B — 총 316 억 · 토큰당 약 36 억 활성, 128 전문가 중 6 개. 25 조 토큰 2 단계 사전학습, 512k 연장, SFT → 다중 환경 RLVR(GRPO) → GenRM 기반 RLHF. NeMo Gym · NeMo RL 공개."
+    },
+    {
+      "title": "NVIDIA Nemotron",
+      "url": "https://developer.nvidia.com/nemotron",
+      "publisher": "NVIDIA Developer",
+      "date": "",
+      "summary": "가중치 · 학습 데이터 · 레시피를 공개하는 Nemotron 모델군(Bolt · Nano · Lightning · Super · Ultra). vLLM · SGLang · Ollama · llama.cpp 로 돌리거나 NIM 엔드포인트로 쓴다."
+    },
+    {
+      "title": "Enhancing AI Transparency and Ethical Considerations with Model Card++",
+      "url": "https://developer.nvidia.com/blog/enhancing-ai-transparency-and-ethical-considerations-with-model-card/",
+      "publisher": "NVIDIA Technical Blog",
+      "date": "",
+      "summary": "NVIDIA 가 2020 년에 만든 Model Card++ — 일반 개요에 더해 편향 · 설명 가능성 · 프라이버시 · 안전과 보안 네 부속 항목을 싣고, 모델과 카드를 같은 저장소에 나란히 둔다."
+    }
+  ]
+}

@@ -5,7 +5,127 @@
   "country": "US",
   "category": "스트리밍",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "추천 시스템과 화질 측정 모델(UVQ)을 직접 만든다 — 자체 모델형",
+    "agent": {
+      "type": "동영상 추천 시스템(대화형 에이전트가 아니다)",
+      "loop": "수십억 개 영상 → 사용자 관심에 맞춰 홈과 다음 동영상 칸에 고른다 → 클릭뿐 아니라 시청 시간·만족도 신호로 다시 학습한다",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "On YouTube's recommendation system",
+          "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+          "publisher": "YouTube Blog · Cristos Goodrow(VP of Engineering, YouTube)",
+          "date": "2021-09-15",
+          "summary": "추천이 무엇을 신호로 쓰는지 회사가 직접 설명한 글. 클릭·시청 시간·설문 응답·공유와 좋아요·싫어요를 쓰고, 800억 개의 정보를 다룬다. 2012년 시청 시간으로 옮길 때 조회수가 20% 떨어지는 것을 감수했고, 설문에서 4~5점을 준 것만 '가치 있는 시청 시간'으로 센다. 경계선 콘텐츠는 평가자 지침에 따라 강등한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "추천 시스템(이름 비공개)",
+        "role": "홈·다음 동영상 추천",
+        "origin": "자체 개발",
+        "kind": "own",
+        "provider": "YouTube(Google)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "On YouTube's recommendation system",
+            "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+            "publisher": "YouTube Blog · Cristos Goodrow(VP of Engineering, YouTube)",
+            "date": "2021-09-15",
+            "summary": "추천이 무엇을 신호로 쓰는지 회사가 직접 설명한 글. 클릭·시청 시간·설문 응답·공유와 좋아요·싫어요를 쓰고, 800억 개의 정보를 다룬다. 2012년 시청 시간으로 옮길 때 조회수가 20% 떨어지는 것을 감수했고, 설문에서 4~5점을 준 것만 '가치 있는 시청 시간'으로 센다. 경계선 콘텐츠는 평가자 지침에 따라 강등한다."
+          }
+        ]
+      },
+      {
+        "name": "UVQ",
+        "role": "사용자 업로드 영상의 체감 화질 측정",
+        "origin": "자체 개발, 오픈소스 공개",
+        "kind": "own",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "UVQ: Measuring YouTube's Perceptual Video Quality",
+            "url": "https://research.google/blog/uvq-measuring-youtubes-perceptual-video-quality/",
+            "publisher": "Google Research Blog · Yilin Wang(YouTube), Feng Yang(Google Research)",
+            "date": "2022-08-23",
+            "summary": "참조 영상이 없는 사용자 업로드(UGC)의 화질을 재는 UVQ 모델. ContentNet·DistortionNet·CompressionNet 세 서브넷을 라벨 없이 자기지도로 학습하고, AggregationNet 만 MOS 라벨로 맞춘다. 점수와 함께 패치 단위 진단을 낸다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "클릭만 최적화하면 낚시성 영상이 오르므로 만족도 신호를 같이 쓴다",
+      "화질은 사람 평가 점수를 모아 그걸 흉내 내는 모델로 잰다"
+    ],
+    "money": {
+      "unit": "광고 + 구독",
+      "price": [
+        {
+          "text": "YouTube 광고 매출 2025년 403.67억 달러. 구독은 다른 Google 구독과 묶여 따로 공개되지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Alphabet Inc. Form 10-K (FY2025)",
+              "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+              "publisher": "Alphabet Inc. · SEC EDGAR",
+              "date": "2026-02 확인",
+              "summary": "YouTube 광고 매출 2023년 315.10억 달러 → 2024년 361.47억 달러 → 2025년 403.67억 달러. Alphabet 총매출 2025년 4,028.36억 달러, 영업이익 1,290.39억 달러. 'Google subscriptions, platforms, and devices' 는 2025년 480.30억 달러이며 YouTube 구독뿐 아니라 Google One·Play·기기를 함께 담는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "추천 추론과 영상 처리 컴퓨트",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "추천이 시청을 늘리면 광고 노출이 는다 — 회사는 추천이 구독 채널보다 더 많은 시청을 만든다고 적는다.",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "크리에이터가 올리고 → 현실처럼 보이는 생성 AI 콘텐츠는 직접 밝히고 → 시청자에게 표시가 붙는다",
+      "kind": "플랫폼",
+      "steps": [
+        {
+          "name": "업로드 때 밝히기",
+          "what": "현실적인 생성·변조 콘텐츠는 AI 사용 설정을 켠다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Disclosing use of altered or synthetic content",
+              "url": "https://support.google.com/youtube/answer/14328491",
+              "publisher": "YouTube Help",
+              "summary": "현실처럼 보이는 생성·변조 콘텐츠는 크리에이터가 업로드 때 AI 사용 설정으로 밝혀야 하고, 그러면 시청자에게 AI 생성·변조 표시가 붙는다. 비현실적 콘텐츠나 미용 필터·자막 생성·대본 초안 같은 사소한 도움은 밝히지 않아도 된다."
+            }
+          ],
+          "gate": "공개 표시"
+        },
+        {
+          "name": "표시",
+          "what": "시청자에게 AI 생성·변조 라벨",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Disclosing use of altered or synthetic content",
+              "url": "https://support.google.com/youtube/answer/14328491",
+              "publisher": "YouTube Help",
+              "summary": "현실처럼 보이는 생성·변조 콘텐츠는 크리에이터가 업로드 때 AI 사용 설정으로 밝혀야 하고, 그러면 시청자에게 AI 생성·변조 표시가 붙는다. 비현실적 콘텐츠나 미용 필터·자막 생성·대본 초안 같은 사소한 도움은 밝히지 않아도 된다."
+            }
+          ]
+        }
+      ],
+      "people": "크리에이터가 밝히고, 플랫폼은 라벨을 붙인다."
+    }
+  },
   "one_liner": "회사가 고르지 않은 카탈로그 위에서 성과의 정의부터 다시 세운 회사",
   "business_model": "광고가 중심이다. YouTube 광고 매출은 2025년 **403.67억 달러**(2024년 361.47억, 2023년 315.10억)로, Alphabet 총매출 4,028.36억 달러의 일부다. 구독(YouTube Premium·Music·TV)은 10-K 에서 **'Google subscriptions, platforms, and devices'(2025년 480.30억 달러)** 안에 Google One·Play·기기와 함께 묶여 있어 **YouTube 몫만 따로 확인할 수 없다.**\n\nNetflix 와 같은 스트리밍이지만 **비용의 구조가 반대편에서 온다.** Netflix 는 자기가 만들거나 사 온 소수의 콘텐츠를 자기가 정한 품질로 인코딩하지만, YouTube 는 **누가 무엇을 어떤 품질로 올릴지 통제하지 못한다.** 그래서 이 회사의 기술은 '어떻게 잘 압축할까'보다 앞에서 시작한다 — **올라온 것이 무엇이고 얼마나 좋은 것인지부터 판정해야 한다.**\n\n**사내에서 같은 모양이 두 번씩 반복된다.** 첫째, **기계가 판정할 수 없는 것을 시스템 밖에 놓는다** — Content ID 는 맥락(교육적 사용·패러디)을 보지 않고 클립 길이와 비율로 근사한 뒤 나머지를 이의 제기 절차로 밀고, 추천은 모델 점수 위에 **사람이 만든 평가자 지침**을 얹어 경계선 콘텐츠를 강등한다. 둘째, **무엇을 성과라고 부를지부터 다시 정한다** — 화질은 참조 기반 계산식을 버리고 사람의 주관 점수(MOS)로 옮겼고, 추천은 클릭에서 시청 시간으로, 다시 **설문 4~5점만 세는 '가치 있는 시청 시간'**으로 옮겼다(옮길 때 조회수 20% 감소를 감수했다).\n\n**세 번째로, 미리 정할 수 없는 것은 미리 정하지 않는다.** 엣지 캐시를 선제적으로 채우지 않고 **로컬 수요가 채우게** 두는 선택이 그 예다 — 카탈로그가 올라온 것 전부라는 사정과 같은 방향이지만, **회사가 그 이유를 밝힌 적은 없다**(이 연결은 이 사이트의 해석).",
   "products": [
@@ -88,7 +208,60 @@
       ],
       "features": [
         "uvq-quality"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/youtube/uvq-training-framework.webp",
+          "caption": "**UVQ 학습 구조** — 내용 · 왜곡 · 압축을 따로 보는 세 네트워크를 합쳐 참조 없이 화질 점수(MOS)를 낸다",
+          "source": {
+            "title": "UVQ: Measuring YouTube's Perceptual Video Quality",
+            "url": "https://research.google/blog/uvq-measuring-youtubes-perceptual-video-quality/",
+            "publisher": "Google Research Blog · Yilin Wang(YouTube), Feng Yang(Google Research)",
+            "date": "2022-08-23",
+            "summary": "참조 영상이 없는 사용자 업로드(UGC)의 화질을 재는 UVQ 모델. ContentNet·DistortionNet·CompressionNet 세 서브넷을 라벨 없이 자기지도로 학습하고, AggregationNet 만 MOS 라벨로 맞춘다. 점수와 함께 패치 단위 진단을 낸다."
+          }
+        },
+        {
+          "src": "/reveng/img/youtube/uvq-compression-patch.webp",
+          "caption": "**패치 단위 진단** — 같은 영상도 순간마다 압축 정도가 달라 어느 구간이 나쁜지 짚는다",
+          "source": {
+            "title": "UVQ: Measuring YouTube's Perceptual Video Quality",
+            "url": "https://research.google/blog/uvq-measuring-youtubes-perceptual-video-quality/",
+            "publisher": "Google Research Blog · Yilin Wang(YouTube), Feng Yang(Google Research)",
+            "date": "2022-08-23",
+            "summary": "참조 영상이 없는 사용자 업로드(UGC)의 화질을 재는 UVQ 모델. ContentNet·DistortionNet·CompressionNet 세 서브넷을 라벨 없이 자기지도로 학습하고, AggregationNet 만 MOS 라벨로 맞춘다. 점수와 함께 패치 단위 진단을 낸다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "FFmpeg 로 업로드 영상을 360p · 720p · 1080p HLS 로 변환하는 작업 큐",
+          "오픈소스 UVQ 모델(또는 무참조 지표 BRISQUE)로 원본 화질 점수 매기기",
+          "점수가 낮은 원본은 고해상도 변환을 건너뛰기",
+          "변환 시간 · 용량 기록 대시보드"
+        ],
+        "needs": [
+          "FFmpeg",
+          "Python",
+          "Redis 큐",
+          "S3 호환 스토리지",
+          "UVQ(오픈소스)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버(네이버 TV·치지직)가 직접 영상을 받아 변환하고, 인벤 기사에는 네이버의 AI 인코딩 기술이 소개됐다. 원본 화질 점수로 고해상도 변환을 건너뛰는 방식까지 공개된 것은 아니다.",
+          "examples": [
+            "네이버",
+            "치지직"
+          ]
+        },
+        "decide": [
+          "어느 화질 점수 아래를 건너뛸지",
+          "GPU 인코딩(NVENC) 쓸지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "전송·재생",
@@ -178,7 +351,35 @@
       ],
       "features": [
         "ggc-edge"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 서버 하나 + CDN(Cloudflare 등) 앞단",
+          "HLS 세그먼트 캐시 헤더 설정",
+          "hls.js 로 ABR 재생",
+          "지역별 캐시 적중률 · 재버퍼링 로그 수집"
+        ],
+        "needs": [
+          "Nginx",
+          "HLS",
+          "hls.js",
+          "상용 CDN"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "치지직이 월드컵 생중계 동시 시청 300만을 넘겼고, KBS 글로벌 라이브 스트리밍 아키텍처 연구도 공개돼 있다. 국내 플랫폼의 CDN·ABR 내부 지표 공개는 드물다.",
+          "examples": [
+            "치지직",
+            "KBS"
+          ]
+        },
+        "decide": [
+          "세그먼트 길이",
+          "ISP 내 캐시는 작은 팀이 할 수 없다 — 상용 CDN 으로 대신"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "추천·발견",
@@ -254,7 +455,71 @@
       ],
       "features": [
         "watch-next-ranking"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/youtube/recs-homepage.webp",
+          "caption": "**홈 화면 추천** — 추천이 보이는 첫 자리",
+          "source": {
+            "title": "On YouTube's recommendation system",
+            "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+            "publisher": "YouTube Official Blog",
+            "date": "2021-09-15",
+            "summary": "추천이 무엇을 목표로 삼아 왔는지를 연도별로 짚고, 지표를 바꿀 때 옛 숫자가 얼마나 떨어졌는지까지 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/youtube/recs-up-next.webp",
+          "caption": "**다음 동영상** — 보는 영상 옆에 이어 볼 것을 놓는다",
+          "source": {
+            "title": "On YouTube's recommendation system",
+            "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+            "publisher": "YouTube Official Blog",
+            "date": "2021-09-15",
+            "summary": "추천이 무엇을 목표로 삼아 왔는지를 연도별로 짚고, 지표를 바꿀 때 옛 숫자가 얼마나 떨어졌는지까지 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/youtube/recs-history-controls.webp",
+          "caption": "**시청 기록 조절** — 사용자가 기록을 지우거나 멈춰 추천에 쓰이는 신호를 직접 고친다",
+          "source": {
+            "title": "On YouTube's recommendation system",
+            "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+            "publisher": "YouTube Official Blog",
+            "date": "2021-09-15",
+            "summary": "추천이 무엇을 목표로 삼아 왔는지를 연도별로 짚고, 지표를 바꿀 때 옛 숫자가 얼마나 떨어졌는지까지 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "시청 로그(사용자 · 영상 · 시청 시간) 수집",
+          "협조 필터링 · 인기순으로 후보 200개",
+          "시청 완료율을 목표로 한 GBDT 랭커",
+          "시청 후 1~5점 설문을 붙여 만족 신호 수집",
+          "오프라인 지표와 A/B 비교"
+        ],
+        "needs": [
+          "Python",
+          "LightGBM",
+          "implicit(ALS)",
+          "PostgreSQL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 클립이 숏폼 추천을 하고, 네이버 D2 '전 지면 사용자 행동을 학습하는 추천 모델 개발기'가 그 추천 쪽 사례다. 시청 후 만족도 설문을 신호로 쓰는지는 확인하지 못했다.",
+          "examples": [
+            "네이버 클립",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "클릭 · 시청 시간 · 만족 중 무엇을 목표로 할지",
+          "설문 응답 없는 시청을 어떻게 채울지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "저작권·콘텐츠 식별",
@@ -358,7 +623,72 @@
       ],
       "features": [
         "content-id"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/youtube/copyright-removals-by-tool.webp",
+          "caption": "**도구별 저작권 조치(2021 상반기)** — 대부분이 Content ID 자동 탐지에서 나온다",
+          "source": {
+            "title": "Access for all, a balanced ecosystem, and powerful tools",
+            "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+            "publisher": "YouTube Blog · The YouTube Team",
+            "date": "2021-12-06",
+            "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
+          }
+        },
+        {
+          "src": "/reveng/img/youtube/content-id-claims-total.webp",
+          "caption": "**Content ID 클레임 총수** 추이",
+          "source": {
+            "title": "Access for all, a balanced ecosystem, and powerful tools",
+            "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+            "publisher": "YouTube Blog · The YouTube Team",
+            "date": "2021-12-06",
+            "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
+          }
+        },
+        {
+          "src": "/reveng/img/youtube/content-id-claim-monetize.webp",
+          "caption": "**이의 제기 결과** — 분쟁의 다수가 업로더 쪽으로 해결된다",
+          "source": {
+            "title": "Access for all, a balanced ecosystem, and powerful tools",
+            "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+            "publisher": "YouTube Blog · The YouTube Team",
+            "date": "2021-12-06",
+            "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "권리자가 음원을 올리는 참조 DB",
+          "Chromaprint 로 오디오 지문 생성",
+          "업로드 음성 트랙을 잘라 지문 대조, 일치 구간 표시",
+          "권리자 정책(차단 · 수익 공유 · 추적) 선택 화면",
+          "업로더 이의 제기 · 30일 무응답 해제"
+        ],
+        "needs": [
+          "Chromaprint(AcoustID)",
+          "FFmpeg",
+          "PostgreSQL",
+          "웹 프레임워크"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "엔써즈(카카오 인수)가 동영상·음원 필터링 솔루션을 만들었고 한국음악저작권협회가 권리를 관리한다. 권리자가 차단·수익 공유·추적을 고르고 업로더가 이의를 거는 Content ID 같은 생태계는 국내 플랫폼에서 찾지 못했다.",
+          "examples": [
+            "엔써즈",
+            "한국음악저작권협회"
+          ]
+        },
+        "decide": [
+          "일치로 볼 최소 구간 길이",
+          "영상 지문까지 할지",
+          "권리자 자격 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -926,7 +1256,10 @@
             "name": "정책",
             "what": "차단 · 수익화 · 추적. **지역별로 다를 수 있다**"
           },
-          "이의 제기(dispute) · 항소(appeal) · 저작권 삭제 요청 · 저작권 경고(strike)",
+          {
+            "name": "이의 제기(dispute) · 항소(appeal) · 저작권 삭제 요청 · 저작권 경고(strike)",
+            "what": "클레임을 둘러싼 다툼과 삭제 · 경고 절차"
+          },
           {
             "name": "권리자 도구 3단",
             "what": "공개 웹폼 · Copyright Match Tool · Content ID"
@@ -2336,6 +2669,18 @@
       "publisher": "Alphabet Inc. · SEC EDGAR",
       "date": "2026-02 확인",
       "summary": "YouTube 광고 매출 2023년 315.10억 달러 → 2024년 361.47억 달러 → 2025년 403.67억 달러. Alphabet 총매출 2025년 4,028.36억 달러, 영업이익 1,290.39억 달러. 'Google subscriptions, platforms, and devices' 는 2025년 480.30억 달러이며 YouTube 구독뿐 아니라 Google One·Play·기기를 함께 담는다."
+    },
+    {
+      "title": "On YouTube's recommendation system",
+      "url": "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/",
+      "publisher": "YouTube Official Blog",
+      "summary": "추천이 채널 구독보다 더 많은 시청을 만든다고 적는다. 추천은 홈 화면과 다음 동영상 칸에 나오고 수십억 개 영상에서 사용자 관심에 맞춰 고른다. 클릭만 보면 낚시성 영상이 올라오는 문제가 있어 시청 시간과 만족도 신호를 더했고, 책임 있는 추천을 최우선으로 삼는다고 설명한다."
+    },
+    {
+      "title": "Disclosing use of altered or synthetic content",
+      "url": "https://support.google.com/youtube/answer/14328491",
+      "publisher": "YouTube Help",
+      "summary": "현실처럼 보이는 생성·변조 콘텐츠는 크리에이터가 업로드 때 AI 사용 설정으로 밝혀야 하고, 그러면 시청자에게 AI 생성·변조 표시가 붙는다. 비현실적 콘텐츠나 미용 필터·자막 생성·대본 초안 같은 사소한 도움은 밝히지 않아도 된다."
     }
   ],
   "domain": "youtube.com",
@@ -2478,6 +2823,118 @@
           "publisher": "YouTube Official Blog",
           "date": "2021-09-15",
           "summary": "추천이 무엇을 목표로 삼아 왔는지를 연도별로 짚고, 지표를 바꿀 때 옛 숫자가 얼마나 떨어졌는지까지 적었다."
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "name": "남이 올린 내 콘텐츠를 찾아 돈으로 바꾸는 Content ID",
+    "what": "업로드마다 권리자가 맡긴 오디오 · 영상 참조 파일과 자동 대조하고, 일치하면 지우는 대신 권리자가 고른 정책(차단 · 수익화 · 추적)을 구간 · 나라 단위로 건다. 누구의 것인지 판정해야 광고 매출을 누구와 나눌지 정해지므로, 사용자 업로드 위에 광고를 파는 YouTube 에서 돈에 가장 가까운 기술이다.",
+    "domain": "저작권·콘텐츠 식별",
+    "proof": [
+      {
+        "text": "2021년 상반기 Content ID 클레임 **7억 2,200만 건 이상** — YouTube 전체 저작권 조치의 **99% 이상**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Access for all, a balanced ecosystem, and powerful tools",
+            "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+            "publisher": "YouTube Blog · The YouTube Team",
+            "date": "2021-12-06",
+            "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
+          }
+        ]
+      },
+      {
+        "text": "3년간 크리에이터 · 아티스트 · 미디어 회사에 **300억 달러 이상**, 2020년 3월부터 음악 산업에 **40억 달러 이상** 지급 — 그중 **30% 이상이 사용자 제작 콘텐츠**에서 나왔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Access for all, a balanced ecosystem, and powerful tools",
+            "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+            "publisher": "YouTube Blog · The YouTube Team",
+            "date": "2021-12-06",
+            "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
+          }
+        ]
+      },
+      {
+        "text": "Content ID 수익화로 나온 광고 매출 규모 자체는 따로 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "권리자 참조 파일 DB",
+        "detail": "권리자가 오디오 · 영상 원본을 맡긴다 — 자격 있는 권리자만",
+        "domain": "저작권·콘텐츠 식별"
+      },
+      {
+        "name": "업로드 시점 자동 대조",
+        "detail": "신고를 기다리지 않고 모든 업로드를 스캔한다",
+        "domain": "저작권·콘텐츠 식별"
+      },
+      {
+        "name": "정책 엔진 — 차단 · 수익화 · 추적 × 지역",
+        "detail": "찾은 것을 지우지 않고 값을 매긴다",
+        "domain": "저작권·콘텐츠 식별"
+      },
+      {
+        "name": "구간 단위 클레임 + 업로더 자가 해결",
+        "detail": "일치한 부분만 음소거 · 잘라내기 · 음원 교체",
+        "domain": "저작권·콘텐츠 식별"
+      },
+      {
+        "name": "이의 제기 30일 · 항소 7일 워크플로",
+        "detail": "기계가 못 하는 판정을 권리자에게 돌려보낸다",
+        "domain": "저작권·콘텐츠 식별"
+      }
+    ],
+    "point": "**무단 사용을 지울 것에서 팔 것으로 바꿨다.** 대조 기술보다 그 뒤의 정책 · 분쟁 절차가 돈을 만든다."
+  },
+  "money_chain": [
+    {
+      "domain": "업로드·트랜스코딩",
+      "problem": "사용자가 올린 원본의 화질을 통제할 수 없고 트랜스코딩 양이 데이터센터 규모다",
+      "solution": "무참조 화질 모델 UVQ + 트랜스코딩 전용 가속기 VCU",
+      "change": "화질 판정 자동화 · 트랜스코딩 효율 20~33배(회사 측정)",
+      "revenue": "재생 원가 ↓ · 화질 ↑ → 시청 시간 → 광고 노출",
+      "stream": "광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "전송·재생",
+      "problem": "재생 끊김은 시청 이탈, 트래픽은 원가",
+      "solution": "ISP 안 GGC 엣지 노드 + 수요 기반 캐시필",
+      "change": "캐시 가능한 트래픽 70~90% 를 ISP 안에서 끝냄(회사 안내)",
+      "revenue": "전송비 ↓ · 끊김 ↓ → 광고 · 구독 유지",
+      "stream": "구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "추천·발견",
+      "problem": "올라온 것 전부가 카탈로그라 무엇을 보여 줄지가 곧 서비스",
+      "solution": "후보 생성 + 다목표 랭킹, 성과를 가치 있는 시청 시간으로 정의",
+      "change": "시청 시간 · 만족도 중심의 추천",
+      "revenue": "시청 시간 ↑ → 광고 노출 ↑",
+      "stream": "광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "저작권·콘텐츠 식별",
+      "problem": "남의 콘텐츠가 올라오면 광고 매출을 누구에게 줄지 정할 수 없다",
+      "solution": "Content ID 자동 대조 + 수익화 정책",
+      "change": "저작권 조치 99% 이상 자동화, 무단 사용이 권리자 수익원이 됨",
+      "revenue": "사용자 제작 영상에도 광고 → 권리자와 매출 분배",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Access for all, a balanced ecosystem, and powerful tools",
+          "url": "https://blog.youtube/news-and-events/access-all-balanced-ecosystem-and-powerful-tools/",
+          "publisher": "YouTube Blog · The YouTube Team",
+          "date": "2021-12-06",
+          "summary": "저작권 투명성 보고. 2021년 상반기 Content ID 클레임 7억 2,200만 건으로 전체 저작권 조치의 99% 이상. 이의 제기율 1% 미만이고 그중 60% 이상이 업로더에게 유리하게 해결됐다. 권리자 도구는 공개 웹폼 · Copyright Match Tool · Content ID 3단이다."
         }
       ]
     }

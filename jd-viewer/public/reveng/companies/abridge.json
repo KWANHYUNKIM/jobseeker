@@ -1,0 +1,1603 @@
+{
+  "slug": "abridge",
+  "name": "어브리지",
+  "name_en": "Abridge",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "abridge.com",
+  "one_liner": "진료실 대화를 듣고 진료 기록 초안을 쓰는 의료 AI — 음성 인식은 의학 용어 보상으로 직접 학습하고, 근거 없는 문장은 자체 판별 모델이 의사보다 먼저 고친다",
+  "business_model": "병원 · 의료 시스템에 진료 대화 기록(앰비언트 AI) 서비스를 판다. 앞서 본 ElevenLabs 가 목소리를 만든다면, Abridge 는 목소리를 '정확한 기록'으로 바꾸는 쪽이고, 의료라는 특성 때문에 받아쓰기와 환각 판별을 직접 만든다.\n\n**요금** — 회사가 공개한 요금표는 없다(병원별 계약). 의사 1 인당 구독이라는 외부 추정이 있지만 회사 자료로 확인하지 못했다.",
+  "products": [
+    "Abridge(앰비언트 진료 기록)",
+    "Linked Evidence",
+    "Abridge Assistant"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "의료 시스템 계약",
+      "how": "병원 · 의료 시스템과의 기업 계약. 공개 단가 없음.",
+      "amount": "비공개",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "AI Model Strategy at Abridge",
+          "url": "https://tech.abridge.com/ai-model-strategy",
+          "publisher": "Abridge Tech Blog",
+          "date": "2026-10-20",
+          "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "진료 한 건이 기록이 되기까지",
+    "question": "대화는 어떤 모델을 지나 의사 검토로 가나?",
+    "code": "flowchart LR\n  V[\"<b>진료실 대화</b>\"] --> ASR[\"<b>임상 음성 인식</b><br/>• Speech LLM\"]:::list\n  ASR --> G[\"<b>기록 생성</b><br/>• 프런티어 · 자체 조합\"]:::list\n  G --> J[\"<b>환각 판별 · 교정</b>\"]:::accent\n  J --> MD[\"<b>의사 검토</b>\"]\n  MD --> EHR[\"<b>EHR</b>\"]\n  LJ[\"<b>LLM 심판 감시</b>\"]:::quiet -.-> G"
+  },
+  "signature": {
+    "name": "근거 없는 문장을 지우는 자체 판별 모델",
+    "what": "AI 진료 기록의 가장 큰 걸림돌은 환각이다. 지지 정도 · 심각도로 나눈 기준과 5 만 개 넘는 예로 학습한 판별 모델로 근거 없는 주장을 97% 찾아 의사가 보기 전에 고친다 — 병원이 AI 기록을 믿게 만드는 장치다.",
+    "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+    "proof": [
+      {
+        "text": "근거 없는 주장 97% 탐지(GPT-4o 82%)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+            "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+            "publisher": "Abridge",
+            "date": "2025-08-19",
+            "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+          }
+        ]
+      },
+      {
+        "text": "음성 인식 신약 이름 오류 83% 감소",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Becoming the Benchmark for Healthcare AI",
+            "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+            "publisher": "Abridge",
+            "date": "",
+            "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+          }
+        ]
+      },
+      {
+        "text": "매출 · 단가는 회사가 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Speech LLM + GSPO",
+        "detail": "의학 용어 보상",
+        "domain": "의사와 환자의 대화를 정확히 받아 적는다 — 임상 음성 인식"
+      },
+      {
+        "name": "용어 힌트 + 미끼 학습",
+        "detail": "신약 60% → 94%",
+        "domain": "의사와 환자의 대화를 정확히 받아 적는다 — 임상 음성 인식"
+      },
+      {
+        "name": "LLM 심판 50 개 차원",
+        "detail": "의사 점수로 검증",
+        "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략"
+      },
+      {
+        "name": "프런티어 + 자체 모델 조합",
+        "detail": "고르는 건 회사",
+        "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략"
+      }
+    ],
+    "point": "= 의료에서는 '맞게 쓰는 것'보다 '틀린 것을 지우는 것'이 먼저 팔린다."
+  },
+  "money_chain": [
+    {
+      "domain": "의사와 환자의 대화를 정확히 받아 적는다 — 임상 음성 인식",
+      "problem": "범용 음성 인식은 신약 · 의학 용어를 놓친다",
+      "solution": "임상 Speech LLM + 의학 용어 보상 · 힌트",
+      "change": "신약 오류 83% 감소, 단어 오류율 24% 감소",
+      "revenue": "의사 수정 시간 감소 → 계약 확대",
+      "stream": "의료 시스템 계약",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+          "url": "https://tech.abridge.com/clinical-speech-recognition",
+          "publisher": "Abridge Tech Blog",
+          "date": "",
+          "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+        },
+        {
+          "title": "Becoming the Benchmark for Healthcare AI",
+          "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+          "publisher": "Abridge",
+          "date": "",
+          "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+        }
+      ]
+    },
+    {
+      "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+      "problem": "AI 기록의 환각이 도입을 막는다",
+      "solution": "자체 판별 · 교정 + LLM 심판 감시",
+      "change": "근거 없는 주장 97% 탐지",
+      "revenue": "병원 신뢰 → 도입 · 유지",
+      "stream": "의료 시스템 계약",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+          "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+          "publisher": "Abridge",
+          "date": "2025-08-19",
+          "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+        },
+        {
+          "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+          "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+          "publisher": "Abridge Tech Blog",
+          "date": "",
+          "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "의사와 환자의 대화를 정확히 받아 적는다 — 임상 음성 인식",
+      "why": "받아쓰기는 모든 후속 단계의 근거라 따로 경계를 둔다. 회사도 음성 인식을 자체 모델의 대표 사례로 따로 설명한다.",
+      "tech": [
+        {
+          "tech": "Speech LLM + LoRA + GSPO",
+          "solves": "의학 용어 정확도",
+          "limits": "LLM 본체만큼 추론 비용 — 인코더 고정 · LoRA 로 학습 비용을 줄였다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+              "url": "https://tech.abridge.com/clinical-speech-recognition",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "clinical-asr"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/abridge/asr-new-meds.png",
+          "caption": "**신약 이름 오류 83% 감소** — 새로 나온 약 이름을 맞게 받아 적은 예들",
+          "source": {
+            "title": "Becoming the Benchmark for Healthcare AI",
+            "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+            "publisher": "Abridge",
+            "date": "",
+            "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+          }
+        },
+        {
+          "src": "/reveng/img/abridge/asr-wer.png",
+          "caption": "**단어 오류율 24% 감소** — 생성된 기록 문장의 받아쓰기 교정 예",
+          "source": {
+            "title": "Becoming the Benchmark for Healthcare AI",
+            "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+            "publisher": "Abridge",
+            "date": "",
+            "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Whisper 같은 오픈 음성 모델로 시작해 의학 용어 사전으로 WER · 용어 놓침률 측정",
+          "의학 텍스트를 TTS 로 읽혀 합성 음성 데이터 만들기",
+          "LoRA 로 미세조정",
+          "추론 때 '이번 진료 예상 약 목록'을 프롬프트로 넣기"
+        ],
+        "needs": [
+          "Whisper 또는 Qwen-Audio",
+          "TTS",
+          "PEFT(LoRA)",
+          "의학 용어 사전(국내는 약학정보원 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "유비케어 '의사랑 AI'(진료 대화 STT → SOAP 노트 자동 작성)·미소정보기술 '닥터M'·서울성모병원 'CMC GenNote' 시범운영이 같은 일을 한다. 의학 용어 사전·합성 음성으로 미세조정한 과정을 공개한 국내 글은 보지 못했다.",
+          "examples": [
+            "의사랑 AI",
+            "미소정보기술 닥터M",
+            "서울성모병원 CMC GenNote"
+          ]
+        },
+        "decide": [
+          "어떤 진료과부터",
+          "개인정보 비식별 방식",
+          "용어 힌트를 어디서 가져올지(처방 이력 등)"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+      "why": "판별 · 교정 · 감시 · 모델 선택은 모두 '기록을 믿을 수 있게'라는 같은 목표의 부품이다. 회사가 평가 · 모델 전략을 한 연재로 설명해 묶었다.",
+      "tech": [
+        {
+          "tech": "자체 근거 판별 모델 + 자동 교정",
+          "solves": "근거 없는 주장 제거",
+          "limits": "애매한 추론은 남는다 — 의사 검토와 Linked Evidence 로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+              "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+              "publisher": "Abridge",
+              "date": "2025-08-19",
+              "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+            }
+          ]
+        },
+        {
+          "tech": "검증된 LLM 심판",
+          "solves": "대량 품질 감시",
+          "limits": "심판이 의사와 다를 수 있다 — 배포 전 일치 검증.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+              "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "hallucination-guardrail",
+        "llm-judges",
+        "model-strategy"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/abridge/claim-axes.png",
+          "caption": "**두 축 평가** — 주장의 지지 정도와, 근거가 없을 때의 심각도를 따로 본다",
+          "source": {
+            "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+            "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+            "publisher": "Abridge",
+            "date": "2025-08-19",
+            "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+          }
+        },
+        {
+          "src": "/reveng/img/abridge/self-correction.png",
+          "caption": "**자동 교정 예** — 환자가 나중에 정정한 약 이름(Prozac → Lexapro)을 이유와 함께 고친다",
+          "source": {
+            "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+            "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+            "publisher": "Abridge",
+            "date": "2025-08-19",
+            "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+          }
+        },
+        {
+          "src": "/reveng/img/abridge/linked-evidence.png",
+          "caption": "**Linked Evidence** — 기록 문장 옆에 근거가 된 대화 구간을 함께 보여 준다",
+          "source": {
+            "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+            "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+            "publisher": "Abridge",
+            "date": "2025-08-19",
+            "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기록 초안을 문장(주장) 단위로 쪼개기",
+          "각 주장에 대해 '대화에 근거가 있나 + 이유'를 판정하는 LLM 호출",
+          "근거 없음이면 수정 · 삭제 제안",
+          "문장마다 근거 대화 구간 링크",
+          "품질 차원 3 개에 LLM 심판 하나씩, 사람 점수 50 건과 비교"
+        ],
+        "needs": [
+          "LLM API",
+          "작은 판별 모델(나중에 미세조정)",
+          "라벨링 도구"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "의료 AI '에뜨왈(ETOILE)'이 의학 문헌·급여기준을 근거로 답한다고 내세우고, 법률 AI 블로그 lawmadi 가 RAG 환각 탐지 지표를 다뤘다. 진료 기록 문장마다 대화 근거를 판정·교정하는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "에뜨왈"
+          ]
+        },
+        "decide": [
+          "지지 정도 · 심각도 단계",
+          "자동 삭제와 표시만 할 경계",
+          "심판 검증 기준(일치율)"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "clinical-asr",
+      "name": "임상 음성 인식 — 범용 음성 API 가 놓치는 약 이름을 보상으로 가르친다",
+      "short": "임상 음성 인식",
+      "domain": "의사와 환자의 대화를 정확히 받아 적는다 — 임상 음성 인식",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "받아쓰기 오류는 그대로 진료 기록 오류가 된다. 새로 나온 약 이름 하나를 틀리면 기록 전체를 믿을 수 없다. 의사가 고칠 일이 줄어야 병원이 계약을 넓힌다.",
+        "metrics": [
+          {
+            "label": "신약 이름 오류",
+            "value": "차순위 상용 대비 83% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Becoming the Benchmark for Healthcare AI",
+                "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+                "publisher": "Abridge",
+                "date": "",
+                "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+              }
+            ]
+          },
+          {
+            "label": "단어 오류율",
+            "value": "임상 대화에서 24% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Becoming the Benchmark for Healthcare AI",
+                "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+                "publisher": "Abridge",
+                "date": "",
+                "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+              }
+            ]
+          },
+          {
+            "label": "신약 이름 인식(용어 힌트)",
+            "value": "60% → 94%(10 개 목록)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "범용 음성 모델을 보며",
+          "thought": "규모가 커도 드문 의학 용어를 자주 놓친다. 받아쓰기 정확도 전체보다 '의학 용어를 맞혔나'를 따로 재야 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "용어 힌트를 넣을 때",
+          "thought": "목록을 주면 모델이 말하지 않은 용어까지 적을 수 있다. 일부러 섞은 미끼 용어를 적으면 벌점을 줬다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Speech LLM",
+            "what": "오디오 인코더 → 투영 모듈 → LLM 본체."
+          },
+          {
+            "name": "의학 용어 사전",
+            "what": "보상 · 힌트에 쓰는 선별 의학 개념 목록."
+          },
+          {
+            "name": "용어 힌트 목록",
+            "what": "추론 때 넣는 5~30 개 용어(정답 + 미끼)."
+          }
+        ],
+        "invariants": [
+          "학습 데이터는 모두 비식별화한다.",
+          "WER 과 함께 의학 용어 놓침률(MTMR)을 잰다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "라이선스한 임상 대화 · 공개 음성 · 의학 텍스트 합성 음성으로 데이터 혼합",
+            "why": "드문 용어 범위."
+          },
+          {
+            "step": "오디오 인코더는 얼리고 LLM · 투영에 LoRA 로 SFT",
+            "why": "일반 음향 표현을 잊지 않게."
+          },
+          {
+            "step": "GSPO 강화학습 — 편집 거리 · 의학 용어 재현 보상, 반복 · 길이 벌점, SFT 기준 KL 벌점",
+            "why": "정밀도."
+          },
+          {
+            "step": "학습 발화의 약 75% 에 용어 힌트(정답 + 미끼)를 넣어 힌트 활용을 배우게",
+            "why": "신약 대응."
+          },
+          {
+            "step": "WER · MTMR 로 상용 · 오픈 모델과 비교",
+            "why": "의학 용어 기준 평가."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "구조는?",
+            "chosen": "Speech LLM(인코더 + 투영 + LLM)",
+            "alternatives": [
+              "CTC · RNN-T 같은 기존 ASR",
+              "상용 음성 API"
+            ],
+            "tradeoff": "LLM 본체만큼 추론 비용이 크다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 학습하나?",
+            "chosen": "LoRA — 인코더는 고정",
+            "alternatives": [
+              "전체 미세조정"
+            ],
+            "tradeoff": "인코더의 음향 표현 자체는 개선하지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "question": "드문 용어 데이터는?",
+            "chosen": "의학 텍스트를 음성 합성해 추가",
+            "alternatives": [
+              "실제 녹음만"
+            ],
+            "tradeoff": "합성 음성과 실제 진료실 소리의 차이.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "question": "보상은?",
+            "chosen": "편집 거리 + 의학 용어 재현 + 반복 · 길이 벌점 + KL",
+            "alternatives": [
+              "WER 하나"
+            ],
+            "tradeoff": "보상 조합을 조율해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "question": "신약은?",
+            "chosen": "추론 때 용어 힌트, 학습 때 미끼 섞기",
+            "alternatives": [
+              "사전에 계속 추가해 재학습"
+            ],
+            "tradeoff": "힌트가 많으면 희석된다(30 개에서 86%).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "question": "평가 지표는?",
+            "chosen": "WER + 의학 용어 놓침률",
+            "alternatives": [
+              "WER 만"
+            ],
+            "tradeoff": "용어 사전을 계속 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Speech LLM + LoRA",
+            "role": "임상 받아쓰기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          },
+          {
+            "tech": "GSPO",
+            "role": "강화학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+                "url": "https://tech.abridge.com/clinical-speech-recognition",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+              }
+            ]
+          }
+        ]
+      },
+      "research": {
+        "papers": [
+          {
+            "title": "Group Sequence Policy Optimization",
+            "authors": "Zheng 외",
+            "year": "2025",
+            "venue": "arXiv 2507.18071",
+            "url": "https://arxiv.org/abs/2507.18071",
+            "takeaway": "Abridge 가 받아쓰기 강화학습에 쓴 방법 — 문장 단위 중요도 샘플링으로 분산을 줄인다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "connections": [
+        {
+          "to": "hallucination-guardrail",
+          "via": "받아쓴 대화",
+          "contract": "기록 생성 · 판별의 근거가 이 받아쓰기다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "학습 두 단계",
+          "question": "받아쓰기 모델은 어떻게 의학 용어를 배우나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>데이터</b><br/>• 임상 대화<br/>• 공개 음성<br/>• 합성 음성\"]:::list --> S[\"<b>SFT(LoRA)</b>\"]\n  S --> R[\"<b>GSPO</b><br/>• 의학 용어 보상<br/>• 미끼 벌점\"]:::list\n  R --> E[\"<b>WER · MTMR 평가</b>\"]\n  class R accent"
+        },
+        {
+          "title": "처음 보는 약 이름",
+          "question": "학습에 없던 신약은?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>신약 이름 발화</b>\"] --> B{\"용어 힌트 있나?\"}\n  B -->|\"없음\"| C[\"<b>60% 만 맞힘</b>\"]\n  B -->|\"10 개 목록\"| D[\"<b>94%</b>\"]:::accent\n  B -->|\"30 개 목록\"| E[\"<b>86% — 희석</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+          "url": "https://tech.abridge.com/clinical-speech-recognition",
+          "publisher": "Abridge Tech Blog",
+          "date": "",
+          "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+        },
+        {
+          "title": "Becoming the Benchmark for Healthcare AI",
+          "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+          "publisher": "Abridge",
+          "date": "",
+          "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+        }
+      ]
+    },
+    {
+      "key": "hallucination-guardrail",
+      "name": "환각 판별 · 교정 — 첫 초안의 근거 없는 주장을 의사가 보기 전에 고친다",
+      "short": "환각 판별 · 교정",
+      "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "진료 기록의 틀린 문장은 의료 사고 · 소송으로 이어질 수 있다. 병원이 AI 기록을 받아들이려면 '근거 없는 문장'을 체계적으로 없애야 하고, 그것을 숫자로 보여야 한다.",
+        "metrics": [
+          {
+            "label": "근거 없는 주장 탐지",
+            "value": "97%(GPT-4o 82%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "label": "판별 모델 학습 예",
+            "value": "5 만 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "label": "의사 검증",
+            "value": "1,000 시간 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "'환각'을 정의할 때",
+          "thought": "흑백으로 나누면 오해한다. 메트포르민 · HbA1c 얘기만 있는데 '당뇨'라고 쓴 것은 합리적 추론이다. 지지 정도와 심각도를 두 축으로 나눠야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "주장",
+            "what": "기록 속 사실 하나."
+          },
+          {
+            "name": "지지 정도",
+            "what": "직접 지지 · 정황상 합리적 · 정황상 의문 · 언급 없음 · 모순."
+          },
+          {
+            "name": "심각도",
+            "what": "중대 · 중간 · 최소."
+          },
+          {
+            "name": "Linked Evidence",
+            "what": "요약 문장마다 원본 대화 근거를 보여 주는 기능."
+          }
+        ],
+        "invariants": [
+          "모든 기록은 의사가 검토 · 수정한 뒤 EHR 에 들어간다.",
+          "판별 모델은 판단 이유를 함께 낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "받아쓴 대화 + EHR 맥락으로 첫 초안",
+            "why": "좋은 맥락."
+          },
+          {
+            "step": "자체 판별 모델이 주장마다 지지 정도를 판정하고 이유를 쓴다",
+            "why": "5 만 개 예로 학습."
+          },
+          {
+            "step": "교정 시스템이 이유를 보고 고치기 · 지우기 · 오경보 처리 중 고른다",
+            "why": "자동 수정."
+          },
+          {
+            "step": "의사가 Linked Evidence 로 근거를 보며 검토",
+            "why": "마지막 판단은 사람."
+          },
+          {
+            "step": "1 만 건 넘는 내부 벤치마크와 의사 검증으로 확인",
+            "why": "숫자로 증명."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "환각을 어떻게 정의하나?",
+            "chosen": "지지 정도 × 심각도 두 축",
+            "alternatives": [
+              "맞다 / 틀리다"
+            ],
+            "tradeoff": "판정 기준이 복잡해 라벨 비용이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "question": "판별을 누가?",
+            "chosen": "자체 과제 전용 모델",
+            "alternatives": [
+              "GPT-4o 같은 범용 모델"
+            ],
+            "tradeoff": "자체 학습 데이터 · 모델 유지.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "question": "찾으면?",
+            "chosen": "자동 교정(고치기 · 지우기 · 오경보)",
+            "alternatives": [
+              "표시만 하고 의사에게"
+            ],
+            "tradeoff": "교정이 의도를 바꿀 위험.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "question": "사람 검토는?",
+            "chosen": "의사 검토를 필수로 유지",
+            "alternatives": [
+              "자동만"
+            ],
+            "tradeoff": "의사 시간이 여전히 든다 — 근거 연결로 줄인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "question": "학습 데이터는?",
+            "chosen": "일반 환각 데이터 + 임상 사례",
+            "alternatives": [
+              "임상만"
+            ],
+            "tradeoff": "일반 데이터와 임상 기준의 차이.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "자체 근거 판별 모델",
+            "role": "주장별 지지 판정 + 이유",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          },
+          {
+            "tech": "자동 교정 시스템",
+            "role": "수정 · 삭제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+                "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+                "publisher": "Abridge",
+                "date": "2025-08-19",
+                "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "llm-judges",
+          "via": "품질 감시",
+          "contract": "배포 뒤에는 LLM 심판이 매일 품질을 잰다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "초안에서 최종안까지",
+          "question": "근거 없는 문장은 어디서 걸러지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>대화 + EHR</b>\"] --> D1[\"<b>첫 초안</b>\"]\n  D1 --> J[\"<b>판별 모델</b><br/>• 지지 정도<br/>• 이유\"]:::list\n  J --> C[\"<b>교정</b>\"]:::accent\n  C --> F[\"<b>최종 초안</b>\"]\n  F --> MD[\"<b>의사 검토</b><br/>• Linked Evidence\"]:::list"
+        },
+        {
+          "title": "판정 갈래",
+          "question": "근거 없는 주장을 찾으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>근거 없음 판정</b>\"] --> B{\"교정 시스템\"}\n  B -->|\"맥락과 다름\"| C[\"<b>수정</b>\"]\n  B -->|\"근거 전무\"| D[\"<b>삭제</b>\"]:::accent\n  B -->|\"이유가 약함\"| E[\"<b>오경보 처리</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+          "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+          "publisher": "Abridge",
+          "date": "2025-08-19",
+          "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+        }
+      ]
+    },
+    {
+      "key": "llm-judges",
+      "name": "LLM 심판 감시 — 매일 수천 건을 50 개 차원으로, 단 심판부터 검증",
+      "short": "LLM 심판",
+      "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델이 계속 바뀌는데 특정 진료과 · 병원에서만 품질이 떨어지면 계약이 흔들린다. 의사 검토는 느리고 비싸서, 의사와 판단이 일치하는 자동 심판이 필요했다.",
+        "metrics": [
+          {
+            "label": "감시 규모",
+            "value": "매일 수천 건, 품질 차원 50 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "LLM 심판을 도입할 때",
+          "thought": "사람에게 그럴듯한 지시를 줘도 LLM 심판은 전문가와 많이 다르게 판단할 수 있다. 배포 전 검증이 필수였다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "품질 차원",
+            "what": "예: 환자 말을 의사 말로 잘못 돌림, 장황함."
+          },
+          {
+            "name": "LLM 심판",
+            "what": "차원 하나를 채점하는 LLM 평가기."
+          },
+          {
+            "name": "의사 점수 셋",
+            "what": "심판 검증용 수백 건."
+          }
+        ],
+        "invariants": [
+          "심판은 의사 점수와 일치를 확인한 뒤에만 쓴다.",
+          "진료과 · 병원별로 나눠 본다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사내 의사와 품질 차원을 정의",
+            "why": "무엇이 좋은 기록인가."
+          },
+          {
+            "step": "차원마다 LLM 심판 하나",
+            "why": "단순하게."
+          },
+          {
+            "step": "의사가 채점한 수백 건과 일치도 검증",
+            "why": "믿을 수 있는지."
+          },
+          {
+            "step": "매일 운영 기록 수천 건 채점, 진료과 · 병원별로",
+            "why": "숨은 하락 발견."
+          },
+          {
+            "step": "사용자 피드백(수정 내역)을 독립 신호로 함께",
+            "why": "의사가 실제로 원하는 것."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "한 심판이 모든 차원을?",
+            "chosen": "차원마다 하나",
+            "alternatives": [
+              "하나의 종합 심판"
+            ],
+            "tradeoff": "심판 수만큼 관리 · 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          },
+          {
+            "question": "검증 없이 쓸까?",
+            "chosen": "의사 점수와 일치 확인 후",
+            "alternatives": [
+              "지시문만 믿고 바로"
+            ],
+            "tradeoff": "검증 셋을 만드는 의사 시간.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 나눠 보나?",
+            "chosen": "진료과 · 병원별",
+            "alternatives": [
+              "전체 평균"
+            ],
+            "tradeoff": "표본이 잘게 쪼개져 잡음.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          },
+          {
+            "question": "다른 신호는?",
+            "chosen": "사용자 피드백 · 수정 내역",
+            "alternatives": [
+              "심판만"
+            ],
+            "tradeoff": "피드백은 선택 편향이 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          },
+          {
+            "question": "기준은 누가?",
+            "chosen": "사내 의사와 함께",
+            "alternatives": [
+              "엔지니어"
+            ],
+            "tradeoff": "의사 인력 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LLM-as-judge",
+            "role": "품질 차원 채점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+                "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+                "publisher": "Abridge Tech Blog",
+                "date": "",
+                "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-strategy",
+          "via": "모델 교체 판정",
+          "contract": "새 모델이 품질을 떨어뜨리지 않는지 감시한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "심판 하나가 운영에 들기까지",
+          "question": "LLM 심판을 어떻게 믿나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>품질 차원 정의</b>\"] --> J[\"<b>LLM 심판</b>\"]\n  J --> V{\"의사 점수와 일치?\"}\n  V -->|\"예\"| M[\"<b>매일 수천 건 감시</b>\"]:::accent\n  V -->|\"아니오\"| R[\"<b>지시 수정</b>\"]\n  R --> J"
+        },
+        {
+          "title": "한 진료과만 나빠질 때",
+          "question": "평균은 괜찮은데 일부만 떨어지면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>전체 평균 정상</b>\"] --> B[\"<b>진료과 · 병원별 분해</b>\"]:::accent\n  B --> C[\"<b>특정 진료과 하락 발견</b>\"]\n  C --> D[\"<b>원인 조사 · 모델 조정</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+          "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+          "publisher": "Abridge Tech Blog",
+          "date": "",
+          "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+        }
+      ]
+    },
+    {
+      "key": "model-strategy",
+      "name": "모델 전략 — 프런티어 모델과 직접 다듬은 오픈 모델을 섞고, 고르는 건 회사 몫",
+      "short": "모델 전략",
+      "domain": "기록 한 줄도 근거 없이 쓰지 않는다 — 판별 · 교정 · 감시 · 모델 전략",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "의사는 어떤 모델이 뒤에 있는지 고민하고 싶지 않다. 그리고 의료 규모에서 큰 프런티어 모델만 쓰면 비싸서 널리 보급할 수 없다. 모델 선택을 회사가 맡아야 원가와 품질을 함께 쥔다.",
+        "metrics": []
+      },
+      "thinking": [
+        {
+          "at": "자체 모델을 만들기로 할 때",
+          "thought": "프런티어 모델은 뛰어나지만 임상 업무에 필요한 수준을 보장하지 않는다. 작은 차이도 의사의 추가 검토가 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "비용",
+          "thought": "큰 모델은 의료 규모에서 비싸다. 비용은 사업 제약이자 기능을 널리 퍼뜨리는 조건이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "업무별 모델 선택",
+            "what": "업무마다 프런티어 · 자체 · 조합 중 고름."
+          },
+          {
+            "name": "파트너 릴리스 공지",
+            "what": "시스템 동작을 바꾸는 모델 변경을 병원에 알림."
+          }
+        ],
+        "invariants": [
+          "의사가 모델을 고르게 하지 않는다.",
+          "동작을 바꾸는 변경은 파트너에게 알린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "업무마다 품질 · 신뢰도 · 지연 · 비용 · 맥락 요구를 정리",
+            "why": "최고의 모델은 없다."
+          },
+          {
+            "step": "프런티어 모델로 되는 곳은 프런티어",
+            "why": "빠른 시작."
+          },
+          {
+            "step": "성능 차이 · 지연 · 비용이 문제인 곳은 자체 모델(음성 인식 · 판별)",
+            "why": "특화."
+          },
+          {
+            "step": "여러 모델을 한 시스템으로 조합",
+            "why": "부품별 최적."
+          },
+          {
+            "step": "변경은 파트너 릴리스 공지로",
+            "why": "신뢰."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 누가 고르나?",
+            "chosen": "Abridge",
+            "alternatives": [
+              "의사 · 병원이 선택"
+            ],
+            "tradeoff": "선택권을 원하는 고객에게는 제약.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          },
+          {
+            "question": "프런티어만 쓸까?",
+            "chosen": "프런티어 + 직접 미세조정한 오픈 모델",
+            "alternatives": [
+              "프런티어만"
+            ],
+            "tradeoff": "학습 · 평가 인프라 유지.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          },
+          {
+            "question": "자체 모델은 어디에?",
+            "chosen": "성능 차이 · 효율 · 경제성이 걸린 곳",
+            "alternatives": [
+              "전부 자체"
+            ],
+            "tradeoff": "업무마다 판단이 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          },
+          {
+            "question": "변경은?",
+            "chosen": "파트너 릴리스 공지",
+            "alternatives": [
+              "조용히 교체"
+            ],
+            "tradeoff": "공지 운영 부담.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          },
+          {
+            "question": "큰 모델 비교 기준은?",
+            "chosen": "임상 결과 · 지연 예측 가능성",
+            "alternatives": [
+              "범용 벤치마크"
+            ],
+            "tradeoff": "자체 평가셋 구축 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "프런티어 모델 + 미세조정 오픈 모델",
+            "role": "업무별 조합",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "AI Model Strategy at Abridge",
+                "url": "https://tech.abridge.com/ai-model-strategy",
+                "publisher": "Abridge Tech Blog",
+                "date": "2026-10-20",
+                "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "clinical-asr",
+          "via": "자체 모델 사례",
+          "contract": "음성 인식이 자체 모델의 대표 사례다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "업무별 모델 고르기",
+          "question": "어느 업무에 어떤 모델을?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>업무</b>\"] --> Q{\"프런티어로 충분?\"}\n  Q -->|\"예\"| F[\"<b>프런티어 모델</b>\"]\n  Q -->|\"차이 · 지연 · 비용\"| O[\"<b>자체 미세조정 모델</b>\"]:::accent\n  F --> S[\"<b>조합 시스템</b>\"]\n  O --> S"
+        },
+        {
+          "title": "모델을 바꿀 때",
+          "question": "교체가 동작을 바꾸면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>모델 교체</b>\"] --> B[\"<b>LLM 심판 감시</b>\"]\n  B --> C{\"품질 하락?\"}\n  C -->|\"예\"| D[\"<b>되돌림 · 조정</b>\"]:::accent\n  C -->|\"아니오\"| E[\"<b>파트너 공지 후 유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "AI Model Strategy at Abridge",
+          "url": "https://tech.abridge.com/ai-model-strategy",
+          "publisher": "Abridge Tech Blog",
+          "date": "2026-10-20",
+          "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "프런티어 모델과 직접 미세조정한 오픈 모델을 섞는다 — 음성 인식(Speech LLM)과 환각 판별 모델은 자체, 어떤 모델을 쓸지는 의사가 아니라 회사가 고른다.",
+    "agent": {
+      "type": "앰비언트 진료 기록 시스템 — 받아쓰기 → 기록 생성 → 판별 · 교정 → 의사 검토",
+      "loop": "대화 녹음 → 임상 음성 인식 → 대화 + EHR 로 초안 → 주장별 근거 판별 → 자동 교정 → Linked Evidence 로 의사 검토",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+          "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+          "publisher": "Abridge",
+          "date": "2025-08-19",
+          "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+        },
+        {
+          "title": "AI Model Strategy at Abridge",
+          "url": "https://tech.abridge.com/ai-model-strategy",
+          "publisher": "Abridge Tech Blog",
+          "date": "2026-10-20",
+          "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "임상 Speech LLM",
+        "role": "받아쓰기",
+        "origin": "자체 후학습(사전학습 오디오 인코더 + LLM, LoRA SFT + GSPO)",
+        "kind": "tuned",
+        "provider": "Abridge",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+            "url": "https://tech.abridge.com/clinical-speech-recognition",
+            "publisher": "Abridge Tech Blog",
+            "date": "",
+            "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+          }
+        ]
+      },
+      {
+        "name": "근거 판별 모델",
+        "role": "주장별 지지 판정 · 이유",
+        "origin": "자체 학습(5 만 개 넘는 예)",
+        "kind": "own",
+        "provider": "Abridge",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+            "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+            "publisher": "Abridge",
+            "date": "2025-08-19",
+            "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+          }
+        ]
+      },
+      {
+        "name": "프런티어 모델",
+        "role": "기록 생성 등 일부 업무",
+        "origin": "외부 모델(공급사 비공개)",
+        "kind": "external",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI Model Strategy at Abridge",
+            "url": "https://tech.abridge.com/ai-model-strategy",
+            "publisher": "Abridge Tech Blog",
+            "date": "2026-10-20",
+            "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+          }
+        ]
+      },
+      {
+        "name": "LLM 심판",
+        "role": "품질 차원 채점",
+        "origin": "LLM 기반(모델 비공개)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+            "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+            "publisher": "Abridge Tech Blog",
+            "date": "",
+            "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오픈 음성 모델 + 의학 용어 사전으로 받아쓰기부터 재고 LoRA 로 다듬기",
+      "초안은 프런티어 LLM 으로, 주장별 근거 판정 단계를 꼭 넣기",
+      "의사 검토 화면에 근거 대화 링크",
+      "품질은 의사 점수로 검증한 LLM 심판으로 매일"
+    ],
+    "money": {
+      "unit": "의료 시스템 계약(비공개)",
+      "price": [
+        {
+          "text": "공개 요금표 없음 — 병원별 계약",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "Speech LLM 추론(진료 시간만큼 음성)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+              "url": "https://tech.abridge.com/clinical-speech-recognition",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+            }
+          ]
+        },
+        {
+          "text": "프런티어 모델 호출 — 큰 모델은 의료 규모에서 비싸다고 회사가 밝힘",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI Model Strategy at Abridge",
+              "url": "https://tech.abridge.com/ai-model-strategy",
+              "publisher": "Abridge Tech Blog",
+              "date": "2026-10-20",
+              "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+            }
+          ]
+        },
+        {
+          "text": "의사 라벨 · 검증(1,000 시간 이상)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+              "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+              "publisher": "Abridge",
+              "date": "2025-08-19",
+              "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+            }
+          ]
+        }
+      ],
+      "margin": "진료 한 건마다 음성 인식 · 기록 생성 · 판별이 돈다. 큰 프런티어 모델만 쓰면 의료 규모에서 비싸 남지 않으므로, 반복되는 핵심 업무(받아쓰기 · 판별)를 직접 다듬은 작은 모델로 옮겨 원가를 낮춘다고 회사가 밝혔다.",
+      "calc": [],
+      "build": [
+        "병원에는 의사 1 인당 또는 진료 건당으로 — 진료량이 원가를 정한다",
+        "반복 핵심 업무부터 자체 모델로 옮겨 건당 원가를 낮춘다",
+        "정확도 숫자(환각 탐지율 등)가 곧 영업 자료"
+      ]
+    },
+    "process": {
+      "summary": "사내 의사와 좋은 기록의 기준을 정하고 → 오프라인 평가 → 의사 점수로 검증한 LLM 심판으로 매일 감시하며 → 모델을 바꾸면 병원에 공지한다.",
+      "kind": "앱 + 자체 모델",
+      "steps": [
+        {
+          "name": "기준 정의",
+          "what": "의사와 품질 차원 50 개 이상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+              "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+            }
+          ]
+        },
+        {
+          "name": "심판 검증",
+          "what": "의사 점수 수백 건과 일치 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+              "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+            }
+          ],
+          "gate": "의사와 일치"
+        },
+        {
+          "name": "의사 검증",
+          "what": "판별 모델은 의사 1,000 시간 이상 검증",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+              "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+              "publisher": "Abridge",
+              "date": "2025-08-19",
+              "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+            }
+          ],
+          "gate": "의사 검증"
+        },
+        {
+          "name": "매일 감시",
+          "what": "진료과 · 병원별 수천 건",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+              "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+              "publisher": "Abridge Tech Blog",
+              "date": "",
+              "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+            }
+          ]
+        },
+        {
+          "name": "변경 공지",
+          "what": "동작을 바꾸는 모델 변경은 파트너 릴리스 공지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI Model Strategy at Abridge",
+              "url": "https://tech.abridge.com/ai-model-strategy",
+              "publisher": "Abridge Tech Blog",
+              "date": "2026-10-20",
+              "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+            }
+          ]
+        }
+      ],
+      "people": "의사가 기준을 만들고, 기계가 매일 재고, 사람이 마지막에 검토한다.",
+      "cadence": ""
+    }
+  },
+  "open_questions": [
+    "요금은 회사가 공개하지 않았다 — 의사 1 인당 월 구독이라는 외부 추정만 있다.",
+    "기록 생성에 쓰는 프런티어 모델의 공급사는 공개되지 않았다.",
+    "음성 인식 글의 게시일은 페이지에서 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "Building LLM-based Speech Recognition for Clinical Conversations",
+      "url": "https://tech.abridge.com/clinical-speech-recognition",
+      "publisher": "Abridge Tech Blog",
+      "date": "",
+      "summary": "오디오 인코더 → 투영 → LLM 구조의 임상 음성 인식. 라이선스 임상 대화 · 공개 음성 · 의학 용어 합성 음성으로 LoRA SFT 후 GSPO 강화학습(편집 거리 · 의학 용어 재현 보상). 용어 목록 힌트로 신약 이름 인식 60% → 94%."
+    },
+    {
+      "title": "AI Model Strategy at Abridge",
+      "url": "https://tech.abridge.com/ai-model-strategy",
+      "publisher": "Abridge Tech Blog",
+      "date": "2026-10-20",
+      "summary": "프런티어 모델과 직접 미세조정한 오픈소스 모델을 함께 쓴다. 자체 모델을 만드는 이유는 성능 차이 · 효율(지연 · 예측 가능성) · 경제성. 모델 선택은 의사가 아니라 Abridge 의 책임."
+    },
+    {
+      "title": "The Science of Confabulation Elimination (Whitepaper Part II)",
+      "url": "https://www.abridge.com/whitepapers/science-confabulation-hallucination-elimination",
+      "publisher": "Abridge",
+      "date": "2025-08-19",
+      "summary": "기록의 모든 주장을 대화 · EHR 근거로 — 5 만 개 넘는 예로 학습한 자체 판별 모델이 근거 없는 주장을 찾고, 다른 시스템이 고치거나 지운다. 지어낸 내용 97% 탐지(GPT-4o 82%). 의사 검증 1,000 시간 이상."
+    },
+    {
+      "title": "Becoming the Benchmark for Healthcare AI",
+      "url": "https://www.abridge.com/blog/becoming-the-benchmark-for-healthcare-ai",
+      "publisher": "Abridge",
+      "date": "",
+      "summary": "차순위 상용 음성 인식 대비 — 신약 이름 오류 83% 감소, 임상 대화 단어 오류율 24% 감소, 억양 있는 영어 정확도 15% 향상."
+    },
+    {
+      "title": "Continual Monitoring of Note Quality At Scale: Validating and Using LLM Judges",
+      "url": "https://tech.abridge.com/continual-monitoring-validating-and-using-llm-judges",
+      "publisher": "Abridge Tech Blog",
+      "date": "",
+      "summary": "매일 수천 개 기록을 50 개 넘는 품질 차원으로 감시 — 차원마다 LLM 심판 하나, 배포 전에 의사 점수 수백 건과 일치하는지 검증."
+    }
+  ]
+}

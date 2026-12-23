@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "메시징",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "lycorp.co.jp",
   "one_liner": "일본에서 메신저·포털·결제를 한 회사가 쥐고 있다 — 그래서 합병 이전의 시스템 두 벌을 물려받았다",
   "business_model": "**메신저 LINE 과 포털 Yahoo! JAPAN, 결제 PayPay 를 한 회사가 함께 굴린다.** 앱 자체는 공짜로 열어 두고, 그 위에 광고와 커머스와 금융을 얹어 회수하는 구조다.\n\n매출은 세 부문으로 나뉜다(FY2026/03, 2026년 3월 31일 종료 · 백만 엔):\n**Commerce 857,897 · Media 734,545 · Strategic 445,775 · Others 10,235 · 조정 -12,086 → 연결 합계 2,036,366.**\n**가장 큰 부문이 광고가 아니라 커머스**라는 점이 이 회사를 다른 메신저 회사와 갈라놓는다.\n\n**그리고 이 회사의 기술적 성격은 합병에서 나온다.** LINE 과 Yahoo! JAPAN 이 각자 십수 년씩 키운 시스템을 물려받았기 때문에, 같은 일을 하는 물건이 **두 벌** 있다 — 하둡 클러스터도, 네임스페이스를 푸는 방식도, 권한을 거는 단위도 서로 다르다. 그래서 이 회사의 글은 '무엇을 새로 지었나'보다 **'서로 다른 역사를 가진 둘을 어떻게 잇는가'**를 자주 다룬다(이 관찰은 이 사이트의 해석이다).\n\n**세 도메인에 걸쳐 같은 모양이 반복된다.** 첫째, **옮기기 전에 선부터 긋는다** — 레이크는 인증·인가·격리·거버넌스를 전송보다 먼저 세웠고, Kafka 는 '헤더가 없으면 평문'이라는 규칙을 정한 뒤에야 1%부터 켰다. 둘째, **둘을 합치지 않고 나란히 둔 채 잇는다** — 경로 기반 영역과 테이블 기반 영역을 선으로 갈랐고, 키 회전 중에는 옛 키와 새 키를 함께 살렸으며, 안드로이드와 iOS 는 WebAuthn 으로 묶되 서버에 통일 로직을 남겨 두었다. 셋째, **완벽을 포기하고 확률로 좁힌다** — 공유 KEK 유출은 회전으로, 어테스테이션 우회는 빈도 이상 탐지로, 작은 파일은 주기적 병합으로 눌러 둘 뿐 근본 해결을 주장하지 않는다. 넷째, **엄격함이 공격자보다 정상 사용자를 먼저 자른다** — 인증서 검증을 규격대로 조였더니 걸린 것이 대부분 인코딩이 이상한 정상 기기였고, 그래서 기준을 상황별로 나눴다. (이 묶음은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
@@ -125,7 +125,70 @@
       ],
       "features": [
         "kafka-e2ee"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/ly-corporation/kafka-e2ee-message.webp",
+          "caption": "**전: 평문 메시지 → 후: 암호화 메시지** — 헤더에 KEK ID 와 암호화된 DEK 를 싣고 값만 암호문으로 바꾼다",
+          "source": {
+            "title": "1M messages per second: Applying E2EE to Apache Kafka in the LINE app",
+            "url": "https://techblog.lycorp.co.jp/en/applying-e2ee-to-apache-kafka-in-line-app",
+            "publisher": "LY Corporation Tech Blog",
+            "date": "2026-07-29",
+            "summary": "초당 100만 메시지가 흐르는 Kafka 토픽 하나에 종단간 암호화를 무중단으로 얹은 기록. 소비자마다 키를 주려다 헤더가 소비자 수만큼 불어나는 것을 보고 공유 KEK 로 물러선 이야기, 배치 단위 대신 레코드 단위를 고른 이유, 1%→10%→50%→100% 로 켠 롤아웃까지 대가를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/kafka-e2ee-roles.webp",
+          "caption": "**생산자 · 소비자 역할** — 생산자는 공개키로 DEK 를 잠그고, 인가받은 소비자만 KMS 에서 개인키를 받아 연다",
+          "source": {
+            "title": "1M messages per second: Applying E2EE to Apache Kafka in the LINE app",
+            "url": "https://techblog.lycorp.co.jp/en/applying-e2ee-to-apache-kafka-in-line-app",
+            "publisher": "LY Corporation Tech Blog",
+            "date": "2026-07-29",
+            "summary": "초당 100만 메시지가 흐르는 Kafka 토픽 하나에 종단간 암호화를 무중단으로 얹은 기록. 소비자마다 키를 주려다 헤더가 소비자 수만큼 불어나는 것을 보고 공유 KEK 로 물러선 이야기, 배치 단위 대신 레코드 단위를 고른 이유, 1%→10%→50%→100% 로 켠 롤아웃까지 대가를 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/kafka-key-rotation.webp",
+          "caption": "**무중단 키 교체** — 교체 전 · 중 · 후 세 단계로 새 KEK 를 섞어 넣는다",
+          "source": {
+            "title": "1M messages per second: Applying E2EE to Apache Kafka in the LINE app",
+            "url": "https://techblog.lycorp.co.jp/en/applying-e2ee-to-apache-kafka-in-line-app",
+            "publisher": "LY Corporation Tech Blog",
+            "date": "2026-07-29",
+            "summary": "초당 100만 메시지가 흐르는 Kafka 토픽 하나에 종단간 암호화를 무중단으로 얹은 기록. 소비자마다 키를 주려다 헤더가 소비자 수만큼 불어나는 것을 보고 공유 KEK 로 물러선 이야기, 배치 단위 대신 레코드 단위를 고른 이유, 1%→10%→50%→100% 로 켠 롤아웃까지 대가를 함께 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Kafka ProducerInterceptor 에서 레코드마다 DEK 생성 · AES-GCM 암호화",
+          "DEK 를 공개키(ECIES)로 감싸 헤더에 KEK ID 와 함께 싣기",
+          "소비자 Deserializer 에서 개인키로 DEK 를 풀고 복호화",
+          "개인키는 KMS(Vault 등)에서 인가된 소비자만 받기",
+          "KEK 교체 단계(새 키 배포 → 전환 → 옛 키 폐기)"
+        ],
+        "needs": [
+          "Apache Kafka (Java 클라이언트)",
+          "Tink 또는 BouncyCastle",
+          "HashiCorp Vault 또는 클라우드 KMS"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 Kafka 사례는 Amazon MSK SASL/SCRAM 인증 · 무중단 스키마 전환(삼성계정, AWS 한국 블로그)처럼 접근 제어와 운영 쪽이다. 레코드마다 DEK 를 만들어 감싸는 종단 간 암호화를 공개한 곳은 LINE 자체 글('초당 100만 건, LINE 앱에 Apache Kafka 종단 간 암호화 적용기') 말고는 찾지 못했다.",
+          "examples": [
+            "삼성계정"
+          ]
+        },
+        "decide": [
+          "DEK 를 레코드마다 만들지, 배치마다 재사용할지(성능)",
+          "여러 소비자 팀이 KEK 를 공유할지",
+          "키 교체 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "암호·기기 신뢰",
@@ -186,7 +249,37 @@
       ],
       "features": [
         "device-attestation"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Android Key Attestation · iOS App Attest 로 기기에서 증명 받기",
+          "서버에서 인증서 체인 · 앱 ID 검증",
+          "로그인 · 결제 같은 민감 요청에만 증명 요구",
+          "실패율 대시보드와 단계적 적용(국가 · 비율)"
+        ],
+        "needs": [
+          "Android Keystore",
+          "iOS DeviceCheck / App Attest",
+          "서버(Go · Kotlin 등)",
+          "FIDO2 WebAuthn 라이브러리 (선택)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에는 잉카인터넷 '엔프로텍트 앱가드', 스틸리언 같은 앱 위변조 방지 솔루션이 금융앱에 널리 들어가 있다. 다만 이들은 앱 안쪽 보호(난독화 · 위변조 탐지)가 중심이라, Key Attestation · App Attest 증명을 서버가 검증하고 민감 요청에만 단계적으로 요구하는 구조와는 다르다.",
+          "examples": [
+            "잉카인터넷 엔프로텍트 앱가드",
+            "스틸리언"
+          ]
+        },
+        "decide": [
+          "증명 실패 기기를 막을지, 추가 확인만 할지",
+          "루팅 · 탈옥 판정 기준",
+          "PQC 하이브리드는 메시지 E2EE 를 만들 때만 고려"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 레이크 통합",
@@ -255,7 +348,83 @@
       ],
       "features": [
         "hdfs-bridge"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/ly-corporation/hdfs-two-histories.webp",
+          "caption": "**구 LINE 대 구 Yahoo! JAPAN 하둡** — 클라이언트 쪽 ViewFS 와 서버 쪽 DFS Router",
+          "source": {
+            "title": "Connecting 1EB+ HDFS clusters with different histories: Challenges and design decisions",
+            "url": "https://techblog.lycorp.co.jp/en/techverse2026-184",
+            "publisher": "LY Corporation Tech Blog · Tech-Verse 2026",
+            "date": "2026",
+            "summary": "합병 전 LINE 과 Yahoo! JAPAN 이 각자 키운 하둡 클러스터를 잇는 이야기. 합치면 1EB 를 넘고, 한쪽은 ViewFS(클라이언트 쪽 네임스페이스)·테이블 단위 권한, 다른 쪽은 RBF(서버 쪽)·경로 단위 권한이라 네트워크를 잇는 것만으로는 안 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/hdfs-acl-models.webp",
+          "caption": "**권한 모델 차이** — 테이블 단위 역할 기반 대 HDFS 경로 단위 개인 기반",
+          "source": {
+            "title": "Connecting 1EB+ HDFS clusters with different histories: Challenges and design decisions",
+            "url": "https://techblog.lycorp.co.jp/en/techverse2026-184",
+            "publisher": "LY Corporation Tech Blog · Tech-Verse 2026",
+            "date": "2026",
+            "summary": "합병 전 LINE 과 Yahoo! JAPAN 이 각자 키운 하둡 클러스터를 잇는 이야기. 합치면 1EB 를 넘고, 한쪽은 ViewFS(클라이언트 쪽 네임스페이스)·테이블 단위 권한, 다른 쪽은 RBF(서버 쪽)·경로 단위 권한이라 네트워크를 잇는 것만으로는 안 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/hdfs-transfer-before.webp",
+          "caption": "**전: S3 경유 데이터 교환** — ETL → S3 → 교환 시스템 → S3 → ETL",
+          "source": {
+            "title": "Connecting 1EB+ HDFS clusters with different histories: Challenges and design decisions",
+            "url": "https://techblog.lycorp.co.jp/en/techverse2026-184",
+            "publisher": "LY Corporation Tech Blog · Tech-Verse 2026",
+            "date": "2026",
+            "summary": "합병 전 LINE 과 Yahoo! JAPAN 이 각자 키운 하둡 클러스터를 잇는 이야기. 합치면 1EB 를 넘고, 한쪽은 ViewFS(클라이언트 쪽 네임스페이스)·테이블 단위 권한, 다른 쪽은 RBF(서버 쪽)·경로 단위 권한이라 네트워크를 잇는 것만으로는 안 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/hdfs-distcp-after.webp",
+          "caption": "**후: DistCP 직접 복사** — 전용 큐 · NodeManager 로 인가된 잡만 상대 HDFS 에 닿게 한다",
+          "source": {
+            "title": "Connecting 1EB+ HDFS clusters with different histories: Challenges and design decisions",
+            "url": "https://techblog.lycorp.co.jp/en/techverse2026-184",
+            "publisher": "LY Corporation Tech Blog · Tech-Verse 2026",
+            "date": "2026",
+            "summary": "합병 전 LINE 과 Yahoo! JAPAN 이 각자 키운 하둡 클러스터를 잇는 이야기. 합치면 1EB 를 넘고, 한쪽은 ViewFS(클라이언트 쪽 네임스페이스)·테이블 단위 권한, 다른 쪽은 RBF(서버 쪽)·경로 단위 권한이라 네트워크를 잇는 것만으로는 안 됐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "두 클러스터 사이 Kerberos 교차 신뢰와 auth_to_local 매핑",
+          "교환 전용 YARN 큐 + 네트워크 ACL",
+          "DistCP 로 테이블 단위 복사",
+          "권한 매핑표(테이블 ↔ 경로)",
+          "분석은 Trino, 무거운 배치는 Spark"
+        ],
+        "needs": [
+          "Hadoop HDFS · YARN",
+          "Kerberos",
+          "DistCP",
+          "Trino",
+          "Spark"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 레이크하우스 제품(유엔넷 '타란툴라 레이크하우스')과 엔터프라이즈 하둡 운영(컴퓨터월드 특집)은 있다. 하지만 두 하둡 클러스터를 Kerberos 교차 신뢰로 잇고 테이블 단위로 옮기는 통합 사례는 공개된 글을 찾지 못했다.",
+          "examples": [
+            "유엔넷 타란툴라 레이크하우스"
+          ]
+        },
+        "decide": [
+          "두 권한 모델 중 무엇으로 맞출지 — 회사는 두 안을 견줬다",
+          "교환 대상 테이블 승인 절차",
+          "복사 대역폭 제한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고를 빨리 보여 주면 더 눌리는가",
@@ -279,7 +448,79 @@
       ],
       "features": [
         "prerender-ad-speed"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/ly-corporation/prerender-concept.webp",
+          "caption": "**사전 렌더링 개념** — 없으면 이동 뒤에 B 를 기다리고, 있으면 A 를 보는 동안 B 를 미리 그린다",
+          "source": {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/ad-render-flow.webp",
+          "caption": "**광고 그리기 흐름** — 페이지 이동 뒤 광고 요청 처리에만 500~2000 ms",
+          "source": {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/prerender-vs-prefetch-timeline.webp",
+          "caption": "**보통 · Prerender · 광고만 Prefetch 타임라인** — 절대 속도는 Prerender 가 빠르지만 광고만 앞당겨도 된다",
+          "source": {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        },
+        {
+          "src": "/reveng/img/ly-corporation/ad-timing-ctr.webp",
+          "caption": "**광고 표시 시점과 CTR** — 가운데 스위트 스폿에서 CTR 이 가장 높다",
+          "source": {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자주 눌리는 링크에 Speculation Rules(prefetch) 넣기",
+          "광고 칸 요청만 미리 보내는 버전 만들기",
+          "광고 칸별 노출 · 클릭 · CTR 수집",
+          "세 그룹(없음 · prerender · 광고 prefetch) A/B 테스트",
+          "Prerender 적중률과 서버 요청 증가량 같이 보기"
+        ],
+        "needs": [
+          "Speculation Rules API (Chrome)",
+          "광고 SDK 또는 Google Ad Manager",
+          "GA4 또는 자체 이벤트 수집",
+          "A/B 테스트 도구"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "'Speculation Rules', '프리렌더 웹 성능', '웹 로딩 속도 광고 성과'로 찾아봤지만 국내 사례는 Core Web Vitals 일반론(오픈애즈 글) 정도였다. 광고 칸 prefetch 로 CTR 을 A/B 테스트한 국내 공개 사례는 없었다."
+        },
+        "decide": [
+          "어떤 링크를 미리 볼지 — 적중률이 비용을 정한다",
+          "광고 노출을 언제 '봤다'로 셀지(사전 로드 노출 정책)",
+          "유의성 판정 기준과 테스트 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2166,6 +2407,20 @@
       "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
       "date": "2026-09-10",
       "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+    },
+    {
+      "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+      "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+      "publisher": "LINEヤフー",
+      "date": "2026-12-21",
+      "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+    },
+    {
+      "title": "LINEでAI機能を無料ユーザーの3倍使える！月額480円の「Agent i+ プラン」をLYPプレミアムで提供開始",
+      "url": "https://www.lycorp.co.jp/ja/news/release/021063/",
+      "publisher": "LINEヤフー",
+      "date": "2026-12-17",
+      "summary": "AI 에이전트 Agent i 를 무료판의 3배 쓰는 월 480엔(세금 포함) 요금제. 기능별 상한 대신 전체 사용량을 하나로 묶는 공통 기준을 들였다. Agent i 는 Yahoo! JAPAN 의 AI 어시스턴트와 LINE AI 를 합친 브랜드로 2026년 4월 20일부터 제공하며, 대화방에서 @Agent i 로 부르는 부탁 기능·답장 제안·일정 조율·이미지 생성 편집·대화방 분위기 분석 등을 낸다."
     }
   ],
   "eras": [
@@ -2251,5 +2506,265 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "광고 칸만 먼저 불러오는 Prefetch — Yahoo!ニュース 광고 클릭 약 1.4% 증가 (Speculation Rules API)",
+    "what": "사용자가 갈 법한 다음 페이지를 미리 그리거나(Prerender), 광고 요청의 일부만 미리 보내(Prefetch) 원래 늦게 뜨던 광고 칸을 빨리 보여 준다. 무엇이 클릭을 늘리고 무엇이 서버 용량만 먹는지를 A/B 테스트로 갈랐다. 성공 기준이 광고 클릭 자체라 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "광고를 빨리 보여 주면 더 눌리는가",
+    "proof": [
+      {
+        "text": "광고 **클릭 리프트 약 1.4%** — Prefetch 테스트와 Prerender 테스트 모두",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        ]
+      },
+      {
+        "text": "aboveAD(2) 의 **CTR 이 유의하게 올랐다**(리프트 2~3%) · Prerender 적중률 약 15% → 약 31%, 페이지 쪽 필요 용량은 **절반**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        ]
+      },
+      {
+        "text": "앞선 테스트에선 페이지 로드가 0.13초(6.9%) 빨라졌지만 **광고 매출 · PV 는 늘지 않았다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+            "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+            "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+            "date": "2026-09-10",
+            "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+          }
+        ]
+      },
+      {
+        "text": "광고 매출이 금액으로 얼마나 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Speculation Rules API 로 다음 페이지 Prerender",
+        "detail": "링크에 올리면 미리 렌더링 — 적중률(Hit Rate)이 낮으면 서버 용량만 먹는다",
+        "domain": "광고를 빨리 보여 주면 더 눌리는가"
+      },
+      {
+        "name": "페이지 대신 광고 요청만 Prefetch",
+        "detail": "광고 요청 처리(500~2000 ms)를 앞당겨 같은 클릭 효과를 싸게 얻는다",
+        "domain": "광고를 빨리 보여 주면 더 눌리는가"
+      },
+      {
+        "name": "광고 칸별로 따로 측정",
+        "detail": "aboveAD · belowAD, 이미지 · 동영상 광고마다 효과가 다르다",
+        "domain": "광고를 빨리 보여 주면 더 눌리는가"
+      },
+      {
+        "name": "표시 시점과 CTR 의 '스위트 스폿'을 A/B 로 찾음",
+        "detail": "너무 빨라도 늦어도 CTR 이 떨어진다",
+        "domain": "광고를 빨리 보여 주면 더 눌리는가"
+      }
+    ],
+    "point": "'빠르면 더 눌린다'를 믿지 않고 **광고 클릭으로 재고**, 같은 효과를 내는 **더 싼 수단(광고만 Prefetch)**을 골랐다."
+  },
+  "money_chain": [
+    {
+      "domain": "스트리밍 파이프라인",
+      "problem": "초당 100만 메시지 Kafka 토픽의 페이로드가 브로커 디스크에 평문으로 남는다",
+      "solution": "DEK-KEK 이중 키 E2EE 를 인터셉터로 배포",
+      "change": "생산자 · 소비자 코드 변경 없이 저장 데이터 암호화",
+      "revenue": "LINE 신뢰 유지 → 광고 · 커머스 기반",
+      "stream": "Media Business",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "암호·기기 신뢰",
+      "problem": "서버도 못 읽게 메시지를 지키고, 이 계정으로 말하는 기기가 진짜인지 가려야 한다",
+      "solution": "Letter Sealing · PQC 하이브리드 · TEE 기반 기기 어테스테이션",
+      "change": "iOS 성공률 100% 근접, 안드로이드 실패 10분의 1 (회사 발표)",
+      "revenue": "계정 탈취 ↓ → LINE 이용 · 결제 신뢰",
+      "stream": "Strategic Business",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 레이크 통합",
+      "problem": "합병 전 두 하둡(합계 1EB+)의 권한 모델이 달라 데이터를 못 섞는다",
+      "solution": "Kerberos 교차 신뢰 · 전용 큐 · DistCP · Trino + Spark",
+      "change": "데이터 교환이 S3 경유보다 간단 · 빠름, Spark CPU 효율 약 2.4배",
+      "revenue": "광고 · 커머스 분석 비용 ↓",
+      "stream": "Commerce Business",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "광고를 빨리 보여 주면 더 눌리는가",
+      "problem": "광고 칸이 페이지보다 늦게 떠 사용자가 보기 전에 떠난다",
+      "solution": "Speculation Rules Prerender · 광고만 Prefetch",
+      "change": "광고 클릭 약 1.4% 증가 · 페이지 쪽 필요 용량 절반 (회사 발표)",
+      "revenue": "광고 매출 ↑",
+      "stream": "Media Business",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Yahoo!ニュースの表示高速化で広告のクリックは増えるのか",
+          "url": "https://techblog.lycorp.co.jp/ja/20260910a",
+          "publisher": "LINEヤフー Tech Blog · 今宮 正輝",
+          "date": "2026-09-10",
+          "summary": "Speculation Rules API 의 사전 렌더링(Prerender)과 광고 선반입(Prefetch)으로 Yahoo!ニュース(PC)의 광고 표시를 빠르게 했을 때 CTR·클릭이 느는지 세 번의 A/B 테스트로 잰 기록. 첫 시험은 페이지가 0.13초 빨라졌지만 광고 지표는 그대로였고 서버 용량이 약 6배 필요했다. 대상을 좁히고 광고만 선반입하는 쪽으로 옮겨, 원래 느리던 광고에서만 클릭이 약 1.4% 늘었다. 광고 지표는 절대 속도가 아니라 페이지 대비 상대 속도를 따른다고 결론짓는다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 에이전트 Agent i 를 직접 꾸리되 뒤의 모델은 Google Gemini 와 OpenAI API 를 빌려 쓴다(정보 수집 기능 기준) — 외부 모델형.",
+    "agent": {
+      "type": "생활형 AI 에이전트 Agent i(LINE · Yahoo! JAPAN 통합)",
+      "loop": "관심 테마 팔로우 → 계약한 콘텐츠 파트너 기사와 웹 정보 수집 → 요약 · 정리 · 도해 → 매일 갱신 → 태스크 알림, 출처 표시",
+      "harness": "자체 서비스 위에 Gemini Enterprise Agent Platform 또는 OpenAI API",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+          "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+          "publisher": "LINEヤフー",
+          "date": "2026-12-21",
+          "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+        },
+        {
+          "title": "LINEでAI機能を無料ユーザーの3倍使える！月額480円の「Agent i+ プラン」をLYPプレミアムで提供開始",
+          "url": "https://www.lycorp.co.jp/ja/news/release/021063/",
+          "publisher": "LINEヤフー",
+          "date": "2026-12-17",
+          "summary": "AI 에이전트 Agent i 를 무료판의 3배 쓰는 월 480엔(세금 포함) 요금제. 기능별 상한 대신 전체 사용량을 하나로 묶는 공통 기준을 들였다. Agent i 는 Yahoo! JAPAN 의 AI 어시스턴트와 LINE AI 를 합친 브랜드로 2026년 4월 20일부터 제공하며, 대화방에서 @Agent i 로 부르는 부탁 기능·답장 제안·일정 조율·이미지 생성 편집·대화방 분위기 분석 등을 낸다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini(Gemini Enterprise Agent Platform)",
+        "role": "정보 수집 에이전트의 생성",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+            "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+            "publisher": "LINEヤフー",
+            "date": "2026-12-21",
+            "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI API 모델",
+        "role": "정보 수집 에이전트의 생성",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+            "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+            "publisher": "LINEヤフー",
+            "date": "2026-12-21",
+            "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+          }
+        ]
+      },
+      {
+        "name": "그 밖의 Agent i 기능 모델",
+        "role": "부탁 · 답장 제안 · 이미지 생성 편집 등",
+        "origin": "공개 안 됨(이번에 읽은 자료 기준)",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "메신저 대화방에서 부르는 에이전트와 포털의 AI 어시스턴트를 한 브랜드로 묶는다",
+      "콘텐츠 파트너와 생성 AI 이용 계약을 맺어 요약의 원문을 확보한다",
+      "기능별 상한 대신 전체 사용량 하나로 묶고 유료는 그 배수를 준다"
+    ],
+    "money": {
+      "unit": "월 구독(LYP 프리미엄 안 독립 요금제) — 통합 사용량",
+      "price": [
+        {
+          "text": "Agent i+ 플랜 월 480엔(세금 포함) — 무료판 사용량의 3배와 일부 회원 기능.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LINEでAI機能を無料ユーザーの3倍使える！月額480円の「Agent i+ プラン」をLYPプレミアムで提供開始",
+              "url": "https://www.lycorp.co.jp/ja/news/release/021063/",
+              "publisher": "LINEヤフー",
+              "date": "2026-12-17",
+              "summary": "AI 에이전트 Agent i 를 무료판의 3배 쓰는 월 480엔(세금 포함) 요금제. 기능별 상한 대신 전체 사용량을 하나로 묶는 공통 기준을 들였다. Agent i 는 Yahoo! JAPAN 의 AI 어시스턴트와 LINE AI 를 합친 브랜드로 2026년 4월 20일부터 제공하며, 대화방에서 @Agent i 로 부르는 부탁 기능·답장 제안·일정 조율·이미지 생성 편집·대화방 분위기 분석 등을 낸다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Google · OpenAI API 호출료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+              "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+              "publisher": "LINEヤフー",
+              "date": "2026-12-21",
+              "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+            }
+          ]
+        },
+        {
+          "text": "생성 AI 활용 계약을 맺은 콘텐츠 파트너",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent i、気になるテーマの最新情報をAIが整理して届ける「情報収集」エージェントを提供開始",
+              "url": "https://www.lycorp.co.jp/ja/news/release/021082/",
+              "publisher": "LINEヤフー",
+              "date": "2026-12-21",
+              "summary": "300개 넘는 테마에 대해 생성 AI 활용 계약을 맺은 콘텐츠 파트너의 기사와 웹 정보를 모아 배경·흐름·도해를 곁들인 콘텐츠로 만들어 매일 갱신하고 출처를 단다. 테마를 태스크에 등록하면 생성 때 알림을 준다. 이 기능은 Gemini Enterprise Agent Platform(옛 Vertex AI) 또는 OpenAI 의 API 를 쓴다고 밝힌다."
+            }
+          ]
+        }
+      ],
+      "margin": "무료판으로 넓게 쓰게 하고 많이 쓰는 사람에게서 API 원가를 월정액으로 회수한다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "480엔 × 12 = 연 5,760엔.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "LINEでAI機能を無料ユーザーの3倍使える！月額480円の「Agent i+ プラン」をLYPプレミアムで提供開始",
+              "url": "https://www.lycorp.co.jp/ja/news/release/021063/",
+              "publisher": "LINEヤフー",
+              "date": "2026-12-17",
+              "summary": "AI 에이전트 Agent i 를 무료판의 3배 쓰는 월 480엔(세금 포함) 요금제. 기능별 상한 대신 전체 사용량을 하나로 묶는 공통 기준을 들였다. Agent i 는 Yahoo! JAPAN 의 AI 어시스턴트와 LINE AI 를 합친 브랜드로 2026년 4월 20일부터 제공하며, 대화방에서 @Agent i 로 부르는 부탁 기능·답장 제안·일정 조율·이미지 생성 편집·대화방 분위기 분석 등을 낸다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "무료 사용량을 공통 단위로 정하고 유료는 그 배수로 판다"
+      ]
+    }
+  }
 }

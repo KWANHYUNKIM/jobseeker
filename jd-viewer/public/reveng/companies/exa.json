@@ -1,0 +1,2477 @@
+{
+  "slug": "exa",
+  "name": "엑사",
+  "name_en": "Exa",
+  "country": "US",
+  "category": "검색",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "exa.ai",
+  "one_liner": "사람이 아니라 AI 에이전트가 쓰는 검색 엔진 — 색인과 발췌 모델을 직접 만들고 요청 1,000 건당 $4 부터 판다",
+  "business_model": "Exa 는 AI 에이전트용 웹 검색을 API 로 판다. 자체 크롤러와 독립 색인을 갖고 있어서, 남의 검색 결과를 되파는 대신 자기 임베딩 모델로 찾고 자기 하이라이트 모델로 필요한 구절만 잘라 준다. 고객은 개인 비서 · AI 연구소 · 코딩 에이전트 · 영업 에이전트를 만드는 팀이고, 2026 년 10 월 기준 월 20 억 요청 · 20 만 팀 이상이 쓴다.\n\n앞서 본 Perplexity 가 사람에게 답을 파는 쪽이라면 Exa 는 그 답을 만드는 에이전트에게 재료를 파는 쪽이다. 그래서 돈은 화면 구독이 아니라 요청 수에서 나오고, 검색 한 번 위에 질의 확장 · 병렬 검색 · 합성을 얹은 Deep 과 Agent 가 더 비싼 단가를 만든다. 원가 쪽에서는 Chroma 같은 벡터 DB 회사와 달리 웹 전체 색인을 스스로 유지하고 다시 임베딩해야 한다는 점이 다르다.\n\n**요금** — Search 는 Lite · Instant 가 요청 1,000 건당 $4, Auto · Fast 가 $7 이고 결과 10 개까지 포함, 그 위로는 결과 1,000 개당 $1 다. Deep 은 $12~15/1k, Contents 는 페이지 1,000 개당 $1, Answer 는 $5/1k, Monitors 는 $2/1k 다. Agent 는 effort 를 정하면 건당 $0.012(minimal)~$1.00(xhigh), auto 는 ACU 당 $0.10 + 검색 1 회 $0.005 로 사용량 과금(기본 상한 $5)이다. Websets 는 ACU 당 $0.10 + 검색 1,000 회당 $5 다. 가입하면 매달 $10 크레딧(Lite 검색 2,500 회)이 다시 채워지고, ZDR · 50 QPS 가 필요하면 선불 크레딧 방식의 Growth, 대량이면 볼륨 할인과 후불 청구의 Enterprise 로 간다.",
+  "products": [
+    "Search API(Lite · Auto · Deep)",
+    "Contents · Highlights",
+    "Answer",
+    "Exa Agent",
+    "Websets",
+    "Monitors",
+    "Exa MCP 서버"
+  ],
+  "revenue_total": "연 환산 매출 1억 달러 돌파(2026 년 10 월 발표)",
+  "revenue_streams": [
+    {
+      "name": "검색 API 요청 요금",
+      "how": "Lite · Instant $4/1k 요청, Auto · Fast $7/1k(결과 10 개 포함, 초과 결과 $1/1k), Contents $1/1k 페이지, Monitors $2/1k. 선불 크레딧에서 차감.",
+      "amount": "요청 1,000 건 $4~7",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://exa.ai/pricing",
+          "publisher": "Exa 문서",
+          "date": "",
+          "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+        },
+        {
+          "title": "Introducing Exa 3.0",
+          "url": "https://exa.ai/blog/exa-3",
+          "publisher": "Exa 블로그",
+          "date": "2026-10",
+          "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+        }
+      ]
+    },
+    {
+      "name": "Deep · Answer · Agent 요금",
+      "how": "Deep $12~15/1k, Answer $5/1k, Agent effort 별 $0.012~$1.00/건 또는 $0.10/ACU + 검색 $0.005(auto 상한 $5, ultra $20).",
+      "amount": "Agent 1 건 $0.012~1.00",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://exa.ai/pricing",
+          "publisher": "Exa 문서",
+          "date": "",
+          "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+        },
+        {
+          "title": "Introducing Exa Agent",
+          "url": "https://exa.ai/blog/exa-agent",
+          "publisher": "Exa 블로그",
+          "date": "2026-06",
+          "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+        }
+      ]
+    },
+    {
+      "name": "Websets · 기업 계약",
+      "how": "Websets $0.10/ACU + 검색 $5/1k. Growth(ZDR · 50 QPS · DPA, 선불), Enterprise(최대 1,000 결과 · 맞춤 색인 · SLA, 볼륨 할인 · 후불).",
+      "amount": "ACU 1 개 $0.10",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://exa.ai/pricing",
+          "publisher": "Exa 문서",
+          "date": "",
+          "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "에이전트의 질문이 근거 달린 답이 되기까지",
+    "question": "Exa 는 어디서 찾고, 무엇을 잘라 주고, 어디서 돈을 받나?",
+    "code": "flowchart LR\n  CR[\"<b>자체 크롤러</b>\"] --> X[\"<b>exa-d</b><br/>• 본문 · 임베딩 열<br/>• Lance on S3\"]:::list\n  X --> C[\"<b>Canon 검색 그래프</b><br/>• 밀집 + 역색인<br/>• 재정렬\"]:::list\n  A[\"<b>고객 에이전트</b>\"] --> C\n  C --> H[\"<b>하이라이트 모델</b>\"]:::accent\n  H -->|\"$4~7/1k\"| A\n  A --> DA[\"<b>Deep · Agent</b><br/>• 병렬 하위 에이전트\"]:::list\n  DA -->|\"반복 호출\"| C\n  DA -->|\"$12~15/1k · 건당\"| A"
+  },
+  "signature": {
+    "name": "하이라이트 — 페이지 대신 꼭 필요한 토큰만 돌려준다",
+    "what": "에이전트 검색에서 돈이 새는 곳은 검색이 아니라 그 결과를 읽는 LLM 토큰이다. Exa 는 질의마다 자체 모델로 필요한 구절만 잘라 주고, 결과 묶음 전체에서 토큰을 나누는 Dynamic Highlights 로 본문 대비 95% 를 덜어냈다. 고객의 LLM 비용을 줄여 주는 동시에 자사 Deep · Agent 의 원가와 지연도 같은 모델로 낮춘다.",
+    "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색",
+    "proof": [
+      {
+        "text": "SimpleQA 에서 하이라이트 500 자가 본문 8000 자와 같은 정확도, 토큰 16 배 절감",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Exa Highlights: Quality, Token-Efficient Search",
+            "url": "https://exa.ai/blog/highlights-for-agents",
+            "publisher": "Exa 블로그",
+            "date": "2026-04",
+            "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+          }
+        ]
+      },
+      {
+        "text": "Dynamic Highlights 로 에이전트 토큰 30% 절감, 품질 평균 +2.1%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Dynamic Highlights",
+            "url": "https://exa.ai/blog/dynamic-highlights",
+            "publisher": "Exa 블로그",
+            "date": "2026-08",
+            "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+          }
+        ]
+      },
+      {
+        "text": "Answer · Deep · Websets 가 모두 원문 대신 하이라이트를 읽는다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Exa Highlights: Quality, Token-Efficient Search",
+            "url": "https://exa.ai/blog/highlights-for-agents",
+            "publisher": "Exa 블로그",
+            "date": "2026-04",
+            "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+          }
+        ]
+      },
+      {
+        "text": "하이라이트가 매출이나 고객 수에 준 효과는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "자체 임베딩 모델 + 독립 색인",
+        "detail": "Exa 3.0 · 3.1 임베딩, 2 조 URL 추적",
+        "domain": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인"
+      },
+      {
+        "name": "검색 DAG 오케스트레이터",
+        "detail": "Canon — 병렬 · 취소 · 추적",
+        "domain": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인"
+      },
+      {
+        "name": "결과 묶음 단위 토큰 배분",
+        "detail": "Dynamic Highlights, 한 번의 순전파",
+        "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색"
+      },
+      {
+        "name": "판별형 하이라이트 평가",
+        "detail": "WebCode — 발췌에 답이 있나를 판정",
+        "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색"
+      }
+    ],
+    "point": "= 검색의 상품은 링크가 아니라 에이전트가 읽을 토큰이다."
+  },
+  "money_chain": [
+    {
+      "domain": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인",
+      "problem": "웹 색인은 계속 바뀌고, 새 임베딩 모델을 낼 때마다 수십억 행을 다시 계산해야 한다",
+      "solution": "exa-d 로 바뀐 열만 계산하고 Canon 으로 검색 경로를 그래프로 고정",
+      "change": "모델 개선이 추가 요금 없이 모든 고객에게 바로 들어간다(3.0 · 3.1)",
+      "revenue": "같은 단가에서 요청 수 ↑",
+      "stream": "검색 API 요청 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "exa-d: Data Framework to Process the Web",
+          "url": "https://exa.ai/blog/exa-d",
+          "publisher": "Exa 블로그",
+          "date": "2026-01-13",
+          "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+        },
+        {
+          "title": "Composing a Search Engine",
+          "url": "https://exa.ai/blog/composing-a-search-engine",
+          "publisher": "Exa 블로그",
+          "date": "2026-04-17",
+          "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+        },
+        {
+          "title": "Introducing Exa 3.1",
+          "url": "https://exa.ai/blog/exa-3-1",
+          "publisher": "Exa 블로그",
+          "date": "2026-12",
+          "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+        }
+      ]
+    },
+    {
+      "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색",
+      "problem": "에이전트가 받은 본문이 문맥 창과 LLM 비용을 잡아먹는다",
+      "solution": "질의별 하이라이트와 그것을 읽는 Deep · Agent",
+      "change": "고객 토큰 비용 ↓, 자사 에이전트 원가 · 지연 ↓",
+      "revenue": "검색 건보다 비싼 Deep · Agent 단가",
+      "stream": "Deep · Answer · Agent 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Exa Highlights: Quality, Token-Efficient Search",
+          "url": "https://exa.ai/blog/highlights-for-agents",
+          "publisher": "Exa 블로그",
+          "date": "2026-04",
+          "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+        },
+        {
+          "title": "Dynamic Highlights",
+          "url": "https://exa.ai/blog/dynamic-highlights",
+          "publisher": "Exa 블로그",
+          "date": "2026-08",
+          "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+        },
+        {
+          "title": "Introducing Exa Agent",
+          "url": "https://exa.ai/blog/exa-agent",
+          "publisher": "Exa 블로그",
+          "date": "2026-06",
+          "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인",
+      "why": "색인 데이터 처리(exa-d)와 질의 처리(Canon)는 쓰는 시점이 다르지만 같은 색인의 앞뒤다. 모델을 바꾸면 exa-d 가 색인 전체를 다시 채워야 Canon 이 새 판을 쓰므로 한 경계로 둔다. 크롤러는 공개 자료가 거의 없어 따로 떼지 않았다.",
+      "tech": [
+        {
+          "tech": "Lance on S3 조각 단위 열 패치",
+          "solves": "열 하나를 바꿀 때 나머지 열을 다시 쓰지 않는다 — 색인 전체 재임베딩을 감당",
+          "limits": "매니페스트 커밋 경쟁이 생겨 rebase 해야 하고, 조각보다 잘게는 못 고친다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "exa-d: Data Framework to Process the Web",
+              "url": "https://exa.ai/blog/exa-d",
+              "publisher": "Exa 블로그",
+              "date": "2026-01-13",
+              "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+            }
+          ]
+        },
+        {
+          "tech": "Ray Data 파이프라인 + Ray Actor",
+          "solves": "CPU 토큰화 · GPU 임베딩 · 네트워크를 동시에 돌려 GPU 를 놀리지 않는다",
+          "limits": "조각 완성도로만 일을 거르므로, 무효가 된 값은 사람이 지정해 지워야 다시 계산된다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "exa-d: Data Framework to Process the Web",
+              "url": "https://exa.ai/blog/exa-d",
+              "publisher": "Exa 블로그",
+              "date": "2026-01-13",
+              "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+            }
+          ]
+        },
+        {
+          "tech": "Canon 끌어오기 런타임",
+          "solves": "병렬 · 경주 · 취소 · 메모이즈 · 추적을 노드 밖에서 처리",
+          "limits": "반복 · 이벤트 루프처럼 DAG 모양이 아닌 일은 담지 못한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Composing a Search Engine",
+              "url": "https://exa.ai/blog/composing-a-search-engine",
+              "publisher": "Exa 블로그",
+              "date": "2026-04-17",
+              "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "exa-d",
+        "canon"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/exa/canon-dropped-url.webp",
+          "caption": "**URL 하나가 빠지는 수많은 이유** — 경로 선택 · 대체 경로 · 필드 제거 · 시간 초과가 겹쳐 한 URL 이 결과에서 떨어지는 모습. Canon 이 추적으로 풀려는 문제",
+          "source": {
+            "title": "Composing a Search Engine",
+            "url": "https://exa.ai/blog/composing-a-search-engine",
+            "publisher": "Exa 블로그",
+            "date": "2026-04-17",
+            "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+          }
+        },
+        {
+          "src": "/reveng/img/exa/exa31-benchmarks.webp",
+          "caption": "**Exa 3.1 Lite 와 경쟁 검색의 비교표** — ATLAS · WebCode · FinSearchComp 등 7 개 평가. 같은 에이전트 하네스에서 공급자만 바꿔 쟀다",
+          "source": {
+            "title": "Introducing Exa 3.1",
+            "url": "https://exa.ai/blog/exa-3-1",
+            "publisher": "Exa 블로그",
+            "date": "2026-12",
+            "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Common Crawl 일부를 받아 본문만 추출해 Parquet 이나 Lance 로 저장",
+          "본문 열 → 임베딩 열을 선언하고 빠진 행만 계산하는 작은 배치 작업",
+          "pgvector 나 LanceDB 로 밀집 검색, Postgres 전문 검색으로 역색인",
+          "두 결과를 RRF 로 섞는 검색 API(노드를 함수로 나누고 요청마다 추적 로그)",
+          "모델을 바꿨을 때 전체 재임베딩이 한 명령으로 끝나는지 확인"
+        ],
+        "needs": [
+          "LanceDB 또는 pgvector",
+          "sentence-transformers",
+          "Ray(선택)",
+          "FastAPI",
+          "Common Crawl"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 검색 API 처럼 검색 결과를 API 로 주는 곳은 있지만, 자체 색인을 에이전트용 임베딩 검색으로 팔고 발췌까지 돌려주는 공개 사례는 이번에 찾지 못했다.",
+          "examples": [
+            "네이버 검색 API"
+          ]
+        },
+        "decide": [
+          "어느 범위의 웹을 담을지(도메인 · 언어)",
+          "재크롤 주기",
+          "임베딩 모델과 교체 기준",
+          "조각 크기"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색",
+      "why": "하이라이트와 Deep · Agent 는 '에이전트가 무엇을 읽나'라는 한 문제의 두 층이다. 하이라이트가 에이전트 루프의 읽기 재료이고, 회사도 둘을 같은 토큰 절감 이야기로 묶어 발표하므로 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "자체 하이라이트 · Dynamic Highlights 모델",
+          "solves": "요청마다 100ms 안에 질의 관련 토큰만 골라 토큰 95% 절감",
+          "limits": "놓친 구절은 에이전트도 못 보고, 그러면 검색을 더 해 절감분을 잃는다 — 판별형 평가로 품질 기준을 건다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Exa Highlights: Quality, Token-Efficient Search",
+              "url": "https://exa.ai/blog/highlights-for-agents",
+              "publisher": "Exa 블로그",
+              "date": "2026-04",
+              "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+            },
+            {
+              "title": "Dynamic Highlights",
+              "url": "https://exa.ai/blog/dynamic-highlights",
+              "publisher": "Exa 블로그",
+              "date": "2026-08",
+              "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+            },
+            {
+              "title": "WebCode: Search Evals for Coding Agents",
+              "url": "https://exa.ai/blog/webcode",
+              "publisher": "Exa 블로그",
+              "date": "2026-03-23",
+              "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+            }
+          ]
+        },
+        {
+          "tech": "병렬 검색 에이전트 + 구조화 출력",
+          "solves": "질의 확장 · 병렬 검색 · 필드별 근거를 API 한 번에",
+          "limits": "스키마는 속성 10 개 · 2 단 중첩까지이고, 쓰는 LLM 은 공개하지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Exa Deep: An Agent for Every Search",
+              "url": "https://exa.ai/blog/exa-deep",
+              "publisher": "Exa 블로그",
+              "date": "2026-03",
+              "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+            },
+            {
+              "title": "Introducing Exa Agent",
+              "url": "https://exa.ai/blog/exa-agent",
+              "publisher": "Exa 블로그",
+              "date": "2026-06",
+              "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "highlights",
+        "deep-agent"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/exa/highlights-simpleqa.webp",
+          "caption": "**SimpleQA 정확도와 글자 수** — 하이라이트는 500 자에서 이미 90%, 잘라 낸 본문은 8000 자가 돼야 비슷해진다",
+          "source": {
+            "title": "Exa Highlights: Quality, Token-Efficient Search",
+            "url": "https://exa.ai/blog/highlights-for-agents",
+            "publisher": "Exa 블로그",
+            "date": "2026-04",
+            "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+          }
+        },
+        {
+          "src": "/reveng/img/exa/highlights-coding.webp",
+          "caption": "**긴 기술 문서에서의 차이** — 500 자 예산에서 하이라이트 60%, 잘라 낸 본문 6%",
+          "source": {
+            "title": "Exa Highlights: Quality, Token-Efficient Search",
+            "url": "https://exa.ai/blog/highlights-for-agents",
+            "publisher": "Exa 블로그",
+            "date": "2026-04",
+            "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+          }
+        },
+        {
+          "src": "/reveng/img/exa/dynamic-comparison.webp",
+          "caption": "**표준 하이라이트와 Dynamic Highlights** — 문서마다 따로 발췌하던 것을, 문서를 한데 모아 관련도에 따라 길이를 달리 나눈다",
+          "source": {
+            "title": "Dynamic Highlights",
+            "url": "https://exa.ai/blog/dynamic-highlights",
+            "publisher": "Exa 블로그",
+            "date": "2026-08",
+            "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/exa/dynamic-single-turn.webp",
+          "caption": "**단일 검색 평가** — 같은 과제에서 Dynamic 쪽이 더 적은 토큰으로 더 높은 점수(평균 66.7 → 70.5)",
+          "source": {
+            "title": "Dynamic Highlights",
+            "url": "https://exa.ai/blog/dynamic-highlights",
+            "publisher": "Exa 블로그",
+            "date": "2026-08",
+            "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/exa/deep-quality-latency.webp",
+          "caption": "**HLE-Search 품질과 지연** — Exa Deep 두 단계와 Perplexity · Parallel 을 품질 · p50 지연 평면에 놓은 그림",
+          "source": {
+            "title": "Introducing Exa Deep: An Agent for Every Search",
+            "url": "https://exa.ai/blog/exa-deep",
+            "publisher": "Exa 블로그",
+            "date": "2026-03",
+            "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "검색 API(직접 만든 것이든 남의 것이든)로 URL 10 개와 본문을 받는다",
+          "본문을 문장 단위로 쪼개 질의와의 교차 인코더 점수로 상위 구절만 남긴다",
+          "문서별 예산 대신 전체 예산을 점수 순으로 나누는 방식과 비교한다",
+          "LLM 이 하위 질의를 만들고 병렬 검색 → 구절 읽기 → JSON 스키마로 합치는 작은 에이전트",
+          "평가는 '이 구절에 답이 있나'를 묻는 판별형으로 만든다"
+        ],
+        "needs": [
+          "bge-reranker 같은 교차 인코더",
+          "LLM API(구조화 출력)",
+          "asyncio",
+          "작은 QA 세트(SimpleQA 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "라이너가 AI 검색과 문서·슬라이드 생성을 하지만 사람 대상 서비스이고, 에이전트에게 하이라이트 구절만 돌려주는 검색 API 는 국내에서 못 봤다.",
+          "examples": [
+            "라이너"
+          ]
+        },
+        "decide": [
+          "문자 예산 기본값",
+          "하위 에이전트 수와 반복 상한",
+          "고정가 effort 의 연산 한도",
+          "한국어 문장 분리 기준"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "exa-d",
+      "name": "색인 데이터 — 페이지 하나가 수십 개의 파생값이 될 때",
+      "short": "색인 데이터(exa-d)",
+      "domain": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Exa 는 남의 검색 결과를 되파는 회사가 아니라 자기 크롤러와 색인을 가진 회사다. 페이지 하나에서 본문·메타데이터·임베딩 같은 파생값이 수십 개 나오고, 새 임베딩 모델을 내면 수십억 행을 다시 계산해야 한다. 이 갱신을 싸고 빠르게 하지 못하면 모델 개선이 곧 색인 품질로 이어지지 않는다.",
+        "metrics": [
+          {
+            "label": "추적 URL · 서빙 페이지",
+            "value": "2 조 URL 추적, 1000 억 페이지 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa 3.0",
+                "url": "https://exa.ai/blog/exa-3",
+                "publisher": "Exa 블로그",
+                "date": "2026-10",
+                "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+              }
+            ]
+          },
+          {
+            "label": "원본 규모",
+            "value": "수천억 페이지, 가공 전 페타바이트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "프레임워크를 고를 때",
+          "thought": "데이터 웨어하우스·SQL 변환 계층·오케스트레이터를 다 검토했지만, 열 하나를 고치려고 행 전체를 다시 쓰는 구조로는 색인 전체 재임베딩을 감당할 수 없다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "여러 사람이 동시에 새 신호를 만들 때",
+          "thought": "각자 스크립트를 쓰면 같은 코드가 복제되고, 한 사람의 변경이 아래쪽 무엇을 깨는지 아무도 예측하지 못한다. 그래서 '갱신 절차'가 아니라 '데이터 사이의 관계'를 적게 하는 쪽으로 갔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "부분 실패 다음",
+          "thought": "도중에 죽은 작업을 사람이 이어 붙이게 하면 결국 상태 장부를 따로 관리해야 한다. 데이터셋 자체를 진실로 두면 다시 돌리기만 해도 같은 끝 상태에 닿는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "기본 열(base column)",
+            "what": "크롤러가 넣은 원본 — 문서 본문 등."
+          },
+          {
+            "name": "파생 열(derived column)",
+            "what": "다른 열에서 함수로 계산되는 값 — 토큰, 임베딩, 추출 정보. 입력·출력 타입이 선언돼 있다."
+          },
+          {
+            "name": "조각(fragment)",
+            "what": "Lance 데이터셋을 이루는 행 묶음. 조각마다 가진 열이 다를 수 있다."
+          },
+          {
+            "name": "매니페스트",
+            "what": "데이터셋에 무엇이 들어 있는지 적은 전역 목록. S3 에서 원자적으로 갱신된다."
+          }
+        ],
+        "invariants": [
+          "파생 열은 의존하는 열이 모두 있을 때만 계산된다.",
+          "새 문서든 모델 교체든 '없거나 무효인 열을 계산한다'는 한 경로로 처리된다.",
+          "같은 작업을 다시 돌리면 같은 끝 상태로 수렴한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "엔지니어가 열과 의존 관계를 타입과 함께 선언한다",
+            "why": "실행 순서를 스크립트에 박지 않고 그래프가 정하게 하려고."
+          },
+          {
+            "step": "Lance 조각 메타데이터로 실제로 채워진 열을 읽는다",
+            "why": "별도 장부 없이 데이터셋이 곧 상태다."
+          },
+          {
+            "step": "이상 상태(모든 열이 채워짐)와 실제 상태의 차이를 구한다",
+            "why": "계산할 것만 남긴다."
+          },
+          {
+            "step": "위상 정렬로 순서를 정해 Ray Data 단계로 바꾼다",
+            "why": "의존하는 열 뒤에만 계산된다."
+          },
+          {
+            "step": "임베딩 모델은 Ray Actor 에 한 번 올려 두고 필요한 조각만 보낸다",
+            "why": "모델 적재 시간을 조각마다 치르지 않는다."
+          },
+          {
+            "step": "조각마다 열 파일 하나를 써서 매니페스트에 커밋한다",
+            "why": "나머지 열을 다시 쓰지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "기존 데이터 스택을 쓸까, 직접 만들까?",
+            "chosen": "직접 만든 exa-d",
+            "alternatives": [
+              "데이터 웨어하우스 · SQL 변환 계층 · 오케스트레이터 조합"
+            ],
+            "tradeoff": "프레임워크를 직접 유지보수해야 하고, 회사도 다음 판을 다시 만들고 있다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "갱신을 어떻게 표현하나?",
+            "chosen": "선언형 의존 그래프(스프레드시트 수식처럼)",
+            "alternatives": [
+              "단계를 적은 명령형 스크립트"
+            ],
+            "tradeoff": "프레임워크가 허용하는 모양으로만 계산을 표현할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "어디에 저장하나?",
+            "chosen": "S3 위 Lance — 조각마다 일부 열만 가질 수 있는 형식",
+            "alternatives": [
+              "열 하나를 바꿔도 행 전체를 다시 쓰는 형식"
+            ],
+            "tradeoff": "매니페스트 커밋 경쟁이 생기고, 바뀐 뒤에는 최신 판 위로 다시 얹어야(rebase) 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 계산할지 누가 정하나?",
+            "chosen": "이상 상태와 실제 상태의 차이(diff)",
+            "alternatives": [
+              "작업마다 대상 목록을 따로 관리"
+            ],
+            "tradeoff": "조각 단위보다 잘게(행 하나) 고치려면 그 조각 전체를 다시 계산하게 된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "백필과 증분 갱신을 나눌까?",
+            "chosen": "한 코드 경로로 합친다",
+            "alternatives": [
+              "전체 재계산용과 증분용 파이프라인을 따로 둔다"
+            ],
+            "tradeoff": "두 경우에 다른 최적화를 따로 걸 여지가 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "GPU 를 어떻게 놀리지 않나?",
+            "chosen": "열마다 별도 Ray Actor 단계(파이프라인 병렬)",
+            "alternatives": [
+              "일꾼 하나가 모든 열을 차례로 계산"
+            ],
+            "tradeoff": "단계마다 자원을 따로 잡아야 하고 단계 사이 데이터 이동이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "question": "잘못 계산된 값을 어떻게 고치나?",
+            "chosen": "해당 조각의 그 열만 지우고 다시 계산",
+            "alternatives": [
+              "전체 재처리"
+            ],
+            "tradeoff": "무효화 대상을 사람이 골라야 한다 — 자동 감지는 글에 없다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Lance(S3)",
+            "role": "조각 단위 열 저장 · 원자적 매니페스트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "tech": "Ray Data · Ray Actor",
+            "role": "위상 정렬된 열 그래프를 파이프라인 단계로 실행, 모델 상주",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          },
+          {
+            "tech": "PyTorch 텐서 타입 열",
+            "role": "토큰 · 임베딩 열의 타입 계약",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "exa-d: Data Framework to Process the Web",
+                "url": "https://exa.ai/blog/exa-d",
+                "publisher": "Exa 블로그",
+                "date": "2026-01-13",
+                "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "canon",
+          "via": "색인(임베딩 · 역색인)",
+          "contract": "exa-d 가 채운 임베딩 열을 Canon 의 검색 노드가 읽는다. 모델을 바꾸면 색인 전체를 다시 채운 뒤에야 검색 노드가 새 판을 쓴다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "highlights",
+          "via": "페이지 본문 열",
+          "contract": "하이라이트 모델은 exa-d 가 보관한 본문에서 질의별 발췌를 뽑는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "열 그래프에서 계산 계획까지",
+          "question": "새 임베딩 모델을 내면 무엇이 다시 계산되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>열 선언</b><br/>• documents<br/>• tokenized<br/>• embeddings\"]:::list --> G[\"<b>의존 그래프</b>\"]\n  L[\"<b>Lance 조각 메타데이터</b>\"] --> P\n  G --> P[\"<b>차이 계산</b><br/>• 이상 상태 - 실제 상태\"]:::accent\n  P --> T[\"<b>위상 정렬</b>\"]\n  T --> R[\"<b>Ray Data 단계</b><br/>• CPU 토큰화<br/>• GPU 임베딩\"]:::list\n  R --> W[\"<b>조각별 열 파일 커밋</b>\"]"
+        },
+        {
+          "title": "한 조각의 열이 거치는 상태",
+          "question": "열 하나는 언제 다시 계산 대상이 되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 없음\n  없음 --> 계산중: 입력 열이 모두 있다\n  계산중 --> 채워짐: 열 파일 커밋\n  채워짐 --> 무효: 모델 교체 · 버그 발견\n  무효 --> 계산중: 다음 실행이 차이로 잡는다\n  계산중 --> 없음: 실행 중단"
+        },
+        {
+          "title": "도중에 죽었을 때",
+          "question": "부분 실패 뒤 누가 이어 붙이나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  RUN[\"<b>실행</b>\"] --> F{\"노드 · 작업 실패\"}\n  F -->|\"조각 일부만 커밋\"| S[\"<b>매니페스트에 남은 것</b><br/>• 끝난 조각만 열 있음\"]:::list\n  S --> RE[\"<b>같은 작업 재실행</b>\"]:::accent\n  RE --> D[\"<b>차이 다시 계산</b>\"]\n  D -->|\"빠진 조각만\"| RUN\n  F -->|\"커밋 경쟁\"| RB[\"<b>최신 매니페스트 위로 rebase</b>\"]\n  RB --> RUN"
+        }
+      ],
+      "sources": [
+        {
+          "title": "exa-d: Data Framework to Process the Web",
+          "url": "https://exa.ai/blog/exa-d",
+          "publisher": "Exa 블로그",
+          "date": "2026-01-13",
+          "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+        },
+        {
+          "title": "Introducing Exa 3.0",
+          "url": "https://exa.ai/blog/exa-3",
+          "publisher": "Exa 블로그",
+          "date": "2026-10",
+          "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+        }
+      ]
+    },
+    {
+      "key": "canon",
+      "name": "검색 파이프라인 — 요청 하나가 20 종 노드의 그래프가 될 때",
+      "short": "검색 파이프라인(Canon)",
+      "domain": "웹을 통째로 담는다 — 색인 데이터와 검색 파이프라인",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "수천 개의 서로 다른 에이전트가 각자 다른 검색 경로를 원한다. 분류 · 현지화 · 여러 색인 검색 · 재정렬을 250ms 안에 동시에 돌리면서, '왜 이 URL 이 빠졌나'를 수십억 요청 속에서 찾아낼 수 있어야 고객별 설정을 지키고 품질을 고칠 수 있다.",
+        "metrics": [
+          {
+            "label": "응답 목표",
+            "value": "250ms 안에 한 질의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "label": "요청 수",
+            "value": "월 20 억 요청",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Crosses $100M in Annualized Revenue",
+                "url": "https://exa.ai/blog/100m-run-rate",
+                "publisher": "Exa 블로그",
+                "date": "2026-10",
+                "summary": "연 환산 매출 1억 달러 돌파, 3 년간 해마다 약 10 배 성장, 월 20 억 요청, 20 만 팀 이상."
+              }
+            ]
+          },
+          {
+            "label": "Lite · Auto p50",
+            "value": "134ms · 843ms(Exa 3.1)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa 3.1",
+                "url": "https://exa.ai/blog/exa-3-1",
+                "publisher": "Exa 블로그",
+                "date": "2026-12",
+                "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "명령형 파이프라인을 고치던 때",
+          "thought": "재정렬기 하나를 바꾸려면 그것을 부를 수 있는 조건문을 전부 뒤져야 했다. 규율로 버틸 수는 있지만, 사람에게 고를 것을 너무 많이 주는 구조는 결국 어긋난다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "코드 대부분을 에이전트가 쓰게 됐을 때",
+          "thought": "에이전트는 근처 코드만 보고 국소적으로 맞는 코드를 쓴다. '본문을 이미 가져왔나', '검열을 거쳤나' 같은 숨은 규칙을 타입과 그래프에 올려야 에이전트가 처음부터 맞게 쓴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "DAG 로 갈지 정할 때",
+          "thought": "모든 시스템이 DAG 모양은 아니다. 반복해 수렴하는 일이나 정확한 순서가 필요한 일에는 맞지 않는데, 검색은 의존과 부분 순서가 있는 일이라 맞는다고 판단했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "노드",
+            "what": "retrieve · fuse · rerank · fetch_content 같은 검색 부품. 런타임과 한 인터페이스로만 말한다."
+          },
+          {
+            "name": "그래프",
+            "what": "노드와 의존을 적은 직렬화 가능한 데이터. 실행과 분리돼 있다."
+          },
+          {
+            "name": "런타임",
+            "what": "그래프를 끌어오기 방식으로 평가하며 병렬 · 취소 · 메모이즈 · 추적을 맡는다."
+          },
+          {
+            "name": "추적(trace)",
+            "what": "요청 하나가 지나간 노드 · 입력 · 출력 · 결정의 기록."
+          }
+        ],
+        "invariants": [
+          "모든 노드는 자기가 낼 수 있는 모든 결과를 처리해야 한다 — 빠진 분기가 있으면 타입 검사가 그래프를 거부한다.",
+          "노드는 런타임을 거치지 않고 직접 네트워크를 부르지 않는다.",
+          "부모가 취소되면 자식도 모두 취소된다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청 유형과 고객 설정으로 그래프를 고른다",
+            "why": "고객마다 검색 경로가 다르다."
+          },
+          {
+            "step": "의존 없는 노드(분류 · 여러 색인 검색)를 동시에 띄운다",
+            "why": "250ms 를 맞추려면 직렬로는 안 된다."
+          },
+          {
+            "step": "색인끼리 경주시켜 먼저 이긴 쪽만 쓰고 나머지는 취소한다",
+            "why": "아무도 안 쓸 일에 연산을 쓰지 않는다."
+          },
+          {
+            "step": "재정렬 노드가 검색 결과를 끌어와 한 번 계산하고 결과를 메모이즈한다",
+            "why": "다이아몬드 의존에서 두 번 계산하지 않는다."
+          },
+          {
+            "step": "후처리(본문 · 하이라이트 · 요약)를 병렬로 하고 응답한다",
+            "why": "결과 묶음을 완성한다."
+          },
+          {
+            "step": "런타임이 요청 전체의 추적을 남긴다",
+            "why": "노드 안에 계측 코드를 넣지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "검색 경로를 무엇으로 표현하나?",
+            "chosen": "타입 있는 DAG(데이터)",
+            "alternatives": [
+              "순차 함수 호출 · if/else · 수동 오류 검사"
+            ],
+            "tradeoff": "DAG 로 표현 못 하는 반복 · 이벤트 루프 모양의 일은 이 틀 밖에서 따로 다뤄야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "노드를 언제 실행하나?",
+            "chosen": "끌어오기(pull) — 아래쪽이 값을 요구할 때만 위쪽을 돌린다",
+            "alternatives": [
+              "밀어내기(push) — 입력이 준비되면 바로 실행"
+            ],
+            "tradeoff": "실행 순서가 요구 시점에 따라 달라져 머릿속으로 추적하기 어렵다 — 그래서 추적 기록이 필수가 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "캐시 · 재시도 · 추적을 어디에 두나?",
+            "chosen": "실행기(런타임)에 두고 노드에서 뺀다",
+            "alternatives": [
+              "노드마다 직접 구현"
+            ],
+            "tradeoff": "노드가 자기 네트워크 호출을 직접 하면 런타임이 취소 · 캐시 · 추적을 못 한다 — 그래서 모든 호출을 한 인터페이스로 강제한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "여러 색인을 어떻게 섞나?",
+            "chosen": "색인을 경주시키고 진 쪽은 취소, 또는 RRF 로 융합",
+            "alternatives": [
+              "항상 모든 색인 결과를 기다림"
+            ],
+            "tradeoff": "경주에서 진 색인이 더 나은 결과를 가졌을 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "빠진 분기를 어떻게 막나?",
+            "chosen": "전체성(totality) — 모든 결과 분기를 처리하지 않은 그래프는 타입 검사에서 거부",
+            "alternatives": [
+              "런타임 오류로 잡기"
+            ],
+            "tradeoff": "새 노드를 쓸 때마다 모든 실패 결과를 미리 다뤄야 해서 작성 부담이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "에이전트가 쓰는 코드의 정확성을 누가 지키나?",
+            "chosen": "타입 시스템 · 그래프 스키마 · 런타임",
+            "alternatives": [
+              "에이전트의 문맥 창과 코드 리뷰"
+            ],
+            "tradeoff": "스키마 밖의 새 패턴을 넣으려면 스키마부터 바꿔야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "question": "같은 그래프를 어디서 돌리나?",
+            "chosen": "정의와 실행을 분리해 테스트(동기) · 운영(분산) · 미리보기(dry-run)에서 같은 그래프를 쓴다",
+            "alternatives": [
+              "환경마다 다른 코드"
+            ],
+            "tradeoff": "실행기를 여러 벌 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Canon(자체 오케스트레이터)",
+            "role": "검색 DAG 정의 · 끌어오기 런타임 · 추적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "tech": "밀집(dense) · 희소(inverted) 색인 + RRF",
+            "role": "두 검색을 섞는 노드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          },
+          {
+            "tech": "타입상태(typestate) 검사",
+            "role": "노드 상태별로 허용 연산을 타입으로 강제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Composing a Search Engine",
+                "url": "https://exa.ai/blog/composing-a-search-engine",
+                "publisher": "Exa 블로그",
+                "date": "2026-04-17",
+                "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "exa-d",
+          "via": "임베딩 · 본문 열",
+          "contract": "retrieve 노드가 exa-d 가 채운 색인을 읽는다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "highlights",
+          "via": "fetch_content 다음 노드",
+          "contract": "검색 결과 URL 과 질의를 하이라이트 모델에 넘기고 발췌를 받는다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "deep-agent",
+          "via": "Lite · Auto 검색 호출",
+          "contract": "Deep 과 Agent 가 내부 도구로 이 파이프라인을 여러 번 부른다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 요청이 그래프를 지나는 길",
+          "question": "250ms 안에 무엇이 동시에 도나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질의</b>\"] --> C[\"<b>분류 · 현지화</b>\"]\n  Q --> D[\"<b>밀집 색인</b>\"]\n  Q --> S[\"<b>역색인</b>\"]\n  D --> F[\"<b>RRF 융합</b>\"]\n  S --> F\n  C --> F\n  F --> R[\"<b>재정렬</b><br/>• 한 번 계산<br/>• 결과 메모이즈\"]:::list\n  R --> P[\"<b>후처리 병렬</b><br/>• 본문<br/>• 하이라이트<br/>• 요약\"]:::list\n  P --> OUT[\"<b>응답 + 추적</b>\"]:::accent"
+        },
+        {
+          "title": "노드 하나의 상태",
+          "question": "런타임은 노드를 언제 돌리고 언제 버리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 대기\n  대기 --> 실행: 아래쪽이 값을 요구\n  실행 --> 완료: 결과 메모이즈\n  실행 --> 취소: 부모 취소 · 경주 패배 · 시간 초과\n  실행 --> 실패: 오류(맥락 덧붙임)\n  실패 --> 실행: 그 노드부터 재시도\n  완료 --> [*]\n  취소 --> [*]"
+        },
+        {
+          "title": "URL 이 빠졌을 때",
+          "question": "'뻔한 결과가 왜 안 나왔나'를 어떻게 찾나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  BAD[\"<b>고객 신고</b><br/>• 질의 · 날짜 · 기대 URL\"]:::list --> TR[\"<b>그 요청의 추적</b>\"]:::accent\n  TR --> N{\"어느 노드에서 빠졌나\"}\n  N -->|\"검색 단계\"| IX[\"<b>색인 · 임베딩 문제</b>\"]\n  N -->|\"재정렬 · 대체 경로\"| RK[\"<b>순위 · fallback 문제</b>\"]\n  N -->|\"시간 초과\"| TO[\"<b>취소된 분기</b>\"]\n  IX --> FIX[\"<b>해당 노드만 수정</b>\"]\n  RK --> FIX\n  TO --> FIX\n  FIX -->|\"다시 재현\"| TR"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Composing a Search Engine",
+          "url": "https://exa.ai/blog/composing-a-search-engine",
+          "publisher": "Exa 블로그",
+          "date": "2026-04-17",
+          "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+        },
+        {
+          "title": "Introducing Exa 3.1",
+          "url": "https://exa.ai/blog/exa-3-1",
+          "publisher": "Exa 블로그",
+          "date": "2026-12",
+          "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+        },
+        {
+          "title": "Exa Crosses $100M in Annualized Revenue",
+          "url": "https://exa.ai/blog/100m-run-rate",
+          "publisher": "Exa 블로그",
+          "date": "2026-10",
+          "summary": "연 환산 매출 1억 달러 돌파, 3 년간 해마다 약 10 배 성장, 월 20 억 요청, 20 만 팀 이상."
+        }
+      ]
+    },
+    {
+      "key": "highlights",
+      "name": "하이라이트 — 문서가 아니라 토큰을 고른다",
+      "short": "하이라이트",
+      "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트는 검색을 여러 번 하고, 그때마다 받은 본문이 문맥 창과 LLM 비용을 잡아먹는다. 필요한 발췌만 돌려주면 고객의 토큰 비용이 줄고 정확도는 오른다. Exa 의 Answer · Deep · Websets 도 원문 대신 이것을 읽으므로 자사 에이전트 상품의 원가와 지연도 여기서 정해진다.",
+        "metrics": [
+          {
+            "label": "SimpleQA",
+            "value": "하이라이트 500 자 = 본문 앞 8000 자 정확도, 토큰 16 배 절감",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "label": "긴 기술 문서",
+            "value": "500 자 예산에서 60% 대 6%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "label": "Dynamic Highlights",
+            "value": "본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감 · 품질 +2.1%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Dynamic Highlights",
+                "url": "https://exa.ai/blog/dynamic-highlights",
+                "publisher": "Exa 블로그",
+                "date": "2026-08",
+                "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+              }
+            ]
+          },
+          {
+            "label": "지연",
+            "value": "100ms 미만, 요청마다 계산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "문서별 하이라이트를 쓰다가",
+          "thought": "문서마다 예산을 똑같이 주니 같은 사실이 여러 URL 에서 반복되고, 정작 좋은 문서에서는 예산이 모자랐다. 단위를 문서가 아니라 토큰으로 바꿔야 한다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "에이전트 평가를 설계할 때",
+          "thought": "에이전트 토큰의 절반 이상은 추론 흔적이다. 검색 토큰을 줄이다 품질이 떨어지면 에이전트가 검색을 더 해서 절감분을 다 먹어 버린다. 그래서 품질 기준을 엄격히 걸었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "하이라이트를 평가할 때",
+          "thought": "합성 LLM 이 답을 만들게 하면 발췌가 틀려도 맞히고 맞아도 틀린다. '이 발췌에 답이 들어 있나'로 바꿔 물어야 발췌 자체를 잴 수 있었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "질의",
+            "what": "에이전트가 보낸 긴 자연어 검색어."
+          },
+          {
+            "name": "결과 묶음",
+            "what": "검색이 고른 URL 들의 본문."
+          },
+          {
+            "name": "하이라이트",
+            "what": "질의에 답하는 데 필요한 토큰 구간."
+          },
+          {
+            "name": "문자 예산",
+            "what": "돌려줄 발췌의 총 길이(예: 12k 자)."
+          }
+        ],
+        "invariants": [
+          "하이라이트는 캐시하지 않고 요청마다 질의에 맞춰 계산한다.",
+          "Dynamic 모드에서는 예산을 문서마다 나누지 않고 결과 묶음 전체에서 나눈다 — 약한 문서는 0 토큰일 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "검색 파이프라인이 URL 과 본문을 넘긴다",
+            "why": "하이라이트는 검색 뒤의 단계다."
+          },
+          {
+            "step": "결과 문서를 하나로 이어 붙인다",
+            "why": "문서끼리 비교하며 고르려고."
+          },
+          {
+            "step": "한 번의 순전파로 질의 관련 토큰을 고른다",
+            "why": "문서마다 따로 돌리는 병렬 호출을 없앤다."
+          },
+          {
+            "step": "좋은 문서에 토큰을 더 주고 겹치는 정보는 뺀다",
+            "why": "예산 안에서 정보량을 최대로."
+          },
+          {
+            "step": "문자 예산만큼 잘라 돌려준다",
+            "why": "에이전트의 문맥 창을 지킨다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "발췌를 미리 만들어 둘까?",
+            "chosen": "요청마다 질의에 맞춰 계산(캐시 없음)",
+            "alternatives": [
+              "색인 시점에 문서별 요약 · 발췌 저장"
+            ],
+            "tradeoff": "요청마다 모델 추론 비용이 들고 100ms 안에 끝내야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 단위로 고르나?",
+            "chosen": "토큰 — 결과 전체를 보고 고른다(Dynamic)",
+            "alternatives": [
+              "문서마다 독립적으로 발췌(표준 하이라이트)"
+            ],
+            "tradeoff": "문서들을 이어 붙인 긴 입력을 한 번에 처리해야 하고, 약한 문서는 아예 안 보일 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Dynamic Highlights",
+                "url": "https://exa.ai/blog/dynamic-highlights",
+                "publisher": "Exa 블로그",
+                "date": "2026-08",
+                "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+              }
+            ]
+          },
+          {
+            "question": "새 방식을 어떻게 내보내나?",
+            "chosen": "연구 미리보기(8 월) → Exa 3.0 정식(10 월) → 기본값(12 월)",
+            "alternatives": [
+              "곧바로 기본값 교체"
+            ],
+            "tradeoff": "미리보기 동안은 고객이 dynamic 옵션을 따로 켜야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Dynamic Highlights",
+                "url": "https://exa.ai/blog/dynamic-highlights",
+                "publisher": "Exa 블로그",
+                "date": "2026-08",
+                "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+              },
+              {
+                "title": "Introducing Exa 3.0",
+                "url": "https://exa.ai/blog/exa-3",
+                "publisher": "Exa 블로그",
+                "date": "2026-10",
+                "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+              }
+            ]
+          },
+          {
+            "question": "값을 받나?",
+            "chosen": "추가 요금 없이 포함",
+            "alternatives": [
+              "하이라이트 별도 과금"
+            ],
+            "tradeoff": "모델 효율을 올려 비용을 흡수해야 한다 — 회사는 효율 개선으로 더 빠르고 싸졌다고 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa 3.0",
+                "url": "https://exa.ai/blog/exa-3",
+                "publisher": "Exa 블로그",
+                "date": "2026-10",
+                "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 재나?",
+            "chosen": "판별형 — 발췌에 답이 있는지를 최상위 모델이 판정",
+            "alternatives": [
+              "생성형 — 합성 LLM 이 답을 맞혔는지"
+            ],
+            "tradeoff": "판정 모델의 편향이 평가에 들어온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "WebCode: Search Evals for Coding Agents",
+                "url": "https://exa.ai/blog/webcode",
+                "publisher": "Exa 블로그",
+                "date": "2026-03-23",
+                "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+              }
+            ]
+          },
+          {
+            "question": "자사 에이전트 상품은 무엇을 읽나?",
+            "chosen": "Answer · Deep · Websets 모두 원문 대신 하이라이트",
+            "alternatives": [
+              "원문 전체"
+            ],
+            "tradeoff": "하이라이트가 놓친 구절은 에이전트도 못 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "question": "Auto 와 Lite 에 같은 모델을 쓰나?",
+            "chosen": "Auto 는 연산을 더 쓰는 하이라이트 모델(3.1)",
+            "alternatives": [
+              "한 모델"
+            ],
+            "tradeoff": "요금제마다 모델 두 벌을 운영한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa 3.1",
+                "url": "https://exa.ai/blog/exa-3-1",
+                "publisher": "Exa 블로그",
+                "date": "2026-12",
+                "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "자체 하이라이트 모델",
+            "role": "질의별 발췌 추출, 100ms 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "tech": "Dynamic Highlights 모델",
+            "role": "결과 묶음 전체에서 토큰 배분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Dynamic Highlights",
+                "url": "https://exa.ai/blog/dynamic-highlights",
+                "publisher": "Exa 블로그",
+                "date": "2026-08",
+                "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+              }
+            ]
+          },
+          {
+            "tech": "Browserbase 렌더링 + 멀티모달 모델",
+            "role": "평가용 정답 추출본 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "WebCode: Search Evals for Coding Agents",
+                "url": "https://exa.ai/blog/webcode",
+                "publisher": "Exa 블로그",
+                "date": "2026-03-23",
+                "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "canon",
+          "via": "파이프라인 후처리 노드",
+          "contract": "URL · 본문 · 질의를 받아 발췌를 돌려준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "deep-agent",
+          "via": "에이전트 루프의 읽기 단계",
+          "contract": "Deep · Agent 의 매 반복이 하이라이트를 읽는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "문서별 발췌와 묶음 발췌",
+          "question": "Dynamic 은 무엇을 바꿨나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  subgraph OLD[\"표준\"]\n    A1[\"문서 A\"] --> H1[\"발췌 A\"]\n    B1[\"문서 B\"] --> H2[\"발췌 B\"]\n  end\n  subgraph NEW[\"Dynamic\"]\n    A2[\"문서 A\"] --> M[\"<b>이어 붙인 한 문서</b><br/>• 한 번 순전파\"]:::list\n    B2[\"문서 B\"] --> M\n    M --> G[\"<b>토큰 배분</b><br/>• 좋은 문서에 더<br/>• 중복 제거\"]:::list\n  end\n  class NEW accent"
+        },
+        {
+          "title": "발췌 예산이 쓰이는 과정",
+          "question": "예산은 어디로 가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 후보: 결과 묶음 도착\n  후보 --> 선택: 질의 관련도 높음\n  후보 --> 버림: 중복 · 무관\n  선택 --> 반환: 예산 안\n  선택 --> 잘림: 예산 초과\n  반환 --> [*]"
+        },
+        {
+          "title": "발췌가 답을 놓쳤을 때",
+          "question": "하이라이트가 틀리면 에이전트는 어떻게 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  H[\"<b>하이라이트 반환</b>\"] --> OK{\"답이 들어 있나\"}\n  OK -->|\"예\"| ANS[\"<b>에이전트 답변</b>\"]\n  OK -->|\"아니오\"| MORE[\"<b>에이전트가 검색을 더 한다</b>\"]:::accent\n  MORE --> COST[\"<b>추론 · 검색 토큰 증가</b>\"]\n  COST -->|\"절감분 상쇄\"| H\n  OK -->|\"평가 단계\"| EV[\"<b>판별형 평가로 발견</b><br/>• 모델 재학습\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Exa Highlights: Quality, Token-Efficient Search",
+          "url": "https://exa.ai/blog/highlights-for-agents",
+          "publisher": "Exa 블로그",
+          "date": "2026-04",
+          "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+        },
+        {
+          "title": "Dynamic Highlights",
+          "url": "https://exa.ai/blog/dynamic-highlights",
+          "publisher": "Exa 블로그",
+          "date": "2026-08",
+          "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+        },
+        {
+          "title": "Introducing Exa 3.0",
+          "url": "https://exa.ai/blog/exa-3",
+          "publisher": "Exa 블로그",
+          "date": "2026-10",
+          "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+        },
+        {
+          "title": "Introducing Exa 3.1",
+          "url": "https://exa.ai/blog/exa-3-1",
+          "publisher": "Exa 블로그",
+          "date": "2026-12",
+          "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+        },
+        {
+          "title": "WebCode: Search Evals for Coding Agents",
+          "url": "https://exa.ai/blog/webcode",
+          "publisher": "Exa 블로그",
+          "date": "2026-03-23",
+          "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+        }
+      ]
+    },
+    {
+      "key": "deep-agent",
+      "name": "Deep 과 Agent — 검색 한 번을 에이전트 하나로",
+      "short": "Deep · Agent",
+      "domain": "에이전트가 읽을 만큼만 — 하이라이트와 에이전트 검색",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "복잡한 질문은 검색 한 번으로 안 풀린다. 고객이 직접 질의 확장 · 병렬 검색 · 합성 계층을 짜는 대신 API 한 번으로 받게 하면, Exa 는 검색 건당 $4~7 가 아니라 요청 1,000 건당 $12~15, 에이전트 실행 건당 최대 $1 를 받는다.",
+        "metrics": [
+          {
+            "label": "Deep 가격 · 지연",
+            "value": "deep $12/1k(3~12 초), deep-reasoning $15/1k(12~40 초)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://exa.ai/pricing",
+                "publisher": "Exa 문서",
+                "date": "",
+                "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+              }
+            ]
+          },
+          {
+            "label": "Agent 가격",
+            "value": "effort 별 $0.012~$1.00, auto 는 사용량 과금(기본 상한 $5)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://exa.ai/pricing",
+                "publisher": "Exa 문서",
+                "date": "",
+                "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+              },
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          },
+          {
+            "label": "Deep 쿼리 구성",
+            "value": "과학 문헌 조사가 약 20%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Deep 을 다시 만들 때",
+          "thought": "검색과 에이전트가 하나로 합쳐진다고 봤다. 복잡한 질의의 정답은 검색 한 번이 아니라, 쪼개고 병렬로 찾고 될 때까지 반복하는 에이전트라는 판단이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "에이전트 품질을 잴 때",
+          "thought": "칸 단위 F1 은 엔터티를 잘못 짚고도 값 몇 개를 맞히면 점수를 준다. 행 전체가 맞아야 맞은 것으로 쳐야 실제 쓸모를 잰다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "가격을 정할 때",
+          "thought": "사용량 과금은 공정하지만 고객이 예산을 못 잡는다. 정해진 effort 에 고정가를 붙이면 예측은 되지만 어려운 작업에서 Exa 가 손해를 볼 수 있다 — 그래서 둘을 다 두고 상한을 걸었다(추정).",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "출력 스키마",
+            "what": "고객이 원하는 JSON 모양 — 속성 10 개 · 2 단 중첩까지."
+          },
+          {
+            "name": "근거(grounding)",
+            "what": "필드마다 붙는 인용 URL 과 신뢰도."
+          },
+          {
+            "name": "effort",
+            "what": "minimal~xhigh 고정가 또는 auto · ultra 사용량 과금."
+          },
+          {
+            "name": "ACU",
+            "what": "Agent 가 쓴 모델 연산 단위, $0.10/ACU."
+          }
+        ],
+        "invariants": [
+          "구조화 출력의 각 필드는 인용을 가진다.",
+          "사용량 과금 실행은 상한(auto $5, ultra $20)을 넘지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "LLM 이 질의 의도를 읽고 하위 질의로 확장한다",
+            "why": "한 번의 검색으로는 답이 안 나오는 질문이다."
+          },
+          {
+            "step": "검색 에이전트 여럿을 병렬로 띄워 빠른 Exa 검색을 부른다",
+            "why": "지연을 줄이려고 가장 빠른 검색 단계를 쓴다."
+          },
+          {
+            "step": "에이전트는 원문 대신 하이라이트를 읽는다",
+            "why": "토큰과 지연을 줄인다."
+          },
+          {
+            "step": "Agent 는 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡긴다",
+            "why": "목록 만들기 · 보강처럼 엔터티가 많은 작업."
+          },
+          {
+            "step": "최상위 모델과 저렴한 모델을 섞어 작업마다 싼 방법을 찾는다",
+            "why": "품질과 비용을 같이 맞춘다."
+          },
+          {
+            "step": "스키마에 맞춘 JSON 과 필드별 근거로 합친다",
+            "why": "고객 시스템이 바로 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트 안의 검색은 무엇으로?",
+            "chosen": "자사의 가장 빠른 검색(Instant, 3.0 이후 Lite 권장)",
+            "alternatives": [
+              "Auto 처럼 무거운 검색"
+            ],
+            "tradeoff": "검색 한 번의 품질은 낮아져 반복 횟수로 메워야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              },
+              {
+                "title": "Introducing Exa 3.0",
+                "url": "https://exa.ai/blog/exa-3",
+                "publisher": "Exa 블로그",
+                "date": "2026-10",
+                "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 읽게 하나?",
+            "chosen": "하이라이트",
+            "alternatives": [
+              "페이지 원문"
+            ],
+            "tradeoff": "하이라이트가 놓친 정보는 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              },
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          },
+          {
+            "question": "모델을 하나로 쓸까?",
+            "chosen": "최상위 모델과 저렴한 모델을 섞는다(model fusion)",
+            "alternatives": [
+              "최상위 모델 하나"
+            ],
+            "tradeoff": "어떤 모델이 어느 단계에 쓰이는지 고객이 알 수 없고, 모델 이름도 공개하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          },
+          {
+            "question": "출력 형식은?",
+            "chosen": "고객 스키마 + 필드별 근거",
+            "alternatives": [
+              "자유 서술형 답변"
+            ],
+            "tradeoff": "스키마가 속성 10 개 · 2 단 중첩으로 제한된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              }
+            ]
+          },
+          {
+            "question": "값을 어떻게 받나?",
+            "chosen": "effort 고정가와 ACU 사용량 과금을 함께, 사용량 과금에는 상한",
+            "alternatives": [
+              "토큰 단위 과금만"
+            ],
+            "tradeoff": "고정가 실행에서 연산이 많이 든 작업은 Exa 가 원가를 떠안는다(추정).",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://exa.ai/pricing",
+                "publisher": "Exa 문서",
+                "date": "",
+                "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+              },
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          },
+          {
+            "question": "품질을 어떻게 재나?",
+            "chosen": "행 단위 F1(엔터티와 모든 칸이 맞아야 맞음)",
+            "alternatives": [
+              "칸 단위 F1"
+            ],
+            "tradeoff": "점수가 낮게 나와 경쟁 비교에서 숫자가 덜 화려하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          },
+          {
+            "question": "무엇과 견주나?",
+            "chosen": "같은 과제에서 품질 · 지연 · 비용을 함께 그린 그림(Pareto)",
+            "alternatives": [
+              "품질 점수 하나"
+            ],
+            "tradeoff": "비교 대상 설정을 회사가 고른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              },
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Exa 검색(Instant · Lite)",
+            "role": "에이전트의 검색 도구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              }
+            ]
+          },
+          {
+            "tech": "하이라이트 모델",
+            "role": "에이전트의 읽기 재료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Exa Highlights: Quality, Token-Efficient Search",
+                "url": "https://exa.ai/blog/highlights-for-agents",
+                "publisher": "Exa 블로그",
+                "date": "2026-04",
+                "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+              }
+            ]
+          },
+          {
+            "tech": "LLM(공개 안 됨)",
+            "role": "의도 파악 · 질의 확장 · 합성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Exa Deep: An Agent for Every Search",
+                "url": "https://exa.ai/blog/exa-deep",
+                "publisher": "Exa 블로그",
+                "date": "2026-03",
+                "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+              },
+              {
+                "title": "Introducing Exa Agent",
+                "url": "https://exa.ai/blog/exa-agent",
+                "publisher": "Exa 블로그",
+                "date": "2026-06",
+                "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "canon",
+          "via": "검색 API 내부 호출",
+          "contract": "하위 에이전트가 검색 파이프라인을 여러 번 부른다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "highlights",
+          "via": "발췌",
+          "contract": "매 반복이 하이라이트를 읽는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "고객 에이전트",
+          "via": "REST API · MCP 서버",
+          "contract": "질의 · 스키마 · effort 를 보내고 JSON · 근거 · 사용량을 받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Deep 요청 한 번",
+          "question": "API 한 번 뒤에서 무엇이 도나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 고객 에이전트\n  participant D as Deep\n  participant S as Exa 검색\n  participant H as 하이라이트\n  C->>D: 질의 + 출력 스키마\n  D->>D: <b>의도 파악 · 질의 확장</b>\n  par 병렬 검색 에이전트\n    D->>S: 하위 질의 1\n    D->>S: 하위 질의 2\n  end\n  S->>H: URL · 본문\n  H-->>D: 발췌\n  D->>D: <b>합성 · 필드별 근거</b>\n  D-->>C: JSON + 인용"
+        },
+        {
+          "title": "Agent 실행의 상태",
+          "question": "사용량 과금 실행은 언제 멈추나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 계획: 작업 분해\n  계획 --> 조사: 하위 에이전트 배정\n  조사 --> 조사: 검색 · 읽기 반복\n  조사 --> 합성: 충분함\n  조사 --> 상한도달: ACU 상한\n  상한도달 --> 합성\n  합성 --> [*]"
+        },
+        {
+          "title": "답을 못 찾을 때",
+          "question": "에이전트가 헤매면 비용은 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>조사 반복</b>\"] --> F{\"근거를 찾았나\"}\n  F -->|\"예\"| OUT[\"<b>필드별 근거 출력</b>\"]\n  F -->|\"아니오\"| MORE[\"<b>검색 · 추론 더</b>\"]\n  MORE -->|\"반복\"| T\n  MORE --> CAP{\"과금 방식\"}\n  CAP -->|\"auto · ultra\"| LIM[\"<b>상한에서 멈춤</b><br/>• 고객 부담 한정\"]:::list\n  CAP -->|\"고정 effort\"| EXA[\"<b>초과 연산은 Exa 부담</b>(추정)\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Exa Deep: An Agent for Every Search",
+          "url": "https://exa.ai/blog/exa-deep",
+          "publisher": "Exa 블로그",
+          "date": "2026-03",
+          "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+        },
+        {
+          "title": "Introducing Exa Agent",
+          "url": "https://exa.ai/blog/exa-agent",
+          "publisher": "Exa 블로그",
+          "date": "2026-06",
+          "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+        },
+        {
+          "title": "Pricing",
+          "url": "https://exa.ai/pricing",
+          "publisher": "Exa 문서",
+          "date": "",
+          "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+        },
+        {
+          "title": "Exa Highlights: Quality, Token-Efficient Search",
+          "url": "https://exa.ai/blog/highlights-for-agents",
+          "publisher": "Exa 블로그",
+          "date": "2026-04",
+          "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "크롤러가 무엇을 언제 다시 긁는지(재크롤 정책)는 공개 자료에 없다.",
+    "Deep · Answer · Agent 가 쓰는 LLM 의 이름과 제공사는 공개하지 않았다 — '최상위 모델과 저렴한 모델을 섞는다'고만 했다.",
+    "임베딩 · 하이라이트 모델의 크기와 구조는 밝히지 않았다.",
+    "Growth 요금제의 월 금액은 이번에 읽은 가격 문서에 숫자로 나오지 않았다.",
+    "exa.ai/pricing 은 문서 사이트의 가격 페이지로 열렸다."
+  ],
+  "sources": [
+    {
+      "title": "Pricing",
+      "url": "https://exa.ai/pricing",
+      "publisher": "Exa 문서",
+      "date": "",
+      "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+    },
+    {
+      "title": "Exa Crosses $100M in Annualized Revenue",
+      "url": "https://exa.ai/blog/100m-run-rate",
+      "publisher": "Exa 블로그",
+      "date": "2026-10",
+      "summary": "연 환산 매출 1억 달러 돌파, 3 년간 해마다 약 10 배 성장, 월 20 억 요청, 20 만 팀 이상."
+    },
+    {
+      "title": "Introducing Exa 3.0",
+      "url": "https://exa.ai/blog/exa-3",
+      "publisher": "Exa 블로그",
+      "date": "2026-10",
+      "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+    },
+    {
+      "title": "Introducing Exa 3.1",
+      "url": "https://exa.ai/blog/exa-3-1",
+      "publisher": "Exa 블로그",
+      "date": "2026-12",
+      "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+    },
+    {
+      "title": "exa-d: Data Framework to Process the Web",
+      "url": "https://exa.ai/blog/exa-d",
+      "publisher": "Exa 블로그",
+      "date": "2026-01-13",
+      "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+    },
+    {
+      "title": "Composing a Search Engine",
+      "url": "https://exa.ai/blog/composing-a-search-engine",
+      "publisher": "Exa 블로그",
+      "date": "2026-04-17",
+      "summary": "검색 파이프라인 오케스트레이터 Canon — 검색을 20 종 넘는 노드의 DAG 로 정의, 끌어오기(pull) 런타임이 병렬·취소·메모이즈·추적을 맡고, 모든 결과 분기를 처리하지 않은 그래프는 타입 검사가 거부한다. 250ms 안에 응답."
+    },
+    {
+      "title": "Exa Highlights: Quality, Token-Efficient Search",
+      "url": "https://exa.ai/blog/highlights-for-agents",
+      "publisher": "Exa 블로그",
+      "date": "2026-04",
+      "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+    },
+    {
+      "title": "Dynamic Highlights",
+      "url": "https://exa.ai/blog/dynamic-highlights",
+      "publisher": "Exa 블로그",
+      "date": "2026-08",
+      "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+    },
+    {
+      "title": "Introducing Exa Deep: An Agent for Every Search",
+      "url": "https://exa.ai/blog/exa-deep",
+      "publisher": "Exa 블로그",
+      "date": "2026-03",
+      "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+    },
+    {
+      "title": "Introducing Exa Agent",
+      "url": "https://exa.ai/blog/exa-agent",
+      "publisher": "Exa 블로그",
+      "date": "2026-06",
+      "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+    },
+    {
+      "title": "WebCode: Search Evals for Coding Agents",
+      "url": "https://exa.ai/blog/webcode",
+      "publisher": "Exa 블로그",
+      "date": "2026-03-23",
+      "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+    },
+    {
+      "title": "ATLAS: Evaluating Agents on Search-Intensive Tasks",
+      "url": "https://exa.ai/blog/atlas-benchmark",
+      "publisher": "Exa 블로그",
+      "date": "2026-10-08",
+      "summary": "실제 검색 수요에서 뽑은 547 개 넓은 조사 과제, 정답은 최상위 모델·검색 공급자 위원회가 과제당 중앙값 8 에이전트시간·1,200 회 검색으로 만들고 교차 검증. 기억 오염 9%, 채점 비용 $2."
+    },
+    {
+      "title": "How Search Quality Shapes RL Outcomes",
+      "url": "https://exa.ai/blog/rl-search-outcomes",
+      "publisher": "Exa 블로그",
+      "date": "2026-05-13",
+      "summary": "Qwen3-4B 를 LoRA(Tinker)로 RL 학습하며 검색 백엔드만 Exa 와 SERP 로 바꿔 비교 — Exa 로 학습한 쪽이 pass@k 가 높고, 같은 성능에 토큰 69%·검색 호출 62% 적게 썼다."
+    }
+  ],
+  "ai_build": {
+    "summary": "색인 · 임베딩 · 하이라이트 모델은 직접 만들고, 질의 확장 · 합성에 쓰는 LLM 은 이름을 밝히지 않았다 — 검색은 자체, 추론은 비공개인 혼합형",
+    "agent": {
+      "type": "웹 리서치 에이전트(Exa Agent)와 다단계 검색(Deep) — 고객 에이전트가 도구로 부르는 API",
+      "loop": "질의 의도 파악 → 하위 질의 · 하위 작업으로 분해 → 병렬 하위 에이전트가 Exa 검색을 부르고 하이라이트를 읽음 → 될 때까지 반복 → 스키마 JSON + 필드별 근거",
+      "harness": "Exa 가 API 로 운영하는 자체 루프. 내부 뼈대가 어떤 프레임워크인지는 공개하지 않았다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Exa Deep: An Agent for Every Search",
+          "url": "https://exa.ai/blog/exa-deep",
+          "publisher": "Exa 블로그",
+          "date": "2026-03",
+          "summary": "Deep — Exa Instant 검색과 LLM 추론으로 의도를 파악해 검색 에이전트 여럿을 병렬로 돌리고 인용과 함께 합친다. 출력 스키마(속성 10 개·2 단 중첩까지)에 필드별 근거를 붙인다. deep $12/1k, deep-reasoning $15/1k."
+        },
+        {
+          "title": "Introducing Exa Agent",
+          "url": "https://exa.ai/blog/exa-agent",
+          "publisher": "Exa 블로그",
+          "date": "2026-06",
+          "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Exa 임베딩 모델(3.0 · 3.1)",
+        "role": "웹 색인 밀집 검색",
+        "origin": "자체 학습 — 3.0 에서 이전보다 많은 연산 · 데이터로 더 큰 모델, 3.1 에서 더 좋은 데이터로 다시 학습",
+        "kind": "own",
+        "provider": "Exa",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Exa 3.0",
+            "url": "https://exa.ai/blog/exa-3",
+            "publisher": "Exa 블로그",
+            "date": "2026-10",
+            "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+          },
+          {
+            "title": "Introducing Exa 3.1",
+            "url": "https://exa.ai/blog/exa-3-1",
+            "publisher": "Exa 블로그",
+            "date": "2026-12",
+            "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+          }
+        ]
+      },
+      {
+        "name": "하이라이트 · Dynamic Highlights 모델",
+        "role": "질의별 발췌 · 결과 묶음 토큰 배분",
+        "origin": "자체 개발 — 여러 구조와 학습법을 거쳐 지금 방식에 닿았다고 밝힘",
+        "kind": "own",
+        "provider": "Exa",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Exa Highlights: Quality, Token-Efficient Search",
+            "url": "https://exa.ai/blog/highlights-for-agents",
+            "publisher": "Exa 블로그",
+            "date": "2026-04",
+            "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+          },
+          {
+            "title": "Dynamic Highlights",
+            "url": "https://exa.ai/blog/dynamic-highlights",
+            "publisher": "Exa 블로그",
+            "date": "2026-08",
+            "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+          }
+        ]
+      },
+      {
+        "name": "Agent 의 언어 모델들",
+        "role": "작업 분해 · 조사 · 합성",
+        "origin": "최상위 모델과 저렴한 모델을 섞어 쓴다고만 밝힘 — 이름 · 제공사 비공개",
+        "kind": "unknown",
+        "provider": "공개하지 않음",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Exa Agent",
+            "url": "https://exa.ai/blog/exa-agent",
+            "publisher": "Exa 블로그",
+            "date": "2026-06",
+            "summary": "Exa Agent — 큰 작업을 하위 작업으로 나눠 하위 에이전트에 맡기고, 최상위 모델과 저렴한 모델을 섞어 쓴다. effort 별 고정가 $0.012~$1.00. WideSearch 는 행 단위 F1 로 잰다."
+          }
+        ]
+      },
+      {
+        "name": "Deep · Answer · AI 요약의 LLM",
+        "role": "의도 파악 · 질의 확장 · 답변 · 페이지 요약",
+        "origin": "LLM 추론을 쓴다고만 밝힘",
+        "kind": "unknown",
+        "provider": "공개하지 않음",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Qwen3-4B-Instruct-2507 + LoRA",
+        "role": "검색 백엔드가 RL 에 주는 영향 연구(상품 아님)",
+        "origin": "Tinker 로 RL 후학습, 검색만 Exa 와 SERP 로 바꿔 비교",
+        "kind": "tuned",
+        "provider": "Alibaba Qwen",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Search Quality Shapes RL Outcomes",
+            "url": "https://exa.ai/blog/rl-search-outcomes",
+            "publisher": "Exa 블로그",
+            "date": "2026-05-13",
+            "summary": "Qwen3-4B 를 LoRA(Tinker)로 RL 학습하며 검색 백엔드만 Exa 와 SERP 로 바꿔 비교 — Exa 로 학습한 쪽이 pass@k 가 높고, 같은 성능에 토큰 69%·검색 호출 62% 적게 썼다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "작은 웹 묶음을 크롤해 본문 · 임베딩을 열로 저장하고, 빠진 열만 계산하는 배치를 먼저 만든다",
+      "밀집 + 전문 검색을 RRF 로 섞는 검색 API 를 노드 단위로 나눠 추적을 남긴다",
+      "교차 인코더로 질의별 발췌를 만들어 토큰 예산을 건다",
+      "판별형 평가 세트로 발췌 품질을 잰 뒤에 에이전트를 얹는다",
+      "LLM 에이전트는 마지막에 — 하위 질의 · 병렬 검색 · 스키마 출력"
+    ],
+    "process": {
+      "summary": "평가 세트를 먼저 만들고 → 임베딩 · 하이라이트 모델을 학습해 → 색인 전체를 다시 채우고 → 같은 하네스에서 공급자만 바꿔 비교한 뒤 → 연구 미리보기에서 정식 · 기본값으로, 버전 번호를 붙여 같은 가격에 내보낸다.",
+      "kind": "검색 엔진 · 검색 모델 회사",
+      "steps": [
+        {
+          "name": "평가부터 만든다",
+          "what": "기존 벤치마크가 모델 기억에 오염 · 포화됐다고 보고 WebCode(코딩) · ATLAS(넓은 조사, 기억 오염 9%) · 회사 · 인물 검색 평가를 직접 만들어 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "WebCode: Search Evals for Coding Agents",
+              "url": "https://exa.ai/blog/webcode",
+              "publisher": "Exa 블로그",
+              "date": "2026-03-23",
+              "summary": "코딩 에이전트용 검색 평가 공개 — 클라우드 브라우저 렌더링 스크린샷과 DOM 으로 정답 추출본을 만들고, 하이라이트 평가는 생성형 대신 '이 발췌에 답이 있나'를 묻는 판별형으로 바꿨다."
+            },
+            {
+              "title": "ATLAS: Evaluating Agents on Search-Intensive Tasks",
+              "url": "https://exa.ai/blog/atlas-benchmark",
+              "publisher": "Exa 블로그",
+              "date": "2026-10-08",
+              "summary": "실제 검색 수요에서 뽑은 547 개 넓은 조사 과제, 정답은 최상위 모델·검색 공급자 위원회가 과제당 중앙값 8 에이전트시간·1,200 회 검색으로 만들고 교차 검증. 기억 오염 9%, 채점 비용 $2."
+            }
+          ]
+        },
+        {
+          "name": "검색 모델 학습",
+          "what": "더 큰 임베딩 모델을 더 많은 연산 · 데이터로(3.0), 더 좋은 데이터로(3.1) 학습하고 하이라이트 모델도 여러 차례 다시 연구",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Exa 3.0",
+              "url": "https://exa.ai/blog/exa-3",
+              "publisher": "Exa 블로그",
+              "date": "2026-10",
+              "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+            },
+            {
+              "title": "Introducing Exa 3.1",
+              "url": "https://exa.ai/blog/exa-3-1",
+              "publisher": "Exa 블로그",
+              "date": "2026-12",
+              "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+            },
+            {
+              "title": "Exa Highlights: Quality, Token-Efficient Search",
+              "url": "https://exa.ai/blog/highlights-for-agents",
+              "publisher": "Exa 블로그",
+              "date": "2026-04",
+              "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+            }
+          ]
+        },
+        {
+          "name": "색인 다시 채우기",
+          "what": "새 모델이 나오면 exa-d 가 색인 전체의 임베딩 열을 같은 코드 경로로 다시 계산",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "exa-d: Data Framework to Process the Web",
+              "url": "https://exa.ai/blog/exa-d",
+              "publisher": "Exa 블로그",
+              "date": "2026-01-13",
+              "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+            }
+          ]
+        },
+        {
+          "name": "고정 하네스 비교",
+          "what": "같은 에이전트(GPT-6 Luna, 최대 25 회 검색 · 3 회 평균)에 검색 공급자만 바꿔 품질 · 비용 · 지연을 잰다",
+          "gate": "공개된 출시 글은 모두 경쟁 대비 우위를 근거로 든다 — 명시적 출시 기준인지는 밝히지 않았다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Exa 3.1",
+              "url": "https://exa.ai/blog/exa-3-1",
+              "publisher": "Exa 블로그",
+              "date": "2026-12",
+              "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+            },
+            {
+              "title": "ATLAS: Evaluating Agents on Search-Intensive Tasks",
+              "url": "https://exa.ai/blog/atlas-benchmark",
+              "publisher": "Exa 블로그",
+              "date": "2026-10-08",
+              "summary": "실제 검색 수요에서 뽑은 547 개 넓은 조사 과제, 정답은 최상위 모델·검색 공급자 위원회가 과제당 중앙값 8 에이전트시간·1,200 회 검색으로 만들고 교차 검증. 기억 오염 9%, 채점 비용 $2."
+            }
+          ]
+        },
+        {
+          "name": "미리보기 → 정식 → 기본값",
+          "what": "Dynamic Highlights 는 8 월 연구 미리보기, 10 월 Exa 3.0 정식, 12 월 기본 모델",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Dynamic Highlights",
+              "url": "https://exa.ai/blog/dynamic-highlights",
+              "publisher": "Exa 블로그",
+              "date": "2026-08",
+              "summary": "결과 문서를 하나로 이어 붙여 한 번의 순전파로 토큰을 고르는 모델 — 본문 대비 토큰 평균 95% 감소, 에이전트 토큰 30% 절감. 2026-12-16 기본 하이라이트 모델이 됐다."
+            },
+            {
+              "title": "Introducing Exa 3.0",
+              "url": "https://exa.ai/blog/exa-3",
+              "publisher": "Exa 블로그",
+              "date": "2026-10",
+              "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+            }
+          ]
+        },
+        {
+          "name": "버전 단위 출시",
+          "what": "Exa 2.0 · 2.1 · 3.0 · 3.1 처럼 번호를 붙여, 추가 요금과 코드 변경 없이 전 고객에게 적용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Exa 3.1",
+              "url": "https://exa.ai/blog/exa-3-1",
+              "publisher": "Exa 블로그",
+              "date": "2026-12",
+              "summary": "새 임베딩 모델, Lite p50 408→134ms·Auto 1,378→843ms, 하이라이트 토큰 10~15% 감소. 평가는 GPT-6 Luna 에이전트 하네스(최대 25 회 검색·검색당 10 결과·3 회 평균)에서 공급자만 바꿔 쟀다. 추가 요금·코드 변경 없음."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 평가 · 모델 · 파이프라인 구조를 설계하고, 회사는 코드 대부분을 코딩 에이전트가 쓴다고 밝혔다 — 그래서 정확성을 타입 · 그래프 스키마 · 런타임에 맡긴다(Canon).",
+      "cadence": "큰 판은 1 년(2.0 2025-10 → 3.0 2026-10), 작은 판은 1~2 달(3.0 → 3.1)"
+    },
+    "money": {
+      "unit": "요청 1,000 건당 · Agent 실행 건당 · ACU",
+      "price": [
+        {
+          "text": "Search Lite $4/1k, Auto $7/1k(결과 10 개 포함)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        },
+        {
+          "text": "Deep $12~15/1k, Answer $5/1k, Contents $1/1k 페이지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        },
+        {
+          "text": "Agent effort 별 $0.012~$1.00, 또는 $0.10/ACU + 검색 $0.005",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 크롤러와 독립 색인 — 2 조 URL 추적, 1000 억 페이지 서빙",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Exa 3.0",
+              "url": "https://exa.ai/blog/exa-3",
+              "publisher": "Exa 블로그",
+              "date": "2026-10",
+              "summary": "더 큰 임베딩 모델을 더 많은 연산·데이터로 학습, Dynamic Highlights 정식 출시(추가 요금 없음), 색인 확장. 자체 크롤러·독립 색인이 2 조 URL 을 추적하고 1000 억 페이지를 서빙. Lite $4/1k, Auto $7/1k."
+            }
+          ]
+        },
+        {
+          "text": "모델을 바꿀 때마다 색인 전체 재임베딩(GPU)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "exa-d: Data Framework to Process the Web",
+              "url": "https://exa.ai/blog/exa-d",
+              "publisher": "Exa 블로그",
+              "date": "2026-01-13",
+              "summary": "웹 색인용 자체 데이터 프레임워크 — 타입 있는 열과 선언형 의존 그래프, S3 위 Lance 조각 단위로 열 하나만 고쳐 쓰기, 이상 상태와 실제 상태의 차이만 Ray Data 로 계산."
+            }
+          ]
+        },
+        {
+          "text": "하이라이트는 캐시 없이 요청마다 모델 추론",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Exa Highlights: Quality, Token-Efficient Search",
+              "url": "https://exa.ai/blog/highlights-for-agents",
+              "publisher": "Exa 블로그",
+              "date": "2026-04",
+              "summary": "자체 하이라이트 모델 — 요청마다(캐시 없이) 100ms 안에 질의 관련 발췌를 뽑는다. SimpleQA 에서 500 자 하이라이트가 본문 8000 자와 같은 정확도, 토큰 16 배 절감. /answer·Deep·Websets 가 원문 대신 하이라이트를 읽는다."
+            }
+          ]
+        },
+        {
+          "text": "AI 페이지 요약 · Agent 는 LLM 호출 — 그래서 요약은 $1/1k 페이지, Agent 는 ACU 로 따로 받는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        }
+      ],
+      "margin": "검색 한 건의 원가는 대부분 자체 색인 · 자체 모델이라 고정비에 가깝고, 요청이 늘수록 남는 구조로 보인다(추정). LLM 이 드는 부분(요약 · Answer · Deep · Agent)은 별도 단가와 ACU 로 고객에게 넘기고, 고정 effort 가격만 원가 변동을 Exa 가 떠안는다.",
+      "calc": [
+        {
+          "text": "Lite $4 ÷ 1,000 = 검색 1 회 $0.004, Auto 는 $0.007",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        },
+        {
+          "text": "무료 크레딧 $10 ÷ $0.004 = Lite 검색 2,500 회(문서의 숫자와 같다)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        },
+        {
+          "text": "연 환산 매출 $1 억 ÷ 12 ≈ 월 $830 만, ÷ 월 20 억 요청 ≈ 요청당 약 $0.004 — 평균 단가가 Lite 가격 수준이다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Exa Crosses $100M in Annualized Revenue",
+              "url": "https://exa.ai/blog/100m-run-rate",
+              "publisher": "Exa 블로그",
+              "date": "2026-10",
+              "summary": "연 환산 매출 1억 달러 돌파, 3 년간 해마다 약 10 배 성장, 월 20 억 요청, 20 만 팀 이상."
+            },
+            {
+              "title": "Pricing",
+              "url": "https://exa.ai/pricing",
+              "publisher": "Exa 문서",
+              "date": "",
+              "summary": "요청당 과금 — Search Lite·Instant $4/1k, Auto·Fast $7/1k(결과 10 개 포함, 초과 $1/1k), Deep $12–15/1k, Contents $1/1k 페이지, Answer $5/1k, Monitors $2/1k, Agent effort별 $0.012~$1.00 또는 $0.10/ACU, Websets $0.10/ACU + $5/1k 검색. 무료 크레딧 월 $10."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "처음엔 남의 검색 API 위에 발췌 · 재정렬만 얹어 요청당 과금하고, 원가(남의 검색 + 모델)보다 2~3 배를 받는다",
+        "LLM 이 드는 기능(요약 · 에이전트)은 반드시 별도 단가나 사용량 과금으로 뺀다",
+        "고정가 에이전트를 팔려면 반복 횟수 상한을 먼저 건다",
+        "무료 크레딧은 매달 리셋되는 소액으로 둔다"
+      ]
+    }
+  }
+}

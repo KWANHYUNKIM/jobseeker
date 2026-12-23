@@ -6,7 +6,7 @@
   "category": "기타",
   "status": "in_progress",
   "hold_reason": "수익원 '助太刀社員(건설업 구인 게재 · 스카우트)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — 첫째 Zenn Publication 공개 글 목록 4쪽 전체 30편을 제목으로 확인: 구인 · 스카우트 · 助太刀社員 시스템 글 없음(글은 매칭 앱 · Web · 검색 · 품질 · AI 개발) / 둘째 Zenn 검색 API '助太刀社員'·'建設 求人 スカウト'·'助太刀 求人' — 助太刀 글은 App Router 이행 · 멀티모듈뿐, shain.suke-dachi.jp 에도 기술 블로그 단서 없음). 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 구인 · 스카우트 쪽 시스템 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "suke-dachi.jp",
   "one_liner": "건설 직인과 공사 회사를 잇는 매칭 앱 — 검색을 OpenSearch 로 옮기면서도 RDS 와 로직을 맞춰 장애 때 자동으로 되돌리고, 7 년 쓴 네이티브 앱 20 만 행은 'AI 가 헤매지 않는' 4 층 Flutter 구조로 1 년 만에 갈아 끼웠다",
   "business_model": "**건설 사업자와 직인이 만나는 매칭 앱 '助太刀'** 가 중심이다. 공사 회사 출신 멤버가 '직인이 더 좋은 일을 만나도록' 만들었다. 거래처 · 원청을 찾는 쪽은 무료로 등록하고, 직인 · 협력회사를 찾는 쪽에는 규모별 유료 입구(1~4 명용 Lite, 5 명 이상용 비즈니스)가 있다.\n\n또 하나는 **건설업 구인 '助太刀社員'** — 전국 87 직종의 정사원 구인을 싣고 스카우트한다. 요금 수준 · 매출 비중은 공개 자료에서 확인하지 못했다.",
@@ -94,7 +94,73 @@
       ],
       "features": [
         "search-failover-opensearch-rds"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sukedachi/search-failover-architecture.webp",
+          "caption": "**구조** — Synthetic 모니터링이 헬스 체크를 두드리다 이상을 알리면 Webhook 이 검색 소스 전환 엔드포인트를 불러 OpenSearch → Aurora 로 바꾼다",
+          "source": {
+            "title": "Syntheticモニタリング × Webhookで検索基盤を自動切替する仕組みを構築してみた",
+            "url": "https://zenn.dev/sukedachi_dev/articles/20241207-a4859735b8b546",
+            "publisher": "助太刀",
+            "date": "2024-12-15",
+            "summary": "검색 기반은 서비스의 중핵이라 높은 가용성이 필요하다. 원래 RDS(Aurora)였던 검색을 성능 향상을 위해 **Amazon OpenSearch 로 옮기되, 두 검색 로직에 호환성을 두어** OpenSearch 장애 때 RDS 로 되돌려 검색을 이어 간다. Datadog Synthetic 모니터링이 OpenSearch 검색 엔드포인트를 정기 점검 → 장애(is_alert) 때 Webhook 이 **검색 소스 전환 엔드포인트**를 불러 RDS 로 전환, 동시에 Slack 통지."
+          }
+        },
+        {
+          "src": "/reveng/img/sukedachi/synthetic-api-test.webp",
+          "caption": "**헬스 체크 정의** — 응답 3초 미만 · 상태 200 · content-type 을 단언한다",
+          "source": {
+            "title": "Syntheticモニタリング × Webhookで検索基盤を自動切替する仕組みを構築してみた",
+            "url": "https://zenn.dev/sukedachi_dev/articles/20241207-a4859735b8b546",
+            "publisher": "助太刀",
+            "date": "2024-12-15",
+            "summary": "검색 기반은 서비스의 중핵이라 높은 가용성이 필요하다. 원래 RDS(Aurora)였던 검색을 성능 향상을 위해 **Amazon OpenSearch 로 옮기되, 두 검색 로직에 호환성을 두어** OpenSearch 장애 때 RDS 로 되돌려 검색을 이어 간다. Datadog Synthetic 모니터링이 OpenSearch 검색 엔드포인트를 정기 점검 → 장애(is_alert) 때 Webhook 이 **검색 소스 전환 엔드포인트**를 불러 RDS 로 전환, 동시에 Slack 통지."
+          }
+        },
+        {
+          "src": "/reveng/img/sukedachi/monitor-webhook-message.webp",
+          "caption": "**경보 메시지** — is_alert 일 때 전환 Webhook 을 부르고 Slack 에도 알린다",
+          "source": {
+            "title": "Syntheticモニタリング × Webhookで検索基盤を自動切替する仕組みを構築してみた",
+            "url": "https://zenn.dev/sukedachi_dev/articles/20241207-a4859735b8b546",
+            "publisher": "助太刀",
+            "date": "2024-12-15",
+            "summary": "검색 기반은 서비스의 중핵이라 높은 가용성이 필요하다. 원래 RDS(Aurora)였던 검색을 성능 향상을 위해 **Amazon OpenSearch 로 옮기되, 두 검색 로직에 호환성을 두어** OpenSearch 장애 때 RDS 로 되돌려 검색을 이어 간다. Datadog Synthetic 모니터링이 OpenSearch 검색 엔드포인트를 정기 점검 → 장애(is_alert) 때 Webhook 이 **검색 소스 전환 엔드포인트**를 불러 RDS 로 전환, 동시에 Slack 통지."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "DB(PostgreSQL) 검색 쿼리로 먼저 서비스 — 직종 · 지역 · 가능일 필터",
+          "같은 조건을 OpenSearch 쿼리로 구현하고 결과 비교 테스트",
+          "설정값(검색 소스) 하나로 두 기반을 고른다",
+          "외부 모니터가 검색 헬스 체크를 1분마다 호출",
+          "실패하면 Webhook 으로 검색 소스를 DB 로 돌리고 Slack 알림"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "OpenSearch",
+          "Datadog Synthetics 또는 UptimeRobot",
+          "Slack Webhook"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "웍스메이트의 가다가 건설 일용직과 현장을 잇고, 사람인은 굿빌더로, 건설근로자공제회는 팀 단위 매칭으로 같은 시장에 들어왔다. 검색 장애 대비 구조는 공개되지 않았다.",
+          "examples": [
+            "웍스메이트 가다",
+            "사람인 굿빌더",
+            "건설근로자공제회"
+          ]
+        },
+        "decide": [
+          "자동으로 다시 OpenSearch 로 돌아갈지, 사람이 돌릴지",
+          "두 기반 결과 차이를 얼마나 허용할지",
+          "작은 규모면 PostgreSQL 전문 검색만으로 충분한지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "적은 인원으로 오래된 매칭 앱을 계속 고쳐 나간다",
@@ -139,7 +205,60 @@
       ],
       "features": [
         "flutter-rewrite-ai-architecture"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sukedachi/bug-fix-rate-trend.webp",
+          "caption": "**수정률의 궤적** — 불구합 기표 수(막대)와 수정률(선)을 3년 동안 쫓았다",
+          "source": {
+            "title": "不具合修正率を99.06%まで向上させた3年間の取り組み",
+            "url": "https://zenn.dev/sukedachi_dev/articles/edb60896d3544f",
+            "publisher": "助太刀",
+            "summary": "iOS 팀의 불구합 수정률(수정 완료 / 기표 수)을 2022-07 의 52% 에서 **99.06%**(개발부 전체 97.69%)로 약 3 년. 원인: 불구합 기표에 요망 · 사양 확인 · 폐지 예정 기능 · 서버 측 원인 · OS 간 레이아웃 차이가 섞여 있었다. 기표를 하나씩 정리(요망은 PM 으로, 사양은 PM/엔지니어가 다시 정함, 없는 기능은 닫음), **안 쓰이는 기능은 사용 조사 · CS/영업 안내 여부 · 법무 확인 뒤 삭제**(예: 그룹 메시지), 디자인 시스템 반영 뒤 OS 간 레이아웃 차이는 불구합에서 제외, 원인 팀으로 카테고리 이관."
+          }
+        },
+        {
+          "src": "/reveng/img/sukedachi/crash-free-rate.png",
+          "caption": "**크래시 없는 비율 99.99%** — 앱 안정성 지표",
+          "source": {
+            "title": "不具合修正率を99.06%まで向上させた3年間の取り組み",
+            "url": "https://zenn.dev/sukedachi_dev/articles/edb60896d3544f",
+            "publisher": "助太刀",
+            "summary": "iOS 팀의 불구합 수정률(수정 완료 / 기표 수)을 2022-07 의 52% 에서 **99.06%**(개발부 전체 97.69%)로 약 3 년. 원인: 불구합 기표에 요망 · 사양 확인 · 폐지 예정 기능 · 서버 측 원인 · OS 간 레이아웃 차이가 섞여 있었다. 기표를 하나씩 정리(요망은 PM 으로, 사양은 PM/엔지니어가 다시 정함, 없는 기능은 닫음), **안 쓰이는 기능은 사용 조사 · CS/영업 안내 여부 · 법무 확인 뒤 삭제**(예: 그룹 메시지), 디자인 시스템 반영 뒤 OS 간 레이아웃 차이는 불구합에서 제외, 원인 팀으로 카테고리 이관."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 앱의 화면 · API 를 전부 목록으로 만들고 '옮김 / 버림' 판정",
+          "Flutter 에 4층(Presentation · Application · Domain · Infrastructure) 틀과 모범 화면 하나",
+          "결과 타입(AppResult) · 오류 처리 규칙을 문서로",
+          "AI 코딩 에이전트에 사양 · API 문서를 MCP 로 연결해 화면별 이식",
+          "불구합 기표를 매주 정리하고 수정률 추적"
+        ],
+        "needs": [
+          "Flutter",
+          "Dart",
+          "Riverpod 등 상태 관리",
+          "Claude Code 등 AI 코딩 에이전트",
+          "MCP",
+          "Firebase Crashlytics"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "같은 종류의 매칭 앱 가다(웍스메이트)가 있지만, 옛 앱을 Flutter 계층 구조로 옮긴 공개 사례는 찾지 못했다.",
+          "examples": [
+            "웍스메이트 가다"
+          ]
+        },
+        "decide": [
+          "버릴 기능을 누가 결정할지(사용 데이터 · 영업 · 법무)",
+          "옛 앱과 새 앱을 동시에 낼지, 한 번에 바꿀지",
+          "AI 에게 줄 금지 사항 목록 — 글에 일부만 공개"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -906,6 +1025,241 @@
       "publisher": "助太刀",
       "date": "2026-07-31",
       "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+    }
+  ],
+  "ai_build": {
+    "summary": "매칭 앱 안의 AI 기능은 공개 자료에 없고, AI 는 코딩 에이전트로 앱을 다시 쓰는 데 썼다 — 제품 AI 는 비공개, 개발에 외부 에이전트를 쓴 형",
+    "agent": {
+      "type": "개발용 AI 코딩 에이전트(제품 안의 AI 기능은 확인되지 않음)",
+      "loop": "사양 wiki · API 사양 · Figma 를 MCP 로 읽힘 → 모범 구현 하나를 본떠 화면 양산(git worktree 병렬) → 단계별 테스트 → CI 의 AI 1차 리뷰 → 사람 리뷰 → 사양 wiki 갱신",
+      "harness": "외부 코딩 에이전트 위에 자체 규칙 파일 · 스킬 20개 · MCP 를 정비",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+          "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+          "publisher": "助太刀",
+          "date": "2026-07-31",
+          "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+        },
+        {
+          "title": "20万行のアプリを1年でフルリプレイス！「AIのため」のFlutterアーキテクチャ設計",
+          "url": "https://zenn.dev/sukedachi_dev/articles/e5c9cdd085bb40",
+          "publisher": "助太刀",
+          "date": "2026-08-06",
+          "summary": "약 7 년 운영한 iOS/Android 네이티브 앱(20 만 행 · 130 화면 · API 100 개 정도)을 Flutter 로 통합 풀 리플레이스, 약 1 년 만에 출시. 목표 아키텍처: 되도록 일반적인 Flutter 구조 · 사람이 읽고 리뷰 · 수정할 수 있음 · **AI 가 조사 · 구현 · 문서화하기 쉬움** · 거의 AI 가 구현 · 보수하니 **프로그래밍 오버헤드는 허용** · 테스트 쓰기 쉬움. 4 층(Presentation → Application → Domain ← Infrastructure, 의존은 한 방향), 기능 공통 토대는 core/(API 클라이언트 · 인증 · 공통 에러 핸들러 · 전역 내비게이션) — 'AI 가 기능 횡단은 core, 전용은 feature 폴더로 헤매지 않고 나눈다'. 엔티티 @freezed sealed class, 리포지토리 인터페이스는 Domain · 반환값 AppResult<T> 통일, DTO + 정적 Mapper + BaseRepository 상속. API 주변은 사양에서 자동 생성하지 않고 **융통성 있는 AI 수동 생성**을 택했다. 후반: UI 부품은 디자인 시스템 → 공통 Widget → Cupertino(Material 금지) → 기능 전용 순으로 찾고 만들 곳을 고정. AI 가 구조를 안 무너뜨리는 장치 — 참고 구현으로 유도 · AppResult<T> 로 성공/실패 통일 · 화면 3 메서드 구성 · 금지 사항 명문화(setState · Material · StateNotifier · dynamic) · 층의 한 방향 의존. **CLAUDE.md 엔 전부 쓰지 않고** docs/architecture.md 와 샘플 기능으로 유도만 — 다 쓰면 AI 가 건너뛰는 것 같다. 사람에겐 비싸 도입을 미루던 클린 아키텍처가 AI 시대엔 오히려 맞다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "AI 코딩 에이전트(제품 이름은 글에서 확인 못 함)",
+        "role": "Flutter 이행 구현 · 조사 · 문서화 · 1차 리뷰",
+        "origin": "외부 도구. 규칙 파일 이름(CLAUDE.md)으로 보아 Claude Code 로 보인다",
+        "kind": "external",
+        "provider": "Anthropic(추정)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+            "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+            "publisher": "助太刀",
+            "date": "2026-07-31",
+            "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+          }
+        ]
+      },
+      {
+        "name": "매칭 · 검색의 AI 모델",
+        "role": "공개 자료에 없음",
+        "origin": "매칭 앱에 AI 모델을 쓰는지 공개 자료로 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "iOS 화면 · API 를 전부 棚卸し 해 구현 · 불필요 · 폐지로 나누고, 그 목록을 AI 에 줄 맥락으로 쓴다",
+      "4층 클린 아키텍처와 모범 구현 하나로 AI 가 따라 할 형을 고정한다",
+      "규칙은 짧게 두고 필요할 때 문서를 읽게 해야 AI 가 건너뛰지 않는다",
+      "과거 불구합에서 역산한 필수 테스트 · CI AI 리뷰 · 사람 리뷰를 겹치고 Android 를 먼저 낸다"
+    ],
+    "process": {
+      "summary": "棚卸し → 형 고정(4층 · 모범 구현) → AI 가 화면 양산 → 테스트 · AI 1차 리뷰 · 사람 리뷰 → 사양 wiki 갱신 → Android 먼저 출시",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "棚卸し",
+          "what": "iOS 166 화면 · API 117 을 구현 · 불필요 · 폐지로 분류",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            }
+          ]
+        },
+        {
+          "name": "형 고정",
+          "what": "4층 구조 · 금지 사항 · 모범 구현 1개를 정함",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            },
+            {
+              "title": "20万行のアプリを1年でフルリプレイス！「AIのため」のFlutterアーキテクチャ設計",
+              "url": "https://zenn.dev/sukedachi_dev/articles/e5c9cdd085bb40",
+              "publisher": "助太刀",
+              "date": "2026-08-06",
+              "summary": "약 7 년 운영한 iOS/Android 네이티브 앱(20 만 행 · 130 화면 · API 100 개 정도)을 Flutter 로 통합 풀 리플레이스, 약 1 년 만에 출시. 목표 아키텍처: 되도록 일반적인 Flutter 구조 · 사람이 읽고 리뷰 · 수정할 수 있음 · **AI 가 조사 · 구현 · 문서화하기 쉬움** · 거의 AI 가 구현 · 보수하니 **프로그래밍 오버헤드는 허용** · 테스트 쓰기 쉬움. 4 층(Presentation → Application → Domain ← Infrastructure, 의존은 한 방향), 기능 공통 토대는 core/(API 클라이언트 · 인증 · 공통 에러 핸들러 · 전역 내비게이션) — 'AI 가 기능 횡단은 core, 전용은 feature 폴더로 헤매지 않고 나눈다'. 엔티티 @freezed sealed class, 리포지토리 인터페이스는 Domain · 반환값 AppResult<T> 통일, DTO + 정적 Mapper + BaseRepository 상속. API 주변은 사양에서 자동 생성하지 않고 **융통성 있는 AI 수동 생성**을 택했다. 후반: UI 부품은 디자인 시스템 → 공통 Widget → Cupertino(Material 금지) → 기능 전용 순으로 찾고 만들 곳을 고정. AI 가 구조를 안 무너뜨리는 장치 — 참고 구현으로 유도 · AppResult<T> 로 성공/실패 통일 · 화면 3 메서드 구성 · 금지 사항 명문화(setState · Material · StateNotifier · dynamic) · 층의 한 방향 의존. **CLAUDE.md 엔 전부 쓰지 않고** docs/architecture.md 와 샘플 기능으로 유도만 — 다 쓰면 AI 가 건너뛰는 것 같다. 사람에겐 비싸 도입을 미루던 클린 아키텍처가 AI 시대엔 오히려 맞다."
+            }
+          ]
+        },
+        {
+          "name": "AI 양산",
+          "what": "'이 화면과 같은 구조로' 지시해 화면을 병렬로 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            }
+          ]
+        },
+        {
+          "name": "품질 관문",
+          "what": "단계별 테스트 규약 · CI 의 AI 1차 리뷰 · 사람 리뷰",
+          "gate": "사람 리뷰 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            }
+          ]
+        },
+        {
+          "name": "출시",
+          "what": "Android 먼저(2026-07), 이어 iOS",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            }
+          ]
+        }
+      ],
+      "people": "구현자 2명이 설계 · 판단 · 리뷰를 맡고 구현은 거의 AI 가 한다. 무엇이 옳은지 정하는 눈은 사람 몫이라고 적는다.",
+      "cadence": "약 1년(기반 설계 후 이행 구현 약 반년)"
+    },
+    "money": {
+      "unit": "매칭 앱 유료 플랜(AI 를 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "직인 · 협력회사를 찾는 사업자용 규모별 유료 플랜(Lite · 비즈니스)이 있고, 거래처를 찾는 쪽 등록은 무료다. 요금 수준은 공개 자료에서 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "助太刀 - 建設現場で働くすべての人を支えるアプリ",
+              "url": "https://suke-dachi.jp/",
+              "publisher": "助太刀",
+              "summary": "건설 사업자와 직인이 만나는 앱 — 공사 회사 출신 멤버가 만들었다. 입구 넷: 거래처 · 원청을 찾는다(등록 무료) · 직인 · 협력회사를 찾는다(1~4 명 소규모용 Lite, 5 명 이상용 비즈니스) · 건설업 전직(전국 87 직종 구인, '助太刀社員') · 구인을 싣는다(사원 모집 · 스카우트). 요금 수준은 페이지에 적혀 있지 않다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 에이전트 사용료 — 대신 구현자를 2명으로 묶었다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "実装者2名×約1年×AIでネイティブアプリをFlutterに移行した話",
+              "url": "https://zenn.dev/sukedachi_dev/articles/20260729-b6b211dbe7ef",
+              "publisher": "助太刀",
+              "date": "2026-07-31",
+              "summary": "2017 년부터 약 8 년 운영한 iOS/Android 네이티브 앱을 Flutter 로. 부채: 화면마다 · OS 간 설계가 제각각이라 테스트가 어렵고 견적이 안 선다, iOS/Android 팀이 갈려 사양 확인 · 전달이 전부 두 계통. **개수(改修)가 아니라 재작성** — 실제로 수년 리아키텍처를 했지만 iOS 만 20 만 행 · 166 화면이라 이 속도로는 2~3 년 더. 사내 디자인 시스템 완성과 2025 년 중반 AI 코딩 에이전트 실용화가 겹쳐, Dart 단일 코드베이스 + 디자인 시스템이면 둘 다 살린다. 기대 효과: 8 명 → 3 명 · 한 시책을 1 명이 1 번 · OS 간 사양 차 근절. 체제: 시책 팀 5 명이 기존 앱 운영을 계속, 이행 팀(구현자 2 + 관리자 1)이 전담 — **사업을 멈추지 않는다**. 방법: 이식원 iOS 를 전부 棚卸し(166 화면 · API 117 개 · 과금 · 푸시)해 '구현 / 불필요 / 폐지' 판정 → 135 화면 · CLAUDE.md 에 규약 + 모범 화면 1 개 · 사양 wiki · API 사양 · Figma · Dart 해석을 MCP 로 · 반복 절차는 자작 스킬 20 개 · CI 에 AI 리뷰 · git worktree 병렬 · 과거 불구합에서 역산한 '반드시 쓰는 테스트' — **테스트 코드가 프로덕션 코드보다 많다**. Android 먼저 2026-07 하순 출시, iOS 8 월 하순. 배운 것: 모범에 따른 양산은 AI 가 강하다(Storyboard · XML 보다 선언형 UI 가 AI 에 맞다), AI 성과물을 가려보는 눈은 스스로 설계 · 구현한 경험이 만든다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 원가 쪽(개발 인력)에만 쓰였다. 20만 행 앱을 구현자 2명이 1년에 바꿨다는 것이 그 효과다.",
+      "calc": [],
+      "build": [
+        "AI 기능을 따로 값 매기지 않고 기존 플랜 안에서 개발 속도로 회수한다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "빠른 검색이 멈추면 느린 검색으로 — OpenSearch 장애 시 RDS 자동 전환",
+    "what": "직인과 건설 회사가 서로를 찾는 검색을 OpenSearch 로 옮기되, Datadog Synthetic 이 밖에서 검색을 두드리다 경보가 나면 Webhook 이 검색 소스를 RDS(Aurora)로 바로 돌린다. 회사가 '검색이 곧 서비스의 중핵' 이라고 말한 자리라, 매칭 앱의 유료 플랜에 가장 가까이 닿아 있다.",
+    "domain": "직인과 건설 회사를 서로 찾게 하는 검색이 멈추지 않게 한다",
+    "proof": [
+      {
+        "text": "자동 전환으로 줄인 검색 중단 시간 · 매칭 수에 준 효과는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "OpenSearch 와 RDS 의 검색 로직을 호환되게 유지",
+        "detail": "되돌려도 같은 결과가 나오게 (Amazon OpenSearch · Aurora)",
+        "domain": "직인과 건설 회사를 서로 찾게 하는 검색이 멈추지 않게 한다"
+      },
+      {
+        "name": "Synthetic API 테스트로 검색 엔드포인트를 정기 점검",
+        "detail": "3초 응답 · 200 · content-type 을 단언 (Datadog Synthetics)",
+        "domain": "직인과 건설 회사를 서로 찾게 하는 검색이 멈추지 않게 한다"
+      },
+      {
+        "name": "경보 메시지에 Webhook 을 걸어 전환 엔드포인트 호출",
+        "detail": "사람을 기다리지 않는다 (Datadog Webhooks)",
+        "domain": "직인과 건설 회사를 서로 찾게 하는 검색이 멈추지 않게 한다"
+      },
+      {
+        "name": "같은 모니터가 Slack 에도 알린다",
+        "detail": "전환은 자동, 원인 조사는 사람"
+      }
+    ],
+    "point": "새 기반을 들일 때 **되돌아갈 길을 먼저 깔았다** — 성능은 OpenSearch 에서, 가용성은 옛 RDS 에서 얻는다."
+  },
+  "money_chain": [
+    {
+      "domain": "직인과 건설 회사를 서로 찾게 하는 검색이 멈추지 않게 한다",
+      "problem": "검색이 느리거나 멈추면 직인과 회사의 만남이 끊긴다",
+      "solution": "OpenSearch 로 빠르게 + 장애 시 RDS 로 자동 전환",
+      "change": "검색이 멈추지 않는다",
+      "revenue": "매칭이 이어진다 → 발주 측 유료 플랜 유지",
+      "stream": "助太刀 매칭(발주 측 유료 플랜)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "적은 인원으로 오래된 매칭 앱을 계속 고쳐 나간다",
+      "problem": "7년 된 두 네이티브 앱에 불구합이 쌓이고(iOS 수정률 52%) 적은 인원으로 못 고친다",
+      "solution": "불구합 정리 · 안 쓰는 기능 삭제 · Flutter 한 벌로 다시 쓰기",
+      "change": "iOS 불구합 수정률 99.06% · 두 OS 를 한 코드로",
+      "revenue": "앱 품질 → 사용자 유지 → 매칭 · 구인 매출",
+      "stream": "助太刀 매칭(발주 측 유료 플랜)",
+      "confidence": "inferred"
     }
   ]
 }

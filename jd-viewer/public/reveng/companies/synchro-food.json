@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "검색",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "synchro-food.co.jp",
   "one_liner": "음식점 포털 飲食店ドットコム(구인 · 점포 물건 · 점포 디자인)의 상장사 — MySQL 부하 1 위 스카우트 검색을 트리거 큐로 OpenSearch 에 옮기고, 부동산 담당자의 물건 입력을 OCR + LLM 으로 줄이고, 스크레이핑 급증을 WAF 로 막는다",
   "business_model": "シンクロ・フード 는 '음식업에 도전하는 사람이 그 뜻을 이룰 수 있는 플랫폼' 을 미션으로 하는 **음식점 지원 플랫폼**(상장사 — IR 페이지)이다. 음식점 사용자(개업자 · 운영자)와 관련 사업자(부동산 · 내장 · 식자재 · 내장 디자인), 음식점에서 일하는 사람을 잇는다. 공고 · 블로그에 보이는 서비스는 **求人飲食店ドットコム**(음식점 정사원 · 아르바이트 구인 — 구인 검색과 구인 측이 구직자를 찾는 **스카우트**), **飲食店ドットコム 店舗物件探し**(점포에 강한 **부동산 회사와 제휴**해 점포 · **이누키(居抜き, 설비가 남은) 물건** 게재), **店舗デザイン.COM**(점포 디자인 · 시공 회사 소개), 인테리어 · 건축 구인, **モビマル**(키친카 출점 지원). 서비스는 20 년 가까이 됐고, M&A 로 인수한 PHP 시스템을 Rails 로 옮기는 중이다(Rails · Java · PHP · Express, Aurora MySQL · Solr · OpenSearch · BigQuery).\n\n기술 블로그는 셋을 보여 준다. 오래된 스키마(쉼표 구분 칼럼 · 여러 단계 SQL · COUNT(*) 풀스캔)로 **MySQL 부하 1 위**였던 스카우트 검색을 **MySQL 트리거 → 큐 테이블 → 폴링 → OpenSearch** 로 옮겨 응답을 3-12 초에서 약 0.5 초로 줄인 것, 부동산 담당자가 **마이소쿠**(물건 정보 한 장 자료)를 보며 손으로 치던 물건 등록을 **OCR + LLM 입력 보조**로 바꾼 것, 그리고 AI 학습용 등 **돌발 스크레이핑**을 **AWS WAF 레이트 리밋**으로 막되 정상 사용자를 막지 않도록 설계한 것.",
@@ -104,7 +104,71 @@
       ],
       "features": [
         "scout-search-opensearch-trigger-queue"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/synchro-food/search-sync-architecture.webp",
+          "caption": "**구조** — 대상 테이블의 트리거가 queue_table 에 넣고, Rails 상주 rake 작업이 폴링해 OpenSearch 색인을 갱신한다",
+          "source": {
+            "title": "飲食店ドットコムの中で一番負荷の大きかった検索機能にOpenSearchを導入した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2024/02/14/170000",
+            "publisher": "シンクロ・フード",
+            "date": "2024-02-14",
+            "summary": "스카우트 대상자 검색(구인 측이 구직자를 스카우트) — MySQL 부하 1 위: 여러 테이블 단계별 SQL, 페이지용 COUNT(*) 풀스캔, 쉼표 구분 칼럼 FIND_IN_SET, 프리워드 LIKE. 동기: 관련 테이블 11 개에 트리거 → 큐 테이블에 PK → rake 30 초 폴링 → OpenSearch 갱신(SQS · Aurora→Lambda→SQS · DMS · Debezium 대신 — 갱신 경로가 Rails · Java · 생 SQL 로 다양, 트랜잭션 안 정합). 검색은 OpenSearch 로 PK → Aurora 로 표시 데이터. refresh_interval 30 초+. 응답 중앙값: 조건 없음 3 초대 → 약 0.5 초, 프리워드 6-12 초 → 약 0.5 초."
+          }
+        },
+        {
+          "src": "/reveng/img/synchro-food/response-time.webp",
+          "caption": "**응답 시간 중앙값** — 3초대에서 전환 뒤 약 0.5초로 떨어진다",
+          "source": {
+            "title": "飲食店ドットコムの中で一番負荷の大きかった検索機能にOpenSearchを導入した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2024/02/14/170000",
+            "publisher": "シンクロ・フード",
+            "date": "2024-02-14",
+            "summary": "스카우트 대상자 검색(구인 측이 구직자를 스카우트) — MySQL 부하 1 위: 여러 테이블 단계별 SQL, 페이지용 COUNT(*) 풀스캔, 쉼표 구분 칼럼 FIND_IN_SET, 프리워드 LIKE. 동기: 관련 테이블 11 개에 트리거 → 큐 테이블에 PK → rake 30 초 폴링 → OpenSearch 갱신(SQS · Aurora→Lambda→SQS · DMS · Debezium 대신 — 갱신 경로가 Rails · Java · 생 SQL 로 다양, 트랜잭션 안 정합). 검색은 OpenSearch 로 PK → Aurora 로 표시 데이터. refresh_interval 30 초+. 응답 중앙값: 조건 없음 3 초대 → 약 0.5 초, 프리워드 6-12 초 → 약 0.5 초."
+          }
+        },
+        {
+          "src": "/reveng/img/synchro-food/freeword-response-time.webp",
+          "caption": "**프리워드 검색 포함** — 6~12초를 오가던 응답이 약 0.5초로",
+          "source": {
+            "title": "飲食店ドットコムの中で一番負荷の大きかった検索機能にOpenSearchを導入した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2024/02/14/170000",
+            "publisher": "シンクロ・フード",
+            "date": "2024-02-14",
+            "summary": "스카우트 대상자 검색(구인 측이 구직자를 스카우트) — MySQL 부하 1 위: 여러 테이블 단계별 SQL, 페이지용 COUNT(*) 풀스캔, 쉼표 구분 칼럼 FIND_IN_SET, 프리워드 LIKE. 동기: 관련 테이블 11 개에 트리거 → 큐 테이블에 PK → rake 30 초 폴링 → OpenSearch 갱신(SQS · Aurora→Lambda→SQS · DMS · Debezium 대신 — 갱신 경로가 Rails · Java · 생 SQL 로 다양, 트랜잭션 안 정합). 검색은 OpenSearch 로 PK → Aurora 로 표시 데이터. refresh_interval 30 초+. 응답 중앙값: 조건 없음 3 초대 → 약 0.5 초, 프리워드 6-12 초 → 약 0.5 초."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "검색 조건 · 대상 테이블을 정리하고 OpenSearch 색인 문서 모양 정하기",
+          "대상 테이블에 트리거 → 큐 테이블(PK · 시각)",
+          "워커가 30초마다 큐를 읽어 문서를 다시 만들어 색인",
+          "검색 API 는 OpenSearch 에서 PK 목록만, 상세는 DB 에서",
+          "기존 SQL 검색과 결과를 나란히 비교하고 점진 전환"
+        ],
+        "needs": [
+          "MySQL 또는 PostgreSQL",
+          "OpenSearch 또는 Elasticsearch",
+          "Sidekiq · cron 워커",
+          "한국어 형태소 분석기(nori)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "외식업 구인 포털 푸드잡24 가 같은 시장에 있지만, 오래된 MySQL 검색을 OpenSearch 로 옮긴 공개 사례는 찾지 못했다.",
+          "examples": [
+            "푸드잡24"
+          ]
+        },
+        "decide": [
+          "반영 지연 허용치(30초 · 1분)",
+          "대량 갱신 때 큐가 밀리면 어떻게 할지",
+          "한국어 프리워드 분석기 · 동의어 사전"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "부동산 담당자의 물건 입력을 줄인다 — 마이소쿠 OCR + LLM",
@@ -135,7 +199,73 @@
       ],
       "features": [
         "maisoku-ocr-llm-property-entry"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/synchro-food/maisoku-ocr-pipeline.webp",
+          "caption": "**흐름** — 올린 마이소쿠 PDF 를 이미지로 바꾸고 Cloud Vision 으로 글자를 뽑은 뒤 GPT 가 물건 정보 JSON 으로 정리한다",
+          "source": {
+            "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2025-03-27",
+            "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+          }
+        },
+        {
+          "src": "/reveng/img/synchro-food/input-assist-flow.webp",
+          "caption": "**후: 입력 보조가 든 등록 흐름** — 마이소쿠를 먼저 올리면 기본 정보는 건너뛸 수 있고, 상세 정보는 채워진 값을 확인만 한다",
+          "source": {
+            "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2025-03-27",
+            "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+          }
+        },
+        {
+          "src": "/reveng/img/synchro-food/time-saved-survey.webp",
+          "caption": "**이용자 설문: 줄어든 시간** — 1분 · 2분 · 3분 · 5분으로 답이 나뉘었다",
+          "source": {
+            "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2025-03-27",
+            "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "매물 자료(PDF · 이미지) 업로드를 S3 presigned URL 로 브라우저 직송",
+          "이미지 변환 → OCR(Clova OCR · Cloud Vision)로 텍스트",
+          "LLM 에 항목별 JSON 스키마로 추출 지시(temperature 0)",
+          "등록 폼에 채워 넣고 사람이 확인 · 수정 — 자동 등록은 안 한다",
+          "초안 저장 · 여러 장 일괄 업로드"
+        ],
+        "needs": [
+          "Rails 또는 Next.js",
+          "S3",
+          "Clova OCR 또는 Google Cloud Vision",
+          "OpenAI · Claude API",
+          "Sidekiq 등 비동기 작업"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "한국딥러닝·파워젠(Gen OCR)이 문서 OCR·AI 를 팔지만, 부동산 매물 자료를 읽어 등록 폼을 채우는 특화 서비스는 찾지 못했다.",
+          "examples": [
+            "한국딥러닝",
+            "파워젠"
+          ]
+        },
+        "decide": [
+          "추출 항목 목록과 항목을 얼마나 잘게 쪼갤지",
+          "부동산 회사마다 다른 자료 모양을 프롬프트로 버틸지",
+          "개인정보(임대인 연락처)를 LLM 에 보낼지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "스크레이핑 급증에서 정상 사용자를 지킨다 — WAF 레이트 리밋",
@@ -159,7 +289,61 @@
       ],
       "features": [
         "waf-rate-limit-legit-traffic"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/synchro-food/threshold-percentiles.webp",
+          "caption": "**문턱 정하기** — 사이트별로 국내 · 해외 접근의 p95 · p99 를 보고 안전 계수를 곱한다",
+          "source": {
+            "title": "AWS WAF レートリミット導入と誤検知対策：正規トラフィックを保護するアーキテクチャを設計した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2026/04/02/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2026-04-02",
+            "summary": "Scutum 중심 보안에 더해, AI 학습용 등 돌발 스크레이핑 같은 예측 못 한 트래픽 급증 — 레이트 리밋이 정석이지만 오탐으로 정상 트래픽까지 막을 위험. Nginx + ALB 구성에서 AWS WAF 레이트 기반 규칙 vs Nginx limit_req + geo 비교(초기 비용 · 운영 · GeoIP/봇 DB 갱신 · Count 모드 · DDoS · 로그) → WAF. Count 모드로 단계 도입, 정상 사용자 오차단 방지."
+          }
+        },
+        {
+          "src": "/reveng/img/synchro-food/detection-case.webp",
+          "caption": "**실제 검지** — 총 접근이 튄 시간에 차단(보라)이 올라가고 허용(초록)은 평소대로",
+          "source": {
+            "title": "AWS WAF レートリミット導入と誤検知対策：正規トラフィックを保護するアーキテクチャを設計した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2026/04/02/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2026-04-02",
+            "summary": "Scutum 중심 보안에 더해, AI 학습용 등 돌발 스크레이핑 같은 예측 못 한 트래픽 급증 — 레이트 리밋이 정석이지만 오탐으로 정상 트래픽까지 막을 위험. Nginx + ALB 구성에서 AWS WAF 레이트 기반 규칙 vs Nginx limit_req + geo 비교(초기 비용 · 운영 · GeoIP/봇 DB 갱신 · Count 모드 · DDoS · 로그) → WAF. Count 모드로 단계 도입, 정상 사용자 오차단 방지."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "접근 로그로 사이트 · 국가별 IP 당 요청 수 p95 · p99 계산",
+          "AWS 관리형 규칙으로 알려진 위협 차단",
+          "검색엔진 봇 · 연동 서비스 · 감시를 Allow 규칙으로 먼저 빼기",
+          "나머지에 레이트 기반 규칙(문턱 = p95 × 안전 계수)을 Count 모드로 2주",
+          "오탐이 없으면 Block 으로, 경보와 대시보드"
+        ],
+        "needs": [
+          "AWS WAF",
+          "CloudFront 또는 ALB",
+          "Athena 등 로그 분석",
+          "CloudWatch"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "티켓링크가 웹 보안 솔루션 에버세이프로 부정예매 봇을 막지만, 접근 로그 분위수로 WAF 레이트 문턱을 잡는 방식은 공개되지 않았다.",
+          "examples": [
+            "티켓링크",
+            "에버세이프"
+          ]
+        },
+        "decide": [
+          "안전 계수 값",
+          "정상 봇 목록을 어떻게 유지할지",
+          "Cloudflare 같은 다른 WAF 가 비용상 나은지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1150,6 +1334,274 @@
       "publisher": "シンクロ・フード",
       "summary": "Ruby on Rails · Java(Seasar2) · PHP(Lumen, M&A 로 인수 — Rails 로 교체 중) · Express.js · React/TS, Aurora MySQL v3 · Solr · OpenSearch · BigQuery, Rails 테스트 커버리지 75-95%.",
       "date": "2025-03-31"
+    }
+  ],
+  "ai_build": {
+    "summary": "부동산 회사의 물건 자료(마이소쿠) 입력 보조는 OCR 로 글자를 뽑고 OpenAI 의 GPT-4o 가 항목을 정리한다 — 모델은 빌리고 사람이 꼭 확인하는 형이다.",
+    "agent": {
+      "type": "물건 등록 입력 보조(에이전트가 아니라 OCR + LLM 호출)",
+      "loop": "마이소쿠 업로드 → OCR 로 텍스트 추출 → LLM 이 항목(주소 · 임대료 등)을 정리 → 폼에 채움 → 담당자가 확인 · 수정",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+          "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+          "publisher": "シンクロ・フード",
+          "date": "2025-03-27",
+          "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT-4o",
+        "role": "OCR 텍스트에서 등록 항목 정리(채택)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2025-03-27",
+            "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+          }
+        ]
+      },
+      {
+        "name": "GPT-4 Turbo",
+        "role": "PoC 때 항목 정리(약 7할 정답)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+            "publisher": "シンクロ・フード",
+            "date": "2025-03-27",
+            "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+          }
+        ]
+      },
+      {
+        "name": "OCR 엔진(이름 비공개)",
+        "role": "마이소쿠 이미지에서 텍스트 추출",
+        "origin": "글에 엔진 이름이 없다. GPT-4o 의 이미지 인식은 당시 품질이 낮아 쓰지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "이미지를 LLM 에 통째로 넘기지 말고 OCR 텍스트를 LLM 이 정리하게 한다(당시 비교 결과)",
+      "완전 자동이 아니라 사람이 꼭 확인하는 입력 보조로 범위를 정한다",
+      "사람이 뽑은 정답과 대조해 프롬프트를 바꾸며 정확도를 잰다 — 특정 자료에만 맞추지 말고 여러 자료에 두루 맞춘다",
+      "새 모델이 나오면 먼저 바꿔 본다 — 이번에는 GPT-4o 로 바꾸는 것만으로 대부분 풀렸다"
+    ],
+    "money": {
+      "unit": "음식점 지원 플랫폼(물건 · 구인 광고) — 요금은 이번에 읽지 않았다",
+      "price": [
+        {
+          "text": "음식점 점포 물건 찾기 · 구인 등 음식점 지원 플랫폼을 운영한다. AI 입력 보조는 물건을 올리는 부동산 담당자용 기능이고 따로 값을 매긴다는 기록은 보지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "株式会社シンクロ・フード",
+              "url": "https://www.synchro-food.co.jp/",
+              "publisher": "シンクロ・フード",
+              "date": "",
+              "summary": "미션 '음식업에 도전하는 사람이 그 뜻을 이룰 수 있는 플랫폼을 만든다'. 음식점 지원 플랫폼 — 음식점 사용자(개업자 · 운영자)와 관련 사업자(부동산 · 내장 · 식자재 · 내장 디자인), 음식점에서 일하는 사람을 잇는다. 서비스: 음식점 정 · 아르바이트 구인 사이트, 점포 디자인 회사 소개, 인테리어 · 건축 구인, 이동 판매(키친카) 출점 지원(모비마루). IR 정보(상장사). ISMS 취득."
+            },
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "OpenAI API 사용료 — PoC 때 GPT-4 Turbo 를 정확도와 비용 대비 성능으로 골랐다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        }
+      ],
+      "margin": "입력 시간을 줄여 물건 등록 수를 늘리는 쪽이다 — 효과 금액은 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "입력 보조는 무료 기능으로 두고 등록 시간 단축으로 게재를 늘린다(해석)"
+      ]
+    },
+    "process": {
+      "summary": "GPT 프로젝트팀이 PoC 로 OCR · LLM 정확도를 재고 → '입력 보조' 로 범위를 정하고 → 정답과 대조하며 프롬프트를 다듬고 → 서비스 팀이 기능으로 만든다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "PoC",
+          "what": "OCR 품질과 LLM 정리 품질 두 가지를 잰다 — GPT-4 Turbo 로 약 7할, 다듬으면 8할 기대",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        },
+        {
+          "name": "범위 결정",
+          "what": "자동 등록은 정확성을 보장하기 어려워 사람이 반드시 확인하는 입력 보조로 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ],
+          "gate": "사람 확인 전제"
+        },
+        {
+          "name": "프롬프트 다듬기",
+          "what": "여러 마이소쿠 표본에서 사람이 뽑은 정답과 같으면 100% 로 놓고 지시를 바꿔 가며 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        },
+        {
+          "name": "모델 교체",
+          "what": "다듬는 중 나온 GPT-4o 로 바꿔 PoC 보다 10~20% 더 정확해졌다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        },
+        {
+          "name": "기능 개발",
+          "what": "완성한 프롬프트를 서비스 팀에 넘겨 기능으로 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "生成AIを利用して物件登録にかかる時間を大幅削減した話",
+              "url": "https://tech.synchro-food.co.jp/entry/2025/03/27/180000",
+              "publisher": "シンクロ・フード",
+              "date": "2025-03-27",
+              "summary": "'飲食店ドットコム 店舗物件探し' — 점포에 강한 부동산 회사와 제휴해 점포 · 이누키(居抜き) 물건 게재. 부동산 담당자가 '마이소쿠'(물건 개요 · 도면 · 지도 자료)를 보며 수기 입력 → OCR 로 텍스트 추출 + LLM 으로 항목 정리해 입력 보조(완전 자동은 어렵다). GPT 프로젝트팀 PoC · 프롬프트 튜닝 → 서비스팀 개발, 전년 여름 출시."
+            }
+          ]
+        }
+      ],
+      "people": "GPT 프로젝트팀이 PoC 와 프롬프트, 서비스 팀이 개발, 부동산 담당자가 결과를 확인한다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "MySQL 부하 1위였던 스카우트 검색을 OpenSearch 로",
+    "what": "구인 측이 구직자를 찾는 스카우트 대상자 검색을, 갱신 경로가 Rails · Java · 생 SQL 로 흩어진 20년 된 DB 에서 떼어 냈다 — MySQL 트리거가 큐 테이블에 PK 를 넣고 30초 폴링으로 OpenSearch 에 반영, 검색은 PK 만 OpenSearch 에서 받고 표시는 Aurora 에서. 구인 광고를 사는 음식점이 구직자를 찾는 자리라 이 회사 기술 가운데 돈에 가장 가깝다(이 사이트의 해석).",
+    "domain": "20 년 된 MySQL 검색을 OpenSearch 로 — 구인 · 스카우트 검색",
+    "proof": [
+      {
+        "text": "응답 중앙값 **3초대 → 약 0.5초**, 프리워드 검색 **6~12초 → 약 0.5초**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "飲食店ドットコムの中で一番負荷の大きかった検索機能にOpenSearchを導入した話",
+            "url": "https://tech.synchro-food.co.jp/entry/2024/02/14/170000",
+            "publisher": "シンクロ・フード",
+            "date": "2024-02-14",
+            "summary": "스카우트 대상자 검색(구인 측이 구직자를 스카우트) — MySQL 부하 1 위: 여러 테이블 단계별 SQL, 페이지용 COUNT(*) 풀스캔, 쉼표 구분 칼럼 FIND_IN_SET, 프리워드 LIKE. 동기: 관련 테이블 11 개에 트리거 → 큐 테이블에 PK → rake 30 초 폴링 → OpenSearch 갱신(SQS · Aurora→Lambda→SQS · DMS · Debezium 대신 — 갱신 경로가 Rails · Java · 생 SQL 로 다양, 트랜잭션 안 정합). 검색은 OpenSearch 로 PK → Aurora 로 표시 데이터. refresh_interval 30 초+. 응답 중앙값: 조건 없음 3 초대 → 약 0.5 초, 프리워드 6-12 초 → 약 0.5 초."
+          }
+        ]
+      },
+      {
+        "text": "빨라진 검색이 스카우트 수 · 구인 매출에 준 효과는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "관련 테이블 약 11개에 트리거 → 큐 테이블에 대상자 PK",
+        "detail": "앱이 아니라 DB 에서 모든 갱신 경로를 잡는다 (MySQL TRIGGER)",
+        "domain": "20 년 된 MySQL 검색을 OpenSearch 로 — 구인 · 스카우트 검색"
+      },
+      {
+        "name": "rake 상주 작업이 30초마다 큐를 읽어 OpenSearch 갱신",
+        "detail": "SQS · DMS · Debezium 대신 트랜잭션 안에서 정합",
+        "domain": "20 년 된 MySQL 검색을 OpenSearch 로 — 구인 · 스카우트 검색"
+      },
+      {
+        "name": "OpenSearch 는 PK 만 돌려주고 표시는 Aurora 에서",
+        "detail": "색인에 다 넣지 않아 동기 범위가 작다",
+        "domain": "20 년 된 MySQL 검색을 OpenSearch 로 — 구인 · 스카우트 검색"
+      },
+      {
+        "name": "COUNT(*) 풀스캔 · FIND_IN_SET · LIKE 를 검색 엔진으로 옮긴다",
+        "detail": "MySQL 부하 1위를 걷어 내 막혀 있던 새 기능도 연다"
+      }
+    ],
+    "point": "갱신 경로가 너무 많으면 **앱이 아니라 DB 에서 변경을 잡는다** — 낡은 시스템을 고치지 않고 검색만 빼낸 방법이다."
+  },
+  "money_chain": [
+    {
+      "domain": "20 년 된 MySQL 검색을 OpenSearch 로 — 구인 · 스카우트 검색",
+      "problem": "스카우트 대상자 검색이 MySQL 부하 1위라 느리고 장애 위험, 새 기능도 막혔다",
+      "solution": "트리거 → 큐 → 30초 폴링으로 OpenSearch 동기, PK 만 검색",
+      "change": "응답 3초대 → 약 0.5초, 프리워드 6~12초 → 약 0.5초",
+      "revenue": "음식점이 구직자를 빨리 찾는다 → 구인 광고 · 스카우트 유지",
+      "stream": "음식점 구인 광고(求人飲食店ドットコム)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "부동산 담당자의 물건 입력을 줄인다 — 마이소쿠 OCR + LLM",
+      "problem": "부동산 담당자가 마이소쿠를 보며 많은 항목을 손으로 친다",
+      "solution": "Cloud Vision OCR + GPT-4o 로 폼 입력 보조, 초안 · 일괄 업로드",
+      "change": "이용자 절반 이상이 3분 이상 단축 체감",
+      "revenue": "물건 등록이 늘어난다 → 점포 물건 중개",
+      "stream": "점포 물건 · 점포 디자인 중개(店舗物件探し · 店舗デザイン.COM)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "스크레이핑 급증에서 정상 사용자를 지킨다 — WAF 레이트 리밋",
+      "problem": "AI 학습용 등 돌발 스크레이핑이 백엔드를 압박하고, 레이트 리밋은 정상 사용자를 막을 수 있다",
+      "solution": "AWS WAF 3단 필터(위협 차단 → 정상 구제 → 나머지만 한도) + Count 모드 2주",
+      "change": "급증은 막고 정상 사용자는 막지 않는다",
+      "revenue": "구인 · 물건 사이트가 멈추지 않는다 → 광고 · 중개 매출 지킴",
+      "stream": "음식점 구인 광고(求人飲食店ドットコム)",
+      "confidence": "inferred"
     }
   ]
 }

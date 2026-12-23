@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "livesense.co.jp",
   "one_liner": "아르바이트 구인 マッハバイト · 엔지니어 스카우트 転職ドラフト · 부동산 イエシル 의 상장사 — Rails 모놀리스의 HTML 을 통째로 CDN 에 캐시하고, 지명 제시 연봉으로 연봉 시세를 추정한다",
   "business_model": "リブセンス 는 '사람의 최적 선택' 을 막는 **구조의 왜곡**을 기술로 푸는 것을 사업 목적으로 든다(홈페이지 · 상장사). 사업은 **인재 영역**과 **부동산 영역**이다. 인재 쪽은 **マッハバイト**(창업부터 이어진 아르바이트 구인 사이트), **転職ドラフト**(IT 엔지니어에게 기업이 연봉을 제시하며 지명하는 스카우트), **転職会議**(기업 입소문)이고, 부동산 쪽은 **イエシル**(AI 추정 가격과 판매가를 비교하는 '가격 라벨' 등)이다.\n\n기술 블로그는 세 줄기를 보여 준다. **マッハバイト** 는 PHP → Ruby 로 부채를 갚아 온 Rails 모놀리스이고, 오프레미스에서 AWS 로 DB(Aurora) · 검색(Solr on Fargate)을 옮긴 뒤 HTML 을 통째로 CDN 에 캐시해 목록 LCP 363 ms 를 만들었다. **転職ドラフト** 는 기업이 지명할 때 제시한 연봉 데이터로 엔지니어의 연봉 시세를 추정한다. 그리고 여러 서비스의 메일 · 데이터 기반을 데이터센터에서 AWS 로 옮겨 데이터센터를 해약했다.",
@@ -156,7 +156,36 @@
       ],
       "features": [
         "machbaito-full-html-cdn-cache"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Rails 목록 · 상세 페이지에서 로그인 · 개인 부분을 빼 공용 HTML 로 만들기",
+          "개인 부분은 페이지 표시 뒤 JSON API 로 채우기",
+          "Cache-Control / Surrogate-Control 헤더로 페이지별 TTL 지정",
+          "공고 수정 시 해당 URL 만 퍼지(Surrogate-Key)",
+          "CDN 적중률 · LCP 대시보드"
+        ],
+        "needs": [
+          "Ruby on Rails",
+          "Fastly 또는 Cloudflare",
+          "Datadog RUM 또는 web-vitals"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "교촌에프앤비의 AWS Transform VMware 이전 사례처럼 온프레미스 → AWS 이관은 국내에도 있으나, 로그인 부분을 떼어 HTML 을 CDN 에 통째로 캐시하는 채용 서비스 공개 사례는 찾지 못했다.",
+          "examples": [
+            "교촌에프앤비"
+          ]
+        },
+        "decide": [
+          "페이지별 TTL 과 마감 공고를 언제 지울지",
+          "쿼리 문자열(검색 조건) 정규화 규칙 — 적중률을 좌우한다",
+          "퍼지를 어떤 이벤트에 걸지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "転職ドラフト 의 제시 연봉 데이터 — 기술 경험으로 연봉 시세를 추정한다",
@@ -195,7 +224,72 @@
       ],
       "features": [
         "tenshoku-draft-salary-diagnosis"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/livesense/salary-error-by-years.webp",
+          "caption": "**업무 경력별 예측 오차** — 경력이 길수록 제시 연봉이 크게 갈려 MAE · RMSE 도 커진다",
+          "source": {
+            "title": "転職ドラフトの年収診断機能の仕組みと注意点",
+            "url": "https://made.livesense.co.jp/entry/2026/01/16/080000",
+            "publisher": "リブセンス",
+            "summary": "転職ドラフト 스카우트의 지명 시 제시 연봉 데이터로 기술 태그 · 직종 경험과 연봉 관계를 학습 — 제시 연봉 90% 규칙으로 내정 연봉과 평균 거의 같다, 인플레이션 현재 가치 반영, 프로젝트별 경험 기간 배분, 모델 선정 · 정확도 · 주의점.",
+            "date": "2026-01-16"
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/salary-pred-vs-actual.webp",
+          "caption": "**예측 대 실제 연봉 산포도** — 경력별 색. 점선이 예측과 실적이 같은 선",
+          "source": {
+            "title": "転職ドラフトの年収診断機能の仕組みと注意点",
+            "url": "https://made.livesense.co.jp/entry/2026/01/16/080000",
+            "publisher": "リブセンス",
+            "summary": "転職ドラフト 스카우트의 지명 시 제시 연봉 데이터로 기술 태그 · 직종 경험과 연봉 관계를 학습 — 제시 연봉 90% 규칙으로 내정 연봉과 평균 거의 같다, 인플레이션 현재 가치 반영, 프로젝트별 경험 기간 배분, 모델 선정 · 정확도 · 주의점.",
+            "date": "2026-01-16"
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/offer-acceptance-coef.webp",
+          "caption": "**지명 수락에 닿는 요인** — 전직 의욕 · 지명 사유 등의 회귀 계수와 95% 신뢰 구간",
+          "source": {
+            "title": "転職ドラフトの指名承諾後採用率分析 - 指名時の提示年収は採用に影響するか -",
+            "url": "https://made.livesense.co.jp/entry/2024/11/18/083100",
+            "publisher": "リブセンス",
+            "summary": "지명 수락 뒤 채용률과 제시 연봉의 관계 분석.",
+            "date": "2024-11-18"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "제시 연봉 · 기술 태그 · 경력 연수 데이터 모으기(공개 채용 공고 연봉 범위로 대신)",
+          "연봉을 물가 지수로 현재 가치로 맞추기",
+          "선형 회귀로 기술 · 경력 → 연봉 추정",
+          "경력 구간별 오차(MAE) 보여 주기",
+          "몇 문항 설문으로 추정치 돌려주는 화면"
+        ],
+        "needs": [
+          "Python",
+          "pandas",
+          "scikit-learn 또는 statsmodels",
+          "Streamlit"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "잡플래닛의 개발자 연봉 정보, 그룹바이처럼 개발자에게 기업이 제안하는 채용 플랫폼, '개발자가 희망 연봉을 정하고 기업이 제안'하는 역채용 서비스 보도가 있다. 제시 연봉 데이터로 기술별 시세를 추정해 공개하는 서비스는 확인하지 못했다.",
+          "examples": [
+            "잡플래닛",
+            "그룹바이"
+          ]
+        },
+        "decide": [
+          "데이터 출처 — 회사처럼 실제 제시 연봉을 가질 수 없다",
+          "프로젝트별 경험 기간을 기술에 나누는 규칙",
+          "오차가 큰 고경력 구간을 어떻게 안내할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 서비스를 떠받친 공통 기반을 데이터센터에서 AWS 로 — 메일 · 데이터 기반",
@@ -234,7 +328,72 @@
       ],
       "features": [
         "mail-platform-aws-ip-reputation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/livesense/mail-onprem.webp",
+          "caption": "**전: 온프레 메일 기반** — 앱 · 배치가 사내 메일 서버 묶음을 거쳐 보낸다",
+          "source": {
+            "title": "メールはツラいよ！！波乱のメールサーバAWS移行を振り返ってみる",
+            "url": "https://made.livesense.co.jp/entry/2024/09/17/080000",
+            "publisher": "リブセンス",
+            "summary": "각 서비스 메일 배신을 떠받친 사내 메일 기반(상용 소프트웨어, 2013 년 제, 2015 년 이후 튜닝 없음, 수동 구축)을 3 년에 걸쳐 AWS 로 — 데이터센터 해약까지 완료.",
+            "date": "2024-09-17"
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/mail-transition.webp",
+          "caption": "**과도기 구성** — 온프레 서버를 하나씩 끄고 AWS 쪽 서버로 넘긴다(IP 평판 육성 기간)",
+          "source": {
+            "title": "メールはツラいよ！！波乱のメールサーバAWS移行を振り返ってみる",
+            "url": "https://made.livesense.co.jp/entry/2024/09/17/080000",
+            "publisher": "リブセンス",
+            "summary": "각 서비스 메일 배신을 떠받친 사내 메일 기반(상용 소프트웨어, 2013 년 제, 2015 년 이후 튜닝 없음, 수동 구축)을 3 년에 걸쳐 AWS 로 — 데이터센터 해약까지 완료.",
+            "date": "2024-09-17"
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/mail-aws.webp",
+          "caption": "**후: AWS 완결 구성** — 평판 육성을 마친 뒤 Internal NLB 로 부하를 나눈다",
+          "source": {
+            "title": "メールはツラいよ！！波乱のメールサーバAWS移行を振り返ってみる",
+            "url": "https://made.livesense.co.jp/entry/2024/09/17/080000",
+            "publisher": "リブセンス",
+            "summary": "각 서비스 메일 배신을 떠받친 사내 메일 기반(상용 소프트웨어, 2013 년 제, 2015 년 이후 튜닝 없음, 수동 구축)을 3 년에 걸쳐 AWS 로 — 데이터센터 해약까지 완료.",
+            "date": "2024-09-17"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "발송 서버를 SES 같은 관리형으로 바꿀지 먼저 따지기",
+          "새 발송 IP 를 소량부터 늘리는 평판 육성 계획",
+          "과도기엔 HAProxy 로 옛 · 새 서버를 같이 쓰기",
+          "SPF · DKIM · DMARC 설정과 반송 처리",
+          "IaC 로 다시 세울 수 있게(Terraform · Ansible)"
+        ],
+        "needs": [
+          "Amazon SES 또는 Postfix",
+          "HAProxy",
+          "Terraform",
+          "Ansible"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "NHN클라우드 노티피케이션, 처음서비스 초대량 메일 발송 같은 국내 대량 메일 서비스가 있으나, IDC 발송 서버를 클라우드로 옮기며 IP 평판을 키운 이관 사례는 공개되지 않았다.",
+          "examples": [
+            "NHN클라우드",
+            "처음서비스"
+          ]
+        },
+        "decide": [
+          "관리형 SES 로 갈지 자체 MTA 를 유지할지",
+          "IP 평판 육성 기간 — 회사는 서버당 최소 한 달",
+          "서비스별로 발송 IP 를 나눌지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "イエシル 건물 상세 페이지를 빠르고 검색되게 — Rails · React 혼재를 Next.js ISR 과 CDN 캐시로",
@@ -258,7 +417,83 @@
       ],
       "features": [
         "ieshil-building-page-isr"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/livesense/ieshil-before.webp",
+          "caption": "**전: Rails 하나가 다 그림** — 건물 상세를 요청마다 Rails 앱이 렌더링",
+          "source": {
+            "title": "ISR化でIESHILの建物詳細ページの読み込み速度を10倍に改善した話",
+            "url": "https://made.livesense.co.jp/entry/2021/05/31/083000",
+            "publisher": "リブセンス",
+            "date": "2021-05-31",
+            "summary": "IESHIL 은 맨션 사정 가격을 곧바로 알려 주는 서비스. 가장 많이 접속되는 건물 상세 페이지를 2021-04-06 ISR(Next.js)로. 기존: Rails(Slim) SST + React CSR 혼재 — TTFB 느림 · CLS 높음 · CSR 의 API 호출이 크롤 예산의 약 70% 를 먹어 색인율 저하 · 한 가치에 두 앱 수정 · IE11 대응. ISR = SSR 을 캐시하고 뒤에서 갱신(stale-while-revalidate) — Vercel 대신 기존 Heroku + Fastly 로, Surrogate-Control max-age · SWR. 사이트 전체가 아니라 건물 상세만. 결과(모바일): TTFB 수백 ms → 십 ms 대, LCP 수 초 → 0.x 초, CLS 약 0.5 → 0.000, 우량 URL 약 16 배, 좋음 URL 노출/일 약 2 배, Lighthouse 40-50 → 70-80."
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/isr-timeline.webp",
+          "caption": "**ISR 동작** — 캐시된 v1 을 돌려주다가 일정 시간이 지나면 뒤에서 v2 를 다시 만든다",
+          "source": {
+            "title": "ISR化でIESHILの建物詳細ページの読み込み速度を10倍に改善した話",
+            "url": "https://made.livesense.co.jp/entry/2021/05/31/083000",
+            "publisher": "リブセンス",
+            "date": "2021-05-31",
+            "summary": "IESHIL 은 맨션 사정 가격을 곧바로 알려 주는 서비스. 가장 많이 접속되는 건물 상세 페이지를 2021-04-06 ISR(Next.js)로. 기존: Rails(Slim) SST + React CSR 혼재 — TTFB 느림 · CLS 높음 · CSR 의 API 호출이 크롤 예산의 약 70% 를 먹어 색인율 저하 · 한 가치에 두 앱 수정 · IE11 대응. ISR = SSR 을 캐시하고 뒤에서 갱신(stale-while-revalidate) — Vercel 대신 기존 Heroku + Fastly 로, Surrogate-Control max-age · SWR. 사이트 전체가 아니라 건물 상세만. 결과(모바일): TTFB 수백 ms → 십 ms 대, LCP 수 초 → 0.x 초, CLS 약 0.5 → 0.000, 우량 URL 약 16 배, 좋음 URL 노출/일 약 2 배, Lighthouse 40-50 → 70-80."
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/ieshil-isr-arch.webp",
+          "caption": "**후: Fastly + Next.js ISR** — CDN 이 캐시를 돌려주고, 만료되면 Next.js 앱이 Rails API 로 새로 만든다",
+          "source": {
+            "title": "ISR化でIESHILの建物詳細ページの読み込み速度を10倍に改善した話",
+            "url": "https://made.livesense.co.jp/entry/2021/05/31/083000",
+            "publisher": "リブセンス",
+            "date": "2021-05-31",
+            "summary": "IESHIL 은 맨션 사정 가격을 곧바로 알려 주는 서비스. 가장 많이 접속되는 건물 상세 페이지를 2021-04-06 ISR(Next.js)로. 기존: Rails(Slim) SST + React CSR 혼재 — TTFB 느림 · CLS 높음 · CSR 의 API 호출이 크롤 예산의 약 70% 를 먹어 색인율 저하 · 한 가치에 두 앱 수정 · IE11 대응. ISR = SSR 을 캐시하고 뒤에서 갱신(stale-while-revalidate) — Vercel 대신 기존 Heroku + Fastly 로, Surrogate-Control max-age · SWR. 사이트 전체가 아니라 건물 상세만. 결과(모바일): TTFB 수백 ms → 십 ms 대, LCP 수 초 → 0.x 초, CLS 약 0.5 → 0.000, 우량 URL 약 16 배, 좋음 URL 노출/일 약 2 배, Lighthouse 40-50 → 70-80."
+          }
+        },
+        {
+          "src": "/reveng/img/livesense/search-console-pe.webp",
+          "caption": "**Search Console 페이지 경험** — 좋은 URL 비율 97.9%",
+          "source": {
+            "title": "ISR化でIESHILの建物詳細ページの読み込み速度を10倍に改善した話",
+            "url": "https://made.livesense.co.jp/entry/2021/05/31/083000",
+            "publisher": "リブセンス",
+            "date": "2021-05-31",
+            "summary": "IESHIL 은 맨션 사정 가격을 곧바로 알려 주는 서비스. 가장 많이 접속되는 건물 상세 페이지를 2021-04-06 ISR(Next.js)로. 기존: Rails(Slim) SST + React CSR 혼재 — TTFB 느림 · CLS 높음 · CSR 의 API 호출이 크롤 예산의 약 70% 를 먹어 색인율 저하 · 한 가치에 두 앱 수정 · IE11 대응. ISR = SSR 을 캐시하고 뒤에서 갱신(stale-while-revalidate) — Vercel 대신 기존 Heroku + Fastly 로, Surrogate-Control max-age · SWR. 사이트 전체가 아니라 건물 상세만. 결과(모바일): TTFB 수백 ms → 십 ms 대, LCP 수 초 → 0.x 초, CLS 약 0.5 → 0.000, 우량 URL 약 16 배, 좋음 URL 노출/일 약 2 배, Lighthouse 40-50 → 70-80."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "가장 많이 들어오는 상세 페이지 하나를 Next.js 로 분리",
+          "getStaticProps + revalidate 로 ISR",
+          "기존 Rails 를 JSON API 로 두기",
+          "CDN 에 stale-while-revalidate 헤더",
+          "Search Console · Web Vitals 로 전후 비교"
+        ],
+        "needs": [
+          "Next.js",
+          "Rails API",
+          "Fastly 또는 Vercel",
+          "Google Search Console"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "호갱노노 · 직방 같은 국내 부동산 앱이 아파트 · 건물별 시세 상세 페이지를 제공한다. Next.js ISR 과 CDN 캐시로 옮긴 구현 사례는 따로 확인하지 못했다.",
+          "examples": [
+            "호갱노노",
+            "직방"
+          ]
+        },
+        "decide": [
+          "revalidate 주기 — 가격이 바뀌는 빈도에 맞춘다",
+          "CDN 경로 분리(Next.js 와 Rails 의 경계)",
+          "빌드 시 미리 만들 페이지 수"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1794,6 +2029,211 @@
       "publisher": "リブセンス",
       "date": "2021-05-31",
       "summary": "IESHIL 은 맨션 사정 가격을 곧바로 알려 주는 서비스. 가장 많이 접속되는 건물 상세 페이지를 2021-04-06 ISR(Next.js)로. 기존: Rails(Slim) SST + React CSR 혼재 — TTFB 느림 · CLS 높음 · CSR 의 API 호출이 크롤 예산의 약 70% 를 먹어 색인율 저하 · 한 가치에 두 앱 수정 · IE11 대응. ISR = SSR 을 캐시하고 뒤에서 갱신(stale-while-revalidate) — Vercel 대신 기존 Heroku + Fastly 로, Surrogate-Control max-age · SWR. 사이트 전체가 아니라 건물 상세만. 결과(모바일): TTFB 수백 ms → 십 ms 대, LCP 수 초 → 0.x 초, CLS 약 0.5 → 0.000, 우량 URL 약 16 배, 좋음 URL 노출/일 약 2 배, Lighthouse 40-50 → 70-80."
+    },
+    {
+      "title": "IESHIL(イエシル) — 不動産売買をサポート",
+      "url": "https://www.ieshil.com/",
+      "publisher": "リブセンス",
+      "date": "2026-12-23",
+      "summary": "약 9,000만 건의 임대 정보와 매매 이력 같은 빅데이터로 맨션의 현재 가치를 査定 한다(특허 등록). 산정 정밀도와 방법은 별도 페이지."
     }
-  ]
+  ],
+  "signature": {
+    "name": "모놀리스 Rails HTML 을 통째로 CDN 에 캐시한 마하바이트 구인 목록 (LCP 363 ms)",
+    "what": "マッハバイト 의 구인 목록 · 상세 HTML 을 Rails 가 매번 조립하지 않고 CDN 엣지에서 돌려준다. 사용자별 부분은 표시 뒤 API 로 채우고, 캐시 규칙은 Rails 응답 헤더로 정한다. 검색으로 들어온 구직자가 빨리 공고를 봐야 응모가 생기고 그것이 구인 광고 매출이므로, 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다",
+    "proof": [
+      {
+        "text": "구인 목록 페이지 LCP **363 ms**, 주요 아르바이트 구인 사이트보다 **최대 5배** 빠르다는 회사 발표",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "モノリスなアルバイト求人サイトの表示速度をCDNキャッシュで爆速にした話",
+            "url": "https://made.livesense.co.jp/entry/2026/06/12/080000",
+            "publisher": "リブセンス",
+            "summary": "マッハバイト — Rails 가 매번 HTML 을 조립해 300 ~ 700 ms(무거우면 1 초 이상). HTML 을 통째로 CDN 캐시: 사용자별 부분(로그인 · 즐겨찾기 · 추천)을 표시 뒤 JS 로 API 에서 가져오게 바꾸고, 캐시 규칙은 CDN 경로 정규식 대신 Rails 헤더로, 히트율 끌어올리기, 옛 HTML 이 지운 CSS/JS 참조 · 감시 · 숫자 감시. 구인 목록 LCP 363 ms.",
+            "date": "2026-06-12"
+          }
+        ]
+      },
+      {
+        "text": "CDN 캐시 적중률 **20%대 → 60~70% 안팎**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "モノリスなアルバイト求人サイトの表示速度をCDNキャッシュで爆速にした話",
+            "url": "https://made.livesense.co.jp/entry/2026/06/12/080000",
+            "publisher": "リブセンス",
+            "summary": "マッハバイト — Rails 가 매번 HTML 을 조립해 300 ~ 700 ms(무거우면 1 초 이상). HTML 을 통째로 CDN 캐시: 사용자별 부분(로그인 · 즐겨찾기 · 추천)을 표시 뒤 JS 로 API 에서 가져오게 바꾸고, 캐시 규칙은 CDN 경로 정규식 대신 Rails 헤더로, 히트율 끌어올리기, 옛 HTML 이 지운 CSS/JS 참조 · 감시 · 숫자 감시. 구인 목록 LCP 363 ms.",
+            "date": "2026-06-12"
+          }
+        ]
+      },
+      {
+        "text": "응모 수 · 매출이 얼마나 바뀌었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Rails 가 만든 HTML 을 통째로 CDN 캐시",
+        "detail": "요청마다 300~700 ms 걸리던 조립을 엣지에서 건너뛴다",
+        "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다"
+      },
+      {
+        "name": "사용자별 부분은 표시 뒤 API 로",
+        "detail": "로그인 · 즐겨찾기 같은 개인 부분을 HTML 에서 떼어 캐시를 공유 가능하게 만든다",
+        "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다"
+      },
+      {
+        "name": "캐시 규칙을 Rails 응답 헤더로",
+        "detail": "어떤 페이지를 얼마나 둘지 앱 코드 옆에서 정한다 (Surrogate-Control 류)",
+        "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다"
+      },
+      {
+        "name": "적중률 · LCP 를 대시보드와 경보로",
+        "detail": "목표선 밑으로 내려가면 알린다 (Datadog)",
+        "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다"
+      }
+    ],
+    "point": "모놀리스를 다시 짓지 않고 **HTML 을 개인 부분과 공용 부분으로 갈라** CDN 에 얹었다 — 적중률을 올리는 일이 곧 속도를 올리는 일이다."
+  },
+  "money_chain": [
+    {
+      "domain": "마하바이트 모놀리스를 빠르고 현대적으로 — HTML 을 CDN 에 통째로 캐시하고, 오프레에서 AWS 로 DB · 검색을 옮긴다",
+      "problem": "목록 · 상세를 열 때마다 Rails 가 HTML 을 조립해 300~700 ms, 무거우면 1초 넘게 걸린다",
+      "solution": "HTML 통째 CDN 캐시 + 개인 부분 API 분리 · DB · 검색 AWS 이행",
+      "change": "LCP 363 ms · 주요 구인 사이트 대비 최대 5배 (회사 발표)",
+      "revenue": "구직자 이탈 ↓ → 응모 ↑ → 구인 광고 매출",
+      "stream": "인재 영역(マッハバイト · 転職ドラフト · 転職会議)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "転職ドラフト 의 제시 연봉 데이터 — 기술 경험으로 연봉 시세를 추정한다",
+      "problem": "엔지니어가 자기 경험으로 연봉 시세를 모른다",
+      "solution": "지명 시 제시 연봉 × 기술 태그로 연봉 추정 모델",
+      "change": "몇 가지 질문으로 연봉 목안을 준다",
+      "revenue": "転職ドラフト 가입 · 참여 ↑ → 채용 성과 보수",
+      "stream": "인재 영역(マッハバイト · 転職ドラフト · 転職会議)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 서비스를 떠받친 공통 기반을 데이터센터에서 AWS 로 — 메일 · 데이터 기반",
+      "problem": "수작업으로 세운 메일 · 10년 된 데이터 기반이 데이터센터 해약을 막는다",
+      "solution": "메일 기반 3년 AWS 이행 · 데이터 기반 교체",
+      "change": "데이터센터 해약",
+      "revenue": "운영 비용 ↓",
+      "stream": "인재 영역(マッハバイト · 転職ドラフト · 転職会議)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "イエシル 건물 상세 페이지를 빠르고 검색되게 — Rails · React 혼재를 Next.js ISR 과 CDN 캐시로",
+      "problem": "건물 상세가 Rails · React 혼재로 느리고 흔들려 검색 유입을 놓친다",
+      "solution": "Next.js ISR + CDN stale-while-revalidate",
+      "change": "건물 상세 읽기 속도 10배 (회사 글 제목)",
+      "revenue": "검색 유입 ↑ → 매물 문의 · 매각 상담",
+      "stream": "부동산 영역(イエシル)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "イエシル 의 맨션 가격 査定 은 약 9,000만 건 데이터로 직접 만든 특허 산정 방식이고, 개발에서는 Claude Code 를 쓴다 — 산정 모델의 종류와 이름은 공개되지 않았다.",
+    "agent": {
+      "type": "에이전트는 없다 — 맨션 가격 산정 모델과 개발 보조 코딩 에이전트",
+      "loop": "임대 정보 · 매매 이력 → 산정 → 가격 라벨 / 개발은 앱 엔지니어가 Claude Code 와 인프라 저장소에 PR",
+      "harness": "산정은 자체, 개발 보조는 외부(Claude Code)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "IESHIL(イエシル) — 不動産売買をサポート",
+          "url": "https://www.ieshil.com/",
+          "publisher": "リブセンス",
+          "date": "2026-12-23",
+          "summary": "약 9,000만 건의 임대 정보와 매매 이력 같은 빅데이터로 맨션의 현재 가치를 査定 한다(특허 등록). 산정 정밀도와 방법은 별도 페이지."
+        },
+        {
+          "title": "モノリスなアルバイト求人サイトの表示速度をCDNキャッシュで爆速にした話",
+          "url": "https://made.livesense.co.jp/entry/2026/06/12/080000",
+          "publisher": "リブセンス",
+          "date": "2026-06-12",
+          "summary": "マッハバイト — Rails 가 매번 HTML 을 조립해 300 ~ 700 ms(무거우면 1 초 이상). HTML 을 통째로 CDN 캐시: 사용자별 부분(로그인 · 즐겨찾기 · 추천)을 표시 뒤 JS 로 API 에서 가져오게 바꾸고, 캐시 규칙은 CDN 경로 정규식 대신 Rails 헤더로, 히트율 끌어올리기, 옛 HTML 이 지운 CSS/JS 참조 · 감시 · 숫자 감시. 구인 목록 LCP 363 ms."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "イエシル 가격 査定(이름 비공개)",
+        "role": "맨션 현재 가치 산정",
+        "origin": "자체 개발(특허 3건)",
+        "kind": "own",
+        "provider": "リブセンス",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "IESHIL(イエシル) — 不動産売買をサポート",
+            "url": "https://www.ieshil.com/",
+            "publisher": "リブセンス",
+            "date": "2026-12-23",
+            "summary": "약 9,000만 건의 임대 정보와 매매 이력 같은 빅데이터로 맨션의 현재 가치를 査定 한다(특허 등록). 산정 정밀도와 방법은 별도 페이지."
+          }
+        ]
+      },
+      {
+        "name": "Claude(Claude Code)",
+        "role": "CDN 캐시 도입 때 인프라 PR 15개 작성 보조",
+        "origin": "외부",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "モノリスなアルバイト求人サイトの表示速度をCDNキャッシュで爆速にした話",
+            "url": "https://made.livesense.co.jp/entry/2026/06/12/080000",
+            "publisher": "リブセンス",
+            "date": "2026-06-12",
+            "summary": "マッハバイト — Rails 가 매번 HTML 을 조립해 300 ~ 700 ms(무거우면 1 초 이상). HTML 을 통째로 CDN 캐시: 사용자별 부분(로그인 · 즐겨찾기 · 추천)을 표시 뒤 JS 로 API 에서 가져오게 바꾸고, 캐시 규칙은 CDN 경로 정규식 대신 Rails 헤더로, 히트율 끌어올리기, 옛 HTML 이 지운 CSS/JS 참조 · 감시 · 숫자 감시. 구인 목록 LCP 363 ms."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "임대 · 매매 이력을 모아 산정하고 정밀도와 산정 방법을 공개 페이지로 같이 낸다"
+    ],
+    "money": {
+      "unit": "부동산 매매 지원 서비스(과금 구조 확인 못 함)",
+      "price": [
+        {
+          "text": "査定 은 무료로 보여 주는 입구다 — 매매 지원 요금은 확인하지 못했다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "IESHIL(イエシル) — 不動産売買をサポート",
+              "url": "https://www.ieshil.com/",
+              "publisher": "リブセンス",
+              "date": "2026-12-23",
+              "summary": "약 9,000만 건의 임대 정보와 매매 이력 같은 빅데이터로 맨션의 현재 가치를 査定 한다(특허 등록). 산정 정밀도와 방법은 별도 페이지."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "데이터 수집과 산정 운영 비용 — 공개되지 않았다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "IESHIL(イエシル) — 不動産売買をサポート",
+              "url": "https://www.ieshil.com/",
+              "publisher": "リブセンス",
+              "date": "2026-12-23",
+              "summary": "약 9,000만 건의 임대 정보와 매매 이력 같은 빅데이터로 맨션의 현재 가치를 査定 한다(특허 등록). 산정 정밀도와 방법은 별도 페이지."
+            }
+          ]
+        }
+      ],
+      "margin": "무료 査定 으로 사람을 모아 매매 지원으로 버는 구조로 읽힌다(이 사이트의 해석).",
+      "calc": [],
+      "build": []
+    }
+  }
 }

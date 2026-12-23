@@ -5,7 +5,7 @@
   "country": "NG",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "paystack.com",
   "one_liner": "아프리카에서 온라인 결제를 받아 주는 회사 — 남이 정한 지원 종료 일정이 이 회사의 공사 일정이 된다",
   "business_model": "사업체가 온라인·오프라인으로 돈을 받게 해 주고 거래마다 몫을 받는다. 라고스에서 시작해 나이지리아와 가나에서 6만 개 넘는 사업체가 쓰고, 인수 시점에 이미 나이지리아 온라인 거래의 절반 이상을 처리했다. 2020년 10월 스트라이프가 2억 달러 이상에 인수했고, 인수 이후 결제량이 12배 이상 늘었다. 2026년에는 그룹 흑자를 달성한 뒤 지주회사 The Stack Group 으로 재편해 핵심 가맹점 결제·소비자 앱 Zap·Paystack 마이크로파이낸스 은행·벤처 스튜디오 TSG Labs 넷을 그 아래 두었다. 남아공 파일럿도 시작했다.\n\n**이 회사의 기술 이야기는 시작점이 자기 안이 아니다.** 아마존이 2024년 10월 Aurora MySQL v2 지원 중단을 발표하자 아프리카 전역의 가맹점 결제를 받치는 데이터베이스 계층을 올려야 했다. 남이 정한 일정이 이 회사의 공사 일정이 된다(재구성).\n\n도메인 둘의 성격이 아주 다른데, 그것이 지금 읽을 수 있는 자료의 모양이다. 하나는 회사가 스스로 쓴 이전 회고이고 다른 하나는 공개 API 문서다. 본체인 결제 도메인을 문서에서 세운 것은 그쪽 시스템 글을 아직 못 찾아서이지 없다고 판단해서가 아니다 — 다만 결제 문서는 이 회사가 무엇을 약속하고 무엇을 약속하지 않는지가 그대로 적혀 있어 도메인의 뼈대로 쓸 수 있었다(재구성).",
@@ -147,7 +147,36 @@
       ],
       "features": [
         "success-is-nothing-changed-after"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "스테이징에 MySQL 5.7 → 8.0 복제본 세우기",
+          "MySQL Shell 업그레이드 체커로 스키마 점검",
+          "앱의 ORM · 커넥션 풀을 8.0 스테이징에 붙여 회귀 테스트",
+          "느린 쿼리의 실행 계획을 버전별로 비교",
+          "블루/그린 전환과 되돌리기 절차 문서화"
+        ],
+        "needs": [
+          "MySQL 8.0",
+          "MySQL Shell",
+          "AWS RDS Blue/Green",
+          "pt-query-digest"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "MySQL 5.7 → 8.0 업그레이드는 NHN Cloud RDS 가이드 · 개인 기술블로그 정리가 있지만, 결제 DB 를 블루/그린으로 옮긴 국내 기업 공개 사례는 찾지 못했다.",
+          "examples": [
+            "NHN Cloud"
+          ]
+        },
+        "decide": [
+          "전환 시간대 · 허용 중단 시간",
+          "백그라운드 작업을 멈추는 순서",
+          "되돌릴 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "아프리카에서 사업체가 돈을 받게 한다",
@@ -231,7 +260,37 @@
       ],
       "features": [
         "every-channel-has-its-own-clock"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "PG 테스트 키로 카드 · 가상계좌 · 간편결제 세 채널 결제창",
+          "채널별 요청 객체를 하나의 결제 API 뒤에 숨기기",
+          "웹훅으로 최종 상태를 받고 조회 API 로 맞추기",
+          "가맹점 화면에서 쓸 채널 켜고 끄기"
+        ],
+        "needs": [
+          "Node.js 또는 Python",
+          "PG SDK (토스페이먼츠 등)",
+          "PostgreSQL",
+          "웹훅 서명 검증"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "포트원 · 토스페이먼츠 · 다날이 카드 · 가상계좌 · 간편결제를 하나의 결제 API 뒤에 묶어 준다. 대상 시장이 아프리카가 아니라 한국인 점만 다르다.",
+          "examples": [
+            "포트원",
+            "토스페이먼츠",
+            "다날"
+          ]
+        },
+        "decide": [
+          "채널별 만료 시간",
+          "중복 웹훅 처리 (멱등 키)",
+          "실결제 · 정산은 PG 계약 · 사업자가 필요 — 처음엔 테스트 키"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1283,5 +1342,130 @@
       "date": "2026",
       "summary": "카드·은행 계좌·은행 이체·USSD·모바일 머니·M-PESA·EFT·Pesalink·QR·Capitec Pay 아홉 갈래의 결제 채널. 나라마다 쓸 수 있는 것이 다르고 시간 제한도 채널마다 다르다 — 모바일 머니는 180초, Pesalink 는 25분, 임시 계좌는 15분에서 8시간."
     }
-  ]
+  ],
+  "signature": {
+    "name": "여러 결제 채널을 한 입구로 — Charge API 와 채널 선택",
+    "what": "카드 · 은행 계좌 · 은행 이체 · USSD · 모바일 머니 · QR 처럼 나라마다 다른 결제 수단을 하나의 엔드포인트 뒤에 채널별 객체로 받는다. 가맹점이 붙이는 수고가 줄어야 거래가 늘고, 거래마다 수수료가 들어온다.",
+    "domain": "아프리카에서 사업체가 돈을 받게 한다",
+    "proof": [
+      {
+        "text": "나이지리아 · 가나에서 **6만 개 넘는 사업체**가 쓰고 나이지리아 온라인 거래의 **절반 이상**을 처리 (인수 발표)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Stripe will acquire Paystack to accelerate online commerce across Africa",
+            "url": "https://stripe.com/newsroom/news/paystack-joining-stripe",
+            "publisher": "Stripe",
+            "date": "2020-10-15",
+            "summary": "스트라이프가 라고스의 Paystack 을 인수한다. 나이지리아와 가나에서 6만 개 넘는 사업체가 쓰고 나이지리아 온라인 거래의 절반 이상을 처리한다."
+          }
+        ]
+      },
+      {
+        "text": "채널을 늘린 것이 결제 성공률 · 거래량에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Charge API — 채널마다 다른 객체를 한 엔드포인트로",
+        "detail": "은행이면 코드 · 계좌번호, 모바일 머니면 전화번호 · 제공자",
+        "domain": "아프리카에서 사업체가 돈을 받게 한다"
+      },
+      {
+        "name": "대시보드에서 고른 채널만 결제 화면에",
+        "detail": "나라 · 통화가 쓸 수 있는 채널을 정한다",
+        "domain": "아프리카에서 사업체가 돈을 받게 한다"
+      },
+      {
+        "name": "완료는 채널마다 다른 시계 — 웹훅 · 조회로 최종 상태 확인",
+        "domain": "아프리카에서 사업체가 돈을 받게 한다"
+      },
+      {
+        "name": "결제 DB 11개를 지도 → 2계층 호환성 시험 → 전환 순서로 올린다",
+        "detail": "Aurora MySQL v2 지원 종료 대응",
+        "domain": "남이 정한 지원 종료 일정에 맞춰 결제 데이터베이스를 올린다"
+      }
+    ],
+    "point": "**나라마다 다른 결제 수단을 한 입구로.** 본업은 채널 통합이고, 그 밑 DB 를 사고 없이 올리는 일이 수수료를 지킨다."
+  },
+  "money_chain": [
+    {
+      "domain": "남이 정한 지원 종료 일정에 맞춰 결제 데이터베이스를 올린다",
+      "problem": "Aurora MySQL v2 지원 종료로 결제를 받치는 프로덕션 클러스터 11개를 올려야 한다",
+      "solution": "환경 전체를 지도로 만들고 DB · 앱 두 계층에서 호환성을 시험한 뒤 옮긴다",
+      "change": "사고 없이 이전 (회사 글 제목)",
+      "revenue": "결제 중단 없음 → 수수료 지킴",
+      "stream": "가맹점 결제 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "아프리카에서 사업체가 돈을 받게 한다",
+      "problem": "결제 수단이 나라마다 달라 가맹점이 하나씩 붙이기 어렵다",
+      "solution": "Charge API 하나와 대시보드 채널 선택",
+      "change": "쓸 수 있는 결제 수단 ↑ (수치 없음)",
+      "revenue": "거래 수 ↑ → 결제 수수료 ↑",
+      "stream": "가맹점 결제 수수료",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Paystack 이 결제나 사기 방지에 AI 모델을 쓴다는 공개 자료를 이번에 확인하지 못했다 — 모델 정보는 공개되지 않음.",
+    "agent": {
+      "type": "공개된 AI 에이전트 없음",
+      "loop": "공개 AI 기능을 찾지 못했다. 엔지니어링 블로그는 이번에 봇 차단으로 열리지 않았다",
+      "harness": "해당 없음",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "공개되지 않음",
+        "role": "해당 없음",
+        "origin": "공개 자료에서 AI 모델 언급을 찾지 못했다",
+        "kind": "unknown",
+        "provider": "공개되지 않음",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "확인된 AI 기능이 없어 다시 만들 순서를 적지 않는다"
+    ],
+    "money": {
+      "unit": "가맹점 결제 수수료",
+      "price": [
+        {
+          "text": "사업체가 카드 · 계좌 · 이체 · USSD · 모바일 머니 같은 채널로 돈을 받게 하고 거래마다 몫을 받는다. AI 에 따로 값을 매긴다는 자료는 없다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Payment Channels",
+              "url": "https://paystack.com/docs/payments/payment-channels/",
+              "publisher": "Paystack Developer Documentation",
+              "date": "2026",
+              "summary": "카드·은행 계좌·은행 이체·USSD·모바일 머니·M-PESA·EFT·Pesalink·QR·Capitec Pay 아홉 갈래의 결제 채널. 나라마다 쓸 수 있는 것이 다르고 시간 제한도 채널마다 다르다 — 모바일 머니는 180초, Pesalink 는 25분, 임시 계좌는 15분에서 8시간."
+            },
+            {
+              "title": "Stripe will acquire Paystack to accelerate online commerce across Africa",
+              "url": "https://stripe.com/newsroom/news/paystack-joining-stripe",
+              "publisher": "Stripe",
+              "date": "2020-10-15",
+              "summary": "스트라이프가 라고스의 Paystack 을 인수한다. 나이지리아와 가나에서 6만 개 넘는 사업체가 쓰고 나이지리아 온라인 거래의 절반 이상을 처리한다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 관련 원가는 공개 자료에 없다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 로 버는 구조는 확인되지 않았다.",
+      "calc": [],
+      "build": []
+    }
+  }
 }

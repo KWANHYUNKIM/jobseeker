@@ -1,0 +1,2682 @@
+{
+  "slug": "zhipu-ai",
+  "name": "지푸 AI",
+  "name_en": "Zhipu AI (Z.ai)",
+  "country": "CN",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "z.ai",
+  "one_liner": "GLM 모델을 토큰 단가로 팔고, 같은 토큰을 5 시간 · 1 주 크레딧 창에 담아 월 $18 부터 남의 코딩 에이전트용 구독으로 다시 판다 — 구독 토큰은 지원 도구 울타리 안에서만 돈다",
+  "business_model": "자사 GLM 모델을 두 가지 포장으로 판다. 하나는 Z.ai 오픈 플랫폼의 API 로, 100만 토큰 단위 종량 과금이다. 다른 하나는 GLM Coding Plan 구독으로, 같은 모델을 Claude Code · Cline · OpenCode 같은 남의 코딩 에이전트 안에서 쓰게 하고 사용량을 크레딧으로 잰다. 앞서 본 DeepSeek · Moonshot 이 캐시 적중분을 싸게 파는 종량제에 무게를 둔다면, Zhipu 는 종량제 위에 정액과 크레딧 창으로 된 구독을 하나 더 얹었다. 앞서 본 MiniMax 의 M Plan 과 닮은 구조이고, 그보다 계량 규칙(배수 · 두 겹 창 · 피크 차등)을 더 자세히 공개했다. 구독은 팀 좌석 · 크레딧 팩 · 초과 사용으로 넓어지고, API 쪽은 무료 Flash 모델에서 플래그십까지 단가 사다리를 둔다.\n\n**요금** — API 는 100만 토큰당 GLM-5.4 · GLM-5.3 이 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 는 $1 · $0.2 · $3.2, GLM-4.7 · GLM-4.6 은 $0.6 · $0.11 · $2.2, GLM-5.3-Flash 는 $0.15 · $0.03 · $0.50 이고 GLM-4.7-Flash · GLM-4.5-Flash 는 무료다. 캐시 저장은 한시 무료, 웹 검색 도구는 1 회 $0.01, GLM-Image 는 장당 $0.015 다. Coding Plan 은 Lite · Pro · Max 세 단계로 월 $18 부터 시작하고(Pro · Max 가격은 공개 문서에서 확인하지 못했다), 5 시간 / 주간 크레딧이 Lite 2,000 / 10,000 · Pro 12,000 / 60,000 · Max 28,000 / 140,000 이다. 팀 요금제는 Standard 15,000 / 66,000 · Premium 35,000 / 155,000 크레딧 좌석이고 최소 2 석이다.",
+  "products": [
+    "Z.ai 오픈 플랫폼(GLM API)",
+    "GLM Coding Plan(개인 · 팀)",
+    "Credits Pack",
+    "Z.ai Chat",
+    "GLM 모델군(GLM-5.4 · GLM-5.3 · Flash)"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "GLM API 종량 과금",
+      "how": "100만 토큰당 GLM-5.4 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5.3-Flash $0.15 · $0.03 · $0.50, 웹 검색 1 회 $0.01. 사용량 번들을 사면 번들이 먼저 빠지고, 다 쓰면 끊기지 않고 종량가로 넘어간다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+        },
+        {
+          "title": "API Reference — Introduction",
+          "url": "https://docs.z.ai/api-reference/introduction",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+        }
+      ],
+      "amount": "GLM-5.4 출력 $4.4 / 100만 토큰"
+    },
+    {
+      "name": "GLM Coding Plan 개인 구독",
+      "how": "Lite · Pro · Max, 월 $18 부터. 5 시간 · 주간 크레딧 한도, 오프피크에는 절반만 차감. 자동 갱신, 환불 불가.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "GLM Coding Plan — Overview",
+          "url": "https://docs.z.ai/devpack/overview",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+        },
+        {
+          "title": "GLM Coding Plan — FAQ",
+          "url": "https://docs.z.ai/devpack/faq",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+        },
+        {
+          "title": "GLM Coding Plan — Usage Policy",
+          "url": "https://docs.z.ai/devpack/usage-policy",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+        }
+      ],
+      "amount": "월 $18 부터"
+    },
+    {
+      "name": "팀 좌석과 초과 사용",
+      "how": "Standard · Premium 좌석(최소 2 석). 한도를 넘으면 관리자가 켠 초과 사용을 API 정가의 10% 할인가로 청구(한시). 좌석 값은 공개 문서에 없다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Team Plan Benefits",
+          "url": "https://docs.z.ai/devpack/teamplan",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+        }
+      ],
+      "amount": "좌석 값 미확인"
+    },
+    {
+      "name": "Credits Pack",
+      "how": "개인 플랜에 덧붙이는 1 회성 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지. 값은 콘솔에서만 보인다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Credits Pack User Guide",
+          "url": "https://docs.z.ai/devpack/credits-pack",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+        }
+      ],
+      "amount": "1만 · 3만 · 7만 크레딧"
+    }
+  ],
+  "domain_map": {
+    "title": "같은 GLM, 두 개의 계량기",
+    "question": "요청은 어느 입구로 들어와 무엇으로 값이 매겨지나?",
+    "code": "flowchart LR\n  DEV[\"<b>개발자</b>\"] --> API[\"<b>오픈 플랫폼 API</b><br/>• /api/paas/v4<br/>• 토큰 종량\"]:::list\n  DEV --> TOOL[\"<b>코딩 에이전트</b><br/>• Claude Code · Cline<br/>• OpenCode · ZCode\"]:::list\n  TOOL --> CP[\"<b>Coding Plan 주소</b><br/>• /api/anthropic<br/>• /api/coding/paas/v4\"]:::list\n  API --> M[\"<b>GLM 모델</b>\"]:::accent\n  CP --> M\n  API -->|\"달러\"| BAL[\"<b>잔액 · 번들</b>\"]\n  CP -->|\"크레딧\"| WIN[\"<b>5 시간 · 주간 창</b>\"]\n  WIN -->|\"소진\"| PACK[\"<b>크레딧 팩 · 대기</b>\"]:::quiet"
+  },
+  "signature": {
+    "name": "같은 모델, 두 개의 계량기 — 토큰 단가를 크레딧 배수로 바꿔 구독으로 판다",
+    "what": "API 는 토큰마다 달러를 받고, Coding Plan 은 같은 토큰에 모델별 배수를 곱해 크레딧으로 깎는다. 새 모델의 구독 속 값은 배수표 하나로 조정한다 — GLM-5.4 의 배수(입력 4.6 · 출력 16)는 GLM-5.3(6.9 · 24)의 3 분의 2 라서 같은 주간 크레딧으로 1.5 배를 쓴다. 피크 시간 밖에는 차감을 절반으로 내려 수요를 한가한 시간으로 옮긴다.",
+    "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창",
+    "proof": [
+      {
+        "text": "GLM-5.4 의 Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GLM-5.4",
+            "url": "https://docs.z.ai/guides/llm/glm-5.4",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+          }
+        ]
+      },
+      {
+        "text": "모델별 배수 GLM-5.4 4.6 · 1.1 · 16, GLM-5.3 6.9 · 1.7 · 24",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GLM Coding Plan — Overview",
+            "url": "https://docs.z.ai/devpack/overview",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+          }
+        ]
+      },
+      {
+        "text": "오프피크를 다 쓰면 GLM-5.4 종량 API 보다 최대 92% 아낀다(팀 요금제 문서)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Team Plan Benefits",
+            "url": "https://docs.z.ai/devpack/teamplan",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+          }
+        ]
+      },
+      {
+        "text": "구독 매출 · 가입자 수는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "모델별 크레딧 배수",
+        "detail": "입력 · 캐시 입력 · 출력 배수를 곱해 1만으로 나눈다",
+        "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창"
+      },
+      {
+        "name": "두 겹 한도",
+        "detail": "5 시간 창 + 7 일 창",
+        "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창"
+      },
+      {
+        "name": "피크 / 오프피크 차등",
+        "detail": "평일 14–18 시(UTC+8)는 1 배, 그 밖은 0.5 배",
+        "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창"
+      },
+      {
+        "name": "암묵 컨텍스트 캐시",
+        "detail": "GLM-5.4 캐시 입력 $0.26 · 배수 1.1 — 에이전트가 되풀이 보내는 문맥을 싸게",
+        "domain": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리"
+      },
+      {
+        "name": "프로토콜 호환 엔드포인트",
+        "detail": "Anthropic Messages · OpenAI 규격으로 남의 도구가 그대로 붙는다",
+        "domain": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리"
+      }
+    ],
+    "point": "= 토큰 원가는 하나, 포장은 둘 — 배수와 시간대로 구독 안의 값을 조정한다."
+  },
+  "ai_build": {
+    "summary": "GLM 모델은 전부 자체 학습이고, 에이전트 뼈대는 대부분 남의 코딩 도구(Claude Code · Cline · OpenCode 등)를 빌린다 — 모델 공급형",
+    "agent": {
+      "type": "남의 코딩 에이전트에 꽂아 쓰는 모델 공급 구독(자체 도구 ZCode 도 지원 목록에 있다)",
+      "loop": "도구가 사용자 지시 → GLM 호출(Anthropic · OpenAI 규격) → 파일 읽기 · 명령 실행 → 다시 GLM 을 되풀이하고, 호출마다 크레딧이 빠진다. 웹 검색 · 웹 리더 · Zread · 비전 이해는 MCP 서버로 붙는다.",
+      "harness": "외부 — Claude Code 등 20 개 이상 지원 도구. Z.ai 는 호환 엔드포인트 · MCP 서버 · 설정 도우미(npx @z_ai/coding-helper)를 낸다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "GLM Coding Plan — Overview",
+          "url": "https://docs.z.ai/devpack/overview",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+        },
+        {
+          "title": "GLM Coding Plan — Quick Start",
+          "url": "https://docs.z.ai/devpack/quick-start",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+        },
+        {
+          "title": "Claude Code — GLM Coding Plan",
+          "url": "https://docs.z.ai/devpack/tool/claude",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GLM-5.4",
+        "role": "플래그십 — 코딩 · 에이전트, 1M 문맥 · 128K 출력",
+        "origin": "자체 — GLM-5 바탕 모델의 28 층을 두 번 도는 Loop Transformer 로 바꿔 이어 학습(750B 규모)",
+        "kind": "own",
+        "provider": "Zhipu AI(Z.ai)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GLM-5.4",
+            "url": "https://docs.z.ai/guides/llm/glm-5.4",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+          }
+        ]
+      },
+      {
+        "name": "GLM-5.3",
+        "role": "직전 플래그십, API 동가 · Coding Plan 지원",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Zhipu AI(Z.ai)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing",
+            "url": "https://docs.z.ai/guides/overview/pricing",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+          },
+          {
+            "title": "GLM Coding Plan — Overview",
+            "url": "https://docs.z.ai/devpack/overview",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+          }
+        ]
+      },
+      {
+        "name": "GLM-5.3-Flash",
+        "role": "싸고 빠른 멀티모달 코딩 모델, Claude Code 기본 설정에서 세 모델 자리를 모두 맡는다",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Zhipu AI(Z.ai)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Quick Start (API)",
+            "url": "https://docs.z.ai/guides/overview/quick-start",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+          },
+          {
+            "title": "Claude Code — GLM Coding Plan",
+            "url": "https://docs.z.ai/devpack/tool/claude",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+          }
+        ]
+      },
+      {
+        "name": "GLM-4.7-Flash · GLM-4.5-Flash",
+        "role": "무료 API 모델",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Zhipu AI(Z.ai)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing",
+            "url": "https://docs.z.ai/guides/overview/pricing",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+          }
+        ]
+      },
+      {
+        "name": "Web Search · Web Reader · Zread MCP 뒤의 시스템",
+        "role": "플랜 전용 검색 · 웹 읽기 · 저장소 읽기 도구",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "OpenAI 호환 /chat/completions 엔드포인트 하나로 시작한다 — SDK 를 새로 만들지 않는다",
+      "Anthropic Messages 규격 엔드포인트를 더해 Claude Code 같은 도구가 base URL 만 바꿔 붙게 한다",
+      "응답 usage 에 캐시 적중 토큰을 내보내고 캐시 입력에 값을 따로 매긴다",
+      "구독은 토큰 × 모델 배수 = 크레딧으로 깎고, 5 시간 · 주간 두 창으로 막는다",
+      "구독 키와 API 키를 나눠 구독 토큰이 일반 API 로 새지 않게 한다"
+    ],
+    "process": {
+      "summary": "작은 모델에서 구조를 검증하고(1B → 4B → 30B) → 같은 파라미터 대조 실험으로 효과를 확인한 뒤 → 이미 학습된 바탕 모델을 이어 학습해 750B 플래그십으로 → 추론 인프라와 함께 설계해 API · Coding Plan 에 동시에 연다",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "규모별 검증",
+          "what": "Loop 구조를 1B · 4B · 30B · 750B 바탕 모델에서 차례로 검증",
+          "gate": "규모가 커져도 효과가 유지되는가(Scaling Correctness)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "name": "같은 파라미터 대조",
+          "what": "750B 와 같은 구조의 30B 에서 파라미터는 같게, 학습 계산은 약 10% 더 — 수학 · 과학 추론 · 긴 문맥에서 이득, 출력 길이 10–14% 감소",
+          "gate": "대조 실험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "name": "이어 학습",
+          "what": "처음부터 학습하지 않고 사전 학습된 GLM-5 바탕을 Loop 구조로 바꿔 이어 학습",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "name": "추론 공동 설계",
+          "what": "KV 캐시 공유 + 슬라이딩 창, 희소 어텐션 인덱스 재사용, 커널 융합 — 오프피크 초당 200 토큰, 피크 70–80",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "name": "출시",
+          "what": "API 단가는 GLM-5.3 과 같게, Coding Plan 은 주간 사용량 1.5 배로 모든 요금제에 연다",
+          "gate": "API · 구독 동시 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            },
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        }
+      ],
+      "people": "공개 자료는 모델과 추론 인프라를 함께 설계했다는 데까지만 말한다. 팀 구성이나 사람 평가 절차는 밝히지 않았다.",
+      "cadence": "GLM-5.4 발표 기준, 지난 석 달 동안 루프 깊이와 모델 크기를 함께 키웠다"
+    },
+    "money": {
+      "unit": "API 는 100만 토큰당 달러, 구독은 월정액 + 크레딧(토큰 × 모델 배수 ÷ 1만)",
+      "price": [
+        {
+          "text": "API: GLM-5.4 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4(100만 토큰), 웹 검색 1 회 $0.01",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        },
+        {
+          "text": "구독: 월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            }
+          ]
+        },
+        {
+          "text": "팀 초과 사용: API 정가의 10% 할인(한시)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Team Plan Benefits",
+              "url": "https://docs.z.ai/devpack/teamplan",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 서빙 — 1M 문맥에서 루프 한 번이 KV 캐시를 통째로 늘리지 않도록 공유 + 슬라이딩 창으로 설계",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "text": "피크 시간 수요 — 평일 14–18 시(UTC+8)는 차감 1 배, 그 밖은 0.5 배로 수요를 옮긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            }
+          ]
+        },
+        {
+          "text": "캐시 저장 — 지금은 한시 무료라 저장 원가를 받지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        },
+        {
+          "text": "무료 Flash 모델의 호출 원가",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        }
+      ],
+      "margin": "API 는 토큰마다 정가를 받아 남는 구조가 단순하다. 구독은 고객이 한도를 다 쓰지 않을수록 남고, 다 쓰는 고객에게는 API 정가보다 훨씬 싼 값에 토큰이 나간다(팀 문서는 최대 92% 절약이라 적는다). 5 시간 · 주간 한도, 오프피크 할인, 지원 도구 제한, 환불 불가 규칙이 그 차이를 메운다. 구독 원가가 실제로 얼마인지는 공개하지 않았다.",
+      "calc": [
+        {
+          "text": "GLM-5.4 캐시 입력 $0.26 은 일반 입력 $1.4 의 약 19% — 적중분은 약 81% 싸다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        },
+        {
+          "text": "GLM-5.4 배수(4.6 · 1.1 · 16)는 GLM-5.3(6.9 · 1.7 · 24)의 약 3 분의 2 — 같은 크레딧으로 1.5 배를 쓰며, 발표의 1.5 배와 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            },
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        },
+        {
+          "text": "Lite 주간 10,000 크레딧을 캐시 없는 GLM-5.4 입력에만 쓰면 피크 기준 약 2,170만 토큰(10,000 × 10,000 ÷ 4.6)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            }
+          ]
+        },
+        {
+          "text": "캐시 95% 에서 GLM-5.4 Lite 주간 최소 7,200만 토큰을 API 입력 단가로만 치면(0.05 × $1.4 + 0.95 × $0.26 = 100만 토큰당 약 $0.317) 약 $22.8 — 출력을 빼고도 한 주 치가 Lite 시작가 월 $18 를 넘는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            },
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "API 단가표를 먼저 정하고, 구독 크레딧 배수는 그 단가에 비례하게 둔다 — 새 모델은 배수만 바꾼다",
+        "짧은 창(시간)과 긴 창(주) 두 겹으로 막아 한 사람이 몰아 쓰는 것을 막는다",
+        "피크 시간대 차감을 높여 GPU 가 남는 시간으로 수요를 옮긴다",
+        "구독 토큰은 지정 엔드포인트 · 전용 키에서만 받는다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리",
+      "problem": "새 모델로 옮기려면 SDK 를 바꿔야 하고, 에이전트가 되풀이 보내는 긴 문맥이 비싸다",
+      "solution": "OpenAI · Anthropic 호환 엔드포인트 + 암묵 캐시 할인",
+      "change": "base URL 만 바꿔 넘어오고, 되풀이 문맥은 약 81% 싸진다",
+      "revenue": "API 토큰 사용량 ↑",
+      "stream": "GLM API 종량 과금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Quick Start (API)",
+          "url": "https://docs.z.ai/guides/overview/quick-start",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+        },
+        {
+          "title": "Pricing",
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+        },
+        {
+          "title": "Context Caching",
+          "url": "https://docs.z.ai/guides/capabilities/cache",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+        }
+      ]
+    },
+    {
+      "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창",
+      "problem": "코딩 에이전트는 토큰을 많이 써서 종량제로는 고객이 망설인다",
+      "solution": "월정액 + 5 시간 · 주간 크레딧 창 + 오프피크 할인 + 지원 도구 울타리",
+      "change": "고객은 비용 상한을 알고, 회사는 한도 · 시간대 · 울타리로 원가와 API 잠식을 묶는다",
+      "revenue": "월정액 · 크레딧 팩 · 팀 초과 사용",
+      "stream": "GLM Coding Plan 개인 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "GLM Coding Plan — Overview",
+          "url": "https://docs.z.ai/devpack/overview",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+        },
+        {
+          "title": "Credits Pack User Guide",
+          "url": "https://docs.z.ai/devpack/credits-pack",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+        },
+        {
+          "title": "Team Plan Benefits",
+          "url": "https://docs.z.ai/devpack/teamplan",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+        },
+        {
+          "title": "GLM Coding Plan — FAQ",
+          "url": "https://docs.z.ai/devpack/faq",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리",
+      "why": "모델 단가표 · 캐시 할인 · 호환 엔드포인트는 모두 '종량 API 고객이 무엇을 얼마에 부르나'를 정한다. 구독도 같은 모델을 쓰지만 계량 단위(크레딧)와 키 · 엔드포인트가 따로라 다른 경계로 뗐다. 모델 학습 자체는 이 사이트의 범위 밖이라 공개 발표 수준으로만 다룬다.",
+      "tech": [
+        {
+          "tech": "모델별 토큰 단가표(입력 · 캐시 입력 · 출력)",
+          "solves": "무료 Flash 부터 플래그십까지 값으로 고르게 한다",
+          "limits": "같은 값의 모델이 여럿(GLM-5.1 ~ 5.4 모두 $1.4 / $4.4)이라 구형을 언제 내릴지는 표만으로 알 수 없다. 내림 일정은 공개하지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.z.ai/guides/overview/pricing",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+            }
+          ]
+        },
+        {
+          "tech": "암묵 컨텍스트 캐시",
+          "solves": "되풀이되는 시스템 프롬프트 · 대화 기록을 설정 없이 싸게 받는다",
+          "limits": "형식이 조금만 달라도 적중이 깨지고 만료 시간을 밝히지 않았다. 사용자는 usage.cached_tokens 로 사후 확인만 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Context Caching",
+              "url": "https://docs.z.ai/guides/capabilities/cache",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+            }
+          ]
+        },
+        {
+          "tech": "OpenAI · Anthropic 호환 엔드포인트",
+          "solves": "기존 SDK · 도구를 base URL 만 바꿔 쓰게 한다",
+          "limits": "남의 규격을 따르므로 규격이 바뀌면 따라가야 하고, GLM 고유 기능(thinking · tool_stream)은 확장 필드로 얹는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Quick Start (API)",
+              "url": "https://docs.z.ai/guides/overview/quick-start",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+            },
+            {
+              "title": "GLM Coding Plan — Quick Start",
+              "url": "https://docs.z.ai/devpack/quick-start",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+            },
+            {
+              "title": "GLM-5.4",
+              "url": "https://docs.z.ai/guides/llm/glm-5.4",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "api-token-pricing",
+        "compatible-endpoints"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zhipu-ai/loop-architecture.webp",
+          "caption": "**GLM-5.4 의 Loop 구조** — 가운데 28 층(L27–54)을 두 번 돌리고, 두 번째 회차는 첫 회차의 KV 캐시와 top-k 인덱스를 다시 쓰면서 128 토큰 슬라이딩 창만 새로 둔다. 1M 문맥에서 서빙비를 누르는 장치라 같은 API 단가를 지키는 바탕이 된다",
+          "source": {
+            "title": "GLM-5.4",
+            "url": "https://docs.z.ai/guides/llm/glm-5.4",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+          }
+        },
+        {
+          "src": "/reveng/img/zhipu-ai/loop-ablation.webp",
+          "caption": "**30B 대조 실험** — 같은 파라미터에 루프만 더하자 AIME25 · GPQA-Diamond 등 다섯 벤치마크가 모두 올랐고 평균 출력 길이는 2–15% 줄었다. 출력 토큰으로 돈을 받는 API 에서는 같은 답을 더 짧게 낸다는 뜻이다",
+          "source": {
+            "title": "GLM-5.4",
+            "url": "https://docs.z.ai/guides/llm/glm-5.4",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 가중치 모델을 vLLM 등으로 띄우고 OpenAI 호환 /v1/chat/completions 를 연다",
+          "API 키 발급 · Bearer 인증 · 선불 잔액 차감",
+          "응답 usage 에 입력 · 캐시 적중 · 출력 토큰을 나눠 기록",
+          "모델별 단가표를 설정 파일로 두고 요청마다 금액 계산",
+          "(선택) Anthropic Messages 규격 변환 계층 — 최소 버전에서는 뺀다"
+        ],
+        "needs": [
+          "vLLM 또는 SGLang(prefix caching)",
+          "PostgreSQL(사용량 원장)",
+          "API 게이트웨이(키 · 속도 제한)",
+          "Stripe 등 결제"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "LG AI연구원이 'K-엑사원 2.5' API를 열었고, 네이버 '하이퍼클로바X'와 KT '토큰팩토리'(토큰 유통 플랫폼)가 국내 모델 토큰을 판다. 캐시 적중 단가를 나눈 공개 단가 사다리는 확인하지 못했다.",
+          "examples": [
+            "LG AI연구원 K-엑사원",
+            "네이버 하이퍼클로바X",
+            "KT 토큰팩토리"
+          ]
+        },
+        "decide": [
+          "캐시 할인율과 캐시 만료 시간",
+          "무료 모델을 둘지와 그 속도 제한",
+          "번들 소진 뒤 종량제로 자동으로 넘길지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창",
+      "why": "개인 · 팀 요금제, 크레딧 배수, 5 시간 · 주간 한도, 크레딧 팩, 지원 도구 제한은 모두 '정액을 낸 고객이 어디서 얼마까지 쓰나'라는 하나의 규칙을 이룬다. API 와 같은 모델을 쓰지만 키 · 엔드포인트 · 계량 단위가 따로라 한 경계로 묶었다.",
+      "tech": [
+        {
+          "tech": "크레딧 배수 공식",
+          "solves": "토큰 종류와 모델마다 다른 원가를 한 숫자로 모은다",
+          "limits": "고객은 크레딧이 토큰 몇 개인지 바로 알기 어렵다. 그래서 캐시 적중률별 예상 토큰 표(95 · 96 · 98%)를 따로 싣는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            }
+          ]
+        },
+        {
+          "tech": "5 시간 · 주간 두 겹 한도",
+          "solves": "몰아 쓰기와 장기 과다 사용을 함께 막는다",
+          "limits": "한도에 닿으면 기다려야 한다. 크레딧 팩 · 리셋 카드 · 팀 초과 사용으로 구멍을 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — Overview",
+              "url": "https://docs.z.ai/devpack/overview",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+            },
+            {
+              "title": "Credits Pack User Guide",
+              "url": "https://docs.z.ai/devpack/credits-pack",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+            },
+            {
+              "title": "GLM Coding Plan — FAQ",
+              "url": "https://docs.z.ai/devpack/faq",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+            },
+            {
+              "title": "Team Plan Benefits",
+              "url": "https://docs.z.ai/devpack/teamplan",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+            }
+          ]
+        },
+        {
+          "tech": "지원 도구 · 전용 엔드포인트 · 분리 키",
+          "solves": "구독 토큰이 일반 API 처럼 쓰이는 것을 막는다",
+          "limits": "목록 밖 도구에서는 못 쓰고, 공유 · 비정상 호출은 리스크 관리가 따로 걸러야 한다(세 번 넘으면 정지 가능).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "GLM Coding Plan — FAQ",
+              "url": "https://docs.z.ai/devpack/faq",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+            },
+            {
+              "title": "GLM Coding Plan — Usage Policy",
+              "url": "https://docs.z.ai/devpack/usage-policy",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+            },
+            {
+              "title": "GLM Coding Plan — Quick Start",
+              "url": "https://docs.z.ai/devpack/quick-start",
+              "publisher": "Z.ai 개발자 문서",
+              "date": "",
+              "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "credit-window",
+        "plan-boundary"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zhipu-ai/glm-5.4-winrate.webp",
+          "caption": "**GLM-5.4 맞대결 승률** — GLM-5.3 에 51.1% 이기고 23.1% 졌으며, Kimi K3.1 Pro · DeepSeek-V4.1-Flash 와도 이긴 쪽이 더 많다. 이 모델이 모든 Coding Plan 요금제에 들어가면서 주간 사용량은 GLM-5.3 의 1.5 배로 잡혔다",
+          "source": {
+            "title": "GLM-5.4",
+            "url": "https://docs.z.ai/guides/llm/glm-5.4",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+          }
+        },
+        {
+          "src": "/reveng/img/zhipu-ai/claude-code-permission.webp",
+          "caption": "**Coding Plan 으로 연 Claude Code** — 설정 파일의 base URL 을 Z.ai 의 Anthropic 호환 주소로 바꾼 뒤 실행하면 Claude Code 는 평소처럼 폴더를 믿을지부터 묻는다. 도구는 그대로이고 뒤의 모델만 GLM 으로 바뀐다",
+          "source": {
+            "title": "Claude Code — GLM Coding Plan",
+            "url": "https://docs.z.ai/devpack/tool/claude",
+            "publisher": "Z.ai 개발자 문서",
+            "date": "",
+            "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "요금제 표(월정액 · 5 시간 크레딧 · 주간 크레딧)를 DB 에 둔다",
+          "요청마다 (입력 × a + 캐시 × b + 출력 × c) ÷ 1만 으로 크레딧을 뺀다",
+          "5 시간 창은 '쓴 시각 + 5 시간'에 돌려주는 기록 목록, 주간 창은 가입일 기준 7 일 초기화",
+          "피크 시간이면 배수 1, 아니면 0.5",
+          "구독 전용 키와 엔드포인트를 따로 발급 — 리스크 관리는 최소 버전에서 뺀다"
+        ],
+        "needs": [
+          "Redis(창별 사용량 · TTL)",
+          "PostgreSQL(구독 · 결제)",
+          "LLM 게이트웨이(LiteLLM 등)",
+          "Stripe Billing"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "KT '모두의 AI'와 '토큰팩토리'가 여러 AI를 구독 · 토큰으로 묶어 팔지만, 국산 모델로 5시간 · 주간 크레딧 창을 둔 코딩 전용 구독은 못 찾았다.",
+          "examples": [
+            "KT 모두의 AI",
+            "KT 토큰팩토리"
+          ]
+        },
+        "decide": [
+          "창 길이(5 시간 · 7 일)와 요금제별 크레딧",
+          "피크 시간대와 할인율",
+          "지원 도구를 무엇으로 확인할지(키 · 엔드포인트 · 헤더)",
+          "환불 · 이월 규칙"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "api-token-pricing",
+      "name": "토큰 단가 사다리 — 무료 Flash 부터 출력 $4.4 플래그십까지, 캐시 입력은 5 분의 1 값",
+      "short": "토큰 단가표",
+      "domain": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Z.ai 오픈 플랫폼의 매출은 토큰 수 곱하기 단가다. 고객마다 바라는 지연 · 품질 · 예산이 달라서, 모델 하나에 값 하나로는 싼 일을 맡기려는 고객과 어려운 일을 맡기려는 고객을 함께 잡을 수 없다. 그래서 같은 세대를 Flash · FlashX · 표준 · X 로 나눠 값을 매기고, 되풀이되는 입력에는 캐시 값을 따로 둔다.",
+        "metrics": [
+          {
+            "label": "GLM-5.4 단가(100만 토큰)",
+            "value": "입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "label": "최저가 · 무료",
+            "value": "GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · GLM-4.5-Flash · GLM-4.6V-Flash 무료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "label": "고속판",
+            "value": "GLM-4.5-X 입력 $2.2 · 출력 $8.9(표준 GLM-4.5 는 $0.6 · $2.2)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "label": "내장 도구",
+            "value": "웹 검색 1 회 $0.01, 캐시 저장 한시 무료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "새 플래그십 값을 정할 때",
+          "thought": "세대가 바뀔 때마다 값을 올리면 옮겨 오는 고객이 망설인다. GLM-5.1 부터 5.4 까지 네 세대를 같은 $1.4 / $4.4 에 둔 것은 세대가 바뀌어도 값은 그대로 둔다는 신호로 읽힌다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "캐시 값을 정할 때",
+          "thought": "코딩 에이전트는 같은 시스템 프롬프트와 파일 내용을 턴마다 다시 보낸다. 이것을 정가로 받으면 고객이 문맥을 깎고, 너무 싸게 받으면 서버 메모리가 원가가 된다. 캐시 저장을 '한시 무료'로 둔 것은 저장 값을 아직 정하지 않았거나 일부러 미룬 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "모델 코드",
+            "what": "glm-5.4 · glm-5.3-flash 처럼 요청에 실려 오는 이름, 단가표의 한 행."
+          },
+          {
+            "name": "토큰 종류",
+            "what": "입력 · 캐시 입력 · 출력 세 가지, 값이 서로 다르다."
+          },
+          {
+            "name": "캐시 저장",
+            "what": "적중을 위해 남겨 둔 앞부분 문맥, 지금은 한시 무료."
+          },
+          {
+            "name": "내장 도구 호출",
+            "what": "웹 검색처럼 토큰이 아닌 회당 값을 받는 호출."
+          },
+          {
+            "name": "사용량 번들",
+            "what": "모델별로 미리 산 사용량, 잔액보다 먼저 빠진다."
+          }
+        ],
+        "invariants": [
+          "캐시 적중 토큰은 일반 입력과 따로 세어 usage.prompt_tokens_details.cached_tokens 로 돌려준다.",
+          "사용량 번들이 있으면 번들이 먼저 빠지고, 다 쓴 뒤에도 호출은 끊기지 않고 종량가로 넘어간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청이 모델 코드를 들고 /api/paas/v4/chat/completions 로 온다",
+            "why": "모델 코드가 곧 단가표의 행이다."
+          },
+          {
+            "step": "앞선 요청과 같은 앞부분을 캐시에서 찾는다(설정 없음)",
+            "why": "되풀이되는 문맥을 싸게 받는다."
+          },
+          {
+            "step": "입력 · 캐시 적중 · 출력 토큰을 나눠 센다",
+            "why": "세 종류의 값이 다르다."
+          },
+          {
+            "step": "내장 웹 검색을 썼으면 회당 $0.01 을 더한다",
+            "why": "토큰 밖에서 생기는 원가다."
+          },
+          {
+            "step": "사용량 번들 → 계정 잔액 순으로 뺀다",
+            "why": "번들이 끝나도 서비스는 멈추지 않는다."
+          },
+          {
+            "step": "응답 usage 에 토큰 내역을 실어 돌려준다",
+            "why": "고객이 청구를 직접 검산한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 몇 단으로 나누나?",
+            "chosen": "같은 세대 안에서 Flash(무료 또는 최저가) · FlashX · 표준 · X(고속, 비싸다)로 나눈다",
+            "alternatives": [
+              "모델 하나에 값 하나",
+              "속도 옵션을 요청 파라미터로"
+            ],
+            "tradeoff": "모델 코드가 많아져 고객이 고르기 어렵고, 구형이 표에 오래 남는다 — GLM-4-32B 부터 GLM-5.4 까지 한 표에 같이 있다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "question": "새 플래그십 값을 올리나?",
+            "chosen": "GLM-5.1 · 5.2 · 5.3 · 5.4 를 같은 입력 $1.4 · 출력 $4.4 에",
+            "alternatives": [
+              "세대마다 올리기",
+              "새 모델이 나오면 구형을 내리기"
+            ],
+            "tradeoff": "더 좋은 모델을 같은 값에 주므로 세대 교체로 단가를 올릴 기회를 버린다. 같은 값의 구형을 계속 쓸 이유도 약해진다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "question": "캐시를 고객이 직접 만들게 하나?",
+            "chosen": "암묵 캐시 — 같은 내용이면 알아서 적중",
+            "alternatives": [
+              "캐시 쓰기를 따로 받기(앞서 본 Moonshot 은 5 분 · 1 시간 캐시 쓰기 값을 따로 받는다)"
+            ],
+            "tradeoff": "고객이 적중을 통제하지 못한다. 형식이 조금만 달라도 적중이 깨질 수 있고, 만료 시간도 밝히지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Context Caching",
+                "url": "https://docs.z.ai/guides/capabilities/cache",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+              }
+            ]
+          },
+          {
+            "question": "캐시 적중분을 얼마에 받나?",
+            "chosen": "GLM-5.4 기준 $0.26(정가의 약 19%), 저장은 한시 무료",
+            "alternatives": [
+              "정가의 절반",
+              "저장 시간에 따라 받기"
+            ],
+            "tradeoff": "저장 원가를 지금은 받지 않는다. 캐시 안내 문서는 적중분을 '보통 정가의 50%'로 적어 단가표와 어긋난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              },
+              {
+                "title": "Context Caching",
+                "url": "https://docs.z.ai/guides/capabilities/cache",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+              }
+            ]
+          },
+          {
+            "question": "도구 호출은 어떻게 받나?",
+            "chosen": "웹 검색을 회당 $0.01 로 따로",
+            "alternatives": [
+              "검색 결과 토큰에 묻어 받기"
+            ],
+            "tradeoff": "에이전트가 검색을 많이 하면 토큰 밖 비용이 따로 쌓여 고객이 미리 셈하기 어렵다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "question": "선불 번들이 끝나면?",
+            "chosen": "끊지 않고 종량가로 계속 받는다",
+            "alternatives": [
+              "번들이 끝나면 막기"
+            ],
+            "tradeoff": "고객이 모르는 사이 잔액이 빠질 수 있다. 대신 서비스는 멈추지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Reference — Introduction",
+                "url": "https://docs.z.ai/api-reference/introduction",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+              }
+            ]
+          },
+          {
+            "question": "무료 모델을 두나?",
+            "chosen": "GLM-4.7-Flash · GLM-4.5-Flash · GLM-4.6V-Flash 를 무료로",
+            "alternatives": [
+              "체험 크레딧만 주기"
+            ],
+            "tradeoff": "무료 호출의 GPU 원가를 회사가 진다. 무료 모델의 속도 제한은 이번에 확인하지 못했다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GLM 모델군(자체)",
+            "role": "추론 — Flash 부터 플래그십까지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.z.ai/guides/overview/pricing",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+              }
+            ]
+          },
+          {
+            "tech": "암묵 컨텍스트 캐시",
+            "role": "되풀이되는 앞부분 재사용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Context Caching",
+                "url": "https://docs.z.ai/guides/capabilities/cache",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+              }
+            ]
+          },
+          {
+            "tech": "usage.prompt_tokens_details.cached_tokens",
+            "role": "캐시 적중 내역을 응답에 노출",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Context Caching",
+                "url": "https://docs.z.ai/guides/capabilities/cache",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+              }
+            ]
+          },
+          {
+            "tech": "Loop Transformer + 하이브리드 KV 캐시",
+            "role": "1M 문맥에서 서빙비 억제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM-5.4",
+                "url": "https://docs.z.ai/guides/llm/glm-5.4",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "compatible-endpoints",
+          "via": "같은 /api/paas/v4",
+          "contract": "엔드포인트가 받은 요청의 모델 코드를 단가표에 붙여 금액을 낸다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "credit-window",
+          "via": "같은 세 가지 토큰 종류",
+          "contract": "구독은 입력 · 캐시 입력 · 출력에 달러 대신 크레딧 배수를 곱한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 하나가 금액이 되기까지",
+          "question": "토큰은 어떻게 세 갈래로 나뉘어 값이 붙나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>요청</b><br/>• model: glm-5.4\"]:::list --> C[\"<b>암묵 캐시 조회</b>\"]\n  C --> T[\"<b>토큰 세기</b><br/>• 입력 $1.4<br/>• 캐시 입력 $0.26<br/>• 출력 $4.4\"]:::list\n  T --> W[\"<b>도구 호출</b><br/>• 웹 검색 $0.01\"]:::list\n  W --> P[\"<b>금액</b>\"]:::accent\n  P --> B{\"번들 남음?\"}\n  B -->|\"예\"| BU[\"<b>번들 차감</b>\"]\n  B -->|\"아니오\"| BAL[\"<b>잔액 차감</b>\"]\n  P --> U[\"<b>usage 응답</b>\"]:::quiet"
+        },
+        {
+          "title": "사용량 번들의 상태",
+          "question": "번들이 끝나면 호출은 어떻게 되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  state \"번들 사용\" as Bundle\n  state \"종량제\" as Payg\n  state \"잔액 부족\" as Empty\n  [*] --> Payg\n  Payg --> Bundle : 번들 구매\n  Bundle --> Payg : 번들 소진, 끊기지 않음\n  Payg --> Empty : 잔액 0\n  Empty --> Payg : 충전"
+        },
+        {
+          "title": "캐시가 빗나갈 때",
+          "question": "적중이 깨지면 무엇이 달라지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>같은 시스템 프롬프트 재전송</b>\"] --> H{\"앞부분이 그대로인가?\"}\n  H -->|\"예\"| HIT[\"<b>캐시 입력 $0.26</b>\"]\n  H -->|\"형식 차이 · 만료\"| MISS[\"<b>정가 $1.4 로 다시 계산</b><br/>• 첫 요청은 조금 느릴 수 있다\"]:::accent\n  MISS --> NEW[\"<b>새 캐시가 된다</b>\"]:::quiet\n  NEW -->|\"다음 요청\"| Q\n  BAL[\"<b>잔액 0</b>\"] --> ERR[\"<b>1113 잔액 부족</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://docs.z.ai/guides/overview/pricing",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+        },
+        {
+          "title": "Context Caching",
+          "url": "https://docs.z.ai/guides/capabilities/cache",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+        },
+        {
+          "title": "API Reference — Introduction",
+          "url": "https://docs.z.ai/api-reference/introduction",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+        }
+      ]
+    },
+    {
+      "key": "compatible-endpoints",
+      "name": "호환 엔드포인트 — 남의 SDK · 남의 에이전트가 주소만 바꿔 붙는다",
+      "short": "호환 엔드포인트",
+      "domain": "토큰을 파는 창구 — GLM API 플랫폼과 단가 사다리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "새 모델 회사가 고객을 데려오려면 고객이 이미 쓰는 코드를 그대로 두게 해야 한다. Z.ai 는 자체 SDK(Python · Java)를 내면서도, OpenAI SDK 의 base_url 만 바꿔 쓰는 길과 Anthropic Messages 규격으로 Claude Code 를 그대로 쓰는 길을 함께 열었다. 이 호환이 Coding Plan 이 남의 에이전트 위에서 팔리는 바탕이다.",
+        "metrics": [
+          {
+            "label": "일반 API 주소",
+            "value": "https://api.z.ai/api/paas/v4",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Reference — Introduction",
+                "url": "https://docs.z.ai/api-reference/introduction",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+              }
+            ]
+          },
+          {
+            "label": "Coding Plan 주소",
+            "value": "Anthropic /api/anthropic · OpenAI Chat /api/coding/paas/v4 · OpenAI Responses /api/v1",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              }
+            ]
+          },
+          {
+            "label": "지원 에이전트 도구",
+            "value": "20 개 이상(Claude Code · Cline · OpenCode · ZCode 등)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "label": "GLM-5.4 출력 속도",
+            "value": "오프피크 초당 최대 200 토큰, 피크 70–80 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM-5.4",
+                "url": "https://docs.z.ai/guides/llm/glm-5.4",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "SDK 를 낼 때",
+          "thought": "자체 SDK 만 내면 OpenAI 코드를 쓰던 고객이 옮기는 비용을 떠안는다. 호환만 두면 자사 고유 기능(thinking · tool_stream)을 넣을 자리가 없다. 두 길을 같이 둔 것은 그 사이에서 고른 결과로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "Claude Code 사용자를 볼 때",
+          "thought": "Claude Code 는 Anthropic 규격으로만 말하고 모델도 Opus · Sonnet · Haiku 라는 이름으로 찾는다. 그 이름 자리에 GLM 을 꽂는 환경 변수 매핑을 문서로 준 것은, 도구는 바꾸지 않고 뒤의 모델만 바꾸게 하려는 선택으로 읽힌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "API 키",
+            "what": "일반 API · 개인 플랜 · 팀 플랜 세 종류, 서로 바꿔 쓸 수 없다."
+          },
+          {
+            "name": "엔드포인트",
+            "what": "일반 주소 하나와 Coding Plan 전용 주소 셋."
+          },
+          {
+            "name": "모델 코드",
+            "what": "요청의 model 값, 도구 쪽에서는 환경 변수로 매핑된다."
+          },
+          {
+            "name": "확장 파라미터",
+            "what": "thinking · tool_stream · reasoning_effort 처럼 호환 규격 밖의 GLM 기능."
+          }
+        ],
+        "invariants": [
+          "새로 만든 키는 일반 API · 개인 플랜 · 팀 플랜 중 한 곳에서만 쓰인다.",
+          "Coding Plan 조건(지원 도구 · 전용 주소 · 세 모델)을 벗어나면 구독 대신 잔액이 쓰이거나 1113 잔액 부족 오류가 난다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "고객이 키 종류를 고른다(일반 · 개인 플랜 · 팀 플랜)",
+            "why": "키가 곧 청구처다."
+          },
+          {
+            "step": "규격을 고른다 — 자체 SDK, OpenAI SDK(base_url 변경), Anthropic Messages",
+            "why": "기존 코드를 그대로 둔다."
+          },
+          {
+            "step": "Authorization: Bearer 헤더에 키를 싣는다",
+            "why": "표준 인증이라 따로 배울 것이 없다."
+          },
+          {
+            "step": "GLM 고유 옵션은 확장 필드로 보낸다",
+            "why": "호환 규격에 없는 기능이다."
+          },
+          {
+            "step": "스트리밍으로 돌려준다(tool_stream 권장)",
+            "why": "에이전트가 도구 호출을 빨리 받는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어떤 규격으로 받나?",
+            "chosen": "OpenAI Chat Completions · OpenAI Responses · Anthropic Messages 를 모두",
+            "alternatives": [
+              "자체 규격만"
+            ],
+            "tradeoff": "남의 규격 셋을 따라가야 하고, 그 규격이 바뀔 때마다 맞춰야 한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              },
+              {
+                "title": "API Reference — Introduction",
+                "url": "https://docs.z.ai/api-reference/introduction",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+              }
+            ]
+          },
+          {
+            "question": "자체 SDK 도 내나?",
+            "chosen": "Python(zai-sdk) · Java SDK 를 함께 낸다",
+            "alternatives": [
+              "OpenAI SDK 안내만"
+            ],
+            "tradeoff": "SDK 두 벌을 유지하고, 문서도 예시를 여섯 갈래로 실어야 한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Quick Start (API)",
+                "url": "https://docs.z.ai/guides/overview/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+              }
+            ]
+          },
+          {
+            "question": "키를 하나로 쓰게 하나?",
+            "chosen": "일반 API · 개인 플랜 · 팀 플랜 키를 따로 두고 서로 못 바꿔 쓰게",
+            "alternatives": [
+              "키 하나에 여러 상품"
+            ],
+            "tradeoff": "고객이 키를 여러 개 관리하고, 잘못 넣으면 잔액이 빠지거나 1113 오류가 난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              },
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "question": "Claude Code 의 모델 이름은 어떻게 맞추나?",
+            "chosen": "환경 변수로 Opus · Sonnet · Haiku 자리에 GLM 을 매핑(기본값은 셋 다 GLM-5.3-Flash)",
+            "alternatives": [
+              "전용 도구를 따로 만들게 하기"
+            ],
+            "tradeoff": "도구 쪽 동작은 Z.ai 가 통제하지 못해, 1M 문맥 · 자동 압축 창 · 시간 초과 같은 값을 환경 변수로 일일이 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Claude Code — GLM Coding Plan",
+                "url": "https://docs.z.ai/devpack/tool/claude",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+              }
+            ]
+          },
+          {
+            "question": "GLM 고유 기능은 어디에 싣나?",
+            "chosen": "thinking.type · clear_thinking · tool_stream · reasoning_effort 같은 확장 필드",
+            "alternatives": [
+              "별도 엔드포인트"
+            ],
+            "tradeoff": "호환 SDK 로는 이 필드를 손으로 넣어야 하고, GLM-5.4 의 thinking.type 은 enabled 만 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM-5.4",
+                "url": "https://docs.z.ai/guides/llm/glm-5.4",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+              }
+            ]
+          },
+          {
+            "question": "설정을 누가 해 주나?",
+            "chosen": "설정 도우미(npx @z_ai/coding-helper)와 셸 스크립트가 ~/.claude/settings.json 을 고쳐 준다",
+            "alternatives": [
+              "수동 설정 문서만"
+            ],
+            "tradeoff": "남의 도구 설정 파일을 건드리므로 도구가 바뀌면 스크립트도 고쳐야 한다. 셸 스크립트는 macOS · Linux 에서만 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Claude Code — GLM Coding Plan",
+                "url": "https://docs.z.ai/devpack/tool/claude",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "OpenAI 호환 API",
+            "role": "base_url 만 바꿔 기존 SDK 사용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Quick Start (API)",
+                "url": "https://docs.z.ai/guides/overview/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+              }
+            ]
+          },
+          {
+            "tech": "Anthropic Messages 호환 API",
+            "role": "Claude Code · Goose 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              },
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "tech": "zai-sdk(Python · Java)",
+            "role": "자체 SDK",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Quick Start (API)",
+                "url": "https://docs.z.ai/guides/overview/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+              }
+            ]
+          },
+          {
+            "tech": "HTTP Bearer 인증",
+            "role": "키 전달",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Reference — Introduction",
+                "url": "https://docs.z.ai/api-reference/introduction",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+              }
+            ]
+          },
+          {
+            "tech": "@z_ai/coding-helper",
+            "role": "도구 설치 · 플랜 설정 · MCP 관리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Claude Code — GLM Coding Plan",
+                "url": "https://docs.z.ai/devpack/tool/claude",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "api-token-pricing",
+          "via": "/api/paas/v4",
+          "contract": "일반 키로 온 요청은 토큰 단가표로 잔액에서 뺀다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "plan-boundary",
+          "via": "키 · 주소 종류",
+          "contract": "어느 키로 어느 주소에 왔느냐가 구독 크레딧인지 잔액인지를 가른다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "세 갈래 입구",
+          "question": "어떤 코드가 어느 주소로 들어오나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  SDK[\"<b>자체 SDK</b><br/>• zai-sdk\"]:::list --> G[\"<b>/api/paas/v4</b>\"]\n  OAI[\"<b>OpenAI SDK</b><br/>• base_url 변경\"]:::list --> G\n  CC[\"<b>Claude Code · Goose</b>\"] --> A[\"<b>/api/anthropic</b>\"]\n  CL[\"<b>Cline · OpenCode 등</b>\"] --> CP[\"<b>/api/coding/paas/v4</b>\"]\n  G --> M[\"<b>GLM 모델</b>\"]:::accent\n  A --> M\n  CP --> M\n  G -->|\"일반 키\"| BAL[\"<b>잔액</b>\"]:::quiet\n  A -->|\"플랜 키\"| CR[\"<b>크레딧</b>\"]:::quiet\n  CP -->|\"플랜 키\"| CR"
+        },
+        {
+          "title": "Claude Code 에 GLM 을 꽂는 순서",
+          "question": "도구를 바꾸지 않고 모델만 바꾸려면 무엇을 고치나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant Dev as 개발자\n  participant Help as coding-helper\n  participant CC as Claude Code\n  participant Z as api.z.ai/api/anthropic\n  Dev->>Help: npx @z_ai/coding-helper\n  Help->>CC: settings.json 에 BASE_URL · 키 · 모델 매핑\n  Dev->>CC: claude 실행\n  CC->>Z: Messages 요청(Sonnet 자리 = glm-5.4)\n  Z-->>CC: 스트리밍 응답\n  CC-->>Dev: 폴더 신뢰 확인 후 작업"
+        },
+        {
+          "title": "키와 주소가 어긋날 때",
+          "question": "구독을 샀는데 왜 잔액이 빠지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> K{\"플랜 키인가?\"}\n  K -->|\"아니오\"| BAL[\"<b>일반 API 로 처리</b><br/>• 잔액 차감\"]:::list\n  K -->|\"예\"| U{\"전용 주소 · 세 모델인가?\"}\n  U -->|\"예\"| OK[\"<b>구독 크레딧</b>\"]\n  U -->|\"아니오\"| E[\"<b>1113 잔액 부족</b><br/>• 또는 잔액 차감\"]:::accent\n  E -->|\"설정 고침\"| R"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Quick Start (API)",
+          "url": "https://docs.z.ai/guides/overview/quick-start",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+        },
+        {
+          "title": "API Reference — Introduction",
+          "url": "https://docs.z.ai/api-reference/introduction",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+        },
+        {
+          "title": "GLM Coding Plan — Quick Start",
+          "url": "https://docs.z.ai/devpack/quick-start",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+        },
+        {
+          "title": "Claude Code — GLM Coding Plan",
+          "url": "https://docs.z.ai/devpack/tool/claude",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+        },
+        {
+          "title": "GLM-5.4",
+          "url": "https://docs.z.ai/guides/llm/glm-5.4",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+        }
+      ]
+    },
+    {
+      "key": "credit-window",
+      "name": "크레딧 창 — 5 시간과 1 주 두 겹의 한도, 피크 시간에는 두 배로 깎인다",
+      "short": "크레딧 창",
+      "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "코딩 에이전트는 한 작업에 수백만 토큰을 쓴다. 종량제로는 고객이 청구서를 겁내고, 무제한 정액으로는 회사가 GPU 원가를 감당하지 못한다. Coding Plan 은 월정액을 받되 토큰을 크레딧으로 바꿔 두 개의 시간 창으로 막는다. 앞서 본 ElevenLabs 도 크레딧 요금제를 쓰지만 한 달 단위의 한 겹이고, Z.ai 는 5 시간 창을 하나 더 두고 시간대에 따라 깎는 속도를 바꾼다.",
+        "metrics": [
+          {
+            "label": "개인 요금제 크레딧(5 시간 / 주간)",
+            "value": "Lite 2,000 / 10,000 · Pro 12,000 / 60,000 · Max 28,000 / 140,000",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "label": "크레딧 배수(입력 · 캐시 입력 · 출력)",
+            "value": "GLM-5.4 4.6 · 1.1 · 16, GLM-5.3 6.9 · 1.7 · 24, GLM-5.3-Flash 1.15 · 0.28 · 4(한시 반값), MCP 도구 호출당 1.2",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "label": "캐시 95% 일 때 GLM-5.4 주간 예상 토큰",
+            "value": "Lite 7,200만–1억 4,600만 · Pro 4억 4,000만–8억 7,000만 · Max 10억 1,400만–20억 2,800만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "label": "시작가",
+            "value": "월 $18",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "주간 한도를 더할 때",
+          "thought": "FAQ 는 5 시간 한도 말고도 자원을 관리하고 모두에게 공정하게 쓰게 하려고 주간 한도를 도입했다고 적는다. 5 시간 창만으로는 매일 꽉 채워 쓰는 사용자를 막지 못했다는 뜻으로 읽힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "새 모델을 넣을 때",
+          "thought": "GLM-5.4 는 API 값이 GLM-5.3 과 같은데, 구독에서는 배수를 3 분의 2 로 낮춰 1.5 배를 쓰게 했다. 루프 구조로 출력 길이가 줄고 KV 캐시가 덜 든다는 발표와 겹쳐 보면, 서빙 원가가 내려간 만큼을 구독 쪽에 먼저 돌려준 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "요금제",
+            "what": "개인 Lite · Pro · Max, 팀 Standard · Premium 좌석."
+          },
+          {
+            "name": "크레딧",
+            "what": "토큰에 모델 배수를 곱해 1만으로 나눈 값."
+          },
+          {
+            "name": "5 시간 창",
+            "what": "쓴 크레딧이 5 시간 뒤에 돌아오는 짧은 한도."
+          },
+          {
+            "name": "주간 창",
+            "what": "구독 시점부터 7 일마다 초기화되는 긴 한도."
+          },
+          {
+            "name": "배수표",
+            "what": "모델 · 토큰 종류 · MCP 도구마다 다른 곱셈 값."
+          },
+          {
+            "name": "피크 시간",
+            "what": "평일 14–18 시(싱가포르 시간, UTC+8)."
+          }
+        ],
+        "invariants": [
+          "모델 크레딧 = (입력 × 입력 배수 + 캐시 입력 × 캐시 배수 + 출력 × 출력 배수) ÷ 10,000.",
+          "MCP 도구 크레딧 = 호출 수 × 출력 배수.",
+          "피크 시간 밖에서는 모델 차감이 절반이다.",
+          "한 요청은 5 시간 창과 주간 창 양쪽에서 함께 빠지고, 먼저 닿는 쪽이 막는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "지원 도구가 Coding Plan 주소로 GLM 을 부른다",
+            "why": "구독 계량은 이 주소에서만 돈다."
+          },
+          {
+            "step": "입력 · 캐시 입력 · 출력에 모델 배수를 곱해 1만으로 나눈다",
+            "why": "모델마다 다른 원가를 한 단위로 모은다."
+          },
+          {
+            "step": "피크 시간이 아니면 절반만 깎는다",
+            "why": "수요를 한가한 시간으로 옮긴다."
+          },
+          {
+            "step": "웹 검색 · 웹 리더 · Zread 호출은 회당 1.2 크레딧",
+            "why": "토큰 밖 원가도 같은 지갑에서 받는다."
+          },
+          {
+            "step": "5 시간 창과 주간 창에서 함께 뺀다",
+            "why": "몰아 쓰기와 장기 과다 사용을 함께 막는다."
+          },
+          {
+            "step": "창이 비면 크레딧 팩, 없으면 다음 창까지 기다린다",
+            "why": "잔액에서는 빼지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "토큰을 그대로 세나, 크레딧으로 바꾸나?",
+            "chosen": "모델 · 토큰 종류별 배수로 크레딧",
+            "alternatives": [
+              "토큰 수 한도",
+              "요청 수 한도"
+            ],
+            "tradeoff": "고객이 남은 양을 토큰으로 바로 읽지 못해, 캐시 적중률(95 · 96 · 98%)별 예상 토큰 표를 따로 실어야 했다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "question": "한도를 몇 겹으로 두나?",
+            "chosen": "5 시간 창 + 주간 창 두 겹",
+            "alternatives": [
+              "한 달 한 겹(앞서 본 ElevenLabs 식)",
+              "5 시간 창 하나"
+            ],
+            "tradeoff": "고객은 두 개의 시계를 봐야 하고, 주간 한도는 나중에 도입돼 기존 사용자에게는 쓸 수 있는 양이 줄어든 셈이다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              },
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "question": "시간대에 따라 값을 바꾸나?",
+            "chosen": "평일 14–18 시(UTC+8)는 1 배, 나머지는 0.5 배",
+            "alternatives": [
+              "언제나 같은 차감"
+            ],
+            "tradeoff": "싱가포르 오후가 지역마다 다른 시각이라 체감이 갈리고, 예상 토큰도 최소 · 최대 두 배 폭으로만 안내된다. 앞서 본 DeepSeek 은 같은 생각을 API 단가 자체에 적용했다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "question": "새 모델 값은 어디서 조정하나?",
+            "chosen": "배수표 — GLM-5.4 는 GLM-5.3 배수의 3 분의 2 라 주간 사용량 1.5 배",
+            "alternatives": [
+              "요금제 크레딧 자체를 늘리기"
+            ],
+            "tradeoff": "모델마다 배수가 달라, 같은 크레딧으로 쓸 수 있는 양이 어떤 모델을 고르느냐에 따라 크게 흔들린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              },
+              {
+                "title": "GLM-5.4",
+                "url": "https://docs.z.ai/guides/llm/glm-5.4",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+              }
+            ]
+          },
+          {
+            "question": "도구 호출도 같은 크레딧으로 받나?",
+            "chosen": "MCP 호출당 1.2 크레딧, 모델과 같은 지갑",
+            "alternatives": [
+              "도구는 따로 횟수 한도"
+            ],
+            "tradeoff": "검색을 많이 쓰는 작업이 모델에 쓸 크레딧을 먹는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "question": "한도가 차면 어떻게 하나?",
+            "chosen": "잔액에서 빼지 않고 다음 창까지 막는다(크레딧 팩이 있으면 그것부터)",
+            "alternatives": [
+              "초과분을 종량가로 자동 청구(팀 요금제에서만 선택)"
+            ],
+            "tradeoff": "작업이 중간에 멈출 수 있다. 개인은 크레딧 팩 · 리셋 카드로, 팀은 관리자가 켠 초과 사용으로 메운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              },
+              {
+                "title": "Credits Pack User Guide",
+                "url": "https://docs.z.ai/devpack/credits-pack",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+              },
+              {
+                "title": "Team Plan Benefits",
+                "url": "https://docs.z.ai/devpack/teamplan",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+              }
+            ]
+          },
+          {
+            "question": "동시 실행은 어떻게 나누나?",
+            "chosen": "등급(Max > Pro > Lite)에 묶고 자원에 따라 동적으로 조정, 오프피크엔 올려 준다",
+            "alternatives": [
+              "동시 실행 수를 고정해 공개"
+            ],
+            "tradeoff": "고객은 정확한 동시 실행 한도를 모르고 권장 프로젝트 수(Lite 1 · Pro 1–2 · Max 2 이상)만 안다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "크레딧 배수표",
+            "role": "모델 · 토큰 종류별 차감",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "tech": "5 시간 · 주간 창",
+            "role": "두 겹 한도",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "tech": "피크 / 오프피크 차등",
+            "role": "평일 14–18 시 1 배, 그 밖 0.5 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              }
+            ]
+          },
+          {
+            "tech": "Vision · Web Search · Web Reader · Zread MCP 서버",
+            "role": "플랜 전용 도구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Overview",
+                "url": "https://docs.z.ai/devpack/overview",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+              },
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "api-token-pricing",
+          "via": "같은 세 가지 토큰 종류",
+          "contract": "API 단가 대신 크레딧 배수를 곱한다. 배수 비율은 단가 비율과 비슷하게 잡혀 있다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "plan-boundary",
+          "via": "전용 주소 · 플랜 키",
+          "contract": "울타리를 통과한 요청만 이 계량기에 들어오고, 창이 비면 크레딧 팩으로 넘긴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 하나가 크레딧이 되기까지",
+          "question": "토큰은 어떤 곱셈을 거쳐 몇 크레딧이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>지원 도구 요청</b>\"] --> T[\"<b>토큰 세기</b><br/>• 입력 · 캐시 입력 · 출력\"]:::list\n  T --> X[\"<b>모델 배수</b><br/>• GLM-5.4: 4.6 · 1.1 · 16<br/>• ÷ 10,000\"]:::list\n  X --> PK{\"피크 시간?\"}\n  PK -->|\"평일 14-18 시\"| F[\"<b>1 배</b>\"]\n  PK -->|\"그 밖\"| H[\"<b>0.5 배</b>\"]\n  F --> W[\"<b>두 창에서 차감</b><br/>• 5 시간<br/>• 주간\"]:::accent\n  H --> W\n  MCP[\"<b>MCP 호출</b><br/>• 회당 1.2\"]:::list --> W"
+        },
+        {
+          "title": "5 시간 창의 상태",
+          "question": "쓴 크레딧은 언제 돌아오나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  state \"여유\" as Free\n  state \"소진\" as Full\n  state \"크레딧 팩 사용\" as Pack\n  [*] --> Free\n  Free --> Full : 5 시간 크레딧 다 씀\n  Full --> Pack : 팩 있음\n  Full --> Free : 5 시간 지남 또는 리셋 카드\n  Pack --> Free : 창이 다시 열림\n  Free --> Free : 쓴 몫이 5 시간 뒤 돌아옴"
+        },
+        {
+          "title": "창이 찼을 때의 갈래",
+          "question": "한도에 닿으면 돈이 더 나가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  E[\"<b>5 시간 또는 주간 창 소진</b>\"] --> P{\"크레딧 팩?\"}\n  P -->|\"있음\"| PK[\"<b>만료 이른 팩부터 차감</b>\"]\n  PK --> S{\"팩 크레딧 모자람?\"}\n  S -->|\"예\"| WV[\"<b>넘친 몫은 면제</b>\"]:::quiet\n  P -->|\"없음 · 개인\"| WAIT[\"<b>다음 창까지 대기</b><br/>• 잔액은 안 건드림\"]:::accent\n  P -->|\"없음 · 팀\"| OV{\"초과 사용 켜짐?\"}\n  OV -->|\"예\"| BILL[\"<b>정가 10% 할인 청구</b>\"]\n  OV -->|\"아니오\"| WAIT\n  WAIT -->|\"창 리셋\"| E2[\"<b>다시 플랜 크레딧</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "GLM Coding Plan — Overview",
+          "url": "https://docs.z.ai/devpack/overview",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+        },
+        {
+          "title": "GLM Coding Plan — FAQ",
+          "url": "https://docs.z.ai/devpack/faq",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+        },
+        {
+          "title": "Credits Pack User Guide",
+          "url": "https://docs.z.ai/devpack/credits-pack",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+        },
+        {
+          "title": "Team Plan Benefits",
+          "url": "https://docs.z.ai/devpack/teamplan",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+        },
+        {
+          "title": "GLM Coding Plan — Usage Policy",
+          "url": "https://docs.z.ai/devpack/usage-policy",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+        },
+        {
+          "title": "GLM-5.4",
+          "url": "https://docs.z.ai/guides/llm/glm-5.4",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+        }
+      ]
+    },
+    {
+      "key": "plan-boundary",
+      "name": "구독의 울타리 — 정액 토큰이 일반 API 로 새지 않게",
+      "short": "구독 울타리",
+      "domain": "토큰을 구독으로 묶다 — GLM Coding Plan 과 크레딧 창",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "구독은 같은 토큰을 API 정가보다 훨씬 싸게 준다. 팀 요금제 문서는 오프피크를 다 쓰면 GLM-5.4 종량 API 보다 최대 92% 아낀다고 적는다. 이 토큰이 아무 프로그램에서나 쓰이면 구독이 곧 싼 API 가 되어 종량 매출을 갉아먹는다. 그래서 쓸 수 있는 도구 · 주소 · 키 · 모델을 정하고, 공유와 이상 호출은 리스크 관리로 막는다.",
+        "metrics": [
+          {
+            "label": "구독 대비 종량 API 절약",
+            "value": "오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92%(팀 요금제 기준)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Team Plan Benefits",
+                "url": "https://docs.z.ai/devpack/teamplan",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+              }
+            ]
+          },
+          {
+            "label": "위반 처리",
+            "value": "속도 제한 · 계정 동결, 세 번 넘으면 정지 가능",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          },
+          {
+            "label": "크레딧 팩",
+            "value": "1만 · 3만 · 7만 크레딧, 2 개월 유효, 월 3 개까지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Credits Pack User Guide",
+                "url": "https://docs.z.ai/devpack/credits-pack",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+              }
+            ]
+          },
+          {
+            "label": "팀 좌석",
+            "value": "Standard · Premium, 최소 2 석, 한 좌석 한 사람",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Team Plan Benefits",
+                "url": "https://docs.z.ai/devpack/teamplan",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "구독을 API 와 나눌 때",
+          "thought": "같은 모델을 두 값에 팔면 싼 쪽으로 몰린다. 지원 도구 목록, 전용 주소, 서로 못 바꿔 쓰는 키는 그 쏠림을 막는 세 겹의 울타리로 읽힌다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "한도 초과를 다룰 때",
+          "thought": "한도가 찼을 때 잔액에서 몰래 빼면 고객이 놀라고, 그냥 막으면 작업이 끊긴다. FAQ 가 잔액에서 빼지 않는다는 점을 강조한 것은 앞의 놀람을 먼저 피하려 한 것이고, 끊김은 크레딧 팩이라는 별도 상품으로 메운 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "지원 도구 목록",
+            "what": "Claude Code · Cline · OpenCode · ZCode 등 구독을 쓸 수 있는 공식 도구."
+          },
+          {
+            "name": "플랜 키",
+            "what": "개인 · 팀 플랜 전용 키, 일반 API 키와 따로 관리."
+          },
+          {
+            "name": "크레딧 팩",
+            "what": "개인 플랜에 덧붙이는 1 회성 추가 크레딧."
+          },
+          {
+            "name": "리셋 카드",
+            "what": "행사 때 주는, 쓴 한도를 처음으로 돌리는 권리."
+          },
+          {
+            "name": "위반 기록",
+            "what": "리스크 관리가 남기는 경고, 콘솔에서 이의 제기."
+          }
+        ],
+        "invariants": [
+          "Coding Plan 은 지원 도구 안에서만 쓸 수 있고, 지원 도구는 모두 같은 한도를 나눠 쓴다.",
+          "플랜 크레딧이 먼저, 그다음 만료가 가까운 크레딧 팩 순으로 빠진다.",
+          "크레딧 팩은 플랜이 활성일 때만 쓰이고, 남은 팩 크레딧이 요청 하나를 못 덮으면 넘친 몫은 청구하지 않는다.",
+          "구독은 환불하지 않는다(통째로 쓰지 않은 크레딧 팩만 환불)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "구독 뒤 플랜 전용 키를 만든다(개인 · 팀 따로)",
+            "why": "키가 구독과 API 를 가른다."
+          },
+          {
+            "step": "지원 도구에 전용 주소와 키를 넣는다",
+            "why": "울타리 안으로 들어오는 문이다."
+          },
+          {
+            "step": "요청마다 키 · 주소 · 모델(GLM-5.4 · 5.3 · 5.3-Flash)을 본다",
+            "why": "조건이 안 맞으면 구독이 아니다."
+          },
+          {
+            "step": "플랜 크레딧 → 크레딧 팩 순으로 뺀다",
+            "why": "정액분을 먼저 쓴다."
+          },
+          {
+            "step": "계정 공유 · 미지원 도구 · 비정상 고빈도 호출을 리스크 관리가 본다",
+            "why": "싼 토큰이 밖으로 새는 길을 막는다."
+          },
+          {
+            "step": "걸리면 속도 제한 · 동결, 콘솔에서 이의 제기",
+            "why": "바로 정지하지 않고 단계를 둔다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "구독을 어디서 쓰게 하나?",
+            "chosen": "공식 지원 도구 목록 안에서만",
+            "alternatives": [
+              "키만 있으면 어디서나(일반 API 처럼)"
+            ],
+            "tradeoff": "목록 밖 도구를 쓰는 사용자는 오지 못하고, 새 도구가 나올 때마다 목록을 늘려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              },
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          },
+          {
+            "question": "모델을 다 여나?",
+            "chosen": "GLM-5.4 · GLM-5.3 · GLM-5.3-Flash 셋만",
+            "alternatives": [
+              "API 의 모든 모델"
+            ],
+            "tradeoff": "이미지 · 영상 · 구형 모델이 필요한 작업은 구독으로 못 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "question": "한도가 차면 돈을 더 받나?",
+            "chosen": "개인은 자동 청구 없이 기다리게 하고, 1 회성 크레딧 팩을 따로 판다",
+            "alternatives": [
+              "종량가로 자동 전환",
+              "요금제 올리기만"
+            ],
+            "tradeoff": "팩은 월 3 개 · 2 개월 유효로 묶여 있어 큰 작업을 팩만으로 버티기 어렵다. 회사도 자주 넘치면 요금제를 올리라고 권한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              },
+              {
+                "title": "Credits Pack User Guide",
+                "url": "https://docs.z.ai/devpack/credits-pack",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+              }
+            ]
+          },
+          {
+            "question": "팀은 어떻게 다르게 파나?",
+            "chosen": "좌석제(최소 2 석, 한 좌석 한 사람), 관리자가 초과 사용과 사람별 지출 한도를 켠다",
+            "alternatives": [
+              "개인 플랜 여러 개"
+            ],
+            "tradeoff": "Standard · Premium 을 섞어 살 수 없고, Standard 에서 Premium 으로 올리는 것도 아직 안 된다. 좌석 수를 줄이려면 주기가 끝날 때까지 기다려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Team Plan Benefits",
+                "url": "https://docs.z.ai/devpack/teamplan",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+              }
+            ]
+          },
+          {
+            "question": "위반은 어떻게 다루나?",
+            "chosen": "리스크 관리 → 속도 제한 · 동결, 세 번 넘으면 정지 가능, 콘솔 이의 제기",
+            "alternatives": [
+              "처음부터 계정 정지"
+            ],
+            "tradeoff": "무엇이 비정상 고빈도인지 기준을 공개하지 않아 고객이 경계를 미리 알기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          },
+          {
+            "question": "환불과 요금제 변경은?",
+            "chosen": "구독 환불 불가. 같은 등급 연장은 기간을 이어 붙이고, 다른 등급으로 올리면 남은 값을 잔액으로 바꿔 준다",
+            "alternatives": [
+              "쓴 만큼만 받고 돌려주기"
+            ],
+            "tradeoff": "쓰지 않은 기간의 돈을 돌려받지 못해 처음 고르는 등급이 무겁다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "question": "팀 데이터는 학습에 쓰나?",
+            "chosen": "팀 요금제는 기본으로 학습에 쓰지 않는다",
+            "alternatives": [
+              "개인과 같은 규칙"
+            ],
+            "tradeoff": "개인 요금제의 학습 사용 여부는 이번에 연 문서에 적혀 있지 않아, 같은 구독이라도 고객이 따로 확인해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Team Plan Benefits",
+                "url": "https://docs.z.ai/devpack/teamplan",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "플랜 전용 키",
+            "role": "구독 · API 구분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              }
+            ]
+          },
+          {
+            "tech": "Coding Plan 전용 엔드포인트",
+            "role": "구독 계량 입구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Quick Start",
+                "url": "https://docs.z.ai/devpack/quick-start",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+              },
+              {
+                "title": "GLM Coding Plan — FAQ",
+                "url": "https://docs.z.ai/devpack/faq",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+              }
+            ]
+          },
+          {
+            "tech": "리스크 관리(이름 미공개)",
+            "role": "공유 · 미지원 도구 · 고빈도 호출 감지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          },
+          {
+            "tech": "콘솔 사용량 · 구독 페이지",
+            "role": "한도 확인 · 팩 구매 · 이의 제기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Credits Pack User Guide",
+                "url": "https://docs.z.ai/devpack/credits-pack",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+              },
+              {
+                "title": "GLM Coding Plan — Usage Policy",
+                "url": "https://docs.z.ai/devpack/usage-policy",
+                "publisher": "Z.ai 개발자 문서",
+                "date": "",
+                "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "compatible-endpoints",
+          "via": "키 · 주소",
+          "contract": "호환 엔드포인트 가운데 전용 주소와 플랜 키의 조합만 구독으로 인정한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "credit-window",
+          "via": "크레딧 차감",
+          "contract": "울타리를 통과한 요청을 크레딧 창에 넘기고, 창이 비면 크레딧 팩을 붙인다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "구독으로 인정받는 요청",
+          "question": "어떤 요청이 정액 크레딧을 쓰나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>지원 도구</b><br/>• Claude Code · Cline<br/>• OpenCode · ZCode\"]:::list --> K[\"<b>플랜 키</b>\"]\n  K --> E[\"<b>전용 주소</b>\"]\n  E --> M[\"<b>세 모델</b><br/>• GLM-5.4 · 5.3<br/>• 5.3-Flash\"]:::list\n  M --> C[\"<b>플랜 크레딧</b>\"]:::accent\n  C -->|\"창 소진\"| P[\"<b>크레딧 팩</b>\"]\n  RC[\"<b>리스크 관리</b>\"]:::quiet -.-> K"
+        },
+        {
+          "title": "울타리를 벗어날 때",
+          "question": "공유 · 미지원 도구 · 잘못된 설정은 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>요청</b>\"] --> C1{\"조건 맞음?\"}\n  C1 -->|\"주소 · 모델 틀림\"| BAL[\"<b>잔액 차감 또는 1113</b>\"]\n  C1 -->|\"맞음\"| C2{\"이상 사용?\"}\n  C2 -->|\"공유 · 미지원 도구 · 고빈도\"| LIM[\"<b>속도 제한 · 동결</b>\"]:::accent\n  LIM --> AP[\"<b>콘솔 이의 제기</b>\"]\n  AP -->|\"받아들여짐\"| R\n  LIM -->|\"세 번 넘음\"| BAN[\"<b>정지 가능</b>\"]\n  C2 -->|\"정상\"| OK[\"<b>크레딧 차감</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "GLM Coding Plan — FAQ",
+          "url": "https://docs.z.ai/devpack/faq",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+        },
+        {
+          "title": "GLM Coding Plan — Usage Policy",
+          "url": "https://docs.z.ai/devpack/usage-policy",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+        },
+        {
+          "title": "GLM Coding Plan — Quick Start",
+          "url": "https://docs.z.ai/devpack/quick-start",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+        },
+        {
+          "title": "Credits Pack User Guide",
+          "url": "https://docs.z.ai/devpack/credits-pack",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+        },
+        {
+          "title": "Team Plan Benefits",
+          "url": "https://docs.z.ai/devpack/teamplan",
+          "publisher": "Z.ai 개발자 문서",
+          "date": "",
+          "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Coding Plan Pro · Max 의 월 가격과 연간 할인은 공개 문서에서 확인하지 못했다. 구독 페이지(z.ai/subscribe)는 스크립트로 그려져 제목만 읽혔고, 문서에는 'Lite 월 $18 부터'만 있다.",
+    "크레딧 팩 · 팀 좌석의 값은 콘솔에서만 보인다.",
+    "캐시 안내 문서는 캐시 적중을 '보통 정가의 50%'로 적지만, 단가표의 GLM-5.4 캐시 입력은 정가의 약 19% 다. 어느 쪽이 실제 청구 기준인지 확인하지 못했다.",
+    "캐시 만료 시간, 무료 Flash 모델의 속도 제한, 요금제별 동시 실행 수는 공개되지 않았다.",
+    "Web Search · Web Reader · Zread MCP 뒤에서 어떤 검색 시스템이 도는지 밝히지 않았다.",
+    "매출 · 구독자 수 · API 호출량은 이번에 연 자료에 없다.",
+    "자체 에이전트 도구 ZCode · AutoClaw 는 지원 목록에서 이름만 확인했고 구조 문서는 열지 않았다.",
+    "GLM-5.4 원문 블로그(z.ai/blog/glm-5.4)는 열지 않았고, 같은 내용을 담은 문서 페이지를 근거로 썼다.",
+    "개인 요금제 데이터의 학습 사용 여부는 이번에 연 문서에 적혀 있지 않다."
+  ],
+  "sources": [
+    {
+      "title": "Pricing",
+      "url": "https://docs.z.ai/guides/overview/pricing",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "100만 토큰당 GLM-5.4 · 5.3 · 5.2 · 5.1 입력 $1.4 · 캐시 입력 $0.26 · 출력 $4.4, GLM-5 $1 · $0.2 · $3.2, GLM-5.3-Flash $0.15 · $0.03 · $0.50, GLM-4.7-Flash · 4.5-Flash 무료, 캐시 저장 한시 무료, 웹 검색 1 회 $0.01."
+    },
+    {
+      "title": "GLM Coding Plan — Overview",
+      "url": "https://docs.z.ai/devpack/overview",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "월 $18 부터, Lite · Pro · Max 의 5 시간 / 주간 크레딧(2,000/10,000 · 12,000/60,000 · 28,000/140,000), 모델별 크레딧 배수, 오프피크 50% 차감, Claude Code 등 20 개 이상 도구 지원."
+    },
+    {
+      "title": "GLM Coding Plan — FAQ",
+      "url": "https://docs.z.ai/devpack/faq",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "주간 한도는 공정한 사용을 위해 도입, 한도가 차도 잔액에서 빼지 않음, 지원 도구 · 전용 주소 · 세 모델에서만 사용, 구독 환불 불가, 리셋 카드."
+    },
+    {
+      "title": "GLM Coding Plan — Quick Start",
+      "url": "https://docs.z.ai/devpack/quick-start",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "개인 · 팀 · 일반 API 키는 따로 관리되고 서로 바꿔 쓸 수 없다. Anthropic Messages · OpenAI Chat · OpenAI Responses 세 규격의 전용 주소."
+    },
+    {
+      "title": "GLM Coding Plan — Usage Policy",
+      "url": "https://docs.z.ai/devpack/usage-policy",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "동시 실행 한도는 Max > Pro > Lite 로 동적 조정, 계정 공유 금지, 위반 시 속도 제한 · 동결, 세 번 넘으면 정지 가능, 자동 갱신 · 환불 불가."
+    },
+    {
+      "title": "Credits Pack User Guide",
+      "url": "https://docs.z.ai/devpack/credits-pack",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "개인 플랜 추가 크레딧 1만 · 3만 · 7만, 2 개월 유효, 월 3 개까지, 플랜 크레딧 다음에 만료가 이른 팩부터 차감, 모자란 몫은 면제."
+    },
+    {
+      "title": "Team Plan Benefits",
+      "url": "https://docs.z.ai/devpack/teamplan",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "Standard 15,000/66,000 · Premium 35,000/155,000 크레딧 좌석, 최소 2 석, 초과 사용은 API 정가의 10% 할인(한시), 기본으로 학습에 쓰지 않음, 오프피크를 다 쓰면 GLM-5.4 종량 API 대비 최대 92% 절약."
+    },
+    {
+      "title": "Quick Start (API)",
+      "url": "https://docs.z.ai/guides/overview/quick-start",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "오픈 플랫폼 키 발급 · 충전 후 /api/paas/v4 로 호출. 자체 Python · Java SDK 와 OpenAI SDK(base_url 변경) 모두 지원."
+    },
+    {
+      "title": "API Reference — Introduction",
+      "url": "https://docs.z.ai/api-reference/introduction",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "일반 API 주소 https://api.z.ai/api/paas/v4, HTTP Bearer 인증. 사용량 번들을 먼저 쓰고 소진 뒤에는 끊기지 않고 종량가로 청구."
+    },
+    {
+      "title": "Context Caching",
+      "url": "https://docs.z.ai/guides/capabilities/cache",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "설정 없는 암묵 캐시, usage.prompt_tokens_details.cached_tokens 로 적중 토큰 표시, 형식 차이가 적중에 영향, 만료 시간이 있다, 적중분은 '보통 정가의 50%'."
+    },
+    {
+      "title": "GLM-5.4",
+      "url": "https://docs.z.ai/guides/llm/glm-5.4",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "GLM-5 바탕의 28 층을 두 번 도는 Loop Transformer, 1M 문맥 · 128K 출력, 1B → 4B → 30B → 750B 로 검증, 30B 대조 실험, KV 공유 + 슬라이딩 창, 오프피크 초당 200 토큰, Coding Plan 주간 사용량은 GLM-5.3 의 1.5 배."
+    },
+    {
+      "title": "Claude Code — GLM Coding Plan",
+      "url": "https://docs.z.ai/devpack/tool/claude",
+      "publisher": "Z.ai 개발자 문서",
+      "date": "",
+      "summary": "Claude Code 의 ANTHROPIC_BASE_URL 을 https://api.z.ai/api/anthropic 로 바꾸고 Opus · Sonnet · Haiku 자리에 GLM 을 매핑. 설정 도우미 npx @z_ai/coding-helper."
+    },
+    {
+      "title": "GLM Coding Plan (구독 페이지)",
+      "url": "https://z.ai/subscribe",
+      "publisher": "Z.ai",
+      "date": "",
+      "summary": "GLM-5.4 · GLM-5.3-Flash 로 돌아가는 코딩 구독 페이지. 상단 메뉴에 Chat · API · Coding Plan · Pricing. 요금표는 스크립트로 그려져 읽히지 않았다."
+    }
+  ]
+}

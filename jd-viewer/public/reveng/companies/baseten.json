@@ -1,0 +1,2568 @@
+{
+  "slug": "baseten",
+  "name": "베이스텐",
+  "name_en": "Baseten",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "baseten.co",
+  "one_liner": "남의 오픈 모델을 더 빠르게 돌려 토큰 · GPU 분으로 판다 — 20 개 클라우드를 GPU 풀 하나로 묶고, 초안 모델을 운영 트래픽으로 계속 학습한다",
+  "business_model": "Baseten 은 AI 모델을 돌리는 추론 플랫폼을 판다. 고객은 공개 모델을 토큰 단가로 부르는 Model APIs, 자기 모델을 GPU 분 단위로 올리는 Dedicated Inference, 오픈 모델을 자기 데이터로 후학습하는 Training · Loops, 에이전트가 코드를 돌릴 Sandboxes, 코딩 에이전트 요청을 모델별로 나누는 Grid 를 쓴다. 2026 년 12 월 시리즈 G 발표에서 직전 투자 이후 ARR 3 배, 12 개월 순매출 유지율 400% 이상을 밝혔다.\n\n앞서 본 Together AI · Fireworks AI 처럼 오픈 모델을 토큰으로 파는 회사는 여럿이라, 같은 모델을 같은 값에 팔면서 남기려면 같은 GPU 에서 토큰을 더 뽑아야 한다. 그래서 이 회사의 기술은 두 곳에 몰려 있다 — GPU 를 어디서든 끌어와 빨리 띄우는 쪽(MCM · BDN)과, 띄운 GPU 에서 토큰을 더 빨리 뽑는 쪽(양자화 · 추측 디코딩 · prefill-decode 분리)이다. 앞서 본 Exa 가 자기 색인과 모델을 파는 것과 달리, Baseten 이 파는 모델은 대부분 남이 만든 공개 가중치다.\n\n**요금** — Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력으로 받는다. 예를 들어 GLM-5.3 은 $1.40 · $0.14 · $4.40, DeepSeek V4.1 Flash 는 $0.30 · $0.007 · $1.20, Kimi K3 는 $3.00 · $0.30 · $15.00, GPT OSS 120B 는 입력 $0.10 · 출력 $0.50 이다. Dedicated Inference 와 Training 은 GPU 분 단위로 L4 $0.02833/분(약 $1.70/시), H100 $0.10833/분(약 $6.50/시), B200 $0.16633/분(약 $9.98/시), GB300 $0.31667/분(약 $19/시)이다. Loops 는 prefill · 캐시 prefill · sample · train 토큰으로 받고(예: Qwen4-35B-A3B $0.12 · $0.012 · $0.96 · $0.65), Sandboxes 는 vCPU 시간당 $0.0655, 메모리 GiB 시간당 $0.0211, 스냅숏 GiB 월 $0.20 이다. 대량 고객은 볼륨 할인 · 예약 용량 · 맞춤 지역 · SLA 를 따로 계약한다.",
+  "products": [
+    "Model APIs",
+    "Dedicated Inference",
+    "Training · Serverless Loops",
+    "Sandboxes",
+    "Grid",
+    "Truss(오픈소스 배포 도구)"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Dedicated Inference GPU 분 요금",
+      "how": "전용 배포를 GPU 분 단위로 과금 — H100 $0.10833/분(약 $6.50/시), B200 약 $9.98/시, GB300 약 $19/시. 자체 호스팅 · 하이브리드 · 예약 용량은 맞춤 계약.",
+      "amount": "H100 시간당 약 $6.50",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://www.baseten.co/pricing/",
+          "publisher": "Baseten",
+          "date": "",
+          "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+        },
+        {
+          "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+          "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+          "publisher": "Baseten 블로그",
+          "date": "2025-06-09",
+          "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+        }
+      ]
+    },
+    {
+      "name": "Model APIs 토큰 요금",
+      "how": "100 만 토큰당 입력 · 캐시 입력 · 출력 — GLM-5.3 $1.40/$0.14/$4.40, DeepSeek V4.1 Flash $0.30/$0.007/$1.20, Kimi K3 $3/$0.30/$15.",
+      "amount": "100 만 토큰 $0.10~15",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://www.baseten.co/pricing/",
+          "publisher": "Baseten",
+          "date": "",
+          "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+        }
+      ]
+    },
+    {
+      "name": "Training · Loops 요금",
+      "how": "Loops 는 prefill · sample · train 토큰 단위(예: GLM-5.3 $3.02 · $0.60 캐시 · $9.72 · $11.66, 기간 한정 20% 할인), Training Jobs 는 GPU 분 단위(추론과 같은 단가).",
+      "amount": "학습 100 만 토큰 $0.65~11.66",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://www.baseten.co/pricing/",
+          "publisher": "Baseten",
+          "date": "",
+          "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+        },
+        {
+          "title": "Introducing Serverless Loops",
+          "url": "https://www.baseten.co/blog/introducing-serverless-loops/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-11-06",
+          "summary": "Tinker 호환 SFT · RL SDK, 256k 문맥, 토큰 단위 과금, 학습한 어댑터를 클릭 한 번으로 Dedicated Inference 에 배포(하루 150 억 건 넘는 추론 요청을 처리하는 스택)."
+        }
+      ]
+    },
+    {
+      "name": "Sandboxes · Grid",
+      "how": "Sandboxes 는 vCPU $0.0655/시, 메모리 $0.0211/GiB/시, 스냅숏 $0.20/GiB/월. Grid 는 공개 미리보기로 가격이 공개되지 않았다.",
+      "amount": "vCPU 시간당 $0.0655",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://www.baseten.co/pricing/",
+          "publisher": "Baseten",
+          "date": "",
+          "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+        },
+        {
+          "title": "The building blocks of the open frontier",
+          "url": "https://www.baseten.co/blog/the-building-blocks-of-the-open-frontier/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-11-03",
+          "summary": "Grid(게이트웨이 · 라우터 · 가드레일, 하네스 · 모델 무관), Sandboxes(VM 격리 · 일시정지/재개, Blaxel 인수), Loops 정식 출시를 한 주에 발표."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델 하나가 토큰 매출이 되기까지",
+    "question": "Baseten 은 GPU 를 어디서 구하고, 무엇으로 토큰을 더 뽑나?",
+    "code": "flowchart LR\n  CL[\"<b>20 개 넘는 클라우드</b>\"] --> MCM[\"<b>MCM</b><br/>• 전역 GPU 풀\"]:::list\n  MCM --> BDN[\"<b>BDN</b><br/>• 가중치 3 단 캐시\"]:::list\n  BDN --> ENG[\"<b>추론 엔진</b><br/>• NVFP4<br/>• PD 분리<br/>• 추측 디코딩\"]:::list\n  ENG -->|\"토큰 요금\"| API[\"<b>Model APIs</b>\"]\n  ENG -->|\"GPU 분 요금\"| DED[\"<b>Dedicated</b>\"]\n  LOOP[\"<b>Training · Loops</b>\"] -->|\"후학습 가중치\"| DED\n  class ENG accent"
+  },
+  "signature": {
+    "name": "다중 클라우드 GPU 풀 — 어느 클라우드가 죽어도 모델은 계속 돈다",
+    "what": "Baseten 이 파는 것은 결국 'GPU 위에서 계속 도는 고객 모델'이다. MCM 은 20 개 넘는 클라우드의 GPU 를 하나의 풀로 보고 장애 때 수 분 안에 다른 곳으로 옮겨, 99.99% 가동률과 수요에 맞춘 분 단위 과금을 가능하게 한다. 그 위에서 BDN 이 콜드 스타트를 줄이고 추론 엔진이 GPU 당 토큰을 늘린다.",
+    "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트",
+    "proof": [
+      {
+        "text": "20 개 넘는 클라우드 · 100 개 넘는 클러스터, 99.99% 가동률",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Announcing our Series G",
+            "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-12-03",
+            "summary": "30 억 달러 시리즈 G, 기업가치 300 억 달러. 직전 투자 이후 ARR 3 배, 최근 12 개월 순매출 유지율 400% 이상, 기업 사업 전 분기 대비 6 배. 20 개 넘는 클라우드 · 100 개 넘는 클러스터, 포워드 배치 엔지니어가 고객 팀에 들어간다."
+          },
+          {
+            "title": "How we built Multi-cloud Capacity Management (MCM)",
+            "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+            "publisher": "Baseten 블로그",
+            "date": "2025-06-23",
+            "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+          }
+        ]
+      },
+      {
+        "text": "클라우드 장애 때 수 분 안에 복구, 수동보다 6 배 이상 빠름",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built Multi-cloud Capacity Management (MCM)",
+            "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+            "publisher": "Baseten 블로그",
+            "date": "2025-06-23",
+            "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+          }
+        ]
+      },
+      {
+        "text": "직전 투자 이후 ARR 3 배, 순매출 유지율 400% 이상",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Announcing our Series G",
+            "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-12-03",
+            "summary": "30 억 달러 시리즈 G, 기업가치 300 억 달러. 직전 투자 이후 ARR 3 배, 최근 12 개월 순매출 유지율 400% 이상, 기업 사업 전 분기 대비 6 배. 20 개 넘는 클라우드 · 100 개 넘는 클러스터, 포워드 배치 엔지니어가 고객 팀에 들어간다."
+          }
+        ]
+      },
+      {
+        "text": "MCM 이 매출에 준 효과를 따로 떼어 공개하지는 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "허브-스포크 전역 스케줄러",
+        "detail": "Kubernetes 위 전역 제어 평면",
+        "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트"
+      },
+      {
+        "name": "가중치 3 단 캐시 + single-flight",
+        "detail": "BDN — 콜드 스타트 2~3 배 단축",
+        "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트"
+      },
+      {
+        "name": "NVFP4 + PD 분리",
+        "detail": "ModelOpt · NVIDIA Dynamo",
+        "domain": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화"
+      },
+      {
+        "name": "운영 트래픽으로 학습하는 초안 모델",
+        "detail": "수락률 중앙값 +20%",
+        "domain": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화"
+      }
+    ],
+    "point": "= GPU 를 사는 곳과 쓰는 곳을 떼어 놓아야 분 단위로 팔 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트",
+      "problem": "한 클라우드에 묶이면 장애 · 품귀가 고객 장애가 되고, 콜드 스타트 동안 GPU 시간이 샌다",
+      "solution": "MCM 으로 GPU 풀을 하나로, BDN 으로 가중치를 과금 시간 밖에서 미리 받기",
+      "change": "99.99% 가동률, 콜드 스타트 2~3 배 단축, 몰림에도 빠른 확장",
+      "revenue": "분 단위 전용 배포의 신뢰 · 사용량 ↑",
+      "stream": "Dedicated Inference GPU 분 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we built Multi-cloud Capacity Management (MCM)",
+          "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+          "publisher": "Baseten 블로그",
+          "date": "2025-06-23",
+          "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+        },
+        {
+          "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+          "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-04-09",
+          "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+        },
+        {
+          "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+          "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-03-19",
+          "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+        }
+      ]
+    },
+    {
+      "domain": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화",
+      "problem": "같은 오픈 모델을 같은 토큰 단가로 여럿이 판다",
+      "solution": "NVFP4 · KV 인지 라우팅 · PD 분리 · 추측 디코딩",
+      "change": "GLM-5.2 초당 280 토큰, 같은 GPU 에서 더 많은 토큰",
+      "revenue": "GPU 당 토큰 매출 ↑ · 고객 유입",
+      "stream": "Model APIs 토큰 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we built the world's fastest API for GLM-5.2",
+          "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-06-23",
+          "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+        },
+        {
+          "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+          "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-01-23",
+          "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+        },
+        {
+          "title": "Live draft model training for speculative decoding",
+          "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-06-25",
+          "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트",
+      "why": "GPU 를 확보하는 일(MCM)과 그 GPU 에 가중치를 채우는 일(BDN)은 회사가 콜드 스타트 6 단계의 앞뒤로 직접 이어 설명한다. 둘 다 '복제본 하나가 서빙할 수 있게 될 때까지'의 문제라 한 경계로 둔다. 자동 확장 정책은 자료가 흩어져 있어 따로 떼지 않았다.",
+      "tech": [
+        {
+          "tech": "허브-스포크 전역 제어 평면(Kubernetes 위)",
+          "solves": "여러 클라우드 · 지역의 GPU 를 하나의 풀로 bin packing, 장애 때 다른 곳으로",
+          "limits": "결정과 실제 상태의 일치를 계속 맞춰야 하고, 지역 고정 배포는 풀 이점을 일부 잃는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Multi-cloud Capacity Management (MCM)",
+              "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+              "publisher": "Baseten 블로그",
+              "date": "2025-06-23",
+              "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+            }
+          ]
+        },
+        {
+          "tech": "내용 주소 미러 + 3 단 캐시 + 일관 해시 링",
+          "solves": "상류 의존 제거, 원본 대역폭 1 배, 몰림 없는 확장",
+          "limits": "노드 디스크를 추론과 나눠 써서 배경 채우기 속도를 제한하고 LRU 로 내보내야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+              "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-04-09",
+              "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "mcm",
+        "bdn"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/baseten/mcm-hub-spoke.webp",
+          "caption": "**MCM 의 허브-스포크 구조** — 가운데 전역 제어 평면이 AWS · GCP · Azure 등에 흩어진 작업 평면들과 연결된 모습",
+          "source": {
+            "title": "How we built Multi-cloud Capacity Management (MCM)",
+            "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+            "publisher": "Baseten 블로그",
+            "date": "2025-06-23",
+            "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/mcm-fungible.webp",
+          "caption": "**여러 클라우드를 하나로** — 용량 관리자 하나 아래 클라우드 네 곳이 같은 자원으로 묶이는 개념도",
+          "source": {
+            "title": "How we built Multi-cloud Capacity Management (MCM)",
+            "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+            "publisher": "Baseten 블로그",
+            "date": "2025-06-23",
+            "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/bdn-architecture.webp",
+          "caption": "**BDN 전체 구조** — truss push 가 제어 평면(Django · Postgres · Temporal)을 거쳐 보안 저장소에 매니페스트와 미러 청크를 만들고, GPU 노드의 CSI 드라이버가 노드 캐시 · 클러스터 캐시에서 받는다",
+          "source": {
+            "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+            "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-04-09",
+            "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/bdn-peer-cache.webp",
+          "caption": "**차가운 클러스터와 데워진 클러스터** — 처음엔 노드마다 맡은 청크를 원본에서 받고, 그다음엔 이웃 노드에서 모아 온다",
+          "source": {
+            "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+            "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-04-09",
+            "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/bdn-thundering-herd.webp",
+          "caption": "**한 번 받기와 몰려 받기** — 조정 노드 하나가 받아 나눠 주는 쪽과, 포드 수십 개가 같은 저장소를 동시에 두드리는 쪽의 비교",
+          "source": {
+            "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+            "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-03-19",
+            "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "클라우드 두 곳(예: 한 곳은 GPU 임대 업체)에 작은 Kubernetes 클러스터를 하나씩 둔다",
+          "각 클러스터의 남은 GPU 수를 주기적으로 모으는 작은 전역 스케줄러 — 복제본을 어디에 띄울지 고른다",
+          "모델 가중치를 내용 해시로 객체 저장소에 미러링하고 매니페스트를 만든다",
+          "노드 디스크 캐시 + 노드 단위 single-flight 다운로더(파일 잠금)로 init 컨테이너에서 받는다",
+          "한 클러스터를 꺼서 다른 쪽으로 넘어가는 시간을 잰다 — 피어 캐시 · 해시 링은 뺀다"
+        ],
+        "needs": [
+          "Kubernetes(k3s 도 된다)",
+          "S3 호환 저장소",
+          "Python 또는 Go",
+          "Prometheus"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "에이아이브의 분산 GPU AI 클라우드, 네이버클라우드 GPUaaS 가 있지만 여러 클라우드 용량을 한 스케줄러로 묶고 콜드 스타트를 줄이는 추론 플랫폼이라기보다 자체 GPU 임대에 가깝다.",
+          "examples": [
+            "에이아이브",
+            "네이버클라우드"
+          ]
+        },
+        "decide": [
+          "거리와 용량 중 무엇을 먼저 볼지",
+          "지역 고정 고객을 어떻게 표시할지",
+          "캐시 축출 기준",
+          "미러링을 언제 할지(배포 시 · 첫 요청 시)"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화",
+      "why": "양자화 · 라우팅 · PD 분리 · 추측 디코딩은 모두 '같은 GPU 에서 토큰을 더'라는 한 목표의 단계이고, 회사도 GLM 같은 모델 출시 글에서 이것들을 한 줄로 엮는다. 추측 디코딩은 초안 학습이라는 별도 시스템이 붙어 기능을 둘로 나눴다.",
+      "tech": [
+        {
+          "tech": "NVFP4 양자화 + prefill-decode 분리",
+          "solves": "Blackwell 텐서 코어 · 메모리 대역 활용, TPS 2 배",
+          "limits": "모델마다 양자화 보정이 필요하고, 분리 비율 · 문턱을 트래픽에 맞춰 조정해야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            }
+          ]
+        },
+        {
+          "tech": "MTP + 접미사 오토마톤 + 운영 중 초안 학습",
+          "solves": "순전파당 확정 토큰 증가, 고객 트래픽에 맞춘 초안",
+          "limits": "추론 · 글쓰기처럼 반복이 적은 작업에서는 SA 이득이 거의 없고, 학습 노드를 추론 옆에 따로 둬야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+              "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-01-23",
+              "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+            },
+            {
+              "title": "Live draft model training for speculative decoding",
+              "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-25",
+              "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "speculation",
+        "glm-fastest-api"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/baseten/live-draft-training.webp",
+          "caption": "**운영 중 초안 학습 구조** — 추론 노드의 은닉 상태를 CUDA-IPC 로 빼내 학습 노드의 집계기로 흘려보내는 모습, 양쪽이 데이터 · 문맥 병렬로 늘어난다",
+          "source": {
+            "title": "Live draft model training for speculative decoding",
+            "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-06-25",
+            "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/mtp-sa-trtllm.webp",
+          "caption": "**MTP 와 접미사 오토마톤의 결합** — 문맥 단계에서는 GPU prefill 과 CPU 오토마톤 구축이 겹치고, 디코드 단계에서는 MTP 헤드와 오토마톤 갱신이 GPU 에서 나란히 돈다",
+          "source": {
+            "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+            "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-01-23",
+            "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+          }
+        },
+        {
+          "src": "/reveng/img/baseten/pd-disaggregation.webp",
+          "caption": "**prefill 과 decode 의 분리** — prefill 작업자가 첫 토큰과 KV 캐시를 만들고 decode 작업자가 나머지 토큰을 만든다",
+          "source": {
+            "title": "How we built the world's fastest API for GLM-5.2",
+            "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-06-23",
+            "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "vLLM 이나 SGLang 으로 공개 모델 하나를 띄우고 TPS · 첫 토큰 시간을 잰다",
+          "FP8 · 4 비트 양자화본을 만들어 함수 호출 평가로 원본과 비교한다",
+          "엔진의 n-gram · EAGLE 추측 디코딩을 켜고 작업별 수락 길이를 기록한다",
+          "앞부분 해시로 같은 복제본에 보내는 간단한 캐시 인지 라우터",
+          "PD 분리와 운영 중 초안 학습은 뺀다 — 노드 여러 대와 RDMA 가 필요하다"
+        ],
+        "needs": [
+          "vLLM 또는 SGLang",
+          "NVIDIA GPU(H100 이상이면 좋다)",
+          "BFCL 등 평가 세트",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "프렌들리AI(삼성SDS 와 B300 추론), 노타(LLM 추론 효율), 베슬AI(업스테이지 솔라 프로4 글로벌 추론)가 추론 엔진 최적화·서빙을 사업으로 한다.",
+          "examples": [
+            "프렌들리AI",
+            "노타",
+            "베슬AI"
+          ]
+        },
+        "decide": [
+          "어느 정밀도까지 내릴지와 품질 기준",
+          "SA 와 MTP 를 가를 문턱",
+          "라우팅 키(앞부분 몇 토큰)",
+          "prefill · decode 엔진 비율"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "mcm",
+      "name": "다중 클라우드 용량 관리 — 20 개 클라우드를 GPU 풀 하나로",
+      "short": "다중 클라우드 용량(MCM)",
+      "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "고객의 제품이 Baseten 위의 모델로 돌아가므로 모델이 멈추면 제품이 멈춘다. 한 클라우드 · 한 클러스터에 묶이면 장애와 GPU 품귀가 곧 고객의 장애가 되고, 넘치는 부하마다 사람이 작업을 옮겨야 한다. 여러 클라우드의 GPU 를 하나로 보지 못하면 99.99% 가동률도, 수요에 맞춘 분 단위 과금도 못 판다.",
+        "metrics": [
+          {
+            "label": "규모",
+            "value": "20 개 넘는 클라우드, 100 개 넘는 클러스터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Announcing our Series G",
+                "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-12-03",
+                "summary": "30 억 달러 시리즈 G, 기업가치 300 억 달러. 직전 투자 이후 ARR 3 배, 최근 12 개월 순매출 유지율 400% 이상, 기업 사업 전 분기 대비 6 배. 20 개 넘는 클라우드 · 100 개 넘는 클러스터, 포워드 배치 엔지니어가 고객 팀에 들어간다."
+              }
+            ]
+          },
+          {
+            "label": "가동률",
+            "value": "99.99%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              },
+              {
+                "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+                "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-09",
+                "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+              }
+            ]
+          },
+          {
+            "label": "장애 복구",
+            "value": "수 분 안에 다른 클라우드로 — 수동보다 6 배 이상 빠름",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "label": "개발 기간",
+            "value": "인프라 팀 전체가 6 개월 넘게(2024 년 초)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "MCM 이전",
+          "thought": "용량은 많았지만 클러스터 · 클라우드마다 갇혀 있었다. 고객이 커지면 같은 클러스터에 더 넣어 지연을 감수하거나, 길고 지루한 이전을 해야 했다. 그래서 많은 추론 회사가 고정 용량 계약으로 고객을 묶는다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Kubernetes 를 넓히려 할 때",
+          "thought": "Kubernetes 는 노드 사이 지연이 10ms 안쪽이라고 가정한다. 대륙을 건너면 그 가정이 깨지므로, 전역 결정은 위에서 하고 실행은 각 지역 클러스터에 맡기는 두 층으로 나눴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "가까움과 용량이 부딪칠 때",
+          "thought": "몇 ms 늘어나는 것과 제품이 멈추는 것은 비교가 안 된다. 그래서 거리보다 용량을 앞에 두기로 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "전역 제어 평면",
+            "what": "모든 작업 평면의 상태를 모아 배치를 결정하는 허브."
+          },
+          {
+            "name": "작업 평면(workload plane)",
+            "what": "클라우드 · 지역마다 있는 격리된 클러스터. 용량 · 사용률 · 수요를 보고하고 결정을 실행한다."
+          },
+          {
+            "name": "배포(deployment)",
+            "what": "고객 모델의 복제본 묶음. 지역 고정 · 공급자 고정 조건을 가질 수 있다."
+          },
+          {
+            "name": "복제본(replica)",
+            "what": "GPU 위에서 요청을 받는 모델 한 벌."
+          }
+        ],
+        "invariants": [
+          "지역 · 공급자 고정이 걸린 배포는 그 밖으로 절대 배치되지 않는다.",
+          "요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다.",
+          "같은 GPU 기종은 어느 클라우드에 있든 같은 자원으로 취급한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "작업 평면들이 용량 · 사용률 · 트래픽을 실시간 스트림으로 보낸다",
+            "why": "전역 결정의 재료."
+          },
+          {
+            "step": "전역 스케줄러가 거리 · 회사 선호 지역 순위 · 고객 제약으로 배치를 고른다",
+            "why": "한 클러스터가 아니라 전체에서 최적을 찾는다."
+          },
+          {
+            "step": "결정을 지역 Kubernetes 클러스터에 넘겨 실행한다",
+            "why": "대륙 간 지연을 Kubernetes 안에 들이지 않는다."
+          },
+          {
+            "step": "수요가 늘면 복제본을 여러 클러스터 · 클라우드에 걸쳐 늘린다",
+            "why": "작업을 옮기지 않고 풀 전체에서 자란다."
+          },
+          {
+            "step": "클라우드 · 지역이 죽거나 용량이 바닥나면 그곳에서 빼서 다른 곳에 늘린다",
+            "why": "고객 쪽에서 보면 장애가 없다."
+          },
+          {
+            "step": "자체 호스팅 고객은 같은 스택을 자기 VPC 에서 쓰고, 하이브리드는 넘칠 때만 Baseten Cloud 로 흘린다",
+            "why": "같은 제어 계층이 세 배치 방식을 모두 받친다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "여러 클라우드를 어떻게 묶나?",
+            "chosen": "하나의 GPU 풀로 보는 전역 bin packing",
+            "alternatives": [
+              "클라우드마다 따로 쓰는 흔한 '멀티 클라우드'"
+            ],
+            "tradeoff": "실시간 이벤트 처리와 재계산, 결정과 실제 상태의 일치를 계속 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "전역 스케줄링을 어디에 두나?",
+            "chosen": "Kubernetes 위 허브-스포크 전역 제어 평면",
+            "alternatives": [
+              "Kubernetes 하나를 전 세계로 늘리기"
+            ],
+            "tradeoff": "제어 평면이 단일 장애점이 되지 않게 따로 지켜야 한다 — 그래서 요청은 제어 평면을 거치지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              },
+              {
+                "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+                "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-09",
+                "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+              }
+            ]
+          },
+          {
+            "question": "거리와 용량 중 무엇을 앞에 두나?",
+            "chosen": "용량",
+            "alternatives": [
+              "항상 가장 가까운 곳"
+            ],
+            "tradeoff": "먼 곳에 배치된 복제본은 지연이 몇 ms 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "규제 고객은?",
+            "chosen": "배포 단위 지역 고정 · 공급자 고정 — 고객마다 손으로 입력",
+            "alternatives": [
+              "별도 전용 클러스터"
+            ],
+            "tradeoff": "제약이 걸린 배포는 풀의 이점을 일부 잃고, 설정이 수작업이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "GPU 를 어떻게 구하나?",
+            "chosen": "20 개 넘는 클라우드와 직접 협력",
+            "alternatives": [
+              "한두 곳 하이퍼스케일러에 몰기"
+            ],
+            "tradeoff": "협상 · 계약 관계를 여럿 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "고객 자체 클라우드는?",
+            "chosen": "같은 스택을 자체 호스팅 · 하이브리드로",
+            "alternatives": [
+              "Baseten Cloud 만 제공"
+            ],
+            "tradeoff": "자체 호스팅은 출시에 며칠이 걸리고(Cloud 는 몇 시간), 고객 환경마다 운영 차이가 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+                "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-09",
+                "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+              }
+            ]
+          },
+          {
+            "question": "남에게 권하나?",
+            "chosen": "추론 회사만 직접 만들라 — 그 밖에는 사서 쓰라",
+            "alternatives": [
+              "누구나 만들어 볼 만하다"
+            ],
+            "tradeoff": "회사 스스로 6 개월 넘는 전담 작업과 기존 자동 확장기 · 클라우드 관계가 있어야 했다고 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Kubernetes(지역 실행)",
+            "role": "각 작업 평면의 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "tech": "전역 제어 평면 · 스케줄러(자체)",
+            "role": "실시간 상태 집계와 배치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "tech": "지리 기반 라우팅",
+            "role": "가까운 복제본 · 데이터 주권",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+                "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-09",
+                "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "bdn",
+          "via": "새 복제본 배치",
+          "contract": "MCM 이 노드를 정하면 BDN 이 그 노드에 가중치를 채운다 — 콜드 스타트의 첫 단계(하드웨어 확보)가 MCM 이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "glm-fastest-api",
+          "via": "Model APIs 용량",
+          "contract": "모델 API 의 복제본도 같은 풀에서 늘고 준다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "고객 배포",
+          "via": "Truss 배포 · 자동 확장 설정",
+          "contract": "고객은 모델과 제약(지역 · 공급자)을 주고, 배치는 Baseten 이 정한다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "전역 제어 평면과 작업 평면",
+          "question": "어디에 복제본을 늘릴지 누가 정하나?",
+          "kind": "flow",
+          "code": "flowchart TB\n  subgraph AWS[\"AWS\"]\n    W1[\"작업 평면\"]\n  end\n  subgraph GCP[\"GCP\"]\n    W2[\"작업 평면\"]\n  end\n  subgraph NEO[\"네오클라우드\"]\n    W3[\"작업 평면\"]\n  end\n  W1 -->|\"용량 · 수요\"| G[\"<b>전역 제어 평면</b><br/>• 거리<br/>• 선호 지역<br/>• 고객 제약\"]:::list\n  W2 --> G\n  W3 --> G\n  G -->|\"배치 결정\"| W1\n  G --> W2\n  G --> W3\n  class G accent"
+        },
+        {
+          "title": "배포 하나의 상태",
+          "question": "장애 때 복제본은 어떻게 움직이나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 배치중: 전역 스케줄러 결정\n  배치중 --> 서빙: 가중치 적재 끝\n  서빙 --> 확장: 수요 증가\n  확장 --> 서빙\n  서빙 --> 이동: 클라우드 장애 · 용량 바닥\n  이동 --> 서빙: 다른 클라우드에서 수 분 안에\n  서빙 --> [*]: 배포 삭제"
+        },
+        {
+          "title": "클라우드 하나가 죽었을 때",
+          "question": "고객 제품은 왜 멈추지 않나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  OUT[\"<b>클라우드 · 지역 장애</b>\"] --> CP[\"<b>전역 제어 평면이 감지</b>\"]\n  CP --> C{\"배포에 고정 조건이 있나\"}\n  C -->|\"없음\"| MOVE[\"<b>다른 클라우드에 복제본 증설</b><br/>• 트래픽 재라우팅\"]:::accent\n  C -->|\"지역 고정\"| SAME[\"<b>같은 지역 안 다른 클러스터만</b>\"]\n  SAME -->|\"남은 용량 없음\"| WAIT[\"<b>용량 회복 대기</b>\"]\n  WAIT -->|\"재시도\"| CP\n  MOVE --> OK[\"<b>서빙 유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we built Multi-cloud Capacity Management (MCM)",
+          "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+          "publisher": "Baseten 블로그",
+          "date": "2025-06-23",
+          "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+        },
+        {
+          "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+          "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+          "publisher": "Baseten 블로그",
+          "date": "2025-06-09",
+          "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+        },
+        {
+          "title": "Announcing our Series G",
+          "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-12-03",
+          "summary": "30 억 달러 시리즈 G, 기업가치 300 억 달러. 직전 투자 이후 ARR 3 배, 최근 12 개월 순매출 유지율 400% 이상, 기업 사업 전 분기 대비 6 배. 20 개 넘는 클라우드 · 100 개 넘는 클러스터, 포워드 배치 엔지니어가 고객 팀에 들어간다."
+        }
+      ]
+    },
+    {
+      "key": "bdn",
+      "name": "가중치 배달망 — 50 개 복제본이 같은 파일을 한 번만 받게",
+      "short": "가중치 배달망(BDN)",
+      "domain": "어디서든 GPU 를 끌어온다 — 다중 클라우드 용량과 콜드 스타트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "분 단위로 GPU 를 파는 회사에서 콜드 스타트가 길면 고객은 두 번 손해를 본다 — 몰린 요청을 놓치고, 가중치를 받는 동안의 GPU 시간까지 낸다. 수백 GB 가중치를 수십 개 복제본이 동시에 받으려 하면 상류 저장소가 막혀 분이 시간이 된다.",
+        "metrics": [
+          {
+            "label": "콜드 스타트",
+            "value": "대안 대비 2~3 배 빠름",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+                "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-03-19",
+                "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+              }
+            ]
+          },
+          {
+            "label": "H100 노드로 받는 속도",
+            "value": "초당 2GB 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "label": "미러링 속도",
+            "value": "초당 1~5GB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "label": "예: Hugging Face 다운로드",
+            "value": "평소 90 초가 인기 모델 출시일에는 10 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "흔한 해법을 볼 때",
+          "thought": "캐시 한 층을 끼우는 해법은 증상만 다룬다고 봤다. 공유 NFS 는 몰릴 때 병목이 되고, 노드 캐시는 이미 데운 노드에만 소용이 있다. 첫 다운로드가 여전히 상류에 묶인다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "성능을 내세울 때",
+          "thought": "'클러스터 총처리량' 같은 숫자는 클러스터 크기 · 네트워크 · 모델 크기로 얼마든 만들어 낼 수 있다고 경계했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "전송 클라이언트가 늘어날 때",
+          "thought": "시스템마다 다운로드 코드를 따로 다듬으면 끝이 없다. 청크 전송을 한 구현으로 모아 그 하나만 고치면 가중치 · 프록시 · 이미지가 같이 빨라지게 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "매니페스트",
+            "what": "배포가 시작하는 데 필요한 파일 목록과 내용 해시(또는 etag). 무엇을 읽어도 되는지의 기준."
+          },
+          {
+            "name": "청크",
+            "what": "파일을 고정 크기로 자른 조각. 해시 링이 담당 노드를 정한다."
+          },
+          {
+            "name": "3 단 캐시",
+            "what": "노드 NVMe → 클러스터 피어 캐시 → 미러 원본."
+          },
+          {
+            "name": "BDN CSI",
+            "what": "노드마다 도는 Container Storage Interface 드라이버. 컨테이너 시작 전에 가중치를 채운다."
+          }
+        ],
+        "invariants": [
+          "상류(Hugging Face · S3 · GCS)는 배포 시점 미러링 때만 읽는다.",
+          "미러된 파일은 바뀌지 않는다 — 잠금 · 무효화 프로토콜이 없다.",
+          "(노드, 내용 해시) 쌍마다 진행 중인 다운로드는 하나뿐이다.",
+          "배포의 복제본은 자기 매니페스트에 적힌 파일만 읽는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "truss push 때 가중치를 내용 해시로 Baseten 저장소에 미러링하고 매니페스트를 만든다",
+            "why": "이후 서빙이 상류에 의존하지 않는다."
+          },
+          {
+            "step": "이미 같은 해시가 있으면 메타데이터 확인만 하고 넘어간다",
+            "why": "미세조정 모델끼리 겹치는 파일을 한 번만 저장한다."
+          },
+          {
+            "step": "복제본이 뜨면 CSI 가 매니페스트를 받아 파일마다 노드 디스크부터 찾는다",
+            "why": "가장 빠른 곳에서 먼저."
+          },
+          {
+            "step": "없으면 해시 링으로 담당 노드를 계산해 피어에게서 청크를 병렬로 받는다",
+            "why": "클러스터 안 네트워크를 쓴다."
+          },
+          {
+            "step": "클러스터 전체가 처음이면 담당 노드들이 원본에서 자기 청크를 동시에 받는다",
+            "why": "원본 대역폭이 모델 크기 1 배로 끝난다."
+          },
+          {
+            "step": "다 모이면 모델 컨테이너를 시작한다",
+            "why": "전송 시간이 과금 GPU 시간 밖에 있다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "가중치의 원본을 누가 갖나?",
+            "chosen": "배포 시점에 Baseten 저장소로 미러링",
+            "alternatives": [
+              "상류에서 매번 직접 받기"
+            ],
+            "tradeoff": "저장 비용과 미러링 단계가 늘고, 보안상 비공개 버킷 옵션을 따로 둬야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              },
+              {
+                "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+                "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-03-19",
+                "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+              }
+            ]
+          },
+          {
+            "question": "파일을 무엇으로 식별하나?",
+            "chosen": "내용 해시 · etag",
+            "alternatives": [
+              "파일 경로 · 모델 이름"
+            ],
+            "tradeoff": "상류가 해시를 안 주면 etag 에 기대야 하고, 접근 제어를 매니페스트로 따로 걸어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "question": "캐시를 몇 층으로?",
+            "chosen": "노드 NVMe · 피어 캐시 · 미러 원본 3 층",
+            "alternatives": [
+              "공유 NFS 한 층, 노드 캐시만"
+            ],
+            "tradeoff": "층마다 축출 정책을 따로 관리해야 한다(노드 층은 많이, 피어 층은 적게 축출).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "question": "누가 무엇을 받을지 어떻게 정하나?",
+            "chosen": "일관 해시 링 — 각 노드가 스스로 계산",
+            "alternatives": [
+              "조정자 서비스가 배정"
+            ],
+            "tradeoff": "노드가 들고 나면 담당이 바뀌어 일부 청크를 다시 옮긴다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "question": "한 노드에 같은 요청이 몰리면?",
+            "chosen": "single-flight — 한 번만 받고 나머지는 기다린다",
+            "alternatives": [
+              "포드마다 따로 받기"
+            ],
+            "tradeoff": "먼저 시작한 다운로드가 느리면 모두가 같이 기다린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              },
+              {
+                "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+                "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-03-19",
+                "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+              }
+            ]
+          },
+          {
+            "question": "언제 받나?",
+            "chosen": "컨테이너 시작 전에(CSI)",
+            "alternatives": [
+              "모델 코드가 실행 중에 받기"
+            ],
+            "tradeoff": "노드 디스크를 추론과 나눠 써서 배경 채우기 속도를 제한해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "question": "전송 코드를 어떻게 관리하나?",
+            "chosen": "청크 전송 구현 하나로 모은다(prefetch · 이어받기 · 2Q 캐시 모드)",
+            "alternatives": [
+              "시스템마다 다운로드 클라이언트"
+            ],
+            "tradeoff": "한 라이브러리의 버그가 가중치 · 프록시 · 이미지 전송 모두에 번진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "BDN CSI 드라이버",
+            "role": "노드별 가중치 채우기 · single-flight",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "tech": "일관 해시 링 피어 캐시",
+            "role": "청크 담당 · 조회",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "tech": "Temporal 작업자 · Postgres · Django API",
+            "role": "배포 시점 미러링을 조율하는 제어 평면(구조도 기준)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          },
+          {
+            "tech": "노드 NVMe + LRU",
+            "role": "1 단 캐시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+                "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-04-09",
+                "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "mcm",
+          "via": "노드 확보 다음 단계",
+          "contract": "MCM 이 노드를 주면 BDN 이 가중치를 채운다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "glm-fastest-api",
+          "via": "모델 API 복제본 확장",
+          "contract": "출시일 몰림에 새 복제본이 빨리 떠야 한다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "speculation",
+          "via": "가중치 델타 배포",
+          "contract": "후학습 중 양자화된 가중치 델타를 약 70 개 복제본에 23 초(중앙값)에 뿌린다(Nibbling).",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "파일 하나를 찾는 길",
+          "question": "가중치는 어느 층에서 오나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  POD[\"<b>새 복제본</b>\"] --> CSI[\"<b>BDN CSI</b><br/>• 매니페스트 조회\"]:::list\n  CSI --> L1{\"노드 NVMe\"}\n  L1 -->|\"있음\"| GO[\"<b>컨테이너 시작</b>\"]\n  L1 -->|\"없음\"| L2{\"피어 캐시(해시 링)\"}\n  L2 -->|\"있음\"| GO\n  L2 -->|\"없음\"| L3[\"<b>미러 원본</b><br/>• 병렬 byte-range\"]:::list\n  L3 --> GO\n  class CSI accent"
+        },
+        {
+          "title": "청크 하나의 상태",
+          "question": "한 청크는 언제 원본까지 가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 미러됨: truss push\n  미러됨 --> 담당노드에있음: 담당 노드가 원본에서 받음\n  담당노드에있음 --> 노드디스크: 피어에서 받아 조립\n  노드디스크 --> 축출: LRU\n  축출 --> 담당노드에있음: 다시 필요"
+        },
+        {
+          "title": "50 개 복제본이 동시에 뜰 때",
+          "question": "몰리는 요청이 왜 저장소를 막지 않나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  BURST[\"<b>복제본 50 개 · 노드 20 개</b><br/>• 140GB 모델\"]:::list --> C{\"클러스터가 데워져 있나\"}\n  C -->|\"아니오\"| SPLIT[\"<b>해시 링이 청크 배정</b><br/>• 노드당 약 7GB\"]:::list\n  SPLIT --> PULL[\"<b>원본 대역폭 1 배</b>\"]:::accent\n  C -->|\"예\"| PEER[\"<b>피어에서만 받음</b>\"]\n  PULL --> SF[\"<b>노드별 single-flight</b>\"]\n  PEER --> SF\n  SF --> UP[\"<b>상류 장애와 무관하게 시작</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+          "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-04-09",
+          "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+        },
+        {
+          "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+          "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-03-19",
+          "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+        },
+        {
+          "title": "Nibbling: open-source post-training of Inkling 2 Small",
+          "url": "https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-12-15",
+          "summary": "Inkling 2 Small 후학습 Nibbling 공개 — 공개 RL 환경을 롤아웃을 읽어 감사, 환경 6 개 신설(성공률 20~50% 로 난이도 조절), 도메인 교사 3 개를 다중 교사 온정책 증류로 합침. 학습 · 롤아웃 · 실행을 세 풀로 분리, 짧은 · 긴 과제 분리로 낭비 토큰 34~48% → 0.2~1.1%."
+        }
+      ]
+    },
+    {
+      "key": "speculation",
+      "name": "추측 디코딩 — 초안 모델을 운영 트래픽으로 계속 학습시킨다",
+      "short": "추측 디코딩",
+      "domain": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "토큰 요금은 같고 GPU 시간은 정해져 있으니, 한 번의 순전파에서 토큰을 몇 개 더 확정하느냐가 곧 GPU 당 매출이다. 추측 디코딩은 검증 단계가 있어 품질 손실이 없지만, 초안이 맞지 않으면 속도가 안 난다. 초안 모델을 실제 고객 트래픽에 맞추는 것이 이 기능의 본체다.",
+        "metrics": [
+          {
+            "label": "초안 수락률",
+            "value": "운영 중 학습으로 중앙값 20% 상승, 제약된 트래픽에서 100% 넘게",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          },
+          {
+            "label": "SA + MTP",
+            "value": "코딩 작업에서 같은 지연에 처리량 최대 40% 상승",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "label": "수락 길이",
+            "value": "DeepSeek-V3.1-NVFP4 코드 편집 데이터에서 MTP 대비 34% 길어짐",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "초안 모델을 오프라인으로 학습하던 때",
+          "thought": "Kimi K2 표본 하나의 은닉 상태가 2GB 를 넘고, 학습에는 수백만 개가 필요하다. 저장해서 학습하는 길은 규모에서 막혔고, 데이터 무보관(ZDR) 고객에게는 애초에 쓸 수 없었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "기반 모델을 후학습할 때마다",
+          "thought": "미세조정이나 RL 로 기반 모델이 바뀌면 초안 모델의 수락률이 떨어진다. 둘을 함께 계속 맞추지 않으면 고객의 맞춤 모델일수록 느려진다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "두 방법을 비교할 때",
+          "thought": "접미사 오토마톤은 코드처럼 반복이 많은 곳에서 10 토큰 넘게 맞히지만 추론 · 글쓰기에서는 거의 0 이다. MTP 는 어디서나 2~4 개를 꾸준히 맞힌다. 하나를 고르지 말고 문턱으로 갈라 쓰자는 결론이었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "대상 모델",
+            "what": "고객이 실제로 쓰는 큰 모델."
+          },
+          {
+            "name": "초안(draft)",
+            "what": "MTP 헤드 · EAGLE-3 · DFlash 같은 작은 예측기, 또는 접미사 오토마톤의 일치."
+          },
+          {
+            "name": "수락 길이",
+            "what": "한 번의 검증에서 받아들여진 초안 토큰 수."
+          },
+          {
+            "name": "은닉 상태 스트림",
+            "what": "운영 추론에서 뽑아 학습 노드로 보내는 중간 값."
+          }
+        ],
+        "invariants": [
+          "모든 초안은 대상 모델이 검증한다 — 출력 분포가 바뀌지 않는다.",
+          "학습용 데이터 추출이 추론 경로를 멈추게 해서는 안 된다.",
+          "은닉 상태는 저장하지 않고 흘려보낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "프롬프트로 접미사 오토마톤을 CPU 에서 만들며 GPU 는 KV prefill 을 한다",
+            "why": "준비를 겹쳐 지연을 숨긴다."
+          },
+          {
+            "step": "첫 생성 전에 오토마톤 상태를 GPU 로 옮긴다",
+            "why": "이후 갱신은 기기 안에서."
+          },
+          {
+            "step": "디코드마다 SA 일치가 문턱보다 길면 SA 초안, 아니면 MTP 초안을 쓴다",
+            "why": "작업 종류에 따라 더 잘 맞는 쪽."
+          },
+          {
+            "step": "대상 모델이 초안을 검증하고 받아들인 만큼 확정한다",
+            "why": "품질 손실 없음."
+          },
+          {
+            "step": "별도 프로세스가 CUDA-IPC 이중 버퍼로 은닉 상태를 뽑아 학습 노드로 흘린다",
+            "why": "추론 스레드를 막지 않는다."
+          },
+          {
+            "step": "학습 노드가 mmap 메모리에 모아 초안 모델을 계속 학습한다",
+            "why": "트래픽 변화에 따라 초안이 따라간다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "초안을 무엇으로 만드나?",
+            "chosen": "MTP · EAGLE 초안과 접미사 오토마톤을 문턱으로 섞는다",
+            "alternatives": [
+              "n-gram 하나, 초안 모델 하나"
+            ],
+            "tradeoff": "두 경로를 함께 유지하고 문턱을 작업마다 조정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "question": "오토마톤을 어디서 갱신하나?",
+            "chosen": "GPU 위에서, 새 동기화 지점 없이",
+            "alternatives": [
+              "CPU 에서 갱신 후 매번 복사"
+            ],
+            "tradeoff": "TensorRT-LLM 루프 깊숙이 붙어 엔진 갱신마다 따라가야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "question": "공개하나?",
+            "chosen": "SA 라이브러리를 오픈소스로 TensorRT-LLM 에 통합",
+            "alternatives": [
+              "사내 전용"
+            ],
+            "tradeoff": "경쟁사도 같은 속도 이득을 쓸 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "question": "초안 모델을 어떻게 학습하나?",
+            "chosen": "운영 추론의 은닉 상태로 실시간 학습",
+            "alternatives": [
+              "은닉 상태를 저장해 오프라인 학습"
+            ],
+            "tradeoff": "추론 노드 옆에 학습 노드 · 네트워크(RDMA)를 따로 둬야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          },
+          {
+            "question": "추론 지연을 어떻게 지키나?",
+            "chosen": "통신 · 버퍼링을 별도 배경 프로세스로, 메모리는 반복당 토큰 수에 비례하게",
+            "alternatives": [
+              "추론 프로세스 안에서 직접 전송"
+            ],
+            "tradeoff": "구현이 복잡해지고(CUDA 이벤트 동기화) 받는 쪽에서 모아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          },
+          {
+            "question": "노드가 죽으면?",
+            "chosen": "Trio 구조적 동시성으로 실패를 가둔다",
+            "alternatives": [
+              "실패 시 학습 전체 재시작"
+            ],
+            "tradeoff": "비동기 코드를 PyTorch 동기화 지점과 맞물리게 따로 엮어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          },
+          {
+            "question": "고객별로 맞추나?",
+            "chosen": "전용 배포에는 실제 트래픽으로 학습한 작업별 초안",
+            "alternatives": [
+              "모든 고객에 같은 초안"
+            ],
+            "tradeoff": "고객마다 초안 모델을 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              },
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "TensorRT-LLM",
+            "role": "추론 엔진 · SA 통합",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "tech": "MTP · EAGLE-3 · DFlash",
+            "role": "초안 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              },
+              {
+                "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+                "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-01-23",
+                "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+              }
+            ]
+          },
+          {
+            "tech": "CUDA-IPC · mmap · UCXX(RDMA)",
+            "role": "은닉 상태 스트리밍",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          },
+          {
+            "tech": "Trio",
+            "role": "재시도 · 복구 경로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Live draft model training for speculative decoding",
+                "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-25",
+                "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "glm-fastest-api",
+          "via": "MTP 헤드",
+          "contract": "GLM-5.2 API 의 속도 일부가 이 엔진의 MTP 에서 나온다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Loops · Training",
+          "via": "기반 모델 후학습",
+          "contract": "기반 모델이 바뀌면 초안을 함께 다시 맞춘다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "bdn",
+          "via": "가중치 배포",
+          "contract": "학습된 가중치를 복제본에 뿌린다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 번의 디코드",
+          "question": "어떤 초안을 쓰고 누가 검증하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  REQ[\"<b>요청</b>\"] --> PF[\"<b>KV prefill</b>(GPU)\"]\n  REQ --> SA0[\"<b>오토마톤 구축</b>(CPU)\"]\n  PF --> T[\"<b>대상 모델</b>\"]\n  SA0 --> T\n  T --> V[\"<b>샘플링 · 검증</b>\"]\n  V --> CH{\"SA 일치 길이\"}\n  CH -->|\"문턱 이상\"| SA[\"<b>SA 초안</b>\"]:::accent\n  CH -->|\"미만\"| MTP[\"<b>MTP 초안</b>\"]\n  SA -->|\"다음 반복\"| T\n  MTP -->|\"다음 반복\"| T"
+        },
+        {
+          "title": "초안 토큰 하나의 상태",
+          "question": "초안은 언제 버려지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 제안\n  제안 --> 수락: 대상 모델과 일치\n  제안 --> 거절: 불일치\n  거절 --> [*]: 그 뒤 초안 모두 폐기\n  수락 --> 확정\n  확정 --> [*]"
+        },
+        {
+          "title": "기반 모델이 바뀌었을 때",
+          "question": "후학습 뒤 속도가 왜 떨어지고 어떻게 되찾나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  FT[\"<b>기반 모델 미세조정 · RL</b>\"] --> DRIFT[\"<b>초안과 어긋남</b><br/>• 수락률 하락\"]:::list\n  DRIFT --> SLOW[\"<b>추측 이득 감소</b>\"]\n  SLOW --> LIVE[\"<b>운영 은닉 상태로 초안 재학습</b>\"]:::accent\n  LIVE --> BACK[\"<b>수락률 회복</b>\"]\n  LIVE -->|\"학습 노드 실패\"| TRIO[\"<b>Trio 로 가두고 재시도</b>\"]\n  TRIO --> LIVE\n  BACK -->|\"트래픽 변화\"| DRIFT"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Live draft model training for speculative decoding",
+          "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-06-25",
+          "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+        },
+        {
+          "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+          "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-01-23",
+          "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+        },
+        {
+          "title": "How we built the world's fastest API for GLM-5.2",
+          "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-06-23",
+          "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+        }
+      ]
+    },
+    {
+      "key": "glm-fastest-api",
+      "name": "모델 API 속도 — 새 오픈 모델을 출시일에 가장 빠르게",
+      "short": "모델 API 속도",
+      "domain": "토큰을 더 빨리 뽑는다 — 추론 엔진 최적화",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Model APIs 는 같은 오픈 모델을 여러 회사가 같은 토큰 단가로 판다. 고객이 Baseten 을 고르는 이유는 같은 가격에 더 빠르고 오래 버티는 것이고, Baseten 이 남기는 이유는 같은 GPU 에서 토큰을 더 뽑는 것이다. 새 모델이 나오는 날 가장 먼저, 가장 빠르게 내놓는 것이 고객을 끌어오는 창구다.",
+        "metrics": [
+          {
+            "label": "GLM-5.2 속도",
+            "value": "초당 280 토큰 넘게(Artificial Analysis, 2026-06-22)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "label": "PD 분리",
+            "value": "같은 부하에서 TPS 2 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "label": "첫 답 토큰까지",
+            "value": "평균 7.9 초 중 추론 토큰 7.1 초, 입력 처리 0.8 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "label": "GLM-5.2 단가",
+            "value": "입력 $1.40 · 캐시 $0.14 · 출력 $4.40 / 100 만 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://www.baseten.co/pricing/",
+                "publisher": "Baseten",
+                "date": "",
+                "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "양자화를 정할 때",
+          "thought": "NVFP4 로 내리면 빨라지지만 에이전트가 쓰는 함수 호출이 망가지면 소용없다. 그래서 일반 점수가 아니라 BFCL 같은 에이전트용 평가로 원본과 견줬다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "지연을 잴 때",
+          "thought": "추론 모델은 첫 토큰보다 첫 답 토큰이 중요하다. 7.9 초 중 입력 처리는 0.8 초뿐이라 디코드 속도가 더 큰 지렛대라고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "벤치마크 숫자 다음",
+          "thought": "공유 API 의 숫자가 운영에서도 나오느냐는 질문을 예상했다. 전용 배포는 작업별 초안 · 단일 고객 캐시 · 분리 비율 조정으로 더 나을 수 있다고 답한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "prefill 엔진",
+            "what": "입력을 처리해 KV 캐시와 첫 토큰을 만드는 계산 위주 작업자."
+          },
+          {
+            "name": "decode 엔진",
+            "what": "이후 토큰을 만드는 메모리 대역 위주 작업자."
+          },
+          {
+            "name": "KV 캐시",
+            "what": "앞부분이 같은 요청끼리 다시 쓸 수 있는 중간 상태."
+          },
+          {
+            "name": "양자화 가중치",
+            "what": "FP8 원본에서 만든 NVFP4 가중치."
+          }
+        ],
+        "invariants": [
+          "양자화본은 원본과 에이전트 평가에서 오차 범위 안이어야 내보낸다.",
+          "캐시가 있으면 prefill 은 새 입력에만 쓴다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "새 모델 구조(예: shared DSA)를 자체 런타임에 구현한다",
+            "why": "출시일에 맞추려면 엔진이 먼저 돼야 한다."
+          },
+          {
+            "step": "FP8 원본을 NVIDIA ModelOpt 로 NVFP4 양자화하고 BFCL 로 견준다",
+            "why": "Blackwell 의 빠른 텐서 코어를 쓰면서 품질을 지킨다."
+          },
+          {
+            "step": "KV 인지 라우팅으로 같은 앞부분을 가진 요청을 캐시가 있는 복제본에 보낸다",
+            "why": "긴 에이전트 문맥의 prefill 을 아낀다."
+          },
+          {
+            "step": "prefill 과 decode 를 다른 엔진으로 나누고 KV 를 NIXL 로 옮긴다",
+            "why": "서로 자원을 다투지 않게."
+          },
+          {
+            "step": "MTP 헤드로 추측 디코딩을 켠다",
+            "why": "순전파당 토큰을 늘린다."
+          },
+          {
+            "step": "외부 측정(Artificial Analysis) 결과로 공개한다",
+            "why": "자기 측정보다 믿을 만한 숫자."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어떤 정밀도로 서빙하나?",
+            "chosen": "자체 NVFP4 양자화(원본 FP8)",
+            "alternatives": [
+              "원본 FP8 그대로"
+            ],
+            "tradeoff": "양자화 · 보정 작업을 모델마다 해야 하고, 평가에 없는 작업에서 품질 차이가 생길 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "question": "양자화 품질을 무엇으로 재나?",
+            "chosen": "에이전트 함수 호출 평가(BFCL)",
+            "alternatives": [
+              "일반 지식 벤치마크"
+            ],
+            "tradeoff": "다른 종류의 작업 품질은 따로 보장하지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "question": "요청을 어느 복제본에 보내나?",
+            "chosen": "KV 캐시 인지 라우팅(NVIDIA Dynamo 도구)",
+            "alternatives": [
+              "라운드로빈 · 최소 부하"
+            ],
+            "tradeoff": "특정 복제본에 쏠림이 생길 수 있고, 다중 고객 API 에서는 적중률이 트래픽에 따라 흔들린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "question": "prefill 과 decode 를 한 노드에서?",
+            "chosen": "분리 — prefill 엔진을 더 많이 둔다",
+            "alternatives": [
+              "한 GPU 노드가 둘 다"
+            ],
+            "tradeoff": "엔진 사이 KV 전송 · 대기열 · 조건부 분리 문턱을 운영해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "question": "분리 기반을 직접 만드나?",
+            "chosen": "NVIDIA Dynamo 툴킷 위에 구축",
+            "alternatives": [
+              "전부 자체 구현"
+            ],
+            "tradeoff": "외부 툴킷의 갱신 주기에 일부 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "question": "어떤 GPU 에서?",
+            "chosen": "NVIDIA Blackwell",
+            "alternatives": [
+              "Hopper(H100)"
+            ],
+            "tradeoff": "최신 GPU 확보가 MCM 과 클라우드 협력에 달린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              },
+              {
+                "title": "How we built Multi-cloud Capacity Management (MCM)",
+                "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+                "publisher": "Baseten 블로그",
+                "date": "2025-06-23",
+                "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "속도를 누가 재나?",
+            "chosen": "Artificial Analysis 외부 측정",
+            "alternatives": [
+              "자체 벤치마크"
+            ],
+            "tradeoff": "측정 조건을 회사가 고르지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "자체 맞춤 추론 런타임",
+            "role": "모델 구조 지원 · 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA ModelOpt · NVFP4",
+            "role": "양자화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA Dynamo · NIXL",
+            "role": "KV 인지 라우팅 · PD 분리 · KV 전송",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA Blackwell",
+            "role": "Model APIs GPU",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we built the world's fastest API for GLM-5.2",
+                "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+                "publisher": "Baseten 블로그",
+                "date": "2026-06-23",
+                "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "speculation",
+          "via": "MTP · 초안 모델",
+          "contract": "속도의 마지막 단계가 추측 디코딩이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "mcm",
+          "via": "Blackwell 용량",
+          "contract": "구하기 어려운 GPU 를 여러 클라우드에서 끌어온다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "고객 앱",
+          "via": "OpenAI 호환 API(추정) · 토큰 과금",
+          "contract": "프롬프트를 보내고 토큰을 받으며 입력 · 캐시 · 출력 토큰으로 청구된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 하나가 GLM-5.2 를 지나는 길",
+          "question": "280 TPS 는 어느 단계에서 나오나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>요청</b>\"] --> KV[\"<b>KV 인지 라우터</b>\"]\n  KV -->|\"캐시 있음\"| D\n  KV -->|\"새 입력\"| P[\"<b>prefill 엔진</b><br/>• NVFP4\"]:::list\n  P -->|\"NIXL 로 KV 전송\"| D[\"<b>decode 엔진</b><br/>• NVFP4<br/>• MTP 추측\"]:::list\n  D --> OUT[\"<b>토큰 스트림</b>\"]\n  class D accent"
+        },
+        {
+          "title": "새 오픈 모델이 API 가 되기까지",
+          "question": "출시일 대응은 어떤 순서인가?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 엔진지원: 새 구조 구현\n  엔진지원 --> 양자화: FP8 → NVFP4\n  양자화 --> 엔진지원: 평가 미달\n  양자화 --> 서빙최적화: BFCL 오차 범위 안\n  서빙최적화 --> 공개: KV 라우팅 · PD 분리 · MTP\n  공개 --> 폐기공지: 후속 모델\n  폐기공지 --> [*]"
+        },
+        {
+          "title": "prefill 이 몰릴 때",
+          "question": "긴 입력이 쏟아지면 어디서 막히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  IN[\"<b>긴 입력 급증</b>\"] --> C{\"캐시 적중\"}\n  C -->|\"적중\"| SKIP[\"<b>prefill 생략</b>\"]\n  C -->|\"빗나감\"| Q[\"<b>prefill 대기열</b>\"]:::accent\n  Q --> TH{\"입력 길이 · 대기열 문턱\"}\n  TH -->|\"짧음\"| LOCAL[\"<b>decode 엔진이 직접 처리</b>\"]\n  TH -->|\"김\"| PF[\"<b>prefill 엔진 배정</b>\"]\n  PF -->|\"포화\"| Q\n  SKIP --> DEC[\"<b>decode</b>\"]\n  LOCAL --> DEC\n  PF --> DEC"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we built the world's fastest API for GLM-5.2",
+          "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-06-23",
+          "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+        },
+        {
+          "title": "Pricing",
+          "url": "https://www.baseten.co/pricing/",
+          "publisher": "Baseten",
+          "date": "",
+          "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+        },
+        {
+          "title": "How we built Multi-cloud Capacity Management (MCM)",
+          "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+          "publisher": "Baseten 블로그",
+          "date": "2025-06-23",
+          "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "가격표의 bison-1 · groundhog-1 · mammoth-1 · elephant-1 · joey-1 · Beam · Muse Spark Open 이 무엇인지(누가 만든 모델인지)는 이번에 확인하지 못했다.",
+    "Grid 의 가격은 공개 미리보기라 나오지 않았다.",
+    "ARR 의 절대 금액은 공개하지 않았다 — 배수(3 배)와 순매출 유지율만 밝혔다.",
+    "Model APIs 가 OpenAI 호환 형식인지는 이번 출처에서 확인하지 않았다(추정으로 남김).",
+    "MCM 의 전역 스케줄러가 어떤 알고리즘으로 배치를 고르는지는 공개 자료에 없다."
+  ],
+  "sources": [
+    {
+      "title": "Pricing",
+      "url": "https://www.baseten.co/pricing/",
+      "publisher": "Baseten",
+      "date": "",
+      "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+    },
+    {
+      "title": "Announcing our Series G",
+      "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-12-03",
+      "summary": "30 억 달러 시리즈 G, 기업가치 300 억 달러. 직전 투자 이후 ARR 3 배, 최근 12 개월 순매출 유지율 400% 이상, 기업 사업 전 분기 대비 6 배. 20 개 넘는 클라우드 · 100 개 넘는 클러스터, 포워드 배치 엔지니어가 고객 팀에 들어간다."
+    },
+    {
+      "title": "How we built Multi-cloud Capacity Management (MCM)",
+      "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+      "publisher": "Baseten 블로그",
+      "date": "2025-06-23",
+      "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+    },
+    {
+      "title": "How Baseten MCM powers cloud, self-hosted, and hybrid deployments",
+      "url": "https://www.baseten.co/blog/how-baseten-multi-cloud-capacity-management-mcm-powers-cloud-self-hosted-and-hybr/",
+      "publisher": "Baseten 블로그",
+      "date": "2025-06-09",
+      "summary": "MCM 위에서 Baseten Cloud · 자체 호스팅 · 하이브리드(자체 VPC + 넘칠 때 Baseten Cloud) 세 배치 방식이 같은 추론 스택을 쓴다. 99.99% 가동률, 요청은 중간 제어 평면을 거치지 않고 작업 평면으로 직접 간다."
+    },
+    {
+      "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+      "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-04-09",
+      "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+    },
+    {
+      "title": "Introducing the Baseten Delivery Network: Fast cold starts for big models",
+      "url": "https://www.baseten.co/blog/baseten-delivery-network-fast-cold-starts-big-models/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-03-19",
+      "summary": "콜드 스타트 6 단계 중 가중치 내려받기가 가장 크고 들쭉날쭉하다 — 느린 다운로드 · 상류 장애 · 몰려드는 요청(thundering herd). BDN 으로 2~3 배 빠른 콜드 스타트."
+    },
+    {
+      "title": "How we built the world's fastest API for GLM-5.2",
+      "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-06-23",
+      "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+    },
+    {
+      "title": "Boosting MTP acceptance rates in Baseten Speculation Engine",
+      "url": "https://www.baseten.co/blog/boosting-mtp-acceptance-rates-in-baseten-speculation-engine/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-01-23",
+      "summary": "접미사 오토마톤(SA) 디코딩과 MTP 를 섞는 방법을 TensorRT-LLM 용으로 공개 — SA 일치가 문턱보다 길면 SA, 아니면 MTP. 코딩 작업에서 처리량 최대 40% 상승, 오토마톤 갱신은 GPU 에서 동기화 지점 없이."
+    },
+    {
+      "title": "Live draft model training for speculative decoding",
+      "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-06-25",
+      "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+    },
+    {
+      "title": "Nibbling: open-source post-training of Inkling 2 Small",
+      "url": "https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-12-15",
+      "summary": "Inkling 2 Small 후학습 Nibbling 공개 — 공개 RL 환경을 롤아웃을 읽어 감사, 환경 6 개 신설(성공률 20~50% 로 난이도 조절), 도메인 교사 3 개를 다중 교사 온정책 증류로 합침. 학습 · 롤아웃 · 실행을 세 풀로 분리, 짧은 · 긴 과제 분리로 낭비 토큰 34~48% → 0.2~1.1%."
+    },
+    {
+      "title": "Meet Inkling, Thinking Machines Lab's new model",
+      "url": "https://www.baseten.co/blog/meet-inkling-thinking-machines-labs-new-model/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-07-15",
+      "summary": "Thinking Machines Lab 의 975B 공개 가중치 모델 Inkling 을 출시일에 Model APIs · Dedicated 로 제공."
+    },
+    {
+      "title": "The building blocks of the open frontier",
+      "url": "https://www.baseten.co/blog/the-building-blocks-of-the-open-frontier/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-11-03",
+      "summary": "Grid(게이트웨이 · 라우터 · 가드레일, 하네스 · 모델 무관), Sandboxes(VM 격리 · 일시정지/재개, Blaxel 인수), Loops 정식 출시를 한 주에 발표."
+    },
+    {
+      "title": "Introducing Serverless Loops",
+      "url": "https://www.baseten.co/blog/introducing-serverless-loops/",
+      "publisher": "Baseten 블로그",
+      "date": "2026-11-06",
+      "summary": "Tinker 호환 SFT · RL SDK, 256k 문맥, 토큰 단위 과금, 학습한 어댑터를 클릭 한 번으로 Dedicated Inference 에 배포(하루 150 억 건 넘는 추론 요청을 처리하는 스택)."
+    }
+  ],
+  "ai_build": {
+    "summary": "파는 모델은 대부분 남의 공개 가중치다 — 대신 양자화 · 추측용 초안 모델 · 서빙 엔진을 직접 만들고, Inkling 2 Small 을 후학습한 Nibbling 처럼 후학습도 직접 한다",
+    "agent": {
+      "type": "에이전트를 직접 팔지 않고 에이전트가 도는 곳을 판다 — Sandboxes(VM 격리 실행 환경)와 Grid(코딩 에이전트 요청 라우터)",
+      "loop": "고객 하네스(Claude Code · Codex · OpenCode 등) → Grid 가 작업마다 모델을 고름 → Model APIs · Dedicated 추론 → Sandboxes 에서 코드 실행 → 반복",
+      "harness": "고객 것 — Grid 는 하네스 · 모델에 무관하다고 밝혔다. Baseten 사내 에이전트 개발 방식은 이번 출처에서 다루지 않았다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The building blocks of the open frontier",
+          "url": "https://www.baseten.co/blog/the-building-blocks-of-the-open-frontier/",
+          "publisher": "Baseten 블로그",
+          "date": "2026-11-03",
+          "summary": "Grid(게이트웨이 · 라우터 · 가드레일, 하네스 · 모델 무관), Sandboxes(VM 격리 · 일시정지/재개, Blaxel 인수), Loops 정식 출시를 한 주에 발표."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GLM-5.2 · GLM-5.3",
+        "role": "Model APIs 대표 모델",
+        "origin": "Z.ai 공개 가중치(MIT)를 FP8 → NVFP4 로 자체 양자화해 자체 런타임에서 서빙",
+        "kind": "external",
+        "provider": "Z.ai",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built the world's fastest API for GLM-5.2",
+            "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-06-23",
+            "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+          },
+          {
+            "title": "Pricing",
+            "url": "https://www.baseten.co/pricing/",
+            "publisher": "Baseten",
+            "date": "",
+            "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek V4.x · Kimi K3 · GPT OSS 120B · Nemotron",
+        "role": "Model APIs · Loops 의 기반 모델",
+        "origin": "다른 회사의 공개 가중치를 서빙 · 후학습 기반으로 제공",
+        "kind": "external",
+        "provider": "DeepSeek · Moonshot AI · OpenAI · NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing",
+            "url": "https://www.baseten.co/pricing/",
+            "publisher": "Baseten",
+            "date": "",
+            "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+          }
+        ]
+      },
+      {
+        "name": "Inkling · Inkling 2",
+        "role": "Model APIs · Loops 기반 모델",
+        "origin": "Thinking Machines Lab 의 공개 가중치를 출시일에 제공",
+        "kind": "external",
+        "provider": "Thinking Machines Lab",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Meet Inkling, Thinking Machines Lab's new model",
+            "url": "https://www.baseten.co/blog/meet-inkling-thinking-machines-labs-new-model/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-07-15",
+            "summary": "Thinking Machines Lab 의 975B 공개 가중치 모델 Inkling 을 출시일에 Model APIs · Dedicated 로 제공."
+          },
+          {
+            "title": "Pricing",
+            "url": "https://www.baseten.co/pricing/",
+            "publisher": "Baseten",
+            "date": "",
+            "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+          }
+        ]
+      },
+      {
+        "name": "Nibbling",
+        "role": "후학습 연구 공개(가중치 · 레시피 · 환경 감사)",
+        "origin": "Inkling 2 Small 을 도메인 교사 3 개 + 다중 교사 온정책 증류로 후학습",
+        "kind": "tuned",
+        "provider": "Baseten(기반: Thinking Machines Lab)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Nibbling: open-source post-training of Inkling 2 Small",
+            "url": "https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-12-15",
+            "summary": "Inkling 2 Small 후학습 Nibbling 공개 — 공개 RL 환경을 롤아웃을 읽어 감사, 환경 6 개 신설(성공률 20~50% 로 난이도 조절), 도메인 교사 3 개를 다중 교사 온정책 증류로 합침. 학습 · 롤아웃 · 실행을 세 풀로 분리, 짧은 · 긴 과제 분리로 낭비 토큰 34~48% → 0.2~1.1%."
+          },
+          {
+            "title": "Meet Inkling, Thinking Machines Lab's new model",
+            "url": "https://www.baseten.co/blog/meet-inkling-thinking-machines-labs-new-model/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-07-15",
+            "summary": "Thinking Machines Lab 의 975B 공개 가중치 모델 Inkling 을 출시일에 Model APIs · Dedicated 로 제공."
+          }
+        ]
+      },
+      {
+        "name": "초안 모델(MTP · EAGLE-3 · DFlash 헤드)",
+        "role": "추측 디코딩 초안",
+        "origin": "운영 추론의 은닉 상태로 Baseten 이 직접 학습",
+        "kind": "own",
+        "provider": "Baseten",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Live draft model training for speculative decoding",
+            "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+            "publisher": "Baseten 블로그",
+            "date": "2026-06-25",
+            "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+          }
+        ]
+      },
+      {
+        "name": "bison-1 · mammoth-1 등 가격표의 이름들",
+        "role": "Model APIs 목록(입력 토큰만 과금)",
+        "origin": "무슨 모델인지 이번 출처에서 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "공개 자료로 확인 못 함",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "vLLM 이나 SGLang 으로 공개 모델 하나를 띄워 TPS 를 잰다",
+      "4 비트 양자화본을 만들고 에이전트 평가(BFCL)로 원본과 비교",
+      "추측 디코딩을 켜고 작업별 수락 길이를 기록",
+      "GPU 분 단위 사용량을 재는 미터와 토큰 미터를 따로 만든다",
+      "두 번째 클라우드를 붙여 장애 넘김을 시험한다"
+    ],
+    "process": {
+      "summary": "새 공개 모델이 나오면 → 런타임에 구조를 구현하고 → 자체 양자화본을 에이전트 평가로 통과시킨 뒤 → 라우팅 · 분리 · 추측 디코딩으로 다듬어 → 외부 측정과 함께 출시일에 내놓고, 후학습은 환경 감사 → 도메인 교사 → 증류 순으로 한다.",
+      "kind": "추론 인프라 회사",
+      "steps": [
+        {
+          "name": "출시일 엔진 지원",
+          "what": "새 구조(GLM-5.2 의 shared DSA 등)를 자체 런타임에 구현, 필요하면 vLLM 쪽과 협력(Inkling)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            },
+            {
+              "title": "Meet Inkling, Thinking Machines Lab's new model",
+              "url": "https://www.baseten.co/blog/meet-inkling-thinking-machines-labs-new-model/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-07-15",
+              "summary": "Thinking Machines Lab 의 975B 공개 가중치 모델 Inkling 을 출시일에 Model APIs · Dedicated 로 제공."
+            }
+          ]
+        },
+        {
+          "name": "자체 양자화와 품질 확인",
+          "what": "FP8 원본을 NVIDIA ModelOpt 로 NVFP4 로 내리고 BFCL 함수 호출 점수를 원본과 비교",
+          "gate": "원본과 오차 범위 안",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            }
+          ]
+        },
+        {
+          "name": "서빙 최적화",
+          "what": "KV 인지 라우팅 · prefill-decode 분리 · MTP 추측 디코딩, 운영 트래픽으로 초안 계속 학습",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            },
+            {
+              "title": "Live draft model training for speculative decoding",
+              "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-25",
+              "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+            }
+          ]
+        },
+        {
+          "name": "외부 측정 공개",
+          "what": "Artificial Analysis 의 속도 측정으로 발표",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            }
+          ]
+        },
+        {
+          "name": "후학습 환경 감사",
+          "what": "초기 실행의 롤아웃을 직접 읽어 프롬프트 주입에 약한 채점기 · 빈 답에 점수 주는 채점기 등을 걸러 내고, 성공률 20~50% 로 난이도를 맞춘다",
+          "gate": "환경 감사 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Nibbling: open-source post-training of Inkling 2 Small",
+              "url": "https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-12-15",
+              "summary": "Inkling 2 Small 후학습 Nibbling 공개 — 공개 RL 환경을 롤아웃을 읽어 감사, 환경 6 개 신설(성공률 20~50% 로 난이도 조절), 도메인 교사 3 개를 다중 교사 온정책 증류로 합침. 학습 · 롤아웃 · 실행을 세 풀로 분리, 짧은 · 긴 과제 분리로 낭비 토큰 34~48% → 0.2~1.1%."
+            }
+          ]
+        },
+        {
+          "name": "도메인 교사 → 증류",
+          "what": "소프트웨어 · 지식 노동 · 과학 · 시각 추론 교사 3 개를 따로 RL 학습한 뒤 다중 교사 온정책 증류로 한 모델에 합친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Nibbling: open-source post-training of Inkling 2 Small",
+              "url": "https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-12-15",
+              "summary": "Inkling 2 Small 후학습 Nibbling 공개 — 공개 RL 환경을 롤아웃을 읽어 감사, 환경 6 개 신설(성공률 20~50% 로 난이도 조절), 도메인 교사 3 개를 다중 교사 온정책 증류로 합침. 학습 · 롤아웃 · 실행을 세 풀로 분리, 짧은 · 긴 과제 분리로 낭비 토큰 34~48% → 0.2~1.1%."
+            }
+          ]
+        }
+      ],
+      "people": "포워드 배치 엔지니어가 고객 팀 안에 들어가 배포 · 최적화를 같이 하고, 고객은 데이터와 보상 함수에 집중한다(Loops).",
+      "cadence": "새 공개 모델은 출시 당일 제공(day 0) — Inkling 등"
+    },
+    "money": {
+      "unit": "100 만 토큰 · GPU 분 · vCPU 시간",
+      "price": [
+        {
+          "text": "Model APIs — GLM-5.3 입력 $1.40 · 캐시 $0.14 · 출력 $4.40 / 100 만 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://www.baseten.co/pricing/",
+              "publisher": "Baseten",
+              "date": "",
+              "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+            }
+          ]
+        },
+        {
+          "text": "Dedicated · Training — H100 $0.10833/분, B200 $0.16633/분, GB300 $0.31667/분",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://www.baseten.co/pricing/",
+              "publisher": "Baseten",
+              "date": "",
+              "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+            }
+          ]
+        },
+        {
+          "text": "Loops — prefill · sample · train 토큰 단가, Sandboxes — vCPU $0.0655/시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://www.baseten.co/pricing/",
+              "publisher": "Baseten",
+              "date": "",
+              "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "20 개 넘는 클라우드 협력사에서 사 오는 GPU 용량",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we built Multi-cloud Capacity Management (MCM)",
+              "url": "https://www.baseten.co/blog/how-we-built-multi-cloud-capacity-management/",
+              "publisher": "Baseten 블로그",
+              "date": "2025-06-23",
+              "summary": "20 개 넘는 클라우드 · 지역의 GPU 를 하나의 풀로 — Kubernetes 위 허브-스포크 전역 제어 평면이 작업 평면들의 용량 · 사용률 · 수요를 받아 배치를 정한다. 지역 · 공급자 고정 지원, 클라우드 장애 때 수 분 안에 다른 곳으로 복구(수동보다 6 배 이상 빠름). 인프라 팀 전체가 6 개월 넘게 만들었다."
+            }
+          ]
+        },
+        {
+          "text": "가중치 전송은 과금 GPU 시간 밖에서 — 그 시간과 저장 · 미러링 비용은 Baseten 쪽에서 진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How the Baseten Delivery Network (BDN) makes cold starts fast",
+              "url": "https://www.baseten.co/blog/how-the-baseten-delivery-network-bdn-makes-cold-starts-fast/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-04-09",
+              "summary": "배포 시점에 가중치를 내용 해시로 미러링해 매니페스트를 만들고, 노드 NVMe → 클러스터 일관 해시 링 피어 캐시 → 미러 원본의 3 단 캐시로 받는다. 노드 단위 single-flight, 컨테이너 시작 전에 받아 과금 GPU 시간 밖에서 전송, LRU 축출."
+            }
+          ]
+        },
+        {
+          "text": "모델마다 양자화 · 엔진 구현 · 초안 학습에 드는 엔지니어링과 학습 GPU",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            },
+            {
+              "title": "Live draft model training for speculative decoding",
+              "url": "https://www.baseten.co/blog/live-draft-model-training-for-speculative-decoding/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-25",
+              "summary": "운영 추론에서 은닉 상태를 바로 뽑아 초안 모델을 실시간 학습 — 저장 없이 CUDA-IPC 이중 버퍼 · mmap · UCXX RDMA · Trio. 수락률 중앙값 20% 상승, 제약된 트래픽에서는 100% 넘게."
+            }
+          ]
+        }
+      ],
+      "margin": "Dedicated 는 고객이 낸 GPU 분 요금과 클라우드 조달가의 차이, 그리고 여러 고객을 한 풀에 모아 올린 활용률에서 남는 것으로 보인다(추정). Model APIs 는 토큰 단가가 시장에서 정해지므로, 같은 GPU 시간에 토큰을 더 뽑을수록(NVFP4 · PD 분리 · 추측 디코딩) 남는다.",
+      "calc": [
+        {
+          "text": "H100 $0.10833/분 × 60 = 시간당 $6.50, B200 $0.16633 × 60 = $9.98 — 가격표의 시간당 표시와 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://www.baseten.co/pricing/",
+              "publisher": "Baseten",
+              "date": "",
+              "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+            }
+          ]
+        },
+        {
+          "text": "GLM-5.2 한 요청 흐름이 초당 280 토큰이면 출력 100 만 토큰에 약 3,570 초(약 1 시간), 출력 요금 $4.40 — 실제 GPU 는 여러 요청을 묶어 돌리므로 GPU 시간당 매출은 이보다 몇 배일 것이다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            },
+            {
+              "title": "Pricing",
+              "url": "https://www.baseten.co/pricing/",
+              "publisher": "Baseten",
+              "date": "",
+              "summary": "Model APIs 는 100 만 토큰당 입력 · 캐시 입력 · 출력 요금(예: GLM-5.3 $1.40/$0.14/$4.40, GPT OSS 120B $0.10/$0.50, Kimi K3 $3/$0.30/$15). Dedicated Inference · Training 은 GPU 분 단위(H100 $0.10833/분 ≈ $6.50/시, B200 ≈ $9.98/시, GB300 ≈ $19/시). Loops 는 prefill · sample · train 토큰 요금, Sandboxes 는 vCPU $0.0655/시 · 메모리 $0.0211/GiB/시."
+            }
+          ]
+        },
+        {
+          "text": "PD 분리로 TPS 2 배 — 같은 GPU 시간의 출력 토큰 매출도 그만큼 늘어날 여지",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we built the world's fastest API for GLM-5.2",
+              "url": "https://www.baseten.co/blog/how-we-built-the-worlds-fastest-api-for-glm-52/",
+              "publisher": "Baseten 블로그",
+              "date": "2026-06-23",
+              "summary": "GLM-5.2 를 초당 280 토큰 넘게(Artificial Analysis 측정) — 런타임에 shared DSA 구현, FP8 → NVFP4 자체 양자화(BFCL 오차 범위 안), Dynamo 기반 KV 인지 라우팅과 prefill-decode 분리(TPS 2 배), MTP 헤드 추측 디코딩."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "처음엔 남의 GPU 클라우드 위에서 공개 모델 하나를 토큰 단가로 판다 — 남의 API 보다 싸게 받을 수 있는지가 첫 계산",
+        "전용 배포는 GPU 시간 원가에 활용률 여유를 얹어 분 단위로 받는다",
+        "콜드 스타트 시간을 고객에게 청구하지 않으려면 가중치 캐시가 먼저다",
+        "후학습은 토큰 단위로 받아 고객이 실험을 작게 시작하게 한다"
+      ]
+    }
+  }
+}

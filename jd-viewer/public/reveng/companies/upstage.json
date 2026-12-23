@@ -1,0 +1,2590 @@
+{
+ "slug": "upstage",
+ "name": "업스테이지",
+ "name_en": "Upstage",
+ "country": "KR",
+ "category": "SaaS",
+ "status": "done",
+ "updated_at": "2026-12-23",
+ "domain": "upstage.ai",
+ "one_liner": "문서를 페이지 단가로 읽어 주고 Solar 모델을 직접 학습해 토큰 단가로 판다 — 사용 데이터는 70% 할인과 바꿔 다음 학습에 돌린다",
+ "business_model": "업스테이지는 두 가지를 판다. 하나는 문서 AI 로, 스캔본 · PDF · HWP 를 LLM 이 읽을 수 있게 바꾸는 Document Parse 와 키-값을 뽑는 Information Extract 를 페이지 단가로 받고, 그것들을 이은 노코드 문서 에이전트 Studio 를 단계 합산으로 받는다. 다른 하나는 직접 학습한 Solar 언어 모델로, API 토큰 단가와 온프레미스 계약으로 판다. 고객은 보험 · 금융 · 제조 · 공공이 중심이다.\n\n모델은 앞서 본 Mistral 처럼 처음부터 직접 학습하고 일부(Solar Open 2)는 가중치를 연다. 네이버 · 카카오가 자기 서비스 안에서 쓰려고 모델을 만든다면, 업스테이지는 모델과 문서 처리 자체가 상품이다. 표준 API 는 입력을 학습에 쓰지 않고, 데이터를 내도 되는 사용자에게는 같은 모델을 목록가의 30% 에 주는 기여자판을 따로 둔다.\n\n**요금** — Solar Pro 4 는 1M 토큰당 목록가 입력 $0.30 · 출력 $1.20(요금표에는 할인가 $0.15 · $0.60 표시), 기여자판은 $0.09 · $0.36 이다. Solar Mini 4.5 는 2027-01-07 부터 $0.08 · $0.32(그 전까지 할인가 $0.03 · $0.12)다. Document Parse 는 페이지당 $0.01(표준, 2027-02-16 까지 $0.005) · $0.03(Enhanced), Information Extract 는 $0.04 · $0.06, Document Classify 는 $0.004 다. Studio 는 단계 합산(Parse $0.01 · Extract $0.03 부터, Classify · Instruct 는 베타 무료)이고 에이전트마다 10 회 무료다. 월 $100 · $500 · $5,000 이상 선불하면 보너스 크레딧 10 · 15 · 20%, 연 $1,200 · $6,000 · $60,000 이상이면 30 · 35 · 40% 를 얹어 준다. 모든 값은 VAT 10% 별도다.",
+ "products": [
+  "Solar Pro 4 · Solar Mini 4.5(API)",
+  "Solar Open 2(공개 가중치)",
+  "Document Parse · Information Extract · Document Classify",
+  "Upstage Studio"
+ ],
+ "revenue_total": "",
+ "revenue_streams": [
+  {
+   "name": "LLM API 토큰",
+   "how": "Solar Pro 4 1M 토큰당 목록가 $0.30 / $1.20(기여자판 $0.09 / $0.36), Solar Mini 4.5 $0.08 / $0.32(2027-01-07 부터). OpenAI 호환 API · OpenRouter · 온프레미스.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    },
+    {
+     "title": "Solar Pro 4 (model card)",
+     "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+     "publisher": "Upstage Console Docs",
+     "date": "2026-08-06",
+     "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+    }
+   ],
+   "amount": "1M 토큰 $0.30 / $1.20"
+  },
+  {
+   "name": "문서 API 페이지 요금",
+   "how": "Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06, Classify $0.004. AWS · Azure · Snowflake 마켓플레이스와 온프레미스.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    },
+    {
+     "title": "Document Parse (model card)",
+     "url": "https://console.upstage.ai/docs/models/document-parse",
+     "publisher": "Upstage Console Docs",
+     "date": "2026-09-30",
+     "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+    }
+   ],
+   "amount": "페이지당 $0.01~"
+  },
+  {
+   "name": "Studio 문서 에이전트",
+   "how": "에이전트 값 = 돈 단계의 합(Parse $0.01 · Extract $0.03 / 페이지부터), 에이전트마다 10 회 무료.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    }
+   ],
+   "amount": "단계 합산"
+  },
+  {
+   "name": "선불 약정 · 기업 계약",
+   "how": "월 $100+ · $500+ · $5,000+ 선불에 보너스 10 · 15 · 20%, 연 선불 30 · 35 · 40%, 높은 호출 한도 · 지원. Enterprise 는 견적.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    },
+    {
+     "title": "Introducing commitment tiers",
+     "url": "https://www.upstage.ai/blog/en/introducing-commitment-tiers",
+     "publisher": "Upstage Blog",
+     "date": "2025-11-04",
+     "summary": "선불 약정 등급(Explore · Build · Scale) — 선결제 금액에 따라 보너스 크레딧 · 높은 호출 한도 · 빠른 지원."
+    }
+   ],
+   "amount": "월 $100~"
+  }
+ ],
+ "domain_map": {
+  "title": "문서 한 장과 토큰 한 개가 돈이 되기까지",
+  "question": "문서 처리와 모델 학습은 어디서 만나고, 데이터는 어디로 돌아오나?",
+  "code": "flowchart LR\n  DOC[\"<b>문서</b>\"] --> DP[\"<b>Document Parse</b><br/>• 페이지 단가\"]:::list\n  DP --> ST[\"<b>Studio 에이전트</b><br/>• 단계별 신뢰도\"]:::list\n  ST --> REV[\"<b>사람 검토</b>\"]\n  SOLAR[\"<b>Solar Pro 4</b>\"]:::accent --> ST\n  SOLAR --> API[\"<b>토큰 API</b>\"]\n  API -->|\"-contributor\"| DATA[\"<b>저장 · 학습 데이터</b>\"]\n  SYN[\"<b>합성 · 검증 과제</b>\"] --> TRAIN[\"<b>학습</b>\"]\n  DATA --> TRAIN\n  TRAIN --> SOLAR"
+ },
+ "signature": {
+  "name": "Document Parse — 표 · 차트를 범용 VLM 보다 빠르게 읽는 페이지 단가 파서",
+  "what": "문서가 많은 업무에서 돈이 되는 것은 정확도 그 자체보다 페이지당 지연과 단가다. 업스테이지는 쉬운 페이지는 OCR · 레이아웃으로 싸게 읽고 어려운 페이지만 VLM 파서로 보내며, 디지털 PDF 는 텍스트 레이어와 대조한다. 그 결과를 Studio 가 분류 · 추출하고 신뢰도로 검토 대상을 줄여, 고객은 페이지 단가와 검토 시간을 함께 줄인다.",
+  "domain": "문서를 읽히는 값 — Document Parse 와 Studio",
+  "proof": [
+   {
+    "text": "내부 벤치마크 표 구조 TEDS 0.90 · 7.21 초(Gemini-3-Pro 0.71 · 108.72 초, GPT-5.1 0.46 · 44.03 초)",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Introducing Document Parse Enhanced",
+      "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+      "publisher": "Upstage Blog",
+      "date": "",
+      "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+     }
+    ]
+   },
+   {
+    "text": "Amwins 견적당 대조 20 분~2 시간 → 5 분 미만(Studio)",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+      "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+      "publisher": "Upstage Blog",
+      "date": "2026-06-16",
+      "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+     }
+    ]
+   },
+   {
+    "text": "문서 AI 가 전체 매출에서 차지하는 비중은 공개하지 않았다",
+    "confidence": "unknown",
+    "sources": []
+   }
+  ],
+  "recipe": [
+   {
+    "name": "페이지별 Auto 라우팅",
+    "detail": "표준 $0.01 · Enhanced $0.03",
+    "domain": "문서를 읽히는 값 — Document Parse 와 Studio"
+   },
+   {
+    "name": "종단간 VLM + 텍스트 레이어 대조",
+    "detail": "260930 버전",
+    "domain": "문서를 읽히는 값 — Document Parse 와 Studio"
+   },
+   {
+    "name": "단계별 신뢰도",
+    "detail": "낮은 값만 사람에게",
+    "domain": "문서를 읽히는 값 — Document Parse 와 Studio"
+   },
+   {
+    "name": "Solar Pro 4",
+    "detail": "Studio 의 LLM 단계",
+    "domain": "에이전트용 Solar — 학습에서 기여자 모드까지"
+   }
+  ],
+  "point": "= 어려운 페이지에만 비싼 모델을 쓰고, 의심스러운 값만 사람이 본다."
+ },
+ "money_chain": [
+  {
+   "domain": "문서를 읽히는 값 — Document Parse 와 Studio",
+   "problem": "범용 VLM 은 표를 읽어도 느리고 비싸며, 검토자는 어느 값이 틀렸는지 몰라 전부 본다",
+   "solution": "페이지별 라우팅 파서 + 단계별 신뢰도로 검토 대상 선별",
+   "change": "표 지연 7 초대, 고객 대조 시간 2 시간 → 5 분 미만",
+   "revenue": "처리 페이지 수 ↑",
+   "stream": "문서 API 페이지 요금",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Introducing Document Parse Enhanced",
+     "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+     "publisher": "Upstage Blog",
+     "date": "",
+     "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+    },
+    {
+     "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+     "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+     "publisher": "Upstage Blog",
+     "date": "2026-06-16",
+     "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+    },
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    }
+   ]
+  },
+  {
+   "domain": "에이전트용 Solar — 학습에서 기여자 모드까지",
+   "problem": "에이전트는 호출을 반복해 토큰 원가가 크고, 표준 API 는 학습 데이터를 남기지 않는다",
+   "solution": "활성 파라미터를 줄인 MoE · 하이브리드 어텐션 + 데이터를 할인과 바꾸는 기여자판",
+   "change": "Pro 3 → 4 에이전트 점수 2~5 배, 기여자판 목록가 70% 할인",
+   "revenue": "토큰 사용량 ↑ · 다음 학습 데이터",
+   "stream": "LLM API 토큰",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+     "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+     "publisher": "Upstage Blog",
+     "date": "2026-08-11",
+     "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+    },
+    {
+     "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+     "url": "https://www.upstage.ai/blog/en/solar-open-2",
+     "publisher": "Upstage Blog",
+     "date": "2026-07-22",
+     "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+    },
+    {
+     "title": "Contributor mode",
+     "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+     "publisher": "Upstage Console Docs",
+     "date": "",
+     "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+    }
+   ]
+  }
+ ],
+ "domains": [
+  {
+   "name": "문서를 읽히는 값 — Document Parse 와 Studio",
+   "why": "Document Parse 와 Studio 는 같은 문서를 앞뒤에서 처리한다. 파서는 페이지를 구조화하고, Studio 는 그 결과를 분류 · 추출해 사람 검토까지 잇는다. Studio 의 Parse 단계가 곧 Document Parse 이고 값도 같은 페이지 단가로 받으므로 한 경계로 둔다. 앞서 본 DeepL 이 번역에서 어려운 자리를 문서의 생김새로 꼽았던 것과 같은 지점을 이 회사는 사업의 중심에 놓았다.",
+   "features": [
+    "document-parse",
+    "studio-confidence"
+   ],
+   "tech": [
+    {
+     "tech": "범용 VLM 대신 전용 파서를 쓰고 어려운 페이지만 VLM 으로 보내는 페이지별 라우팅",
+     "solves": "표 · 차트 · 체크박스를 낮은 지연과 페이지 단가로 읽는다",
+     "limits": "Auto 판단이 틀리면 비용이나 품질이 새고, VLM 오인식은 텍스트 레이어가 있는 PDF 에서만 대조된다",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing Document Parse Enhanced",
+       "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+       "publisher": "Upstage Blog",
+       "date": "",
+       "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+      },
+      {
+       "title": "Document Parse (model card)",
+       "url": "https://console.upstage.ai/docs/models/document-parse",
+       "publisher": "Upstage Console Docs",
+       "date": "2026-09-30",
+       "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+      }
+     ]
+    },
+    {
+     "tech": "자기보고 대신 단계별 신뢰도 신호로 검토 대상을 고른다",
+     "solves": "사람이 전부 보지 않고 의심스러운 값만 본다",
+     "limits": "신호를 만드는 방법은 공개되지 않았고, 통과 기준은 문서 종류마다 맞춰야 하는 것으로 보인다",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+       "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+       "publisher": "Upstage Blog",
+       "date": "2026-06-16",
+       "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+      }
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/upstage/dpe-elements.webp",
+     "caption": "**Enhanced 가 노리는 네 가지** — 복잡한 표, 한국어 처방전의 체크박스, 선 차트, 도면 같은 그림",
+     "source": {
+      "title": "Introducing Document Parse Enhanced",
+      "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+      "publisher": "Upstage Blog",
+      "date": "",
+      "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/dpe-teds.webp",
+     "caption": "**표 구조 비교(내부 벤치마크)** — Enhanced 는 TEDS 0.90 에 7 초, 범용 모델은 0.71 · 0.46 에 44~109 초",
+     "source": {
+      "title": "Introducing Document Parse Enhanced",
+      "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+      "publisher": "Upstage Blog",
+      "date": "",
+      "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/studio-pipeline.webp",
+     "caption": "**Studio 에이전트** — 파싱한 문서를 종류별로 가른 뒤 종류마다 다른 추출 단계와 LLM 지시 단계로 보낸다",
+     "source": {
+      "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+      "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+      "publisher": "Upstage Blog",
+      "date": "2026-06-16",
+      "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/studio-confidence.webp",
+     "caption": "**필드별 신뢰도** — 낮은 점수에는 경고 표시가 붙고, 검토자는 그 칸만 확인해 검토 완료로 넘긴다",
+     "source": {
+      "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+      "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+      "publisher": "Upstage Blog",
+      "date": "2026-06-16",
+      "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "PDF 는 텍스트 레이어를 먼저 뽑고, 스캔본만 오픈 OCR 로 읽는다",
+     "레이아웃 모델로 표 · 그림 영역을 찾아 표만 VLM API 에 보내는 페이지별 라우팅",
+     "VLM 결과를 텍스트 레이어와 대조해 다른 글자를 표시",
+     "문서 종류 분류 → 종류별 JSON 스키마로 추출, 필드마다 점수를 붙인다",
+     "점수가 낮은 필드만 모은 검토 화면과 수정 기록 저장"
+    ],
+    "needs": [
+     "PyMuPDF(텍스트 레이어)",
+     "오픈 OCR · 레이아웃 모델",
+     "VLM API",
+     "JSON 스키마 추출(LLM 구조화 출력)",
+     "검토 화면(웹)"
+    ],
+    "difficulty": "상",
+    "korea": {
+     "status": "exists",
+     "note": "업스테이지 자체가 한국 회사이고 HWP · HWPX 를 지원한다. 다른 국내 문서 파서 사례는 이번에 찾지 않았다.",
+     "examples": [
+      "Upstage Document Parse"
+     ]
+    },
+    "decide": [
+     "어떤 페이지를 VLM 으로 보낼지 판정 기준",
+     "신뢰도 점수를 무엇으로 만들지(여러 번 추출 일치도 · 대조 결과)",
+     "검토 통과 임계값",
+     "페이지 단가를 모드별로 어떻게 나눌지"
+    ],
+    "confidence": "inferred"
+   }
+  },
+  {
+   "name": "에이전트용 Solar — 학습에서 기여자 모드까지",
+   "why": "모델 학습과 기여자 모드는 데이터의 들어오는 길과 쓰이는 길이다. 학습 파이프라인은 합성 · 검증 데이터로 모델을 만들고, 기여자 모드는 실제 사용 데이터를 할인과 바꿔 다음 학습으로 돌린다. 기여자판 기록이 학습 데이터가 된다고 회사가 직접 적었으므로 한 경계로 둔다. 앞서 본 Mistral 처럼 모델을 처음부터 학습해 일부를 공개하지만, 데이터를 값으로 사는 장치를 요금표에 올린 점이 다르다.",
+   "features": [
+    "solar-agent-training",
+    "contributor-mode"
+   ],
+   "tech": [
+    {
+     "tech": "일반 질의응답 대신 판정 가능한 에이전트 과제를 합성 · 검증해 학습한다",
+     "solves": "도구 호출 · 터미널 · 긴 문서 같은 에이전트 일을 끝까지 하는 능력",
+     "limits": "정답이 분명한 과제 위주라 판정이 모호한 일은 덜 배우는 것으로 보이고, 실행 환경을 만드는 비용이 든다",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      },
+      {
+       "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+       "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+       "publisher": "Upstage Blog",
+       "date": "2026-08-11",
+       "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+      }
+     ]
+    },
+    {
+     "tech": "MoE 와 하이브리드 어텐션으로 활성 연산과 긴 문맥의 메모리를 줄인다",
+     "solves": "반복 호출되는 에이전트의 토큰 원가, 1M 문맥",
+     "limits": "전체 파라미터는 메모리에 다 올려야 하고, 선형 · 희소 어텐션은 긴 문맥 정확도를 조금 잃는다",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      },
+      {
+       "title": "Solar Mini 4.5 tech blog",
+       "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+       "publisher": "Upstage Blog",
+       "date": "2026-12-08",
+       "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+      }
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/upstage/so2-architecture.webp",
+     "caption": "**Solar Open 2 구조** — 선형 어텐션 · 소프트맥스 어텐션 블록과 전문가 320 개의 MoE, 색으로 이전 모델에서 옮긴 가중치와 새로 시작한 가중치를 구분한다",
+     "source": {
+      "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+      "url": "https://www.upstage.ai/blog/en/solar-open-2",
+      "publisher": "Upstage Blog",
+      "date": "2026-07-22",
+      "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/so2-warmstart.webp",
+     "caption": "**가중치 선별 이전의 효과** — 같은 손실 1.8 에 닿는 데 무작위 초기화는 21.5B, 이전한 쪽은 12.6B 토큰",
+     "source": {
+      "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+      "url": "https://www.upstage.ai/blog/en/solar-open-2",
+      "publisher": "Upstage Blog",
+      "date": "2026-07-22",
+      "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/so2-token-efficiency.webp",
+     "caption": "**토큰당 바이트** — 한국어와 한국어 에이전트 텍스트에서 Solar Open 2 가 한 토큰에 더 많은 글자를 담는다",
+     "source": {
+      "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+      "url": "https://www.upstage.ai/blog/en/solar-open-2",
+      "publisher": "Upstage Blog",
+      "date": "2026-07-22",
+      "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+     }
+    },
+    {
+     "src": "/reveng/img/upstage/sp4-agent-bench.webp",
+     "caption": "**Solar Pro 3 → 4** — 터미널 과제 12 → 57, 다회 도구 사용 9 → 23, 긴 문서 추론 31 → 71",
+     "source": {
+      "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+      "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+      "publisher": "Upstage Blog",
+      "date": "2026-08-11",
+      "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "모델은 처음부터 학습하지 않는다 — 오픈 가중치(예: Solar Open 2)를 vLLM 으로 띄운다",
+     "자기 업무 영역의 과제를 합성하고, 실행 후 상태를 확인하는 채점기를 만든다",
+     "채점을 통과한 궤적만 모아 LoRA 로 미세조정",
+     "자기 업무 평가셋(합격 · 불합격)으로 이전 버전과 비교",
+     "사용자 동의를 받은 호출만 저장하고 그 사용자에게 값을 깎아 주는 별도 모델 이름"
+    ],
+    "needs": [
+     "vLLM",
+     "Hugging Face Transformers · PEFT",
+     "도구 실행 샌드박스",
+     "평가 하네스",
+     "개인정보 마스킹(정규식 · NER)"
+    ],
+    "difficulty": "상",
+    "korea": {
+     "status": "exists",
+     "note": "업스테이지가 공개한 토크나이저 비교 그래프에 국내 모델 KORMo · HyperClovaX 32B · A.X-K1 · VAETKI · K-EXAONE 이 함께 실려 있다. 데이터를 할인과 바꾸는 요금제의 국내 사례는 이번에 찾지 않았다.",
+     "examples": [
+      "Solar Open 2",
+      "HyperClovaX 32B",
+      "K-EXAONE"
+     ]
+    },
+    "decide": [
+     "어떤 과제를 합격 · 불합격으로 판정할 수 있게 만들지",
+     "미세조정에 쓸 기본 모델과 크기",
+     "데이터 제공 할인 폭과 보관 기간",
+     "평가셋을 무엇으로 고정할지"
+    ],
+    "confidence": "inferred"
+   }
+  }
+ ],
+ "features": [
+  {
+   "key": "document-parse",
+   "name": "Document Parse — 쉬운 페이지는 싸게, 어려운 페이지만 VLM 으로",
+   "short": "Document Parse",
+   "domain": "문서를 읽히는 값 — Document Parse 와 Studio",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "LLM 은 스캔본 · PDF 의 표와 체크박스를 그대로 읽지 못한다. 보험 청구서나 송장의 값 하나가 칸을 잘못 건너가면 그 뒤 자동화가 전부 틀린다. 업스테이지는 문서를 페이지 단위로 받아 HTML · Markdown 으로 바꿔 주고 페이지당 값을 받는다. 범용 멀티모달 모델로도 표를 읽을 수는 있지만 느리고 비싸서, 페이지 수가 많은 업무에서는 전용 파서가 설 자리가 있다.",
+    "metrics": [
+     {
+      "label": "속도",
+      "value": "평균 0.6 페이지/초",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "label": "표 구조(내부 벤치마크)",
+      "value": "Enhanced TEDS 0.90 · 지연 7.21 초, Gemini-3-Pro 0.71 · 108.72 초",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     },
+     {
+      "label": "가격",
+      "value": "페이지당 $0.01(표준) · $0.03(Enhanced)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       },
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "범용 VLM 이 표를 읽기 시작했을 때",
+     "thought": "큰 멀티모달 모델이 표를 꽤 읽는다면 전용 파서를 왜 사느냐는 질문이 온다. 답은 정확도보다 지연과 단가에 있다고 본 것으로 보인다 — 수천 페이지를 계속 흘려보내는 업무에서 페이지당 100 초는 쓸 수 없다.",
+     "confidence": "inferred"
+    },
+    {
+     "at": "Enhanced 를 VLM 하나로 바꿀 때",
+     "thought": "여러 단계로 정제하던 파이프라인을 종단간 VLM 으로 바꾸면 구조는 단순해지지만 VLM 이 글자를 지어낼 위험이 생긴다. 디지털 PDF 에는 이미 정답 글자가 텍스트 레이어로 있으니, 그것과 대조하는 장치를 붙였다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "문서",
+      "what": "PDF · 이미지 · DOCX · PPTX · XLSX · HWP · HWPX. 동기 100 페이지 · 비동기 2,000 페이지까지."
+     },
+     {
+      "name": "페이지",
+      "what": "과금과 모드 선택의 단위. 이미지가 아니면 150 DPI 로 그려 픽셀을 센다."
+     },
+     {
+      "name": "모드",
+      "what": "standard · enhanced · auto(페이지마다 자동 선택)."
+     },
+     {
+      "name": "요소(element)",
+      "what": "제목 · 표 · 차트 · 그림 · 수식 등 범주와 좌표가 붙은 조각."
+     },
+     {
+      "name": "텍스트 레이어",
+      "what": "디지털 PDF 에 들어 있는 원래 글자. VLM 인식을 대조하는 기준."
+     }
+    ],
+    "invariants": [
+     "값은 페이지 단위로 매기고, 모드에 따라 단가가 다르다.",
+     "동기 API 는 100 페이지를 넘는 파일을 413 으로 거절한다.",
+     "표준 API 의 입력은 모델 학습에 쓰지 않는다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "문서를 올린다(동기 또는 비동기)",
+      "why": "긴 문서는 비동기로."
+     },
+     {
+      "step": "페이지로 나누고, auto 면 페이지마다 복잡도를 판단한다",
+      "why": "어려운 페이지만 비싼 길로."
+     },
+     {
+      "step": "표준은 OCR · 레이아웃, Enhanced 는 종단간 VLM 파서",
+      "why": "표 · 차트 · 체크박스."
+     },
+     {
+      "step": "디지털 PDF 면 VLM 이 읽은 글자를 텍스트 레이어와 대조",
+      "why": "잘못 읽은 글자를 줄인다."
+     },
+     {
+      "step": "요소마다 범주 · 좌표를 붙여 HTML · Markdown 으로 낸다",
+      "why": "LLM 과 다음 단계가 읽게."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "표를 무엇으로 읽나?",
+      "chosen": "전용 파서(Enhanced)",
+      "alternatives": [
+       "범용 멀티모달 모델(Gemini · GPT)에 맡기기"
+      ],
+      "tradeoff": "내부 벤치마크 기준 표 구조는 높고 지연은 15 분의 1 수준이지만, 그 벤치마크가 회사 자체 데이터셋이라 바깥에서 그대로 재현됐는지는 알 수 없다. 모델을 직접 유지보수해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     },
+     {
+      "question": "모든 페이지를 같은 방식으로?",
+      "chosen": "표준 · Enhanced · Auto 세 모드, Auto 는 페이지별로 고른다",
+      "alternatives": [
+       "모든 페이지를 Enhanced 로"
+      ],
+      "tradeoff": "Enhanced 는 표준의 세 배 값이다. Auto 판단이 틀리면 비싼 길로 새거나 어려운 페이지를 싸게 읽어 품질이 떨어진다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       },
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "question": "Enhanced 의 구조는?",
+      "chosen": "다단계 정제 파이프라인을 종단간 VLM 파서로 교체(260930)",
+      "alternatives": [
+       "다단계 파이프라인 유지"
+      ],
+      "tradeoff": "단계 사이 오류 누적은 줄지만 VLM 이 글자를 잘못 만들 수 있어 별도 대조 장치가 필요해졌다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "question": "VLM 이 읽은 글자를 믿나?",
+      "chosen": "텍스트 레이어가 있는 PDF 는 그 레이어와 대조",
+      "alternatives": [
+       "VLM 결과만 쓴다"
+      ],
+      "tradeoff": "스캔본처럼 텍스트 레이어가 없는 문서에는 대조할 기준이 없다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "question": "차트는 어떻게 내나?",
+      "chosen": "구조화된 값 + 자연어 설명",
+      "alternatives": [
+       "값만"
+      ],
+      "tradeoff": "설명은 모델이 쓴 문장이라 맞는지 확인하기 어렵다. 회사도 차트 점수를 인식 결과를 GPT-4.1 에 넣고 질문해 재는 간접 방식으로 쟀다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     },
+     {
+      "question": "출력 형식은?",
+      "chosen": "범주 · 좌표가 붙은 HTML · Markdown(제목 단계 · 목록 · 수식 LaTeX)",
+      "alternatives": [
+       "평문 텍스트"
+      ],
+      "tradeoff": "출력이 길어져 뒤에 붙는 LLM 의 입력 토큰이 늘어나는 것으로 보인다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       },
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     },
+     {
+      "question": "큰 문서는?",
+      "chosen": "동기 100 페이지 · 100MB, 비동기 2,000 페이지 · 500MB",
+      "alternatives": [
+       "한 번에 무제한"
+      ],
+      "tradeoff": "긴 문서는 비동기로 보내 결과를 나중에 받아야 한다. 동기 한도를 넘으면 413 으로 거절된다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "OCR · 레이아웃 분석",
+      "role": "표준 모드",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     },
+     {
+      "tech": "종단간 VLM 파서",
+      "role": "Enhanced 모드 · Auto 의 어려운 페이지",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "tech": "텍스트 레이어 대조",
+      "role": "디지털 PDF 의 오인식 감소",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "tech": "비동기 API",
+      "role": "2,000 페이지 문서",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "tech": "dpp-bench-v1.4.0",
+      "role": "내부 평가 데이터셋",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Document Parse Enhanced",
+        "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+        "publisher": "Upstage Blog",
+        "date": "",
+        "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "studio-confidence",
+     "via": "Parse 단계",
+     "contract": "Studio 에이전트의 첫 단계가 Document Parse 이고, 그 단계의 신뢰도도 따로 낸다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "solar-agent-training",
+     "via": "문서 기반 업무",
+     "contract": "Solar Pro 4 는 문서 기반 업무에 강하도록 학습됐고, 파서가 만든 HTML · Markdown 이 그 입력이 된다.",
+     "confidence": "inferred"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "페이지 하나의 길",
+     "question": "문서 한 페이지는 어떤 길로 HTML 이 되나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  D[\"<b>문서 업로드</b>\"] --> P[\"<b>페이지 분할</b>\"]\n  P --> A{\"auto 판단\"}\n  A -->|\"단순\"| S[\"<b>표준</b><br/>• OCR<br/>• 레이아웃\"]:::list\n  A -->|\"복잡\"| E[\"<b>Enhanced VLM</b><br/>• 표 · 차트<br/>• 체크박스\"]:::list\n  E --> X{\"텍스트 레이어?\"}\n  X -->|\"있음\"| C[\"<b>레이어와 대조</b>\"]:::accent\n  X -->|\"없음\"| O\n  C --> O[\"<b>HTML · Markdown</b>\"]\n  S --> O"
+    },
+    {
+     "title": "요청의 상태",
+     "question": "동기 · 비동기 요청은 어떤 상태를 지나나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 접수\n  접수 --> 거절: 동기 100 페이지 초과(413)\n  접수 --> 처리중: 동기\n  접수 --> 대기: 비동기\n  대기 --> 처리중\n  처리중 --> 완료\n  완료 --> [*]\n  거절 --> 비동기재요청\n  비동기재요청 --> 대기"
+    },
+    {
+     "title": "파싱이 틀릴 때",
+     "question": "글자 · 표 · 판단 중 무엇이 깨지면 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>VLM 오인식</b>\"] --> B{\"텍스트 레이어?\"}\n  B -->|\"있음\"| C[\"<b>레이어 글자로 교정</b>\"]:::accent\n  B -->|\"없음\"| D[\"<b>오인식이 그대로 나감</b>\"]\n  E[\"<b>auto 가 단순으로 오판</b>\"] --> F[\"<b>복잡한 표를 표준으로</b><br/>• 구조 깨짐\"]:::list\n  G[\"<b>저해상도 · 작은 글자</b>\"] --> H[\"<b>인식률 저하</b><br/>• 폭 640px · 글자 2.5% 권장\"]:::list\n  I[\"<b>100 페이지 초과</b>\"] --> J[\"<b>413 → 비동기로</b>\"]"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Document Parse (model card)",
+     "url": "https://console.upstage.ai/docs/models/document-parse",
+     "publisher": "Upstage Console Docs",
+     "date": "2026-09-30",
+     "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+    },
+    {
+     "title": "Introducing Document Parse Enhanced",
+     "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+     "publisher": "Upstage Blog",
+     "date": "",
+     "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+    },
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    }
+   ]
+  },
+  {
+   "key": "studio-confidence",
+   "name": "Studio 문서 에이전트 — 단계마다 자신 없는 곳을 말한다",
+   "short": "Studio 신뢰도",
+   "domain": "문서를 읽히는 값 — Document Parse 와 Studio",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "문서 AI 가 시험에서 정확해도, 검토자는 어느 값이 맞는지 모르면 전부 다시 본다. 정확도는 모델의 성질이고 절약 시간은 업무 흐름의 성질이라는 것이 회사의 설명이다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 붙여 맞는 값은 흘려보내고 의심스러운 값만 사람에게 보낸다. 앞서 본 Intercom 이 해결 건으로 값을 받듯, 이 회사는 사람이 덜 본 페이지 수로 가치를 증명한다.",
+    "metrics": [
+     {
+      "label": "Amwins 대조 시간",
+      "value": "견적당 20 분~2 시간 → 5 분 미만, 주당 약 1.5 명분",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       }
+      ]
+     },
+     {
+      "label": "과금",
+      "value": "에이전트 = 단계 합산(Parse $0.01 · Extract $0.03 / 페이지), 10 회 무료",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "label": "두뇌",
+      "value": "노코드 문서 에이전트는 Solar Pro 4 로 돈다",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "정확도 차트는 좋은데 고객이 시간을 못 아낄 때",
+     "thought": "98 개가 맞고 2 개가 틀린데 어느 2 개인지 모르면 검토자는 100 개를 다 본다. 모델이 틀리지 않게 하는 것보다, 틀릴 것 같은 곳을 정직하게 표시하는 쪽이 시간을 돌려준다고 판단했다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "LLM 에게 신뢰도를 물어보려 할 때",
+     "thought": "모델이 스스로 매긴 점수도 같은 방식으로 만들어진 출력이라 환각하고 실행마다 흔들린다. 그래서 자기보고가 아닌 별도 신호를 단계마다 만들어야 했다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "에이전트",
+      "what": "Parse · Classify · Extract · Instruct 단계를 이은 노코드 흐름. 자기 API 엔드포인트를 가진다."
+     },
+     {
+      "name": "단계(step)",
+      "what": "과금과 신뢰도의 단위. 에이전트 값은 돈 단계의 합."
+     },
+     {
+      "name": "필드",
+      "what": "추출된 키-값 하나. 신뢰도 점수가 붙는다."
+     },
+     {
+      "name": "신뢰도 신호",
+      "what": "단계마다 내는 점수. 높으면 통과, 낮으면 검토."
+     },
+     {
+      "name": "검토 · 수정",
+      "what": "사람이 고친 결과. 시스템이 다시 배운다."
+     }
+    ],
+    "invariants": [
+     "신뢰도는 최종 결과 하나가 아니라 단계마다 따로 나온다 — 틀린 값을 어느 단계가 만들었는지 거슬러 갈 수 있다.",
+     "낮은 신뢰도 필드는 사람이 확인하기 전에 다음 업무로 넘어가지 않는다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "Parse — 문서를 구조화된 데이터로",
+      "why": "Document Parse."
+     },
+     {
+      "step": "Classify — 문서 종류(예: Acord · Loss Run · Policy)를 가른다",
+      "why": "종류마다 다른 추출."
+     },
+     {
+      "step": "Extract — 종류별 스키마로 필드를 뽑고 신뢰도를 붙인다",
+      "why": "키-값."
+     },
+     {
+      "step": "Instruct — 자연어로 정한 LLM 단계",
+      "why": "규칙 확인 · 가공."
+     },
+     {
+      "step": "신뢰도 낮은 필드만 검토 화면으로",
+      "why": "사람은 일부만 본다."
+     },
+     {
+      "step": "검토 · 수정 결과를 다시 학습",
+      "why": "검토 비율을 줄인다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "신뢰도를 어디서 얻나?",
+      "chosen": "단계별로 따로 만든 신호",
+      "alternatives": [
+       "LLM 에게 자기 확신도를 묻기"
+      ],
+      "tradeoff": "자기보고보다 믿을 만하지만, 신호를 만드는 방법을 회사가 공개하지 않아 바깥에서는 검증할 수 없다. 만드는 데 별도 엔지니어링이 든다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       }
+      ]
+     },
+     {
+      "question": "신뢰도를 어디에 붙이나?",
+      "chosen": "파싱 · 분류 · 추출 각 단계",
+      "alternatives": [
+       "최종 결과에만"
+      ],
+      "tradeoff": "단계 수만큼 신호를 관리해야 하지만, 틀린 값이 어느 단계에서 생겼는지 바로 찾는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       }
+      ]
+     },
+     {
+      "question": "낮은 신뢰도는?",
+      "chosen": "그 필드만 사람 검토로",
+      "alternatives": [
+       "전부 검토",
+       "전부 자동 통과"
+      ],
+      "tradeoff": "통과 기준(임계값)을 문서 종류마다 맞춰야 하는 것으로 보인다. 기준이 높으면 검토가 늘고 낮으면 조용한 오류가 샌다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       }
+      ]
+     },
+     {
+      "question": "검토 결과는?",
+      "chosen": "시스템이 검토 · 수정에서 계속 배운다",
+      "alternatives": [
+       "모델을 고정"
+      ],
+      "tradeoff": "고객 문서에서 배우는 범위와 방식은 이번 자료에 자세히 없다. 표준 API 는 입력을 학습에 쓰지 않는다고 밝힌 것과 어떻게 맞물리는지도 공개되지 않았다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       },
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "question": "에이전트 값은?",
+      "chosen": "돈 단계의 합(Parse · Extract 페이지당, Classify · Instruct 는 베타 무료), 에이전트마다 10 회 무료",
+      "alternatives": [
+       "에이전트당 정액",
+       "좌석 요금"
+      ],
+      "tradeoff": "단계를 늘릴수록 값이 늘어 고객이 흐름을 짧게 만들려 할 수 있다. 베타 무료 단계의 값은 바뀔 수 있다고 적혀 있다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "question": "고객은 어떻게 짜나?",
+      "chosen": "노코드 단계 조합 + 에이전트마다 API 엔드포인트",
+      "alternatives": [
+       "고객이 API 를 직접 엮기"
+      ],
+      "tradeoff": "정해진 단계 종류 안에서만 조립한다. 그 대신 개발자 없이 업무 담당자가 만들고 바로 호출할 수 있다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "question": "Instruct 단계의 두뇌는?",
+      "chosen": "자체 모델 Solar Pro 4",
+      "alternatives": [
+       "외부 LLM"
+      ],
+      "tradeoff": "모델 품질이 곧 Studio 품질이라 모델 세대교체가 제품 일정에 묶인다. 대신 토큰 원가를 남에게 내지 않는다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "Document Parse",
+      "role": "Parse 단계",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "tech": "Information Extract",
+      "role": "스키마 기반 키-값 추출",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       },
+       {
+        "title": "Upstage llms.txt",
+        "url": "https://www.upstage.ai/llms.txt",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "2020 년 설립, 서울 본사 · 산호세 · 도쿄. Solar LLM 계열과 문서 AI 를 만들고 보험 · 금융 · 제조 · 공공 고객을 둔다. Amazon · AMD · SoftBank Ventures 투자. 모든 제품을 OpenAI 호환 API 와 AWS Marketplace 로 제공."
+       }
+      ]
+     },
+     {
+      "tech": "Document Classify",
+      "role": "문서 종류 분류(페이지당 $0.004)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Upstage Pricing",
+        "url": "https://www.upstage.ai/pricing",
+        "publisher": "Upstage",
+        "date": "",
+        "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+       }
+      ]
+     },
+     {
+      "tech": "Solar Pro 4",
+      "role": "노코드 문서 에이전트의 LLM",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       }
+      ]
+     },
+     {
+      "tech": "단계별 신뢰도",
+      "role": "검토 대상 선별",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+        "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+        "publisher": "Upstage Blog",
+        "date": "2026-06-16",
+        "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "document-parse",
+     "via": "Parse 단계",
+     "contract": "에이전트의 첫 단계가 Document Parse 를 부르고 같은 페이지 단가를 받는다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "solar-agent-training",
+     "via": "Instruct 단계",
+     "contract": "Solar Pro 4 가 근거가 없으면 확인할 수 없다고 답하도록 학습된 성질이 에이전트의 신뢰 설계와 이어진다.",
+     "confidence": "inferred"
+    },
+    {
+     "to": "contributor-mode",
+     "via": "학습 데이터",
+     "contract": "검토 · 수정에서 배우는 경로와 기여자 모드의 저장 데이터가 어떻게 다른지는 공개되지 않았다.",
+     "confidence": "unknown"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Studio 에이전트 한 번",
+     "question": "문서 하나가 검토자 앞에 오기까지?",
+     "kind": "flow",
+     "code": "flowchart LR\n  P[\"<b>Parse</b>\"] --> C[\"<b>Classify</b><br/>• Acord<br/>• Loss Run<br/>• Policy\"]:::list\n  C --> E[\"<b>Extract</b><br/>• 필드별 신뢰도\"]:::list\n  E --> I[\"<b>Instruct</b>\"]\n  I --> G{\"신뢰도\"}\n  G -->|\"높음\"| OUT[\"<b>다음 업무로</b>\"]\n  G -->|\"낮음\"| R[\"<b>사람 검토</b>\"]:::accent\n  R -->|\"수정 · 학습\"| E"
+    },
+    {
+     "title": "필드 하나의 상태",
+     "question": "추출된 값은 어떤 상태를 지나나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 추출됨\n  추출됨 --> 통과: 높은 신뢰도\n  추출됨 --> 검토대기: 낮은 신뢰도\n  검토대기 --> 확인됨: 맞음\n  검토대기 --> 수정됨: 틀림\n  수정됨 --> 확인됨\n  통과 --> [*]\n  확인됨 --> [*]"
+    },
+    {
+     "title": "신뢰가 깨질 때",
+     "question": "신뢰도가 틀리거나 없으면 무엇이 일어나나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>신호 없음</b>\"] --> B[\"<b>검토자가 전부 확인</b><br/>• 절약 시간 0\"]:::list\n  C[\"<b>높은 신뢰도인데 틀림</b>\"] --> D[\"<b>조용한 오류가 다음 업무로</b>\"]:::accent\n  D --> E[\"<b>단계별 점수로 원인 단계 추적</b>\"]\n  E -->|\"수정 · 학습\"| F[\"<b>다음 문서 신호 보정</b>\"]\n  G[\"<b>자기보고 신뢰도</b>\"]:::quiet --> H[\"<b>실행마다 흔들림</b>\"]"
+    }
+   ],
+   "sources": [
+    {
+     "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+     "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+     "publisher": "Upstage Blog",
+     "date": "2026-06-16",
+     "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+    },
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    },
+    {
+     "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+     "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+     "publisher": "Upstage Blog",
+     "date": "2026-08-11",
+     "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+    }
+   ]
+  },
+  {
+   "key": "solar-agent-training",
+   "name": "Solar 학습 — 끝까지 해낸 일로 가르친다",
+   "short": "Solar 학습",
+   "domain": "에이전트용 Solar — 학습에서 기여자 모드까지",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "에이전트 일은 질문 하나가 아니라 수십 번의 추론과 도구 호출이다. 한 단계가 틀리면 전체가 실패하고, 호출이 반복되니 토큰 값이 곧 제품 원가다. 업스테이지는 2026 년 Solar Open 2(7 월) · Solar Pro 4(8 월) · Solar Mini 4.5(12 월)를 직접 학습해 내놓으면서, 앞서 본 Mistral 처럼 가중치를 여는 모델과 API 로만 파는 모델을 나눴다. 차이는 한국어 업무를 학습 목표로 놓고 한국어 토큰을 덜 쓰게 만들었다는 점이다.",
+    "metrics": [
+     {
+      "label": "Solar Pro 3 → 4",
+      "value": "Terminal-Bench v2.1 12 → 57, AA-LCR 31 → 71",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       }
+      ]
+     },
+     {
+      "label": "Solar Open 2",
+      "value": "250B 전체 / 15B 활성, 1M 문맥, 양자화 시 H200 2 장",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "label": "학습 효율",
+      "value": "Selective Weight Transfer 로 목표 손실까지 12.6B vs 21.5B 토큰(약 1.7 배)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "에이전트 데이터를 만들 때",
+     "thought": "그럴듯해 보이는 시나리오로는 부족하고, 모델이 실제로 일을 끝냈는지 판정할 수 있어야 했다. 그래서 정답이 분명히 정해지는 환경을 먼저 만들고, 검증을 통과한 데이터만 학습에 넣었다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "250B 를 처음부터 학습할 비용 앞에서",
+     "thought": "이전 모델 Solar Open 100B 에 쌓인 표현을 버리기 아까웠다. 구조가 달라도 옮길 수 있는 가중치만 골라 옮기면 같은 손실에 더 적은 토큰으로 닿는다는 것을 작은 대리 실험으로 먼저 확인했다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "OfficeVerse",
+      "what": "실제 공개 데이터로 11 개 산업 · 12 개 과제 유형의 사무 과제를 합성하고 결과물로 합격 · 불합격을 매기는 내부 파이프라인."
+     },
+     {
+      "name": "합성 과제",
+      "what": "검색 · 도구 호출 · 코딩 · 사무 시나리오. 검증을 통과해야 학습 데이터가 된다."
+     },
+     {
+      "name": "하이브리드 어텐션",
+      "what": "GQA 1 층 + 선형 어텐션 3 층 묶음. 48 층 중 75% 가 선형."
+     },
+     {
+      "name": "MoE 전문가",
+      "what": "라우팅 전문가 320 + 공유 1, 토큰당 8 개 선택."
+     },
+     {
+      "name": "Ko-GDPval",
+      "what": "58 개 직업 · 170 개 실제 업무 시나리오의 한국어 사무 평가."
+     }
+    ],
+    "invariants": [
+     "학습에 들어가는 에이전트 데이터는 검증을 통과한 것뿐이다.",
+     "도구 호출은 도구를 골랐는지가 아니라 실행 후 바뀐 상태로 판정한다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "실제 업무 환경에서 원천 데이터를 모은다",
+      "why": "그럴듯함이 아니라 실제와 같은 모양."
+     },
+     {
+      "step": "정답이 분명한 과제를 합성한다(OfficeVerse 등)",
+      "why": "판정할 수 있어야."
+     },
+     {
+      "step": "구조 · 자명하지 않음 · 검색 가능성 · 풀이 가능성 · 근거를 검사해 통과분만 남긴다",
+      "why": "질 낮은 데이터 제거."
+     },
+     {
+      "step": "이전 모델 가중치를 골라 옮겨 초기화한다",
+      "why": "학습 토큰 절약."
+     },
+     {
+      "step": "사전학습 · 사후학습에서 에이전트 시나리오로 학습",
+      "why": "행동하고 확인하고 고치기."
+     },
+     {
+      "step": "공개 · 내부 벤치마크로 평가해 내놓는다",
+      "why": "Ko-GDPval 같은 한국어 업무 포함."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "무엇으로 가르치나?",
+      "chosen": "검증 가능한 에이전트 과제를 합성(OfficeVerse — 결과물로 합격 · 불합격)",
+      "alternatives": [
+       "일반 질의응답 데이터"
+      ],
+      "tradeoff": "정답이 분명히 정해지는 과제만 남으므로, 판정이 모호한 일은 덜 배우는 것으로 보인다. 합성 · 검증 환경을 만드는 비용이 든다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       },
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "question": "도구 호출을 어떻게 채점하나?",
+      "chosen": "실제 환경에서 실행하고 바뀐 상태를 다시 읽어 확인",
+      "alternatives": [
+       "맞는 도구를 골랐는지만"
+      ],
+      "tradeoff": "도구마다 실행 환경을 갖춰야 해서 데이터 하나의 값이 비싸다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "question": "긴 문맥은?",
+      "chosen": "하이브리드 어텐션(선형 75%), 소프트맥스 층은 위치 인코딩 없이(NoPE)",
+      "alternatives": [
+       "모든 층 소프트맥스"
+      ],
+      "tradeoff": "선형 어텐션은 정보를 고정 크기 상태에 눌러 담는다. 같은 계열의 Mini 4.5 는 희소 어텐션을 더해 학습이 2.7 배 빨라진 대신 RULER 256K 에서 약 1 점 낮았다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       },
+       {
+        "title": "Solar Mini 4.5 tech blog",
+        "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+        "publisher": "Upstage Blog",
+        "date": "2026-12-08",
+        "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+       }
+      ]
+     },
+     {
+      "question": "모델 크기는?",
+      "chosen": "MoE — 250B 중 토큰당 15B 만 활성",
+      "alternatives": [
+       "같은 연산의 dense 모델"
+      ],
+      "tradeoff": "연산은 작아도 전체 파라미터를 메모리에 올려야 해 BF16 으로 H200 4 장이 필요하다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "question": "초기화는?",
+      "chosen": "Selective Weight Transfer — Solar Open 100B 에서 옮길 수 있는 가중치만",
+      "alternatives": [
+       "무작위 초기화"
+      ],
+      "tradeoff": "새 구조에서 생긴 부분(전문가 · 라우터 등)은 여전히 무작위로 시작한다. 이전 모델이 없으면 쓸 수 없는 방법이다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "question": "토크나이저는?",
+      "chosen": "한국어 토큰 효율 최적화",
+      "alternatives": [
+       "글로벌 모델 토크나이저 재사용"
+      ],
+      "tradeoff": "같은 한국어를 50~80% 토큰으로 처리하지만, 공개 그래프에서 영어 토큰 효율은 일부 글로벌 모델보다 약간 낮다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "question": "어떻게 내놓나?",
+      "chosen": "Open 2 는 가중치 · 기술 보고서 공개(상업 이용 허용), Pro 4 는 API · 온프레미스로만",
+      "alternatives": [
+       "모두 API 전용",
+       "모두 공개"
+      ],
+      "tradeoff": "공개 모델에서는 직접 토큰 값을 받지 못하고, 고객이 데이터를 밖에 낼 수 없는 경우의 수요를 공개 모델과 온프레미스 계약이 나눠 갖는 것으로 보인다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       },
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "OfficeVerse",
+      "role": "사무 과제 합성 · 합격 판정",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+        "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+        "publisher": "Upstage Blog",
+        "date": "2026-08-11",
+        "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+       },
+       {
+        "title": "Solar Mini 4.5 tech blog",
+        "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+        "publisher": "Upstage Blog",
+        "date": "2026-12-08",
+        "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+       }
+      ]
+     },
+     {
+      "tech": "MoE(320 전문가 + 공유 1)",
+      "role": "활성 15B 로 연산 절감",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "tech": "하이브리드 어텐션(GQA + 선형)",
+      "role": "1M 문맥",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     },
+     {
+      "tech": "Solar Delta · Sparse Attention",
+      "role": "Mini 4.5 의 긴 입력 연산 절감(FlashSDA, MIT)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Mini 4.5 tech blog",
+        "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+        "publisher": "Upstage Blog",
+        "date": "2026-12-08",
+        "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+       }
+      ]
+     },
+     {
+      "tech": "vLLM",
+      "role": "Open 2 서빙 가이드",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+        "url": "https://www.upstage.ai/blog/en/solar-open-2",
+        "publisher": "Upstage Blog",
+        "date": "2026-07-22",
+        "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "contributor-mode",
+     "via": "학습 데이터",
+     "contract": "기여자판에서 저장한 요청 · 응답이 모델 평가 · 학습에 쓰인다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "studio-confidence",
+     "via": "Solar Pro 4",
+     "contract": "Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "document-parse",
+     "via": "문서 기반 업무",
+     "contract": "문서를 근거로 일하는 능력이 Pro 4 의 학습 목표이고, 파서가 그 문서를 만든다.",
+     "confidence": "inferred"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "에이전트 데이터 공장",
+     "question": "학습 데이터 한 건은 어떻게 만들어지나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  SRC[\"<b>실제 업무 원천 데이터</b>\"] --> GEN[\"<b>과제 합성</b><br/>• 검색 · 도구<br/>• 코딩 · 사무\"]:::list\n  GEN --> V{\"검증 통과?\"}\n  V -->|\"아니오\"| DROP[\"<b>버림</b>\"]:::quiet\n  V -->|\"예\"| TR[\"<b>학습</b>\"]:::accent\n  INIT[\"<b>이전 모델 가중치 선별 이전</b>\"] --> TR\n  TR --> EV[\"<b>평가</b><br/>• 공개 벤치마크<br/>• Ko-GDPval\"]:::list\n  EV -->|\"다음 세대\"| GEN"
+    },
+    {
+     "title": "합성 과제의 상태",
+     "question": "과제 하나는 어떤 관문을 지나야 학습에 들어가나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 생성\n  생성 --> 구조검사\n  구조검사 --> 자명성검사\n  자명성검사 --> 풀이가능성\n  풀이가능성 --> 근거확인\n  근거확인 --> 채택\n  구조검사 --> 폐기\n  자명성검사 --> 폐기\n  풀이가능성 --> 폐기\n  근거확인 --> 폐기\n  채택 --> [*]\n  폐기 --> [*]"
+    },
+    {
+     "title": "학습 신호가 틀릴 때",
+     "question": "가짜 성공 · 실패한 테스트 · 근거 없는 답은 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>그럴듯한 답, 상태 안 바뀜</b>\"] --> B[\"<b>도구 과제 실패 판정</b>\"]:::accent\n  C[\"<b>테스트 실패</b>\"] --> D[\"<b>코드 수정</b>\"]\n  D -->|\"다시 실행\"| C\n  E[\"<b>문서에 근거 없음</b>\"] --> F[\"<b>확인 불가라고 답하도록</b>\"]\n  G[\"<b>검증 못 통과한 데이터</b>\"] --> H[\"<b>학습에서 제외</b>\"]"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+     "url": "https://www.upstage.ai/blog/en/solar-open-2",
+     "publisher": "Upstage Blog",
+     "date": "2026-07-22",
+     "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+    },
+    {
+     "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+     "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+     "publisher": "Upstage Blog",
+     "date": "2026-08-11",
+     "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+    },
+    {
+     "title": "Solar Mini 4.5 tech blog",
+     "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+     "publisher": "Upstage Blog",
+     "date": "2026-12-08",
+     "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+    }
+   ]
+  },
+  {
+   "key": "contributor-mode",
+   "name": "기여자 모드 — 데이터를 주면 70% 싸게 쓴다",
+   "short": "기여자 모드",
+   "domain": "에이전트용 Solar — 학습에서 기여자 모드까지",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "업스테이지의 표준 API 는 입력을 저장하지도 학습에 쓰지도 않는다. 기업 고객에게는 그것이 조건이지만, 모델 회사에는 실제 사용 데이터가 들어오지 않는다는 뜻이다. 기여자 모드는 같은 모델을 목록가의 30% 에 쓰게 하는 대신 요청과 응답을 1 년 저장해 진단 · 평가 · 학습에 쓴다. 할인 폭이 곧 회사가 사용 데이터에 매긴 값이다.",
+    "metrics": [
+     {
+      "label": "Solar Pro 4 1M 토큰당",
+      "value": "목록가 $0.30 / $1.20 → 기여자판 $0.09 / $0.36",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4 (model card)",
+        "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-08-06",
+        "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "label": "보관 · 삭제",
+      "value": "1 년 보관, 끄면 원본 5 일 안에 삭제",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "label": "출시",
+      "value": "solar-pro-4-contributor 2026-11-23",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4 (model card)",
+        "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-08-06",
+        "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "표준 API 가 아무것도 남기지 않을 때",
+     "thought": "개인정보를 다루는 보험 · 금융 고객이 많으니 표준 모델의 데이터 정책은 건드릴 수 없었다. 남는 길은 데이터를 내도 되는 사용자 — 시제품 · 실험 · 공개 데이터 — 에게 따로 값을 매기는 것이었던 것으로 보인다.",
+     "confidence": "inferred"
+    },
+    {
+     "at": "계정 설정으로 할지 모델로 할지",
+     "thought": "계정 전체 스위치로 만들면 한 번 켠 조직의 모든 호출이 저장돼 사고가 크다. 모델 이름에 -contributor 를 붙이는 방식이면 어떤 호출이 저장되는지 코드에서 보인다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "기여자판 모델",
+      "what": "이름이 -contributor 로 끝나는 같은 모델. 값과 데이터 처리만 다르다."
+     },
+     {
+      "name": "조직 Owner",
+      "what": "Model access 페이지에서 켜고 끄며 수집 · 이용에 동의하는 사람."
+     },
+     {
+      "name": "저장 기록",
+      "what": "기여자판 호출의 요청 · 응답 전체. 개인정보 마스킹 후 1 년."
+     },
+     {
+      "name": "표준 모델",
+      "what": "저장 · 학습하지 않는 기본 버전."
+     }
+    ],
+    "invariants": [
+     "기여자판을 부른 호출만 저장된다 — 기여자 모드를 켜도 표준 모델 호출은 저장되지 않는다.",
+     "켜지 않은 조직이 기여자판을 부르면 403 이다.",
+     "기여자판과 표준판은 성능 · 호출 한도가 같다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "조직 Owner 가 Model access 에서 기여자 모델을 켜고 동의한다",
+      "why": "기본은 꺼짐."
+     },
+     {
+      "step": "1 분 안에 조직의 모든 API 키에 적용",
+      "why": "그 뒤 호출만 저장."
+     },
+     {
+      "step": "개발자가 모델 이름을 -contributor 로 바꿔 부른다",
+      "why": "저장 여부가 호출 단위로 보인다."
+     },
+     {
+      "step": "요청 · 응답에서 개인정보를 마스킹해 저장(1 년)",
+      "why": "진단 · 평가 · 학습에."
+     },
+     {
+      "step": "끄면 1 분 안에 403, 원본은 5 일 안에 삭제",
+      "why": "되돌릴 길."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "데이터 제공을 어떻게 고르나?",
+      "chosen": "모델 단위 — -contributor 모델을 부를 때만",
+      "alternatives": [
+       "계정 전체 설정"
+      ],
+      "tradeoff": "코드에서 모델 이름을 바꿔야 하고, 같은 앱 안에서도 호출마다 다를 수 있어 관리가 필요하다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "question": "누가 켜나?",
+      "chosen": "조직 Owner 의 명시 동의, 기본 꺼짐",
+      "alternatives": [
+       "개발자 누구나"
+      ],
+      "tradeoff": "개발자가 혼자 켤 수 없어 도입이 느려진다. 그 대신 조직이 모르는 사이에 데이터가 나가지 않는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "question": "표준 모델 데이터는?",
+      "chosen": "저장도 학습도 하지 않는다",
+      "alternatives": [
+       "모든 호출을 학습에"
+      ],
+      "tradeoff": "가장 많이 쓰이는 기업 트래픽에서는 학습 데이터가 생기지 않는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4 (model card)",
+        "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-08-06",
+        "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+       },
+       {
+        "title": "Document Parse (model card)",
+        "url": "https://console.upstage.ai/docs/models/document-parse",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-09-30",
+        "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "question": "개인정보는?",
+      "chosen": "저장 전 자동 마스킹, 그래도 민감 정보는 보내지 말라고 안내",
+      "alternatives": [
+       "원문 그대로 저장"
+      ],
+      "tradeoff": "마스킹을 안전장치로만 두므로 쓸 수 있는 곳이 시제품 · 실험 · 공개 데이터로 좁아진다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "question": "보관 기간은?",
+      "chosen": "1 년 뒤 삭제, 끄면 원본 5 일 안에 삭제",
+      "alternatives": [
+       "무기한 보관"
+      ],
+      "tradeoff": "오래 쌓인 사용 데이터를 계속 들고 있을 수 없어 새 데이터를 계속 받아야 한다. 이미 학습에 쓰인 데이터가 모델에서 어떻게 되는지는 적혀 있지 않다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "question": "얼마나 깎나?",
+      "chosen": "목록가의 70%",
+      "alternatives": [
+       "작은 할인",
+       "무료"
+      ],
+      "tradeoff": "같은 연산 원가에 매출이 목록가의 30% 로 준다. 그 차이를 데이터 값으로 치르는 셈이다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Solar Pro 4 (model card)",
+        "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-08-06",
+        "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+       }
+      ]
+     },
+     {
+      "question": "기여자판의 품질은?",
+      "chosen": "같은 모델 · 같은 한도",
+      "alternatives": [
+       "싼 대신 낮은 한도나 작은 모델"
+      ],
+      "tradeoff": "할인을 품질 차이로 막지 않으므로, 데이터를 내도 되는 고객은 모두 기여자판으로 옮겨 갈 수 있다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "-contributor 모델 별칭",
+      "role": "저장 대상 호출 구분",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "tech": "Model access 콘솔",
+      "role": "조직 단위 켜기 · 끄기",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "tech": "개인정보 자동 마스킹",
+      "role": "저장 전 처리",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Contributor mode",
+        "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+        "publisher": "Upstage Console Docs",
+        "date": "",
+        "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+       }
+      ]
+     },
+     {
+      "tech": "OpenRouter",
+      "role": "기여자판 외부 유통(2026-11-25 부터)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Solar Pro 4 (model card)",
+        "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+        "publisher": "Upstage Console Docs",
+        "date": "2026-08-06",
+        "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "solar-agent-training",
+     "via": "저장 기록",
+     "contract": "기여자판 기록이 모델 평가 · 학습 데이터가 된다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "studio-confidence",
+     "via": "선불 크레딧",
+     "contract": "약정 크레딧은 Console 과 Studio 가 함께 쓴다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "데이터와 할인의 교환",
+     "question": "한 호출이 할인과 학습 데이터가 되기까지?",
+     "kind": "flow",
+     "code": "flowchart LR\n  O[\"<b>Owner 동의</b>\"] --> K[\"<b>조직 키 전체 적용</b>\"]\n  K --> C[\"<b>-contributor 호출</b>\"]\n  C --> M[\"<b>응답 · 70% 할인</b>\"]\n  C --> MASK[\"<b>개인정보 마스킹</b>\"]\n  MASK --> ST[\"<b>1 년 저장</b>\"]\n  ST --> USE[\"<b>진단 · 평가 · 학습</b>\"]:::accent\n  STD[\"<b>표준 모델 호출</b>\"]:::quiet --> NO[\"<b>저장 안 함</b>\"]"
+    },
+    {
+     "title": "조직 설정의 상태",
+     "question": "기여자 모드는 켜고 끄면 어떻게 되나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 꺼짐\n  꺼짐 --> 켜짐: Owner 동의\n  켜짐 --> 꺼짐: Owner 해제\n  꺼짐 --> 꺼짐: 기여자판 호출 403\n  켜짐 --> 저장중: 기여자판 호출\n  저장중 --> 켜짐\n  꺼짐 --> 원본삭제: 5 일 안\n  원본삭제 --> [*]"
+    },
+    {
+     "title": "기여자 모드가 막힐 때",
+     "question": "권한 · 민감 정보 · 철회 중 무엇이 일어나면?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>켜지 않고 호출</b>\"] --> B[\"<b>403</b>\"]\n  C[\"<b>민감 정보 전송</b>\"] --> D[\"<b>자동 마스킹</b><br/>• 완전하지 않음\"]:::list\n  D --> E[\"<b>표준 모델을 쓰라는 안내</b>\"]:::accent\n  F[\"<b>Owner 해제</b>\"] --> G[\"<b>1 분 안 403</b>\"]\n  G --> H[\"<b>원본 5 일 안 삭제</b>\"]"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Contributor mode",
+     "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+     "publisher": "Upstage Console Docs",
+     "date": "",
+     "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+    },
+    {
+     "title": "Solar Pro 4 (model card)",
+     "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+     "publisher": "Upstage Console Docs",
+     "date": "2026-08-06",
+     "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+    }
+   ]
+  }
+ ],
+ "open_questions": [
+  "Solar Pro 4 의 파라미터 수와 Solar Open 2 와의 관계(같은 바탕인지)는 공개되지 않았다.",
+  "Document Parse Enhanced 의 VLM 이 무엇을 바탕으로 만들어졌는지는 이번 자료에 없다.",
+  "Studio 가 검토 · 수정에서 배운다는 것이 고객 데이터를 어떻게 쓰는 것인지, 표준 API 의 비학습 정책과 어떻게 맞물리는지는 공개되지 않았다.",
+  "블로그 목록 페이지는 스크립트로 그려져 사이트맵으로 글 주소를 찾았다. Document Parse Enhanced 글의 발행일은 확인하지 못했다.",
+  "매출 · 영업이익 같은 회사 전체 숫자는 이번에 찾지 않았다."
+ ],
+ "sources": [
+  {
+   "title": "Upstage Pricing",
+   "url": "https://www.upstage.ai/pricing",
+   "publisher": "Upstage",
+   "date": "",
+   "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+  },
+  {
+   "title": "Solar Pro 4 (model card)",
+   "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+   "publisher": "Upstage Console Docs",
+   "date": "2026-08-06",
+   "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+  },
+  {
+   "title": "Contributor mode",
+   "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+   "publisher": "Upstage Console Docs",
+   "date": "",
+   "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+  },
+  {
+   "title": "Document Parse (model card)",
+   "url": "https://console.upstage.ai/docs/models/document-parse",
+   "publisher": "Upstage Console Docs",
+   "date": "2026-09-30",
+   "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+  },
+  {
+   "title": "Introducing Document Parse Enhanced",
+   "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+   "publisher": "Upstage Blog",
+   "date": "",
+   "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+  },
+  {
+   "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+   "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+   "publisher": "Upstage Blog",
+   "date": "2026-06-16",
+   "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+  },
+  {
+   "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+   "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+   "publisher": "Upstage Blog",
+   "date": "2026-08-11",
+   "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+  },
+  {
+   "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+   "url": "https://www.upstage.ai/blog/en/solar-open-2",
+   "publisher": "Upstage Blog",
+   "date": "2026-07-22",
+   "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+  },
+  {
+   "title": "Solar Mini 4.5 tech blog",
+   "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+   "publisher": "Upstage Blog",
+   "date": "2026-12-08",
+   "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+  },
+  {
+   "title": "Introducing commitment tiers",
+   "url": "https://www.upstage.ai/blog/en/introducing-commitment-tiers",
+   "publisher": "Upstage Blog",
+   "date": "2025-11-04",
+   "summary": "선불 약정 등급(Explore · Build · Scale) — 선결제 금액에 따라 보너스 크레딧 · 높은 호출 한도 · 빠른 지원."
+  },
+  {
+   "title": "Upstage llms.txt",
+   "url": "https://www.upstage.ai/llms.txt",
+   "publisher": "Upstage",
+   "date": "",
+   "summary": "2020 년 설립, 서울 본사 · 산호세 · 도쿄. Solar LLM 계열과 문서 AI 를 만들고 보험 · 금융 · 제조 · 공공 고객을 둔다. Amazon · AMD · SoftBank Ventures 투자. 모든 제품을 OpenAI 호환 API 와 AWS Marketplace 로 제공."
+  }
+ ],
+ "ai_build": {
+  "summary": "모델을 직접 만든다 — Solar(Pro 4 · Open 2 · Mini 4.5)는 사전학습부터 자체이고 문서 파서도 자체 제품이다. 이번 자료에서 외부 모델은 평가 채점(GPT-4.1)에만 보인다 — 모델 연구소 + 문서 AI 회사.",
+  "agent": {
+   "type": "문서 업무 에이전트(Upstage Studio — 파싱 · 분류 · 추출 · 지시 단계, 단계별 신뢰도) + 에이전트용 모델(Solar Pro 4)",
+   "loop": "문서 → Parse → Classify(문서 종류) → Extract(필드 · 신뢰도) → Instruct(LLM 단계) → 낮은 신뢰도만 사람 검토 → 수정을 다시 학습",
+   "harness": "자체(Upstage Studio — 노코드 단계 조합, 에이전트마다 API 엔드포인트). LLM 단계는 Solar Pro 4.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "The Trust Problem: Why Document AI Has To Know What It Doesn't Know",
+     "url": "https://www.upstage.ai/blog/en/the-trust-problem-why-document-ai-has-to-know-what-it-doesnt-know",
+     "publisher": "Upstage Blog",
+     "date": "2026-06-16",
+     "summary": "모델이 스스로 매긴 신뢰도는 환각하고 실행마다 흔들린다. Studio 는 파싱 · 분류 · 추출 단계마다 신뢰도를 내 높은 것은 통과, 낮은 것만 사람 검토로 보내고, 검토 · 수정에서 계속 배운다. Amwins 는 견적당 20 분~2 시간 걸리던 대조를 5 분 미만으로."
+    },
+    {
+     "title": "Upstage Pricing",
+     "url": "https://www.upstage.ai/pricing",
+     "publisher": "Upstage",
+     "date": "",
+     "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+    },
+    {
+     "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+     "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+     "publisher": "Upstage Blog",
+     "date": "2026-08-11",
+     "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+    }
+   ]
+  },
+  "models": [
+   {
+    "name": "Solar Pro 4",
+    "role": "에이전트용 플래그십 LLM — API · Studio",
+    "origin": "자체 학습(OfficeVerse 합성 과제로 학습 · 검증, 파라미터 비공개)",
+    "kind": "own",
+    "provider": "Upstage",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+      "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+      "publisher": "Upstage Blog",
+      "date": "2026-08-11",
+      "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+     },
+     {
+      "title": "Solar Pro 4 (model card)",
+      "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+      "publisher": "Upstage Console Docs",
+      "date": "2026-08-06",
+      "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+     }
+    ]
+   },
+   {
+    "name": "Solar Open 2(250B-A15B)",
+    "role": "자체 배포용 공개 가중치 모델",
+    "origin": "자체 학습 — 자사 이전 모델 Solar Open 100B 에서 가중치 선별 이전",
+    "kind": "own",
+    "provider": "Upstage",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+      "url": "https://www.upstage.ai/blog/en/solar-open-2",
+      "publisher": "Upstage Blog",
+      "date": "2026-07-22",
+      "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+     }
+    ]
+   },
+   {
+    "name": "Solar Mini 4.5(34B-A3B)",
+    "role": "값싼 고빈도 에이전트 호출",
+    "origin": "자체 학습(Solar Delta · Sparse Attention)",
+    "kind": "own",
+    "provider": "Upstage",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Solar Mini 4.5 tech blog",
+      "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+      "publisher": "Upstage Blog",
+      "date": "2026-12-08",
+      "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+     }
+    ]
+   },
+   {
+    "name": "Document Parse Enhanced VLM 파서",
+    "role": "복잡한 표 · 차트 · 체크박스 파싱",
+    "origin": "업스테이지 제품이나 VLM 의 바탕 모델은 공개 안 됨",
+    "kind": "unknown",
+    "provider": "공개 안 됨",
+    "confidence": "unknown",
+    "sources": [
+     {
+      "title": "Document Parse (model card)",
+      "url": "https://console.upstage.ai/docs/models/document-parse",
+      "publisher": "Upstage Console Docs",
+      "date": "2026-09-30",
+      "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+     }
+    ]
+   },
+   {
+    "name": "GPT-4.1",
+    "role": "Document Parse 차트 · 그림 평가에서 질문에 답하는 채점용",
+    "origin": "외부 모델",
+    "kind": "external",
+    "provider": "OpenAI",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Introducing Document Parse Enhanced",
+      "url": "https://www.upstage.ai/blog/en/document-parse-enhanced",
+      "publisher": "Upstage Blog",
+      "date": "",
+      "summary": "VLM 으로 복잡한 표 · 여러 페이지 표 · 차트 · 체크박스를 읽는 Enhanced 모드. 표준 · Enhanced · Auto(페이지별 자동 선택) 세 모드. 내부 벤치마크 dpp-bench-v1.4.0, 차트 · 그림 점수는 인식 결과를 GPT-4.1 에 넣고 질문해 측정."
+     }
+    ]
+   }
+  ],
+  "dev": [
+   "문서는 텍스트 레이어 · OCR 로 먼저 읽고, 어려운 페이지만 VLM 으로 보낸다",
+   "추출 단계마다 점수를 붙여 사람이 볼 곳을 줄인다",
+   "모델은 오픈 가중치로 시작해 자기 업무 과제를 합성 · 채점한 데이터로 미세조정한다",
+   "사용자 동의를 받은 호출만 저장하는 별도 모델 이름을 두고 그만큼 값을 깎는다"
+  ],
+  "process": {
+   "summary": "실제 업무 데이터로 과제를 합성해 검증한 것만 남기고 → 이전 모델 가중치를 옮겨 학습을 시작하고 → 에이전트 시나리오로 사전 · 사후학습 → 공개 · 내부 업무 벤치마크로 평가 → 할인 출시 · 공개 가중치로 내놓고 → 기여자판 기록과 커뮤니티 피드백을 다음 Solar 로 돌린다.",
+   "kind": "모델 연구소",
+   "steps": [
+    {
+     "name": "과제 합성 · 검증",
+     "what": "OfficeVerse 가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 검색 과제는 구조 · 자명성 · 검색 가능성 · 풀이 가능성 · 근거 검사를 거친다",
+     "gate": "검증 통과분만 학습에",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+       "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+       "publisher": "Upstage Blog",
+       "date": "2026-08-11",
+       "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+      },
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "name": "초기화",
+     "what": "Solar Open 100B 에서 새 구조로 옮길 수 있는 가중치만 골라 이전 — 200B-A15B 대리 실험으로 효과를 먼저 확인",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "name": "에이전트 학습",
+     "what": "사전학습 · 사후학습 모두에서 검색 · 도구 호출(MCP) · 코딩 · 사무 시나리오. 도구 호출은 바뀐 상태로, 코딩은 직접 쓴 테스트로 채점",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "name": "평가",
+     "what": "공개 벤치마크(Terminal-Bench · AA-LCR 등, 일부는 Artificial Analysis)와 자체 Ko-GDPval(58 개 직업 · 170 개 시나리오), 별표 항목은 같은 내부 환경에서 측정",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+       "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+       "publisher": "Upstage Blog",
+       "date": "2026-08-11",
+       "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+      },
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "name": "출시",
+     "what": "API 는 출시 할인(Pro 4 · Mini 4.5 90%)으로, Open 2 는 가중치 · 기술 보고서 공개로",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+       "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+       "publisher": "Upstage Blog",
+       "date": "2026-08-11",
+       "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+      },
+      {
+       "title": "Solar Mini 4.5 tech blog",
+       "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+       "publisher": "Upstage Blog",
+       "date": "2026-12-08",
+       "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+      },
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "name": "데이터 순환",
+     "what": "기여자판 요청 · 응답(마스킹, 1 년)과 Hugging Face 토론 피드백을 다음 Solar 의 평가 · 학습에",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Contributor mode",
+       "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+       "publisher": "Upstage Console Docs",
+       "date": "",
+       "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+      },
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    }
+   ],
+   "people": "사람은 과제 환경 · 검증 기준 · 벤치마크를 설계하고, 모델은 합성된 과제를 풀며 배운다. 고객 쪽에서는 신뢰도가 낮은 값만 사람이 검토한다.",
+   "cadence": "2026 년 7 월 Solar Open 2, 8 월 Solar Pro 4, 12 월 Solar Mini 4.5"
+  },
+  "money": {
+   "unit": "토큰(LLM) · 페이지(문서 API) · 단계 합산(Studio) + 선불 약정",
+   "price": [
+    {
+     "text": "Solar Pro 4 1M 토큰당 목록가 $0.30 / $1.20 / 캐시 $0.06, 기여자판 $0.09 / $0.36 / $0.018",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Pro 4 (model card)",
+       "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+       "publisher": "Upstage Console Docs",
+       "date": "2026-08-06",
+       "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+      }
+     ]
+    },
+    {
+     "text": "Document Parse 페이지당 $0.01 · $0.03, Information Extract $0.04 · $0.06",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Upstage Pricing",
+       "url": "https://www.upstage.ai/pricing",
+       "publisher": "Upstage",
+       "date": "",
+       "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+      },
+      {
+       "title": "Document Parse (model card)",
+       "url": "https://console.upstage.ai/docs/models/document-parse",
+       "publisher": "Upstage Console Docs",
+       "date": "2026-09-30",
+       "summary": "페이지당 $0.01(표준) · $0.03(Enhanced), 평균 0.6 페이지/초. 동기 100 페이지(초과 413) · 비동기 2,000 페이지. HWP · HWPX 포함. 260930 버전부터 Enhanced 는 다단계 정제 대신 종단간 VLM 파서, 텍스트 레이어가 있는 PDF 는 그 레이어와 대조. API 입력은 학습에 쓰지 않는다."
+      }
+     ]
+    },
+    {
+     "text": "선불 약정 보너스 월 10~20%, 연 30~40%",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Upstage Pricing",
+       "url": "https://www.upstage.ai/pricing",
+       "publisher": "Upstage",
+       "date": "",
+       "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+      }
+     ]
+    }
+   ],
+   "cost": [
+    {
+     "text": "추론 연산 — Open 2 는 활성 15B 로 BF16 H200 4 장(양자화 2 장), Mini 4.5 는 A100 80GB 한 장(FP8)",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      },
+      {
+       "title": "Solar Mini 4.5 tech blog",
+       "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+       "publisher": "Upstage Blog",
+       "date": "2026-12-08",
+       "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+      }
+     ]
+    },
+    {
+     "text": "학습 연산 — 가중치 선별 이전으로 목표 손실까지 토큰을 약 58% 로",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Open 2: Korea's Sovereign Foundation Model, Built for Agentic Use",
+       "url": "https://www.upstage.ai/blog/en/solar-open-2",
+       "publisher": "Upstage Blog",
+       "date": "2026-07-22",
+       "summary": "250B 전체 / 15B 활성 MoE(라우팅 전문가 320 + 공유 1, 토큰당 8 개), 1M 문맥, 48 층 중 75% 가 선형 어텐션(GQA 1 : 선형 3, 소프트맥스 층은 NoPE). 양자화 시 H200 2 장. 에이전트 데이터는 검증을 통과한 것만 학습. Selective Weight Transfer 로 Solar Open 100B 가중치를 옮겨 목표 손실까지 토큰 약 58%. 한국어는 글로벌 모델 토큰의 50~80%. 가중치 · 기술 보고서 공개, 상업 이용 허용."
+      }
+     ]
+    },
+    {
+     "text": "학습 데이터 — 기여자판의 70% 할인이 사실상 사용 데이터 값",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Solar Pro 4 (model card)",
+       "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+       "publisher": "Upstage Console Docs",
+       "date": "2026-08-06",
+       "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+      },
+      {
+       "title": "Contributor mode",
+       "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+       "publisher": "Upstage Console Docs",
+       "date": "",
+       "summary": "같은 모델을 싸게 쓰는 대신 프롬프트 · 응답을 저장해 진단 · 평가 · 학습에 쓴다. 모델 이름이 -contributor 인 버전을 부르는 방식, 기본 꺼짐, 조직 Owner 가 켠다(안 켜면 403). 개인정보 자동 마스킹, 1 년 보관, 끄면 원본 5 일 안에 삭제. 성능 · 한도는 같다."
+      }
+     ]
+    },
+    {
+     "text": "출시 할인 — Pro 4 · Mini 4.5 출시 때 90% 할인",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Solar Pro 4: The Agentic Model That Finishes the Job",
+       "url": "https://www.upstage.ai/blog/en/solar-pro-4",
+       "publisher": "Upstage Blog",
+       "date": "2026-08-11",
+       "summary": "Solar Pro 3 대비 Terminal-Bench v2.1 12 → 57, τ³-Banking 9 → 23, AA-LCR 31 → 71. OfficeVerse(Solar Open 2 부터 쓰는 파이프라인)가 11 개 산업 · 12 개 과제 유형의 사무 과제를 실제 공개 데이터로 합성하고 결과물로 합격 · 불합격을 매긴다. 근거가 없으면 확인할 수 없다고 답하도록. Studio 의 노코드 문서 에이전트가 Solar Pro 4 로 돈다. 출시 90% 할인."
+      },
+      {
+       "title": "Solar Mini 4.5 tech blog",
+       "url": "https://www.upstage.ai/blog/en/solar-mini-4-5-tech-blog",
+       "publisher": "Upstage Blog",
+       "date": "2026-12-08",
+       "summary": "34B 전체 / 3B 활성 MoE, A100 80GB 한 장(FP8). Solar Delta Attention 은 게이트를 묶어 행렬곱으로 돌려 KDA 공개 커널보다 약 3 배 빠르고, Solar Sparse Attention 은 1M 학습을 약 2.7 배 빠르게 하는 대신 RULER 256K 에서 약 1 점 낮다. OfficeVerse 로 실제 직무 워크플로를 학습."
+      }
+     ]
+    },
+    {
+     "text": "학습 GPU 총비용 · 보유 규모는 공개하지 않았다",
+     "confidence": "unknown",
+     "sources": []
+    }
+   ],
+   "margin": "토큰 값을 남에게 내지 않으므로 마진은 자기 모델의 서빙 효율에 달려 있다. 그래서 활성 파라미터를 줄이고(MoE) 한국어 토큰을 덜 쓰게 만드는 쪽으로 모델을 설계한다. 문서 API 는 쉬운 페이지를 싼 길로 보내 페이지당 원가를 낮추는 구조로 보인다. 기여자판은 매출을 목록가의 30% 로 깎는 대신 학습 데이터를 산다 — 실제 마진은 공개되지 않았다.",
+   "calc": [
+    {
+     "text": "입력 · 출력 각 1M 토큰이면 목록가 $1.50, 기여자판 $0.45 — 차이 $1.05 가 데이터 값",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Solar Pro 4 (model card)",
+       "url": "https://console.upstage.ai/docs/models/solar-pro-4",
+       "publisher": "Upstage Console Docs",
+       "date": "2026-08-06",
+       "summary": "에이전트용 플래그십. 512K 문맥 · 출력 128K, 파라미터 비공개, 학습 데이터 2026 년 2 월까지. 목록가 $0.30 / $1.20 / 캐시 $0.06. 기여자판(-contributor)은 같은 모델 70% 할인, 요청 · 응답을 1 년 저장해 학습에 쓴다. 표준판은 입력을 학습에 쓰지 않는다."
+      }
+     ]
+    },
+    {
+     "text": "1,000 페이지 파싱 — 표준 $10(할인가 $5), Enhanced $30. Studio 에서 Parse + Extract 표준이면 $40",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Upstage Pricing",
+       "url": "https://www.upstage.ai/pricing",
+       "publisher": "Upstage",
+       "date": "",
+       "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+      }
+     ]
+    },
+    {
+     "text": "연 $1,200 선불에 보너스 30% 면 크레딧 $1,560(보너스 상한 $360)",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Upstage Pricing",
+       "url": "https://www.upstage.ai/pricing",
+       "publisher": "Upstage",
+       "date": "",
+       "summary": "Solar Pro 4 목록가 1M 토큰당 입력 $0.30 · 출력 $1.20(현재 표시 $0.15 · $0.60, 기여자판 $0.09 · $0.36). Document Parse 페이지당 $0.01(표준) · $0.03(Enhanced), Information Extract $0.04 · $0.06. Studio 는 단계 합산, 10 회 무료. 선불 약정 월 $100+ 부터 보너스 10~20%, 연 $1,200+ 30~40%. VAT 10% 별도."
+      }
+     ]
+    }
+   ],
+   "build": [
+    "문서 처리는 페이지 단가로 받고, 어려운 페이지용 비싼 모드를 따로 둔다",
+    "모델을 직접 학습하지 않는다면 오픈 가중치를 서빙해 토큰 원가를 정하고 그 몇 배로 받는다",
+    "데이터를 받고 싶다면 별도 모델 이름 + 할인으로 동의를 받는다 — 기본은 저장하지 않는다"
+   ]
+  }
+ }
+}

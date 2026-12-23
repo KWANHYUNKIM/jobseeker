@@ -5,7 +5,7 @@
   "country": "US",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "doordash.com",
   "one_liner": "음식이 식기 전에 도착하게 만드는 회사 — 주문 하나에 손님과 가게와 배달원 셋의 시간이 걸려 있다",
   "business_model": "주문 하나가 오갈 때마다 몫을 받는다. 2026년 2분기 매출이 45억 달러(+36%), 조정 EBITDA 가 9억 1,400만 달러(+40%)이고, 주문은 9억 7,000만 건(+27%), 마켓플레이스 총거래액은 331억 달러(+36%)다. Deliveroo 인수분을 빼면 매출 +24%·총거래액 +23% 라고 회사가 함께 밝힌다.\n\n**이 사업의 기술 요구는 규모가 아니라 동시성에서 온다.** 주문 하나에 손님과 가게와 배달원 셋의 시간이 동시에 걸려 있고, 어느 하나가 어긋나면 음식이 식는다. 그래서 한 곳의 장애가 전체를 멈추지 않게 하는 일이 이 회사의 오랜 과제였고, 실제로 2018년에 신뢰성 위기로 코드 프리즈까지 갔다(재구성). 2026년의 이 회사는 만드는 방식 자체를 에이전트로 옮기고 있다 — 사내 플랫폼 Flux 가 한 달에 엔지니어링 작업 13만 건을 자동화하고 주당 코드 리뷰 2.5만 건을 돌린다.\n\n도메인 셋을 사업(음식 배달·마트·광고)으로 자르지 않고 **무엇을 다시 지었느냐**로 잘랐다. 회사가 공개한 시스템 글이 전부 다시 짓는 이야기이기 때문이다 — 모놀리스를 쪼갠 이야기, 에이전트의 실행 자리를 옮긴 이야기, 이벤트 처리를 통째로 바꾼 이야기. 사업으로 가르면 이 셋이 한 칸에 뭉치고 무엇이 언제 왜 바뀌었는지가 사라진다(재구성).",
@@ -142,7 +142,39 @@
       ],
       "features": [
         "extract-function-not-code"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "모놀리스의 한 기능(예: 알림)을 골라 경계 · 의존 목록을 적는다",
+          "Kotlin 서비스 + gRPC 명세로 같은 기능을 새로 짓는다",
+          "모놀리스에서 새 서비스를 부르게 하고 기능 플래그로 일부 트래픽만",
+          "두 경로의 결과를 대조 로그로 비교",
+          "옛 코드 경로 삭제"
+        ],
+        "needs": [
+          "Kotlin",
+          "gRPC",
+          "기능 플래그",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "잡코리아·알바몬이 거대 모놀리스를 도메인별로 나눠 AWS 위 HR 테크 플랫폼으로 옮긴 과정을 AWS 서밋에서 공개했고, 우아한형제들(배민)·flex 도 모놀리스·MSA 전환 경험을 공개했다.",
+          "examples": [
+            "잡코리아",
+            "우아한형제들",
+            "flex"
+          ]
+        },
+        "decide": [
+          "어느 기능을 먼저 떼어낼지 순서",
+          "데이터를 같이 옮길지 공유할지",
+          "대조 기간 · 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트에게 노트북 대신 통제된 환경을 준다",
@@ -211,7 +243,36 @@
       ],
       "features": [
         "primitives-not-workflows"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Firecracker(또는 gVisor · Docker) 로 저장소를 클론한 격리 실행 자리",
+          "작업을 정의하는 YAML 플레이북 — 입력 · 도구 · 권한 · 검증",
+          "Slack 또는 GitHub 코멘트로 작업 요청 → 샌드박스에서 에이전트 실행",
+          "결과를 PR 로 올리고 실행 기록을 남긴다"
+        ],
+        "needs": [
+          "Firecracker",
+          "Claude Code 또는 다른 에이전트 CLI",
+          "GitHub App",
+          "Slack API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "토스는 비개발자 바이브 코딩 산출물을 전용 인프라에 격리하고 AI 에이전트 권한을 통제한다(토스 가디언즈 26, 보안뉴스). 요청을 받아 샌드박스에서 에이전트를 돌리고 PR 로 올리는 플랫폼까지 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "토스"
+          ]
+        },
+        "decide": [
+          "시크릿을 샌드박스에 어떻게 넣을지 · 범위",
+          "시작 시간 목표(회사는 p95 5초)",
+          "에이전트 권한 경계"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "주문과 배차를 실시간으로 흘린다",
@@ -295,7 +356,38 @@
       ],
       "features": [
         "one-pipeline-per-event-not-per-kind"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "HTTP 로 이벤트를 받아 스키마 검증 후 Kafka(또는 Redpanda) 에 넣는 프록시",
+          "이벤트 이름마다 토픽 · 스키마 등록",
+          "Flink(또는 간단한 소비자) 로 S3 Parquet 적재",
+          "웨어하우스(DuckDB · Snowflake) 로 적재 · 조회"
+        ],
+        "needs": [
+          "Kafka 또는 Redpanda",
+          "Confluent REST Proxy",
+          "Flink",
+          "S3",
+          "Parquet"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "우아한형제들은 B2B 알림에 Kafka CDC 를, CJ올리브영은 Debezium·MSK Connect 로 상품 데이터 파이프라인을 운영한다. 클라이언트 이벤트를 HTTP 로 받아 스키마 검증 후 토픽에 넣는 수집 프록시는 확인하지 못했다.",
+          "examples": [
+            "우아한형제들",
+            "CJ올리브영"
+          ]
+        },
+        "decide": [
+          "비동기 produce 의 유실 허용 범위",
+          "스키마 등록을 빌드 타임에 할지",
+          "모바일 raw JSON 을 어디서 검증할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "모델 서빙 설정을 짐작하지 않고 잰다",
@@ -334,7 +426,35 @@
       ],
       "features": [
         "measure-the-serving-config"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Triton 에 모델 하나를 올리고 perf_analyzer 로 QPS · p99 측정",
+          "인스턴스 수 × 스레드 수 × 파드 크기 후보 표 만들기",
+          "후보마다 모델 제어 API 로 로드 · 언로드하며 순서대로 측정",
+          "지연 목표를 넘는 후보를 빼고 vCPU 당 처리량이 가장 좋은 설정 선택",
+          "선택 결과를 배포 설정 파일로 출력"
+        ],
+        "needs": [
+          "NVIDIA Triton",
+          "perf_analyzer",
+          "Kubernetes(선택)",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Triton perf_analyzer 로 인스턴스·스레드·파드 조합을 재며 서빙 설정을 고른 국내 회사 공개 사례는 찾지 못했다. NVIDIA 한국 블로그의 Triton 소개 글만 나온다.",
+          "examples": []
+        },
+        "decide": [
+          "후보 행렬의 범위",
+          "대표 입력 데이터",
+          "지연 목표 · CPU 한도 값"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2373,6 +2493,391 @@
       "publisher": "DoorDash Engineering",
       "date": "2026-09-21",
       "summary": "검색·랭킹·배차·사기·광고의 PyTorch 모델을 NVIDIA Triton 으로 CPU 서빙하는데, 모델마다 CPU 아키텍처·파드 크기·Triton 인스턴스 수·OpenMP 스레드 수·동시성을 골라야 한다. 한 모델은 같은 32 vCPU 파드에서 설정만 바꿔 68 QPS 또는 863 QPS 였고 튜닝 뒤 p99 126ms→14ms, CPU 67%→16%. 264개 모델 분석에서 단일 인스턴스는 219개 중 44개가 가장 큰 티어에서 4 vCPU 처리량의 절반 이하로 떨어졌고 vCPU 당 인스턴스 하나는 206개 중 0개. 인스턴스 수 x 스레드 수 ≈ vCPU 를 한 결정으로 다룬다. 평균 QPS 향상 4 vCPU 1.75배 ~ 32 vCPU 6.78배. 오케스트레이션(AutoTuneFlow)·측정(공유 벤치마크 풀)·선택(지연·CPU 한도 탈락 후 프로덕션 QPS 와 결합해 배포 오버라이드 생성) 세 층. 풀은 amd64·arm64 에 21개 그룹 x 12슬롯 = 252 슬롯, S3 락으로 조정. 후보마다 파드 재시작 없이 Triton 명시적 모델 제어 API 로 로드·언로드. perf_analyzer 로 localhost gRPC 부하, cgroup CPU 로 HPA 와 같은 신호를 잰다. 4 vCPU 가 71.8% 로 가장 많이 뽑혔지만 28.2% 는 더 큰 티어가 이겼다. CPU 비례 HPA 예측이 한 시험에서 1.5배 과대추정 — 큐 압력 신호를 합치는 쪽으로 옮기는 중. 결과는 측정·설정·비용과 함께 저장되고 플랫폼 이전과 연속 학습에도 쓰인다. GPU 편은 후속."
+    },
+    {
+      "title": "How we learned to trust our AI code reviewer at DoorDash",
+      "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+      "publisher": "DoorDash Engineering",
+      "date": "2026-07-06",
+      "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+    }
+  ],
+  "ai_build": {
+    "summary": "엔지니어용 에이전트 플랫폼 Flux 의 뼈대(샌드박스 · MCP 게이트웨이 · 플레이북)는 직접 만들고, 코드 리뷰 같은 판단은 Claude · GPT · Kimi 같은 남의 모델을 바꿔 끼우며 비용 대비로 고른다 — 자체 뼈대 + 외부 모델형.",
+    "agent": {
+      "type": "사내 클라우드 에이전트 플랫폼(Flux) + 그 위의 코드 리뷰 에이전트, 고객용으로는 AI 비서 Ask",
+      "loop": "Slack · GitHub · cron · CLI 에서 플레이북 호출 → Firecracker 마이크로VM 샌드박스에 저장소 · 도구 · 비밀값을 깔고 → Agent Gateway(MCP)로 허가된 도구만 쓰며 작업 → PR · 결과를 돌려준다. 리뷰는 정찰 모델이 수상한 곳을 짚고 심층 리뷰 모델이 확인해 살아남은 지적만 남긴다",
+      "harness": "자체(Flux). 샌드박스 안에서는 지원하는 외부 코딩 에이전트 하네스를 돌린다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Delegating Engineering Work To Cloud-Based Agents",
+          "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+          "publisher": "DoorDash Engineering",
+          "date": "2026-08-11",
+          "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+        },
+        {
+          "title": "How we learned to trust our AI code reviewer at DoorDash",
+          "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+          "publisher": "DoorDash Engineering",
+          "date": "2026-07-06",
+          "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Sonnet 4.6(정찰) + Claude Opus 4.8(심층 리뷰)",
+        "role": "운영 중인 코드 리뷰 에이전트",
+        "origin": "외부 모델, 구조는 모델을 가리지 않게 설계",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we learned to trust our AI code reviewer at DoorDash",
+            "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+            "publisher": "DoorDash Engineering",
+            "date": "2026-07-06",
+            "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+          }
+        ]
+      },
+      {
+        "name": "GPT 5.5 · Kimi K2.6 · Claude Fable 5 · Composer 2.5",
+        "role": "벤치마크에서 비교한 다른 정찰 · 리뷰 조합",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI · Moonshot AI · Anthropic · Cursor",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we learned to trust our AI code reviewer at DoorDash",
+            "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+            "publisher": "DoorDash Engineering",
+            "date": "2026-07-06",
+            "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+          }
+        ]
+      },
+      {
+        "name": "Ask(모델 비공개)",
+        "role": "고객이 식당을 찾고 장바구니를 꾸리게 돕는 AI 비서",
+        "origin": "모델 이름과 제공사를 밝히지 않았다. 사내에서 토큰을 가장 효율적인 모델로 보내는 라우터를 만들었다고 적는다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DoorDash Releases Second Quarter 2026 Financial Results",
+            "url": "https://ir.doordash.com/news/news-details/2026/DoorDash-Releases-Second-Quarter-2026-Financial-Results/default.aspx",
+            "publisher": "DoorDash IR",
+            "date": "2026-08-05",
+            "summary": "2026년 2분기 매출 45억 달러(+36%), 조정 EBITDA 9억 1,400만 달러(+40%), 주문 9억 7,000만 건(+27%), 마켓플레이스 총거래액 331억 달러(+36%). Deliveroo 인수분을 빼면 매출 +24%·총거래액 +23%."
+          }
+        ]
+      },
+      {
+        "name": "추천 · 배차 등 수백 개의 ML 모델(이름 비공개)",
+        "role": "운영 ML 추론(Triton 서빙)",
+        "origin": "사내 학습 · 서빙으로 보인다 — 이번에 원문을 다시 열지 못했다",
+        "kind": "own",
+        "provider": "DoorDash",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Triton Auto Tuner: Finding the Right Triton Configuration for Hundreds of Models",
+            "url": "https://careersatdoordash.com/blog/triton-auto-tuner-finding-the-right-triton-configuration-for-hundreds-of-models/",
+            "publisher": "DoorDash Engineering",
+            "date": "2026-09-21",
+            "summary": "검색·랭킹·배차·사기·광고의 PyTorch 모델을 NVIDIA Triton 으로 CPU 서빙하는데, 모델마다 CPU 아키텍처·파드 크기·Triton 인스턴스 수·OpenMP 스레드 수·동시성을 골라야 한다. 한 모델은 같은 32 vCPU 파드에서 설정만 바꿔 68 QPS 또는 863 QPS 였고 튜닝 뒤 p99 126ms→14ms, CPU 67%→16%. 264개 모델 분석에서 단일 인스턴스는 219개 중 44개가 가장 큰 티어에서 4 vCPU 처리량의 절반 이하로 떨어졌고 vCPU 당 인스턴스 하나는 206개 중 0개. 인스턴스 수 x 스레드 수 ≈ vCPU 를 한 결정으로 다룬다. 평균 QPS 향상 4 vCPU 1.75배 ~ 32 vCPU 6.78배. 오케스트레이션(AutoTuneFlow)·측정(공유 벤치마크 풀)·선택(지연·CPU 한도 탈락 후 프로덕션 QPS 와 결합해 배포 오버라이드 생성) 세 층. 풀은 amd64·arm64 에 21개 그룹 x 12슬롯 = 252 슬롯, S3 락으로 조정. 후보마다 파드 재시작 없이 Triton 명시적 모델 제어 API 로 로드·언로드. perf_analyzer 로 localhost gRPC 부하, cgroup CPU 로 HPA 와 같은 신호를 잰다. 4 vCPU 가 71.8% 로 가장 많이 뽑혔지만 28.2% 는 더 큰 티어가 이겼다. CPU 비례 HPA 예측이 한 시험에서 1.5배 과대추정 — 큐 압력 신호를 합치는 쪽으로 옮기는 중. 결과는 측정·설정·비용과 함께 저장되고 플랫폼 이전과 연속 학습에도 쓰인다. GPU 편은 후속."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트 자체보다 에이전트가 일할 환경(샌드박스 · 권한 · 도구 · 사내 맥락)을 먼저 만든다",
+      "작업은 YAML 플레이북 하나에 입력 · 도구 · 권한 · 검증 · 기대 출력을 묶고, 판단이 필요 없는 단계는 일반 코드로 둔다",
+      "처음에는 자주 일어나고 재기 쉬운 코드 리뷰 하나로 시작해 품질 · 지연 · 비용을 맞춘다",
+      "리뷰어는 수락률이 아니라 지난 PR 을 다시 돌린 벤치마크로 재고, 모델 조합마다 PR 당 비용을 같이 적는다",
+      "에이전트 실행은 공개 스레드에 보여 팀이 서로 맡기는 습관을 만든다"
+    ],
+    "money": {
+      "unit": "주문 수수료 · 구독 · 광고 — AI 는 따로 값을 받지 않는다",
+      "price": [
+        {
+          "text": "고객에게 받는 것은 주문마다의 수수료다. 2026년 2분기 마켓플레이스 거래액 331억 달러, 매출 45억 달러, 순매출 마진 13.5%. AI 비서 Ask 의 별도 요금은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DoorDash Releases Second Quarter 2026 Financial Results",
+              "url": "https://ir.doordash.com/news/news-details/2026/DoorDash-Releases-Second-Quarter-2026-Financial-Results/default.aspx",
+              "publisher": "DoorDash IR",
+              "date": "2026-08-05",
+              "summary": "2026년 2분기 매출 45억 달러(+36%), 조정 EBITDA 9억 1,400만 달러(+40%), 주문 9억 7,000만 건(+27%), 마켓플레이스 총거래액 331억 달러(+36%). Deliveroo 인수분을 빼면 매출 +24%·총거래액 +23%."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코드 리뷰 한 건의 모델 비용 — 운영 리뷰어는 PR 당 3.91달러, 단일 리뷰어는 0.65~0.75달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we learned to trust our AI code reviewer at DoorDash",
+              "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-07-06",
+              "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+            }
+          ]
+        },
+        {
+          "text": "샌드박스(마이크로VM) 연산 — 한 달 13만 건, 주당 자동 코드 리뷰 2만 5천 건",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            }
+          ]
+        },
+        {
+          "text": "Ask 의 추론 비용 — 사내 라우터로 필요한 지능에 맞는 모델로 보낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DoorDash Releases Second Quarter 2026 Financial Results",
+              "url": "https://ir.doordash.com/news/news-details/2026/DoorDash-Releases-Second-Quarter-2026-Financial-Results/default.aspx",
+              "publisher": "DoorDash IR",
+              "date": "2026-08-05",
+              "summary": "2026년 2분기 매출 45억 달러(+36%), 조정 EBITDA 9억 1,400만 달러(+40%), 주문 9억 7,000만 건(+27%), 마켓플레이스 총거래액 331억 달러(+36%). Deliveroo 인수분을 빼면 매출 +24%·총거래액 +23%."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 손님 쪽 장바구니 · 가게 쪽 광고 수익화를 돕는 기능이라 값은 주문 수수료와 광고에서 회수한다. 사내 쪽은 엔지니어 시간이 남는 몫이다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "주당 자동 코드 리뷰 2만 5천 건에 운영 리뷰어 단가 3.91달러를 곱하면 주당 약 9만 8천 달러다. 모든 리뷰가 그 구성으로 도는지는 공개되지 않아 상한 추정이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            },
+            {
+              "title": "How we learned to trust our AI code reviewer at DoorDash",
+              "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-07-06",
+              "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+            }
+          ]
+        },
+        {
+          "text": "같은 벤치마크에서 운영 리뷰어(3.91달러)는 단일 GPT 5.5 리뷰어(0.75달러)의 약 5.2배 값에 진짜 지적을 약 3.1배(504 ÷ 164) 찾았다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we learned to trust our AI code reviewer at DoorDash",
+              "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-07-06",
+              "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사내 에이전트는 작업당 비용을 PR 한 건 단위로 적어 두고 모델 조합을 바꿀 때 그 숫자로 고른다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "좁게 시작(코드 리뷰) → 지난 PR 을 다시 돌려 벤치마크로 재고 → 모델 조합을 비용과 함께 고르고 → 플레이북으로 CI 분류 · 당직 · 정비로 넓히고 → 공개 스레드로 팀에 퍼뜨린다",
+      "kind": "앱 회사(사내 에이전트 플랫폼)",
+      "steps": [
+        {
+          "name": "좁게 시작",
+          "what": "자주 일어나고 재기 쉬운 자동 코드 리뷰부터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            }
+          ]
+        },
+        {
+          "name": "벤치마크",
+          "what": "DashBench 가 지난 PR 105건을 다시 돌려 진짜 지적 · 놓친 것을 센다",
+          "gate": "가중 정밀도 · 재현율 · PR 당 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we learned to trust our AI code reviewer at DoorDash",
+              "url": "https://careersatdoordash.com/blog/how-we-learned-to-trust-our-ai-code-reviewer-at-doordash/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-07-06",
+              "summary": "사내 코드 리뷰 에이전트를 재는 벤치마크 DashBench 의 기록. 지난 PR 105건을 다시 돌려 사람이 손댈 만한 진짜 지적을 세고, 수락률 하나로는 놓친 버그를 못 센다고 적는다. 운영 리뷰어는 정찰 모델(Claude Sonnet 4.6)이 수상한 곳을 짚고 심층 리뷰 모델(Claude Opus 4.8)이 확인하는 2단 구조이고, 진짜 지적 504건 · 가중 재현율 53.6% · PR 당 3.91달러였다. 같은 틀에서 Kimi K2.6 + Claude Fable 5 조합이 재현율이 가장 높았고, 한 번에 보는 단일 리뷰어는 PR 당 0.65~0.75달러로 훨씬 쌌다."
+            }
+          ]
+        },
+        {
+          "name": "플레이북으로 넓히기",
+          "what": "CI 분류 · 당직 · 정비 · 티켓 개발로 확장, 300개 넘는 플레이북",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            }
+          ]
+        },
+        {
+          "name": "권한 통제",
+          "what": "플레이북마다 필요한 도구만 게이트웨이에서 허가하고 모든 행동을 기록",
+          "gate": "선언된 권한",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            }
+          ]
+        },
+        {
+          "name": "퍼뜨리기",
+          "what": "공개 스레드 · 워크숍 · 해커톤",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Delegating Engineering Work To Cloud-Based Agents",
+              "url": "https://careersatdoordash.com/blog/delegating-engineering-work-to-cloud-based-agents/",
+              "publisher": "DoorDash Engineering",
+              "date": "2026-08-11",
+              "summary": "사내 에이전트 플랫폼 Flux. 2026년 한 달에 13만 건을 자동화했고 주당 코드 리뷰 2.5만 건, 플레이북 300개 이상, 호출 1만 건 이상. Firecracker microVM 샌드박스와 MCP 게이트웨이, 플레이북, 호출 표면 네 가지가 뼈대다."
+            }
+          ]
+        }
+      ],
+      "people": "엔지니어가 플레이북을 정의하고 결과를 리뷰한다. 에이전트는 무인으로 병렬 실행한다.",
+      "cadence": "주당 플레이북 호출 1만 건 넘게, 한 달 작업 13만 건(2026)"
+    }
+  },
+  "signature": {
+    "name": "모델 서빙 설정을 재서 고르는 Triton Auto Tuner",
+    "what": "검색 · 랭킹 · 배차 · 사기 · 광고 모델이 모두 Triton CPU 서빙 위에 있는데, 같은 모델이 설정만으로 처리량이 12배 갈렸다. 모델마다 티어 × 인스턴스 × 스레드 조합을 공유 벤치마크 풀에서 병렬로 재고, 지연 목표를 지키는 가장 싼 설정을 배포 값으로 낸다. 주문 · 광고 매출을 만드는 모델들을 같은 품질로 더 싸게 돌리므로 돈에 가장 가까이 닿는다.",
+    "domain": "모델 서빙 설정을 짐작하지 않고 잰다",
+    "proof": [
+      {
+        "text": "한 모델이 같은 32 vCPU 파드에서 설정만 바꿔 **68 QPS ↔ 863 QPS**, 튜닝 뒤 p99 **126ms → 14ms**, CPU **67% → 16%**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Triton Auto Tuner: Finding the Right Triton Configuration for Hundreds of Models",
+            "url": "https://careersatdoordash.com/blog/triton-auto-tuner-finding-the-right-triton-configuration-for-hundreds-of-models/",
+            "publisher": "DoorDash Engineering",
+            "date": "2026-09-21",
+            "summary": "검색·랭킹·배차·사기·광고의 PyTorch 모델을 NVIDIA Triton 으로 CPU 서빙하는데, 모델마다 CPU 아키텍처·파드 크기·Triton 인스턴스 수·OpenMP 스레드 수·동시성을 골라야 한다. 한 모델은 같은 32 vCPU 파드에서 설정만 바꿔 68 QPS 또는 863 QPS 였고 튜닝 뒤 p99 126ms→14ms, CPU 67%→16%. 264개 모델 분석에서 단일 인스턴스는 219개 중 44개가 가장 큰 티어에서 4 vCPU 처리량의 절반 이하로 떨어졌고 vCPU 당 인스턴스 하나는 206개 중 0개. 인스턴스 수 x 스레드 수 ≈ vCPU 를 한 결정으로 다룬다. 평균 QPS 향상 4 vCPU 1.75배 ~ 32 vCPU 6.78배. 오케스트레이션(AutoTuneFlow)·측정(공유 벤치마크 풀)·선택(지연·CPU 한도 탈락 후 프로덕션 QPS 와 결합해 배포 오버라이드 생성) 세 층. 풀은 amd64·arm64 에 21개 그룹 x 12슬롯 = 252 슬롯, S3 락으로 조정. 후보마다 파드 재시작 없이 Triton 명시적 모델 제어 API 로 로드·언로드. perf_analyzer 로 localhost gRPC 부하, cgroup CPU 로 HPA 와 같은 신호를 잰다. 4 vCPU 가 71.8% 로 가장 많이 뽑혔지만 28.2% 는 더 큰 티어가 이겼다. CPU 비례 HPA 예측이 한 시험에서 1.5배 과대추정 — 큐 압력 신호를 합치는 쪽으로 옮기는 중. 결과는 측정·설정·비용과 함께 저장되고 플랫폼 이전과 연속 학습에도 쓰인다. GPU 편은 후속."
+          }
+        ]
+      },
+      {
+        "text": "평균 QPS 향상 4 vCPU **1.75배** ~ 32 vCPU **6.78배**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Triton Auto Tuner: Finding the Right Triton Configuration for Hundreds of Models",
+            "url": "https://careersatdoordash.com/blog/triton-auto-tuner-finding-the-right-triton-configuration-for-hundreds-of-models/",
+            "publisher": "DoorDash Engineering",
+            "date": "2026-09-21",
+            "summary": "검색·랭킹·배차·사기·광고의 PyTorch 모델을 NVIDIA Triton 으로 CPU 서빙하는데, 모델마다 CPU 아키텍처·파드 크기·Triton 인스턴스 수·OpenMP 스레드 수·동시성을 골라야 한다. 한 모델은 같은 32 vCPU 파드에서 설정만 바꿔 68 QPS 또는 863 QPS 였고 튜닝 뒤 p99 126ms→14ms, CPU 67%→16%. 264개 모델 분석에서 단일 인스턴스는 219개 중 44개가 가장 큰 티어에서 4 vCPU 처리량의 절반 이하로 떨어졌고 vCPU 당 인스턴스 하나는 206개 중 0개. 인스턴스 수 x 스레드 수 ≈ vCPU 를 한 결정으로 다룬다. 평균 QPS 향상 4 vCPU 1.75배 ~ 32 vCPU 6.78배. 오케스트레이션(AutoTuneFlow)·측정(공유 벤치마크 풀)·선택(지연·CPU 한도 탈락 후 프로덕션 QPS 와 결합해 배포 오버라이드 생성) 세 층. 풀은 amd64·arm64 에 21개 그룹 x 12슬롯 = 252 슬롯, S3 락으로 조정. 후보마다 파드 재시작 없이 Triton 명시적 모델 제어 API 로 로드·언로드. perf_analyzer 로 localhost gRPC 부하, cgroup CPU 로 HPA 와 같은 신호를 잰다. 4 vCPU 가 71.8% 로 가장 많이 뽑혔지만 28.2% 는 더 큰 티어가 이겼다. CPU 비례 HPA 예측이 한 시험에서 1.5배 과대추정 — 큐 압력 신호를 합치는 쪽으로 옮기는 중. 결과는 측정·설정·비용과 함께 저장되고 플랫폼 이전과 연속 학습에도 쓰인다. GPU 편은 후속."
+          }
+        ]
+      },
+      {
+        "text": "그래서 서빙 비용을 **얼마** 줄였는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "인스턴스 수 × 스레드 수 ≈ vCPU 를 한 결정으로",
+        "detail": "따로 고르면 과할당 · 과소할당이 생긴다 (Triton · OpenMP)",
+        "domain": "모델 서빙 설정을 짐작하지 않고 잰다"
+      },
+      {
+        "name": "공유 벤치마크 풀 + S3 락",
+        "detail": "21그룹 × 12슬롯을 여러 모델이 겹치지 않게 나눠 쓴다",
+        "domain": "모델 서빙 설정을 짐작하지 않고 잰다"
+      },
+      {
+        "name": "재시작 없이 모델 로드 · 언로드",
+        "detail": "Triton 명시적 모델 제어 API + perf_analyzer 로 후보를 빠르게 잰다",
+        "domain": "모델 서빙 설정을 짐작하지 않고 잰다"
+      },
+      {
+        "name": "프로덕션 QPS 와 결합해 가장 싼 설정 선택",
+        "detail": "지연 · CPU 한도에서 떨어진 후보를 빼고 배포 오버라이드를 낸다",
+        "domain": "모델 서빙 설정을 짐작하지 않고 잰다"
+      }
+    ],
+    "point": "모델을 바꾸지 않고 **올리는 방식만 재서** 같은 파드에서 처리량을 몇 배로 늘렸다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "모놀리스를 쪼개되 코드가 아니라 기능을 옮긴다",
+      "problem": "Django 모놀리스에서 연쇄 장애 · 잦은 핫픽스, 2018년 신뢰성 위기로 코드 프리즈",
+      "solution": "Kotlin · gRPC 로 기능 단위 추출",
+      "change": "한 곳의 장애가 전체 주문을 멈추지 않는다",
+      "revenue": "주문이 끊기지 않아 수수료가 지켜진다",
+      "stream": "주문 수수료 (마켓플레이스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트에게 노트북 대신 통제된 환경을 준다",
+      "problem": "노트북의 에이전트는 꺼지고, 권한이 넓고, 무엇을 했는지 안 보인다",
+      "solution": "Firecracker microVM 샌드박스 + 플레이북 YAML",
+      "change": "엔지니어링 작업 자동화 · 리뷰 규모 확대",
+      "revenue": "개발 비용 절감 · 출시 속도 (수익 직결 아님)",
+      "stream": "구독·광고·기업 (DashPass 등)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "주문과 배차를 실시간으로 흘린다",
+      "problem": "서비스 · 기기마다 이벤트를 따로 보내 채택이 느리고 파이프라인이 종류마다 생긴다",
+      "solution": "Kafka REST Proxy + Flink 로 이벤트 하나당 파이프라인",
+      "change": "하루 수천억 이벤트를 99.99% 전달",
+      "revenue": "실시간 배차 · 광고 측정의 바탕",
+      "stream": "주문 수수료 (마켓플레이스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "모델 서빙 설정을 짐작하지 않고 잰다",
+      "problem": "같은 모델이 설정만으로 처리량이 12배 갈려 CPU 를 낭비한다",
+      "solution": "Triton Auto Tuner 로 모델마다 재서 가장 싼 설정 배포",
+      "change": "p99 126ms → 14ms · CPU 67% → 16% (한 모델 예)",
+      "revenue": "랭킹 · 광고 모델 서빙 비용 ↓",
+      "stream": "구독·광고·기업 (DashPass 등)",
+      "confidence": "inferred"
     }
   ]
 }

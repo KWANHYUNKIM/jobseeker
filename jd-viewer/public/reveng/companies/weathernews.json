@@ -6,7 +6,7 @@
   "category": "기타",
   "status": "in_progress",
   "hold_reason": "수익원 '방송(라디오·TV 기상 프로그램 제작)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 18편 / Zenn 검색 API '番組 ウェザーニューズ'·'放送 気象'·'weathernews' — 플랫폼 엔지니어링·수요 예측 소개·행사 글뿐). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 방송 제작 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "weathernews.com",
   "one_liner": "기상 정보 회사 웨더뉴스 — 소매·메이커의 반년 앞 일별 수요 예측은 GPU 인스턴스를 AWS Batch 로 그때만 띄워 추론하고, 개인 앱의 '마이 솔루션' 은 AND/OR 4단 조건 10만 오더를 10분마다 결정 트리의 단락 평가로 판정한다",
   "business_model": "기상 정보를 **업계별 서비스**로 판다 — 바다·하늘(항해·항공·드론), 육상(도로·철도·운송·지자체·이벤트·시설), 환경(에너지·소매·댐·농업), 기후 리스크, 스포츠. 곁에 개인용 **모바일·인터넷**(세계 최대 모바일 기상 정보 사이트, 유료판 웨더뉴스 Pro)과 **방송**(라디오·TV 기상 프로그램 제작)이 있다. 연결 매출 244억 7,900만 엔(2026년 5월 결산). 사업별 비중은 이번에 확인하지 않았다(IR 자료에 있다).",
@@ -114,7 +114,52 @@
       ],
       "features": [
         "batch-gpu-demand-inference"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/weathernews/long-forecast-inference-flow.webp",
+          "caption": "**추론 흐름** — Step Functions 가 설정 · 실적 · 기상 · 특징량 Lambda 를 차례로 돌리고 마지막 Execute 만 Batch GPU 잡으로 보낸다",
+          "source": {
+            "title": "AWS Batch × GPU で実現する長期需要予測推論基盤",
+            "url": "https://zenn.dev/weathernews/articles/c40be230faccbf",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-17",
+            "summary": "소매 · 메이커용 반년 앞 일별 수요 예측의 추론 단계만 AWS Batch GPU 로 돌린다 — Step Functions 가 전처리 Lambda 와 Batch 잡을 잇는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 판매 데이터(예: 캐글 소매 데이터) + 기상청 과거 관측을 날짜로 붙인 학습 표",
+          "AutoGluon TimeSeries 로 점포 · 상품별 일 단위 예측(중앙값 + 상위 분위점)",
+          "전처리는 서버리스 함수, 추론만 GPU 잡으로 — 잡이 없으면 0대",
+          "이벤트 달력을 넣어 그날은 상위 분위점을 쓰는 규칙",
+          "고객별 결과를 CSV · 대시보드로 내보내기"
+        ],
+        "needs": [
+          "Python",
+          "AutoGluon",
+          "AWS Step Functions · Lambda · Batch (또는 GCP Workflows · Cloud Run Jobs)",
+          "S3 · Parquet",
+          "기상청 API허브"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "케이웨더가 '날씨 AI팩토리'와 AI 기상예보 10종, AI 에이전트용 기상데이터 마켓플레이스를 내놓았고, 롯데마트는 AI 수요예측 센터를 돌린다. 기상과 판매 실적을 묶어 반년 수요를 예측해 주는 국내 서비스는 확인하지 못했다(조선비즈는 한국의 날씨 사업을 아직 걸음마로 평가).",
+          "examples": [
+            "케이웨더",
+            "롯데마트"
+          ]
+        },
+        "decide": [
+          "예측 기간을 반년으로 할지 — 처음엔 2~4주로",
+          "어느 분위점을 이벤트 날에 쓸지",
+          "GPU 가 정말 필요한지 — 작은 규모는 CPU 로 충분할 수 있다",
+          "고객 실적 데이터를 받는 형식"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "수십만 개의 사용자 기상 조건을 10분마다 판정한다",
@@ -138,7 +183,85 @@
       ],
       "features": [
         "my-solution-decision-tree"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/weathernews/my-solution-setting.webp",
+          "caption": "**마이 솔루션 설정 화면** — 강수량 · 풍속 같은 조건을 AND / OR 로 묶고 알림 요일을 고른다",
+          "source": {
+            "title": "複雑な条件を持つ\"マイソリューション\"を決定木で高速判定する",
+            "url": "https://zenn.dev/weathernews/articles/dc7de23c12665e",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-10",
+            "summary": "웨더뉴스 Pro '마이 솔루션'의 사용자 AND/OR 기상 조건을 결정 트리 데이터로 두고 단락 평가 · 병렬화로 10분마다 판정한다."
+          }
+        },
+        {
+          "src": "/reveng/img/weathernews/my-solution-push.jpg",
+          "caption": "**조건이 맞으면 오는 푸시** — 사용자가 짠 조건이 맞은 순간 잠금 화면에 알림이 뜬다",
+          "source": {
+            "title": "複雑な条件を持つ\"マイソリューション\"を決定木で高速判定する",
+            "url": "https://zenn.dev/weathernews/articles/dc7de23c12665e",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-10",
+            "summary": "웨더뉴스 Pro '마이 솔루션'의 사용자 AND/OR 기상 조건을 결정 트리 데이터로 두고 단락 평가 · 병렬화로 10분마다 판정한다."
+          }
+        },
+        {
+          "src": "/reveng/img/weathernews/decision-tree.webp",
+          "caption": "**결정 트리로 펼친 조건** — 풍속 · 날씨 · 기온 · 습도를 차례로 물어 알림 여부를 정한다",
+          "source": {
+            "title": "複雑な条件を持つ\"マイソリューション\"を決定木で高速判定する",
+            "url": "https://zenn.dev/weathernews/articles/dc7de23c12665e",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-10",
+            "summary": "웨더뉴스 Pro '마이 솔루션'의 사용자 AND/OR 기상 조건을 결정 트리 데이터로 두고 단락 평가 · 병렬화로 10분마다 판정한다."
+          }
+        },
+        {
+          "src": "/reveng/img/weathernews/and-short-circuit.webp",
+          "caption": "**AND 단락 평가** — 첫 자식이 false 면 나머지를 평가하지 않고 끝낸다. 무거운 jq 시계열 주사를 건너뛰는 열쇠",
+          "source": {
+            "title": "複雑な条件を持つ\"マイソリューション\"を決定木で高速判定する",
+            "url": "https://zenn.dev/weathernews/articles/dc7de23c12665e",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-10",
+            "summary": "웨더뉴스 Pro '마이 솔루션'의 사용자 AND/OR 기상 조건을 결정 트리 데이터로 두고 단락 평가 · 병렬화로 10분마다 판정한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "조건을 JSON 트리(AND / OR / 잎 노드)로 저장하는 설정 API",
+          "잎 노드: 예보 시계열에서 \"강수량 ≥ 10mm\" 같은 비교 하나",
+          "재귀 평가 + 단락 평가(AND 는 첫 false, OR 는 첫 true 에서 멈춤)",
+          "10분마다 전체 조건을 병렬 평가하는 작업자",
+          "맞으면 푸시(FCM) — 같은 조건은 일정 시간 다시 보내지 않기"
+        ],
+        "needs": [
+          "Go",
+          "기상청 단기예보 API",
+          "Redis 또는 PostgreSQL",
+          "Firebase Cloud Messaging"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "기상청 '날씨알리미' 앱이 위험기상 알림을 주고, 농업e지·제주디에이는 농가별 기상재해 위험을 알린다. 사용자가 AND/OR 조건 트리를 직접 짜서 10분마다 판정받는 서비스는 아니다.",
+          "examples": [
+            "기상청 날씨알리미",
+            "농업e지",
+            "제주디에이"
+          ]
+        },
+        "decide": [
+          "중첩 깊이 상한(원문은 4단계)",
+          "같은 알림을 다시 보내지 않는 간격",
+          "잎 노드에 jq 를 쓸지 직접 비교 함수로 할지",
+          "예보가 바뀌었을 때만 평가할지 늘 평가할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -730,6 +853,306 @@
       "publisher": "Weathernews Tech Blog (Zenn)",
       "date": "2026-07-10",
       "summary": "모바일·인터넷 사업부. **웨더뉴스 Pro** 의 새 기능 '마이 솔루션' — 사용자가 기상 조건을 자유롭게 설정하고(AND/OR 를 4단계까지 중첩) 조건이 맞으면 푸시 알림을 받는다(통근·아웃도어·건강·미용). **10만 오더의 사용자 설정을 10분마다** 판정해야 한다(예보가 몇 분마다 갱신) — 한 번의 판정은 몇 분 안에. 결정 트리 · 단락 평가 · 계산량 분석 · 재귀 트리 평가 · Leaf 노드는 jq 쿼리 · 사용자 조건을 안전하게 다루고 사양 변경에 대비한 데이터 구조 · 무거운 처리를 건너뛰고 안전하게 병렬화."
+    },
+    {
+      "title": "気象 x AI 需要予測 - ウェザーニューズ 360 Insight",
+      "url": "https://zenn.dev/weathernews/articles/8a5ede71cde812",
+      "publisher": "株式会社ウェザーニューズ (Zenn)",
+      "date": "2025-12-18",
+      "summary": "고객이 자기 비즈니스 데이터와 기상 데이터의 상관을 쉽게 분석하는 \"웨더뉴스 360 Insight\"를 무료 공개했다. 프런트는 Vue + Nuxt, 백엔드는 Step Functions 와 Lambda · Fargate 서버리스. 업로드된 데이터와 사내 DWH 의 기상 데이터로 모델을 학습하는 흐름이 하나의 큰 Step Functions 다. 개발에는 설계에 Gemini Pro(당시 2.5), 구현에 GitHub Copilot 을 거쳐 Claude Sonnet 을 주로 쓰고 Chrome DevTools MCP 로 속도를 냈다."
+    },
+    {
+      "title": "AI と並走する 3 日間 ― ウェザーニューズ 12 チーム 60 名で AI-DLC を試した話",
+      "url": "https://zenn.dev/weathernews/articles/500c59021cb4bc",
+      "publisher": "株式会社ウェザーニューズ (Zenn)",
+      "date": "2026-04-28",
+      "summary": "사내 12팀 약 60명이 AWS 가 제안한 AI-DLC(생성 AI 를 개발 주체로 두고 사람은 중요한 의사 결정에 집중) 워크숍을 3일 열었다. 개발 · 영업 · 운영 혼성 팀이 Inception(요건 · 사용자 스토리를 AI 와 대화로 정함) → Construction(스토리를 작은 단위로 나눠 AI 가 차례로 구현, 사람은 검토와 범위 · 우선순위 결정)을 Kiro 로 돌렸다. 거의 모든 팀이 마지막 날까지 실용 수준 시제품에 닿았지만 사람 쪽 합의 · 검토 속도와 AI 에 정보를 주는 방식이 새 병목으로 드러났다."
+    },
+    {
+      "title": "AWS Summit Japan 2026 登壇レポート - AI Agentが変える業務と顧客体験",
+      "url": "https://zenn.dev/weathernews/articles/3045a85958a6c1",
+      "publisher": "株式会社ウェザーニューズ (Zenn)",
+      "date": "2026-07-16",
+      "summary": "해운 서비스 SeaNavigator 에 넣은 AI 에이전트 발표. 에이전트는 AWS Lambda 위에서 돌고 추론은 Amazon Bedrock, 분석 DB 는 Aurora PostgreSQL, 대화 이력과 사용자 특성은 Bedrock AgentCore Memory. Text2SQL 이 다루기 쉽게 흩어진 데이터를 한 DB 의 스타 스키마로 모았다. 선종(탱커는 환경 규제, 컨테이너선은 정시성)에 따라 답을 바꾸도록 장기 기억에 사용자 특성을 쌓는다. Langfuse 의 대화 로그 · 평가 점수와 현장의 오답 지적을 같은 개선 백로그에 모으고, 전문 지식을 가진 운영자가 직접 프롬프트를 고쳐 수정 시간이 줄었다. 모델 선택보다 업무 데이터 · 운영과의 연결이 더 효과가 크다고 말한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "기상 × 실적으로 반년 앞 수요를 일 단위로 예측하는 추론 기반 (AWS Batch GPU)",
+    "what": "소매 점포의 내점객 · 판매량, 메이커의 생산량을 약 6개월 앞까지 날마다 예측해 발주 · 제조 라인 조정에 쓰게 한다. 업계별 기상 서비스(B2B)는 기상을 고객의 업무 결정으로 바꿔 줄 때 팔리므로, 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "기상과 실적으로 소매·제조의 반년 수요를 예측한다",
+    "proof": [
+      {
+        "text": "예측이 발주 · 제조에 쓰인다는 구성은 회사 글이 직접 설명한다 — 소매 사업자의 발주 지원과 메이커의 제조 라인 조정",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AWS Batch × GPU で実現する長期需要予測推論基盤",
+            "url": "https://zenn.dev/weathernews/articles/c40be230faccbf",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-17",
+            "summary": "소매 · 메이커용 반년 앞 일별 수요 예측의 추론 단계만 AWS Batch GPU 로 돌린다 — Step Functions 가 전처리 Lambda 와 Batch 잡을 잇는다."
+          }
+        ]
+      },
+      {
+        "text": "예측으로 고객의 매출 · 폐기가 **얼마나** 바뀌었는지, 이 서비스의 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "가벼운 전처리는 Lambda, 추론만 GPU",
+        "detail": "Lambda 15분 제한 · Fargate GPU 미지원을 피해 마지막 단계만 Batch 로 (Step Functions · batch:submitJob.sync)",
+        "domain": "기상과 실적으로 소매·제조의 반년 수요를 예측한다"
+      },
+      {
+        "name": "잡이 없으면 인스턴스 0대",
+        "detail": "GPU 인스턴스를 온디맨드로 띄우고 가장 싼 유형부터 잡는다 — 유휴 비용 없음",
+        "domain": "기상과 실적으로 소매·제조의 반년 수요를 예측한다"
+      },
+      {
+        "name": "AutoGluon TimeSeries 로 분위점 예측",
+        "detail": "이벤트가 있는 날에는 상위 분위점을 쓴다 — 평소와 다른 수요를 놓치지 않게",
+        "domain": "기상과 실적으로 소매·제조의 반년 수요를 예측한다"
+      },
+      {
+        "name": "회사 표준(ARM)을 깨는 결정을 문서로 남긴다",
+        "detail": "GPU 때문에 x86 를 쓴 이유를 적어 둔다"
+      }
+    ],
+    "point": "예측 모델보다 **돌리는 방식**이 핵심이다 — 반년치 예측을 싸게 · 정해진 시간 안에 끝내야 서비스로 팔린다."
+  },
+  "money_chain": [
+    {
+      "domain": "기상과 실적으로 소매·제조의 반년 수요를 예측한다",
+      "problem": "점포 · 공장이 반년 앞 수요를 몰라 발주 · 생산을 감으로 정한다",
+      "solution": "기상 예측 + 고객 실적으로 일별 수요를 예측하고 추론만 GPU 로 짧게 돌린다",
+      "change": "고객의 발주 · 생산 계획에 예측이 들어간다",
+      "revenue": "업계별 서비스 계약 유지 · 확대",
+      "stream": "업계별 기상 서비스(B2B)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "수십만 개의 사용자 기상 조건을 10분마다 판정한다",
+      "problem": "사용자마다 다른 기상 조건을 10분마다 다 평가하면 주기 안에 못 끝난다",
+      "solution": "조건을 결정 트리로 두고 단락 평가 · goroutine 병렬 평가",
+      "change": "조건이 맞는 순간 푸시가 늦지 않게 간다",
+      "revenue": "유료판 웨더뉴스 Pro 구독 유지",
+      "stream": "모바일·인터넷(개인)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "수요 예측은 오픈 프레임워크 AutoGluon(시계열 기반 모델 Chronos2 포함)을 자기 기상 · 고객 데이터로 학습해 GPU 로 돌리고, 해운 AI 에이전트는 Amazon Bedrock 의 남의 모델을 빌려 쓴다 — 혼합형이다.",
+    "agent": {
+      "type": "해운 운항 판단 AI 에이전트(SeaNavigator) + 장기 수요 예측 파이프라인",
+      "loop": "에이전트: 질문 → Lambda 위 에이전트 → Bedrock 추론 → Text2SQL 로 Aurora 스타 스키마 조회 → AgentCore Memory 의 사용자 특성 반영 → 답. 예측: 설정 → 실적 · 기상 추출 → 특징량 → AWS Batch GPU 추론",
+      "harness": "자체(AWS Lambda · Step Functions · Bedrock AgentCore, 프롬프트는 Langfuse 관리)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AWS Summit Japan 2026 登壇レポート - AI Agentが変える業務と顧客体験",
+          "url": "https://zenn.dev/weathernews/articles/3045a85958a6c1",
+          "publisher": "株式会社ウェザーニューズ (Zenn)",
+          "date": "2026-07-16",
+          "summary": "해운 서비스 SeaNavigator 에 넣은 AI 에이전트 발표. 에이전트는 AWS Lambda 위에서 돌고 추론은 Amazon Bedrock, 분석 DB 는 Aurora PostgreSQL, 대화 이력과 사용자 특성은 Bedrock AgentCore Memory. Text2SQL 이 다루기 쉽게 흩어진 데이터를 한 DB 의 스타 스키마로 모았다. 선종(탱커는 환경 규제, 컨테이너선은 정시성)에 따라 답을 바꾸도록 장기 기억에 사용자 특성을 쌓는다. Langfuse 의 대화 로그 · 평가 점수와 현장의 오답 지적을 같은 개선 백로그에 모으고, 전문 지식을 가진 운영자가 직접 프롬프트를 고쳐 수정 시간이 줄었다. 모델 선택보다 업무 데이터 · 운영과의 연결이 더 효과가 크다고 말한다."
+        },
+        {
+          "title": "AWS Batch × GPU で実現する長期需要予測推論基盤",
+          "url": "https://zenn.dev/weathernews/articles/c40be230faccbf",
+          "publisher": "Weathernews Tech Blog (Zenn)",
+          "date": "2026-07-17",
+          "summary": "육상 기상 사업부. 소매 사업자의 발주 지원에 더해 메이커의 제조 라인 조정 지원에도 쓰이게 **장기 수요를 고정밀로 예측**할 필요 — 소매·메이커를 대상으로 점포별 내점객 수·상품 판매 수·생산량을 **약 6개월 앞까지 일 단위**로 예측(입력: 고객 실적·고객 캘린더(세일·이벤트·특이일)·기상 등). 추론 파이프라인의 마지막 단계 — GPU 인스턴스를 **AWS Batch 로 온디맨드 기동**해 AutoGluon TimeSeries 추론, 이벤트 × 분위점 매핑, Step Functions 와 Batch Parameters 로 연계, 출력처·CI/CD. 사내에서 드문 구성이며 구성 선정 배경 절이 있다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "AutoGluon TimeSeries 앙상블(Chronos2 포함)",
+        "role": "약 6개월 앞 일별 수요 예측",
+        "origin": "오픈 프레임워크 · 오픈 기반 모델을 자사 기상 장기 예측 · 고객 실적 · 캘린더로 학습(학습된 모델 묶음을 S3 에 둔다)",
+        "kind": "tuned",
+        "provider": "Amazon(AutoGluon · Chronos2 오픈소스) 기반, 학습은 웨더뉴스",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AWS Batch × GPU で実現する長期需要予測推論基盤",
+            "url": "https://zenn.dev/weathernews/articles/c40be230faccbf",
+            "publisher": "Weathernews Tech Blog (Zenn)",
+            "date": "2026-07-17",
+            "summary": "육상 기상 사업부. 소매 사업자의 발주 지원에 더해 메이커의 제조 라인 조정 지원에도 쓰이게 **장기 수요를 고정밀로 예측**할 필요 — 소매·메이커를 대상으로 점포별 내점객 수·상품 판매 수·생산량을 **약 6개월 앞까지 일 단위**로 예측(입력: 고객 실적·고객 캘린더(세일·이벤트·특이일)·기상 등). 추론 파이프라인의 마지막 단계 — GPU 인스턴스를 **AWS Batch 로 온디맨드 기동**해 AutoGluon TimeSeries 추론, 이벤트 × 분위점 매핑, Step Functions 와 Batch Parameters 로 연계, 출력처·CI/CD. 사내에서 드문 구성이며 구성 선정 배경 절이 있다."
+          }
+        ]
+      },
+      {
+        "name": "Amazon Bedrock 의 모델(이름 비공개)",
+        "role": "SeaNavigator 에이전트 추론 · Text2SQL",
+        "origin": "외부 모델 — 어떤 모델인지 밝히지 않았다",
+        "kind": "external",
+        "provider": "Amazon Bedrock",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AWS Summit Japan 2026 登壇レポート - AI Agentが変える業務と顧客体験",
+            "url": "https://zenn.dev/weathernews/articles/3045a85958a6c1",
+            "publisher": "株式会社ウェザーニューズ (Zenn)",
+            "date": "2026-07-16",
+            "summary": "해운 서비스 SeaNavigator 에 넣은 AI 에이전트 발표. 에이전트는 AWS Lambda 위에서 돌고 추론은 Amazon Bedrock, 분석 DB 는 Aurora PostgreSQL, 대화 이력과 사용자 특성은 Bedrock AgentCore Memory. Text2SQL 이 다루기 쉽게 흩어진 데이터를 한 DB 의 스타 스키마로 모았다. 선종(탱커는 환경 규제, 컨테이너선은 정시성)에 따라 답을 바꾸도록 장기 기억에 사용자 특성을 쌓는다. Langfuse 의 대화 로그 · 평가 점수와 현장의 오답 지적을 같은 개선 백로그에 모으고, 전문 지식을 가진 운영자가 직접 프롬프트를 고쳐 수정 시간이 줄었다. 모델 선택보다 업무 데이터 · 운영과의 연결이 더 효과가 크다고 말한다."
+          }
+        ]
+      },
+      {
+        "name": "360 Insight 예측 모델",
+        "role": "고객 데이터와 기상의 상관 분석 · 예측",
+        "origin": "고객 업로드 데이터와 기상 데이터로 학습하는 흐름은 자체, 알고리즘은 비공개",
+        "kind": "unknown",
+        "provider": "웨더뉴스(알고리즘 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "気象 x AI 需要予測 - ウェザーニューズ 360 Insight",
+            "url": "https://zenn.dev/weathernews/articles/8a5ede71cde812",
+            "publisher": "株式会社ウェザーニューズ (Zenn)",
+            "date": "2025-12-18",
+            "summary": "고객이 자기 비즈니스 데이터와 기상 데이터의 상관을 쉽게 분석하는 \"웨더뉴스 360 Insight\"를 무료 공개했다. 프런트는 Vue + Nuxt, 백엔드는 Step Functions 와 Lambda · Fargate 서버리스. 업로드된 데이터와 사내 DWH 의 기상 데이터로 모델을 학습하는 흐름이 하나의 큰 Step Functions 다. 개발에는 설계에 Gemini Pro(당시 2.5), 구현에 GitHub Copilot 을 거쳐 Claude Sonnet 을 주로 쓰고 Chrome DevTools MCP 로 속도를 냈다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "예측은 직접 모델을 짓기보다 오픈 시계열 프레임워크를 자기 기상 데이터로 학습한다",
+      "15분 넘는 GPU 추론은 Lambda 가 아니라 AWS Batch 로 그때만 띄운다",
+      "에이전트는 모델보다 데이터를 먼저 다듬는다(한 DB 스타 스키마로 Text2SQL 을 쉽게)",
+      "대화 로그와 현장 지적을 한 백로그로 모으고 전문가가 직접 프롬프트를 고친다"
+    ],
+    "money": {
+      "unit": "업계별 B2B 기상 서비스 계약(구조 비공개) + 개인 앱 유료판",
+      "price": [
+        {
+          "text": "항해 · 항공 · 육상 · 에너지 · 소매 등 업계별로 기상 데이터와 예측(수요 예측 포함)을 제공한다. 금액 구조는 공개 자료에 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Service for Each Market",
+              "url": "https://global.weathernews.com/your-industry/",
+              "publisher": "Weathernews Inc.",
+              "date": "2026-09-26",
+              "summary": "시장별 서비스 — 바다·하늘(항해·항공·드론), 육상(도로 관리·철도·운송·지자체·이벤트·시설), 환경(에너지·**소매**·댐·농업), 기후(기후 리스크 분석), 스포츠, **Mobile/Internet**('세계 최대 모바일 기상 정보 사이트'), 방송(라디오·TV 기상 프로그램을 직접 기획·제작)."
+            }
+          ]
+        },
+        {
+          "text": "웨더뉴스 360 Insight — 고객 데이터와 기상의 상관 분석 도구를 무료로 공개했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "気象 x AI 需要予測 - ウェザーニューズ 360 Insight",
+              "url": "https://zenn.dev/weathernews/articles/8a5ede71cde812",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2025-12-18",
+              "summary": "고객이 자기 비즈니스 데이터와 기상 데이터의 상관을 쉽게 분석하는 \"웨더뉴스 360 Insight\"를 무료 공개했다. 프런트는 Vue + Nuxt, 백엔드는 Step Functions 와 Lambda · Fargate 서버리스. 업로드된 데이터와 사내 DWH 의 기상 데이터로 모델을 학습하는 흐름이 하나의 큰 Step Functions 다. 개발에는 설계에 Gemini Pro(당시 2.5), 구현에 GitHub Copilot 을 거쳐 Claude Sonnet 을 주로 쓰고 Chrome DevTools MCP 로 속도를 냈다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 인스턴스(AWS Batch 로 추론 때만 기동, GPU 1 · vCPU 4 · 메모리 14GB 잡)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AWS Batch × GPU で実現する長期需要予測推論基盤",
+              "url": "https://zenn.dev/weathernews/articles/c40be230faccbf",
+              "publisher": "Weathernews Tech Blog (Zenn)",
+              "date": "2026-07-17",
+              "summary": "육상 기상 사업부. 소매 사업자의 발주 지원에 더해 메이커의 제조 라인 조정 지원에도 쓰이게 **장기 수요를 고정밀로 예측**할 필요 — 소매·메이커를 대상으로 점포별 내점객 수·상품 판매 수·생산량을 **약 6개월 앞까지 일 단위**로 예측(입력: 고객 실적·고객 캘린더(세일·이벤트·특이일)·기상 등). 추론 파이프라인의 마지막 단계 — GPU 인스턴스를 **AWS Batch 로 온디맨드 기동**해 AutoGluon TimeSeries 추론, 이벤트 × 분위점 매핑, Step Functions 와 Batch Parameters 로 연계, 출력처·CI/CD. 사내에서 드문 구성이며 구성 선정 배경 절이 있다."
+            }
+          ]
+        },
+        {
+          "text": "Amazon Bedrock 추론 사용료(금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AWS Summit Japan 2026 登壇レポート - AI Agentが変える業務と顧客体験",
+              "url": "https://zenn.dev/weathernews/articles/3045a85958a6c1",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2026-07-16",
+              "summary": "해운 서비스 SeaNavigator 에 넣은 AI 에이전트 발표. 에이전트는 AWS Lambda 위에서 돌고 추론은 Amazon Bedrock, 분석 DB 는 Aurora PostgreSQL, 대화 이력과 사용자 특성은 Bedrock AgentCore Memory. Text2SQL 이 다루기 쉽게 흩어진 데이터를 한 DB 의 스타 스키마로 모았다. 선종(탱커는 환경 규제, 컨테이너선은 정시성)에 따라 답을 바꾸도록 장기 기억에 사용자 특성을 쌓는다. Langfuse 의 대화 로그 · 평가 점수와 현장의 오답 지적을 같은 개선 백로그에 모으고, 전문 지식을 가진 운영자가 직접 프롬프트를 고쳐 수정 시간이 줄었다. 모델 선택보다 업무 데이터 · 운영과의 연결이 더 효과가 크다고 말한다."
+            }
+          ]
+        }
+      ],
+      "margin": "예측 모델은 자기 기상 데이터로 학습하니 데이터가 곧 해자이고, GPU 를 필요할 때만 띄워 원가를 묶는다. 에이전트는 남의 모델이라 토큰 원가가 계약 값 안에 있어야 한다.",
+      "calc": [],
+      "build": [
+        "무료 분석 도구(360 Insight)로 들인 뒤 업계별 예측 계약으로 받는다"
+      ]
+    },
+    "process": {
+      "summary": "AI 와 대화로 요건을 정하고(Inception) → 작은 단위로 나눠 AI 가 구현하고 사람이 검토하고(Construction) → 출시 뒤에는 대화 로그와 현장 지적을 한 백로그로 모아 운영자가 프롬프트를 고친다",
+      "kind": "데이터 · 서비스 회사",
+      "steps": [
+        {
+          "name": "Inception",
+          "what": "요건 · 사용자 스토리를 개발 · 영업 · 운영이 AI(Kiro)와 대화로 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI と並走する 3 日間 ― ウェザーニューズ 12 チーム 60 名で AI-DLC を試した話",
+              "url": "https://zenn.dev/weathernews/articles/500c59021cb4bc",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2026-04-28",
+              "summary": "사내 12팀 약 60명이 AWS 가 제안한 AI-DLC(생성 AI 를 개발 주체로 두고 사람은 중요한 의사 결정에 집중) 워크숍을 3일 열었다. 개발 · 영업 · 운영 혼성 팀이 Inception(요건 · 사용자 스토리를 AI 와 대화로 정함) → Construction(스토리를 작은 단위로 나눠 AI 가 차례로 구현, 사람은 검토와 범위 · 우선순위 결정)을 Kiro 로 돌렸다. 거의 모든 팀이 마지막 날까지 실용 수준 시제품에 닿았지만 사람 쪽 합의 · 검토 속도와 AI 에 정보를 주는 방식이 새 병목으로 드러났다."
+            }
+          ]
+        },
+        {
+          "name": "Construction",
+          "what": "스토리를 작은 단위로 나눠 AI 가 차례로 구현",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI と並走する 3 日間 ― ウェザーニューズ 12 チーム 60 名で AI-DLC を試した話",
+              "url": "https://zenn.dev/weathernews/articles/500c59021cb4bc",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2026-04-28",
+              "summary": "사내 12팀 약 60명이 AWS 가 제안한 AI-DLC(생성 AI 를 개발 주체로 두고 사람은 중요한 의사 결정에 집중) 워크숍을 3일 열었다. 개발 · 영업 · 운영 혼성 팀이 Inception(요건 · 사용자 스토리를 AI 와 대화로 정함) → Construction(스토리를 작은 단위로 나눠 AI 가 차례로 구현, 사람은 검토와 범위 · 우선순위 결정)을 Kiro 로 돌렸다. 거의 모든 팀이 마지막 날까지 실용 수준 시제품에 닿았지만 사람 쪽 합의 · 검토 속도와 AI 에 정보를 주는 방식이 새 병목으로 드러났다."
+            }
+          ]
+        },
+        {
+          "name": "사람 검토",
+          "what": "범위 · 우선순위를 사람이 정하고 산출물을 검토",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI と並走する 3 日間 ― ウェザーニューズ 12 チーム 60 名で AI-DLC を試した話",
+              "url": "https://zenn.dev/weathernews/articles/500c59021cb4bc",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2026-04-28",
+              "summary": "사내 12팀 약 60명이 AWS 가 제안한 AI-DLC(생성 AI 를 개발 주체로 두고 사람은 중요한 의사 결정에 집중) 워크숍을 3일 열었다. 개발 · 영업 · 운영 혼성 팀이 Inception(요건 · 사용자 스토리를 AI 와 대화로 정함) → Construction(스토리를 작은 단위로 나눠 AI 가 차례로 구현, 사람은 검토와 범위 · 우선순위 결정)을 Kiro 로 돌렸다. 거의 모든 팀이 마지막 날까지 실용 수준 시제품에 닿았지만 사람 쪽 합의 · 검토 속도와 AI 에 정보를 주는 방식이 새 병목으로 드러났다."
+            }
+          ],
+          "gate": "사람 검토"
+        },
+        {
+          "name": "운영 개선",
+          "what": "Langfuse 로그 · 평가 점수와 현장 오답 지적을 한 백로그로 → 운영자가 프롬프트 직접 수정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AWS Summit Japan 2026 登壇レポート - AI Agentが変える業務と顧客体験",
+              "url": "https://zenn.dev/weathernews/articles/3045a85958a6c1",
+              "publisher": "株式会社ウェザーニューズ (Zenn)",
+              "date": "2026-07-16",
+              "summary": "해운 서비스 SeaNavigator 에 넣은 AI 에이전트 발표. 에이전트는 AWS Lambda 위에서 돌고 추론은 Amazon Bedrock, 분석 DB 는 Aurora PostgreSQL, 대화 이력과 사용자 특성은 Bedrock AgentCore Memory. Text2SQL 이 다루기 쉽게 흩어진 데이터를 한 DB 의 스타 스키마로 모았다. 선종(탱커는 환경 규제, 컨테이너선은 정시성)에 따라 답을 바꾸도록 장기 기억에 사용자 특성을 쌓는다. Langfuse 의 대화 로그 · 평가 점수와 현장의 오답 지적을 같은 개선 백로그에 모으고, 전문 지식을 가진 운영자가 직접 프롬프트를 고쳐 수정 시간이 줄었다. 모델 선택보다 업무 데이터 · 운영과의 연결이 더 효과가 크다고 말한다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 설계부터 구현까지 손을 움직이고, 사람은 결정 · 검토와 현장 지식(프롬프트)을 맡는다.",
+      "cadence": "AI-DLC 워크숍 3일 · 12팀 60명"
+    }
+  }
 }

@@ -1,0 +1,1642 @@
+{
+  "slug": "hebbia",
+  "name": "헤비아",
+  "name_en": "Hebbia",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "hebbia.com",
+  "one_liner": "금융 · 법률용 AI 분석 플랫폼 Matrix — 비슷한 문단을 찾는 RAG 를 버리고 문서를 조각내 전부 읽게 했으며, 에이전트를 조직처럼 나누고 문맥을 90% 줄인다",
+  "business_model": "투자은행 · 사모펀드 · 신용 · 로펌에 문서 분석 플랫폼(Matrix · Deeper Research · 지식 그래프)을 판다. 앞서 본 Harvey 가 법률 전용 모델을 OpenAI 와 함께 학습했다면, Hebbia 는 모델은 OpenAI · Anthropic · Google 것을 골라 쓰고 '읽는 방식'과 오케스트레이션을 자기 것으로 만든다.\n\n**요금** — 공개 요금표가 없다(기업 견적). 이번에 확인한 회사 자료에 단가는 없다.",
+  "products": [
+    "Matrix",
+    "Matrix Agent · Chat",
+    "Deeper Research",
+    "지식 그래프",
+    "Headless Hebbia"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "기업 계약",
+      "how": "금융 · 법률 기관과 견적 계약. 공개 단가 없음.",
+      "amount": "비공개",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+          "url": "https://openai.com/index/hebbia/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "질문 하나가 인용 보고서가 되기까지",
+    "question": "Hebbia 는 문서를 어떻게 읽고 누가 일하나?",
+    "code": "flowchart LR\n  U[\"<b>애널리스트</b>\"] --> O[\"<b>오케스트레이터</b>\"]\n  O --> SA[\"<b>하위 에이전트</b><br/>• 검색 · 분석 · 증류\"]:::list\n  SA --> ISD[\"<b>ISD</b><br/>• 조각 전부 읽기\"]:::list\n  ISD --> KG[\"<b>지식 그래프</b>\"]\n  SA --> MX[\"<b>Maximizer</b><br/>• OpenAI · Anthropic · Google\"]:::list\n  O --> OUT[\"<b>인용 보고서 · Matrix</b>\"]\n  class ISD accent"
+  },
+  "signature": {
+    "name": "RAG 대신 ISD — 문서를 조각내 LLM 이 전부 읽는다",
+    "what": "정답 문장이 문서에 없는 금융 · 법률 질문은 임베딩 검색으로 안 풀린다. 조각마다 LLM 이 읽고 종합해 원문 인용을 다는 방식으로 정확도를 68% 에서 92% 로 올렸고, 이것이 기관 고객이 돈을 내는 이유다.",
+    "domain": "검색이 아니라 전부 읽는다 — ISD 와 Matrix",
+    "proof": [
+      {
+        "text": "o1 과 함께 정확도 92%, 기본 RAG 68%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+            "url": "https://openai.com/index/hebbia/",
+            "publisher": "OpenAI",
+            "date": "",
+            "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+          }
+        ]
+      },
+      {
+        "text": "법무 검토 시간 75% 감소, 투자은행 딜당 30~40 시간 절약",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+            "url": "https://openai.com/index/hebbia/",
+            "publisher": "OpenAI",
+            "date": "",
+            "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+          }
+        ]
+      },
+      {
+        "text": "매출 · 단가는 이번 회사 자료에서 확인하지 못했다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "문서 조각 병렬 읽기",
+        "detail": "ISD",
+        "domain": "검색이 아니라 전부 읽는다 — ISD 와 Matrix"
+      },
+      {
+        "name": "오케스트레이터 + 하위 에이전트",
+        "detail": "관리자는 도구를 모른다",
+        "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프"
+      },
+      {
+        "name": "문맥 증류 에이전트",
+        "detail": "90% 이상 축소",
+        "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프"
+      },
+      {
+        "name": "공급사 배분기",
+        "detail": "Maximizer, 하루 수십억 토큰",
+        "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프"
+      }
+    ],
+    "point": "= 모델이 똑똑해질수록 '덜 찾고 더 읽게' 하는 쪽이 이긴다."
+  },
+  "money_chain": [
+    {
+      "domain": "검색이 아니라 전부 읽는다 — ISD 와 Matrix",
+      "problem": "정답 문장이 없는 질문은 RAG 로 풀리지 않는다",
+      "solution": "ISD — 조각 전부 읽기 + 인용",
+      "change": "정확도 68% → 92%",
+      "revenue": "기관 계약 획득 · 유지",
+      "stream": "기업 계약",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+          "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+        },
+        {
+          "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+          "url": "https://openai.com/index/hebbia/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+        }
+      ]
+    },
+    {
+      "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프",
+      "problem": "수천 쪽 · 수십 에이전트 작업이 느리고 비싸다",
+      "solution": "하위 시스템 분리 · 증류 · 지식 그래프",
+      "change": "문맥 90% 감소, 그래프 답 80% 저렴",
+      "revenue": "같은 계약에서 더 큰 작업 처리",
+      "stream": "기업 계약",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+          "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+        },
+        {
+          "title": "Building Knowledge Graphs for Financial Institutions",
+          "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "검색이 아니라 전부 읽는다 — ISD 와 Matrix",
+      "why": "ISD 와 Matrix 는 '문서를 어떻게 읽나'라는 하나의 문제다. 회사가 검색 방식의 세 세대를 한 글로 설명해 묶었다.",
+      "tech": [
+        {
+          "tech": "ISD(조각 전부 읽기 + 인용 + 검증)",
+          "solves": "추론 · 조건이 필요한 질문",
+          "limits": "모든 조각을 LLM 이 읽어 토큰이 많다 — Maximizer 배분과 증류 · 그래프로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+              "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+            },
+            {
+              "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+              "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "isd-full-attention"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/hebbia/v1-semantic.webp",
+          "caption": "**1 세대 — 의미 검색** — 질의 임베딩 → 벡터 검색 → 관련 문단",
+          "source": {
+            "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+            "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+          }
+        },
+        {
+          "src": "/reveng/img/hebbia/v2-rag.webp",
+          "caption": "**2 세대 — RAG** — 질의를 검색어와 문서 필터로 분해한 뒤 생성 모델이 답",
+          "source": {
+            "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+            "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+          }
+        },
+        {
+          "src": "/reveng/img/hebbia/v3-isd.webp",
+          "caption": "**3 세대 — 여러 문서를 조각내 전부 읽기** — 조각별 모으기 → 검증 → 종합 → 인용",
+          "source": {
+            "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+            "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PDF 를 문맥 창보다 작은 조각으로 나누기(쪽 · 절 기준)",
+          "조각마다 병렬로 '이 질문과 관련된 내용 발췌' LLM 호출",
+          "발췌만 모아 최종 답 생성",
+          "답 문장마다 원문 위치를 찾아 하이라이트",
+          "행 = 문서, 열 = 질문인 표 화면"
+        ],
+        "needs": [
+          "PDF 파서(pdfplumber 등)",
+          "LLM API(병렬 호출)",
+          "작업 큐(속도 제한 관리)",
+          "표 UI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "업스테이지 Document Parse·Information Extract 는 PDF 를 읽어 구조화하고 올거나이즈도 문서 AI 를 내지만, 문서를 검색 없이 전부 조각내 병렬로 읽고 행=문서·열=질문 표로 보여 주는 방식은 확인하지 못했다.",
+          "examples": [
+            "업스테이지",
+            "올거나이즈"
+          ]
+        },
+        "decide": [
+          "조각 크기",
+          "병렬 호출 수 · 비용 상한",
+          "환각 검증 규칙"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프",
+      "why": "다중 에이전트 · 문맥 증류 · 지식 그래프는 모두 '많이 읽은 것을 어떻게 나눠 다루고 다시 쓰나'를 다룬다. Deeper Research 가 Agent 2.0 틀 위에 있고 그래프가 읽은 결과를 저장해 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "오케스트레이터 + 하위 에이전트",
+          "solves": "도구 혼동 · 문맥 넘침",
+          "limits": "에이전트 사이 전달 비용 — 결과만 넘기고 증류로 줄인다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Multi-Agent Redesign Behind Matrix",
+              "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+            },
+            {
+              "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+              "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+            }
+          ]
+        },
+        {
+          "tech": "지식 그래프",
+          "solves": "서로 언급 안 하는 사실 연결",
+          "limits": "구축 · 갱신 · 권한 계산 비용 — 업종 전문가와 함께 모양을 정한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Knowledge Graphs for Financial Institutions",
+              "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "orchestrator-agents",
+        "context-distill",
+        "knowledge-graph"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/hebbia/agent1.webp",
+          "caption": "**Matrix Agent 1.0** — 한 에이전트가 모든 도구를 쥐고 순서대로 부른다",
+          "source": {
+            "title": "The Multi-Agent Redesign Behind Matrix",
+            "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+          }
+        },
+        {
+          "src": "/reveng/img/hebbia/agent2.webp",
+          "caption": "**Matrix Agent 2.0** — 오케스트레이터가 읽기 · 문서 · 열 · 출력 하위 에이전트에 맡긴다",
+          "source": {
+            "title": "The Multi-Agent Redesign Behind Matrix",
+            "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+          }
+        },
+        {
+          "src": "/reveng/img/hebbia/deeper-subsystems.png",
+          "caption": "**하위 시스템 분리** — 두 회사 매출을 각각 독립된 에이전트 묶음이 찾고 결과만 돌려준다",
+          "source": {
+            "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+            "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+          }
+        },
+        {
+          "src": "/reveng/img/hebbia/deeper-output.png",
+          "caption": "**섹션별 출력** — 출력 에이전트가 앞 섹션을 문맥 삼아 다음 섹션을 쓴다",
+          "source": {
+            "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+            "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오케스트레이터 프롬프트에는 하위 에이전트 이름 · 설명만",
+          "하위 에이전트마다 자기 도구 2~3 개",
+          "결과는 '요약 + 인용' 형식으로만 반환",
+          "긴 결과는 요약 에이전트로 줄이기",
+          "보고서는 목차를 먼저 만들고 섹션별 생성"
+        ],
+        "needs": [
+          "LLM API",
+          "작업 큐",
+          "추적 로그(LangSmith 또는 자체)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "카카오페이 '멀티 에이전트로 신뢰와 비용 효율을 설계하다'·네이버 D2 '운영자의 시간을 아끼는 AI 에이전트'(RCA·Q&A 운영 지식그래프)처럼 오케스트레이터·지식 그래프를 쓴 국내 사례는 있지만, 금융 리서치 보고서 생성용은 아니다.",
+          "examples": [
+            "카카오페이",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "하위 에이전트 경계",
+          "요약 비율",
+          "섹션 단위"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "isd-full-attention",
+      "name": "ISD — 비슷한 문단을 찾지 말고 문서를 조각내 전부 읽게 한다",
+      "short": "ISD",
+      "domain": "검색이 아니라 전부 읽는다 — ISD 와 Matrix",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "'이 NDA 에 어떤 허점이 있나'처럼 정답 문장이 문서에 없는 질문은 임베딩 검색으로 못 찾는다. 금융 · 법률 고객이 돈을 내는 질문이 바로 이런 것이라, 검색 방식을 통째로 바꿔야 했다.",
+        "metrics": [
+          {
+            "label": "정확도(o1 과 함께)",
+            "value": "92% — 기본 RAG 68%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+                "url": "https://openai.com/index/hebbia/",
+                "publisher": "OpenAI",
+                "date": "",
+                "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 시스템(2020)",
+          "thought": "질의를 임베딩해 문단을 찾았더니, '2022 년 펩시 매출'에 여러 해 · 여러 회사 매출 문단이 나왔다. 걸러 낼 조건과 찾을 내용이 한 벡터에 섞여 있었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "RAG 를 만든 뒤",
+          "thought": "질의를 필터와 검색어로 나눠도 조건 · 추론이 필요한 질문은 못 풀었다. 아직 내용을 모르는 허점을 어떻게 임베딩하나?",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "문서 조각",
+            "what": "문맥 창보다 작고 내용 · 시간 · 형식이 고른 덩어리."
+          },
+          {
+            "name": "Matrix",
+            "what": "행 = 문서, 열 = 질문인 표 — 칸마다 LLM 이 답."
+          },
+          {
+            "name": "근거 하이라이트",
+            "what": "답에 기여한 원문 구간."
+          }
+        ],
+        "invariants": [
+          "문서 찾기와 문서 이해를 따로 처리한다.",
+          "모든 주장은 원문 인용으로 거슬러 올라간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "문서를 문맥 창보다 작은 조각으로 나눈다",
+            "why": "모델이 전부 읽을 수 있게."
+          },
+          {
+            "step": "조각마다 병렬로 질문과 관련된 부분을 모은다",
+            "why": "임베딩 거리 대신 LLM 의 읽기."
+          },
+          {
+            "step": "골라낸 조각을 한 번 더 읽어 답을 종합",
+            "why": "여러 곳을 오가는 질문."
+          },
+          {
+            "step": "답에서 거꾸로 원문 하이라이트를 찾는다",
+            "why": "사용자가 믿게."
+          },
+          {
+            "step": "토큰 로그 확률 · 문자 규칙으로 환각 검증",
+            "why": "금융 · 법률의 정확도."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "검색 방식은?",
+            "chosen": "조각별 LLM 전부 읽기(ISD)",
+            "alternatives": [
+              "임베딩 검색",
+              "질의 분해 RAG"
+            ],
+            "tradeoff": "모든 조각을 LLM 이 읽어 토큰이 많이 든다 — Maximizer · 증류로 메운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              }
+            ]
+          },
+          {
+            "question": "찾기와 이해를 같이?",
+            "chosen": "떼어 놓고 이해에 먼저 집중",
+            "alternatives": [
+              "한 질의로 둘 다"
+            ],
+            "tradeoff": "문서를 이미 고른 사용자에게만 바로 효과.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              }
+            ]
+          },
+          {
+            "question": "이전에 쓴 기법은?",
+            "chosen": "파인튜닝 BERT · 맞춤 ColBERT 까지 해 봤지만 버림",
+            "alternatives": [
+              "임베딩 개선 계속"
+            ],
+            "tradeoff": "쌓은 검색 모델 투자를 내려놓았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              }
+            ]
+          },
+          {
+            "question": "답을 어떻게 믿게 하나?",
+            "chosen": "답에서 원문 하이라이트를 역추적",
+            "alternatives": [
+              "참고 문단 목록만"
+            ],
+            "tradeoff": "하이라이트 단계 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              }
+            ]
+          },
+          {
+            "question": "환각은?",
+            "chosen": "로그 확률 · 문자 규칙 검증",
+            "alternatives": [
+              "모델 자기 평가만"
+            ],
+            "tradeoff": "검증 규칙 유지.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              }
+            ]
+          },
+          {
+            "question": "인터페이스는?",
+            "chosen": "표(Matrix) — 행 문서 × 열 질문",
+            "alternatives": [
+              "채팅"
+            ],
+            "tradeoff": "표 형식에 안 맞는 질문은 에이전트가 따로 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "ISD(Iterative Source Decomposition)",
+            "role": "문서 전부 읽기 · 인용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+                "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+              },
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "tech": "Maximizer",
+            "role": "공급사별 토큰 한도 배분 · 하루 수십억 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          }
+        ]
+      },
+      "research": {
+        "papers": [
+          {
+            "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+            "authors": "Khattab, Zaharia",
+            "year": "2020",
+            "venue": "SIGIR 2020",
+            "url": "https://arxiv.org/abs/2004.12832",
+            "takeaway": "Hebbia 가 의미 검색 시절 맞춤 ColBERT 를 시도했다가 ISD 로 넘어갔다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "connections": [
+        {
+          "to": "orchestrator-agents",
+          "via": "Matrix",
+          "contract": "에이전트가 Matrix 의 열을 만들고 읽는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "세 세대의 검색",
+          "question": "무엇이 바뀌었나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>1 세대</b><br/>• 질의 임베딩<br/>• 벡터 검색\"]:::list --> B[\"<b>2 세대 RAG</b><br/>• 질의 분해<br/>• 필터 + 생성\"]:::list\n  B --> C[\"<b>3 세대 ISD</b><br/>• 조각 전부 읽기<br/>• 종합 · 인용\"]:::list\n  class C accent"
+        },
+        {
+          "title": "RAG 가 실패한 질문",
+          "question": "왜 검색으로는 안 되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>이 NDA 의 허점은?</b>\"] --> E[\"<b>질의 임베딩</b>\"]\n  E --> X[\"<b>관련 낮은 문단</b>\"]:::accent\n  X --> F[\"<b>답 실패</b>\"]\n  Q -->|\"ISD\"| R[\"<b>조각 전부 읽고 판단</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+          "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+        },
+        {
+          "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+          "url": "https://openai.com/index/hebbia/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+        }
+      ]
+    },
+    {
+      "key": "orchestrator-agents",
+      "name": "오케스트레이터와 하위 에이전트 — 관리자는 도구를 모른다",
+      "short": "다중 에이전트",
+      "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "표가 수천 행 · 수십 열이 되자 도구를 한 에이전트에 몰아넣은 1.0 은 도구를 헷갈리고 문맥이 넘쳤다. 같은 틀로 Matrix Agent 와 Chat 등 여러 제품을 빨리 내야 했다.",
+        "metrics": [
+          {
+            "label": "투자은행 시간 절약",
+            "value": "딜당 30~40 시간",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+                "url": "https://openai.com/index/hebbia/",
+                "publisher": "OpenAI",
+                "date": "",
+                "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+              }
+            ]
+          },
+          {
+            "label": "법무 검토 시간",
+            "value": "75% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+                "url": "https://openai.com/index/hebbia/",
+                "publisher": "OpenAI",
+                "date": "",
+                "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2024 년 11 월 프레임워크 조사",
+          "thought": "오픈소스 에이전트 프레임워크는 알파 단계이거나 데모용이었고, 제품마다 다른 문맥을 다룰 강한 타입 구조가 없었다. 직접 만들기로 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "오케스트레이터",
+            "what": "하위 에이전트 이름 · 설명만 알고 목표 문장을 넘긴다."
+          },
+          {
+            "name": "하위 에이전트",
+            "what": "자기 도구를 가진 전문가(읽기 · 문서 추가 · 열 추가 · 출력)."
+          },
+          {
+            "name": "계층 문맥",
+            "what": "강한 타입의 문맥 클래스 — 필요한 것만."
+          }
+        ],
+        "invariants": [
+          "오케스트레이터는 도구를 직접 부르지 않는다.",
+          "메시지마다 만든 에이전트를 표시한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청을 오케스트레이터가 받는다",
+            "why": "한 곳에서 판단."
+          },
+          {
+            "step": "자세한 목표 문장을 골라 둔 하위 에이전트에 넘긴다",
+            "why": "도구 혼동 제거."
+          },
+          {
+            "step": "하위 에이전트가 자기 도구로 일하고 결과만 돌려준다",
+            "why": "문맥 오염 방지."
+          },
+          {
+            "step": "다음 단계를 정하고 마지막에 출력 에이전트를 부른다",
+            "why": "읽기와 서식 분리."
+          },
+          {
+            "step": "Datadog 추적 · turn_id/session_id · asyncio 큐로 긴 작업 관리",
+            "why": "관측 · 응답성."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "도구를 한 에이전트에?",
+            "chosen": "오케스트레이터 + 하위 에이전트",
+            "alternatives": [
+              "한 에이전트에 모든 도구(1.0)"
+            ],
+            "tradeoff": "에이전트 사이 전달 비용 · 설계 복잡도.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          },
+          {
+            "question": "관리자가 도구를 알까?",
+            "chosen": "모른다 — 하위 에이전트 이름 · 능력 설명만",
+            "alternatives": [
+              "관리자가 도구도 호출"
+            ],
+            "tradeoff": "관리자가 세부를 못 봐 잘못 맡길 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          },
+          {
+            "question": "프레임워크는?",
+            "chosen": "직접 개발",
+            "alternatives": [
+              "오픈소스 에이전트 프레임워크"
+            ],
+            "tradeoff": "유지 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          },
+          {
+            "question": "문맥은?",
+            "chosen": "강한 타입 계층 문맥 + 메시지 출처 표시",
+            "alternatives": [
+              "자유 형식 저장소"
+            ],
+            "tradeoff": "필드를 늘릴 때마다 설계가 필요.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          },
+          {
+            "question": "전송은?",
+            "chosen": "SSE 와 WebSocket 둘 다",
+            "alternatives": [
+              "하나만"
+            ],
+            "tradeoff": "두 경로 유지.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Python asyncio",
+            "role": "긴 작업 비동기 처리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          },
+          {
+            "tech": "Datadog",
+            "role": "로깅 · 추적",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Multi-Agent Redesign Behind Matrix",
+                "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "context-distill",
+          "via": "같은 틀",
+          "contract": "Deeper Research 도 같은 다중 에이전트 틀 위에서 돈다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Agent 1.0 과 2.0",
+          "question": "무엇을 떼어 냈나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  subgraph V1[\"1.0\"]\n    A1[\"<b>Matrix Agent</b><br/>• 모든 도구\"]:::list\n  end\n  subgraph V2[\"2.0\"]\n    O[\"<b>오케스트레이터</b>\"] --> R[\"<b>읽기</b>\"]\n    O --> D[\"<b>문서 추가</b>\"]\n    O --> C[\"<b>열 추가</b>\"]\n    O --> OUT[\"<b>출력</b>\"]\n  end\n  class V2 accent"
+        },
+        {
+          "title": "1.0 이 깨진 곳",
+          "question": "도구를 몰아넣으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>도구 과부하</b>\"] --> B[\"<b>도구 혼동 · 잘못된 인자</b>\"]:::accent\n  C[\"<b>문맥 넘침</b>\"] --> D[\"<b>지연 · 놓침</b>\"]\n  B --> E[\"<b>2.0 재설계</b>\"]\n  D --> E"
+        }
+      ],
+      "sources": [
+        {
+          "title": "The Multi-Agent Redesign Behind Matrix",
+          "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+        }
+      ]
+    },
+    {
+      "key": "context-distill",
+      "name": "Deeper Research — 수십 개 에이전트의 문맥을 90% 줄이는 법",
+      "short": "Deeper Research",
+      "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "공개 웹만 보는 범용 딥리서치로는 고객의 경쟁력이 안 된다. 사내 문서 · PitchBook · S&P CapIQ 까지 수천 쪽을 읽어야 하는데, 한 요청이 수백만 토큰이 되면 느리고 놓친다.",
+        "metrics": [
+          {
+            "label": "문맥 증류 효과",
+            "value": "문맥 크기 90% 이상 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "하루 수십억 토큰(Maximizer)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "MCP 를 붙여 보며",
+          "thought": "MCP 는 공급자가 어떻게 설정했느냐에 따라 품질이 다르다. 복잡한 질문에는 출처별 맞춤 색인 · 검색이 여전히 필요했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "에이전트 팀",
+            "what": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력."
+          },
+          {
+            "name": "하위 시스템",
+            "what": "하위 과제 하나를 맡는 독립된 에이전트 묶음."
+          },
+          {
+            "name": "증류 에이전트",
+            "what": "문맥을 핵심만 남겨 줄인다."
+          }
+        ],
+        "invariants": [
+          "하위 시스템은 결과만 돌려주고 과정은 공유하지 않는다.",
+          "출력 에이전트는 섹션별로 이어 써서 자기 문맥을 넘지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청을 넓은 하위 과제로 나눠 탐색",
+            "why": "탐색 · 활용 균형."
+          },
+          {
+            "step": "하위 과제마다 독립 하위 시스템을 띄운다",
+            "why": "문맥 분리."
+          },
+          {
+            "step": "출처별 맞춤 색인 · 필터로 검색(사내 · 공시 · PitchBook · CapIQ · 웹)",
+            "why": "MCP 한계 보완."
+          },
+          {
+            "step": "증류 에이전트가 결과를 핵심만 남긴다",
+            "why": "문맥 90% 감소."
+          },
+          {
+            "step": "출력 에이전트가 섹션별로 인용을 달며 보고서 작성",
+            "why": "문맥 창을 넘지 않게."
+          },
+          {
+            "step": "모든 LLM 요청은 Maximizer 가 공급사별로 배분",
+            "why": "속도 제한 대응."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "하위 에이전트끼리 과정을 공유할까?",
+            "chosen": "결과만 공유",
+            "alternatives": [
+              "전체 기록 공유"
+            ],
+            "tradeoff": "앞선 회사(Cognition)가 걱정한 '숨은 결정 충돌'이 남는다 — 쓰기 대신 조사 결과만 나눠 위험을 줄인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "question": "문맥을 어떻게 줄이나?",
+            "chosen": "전용 증류 에이전트",
+            "alternatives": [
+              "잘라내기"
+            ],
+            "tradeoff": "증류 단계에서 정보가 빠질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "question": "긴 보고서는?",
+            "chosen": "섹션별 다단 작성",
+            "alternatives": [
+              "한 번에 생성"
+            ],
+            "tradeoff": "섹션 사이 일관성 관리.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "question": "외부 데이터는 MCP 로?",
+            "chosen": "출처별 맞춤 색인 · 검색",
+            "alternatives": [
+              "MCP 그대로"
+            ],
+            "tradeoff": "출처마다 개발 · 유지 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "question": "공급사 속도 제한은?",
+            "chosen": "Maximizer 가 여러 공급사에 동적 배분 · 우선순위",
+            "alternatives": [
+              "한 공급사"
+            ],
+            "tradeoff": "공급사별 결과 차이.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Maximizer",
+            "role": "LLM 요청 배분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          },
+          {
+            "tech": "PitchBook · S&P CapIQ 연동",
+            "role": "정형 금융 데이터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+                "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "knowledge-graph",
+          "via": "사실 재사용",
+          "contract": "그래프에 기록된 사실을 다시 읽지 않고 쓴다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "하위 시스템 분리",
+          "question": "두 회사 매출을 어떻게 나눠 찾나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  O[\"<b>오케스트레이터</b>\"] --> S1[\"<b>하위 시스템 A</b><br/>• 계획 · 검색 · 추론\"]:::list\n  O --> S2[\"<b>하위 시스템 B</b><br/>• 계획 · 검색 · 추론\"]:::list\n  S1 -->|\"결과만\"| O\n  S2 -->|\"결과만\"| O\n  O --> D[\"<b>증류</b>\"]:::accent\n  D --> OUT[\"<b>섹션별 출력</b>\"]"
+        },
+        {
+          "title": "문맥이 넘칠 때",
+          "question": "수백만 토큰을 어떻게 다루나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>수천 쪽 결과</b>\"] --> B[\"<b>증류 에이전트</b>\"]:::accent\n  B -->|\"90% 이상 축소\"| C[\"<b>출력 에이전트</b>\"]\n  C -->|\"섹션별\"| D[\"<b>인용 보고서</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+          "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+        }
+      ]
+    },
+    {
+      "key": "knowledge-graph",
+      "name": "지식 그래프 — 문서를 한 번 읽어 사실과 관계를 남긴다",
+      "short": "지식 그래프",
+      "domain": "에이전트를 조직처럼 — 오케스트레이터 · 문맥 증류 · 지식 그래프",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "'어느 차입자가 최근 수정에서 약정이 풀렸나'처럼 서로 참조하지 않는 문서를 잇는 질문은 매번 처음부터 읽으면 비싸고 완전한지 확인할 수 없다. 한 번 읽어 저장하면 답이 싸고 정확해진다.",
+        "metrics": [
+          {
+            "label": "초기 평가",
+            "value": "그래프 없는 프런티어 모델 대비 비용 80% 낮고 더 정확",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "금융 고객을 보며",
+          "thought": "AI 는 검색하거나 폴더를 읽는다. 어느 쪽이든 서로 언급하지 않는 사실을 잇는 일은 질문마다 다시 시작했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "사실",
+            "what": "출처 문서와 함께 기록된 조건 · 수치."
+          },
+          {
+            "name": "개체",
+            "what": "스폰서 · 펀드 · 거래 법인 등 실제 법인."
+          },
+          {
+            "name": "버전",
+            "what": "수정 · 면제마다 바뀌는 사실의 유효일."
+          }
+        ],
+        "invariants": [
+          "모든 연결은 출처와 함께 기록한다.",
+          "개체 · 관계마다 접근 권한을 적용하고, 권한 때문에 답이 제한되면 그렇다고 말한다.",
+          "비슷해 보이는 다른 법인을 합치지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "데이터룸 · 계약 · 보고서를 한 번 처리",
+            "why": "이후 질문은 기록을 읽는다."
+          },
+          {
+            "step": "정의 · 수정 조항을 따라가 조건을 비교 가능한 사실로",
+            "why": "계약 해석."
+          },
+          {
+            "step": "이름을 실제 법인에 연결",
+            "why": "같은 회사 다른 이름."
+          },
+          {
+            "step": "사실마다 유효일 버전",
+            "why": "지금 적용되는 것을 안다."
+          },
+          {
+            "step": "개체 · 관계 단위 접근 제어",
+            "why": "정보 차단벽."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "질문마다 문서를 읽을까?",
+            "chosen": "한 번 읽어 그래프로 저장",
+            "alternatives": [
+              "매번 검색 · 읽기"
+            ],
+            "tradeoff": "그래프 구축 · 갱신 비용과 업종 전문가 작업.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          },
+          {
+            "question": "데이터를 옮길까?",
+            "chosen": "SharePoint · Box · Snowflake 등 있는 곳에 연결",
+            "alternatives": [
+              "Hebbia 로 이관"
+            ],
+            "tradeoff": "출처마다 커넥터.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          },
+          {
+            "question": "권한은?",
+            "chosen": "개체 · 관계 단위, 제한되면 밝힌다",
+            "alternatives": [
+              "문서 단위"
+            ],
+            "tradeoff": "권한 계산이 무겁다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          },
+          {
+            "question": "시간은?",
+            "chosen": "버전 + 유효일",
+            "alternatives": [
+              "최신값만"
+            ],
+            "tradeoff": "저장량 증가.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          },
+          {
+            "question": "누가 그래프 모양을 정하나?",
+            "chosen": "사내 업종 전문가와 고객이 함께",
+            "alternatives": [
+              "자동 추출만"
+            ],
+            "tradeoff": "사람 작업이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "회사별 지식 그래프",
+            "role": "사실 · 관계 · 버전 · 권한",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Knowledge Graphs for Financial Institutions",
+                "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+                "publisher": "Hebbia",
+                "date": "",
+                "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "isd-full-attention",
+          "via": "문서 처리",
+          "contract": "ISD 로 읽은 결과가 사실로 저장된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "그래프가 쌓이는 길",
+          "question": "문서가 어떻게 재사용 가능한 사실이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>계약 · 보고서</b>\"] --> R[\"<b>한 번 읽기</b>\"]\n  R --> F[\"<b>사실 + 출처</b>\"]:::accent\n  F --> E[\"<b>개체 연결</b>\"]\n  E --> V[\"<b>버전 · 유효일</b>\"]\n  V --> Q[\"<b>질문</b><br/>• 80% 저렴\"]:::list"
+        },
+        {
+          "title": "권한이 막을 때",
+          "question": "볼 수 없는 사실이 답에 필요하면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>질문</b>\"] --> B{\"모든 관계를 볼 권한?\"}\n  B -->|\"아니오\"| C[\"<b>제한됐다고 밝힘</b>\"]:::accent\n  B -->|\"예\"| D[\"<b>답</b>\"]\n  C -.->|\"추측 금지\"| X[\"<b>빈칸 채우기 안 함</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building Knowledge Graphs for Financial Institutions",
+          "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "LLM 은 OpenAI · Anthropic · Google 것을 골라 쓰고(OpenAI 사례에선 o1 · o3-mini · GPT-4o), 읽는 방식(ISD) · 에이전트 틀 · 배분기는 직접 만든다 — 모델은 빌리고 오케스트레이션은 자체.",
+    "agent": {
+      "type": "금융 · 법률 리서치 다중 에이전트 — 오케스트레이터 + 계획 · 검색 · 분석 · 증류 · 추론 · 출력",
+      "loop": "요청 분해 → 하위 시스템별 검색 · ISD 읽기 → 결과만 반환 → 증류 → 섹션별 인용 보고서",
+      "harness": "자체(Agent 2.0 프레임워크, 오픈소스 프레임워크 대신)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The Multi-Agent Redesign Behind Matrix",
+          "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+        },
+        {
+          "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+          "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+          "publisher": "Hebbia",
+          "date": "",
+          "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI o1 · o3-mini · GPT-4o",
+        "role": "추론 · 일반 처리 · 작은 작업",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+            "url": "https://openai.com/index/hebbia/",
+            "publisher": "OpenAI",
+            "date": "",
+            "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+          }
+        ]
+      },
+      {
+        "name": "Anthropic · Google 모델",
+        "role": "ISD 를 돌릴 수 있는 선택지",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+            "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+          }
+        ]
+      },
+      {
+        "name": "맞춤 ColBERT · 파인튜닝 BERT(과거)",
+        "role": "1 세대 의미 검색",
+        "origin": "자체 후학습(지금은 ISD 로 대체)",
+        "kind": "tuned",
+        "provider": "Hebbia",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+            "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+          }
+        ]
+      },
+      {
+        "name": "Maximizer",
+        "role": "공급사 간 토큰 배분 · 우선순위",
+        "origin": "자체 시스템(모델 아님)",
+        "kind": "own",
+        "provider": "Hebbia",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+            "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+            "publisher": "Hebbia",
+            "date": "",
+            "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델은 Claude · GPT API, 문서 조각 병렬 읽기부터",
+      "속도 제한 때문에 처음부터 작업 큐 · 공급사 둘 이상",
+      "오케스트레이터는 하위 에이전트 설명만 보게",
+      "반복 질문은 사실을 저장해 재사용(작은 그래프 · 표)"
+    ],
+    "money": {
+      "unit": "기업 계약(견적)",
+      "price": [
+        {
+          "text": "공개 요금표 없음 — 기관별 견적",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "문서 조각을 전부 LLM 이 읽는 토큰 — 하루 수십억 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+              "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+            }
+          ]
+        },
+        {
+          "text": "외부 모델 공급사 속도 제한 · 단가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+              "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+            }
+          ]
+        },
+        {
+          "text": "지식 그래프 구축과 업종 전문가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Knowledge Graphs for Financial Institutions",
+              "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+            }
+          ]
+        }
+      ],
+      "margin": "ISD 는 정확한 대신 토큰을 많이 쓴다. 그래서 고객이 아끼는 시간(딜당 30~40 시간, 검토 75% 감소)이 큰 금융 · 법률에 비싸게 팔고, 원가는 증류(90% 축소) · 지식 그래프(80% 저렴) · 배분기로 깎는다.",
+      "calc": [],
+      "build": [
+        "시간 절약이 큰 업종(금융 · 법률)에 좌석 또는 계약 단위로 판다",
+        "문서 전부 읽기는 비싸므로 한 번 읽은 결과를 저장해 다시 쓰는 구조부터",
+        "작업당 토큰 원가를 재고 큰 작업은 견적에 반영"
+      ]
+    },
+    "process": {
+      "summary": "실패 사례와 사용자 세션 수백 개를 뜯어보고 → 구조를 통째로 다시 짜며(3 세대) → 하위 에이전트를 따로따로 시험해 → 같은 틀로 여러 제품을 낸다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "실패 분석",
+          "what": "실패 사례 · 수백 개 사용자 세션 분석",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+              "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+            }
+          ]
+        },
+        {
+          "name": "재설계",
+          "what": "의미 검색 → RAG → ISD, Agent 1.0 → 2.0",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+              "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+            },
+            {
+              "title": "The Multi-Agent Redesign Behind Matrix",
+              "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+            }
+          ]
+        },
+        {
+          "name": "개별 시험",
+          "what": "하위 에이전트마다 따로 시험 · 관측(Datadog)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Multi-Agent Redesign Behind Matrix",
+              "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+            }
+          ],
+          "gate": "에이전트 단위 시험"
+        },
+        {
+          "name": "재사용",
+          "what": "같은 틀로 Matrix Agent · Chat · 다음 제품",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The Multi-Agent Redesign Behind Matrix",
+              "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+              "publisher": "Hebbia",
+              "date": "",
+              "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+            }
+          ]
+        }
+      ],
+      "people": "외부 프레임워크를 조사한 뒤 맞지 않아 직접 만들었다.",
+      "cadence": ""
+    }
+  },
+  "open_questions": [
+    "요금 · 매출은 이번 회사 자료에서 확인하지 못했다.",
+    "대부분 글의 게시일이 페이지에 표시되지 않았다.",
+    "지금 기본으로 쓰는 모델 조합은 고객 설정에 따라 다를 것으로 보이며 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "Goodbye, RAG: How Hebbia solved Information Retrieval for LLMs",
+      "url": "https://www.hebbia.com/blog/goodbye-rag-how-hebbia-solved-information-retrieval-for-llms",
+      "publisher": "Hebbia",
+      "date": "",
+      "summary": "의미 검색(2020) → 질의 분해 RAG → 문서를 조각내 LLM 이 '전부 읽는' 방식(ISD)으로. 문서 찾기와 문서 이해를 떼고, 조각별 병렬 읽기 → 종합 → 근거 하이라이트 → 로그 확률 등으로 환각 검증."
+    },
+    {
+      "title": "The Multi-Agent Redesign Behind Matrix",
+      "url": "https://www.hebbia.com/blog/divide-and-conquer-hebbias-multi-agent-redesign",
+      "publisher": "Hebbia",
+      "date": "",
+      "summary": "도구를 한 에이전트에 몰아넣은 Matrix Agent 1.0 을 오케스트레이터 + 하위 에이전트 2.0 으로. 오케스트레이터는 도구를 직접 부르지 않고 목표 문장만 넘긴다. 메시지마다 만든 에이전트를 표시, 강한 타입의 계층 문맥. 오픈소스 프레임워크 대신 자체 개발."
+    },
+    {
+      "title": "A Look Inside Hebbia's \"Deeper\" Research Agent",
+      "url": "https://www.hebbia.com/blog/inside-hebbias-deeper-research-agent",
+      "publisher": "Hebbia",
+      "date": "",
+      "summary": "오케스트레이터 · 계획 · 검색 · 문서 분석 · 증류 · 추론 · 출력 에이전트 수십 개. 문맥 증류 에이전트가 문맥을 90% 이상 줄이고, 출력 에이전트는 섹션별로 이어 쓴다. ISD 는 OpenAI · Anthropic · Google 어느 모델로도 돈다. 모든 요청은 Maximizer 로 하루 수십억 토큰."
+    },
+    {
+      "title": "Building Knowledge Graphs for Financial Institutions",
+      "url": "https://www.hebbia.com/blog/building-a-knowledge-graph-for-financial-institutions",
+      "publisher": "Hebbia",
+      "date": "",
+      "summary": "회사별 지식 그래프 — 문서를 한 번 처리해 사실 · 관계 · 버전 · 접근 권한을 출처와 함께 기록. 초기 평가에서 그래프를 쓴 답이 그래프 없는 프런티어 모델보다 80% 싸고 더 정확."
+    },
+    {
+      "title": "Hebbia's deep research automates 90% of finance and legal work, powered by OpenAI",
+      "url": "https://openai.com/index/hebbia/",
+      "publisher": "OpenAI",
+      "date": "",
+      "summary": "Matrix 는 o3-mini · o1 · GPT-4o 를 병렬로 쓰는 다중 에이전트. o1 과 함께 정확도 92%(기본 RAG 68%). 투자은행 딜당 30~40 시간 절약, 법무 검토 시간 75% 감소."
+    }
+  ]
+}

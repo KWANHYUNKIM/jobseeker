@@ -6,7 +6,7 @@
   "category": "스트리밍",
   "status": "in_progress",
   "hold_reason": "수익원 'VTuber 사업(REALITY Studios)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — 첫째 Zenn Publication `reality_tech` 28편 제목 전수 · note 엔지니어 블로그 `reality_eng` 목록 84편 제목: VTuber 사무소 · 굿즈 · 이벤트 시스템 글 없음(VTuber 기술 공개 행사 보고는 있지만 앱 배신 이야기). 둘째 Zenn 검색 'REALITY Studios' 외 5낱말, 회사 페이지 · 결산 기사 — REALITY 주식회사의 매출에 들어가는지도 확인 못 함). 라이브 기프팅은 서버편 글로 플랫폼 수준 연결을 confirmed 로 올렸다(기프트 전용 설계 글은 없음).",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "reality.inc",
   "one_liner": "스마트폰 하나로 아바타가 되어 얼굴 없이 라이브 배신하는 앱 'REALITY' 의 회사(그리 그룹) — 메모리 장애를 쫓다 CPU 스로틀이 범인임을 찾아 GOGC 를 실측으로 다시 정했고, 자체 샤딩 Redis 는 키 하나씩 Valkey 클러스터로, 출시 때의 MySQL 테이블은 CDC 로 Spanner 로 옮긴다",
   "business_model": "**REALITY** 는 스마트폰으로 아바타가 되어 얼굴을 내지 않고 라이브 배신 · 게임을 즐기는 커뮤니케이션 앱이다(전 세계 2,000 만 다운로드, 해외 매출 비율이 크다). 돈은 **라이브 배신에 보내는 기프팅**과 **아바타 · 룸 아이템 과금**에서 나온다 — 최근엔 아바타 관련이 상대적으로 줄고 룸 아이템과 기프팅이 늘었다. 그리 HD 의 메타버스 사업에는 VTuber 사업 'REALITY Studios' 도 있다.\n\n기술 글은 이 앱을 떠받치는 GKE 위 Go 마이크로서비스 군의 운영 — 메모리 · CPU 한도 안에서 버티기, 여러 서비스가 함께 쓰는 캐시 기반 교체, 출시 때부터의 MySQL 을 Spanner 로 옮기기 — 에 모여 있다.",
@@ -138,7 +138,47 @@
       ],
       "features": [
         "gogc-from-measured-live-heap"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/reality/server-architecture.webp",
+          "caption": "**서버 구성** — 앱 · 웹이 Go GatewayServer 를 거쳐 BackendServers(GKE)로, 실시간은 Node.js WebSocketServers 와 GKE 위 Redis PubSub, 저장은 Cloud SQL · Spanner · Memorystore",
+          "source": {
+            "title": "アプリ「REALITY」を創る技術 ~サーバ編~",
+            "url": "https://note.com/reality_eng/n/n808f7ba63371",
+            "publisher": "REALITY",
+            "date": "2025-02-07",
+            "summary": "주요 기능 — 아바타(무료 아이템 + 가챠 · 숍 구매), 라이브 배신(**기프팅** 등), 게임 · 월드, 룸(가구 배치), 커뮤니케이션. 서버 구성: WebAPI 는 **Go**(GatewayServer 가 모든 연결을 받고 BackendServer 는 마이크로서비스 — 2025 년 1 월 13 개, Cloud SQL · Cloud Spanner, Go monorepo), WebSocket 은 Node.js + TypeScript(배신 동기 · 게임 동기 서버 등, 라이브 중 여러 개에 동시 접속), Redis PubSub 은 Memorystore 가 아니라 GKE 에 호스팅(라이브 동시 접속 증가에 버티려고). 사내 운영 도구(Vue.js)로 이벤트 · 미션 · 가챠를 입고."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Go 서비스 하나를 메모리 한도 있는 컨테이너로 띄우고 부하 주기",
+          "GOMEMLIMIT · GOGC 조합별로 힙 · RSS · GC CPU 기록",
+          "CPU 한도를 줄여 스로틀이 GC 를 미루는 상황 재현",
+          "라이브 힙 실측값으로 GOGC 를 계산하는 식 정리"
+        ],
+        "needs": [
+          "Go",
+          "Docker 또는 Kubernetes",
+          "Prometheus",
+          "pprof"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "카카오페이가 컨테이너 메모리 한도 안에서 로그 수집기 OOM 을 고친 글이 있고 GopherCon Korea 에서 Go GC 를 다루지만, GOMEMLIMIT·GOGC 를 서비스 수십 개에 맞춰 조정한 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "GOMEMLIMIT 비율(글은 limit 의 90%)",
+          "실측 기간 · 백분위 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 서비스가 나눠 쓰는 캐시를 한 키씩 멈추지 않고 옮긴다",
@@ -162,7 +202,35 @@
       ],
       "features": [
         "valkey-key-by-key-migration"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Valkey 클러스터(3마스터) 띄우기",
+          "옛 Redis 와 새 클러스터에 동시에 쓰는 이중 쓰기 래퍼",
+          "키 하나씩 읽기를 새 쪽으로 돌리는 플래그",
+          "접근 로그에서 상위 키를 뽑아 이행 표 만들기",
+          "이행 절차를 Claude Code 스킬로 적어 반복"
+        ],
+        "needs": [
+          "Valkey",
+          "Go 또는 Node.js 클라이언트",
+          "BigQuery 또는 로그 집계",
+          "Claude Code"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "아임웹이 Valkey 9.1 로 옮겨 CPU 를 86% 덜 쓴 실측을 AWS 블로그에 공개했고, 'AWS Redis에서 Valkey로 무중단 마이그레이션' 같은 국내 이행 글도 있다. 다만 여러 서비스가 나눠 쓰는 캐시를 키 단위로 옮긴 절차까지는 확인하지 못했다.",
+          "examples": [
+            "아임웹"
+          ]
+        },
+        "decide": [
+          "고정 키(한 노드 쏠림)를 어떻게 다룰지",
+          "키별 이행 순서 · 되돌리기 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "출시 때부터 쌓인 테이블을 서비스를 멈추지 않고 새 DB 로 옮긴다",
@@ -186,7 +254,37 @@
       ],
       "features": [
         "mysql-to-spanner-cdc-dual-write"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL 테이블 하나(UUID PK) 고르기",
+          "Debezium 으로 백필 + CDC → Kafka 또는 Pub/Sub",
+          "소비자가 대상 DB(Spanner 에뮬레이터 또는 Postgres)에 멱등 upsert",
+          "행 수 · 체크섬 대조 후 읽기 전환",
+          "실패 메시지는 DLQ 에"
+        ],
+        "needs": [
+          "MySQL",
+          "Debezium 또는 Datastream",
+          "Pub/Sub 또는 Kafka",
+          "Spanner 에뮬레이터",
+          "Terraform"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "엑스로그가 CDC 로 서비스를 멈추지 않고 DBMS 를 옮기는 솔루션을 대법원 등에 공급했고, 카카오 기술블로그 '옮기는 것보다 증명이 어렵다'가 이관 후 정합성 검증을 다룬다.",
+          "examples": [
+            "엑스로그",
+            "카카오"
+          ]
+        },
+        "decide": [
+          "Auto Increment PK 테이블 처리(글은 제외했다)",
+          "전환 순간의 쓰기 차단 시간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "몇 년 치 쌓인 아바타 아이템을 사용자가 다시 물들여 쓰게 한다",
@@ -210,7 +308,83 @@
       ],
       "features": [
         "avatar-dye-ticket-on-legacy-shader"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/reality/dye-before-after.webp",
+          "caption": "**전: 보라색 D 파츠** — 후: 같은 아이템의 D 파츠만 분홍으로 물들였다. 고를 파츠와 색을 아래에 늘어놓는다",
+          "source": {
+            "title": "【アバター染色チケット】開発とアバターアイテムのカラー構造の話「それ、6年後にユーザーが好きな色にできるようになるよ」",
+            "url": "https://note.com/reality_eng/n/n9c750feb6835",
+            "publisher": "REALITY",
+            "date": "2025-04-18",
+            "summary": "아바타 가챠로 얻은 아이템의 파츠 색을 바꾸는 **염색 티켓** 개발기. 색 수는 에셋의 머티리얼(셰이더)이 정한다 — 마스크 텍스처 3 장 × RGB 3 채널 − 고정 그림자색 − 피부 마스크 = 최대 7 색. UV 로 영역이 배타적이지 않아 그러데이션 · 겹침이 많은 아이템은 염색이 복잡하게 움직인다. 보통(기획 → 셰이더 사양 → 에셋 제작)과 **거꾸로** — 이미 쌓인 에셋의 사양 안에서 할 수 있는 염색을 기획했다. 이 셰이더는 2019 년 봄 스마트폰 로컬 저장 용량 우려로 도입(같은 실루엣의 색 바리에이션도 쉽게), 2021 년 3 월 사전 다운로드 → 수시 다운로드로 바뀌어 최근 쓴 에셋만 캐시. 후보 약 3000 점을 카테고리 우선순위로 확인 · 수정해 1 차 출시. 대상은 '소지 수' 개념이 있는 **가챠 산 아이템만**(데이터 · 규칙이 가장 정돈된 곳)."
+          }
+        },
+        {
+          "src": "/reveng/img/reality/dye-mask-textures.webp",
+          "caption": "**마스크 텍스처 세 장** — 채널마다 색 영역을 칠해 두고 셰이더가 겹쳐 최종 색을 낸다(1장째에 피부 마스크 채널)",
+          "source": {
+            "title": "【アバター染色チケット】開発とアバターアイテムのカラー構造の話「それ、6年後にユーザーが好きな色にできるようになるよ」",
+            "url": "https://note.com/reality_eng/n/n9c750feb6835",
+            "publisher": "REALITY",
+            "date": "2025-04-18",
+            "summary": "아바타 가챠로 얻은 아이템의 파츠 색을 바꾸는 **염색 티켓** 개발기. 색 수는 에셋의 머티리얼(셰이더)이 정한다 — 마스크 텍스처 3 장 × RGB 3 채널 − 고정 그림자색 − 피부 마스크 = 최대 7 색. UV 로 영역이 배타적이지 않아 그러데이션 · 겹침이 많은 아이템은 염색이 복잡하게 움직인다. 보통(기획 → 셰이더 사양 → 에셋 제작)과 **거꾸로** — 이미 쌓인 에셋의 사양 안에서 할 수 있는 염색을 기획했다. 이 셰이더는 2019 년 봄 스마트폰 로컬 저장 용량 우려로 도입(같은 실루엣의 색 바리에이션도 쉽게), 2021 년 3 월 사전 다운로드 → 수시 다운로드로 바뀌어 최근 쓴 에셋만 캐시. 후보 약 3000 점을 카테고리 우선순위로 확인 · 수정해 1 차 출시. 대상은 '소지 수' 개념이 있는 **가챠 산 아이템만**(데이터 · 규칙이 가장 정돈된 곳)."
+          }
+        },
+        {
+          "src": "/reveng/img/reality/dye-layer-colors.webp",
+          "caption": "**머티리얼의 색 칸** — Costume Layer Color 1~7 과 그림자색, 염색할 수 있는 색 수를 이 칸이 정한다",
+          "source": {
+            "title": "【アバター染色チケット】開発とアバターアイテムのカラー構造の話「それ、6年後にユーザーが好きな色にできるようになるよ」",
+            "url": "https://note.com/reality_eng/n/n9c750feb6835",
+            "publisher": "REALITY",
+            "date": "2025-04-18",
+            "summary": "아바타 가챠로 얻은 아이템의 파츠 색을 바꾸는 **염색 티켓** 개발기. 색 수는 에셋의 머티리얼(셰이더)이 정한다 — 마스크 텍스처 3 장 × RGB 3 채널 − 고정 그림자색 − 피부 마스크 = 최대 7 색. UV 로 영역이 배타적이지 않아 그러데이션 · 겹침이 많은 아이템은 염색이 복잡하게 움직인다. 보통(기획 → 셰이더 사양 → 에셋 제작)과 **거꾸로** — 이미 쌓인 에셋의 사양 안에서 할 수 있는 염색을 기획했다. 이 셰이더는 2019 년 봄 스마트폰 로컬 저장 용량 우려로 도입(같은 실루엣의 색 바리에이션도 쉽게), 2021 년 3 월 사전 다운로드 → 수시 다운로드로 바뀌어 최근 쓴 에셋만 캐시. 후보 약 3000 점을 카테고리 우선순위로 확인 · 수정해 1 차 출시. 대상은 '소지 수' 개념이 있는 **가챠 산 아이템만**(데이터 · 규칙이 가장 정돈된 곳)."
+          }
+        },
+        {
+          "src": "/reveng/img/reality/dye-tickets.webp",
+          "caption": "**염색 티켓 종류** — 그러데이션 · 자유 염색 등 티켓을 월간 그레이드 특전으로 준다",
+          "source": {
+            "title": "【令和7年最新版】月間グレード完全解説 Now In REALITY Tech #144",
+            "url": "https://note.com/reality_eng/n/n96fe2405533c",
+            "publisher": "REALITY",
+            "date": "2025-07-08",
+            "summary": "2025 년 4 월 출시한 **월간 그레이드** — 코인을 매달 일정 수 이상 사면 획득 코인 수(유료 + 부수 무료 코인, 구매 외 획득분 제외)에 따라 그레이드가 오르고 특전을 준다. 특전 예(2025 년 7 월): 염색 티켓(기한 180 일) · 가챠 티켓 · 확정 가챠 티켓(기한 7 일) · WEB 코인 증량 · **그레이드 한정 기프트** · 배신 코멘트란 그레이드 표시. 코인은 앱보다 **WEB(REALITY for WEB) 구매가 유리**(무료 코인이 붙는다). 6 월부터 연속 달성에 VIP 포인트(기한 있음) → 포인트 숍에서 아이템 교환."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Unity 셰이더에 마스크 텍스처 RGB 채널별 색 파라미터",
+          "파츠(채널)마다 색을 고르는 UI",
+          "사용자별 염색 결과를 서버에 저장(아이템 ID × 채널 × 색)",
+          "티켓을 소비해 염색하는 서버 API",
+          "기존 에셋 중 염색 가능한 것을 표시하는 메타데이터"
+        ],
+        "needs": [
+          "Unity",
+          "HLSL / Shader Graph",
+          "Go 또는 Node.js API",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "제페토와 던전앤파이터가 아바타 패션 아이템을 오래 쌓아 팔고 있지만, 이미 산 아이템을 채널별로 다시 물들이는 염색 기능은 검색에서 확인하지 못했다.",
+          "examples": [
+            "제페토",
+            "던전앤파이터"
+          ]
+        },
+        "decide": [
+          "채널 수와 색 수 한도",
+          "그러데이션 · 겹침이 많은 아이템을 뺄지",
+          "티켓 가격 · 배포 경로(과금 · 특전)"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1702,6 +1876,264 @@
       "publisher": "REALITY",
       "date": "2025-02-07",
       "summary": "주요 기능 — 아바타(무료 아이템 + 가챠 · 숍 구매), 라이브 배신(**기프팅** 등), 게임 · 월드, 룸(가구 배치), 커뮤니케이션. 서버 구성: WebAPI 는 **Go**(GatewayServer 가 모든 연결을 받고 BackendServer 는 마이크로서비스 — 2025 년 1 월 13 개, Cloud SQL · Cloud Spanner, Go monorepo), WebSocket 은 Node.js + TypeScript(배신 동기 · 게임 동기 서버 등, 라이브 중 여러 개에 동시 접속), Redis PubSub 은 Memorystore 가 아니라 GKE 에 호스팅(라이브 동시 접속 증가에 버티려고). 사내 운영 도구(Vue.js)로 이벤트 · 미션 · 가챠를 입고."
+    }
+  ],
+  "ai_build": {
+    "summary": "앱 자체의 AI 기능은 공개 자료에서 확인하지 못했고, 확인된 것은 개발 쪽이다 — Redis 에서 Valkey 로 옮기는 반복 작업을 Anthropic 의 Claude Code 스킬 셋으로 반자동화했다.",
+    "agent": {
+      "type": "사내 개발용 코딩 에이전트(Claude Code 스킬)",
+      "loop": "analyze 가 매달 옮길 키를 티켓으로 쌓음 → 사람이 착수할 것을 고름 → migrate 가 15단계 절차서대로 PR 작성 → review 가 이 이행 전용 관점으로 PR 에 자동 코멘트 → 개발 환경에서 Claude 가 키 · 오류 확인 → 사람이 본번 투입 결정",
+      "harness": "Claude Code(Anthropic) + GitHub Actions",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+          "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+          "publisher": "REALITY",
+          "date": "2026-08-05",
+          "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "캐시 키 이행 분석 · 코드 변환 · PR 리뷰",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+            "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+            "publisher": "REALITY",
+            "date": "2026-08-05",
+            "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "단발 스크립트 대신 절차서 자체를 실행 가능한 스킬로 둔다",
+      "사람 리뷰가 달린 PR 을 에이전트에게 읽혀 절차서에 규칙을 더한다",
+      "사람은 착수와 본번 투입 두 곳에만 들어간다"
+    ],
+    "money": {
+      "unit": "기프팅 · 아이템 과금(AI 와 무관)",
+      "price": [
+        {
+          "text": "라이브 배신 기프팅과 아바타 · 룸 아이템 과금으로 번다. AI 를 고객에게 파는 값은 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "グリーのメタバース事業、通期売上は83億円 プラットフォーム・VTuberとも好調で成長見込む",
+              "url": "https://www.moguravr.com/reality-gree-2025-financial-results/",
+              "publisher": "Mogura VR News",
+              "date": "2025-08-07",
+              "summary": "그리 HD 2025 년 6 월기 — 메타버스 사업 매출 83 억 엔 · 영업이익 7 억 엔. 플랫폼 사업 'REALITY'(아바타 라이브 배신) 매출 71 억 엔 · 영업이익 16 억 엔(매출 +9%, 이익 +23%) — 결제 수단 다양화로 **라이브 배신 수익화**가 견조, 아바타 관련은 계획 미달. 담당 임원 荒木: 아바타 관련은 상대적으로 줄고 **룸 관련 아이템 과금**과 **라이브 배신 기프팅**이 늘었다. VTuber 사업 'REALITY Studios' 매출 12 억 엔 · 영업손실 10 억 엔(굿즈 · 이벤트). 2026 년 6 월기 예상 매출 116 억 엔 · 영업이익 18 억 엔."
+            },
+            {
+              "title": "【令和7年最新版】月間グレード完全解説 Now In REALITY Tech #144",
+              "url": "https://note.com/reality_eng/n/n96fe2405533c",
+              "publisher": "REALITY",
+              "date": "2025-07-08",
+              "summary": "2025 년 4 월 출시한 **월간 그레이드** — 코인을 매달 일정 수 이상 사면 획득 코인 수(유료 + 부수 무료 코인, 구매 외 획득분 제외)에 따라 그레이드가 오르고 특전을 준다. 특전 예(2025 년 7 월): 염색 티켓(기한 180 일) · 가챠 티켓 · 확정 가챠 티켓(기한 7 일) · WEB 코인 증량 · **그레이드 한정 기프트** · 배신 코멘트란 그레이드 표시. 코인은 앱보다 **WEB(REALITY for WEB) 구매가 유리**(무료 코인이 붙는다). 6 월부터 연속 달성에 VIP 포인트(기한 있음) → 포인트 숍에서 아이템 교환."
+            },
+            {
+              "title": "アプリ「REALITY」を創る技術 ~サーバ編~",
+              "url": "https://note.com/reality_eng/n/n808f7ba63371",
+              "publisher": "REALITY",
+              "date": "2025-02-07",
+              "summary": "주요 기능 — 아바타(무료 아이템 + 가챠 · 숍 구매), 라이브 배신(**기프팅** 등), 게임 · 월드, 룸(가구 배치), 커뮤니케이션. 서버 구성: WebAPI 는 **Go**(GatewayServer 가 모든 연결을 받고 BackendServer 는 마이크로서비스 — 2025 년 1 월 13 개, Cloud SQL · Cloud Spanner, Go monorepo), WebSocket 은 Node.js + TypeScript(배신 동기 · 게임 동기 서버 등, 라이브 중 여러 개에 동시 접속), Redis PubSub 은 Memorystore 가 아니라 GKE 에 호스팅(라이브 동시 접속 증가에 버티려고). 사내 운영 도구(Vue.js)로 이벤트 · 미션 · 가챠를 입고."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude Code 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "Redis 인스턴스를 반년에 절반 이하로 줄인 인프라 절감이 개발용 AI 의 몫이다.",
+      "calc": [],
+      "build": [
+        "파는 것이 아니므로 줄인 인스턴스 수와 엔지니어 시간으로 효과를 잰다"
+      ]
+    },
+    "process": {
+      "summary": "analyze 가 후보를 쌓고 → 사람이 고르고 → migrate 가 PR 을 만들고 → review 가 자동 리뷰하고 → 개발 환경에서 확인한 뒤 → 사람이 본번을 정한다.",
+      "kind": "앱 회사(사내 개발)",
+      "steps": [
+        {
+          "name": "후보 분석",
+          "what": "analyze 스킬이 매달 티켓을 쌓는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+              "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+              "publisher": "REALITY",
+              "date": "2026-08-05",
+              "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+            }
+          ]
+        },
+        {
+          "name": "착수 선택",
+          "what": "어느 키를 옮길지 사람이 고른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+              "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+              "publisher": "REALITY",
+              "date": "2026-08-05",
+              "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+            }
+          ],
+          "gate": "사람 선택"
+        },
+        {
+          "name": "이행 PR",
+          "what": "migrate 스킬이 절차서대로 코드를 바꾸고 go vet · 테스트",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+              "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+              "publisher": "REALITY",
+              "date": "2026-08-05",
+              "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+            }
+          ]
+        },
+        {
+          "name": "자동 리뷰",
+          "what": "review 스킬이 같은 키인지 · 무관한 차분이 없는지 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+              "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+              "publisher": "REALITY",
+              "date": "2026-08-05",
+              "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+            }
+          ]
+        },
+        {
+          "name": "본번 판단",
+          "what": "개발 환경 결과를 보고 사람이 본번 투입을 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Redis → Valkey 移行を Claude Code で半自動化した話",
+              "url": "https://zenn.dev/yuya_fujita/articles/d4858623c73a6b",
+              "publisher": "REALITY",
+              "date": "2026-08-05",
+              "summary": "여러 마이크로서비스가 같은 캐시 기반을 읽고 쓴다. 옛 구성은 독립 Redis 여러 대를 CRC32 로 직접 나눠 쓰는 자체 샤딩 — 볼 대상이 많고 스케일 인아웃이 어렵고 인스턴스 장애 폴백이 없었다. 첫 목적은 Redis 라이선스(2024 년 OSS 이탈) → **Valkey 클러스터 모드**로 이행, 반년에 Redis 인스턴스를 절반 이하로. 동적 키만 대상(고정 키는 한 노드에 쏠려 제외), 새 · 옛 라이브러리의 인터페이스가 달라 **키마다 단계 이행**. 반복 작업을 Claude Code 스킬 셋(analyze 월 1 자동 — BigQuery 접근 로그 상위 N 키를 Notion 관리표로 / migrate 수동 / review PR 자동)으로 반자동화, 착수 · 운영 투입 판단은 사람에게 남김. 난이도는 migratable / hard 2 값, hard 에는 이유를 반드시."
+            }
+          ],
+          "gate": "사람 승인"
+        }
+      ],
+      "people": "반복은 스킬에게, 착수와 본번 판단은 사람에게.",
+      "cadence": "분석은 매달"
+    }
+  },
+  "signature": {
+    "name": "쌓인 아바타 아이템을 다시 팔게 만든 염색 티켓",
+    "what": "2019년에 들여온 마스크 텍스처 × 컬러 팔레트 셰이더 위에서, 이미 가진 가챠 아이템의 파츠 색을 사용자가 바꾸게 한다. 계획에 못 미친 아바타 매출을 쌓인 에셋으로 되살리고 월간 그레이드 특전(코인 구매)에도 붙어서 돈에 가장 가깝다.",
+    "domain": "몇 년 치 쌓인 아바타 아이템을 사용자가 다시 물들여 쓰게 한다",
+    "proof": [
+      {
+        "text": "염색 티켓이 **월간 그레이드(코인을 매달 일정 수 이상 사면 오르는 등급) 특전**으로 붙는다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "【令和7年最新版】月間グレード完全解説 Now In REALITY Tech #144",
+            "url": "https://note.com/reality_eng/n/n96fe2405533c",
+            "publisher": "REALITY",
+            "date": "2025-07-08",
+            "summary": "2025 년 4 월 출시한 **월간 그레이드** — 코인을 매달 일정 수 이상 사면 획득 코인 수(유료 + 부수 무료 코인, 구매 외 획득분 제외)에 따라 그레이드가 오르고 특전을 준다. 특전 예(2025 년 7 월): 염색 티켓(기한 180 일) · 가챠 티켓 · 확정 가챠 티켓(기한 7 일) · WEB 코인 증량 · **그레이드 한정 기프트** · 배신 코멘트란 그레이드 표시. 코인은 앱보다 **WEB(REALITY for WEB) 구매가 유리**(무료 코인이 붙는다). 6 월부터 연속 달성에 VIP 포인트(기한 있음) → 포인트 숍에서 아이템 교환."
+          }
+        ]
+      },
+      {
+        "text": "아바타 관련 매출은 **계획 미달**이었다는 모회사 결산 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "グリーのメタバース事業、通期売上は83億円 プラットフォーム・VTuberとも好調で成長見込む",
+            "url": "https://www.moguravr.com/reality-gree-2025-financial-results/",
+            "publisher": "Mogura VR News",
+            "date": "2025-08-07",
+            "summary": "그리 HD 2025 년 6 월기 — 메타버스 사업 매출 83 억 엔 · 영업이익 7 억 엔. 플랫폼 사업 'REALITY'(아바타 라이브 배신) 매출 71 억 엔 · 영업이익 16 억 엔(매출 +9%, 이익 +23%) — 결제 수단 다양화로 **라이브 배신 수익화**가 견조, 아바타 관련은 계획 미달. 담당 임원 荒木: 아바타 관련은 상대적으로 줄고 **룸 관련 아이템 과금**과 **라이브 배신 기프팅**이 늘었다. VTuber 사업 'REALITY Studios' 매출 12 억 엔 · 영업손실 10 억 엔(굿즈 · 이벤트). 2026 년 6 월기 예상 매출 116 억 엔 · 영업이익 18 억 엔."
+          }
+        ]
+      },
+      {
+        "text": "염색 티켓이 매출 · 코인 구매를 **얼마나** 늘렸는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "마스크 텍스처 3장 × RGB 채널 = 최대 7색",
+        "detail": "고정 그림자색 · 피부 마스크를 빼고 파츠별 색 영역을 나눈다",
+        "domain": "몇 년 치 쌓인 아바타 아이템을 사용자가 다시 물들여 쓰게 한다"
+      },
+      {
+        "name": "거꾸로 기획",
+        "detail": "이미 쌓인 에셋 사양 안에서 할 수 있는 염색을 정한다 — 후보 약 3,000점",
+        "domain": "몇 년 치 쌓인 아바타 아이템을 사용자가 다시 물들여 쓰게 한다"
+      },
+      {
+        "name": "티켓을 과금 특전에 연결",
+        "detail": "월간 그레이드 · 가챠와 묶어 코인 구매로 이어지게 한다"
+      }
+    ],
+    "point": "새 에셋을 만들지 않고 **옛 셰이더 결정**을 다시 꺼내 매출로 바꿨다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "수십 대의 Go 서비스를 정해진 메모리 · CPU 안에서 떨어지지 않게 돌린다",
+      "problem": "비용을 줄이려던 GOGC=off 설정이 CPU 쟁탈 때 OOMKill 을 부른다",
+      "solution": "실측 라이브 힙으로 GOGC 를 식으로 정하고 GOMEMLIMIT 여유 확보",
+      "change": "심야 OOMKill 해소, 같은 자원에서 안정 운영",
+      "revenue": "라이브 배신 중단을 막아 기프팅 기회를 지킨다",
+      "stream": "라이브 배신 기프팅",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 서비스가 나눠 쓰는 캐시를 한 키씩 멈추지 않고 옮긴다",
+      "problem": "자체 샤딩 Redis 가 늘리고 줄이기 어렵고 라이선스도 바뀌었다",
+      "solution": "Valkey 클러스터로 키 단위 단계 이행(Claude Code 스킬로 반자동)",
+      "change": "반년에 Redis 인스턴스 절반 이하",
+      "revenue": "인프라 원가 ↓",
+      "stream": "라이브 배신 기프팅",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "출시 때부터 쌓인 테이블을 서비스를 멈추지 않고 새 DB 로 옮긴다",
+      "problem": "수백만 건 테이블을 멈추지 않고 Spanner 로 옮겨야 한다",
+      "solution": "Datastream 백필 + CDC → Pub/Sub → Dataflow → Spanner",
+      "change": "덤프 없이 이행, 다운타임 축소",
+      "revenue": "서비스 중단 없이 과금 · 기프팅이 계속 돈다",
+      "stream": "라이브 배신 기프팅",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "몇 년 치 쌓인 아바타 아이템을 사용자가 다시 물들여 쓰게 한다",
+      "problem": "몇 년 치 아바타 아이템이 쌓였는데 아바타 매출이 계획 미달",
+      "solution": "기존 마스크 셰이더 위의 파츠별 염색 티켓",
+      "change": "후보 약 3,000점을 다시 만들지 않고 색 변경 대상으로",
+      "revenue": "가챠 · 그레이드 특전으로 코인 구매 유도",
+      "stream": "아바타 · 룸 아이템 과금",
+      "confidence": "inferred"
     }
   ]
 }

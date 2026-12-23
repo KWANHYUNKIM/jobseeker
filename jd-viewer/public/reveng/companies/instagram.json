@@ -5,7 +5,7 @@
   "country": "US",
   "category": "소셜",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "수십억 개 중에서 고르되 한 번에 고르지 않는 법을 파는 회사",
   "business_model": "**Meta 산하 서비스**다. 사용자에게 돈을 받지 않고 그들이 보는 지면을 광고로 판다. Meta 전체로는 2025년 매출 **2,009.7억 달러**(+22%), 2025년 12월 평균 Family 일간 활성 이용자 **35.8억 명**(+7%). 연간 광고 노출 +12%, 평균 광고 단가 +9%. **Instagram 단독 매출은 IR 에서 분리 공시되지 않는다.** 앞선 회사들과 다른 점은 **다룰 콘텐츠의 자릿수**다 — 당근의 피드가 사내 서비스들의 콘텐츠를 모으는 문제였다면 여기는 **수십억 개에서 실시간으로 고르는** 문제다. 그래서 기술이 '무엇을 위에 놓을까'가 아니라 **'어떻게 하면 전부를 정밀하게 보지 않아도 되게 할까'**에서 시작한다.\n\n**그리고 이 회사를 네 도메인에 걸쳐 읽으면 같은 처방이 두 번 반복된다.** Explore 퍼널의 **Two Tower** 와 광고 랭킹의 **오프라인/온라인 분리** — 둘 다 **미리 계산할 수 있게 하려고 사용자와 아이템(광고)의 상호작용 피처를 포기한다.** 밀리초 예산 안에서 수십억 개를 다뤄야 하는 회사라 **'사용자 쪽을 떼어 캐시한다'가 이 회사의 기본 문법**이다. 흥미로운 건 그 대가가 매번 같다는 것 — **지금 이 사람과 이 아이템 사이에서 벌어지는 일을 앞단에서 볼 수 없다**(마지막 문장은 이 사이트의 해석).",
   "products": [
@@ -60,7 +60,85 @@
       ],
       "features": [
         "explore-funnel"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/instagram/explore-funnel.png",
+          "caption": "**좁혀 가는 퍼널** — 검색 소스들이 섞어 1,000개, Two Tower 1단계가 100개, 2단계 MTML + 값 모델이 최종 순위를 낸다",
+          "source": {
+            "title": "Scaling the Instagram Explore recommendations system",
+            "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+            "publisher": "Engineering at Meta",
+            "date": "2023-08-09",
+            "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+          }
+        },
+        {
+          "src": "/reveng/img/instagram/explore-retrieval-sources.webp",
+          "caption": "**검색 소스 네 칸** — 휴리스틱 · ML, 실시간 · 사전생성 두 축으로 소스를 나눈다(팔로우 작성자 최신 · Two Tower · 관심 주제 풀 · PageRank)",
+          "source": {
+            "title": "Scaling the Instagram Explore recommendations system",
+            "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+            "publisher": "Engineering at Meta",
+            "date": "2023-08-09",
+            "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+          }
+        },
+        {
+          "src": "/reveng/img/instagram/two-tower-training.png",
+          "caption": "**Two Tower 학습** — 사용자 타워와 아이템 타워가 만든 임베딩의 유사도를 0/1 레이블로 학습한다",
+          "source": {
+            "title": "Scaling the Instagram Explore recommendations system",
+            "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+            "publisher": "Engineering at Meta",
+            "date": "2023-08-09",
+            "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+          }
+        },
+        {
+          "src": "/reveng/img/instagram/two-tower-serving.png",
+          "caption": "**오프라인 · 온라인 분리** — 아이템 임베딩은 오프라인에서 KNN 색인으로, 온라인에서는 사용자 타워만 돌려 근접 이웃을 찾는다",
+          "source": {
+            "title": "Scaling the Instagram Explore recommendations system",
+            "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+            "publisher": "Engineering at Meta",
+            "date": "2023-08-09",
+            "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "콘텐츠 · 사용자 상호작용 로그 테이블",
+          "인기 · 팔로우 기반 휴리스틱 후보 + Two Tower 임베딩 후보",
+          "FAISS 로 아이템 임베딩 근접 이웃 검색",
+          "가벼운 GBDT 로 상위 100개 재정렬",
+          "다양성 규칙으로 최종 재랭킹"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "FAISS",
+          "LightGBM",
+          "PostgreSQL"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 D2 가 전 지면 사용자 행동을 학습하는 추천 모델과 Multi-interest 개발기를 공개했고, 토스는 추천 파운데이션 플랫폼 TASTE, 크림은 통합 임베딩 활용기를 냈다. 후보 생성 → 랭킹 퍼널을 국내에서도 직접 만든다.",
+          "examples": [
+            "네이버",
+            "토스",
+            "크림"
+          ]
+        },
+        "decide": [
+          "후보 소스 비율",
+          "값 모델 가중치(좋아요 · 저장 · 체류)",
+          "임베딩 갱신 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "콘텐츠 무결성",
@@ -106,7 +184,34 @@
       ],
       "features": [
         "integrity-classification"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "신고 · 차단 로그로 레이블 모으기",
+          "계정별 행동 시퀀스 피처",
+          "가짜 계정 분류기 하나 + 사람 검토 큐",
+          "점수 임계값으로 추천에서 제외"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch 또는 scikit-learn",
+          "관리자 검토 화면"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버가 분기마다 '트래픽 어뷰징' 업체를 적발 · 퇴출한다고 공개했다(전자신문). 신고 레이블로 가짜 계정 분류기를 만들어 추천에서 빼는 Instagram 의 구조와 목적이 같다.",
+          "examples": [
+            "네이버"
+          ]
+        },
+        "decide": [
+          "자동 레이블과 사람 레이블 비율",
+          "오탐 시 이의 제기 절차",
+          "조치 단계(노출 제한 · 정지)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고 랭킹",
@@ -152,7 +257,62 @@
       ],
       "features": [
         "ads-ranking"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/instagram/ads-multi-stage.webp",
+          "caption": "**오프라인 사용자 모델 → 온라인 모델** — 긴 행동 시퀀스를 트랜스포머가 오프라인에서 읽고, 온라인 모델은 그 결과와 광고 후보로 채점한다",
+          "source": {
+            "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+            "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+            "publisher": "Engineering at Meta",
+            "date": "2026-08-05",
+            "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+          }
+        },
+        {
+          "src": "/reveng/img/instagram/ads-offline-scaling-law.webp",
+          "caption": "**오프라인 모델 스케일링 법칙** — 깊이 · 폭 · 시퀀스 길이를 키울수록 계산량에 따라 NE 가 꾸준히 좋아진다",
+          "source": {
+            "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+            "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+            "publisher": "Engineering at Meta",
+            "date": "2026-08-05",
+            "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "광고 노출 · 클릭 · 전환 로그",
+          "사용자 행동 시퀀스 임베딩을 하루 한 번 오프라인으로",
+          "온라인 CTR 모델이 임베딩 + 광고 피처로 채점",
+          "eCPM = 입찰가 × 예측 CTR 로 경매",
+          "A/B 로 전환율 비교"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "Redis (임베딩 캐시)",
+          "ClickHouse"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버는 실적 발표에서 AI 광고로 클릭률 11% · 전환수 9% 를 개선했다고 밝혔고, 카카오도 AI 리포트에서 광고 알고리즘 고도화를 소개했다. CJ메조미디어는 예측 모델 기반 광고 플랫폼 ADLY 를 냈다.",
+          "examples": [
+            "네이버",
+            "카카오",
+            "CJ메조미디어"
+          ]
+        },
+        "decide": [
+          "입찰 · 과금 방식(CPC · CPM)",
+          "시퀀스 길이",
+          "오프라인 임베딩 갱신 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "알림",
@@ -198,7 +358,34 @@
       ],
       "features": [
         "notification-diversity"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "알림 후보와 관련성 점수",
+          "최근 보낸 알림과 차원별(작성자 · 유형) 유사도",
+          "임계값 넘으면 곱셈 페널티",
+          "랭킹 · 다양성 기준을 둘 다 넘는 것만 발송"
+        ],
+        "needs": [
+          "Python",
+          "Redis",
+          "푸시 서비스(FCM · APNs)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "카카오톡 광고 메시지에 피로감을 느낀다는 조사(노컷뉴스)처럼 국내도 알림 피로가 문제로 꼽힌다. 다만 최근 보낸 알림과의 유사도에 곱셈 페널티를 주는 알림 랭킹을 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "카카오톡"
+          ]
+        },
+        "decide": [
+          "차원별 임계값 · 강도",
+          "하루 발송 상한",
+          "측정 지표(앱 열기 · 알림 끄기)"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1865,6 +2052,277 @@
           "summary": "아마존에서 모회사 데이터센터로 옮기는 과정에서 사설 IP 공간이 충돌해 도구를 새로 만들어야 했던 일을 전한다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "추천 · 알림 · 광고 순위를 정하는 모델은 전부 Meta 가 직접 학습해 돌린다 — 생성형 LLM 은 알림 다양화에 쓸 '앞으로의 방향'으로만 밝혔다. 자체 모델형.",
+    "agent": {
+      "type": "에이전트가 아니다 — 다단계 추천 · 랭킹 시스템(Explore · 알림 · 광고)",
+      "loop": "수십억 개 미디어에서 후보 소스 여럿이 수백 개를 뽑는다(Two Towers 임베딩) → 가벼운 모델부터 무거운 모델로 단계마다 줄여 순위를 매긴다 → 최종 재랭킹에서 다양성 · 무결성 점수로 낮추거나 거른다. 광고는 오프라인 사용자 시퀀스 모델의 결과를 온라인 랭킹 모델이 받아 쓴다",
+      "harness": "자체(Meta 사내 ML 플랫폼)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Scaling the Instagram Explore recommendations system",
+          "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+          "publisher": "Engineering at Meta",
+          "date": "2023-08-09",
+          "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+        },
+        {
+          "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+          "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+          "publisher": "Engineering at Meta",
+          "date": "2026-08-05",
+          "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Two Towers 신경망",
+        "role": "Explore 후보 검색(사용자 · 미디어 임베딩)",
+        "origin": "Word2Vec 기반 검색을 넓혀 직접 학습",
+        "kind": "own",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling the Instagram Explore recommendations system",
+            "url": "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/",
+            "publisher": "Engineering at Meta",
+            "date": "2023-08-09",
+            "summary": "수십억 개 콘텐츠에서 실시간으로 고르기 위한 4단계 퍼널 — 검색(수십억→수천), 1단계 랭킹(→상위 100), 2단계 MTML 랭킹, 최종 재랭킹. Two Tower 로 임베딩을 캐시하고, 1단계는 2단계의 출력을 예측하도록 증류한다."
+          }
+        ]
+      },
+      {
+        "name": "참여 예측 랭킹 모델 + 다양성 층",
+        "role": "알림을 누구에게 언제 무엇으로 보낼지",
+        "origin": "클릭률 · 체류 시간으로 학습한 자체 모델 위에 비슷한 알림을 곱셈 벌점으로 낮추는 층",
+        "kind": "own",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "A New Ranking Framework for Better Notification Quality on Instagram",
+            "url": "https://engineering.fb.com/2025/09/02/ml-applications/a-new-ranking-framework-for-better-notification-quality-on-instagram/",
+            "publisher": "Engineering at Meta",
+            "date": "2025-09-02",
+            "summary": "참여 최적화만 하던 알림이 이미 반응했던 작성자·상품 표면을 과하게 밀어 스팸처럼 느껴지는 문제를, 관련성 점수에 다양성 페널티 승수를 곱하는 방식으로 풀었다. 일일 알림 양을 크게 줄이면서 CTR 은 개선됐다."
+          }
+        ]
+      },
+      {
+        "name": "다단계 시퀀스 모델(GEM 의 구성 요소)",
+        "role": "광고 순위 — 무거운 오프라인 사용자 모델 + 가벼운 온라인 랭킹",
+        "origin": "트랜스포머 기반 자체 모델, LLM 처럼 규모에 따라 성능이 예측되는 스케일링 법칙을 세웠다고 적는다",
+        "kind": "own",
+        "provider": "Meta",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+            "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+            "publisher": "Engineering at Meta",
+            "date": "2026-08-05",
+            "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "후보를 한 번에 고르지 않는다 — 수십억에서 수백으로 줄이는 검색과, 수백을 정렬하는 무거운 랭킹을 나눈다",
+      "캐시와 미리 계산을 써서 단계마다 더 무거운 모델을 쓸 여유를 만든다",
+      "무거운 사용자 모델은 오프라인에서 돌리고 온라인은 그 결과를 받아 가볍게 순위만 매긴다",
+      "참여만 쫓으면 같은 작가 · 같은 형식만 보이므로 다양성 벌점을 마지막 층에 둔다"
+    ],
+    "money": {
+      "unit": "광고 노출 — Instagram 단독 매출은 따로 공시되지 않는다",
+      "price": [
+        {
+          "text": "Meta 2025년 매출 2,009.7억 달러(+22%). 광고 노출은 연간 12% 늘고 광고 평균 단가는 9% 올랐다. 광고 단가는 경매로 정해지고 표준 가격표는 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Meta Reports Fourth Quarter and Full Year 2025 Results",
+              "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx",
+              "publisher": "Meta IR",
+              "date": "2026",
+              "summary": "2025년 매출 2,009.7억 달러(+22%). 2025년 12월 평균 Family 일간 활성 이용자 35.8억 명(+7%). 연간 광고 노출 +12%, 평균 광고 단가 +9%."
+            }
+          ]
+        },
+        {
+          "text": "광고 랭킹 모델 개선이 Instagram 전환을 누적 6%, Facebook 전환을 3% 끌어올렸다 — 광고주가 내는 값의 근거가 되는 숫자다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+              "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+              "publisher": "Engineering at Meta",
+              "date": "2026-08-05",
+              "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 모델 학습 · 추론 연산 — 밀리초 안에 수천 개 광고를, 초당 수백만 후보를 처리",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+              "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+              "publisher": "Engineering at Meta",
+              "date": "2026-08-05",
+              "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+            }
+          ]
+        },
+        {
+          "text": "오프라인 사용자 모델을 키우되 온라인 서빙 비용은 급증시키지 않도록 갈랐다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+              "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+              "publisher": "Engineering at Meta",
+              "date": "2026-08-05",
+              "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+            }
+          ]
+        }
+      ],
+      "margin": "모델을 빌리지 않으므로 추론마다 남에게 내는 값은 없다. 랭킹이 나아질수록 같은 노출에서 전환이 늘고, 그것이 광고 단가로 돌아온다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "2025년 매출 증가 22% 는 노출 증가 12% 와 단가 상승 9% 를 곱한 것(1.12 × 1.09 ≈ 1.22)과 맞아떨어진다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Meta Reports Fourth Quarter and Full Year 2025 Results",
+              "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx",
+              "publisher": "Meta IR",
+              "date": "2026",
+              "summary": "2025년 매출 2,009.7억 달러(+22%). 2025년 12월 평균 Family 일간 활성 이용자 35.8억 명(+7%). 연간 광고 노출 +12%, 평균 광고 단가 +9%."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "광고 지면을 파는 앱이라면 AI 로 따로 값을 받지 말고 랭킹 품질을 전환율로 재서 경매 단가로 회수한다(이 사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "사용자 행동 시퀀스를 오프라인에서 먼저 읽는 2단 광고 랭킹",
+    "what": "수천 길이의 행동 시퀀스를 깊은 트랜스포머 상류 모델이 비동기로 읽어 사용자 임베딩을 캐시하고, 온라인 랭킹 모델은 그 임베딩 + 신선한 신호 + 광고 후보만 받는다. 광고가 유일한 수익원이므로 Instagram 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "광고 랭킹",
+    "proof": [
+      {
+        "text": "시퀀스 표현을 포함한 모델 혁신으로 **Instagram 전환 누적 +6%**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+            "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+            "publisher": "Engineering at Meta",
+            "date": "2026-08-05",
+            "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+          }
+        ]
+      },
+      {
+        "text": "Meta 2025년 광고 노출 **+12%**, 평균 광고 단가 **+9%**, 매출 **2,009.7억 달러**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Meta Reports Fourth Quarter and Full Year 2025 Results",
+            "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx",
+            "publisher": "Meta IR",
+            "date": "2026",
+            "summary": "2025년 매출 2,009.7억 달러(+22%). 2025년 12월 평균 Family 일간 활성 이용자 35.8억 명(+7%). 연간 광고 노출 +12%, 평균 광고 단가 +9%."
+          }
+        ]
+      },
+      {
+        "text": "Instagram 단독 광고 매출 · 이 모델의 매출 기여분은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "사용자 피처를 광고 · 컨텍스트 피처와 엄격히 분리",
+        "detail": "무거운 사용자 모델을 오프라인 · 비동기로 돌린다",
+        "domain": "광고 랭킹"
+      },
+      {
+        "name": "밀집 토큰화로 희소 ID 와 행동 시퀀스를 한 어휘에",
+        "domain": "광고 랭킹"
+      },
+      {
+        "name": "목표 인식 어텐션 — 지금 채점 중인 광고에 맞춰 과거 행동 가중",
+        "domain": "광고 랭킹"
+      },
+      {
+        "name": "깊이 · 폭 · 시퀀스 길이를 함께 키우는 스케일링 법칙",
+        "domain": "광고 랭킹"
+      },
+      {
+        "name": "Two Tower 검색 → 1단계 → MTML 로 좁히는 추천 퍼널",
+        "detail": "광고와 같은 화면을 나눠 쓴다",
+        "domain": "추천 퍼널"
+      }
+    ],
+    "point": "**어디를 키울 수 있는지가 구조를 정했다.** 무거운 계산을 온라인 밖으로 빼 모델을 키운 것이 전환 상승으로 이어졌다."
+  },
+  "money_chain": [
+    {
+      "domain": "추천 퍼널",
+      "problem": "수십억 개에서 실시간으로 골라야 하는데 계산은 유한하다",
+      "solution": "4단계 퍼널 + Two Tower 검색 + MTML/값 모델",
+      "change": "오래 머무는 피드",
+      "revenue": "광고 노출 지면 ↑",
+      "stream": "광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "콘텐츠 무결성",
+      "problem": "추천이 셀수록 나쁜 콘텐츠 · 가짜 계정도 증폭된다",
+      "solution": "TIE 상호작용 임베딩 · DEC 가짜 계정 탐지",
+      "change": "안전한 지면",
+      "revenue": "광고주가 믿고 산다",
+      "stream": "광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "광고 랭킹",
+      "problem": "긴 행동 시퀀스를 온라인 지연 안에 다 읽을 수 없다",
+      "solution": "오프라인 사용자 모델 + 온라인 랭킹 2단 구조",
+      "change": "Instagram 전환 누적 +6% (회사 발표)",
+      "revenue": "광고 성과 ↑ → 단가 ↑",
+      "stream": "광고",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "From User Sequences to Scaling Laws: A Multi-Stage Architecture for Meta's Ads Ranking",
+          "url": "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/",
+          "publisher": "Engineering at Meta",
+          "date": "2026-08-05",
+          "summary": "사용자 시퀀스를 오프라인 트랜스포머로 비동기 처리해 임베딩을 캐시하고, 온라인 랭킹은 신선한 신호와 광고 후보만 다루는 2단 구조. 성능이 계산량에 로그-선형으로 따라오며 Instagram 전환 +6%, Facebook 전환 +3%·광고 클릭 +3.5%."
+        }
+      ]
+    },
+    {
+      "domain": "알림",
+      "problem": "비슷한 알림이 쌓이면 사용자가 알림을 끈다",
+      "solution": "곱셈형 다양성 페널티 + quality bar",
+      "change": "적게 보내도 다시 연다",
+      "revenue": "재방문 → 광고 노출 ↑",
+      "stream": "광고",
+      "confidence": "inferred"
     }
   ]
 }

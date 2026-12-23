@@ -5,7 +5,7 @@
   "country": "US",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "되돌릴 수 없는 일을 다시 시도해도 안전하게 만드는 일을 파는 회사",
   "business_model": "가맹점 대신 결제를 처리하고 거래액에 비례해 수수료를 받는다. 2025년 총 결제액 **1.9조 달러**(+34%)로 세계 GDP 의 약 1.6%가 이 위를 지나갔고, 매출 68억 달러(+33%), 잉여현금흐름 32억 달러, EBITDA 12억 달러다. 앞선 회사들과 결정적으로 다른 점은 **고객이 사용자가 아니라 개발자**라는 것이다 — 그래서 이 회사의 제품은 화면이 아니라 **API 의 계약**이고, '다시 시도해도 되는가' 같은 질문이 UX 문제가 아니라 상품의 핵심이 된다. 결제 위에 Billing·Invoicing·Tax 같은 매출 운영 제품(Revenue suite)을 얹어 수익원을 넓히고 있다.",
   "products": [
@@ -112,7 +112,69 @@
         "idempotent-payments",
         "api-surface",
         "checkout-for-agents"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stripe/openapi-generator-inputs.webp",
+          "caption": "**한 출처** — v1 Ruby DSL · v2 Proto DSL 정의에 버전 · 공개 단계 · 대상 소비자를 넣어 OpenAPI 설명을 만든다",
+          "source": {
+            "title": "How API changes flow into Stripe's developer products",
+            "url": "https://stripe.dev/blog/how-api-changes-flow-into-stripes-developer-products",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "2024년 v2 네임스페이스를 들이면서 두 가지 스펙 형식을 떠안게 되자 OpenAPI 하나로 수렴한 이야기. variant·phase·version 세 파라미터로 소비자별 산출물을 만들어 API Reference·코드 스니펫·7개 언어 SDK·CLI 까지 자동으로 흘려보낸다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/openapi-publish-flow.webp",
+          "caption": "**흘려보내기** — 만든 설명을 공개 CDN(오픈소스 SDK 레포) · 내부 저장소(버전 비교 · PR diff) · 빌드 자원으로 나눠 보낸다",
+          "source": {
+            "title": "How API changes flow into Stripe's developer products",
+            "url": "https://stripe.dev/blog/how-api-changes-flow-into-stripes-developer-products",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "2024년 v2 네임스페이스를 들이면서 두 가지 스펙 형식을 떠안게 되자 OpenAPI 하나로 수렴한 이야기. variant·phase·version 세 파라미터로 소비자별 산출물을 만들어 API Reference·코드 스니펫·7개 언어 SDK·CLI 까지 자동으로 흘려보낸다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/agent-checkout-results.webp",
+          "caption": "**에이전트용 Checkout 시험 결과** — 토큰 42% · 결제 시간 39% · 도구 호출 38% 감소",
+          "source": {
+            "title": "How Stripe is designing Checkout for AI agents",
+            "url": "https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents",
+            "publisher": "Stripe Dot Dev Blog · Cara Mecozzi, Steve Kaliski",
+            "date": "2026-09-22",
+            "summary": "브라우저로 결제하는 AI 에이전트를 위해 모든 Stripe Checkout 화면에 WebMCP 를 켠 기록. 도구를 한꺼번에 내놓지 않고 지금 상태에서 할 수 있는 것만 드러내며(점진적 도구 공개), 사람용 화면의 상태·폼을 그대로 써서 사업 로직을 에이전트용으로 갈라놓지 않는다. 60회·6개 모델 시험에서 토큰 42%·도구 호출 38% 감소, 39% 빨라졌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "결제 생성 API 에 Idempotency-Key 헤더 — 첫 응답(상태 코드 + 본문)을 키에 저장",
+          "같은 키 재요청은 저장된 응답 반환, 파라미터가 다르면 오류",
+          "결제 객체에 상태 머신(대기 · 처리 중 · 성공 · 실패 · 취소)과 시도 기록",
+          "OpenAPI 명세 하나에서 문서 · SDK 생성",
+          "PR 에서 명세 diff 로 하위 호환 깨짐 검사"
+        ],
+        "needs": [
+          "PostgreSQL 또는 Redis(키 저장)",
+          "OpenAPI 3",
+          "openapi-generator",
+          "PG SDK(토스페이먼츠 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "토스페이먼츠가 Open API 생태계와 AI 기반 MCP 서버로 결제 연동을 제공한다.",
+          "examples": [
+            "토스페이먼츠"
+          ]
+        },
+        "decide": [
+          "키 보관 기간(Stripe 는 최소 24시간)",
+          "일시 장애 응답도 저장할지",
+          "상태 전이 규칙 · 웹훅 재전송 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "리스크·사기 방지",
@@ -156,7 +218,69 @@
       ],
       "features": [
         "radar"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stripe/radar-model-before-after.webp",
+          "caption": "**전: Wide & Deep(XGBoost + DNN)** — 후: ResNeXt 블록을 쌓은 순수 DNN(Shield NeXt)",
+          "source": {
+            "title": "How we built it: Stripe Radar",
+            "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "100밀리초 안에 1,000가지 넘는 특성을 보고 사기를 판단하는 시스템. 로지스틱 회귀 → Wide & Deep(XGBoost+DNN) → 순수 DNN(ResNeXt 영감 다중 분기)으로 옮기며 훈련 시간을 85% 줄였고, 그 대가로 잃은 재현율 1.5%를 모델을 키워 메웠다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/radar-training-data-scaling.webp",
+          "caption": "**데이터가 해자** — 학습 데이터를 늘릴수록 기준 모델 대비 재현율이 오른다",
+          "source": {
+            "title": "How we built it: Stripe Radar",
+            "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "100밀리초 안에 1,000가지 넘는 특성을 보고 사기를 판단하는 시스템. 로지스틱 회귀 → Wide & Deep(XGBoost+DNN) → 순수 DNN(ResNeXt 영감 다중 분기)으로 옮기며 훈련 시간을 85% 줄였고, 그 대가로 잃은 재현율 1.5%를 모델을 키워 메웠다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/radar-risk-insights.webp",
+          "caption": "**Risk insights** — 점수와 함께 주요 사기 요인 · 고객 정보 · 위치 거리를 보여 준다",
+          "source": {
+            "title": "How we built it: Stripe Radar",
+            "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "100밀리초 안에 1,000가지 넘는 특성을 보고 사기를 판단하는 시스템. 로지스틱 회귀 → Wide & Deep(XGBoost+DNN) → 순수 DNN(ResNeXt 영감 다중 분기)으로 옮기며 훈련 시간을 85% 줄였고, 그 대가로 잃은 재현율 1.5%를 모델을 키워 메웠다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "결제마다 특성 계산 — 카드 · IP · 이메일 · 금액 · 최근 시도 횟수",
+          "규칙 엔진(허용 · 차단 목록, 속도 제한)부터",
+          "라벨(차지백 · 사기 신고)로 GBDT 모델 학습 · 점수",
+          "점수 구간별 통과 · 추가 인증 · 차단",
+          "판단 이유를 화면에 보여 주기"
+        ],
+        "needs": [
+          "Python",
+          "XGBoost 또는 LightGBM",
+          "특성 저장소(Redis)",
+          "3D Secure 지원 PG"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이가 이상거래 탐지 시스템 진화기를 공개했고 토스도 FDS 조직을 둔다.",
+          "examples": [
+            "카카오페이",
+            "토스"
+          ]
+        },
+        "decide": [
+          "라벨을 어디서 얻을지 — 작은 규모는 데이터가 적다",
+          "오탐 · 미탐 허용 비율과 임계값",
+          "100밀리초 같은 지연 예산"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "매출 운영",
@@ -210,7 +334,37 @@
       ],
       "features": [
         "billing-analytics"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "구독 · 청구서 변경을 이벤트로 남기기",
+          "구독별 현재 상태를 이벤트마다 증분 갱신",
+          "MRR · 이탈 · 신규를 일 단위로 집계",
+          "과거 이벤트로 초기 상태를 한 번 만드는 배치",
+          "대시보드에서 기간별 추이 보기"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Kafka 또는 큐",
+          "ClickHouse 또는 DuckDB",
+          "대시보드(Metabase 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "스텝페이가 국내 첫 SaaS 전문 구독 결제를 내세운다. MRR·이탈 집계 같은 매출 분석까지 묶은지는 확인하지 못했다.",
+          "examples": [
+            "스텝페이"
+          ]
+        },
+        "decide": [
+          "MRR 정의(할인 · 환불 · 통화 환산)",
+          "정의가 바뀔 때 다시 계산하는 절차",
+          "지연 목표(분 · 시간)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "자금 기록·검증",
@@ -254,7 +408,77 @@
       ],
       "features": [
         "ledger"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stripe/ledger-charge-sequence.webp",
+          "caption": "**요금 처리 순서** — API 요청(T0)과 응답(T1) 사이에 Ledger 에 두 번 기록한다",
+          "source": {
+            "title": "Ledger: Stripe's system for tracking and validating money movement",
+            "url": "https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "135개 통화·185개국의 은행과 결제망이 저마다 다른 인터페이스를 주는 상황에서, 복식부기를 물리적 자금 이동 밖으로까지 확장해 모든 금융 데이터의 기록 시스템을 만든 이야기. 하루 50억 이벤트를 다루고, 정산·적시성·완전성 세 지표로 검증한다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/ledger-charge-accounts.webp",
+          "caption": "**복식부기로 본 요금** — charge.creation · charge.release 가 잔액을 다음 계정으로 옮기고, 중간 계정은 0 이 돼야 한다",
+          "source": {
+            "title": "Ledger: Stripe's system for tracking and validating money movement",
+            "url": "https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "135개 통화·185개국의 은행과 결제망이 저마다 다른 인터페이스를 주는 상황에서, 복식부기를 물리적 자금 이동 밖으로까지 확장해 모든 금융 데이터의 기록 시스템을 만든 이야기. 하루 50억 이벤트를 다루고, 정산·적시성·완전성 세 지표로 검증한다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/ledger-funds-flows.webp",
+          "caption": "**자금 흐름** — 충전 · 망 제출 · 은행 대사 · 부채 보고를 계정 사이 이벤트로 잇는다",
+          "source": {
+            "title": "Ledger: Stripe's system for tracking and validating money movement",
+            "url": "https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "135개 통화·185개국의 은행과 결제망이 저마다 다른 인터페이스를 주는 상황에서, 복식부기를 물리적 자금 이동 밖으로까지 확장해 모든 금융 데이터의 기록 시스템을 만든 이야기. 하루 50억 이벤트를 다루고, 정산·적시성·완전성 세 지표로 검증한다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/ledger-accounting-close.webp",
+          "caption": "**회계 마감 화면** — 팀별 정산 · 적시성 · 경과 지표를 한눈에 본다",
+          "source": {
+            "title": "Ledger: Stripe's system for tracking and validating money movement",
+            "url": "https://stripe.dev/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "135개 통화·185개국의 은행과 결제망이 저마다 다른 인터페이스를 주는 상황에서, 복식부기를 물리적 자금 이동 밖으로까지 확장해 모든 금융 데이터의 기록 시스템을 만든 이야기. 하루 50억 이벤트를 다루고, 정산·적시성·완전성 세 지표로 검증한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "계정 · 분개(차변 · 대변) 표를 두고 기록은 지우지 않는다",
+          "돈이 움직이는 이벤트마다 두 계정을 오가는 분개 생성",
+          "중간 계정의 잔액이 0 이 아닌 것을 찾는 정산 질의",
+          "PG · 은행 정산 파일과 대사",
+          "제때 안 온 이벤트 · 빠진 이벤트 경보"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "배치 작업(스케줄러)",
+          "PG 정산 파일 파서"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스뱅크 Loan 도메인 글이 '1원의 오차도 허용하지 않는' 시스템 설계를 다루지만, 범용 복식부기 원장과 대사 플랫폼을 공개한 국내 사례는 못 찾았다.",
+          "examples": [
+            "토스뱅크"
+          ]
+        },
+        "decide": [
+          "계정 체계(어떤 계정을 둘지)",
+          "고칠 때 되돌림 분개 규칙",
+          "적시성 기준 시간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 인프라",
@@ -300,7 +524,69 @@
       ],
       "features": [
         "docdb-migrations"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stripe/docdb-proxy-architecture.webp",
+          "caption": "**구조** — Stripe API 가 프록시를 거쳐 샤드로 가고, chunk metadata 가 어느 샤드인지 알려 준다",
+          "source": {
+            "title": "How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations",
+            "url": "https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations",
+            "publisher": "Stripe 엔지니어링 블로그 · Jimmy Morzaria & Suraj Narkhede",
+            "date": "2024-06-06",
+            "summary": "MongoDB Community 위에 직접 만든 DBaaS(DocDB)와, 샤드 사이로 데이터를 무중단 이동시키는 Data Movement Platform. 초당 500만 건 이상 쿼리, 2,000개 이상 샤드. 트래픽 전환은 versioned gating 으로 2초 미만에 끝난다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/docdb-data-movement-platform.webp",
+          "caption": "**Data Movement Platform** — 대량 적재 · 복제 · 검증 · 조정 서비스가 스냅샷과 CDC 로 샤드 사이를 옮긴다",
+          "source": {
+            "title": "How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations",
+            "url": "https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations",
+            "publisher": "Stripe 엔지니어링 블로그 · Jimmy Morzaria & Suraj Narkhede",
+            "date": "2024-06-06",
+            "summary": "MongoDB Community 위에 직접 만든 DBaaS(DocDB)와, 샤드 사이로 데이터를 무중단 이동시키는 Data Movement Platform. 초당 500만 건 이상 쿼리, 2,000개 이상 샤드. 트래픽 전환은 versioned gating 으로 2초 미만에 끝난다."
+          }
+        },
+        {
+          "src": "/reveng/img/stripe/docdb-versioned-gating.webp",
+          "caption": "**트래픽 전환** — 버전을 올려 옛 샤드로 가는 요청을 막고 새 경로로 다시 보낸다(2초 미만)",
+          "source": {
+            "title": "How Stripe's document databases supported 99.999% uptime with zero-downtime data migrations",
+            "url": "https://stripe.dev/blog/how-stripes-document-databases-supported-99.999-uptime-with-zero-downtime-data-migrations",
+            "publisher": "Stripe 엔지니어링 블로그 · Jimmy Morzaria & Suraj Narkhede",
+            "date": "2024-06-06",
+            "summary": "MongoDB Community 위에 직접 만든 DBaaS(DocDB)와, 샤드 사이로 데이터를 무중단 이동시키는 Data Movement Platform. 초당 500만 건 이상 쿼리, 2,000개 이상 샤드. 트래픽 전환은 versioned gating 으로 2초 미만에 끝난다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "앱과 DB 사이에 얇은 프록시(쿼리 허용 목록 · 쿼터)",
+          "키 범위 → 샤드 매핑 표",
+          "스냅샷 복사 + CDC 로 새 샤드에 따라가기",
+          "정합성 비교 뒤 매핑 버전을 올려 트래픽 전환",
+          "전환 실패 시 되돌리기"
+        ],
+        "needs": [
+          "PostgreSQL 또는 MongoDB",
+          "Debezium(CDC)",
+          "Kafka",
+          "Go"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "'DB 샤딩 무중단 전환·샤딩 도입기'로 세 번 찾았지만 개인 블로그와 블록체인 기사뿐, 프록시·CDC 로 샤드를 옮긴 국내 회사 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "샤드 키와 범위 크기",
+          "전환 중 쓰기를 얼마나 막을지(Stripe 는 2초 미만)",
+          "작은 규모라면 샤딩 없이 관리형 DB 로 버틸지 — 대부분 이쪽이 맞다"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2939,6 +3225,120 @@
     "**Charges API 가 언제부터였는지는 확인하지 못했다.** 문서가 그것이 무엇을 못 하는지는 적지만 언제 만들었는지는 적지 않는다. 그래서 첫 시기를 Charges 의 시작이 아니라 **그것을 버리게 만든 2019년**에서 열었고, Charges 시절의 모양은 `context` 에 남겼다.",
     "에이전트용 Checkout 의 효과는 가상의 매장에서 6개 모델·60회로 잰 것이다. 실제 사업자 트래픽에서 에이전트 결제가 얼마나 되는지, WebMCP 를 쓰는 에이전트가 얼마나 되는지는 그래프로만 보이고 수치가 없다."
   ],
+  "ai_build": {
+    "summary": "사기 판정 Radar 는 자기 결제 데이터로 직접 학습한 DNN 이고, 에이전트용 Checkout 은 남의 쇼핑 에이전트가 쓰게 연 자리다 — 자체 모델형.",
+    "agent": {
+      "type": "결제 화면의 에이전트 연결 면(WebMCP)",
+      "loop": "쇼핑 에이전트가 Checkout 을 연다 → 지금 상태에서 할 수 있는 도구만 드러난다(점진적 도구 공개) → 사람용 화면의 상태·폼을 그대로 써서 입력한다 → 결제",
+      "harness": "자체 — 모든 Checkout 화면에 WebMCP 를 켰고, 에이전트는 고객 쪽 것이다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How Stripe is designing Checkout for AI agents",
+          "url": "https://stripe.dev/blog/how-stripe-is-designing-checkout-for-ai-agents",
+          "publisher": "Stripe Dot Dev Blog · Cara Mecozzi, Steve Kaliski",
+          "date": "2026-09-22",
+          "summary": "브라우저로 결제하는 AI 에이전트를 위해 모든 Stripe Checkout 화면에 WebMCP 를 켠 기록. 도구를 한꺼번에 내놓지 않고 지금 상태에서 할 수 있는 것만 드러내며(점진적 도구 공개), 사람용 화면의 상태·폼을 그대로 써서 사업 로직을 에이전트용으로 갈라놓지 않는다. 60회·6개 모델 시험에서 토큰 42%·도구 호출 38% 감소, 39% 빨라졌다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Radar 사기 판정 DNN",
+        "role": "100밀리초 안에 1,000가지 넘는 특성으로 거래 사기 판정",
+        "origin": "로지스틱 회귀 → Wide & Deep(XGBoost + DNN) → 순수 DNN 으로 직접 바꿔 왔다",
+        "kind": "own",
+        "provider": "Stripe",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built it: Stripe Radar",
+            "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "100밀리초 안에 1,000가지 넘는 특성을 보고 사기를 판단하는 시스템. 로지스틱 회귀 → Wide & Deep(XGBoost+DNN) → 순수 DNN(ResNeXt 영감 다중 분기)으로 옮기며 훈련 시간을 85% 줄였고, 그 대가로 잃은 재현율 1.5%를 모델을 키워 메웠다."
+          }
+        ]
+      },
+      {
+        "name": "다중 헤드 모델과 결정 계층",
+        "role": "차단 기준에 못 미치는 위험 거래 처리, 연결 계정 사기 탐지",
+        "origin": "10년 넘게 쌓인 Stripe 데이터와 1만 4천 개 넘는 플랫폼 데이터로 학습",
+        "kind": "own",
+        "provider": "Stripe",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Using AI to optimize payments performance with the Payments Intelligence Suite",
+            "url": "https://stripe.com/blog/using-ai-optimize-payments-performance-payments-intelligence-suite",
+            "publisher": "Stripe",
+            "date": "2026-12-23",
+            "summary": "Radar 는 10년 넘게 Stripe 데이터로 학습해 왔고, 위험하지만 차단 기준에 못 미치는 거래를 다루는 새 다중 헤드 모델과 결정 계층으로 초기 사용자의 사기가 30% 넘게 줄었다. 1만 4천 개가 넘는 플랫폼 데이터로 학습한 모델로 연결 계정 사기도 잡는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사기 모델은 남의 API 가 아니라 자기 거래 데이터로 학습해야 강해진다 — 데이터가 해자다",
+      "에이전트용 기능은 따로 만들지 말고 사람 화면의 로직을 그대로 쓰되 지금 가능한 도구만 보인다"
+    ],
+    "money": {
+      "unit": "결제 건당 수수료 + Radar 구독 또는 종량",
+      "price": [
+        {
+          "text": "국내 카드 결제는 성공한 거래 한 건마다 2.9% + 0.30달러.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Stripe Pricing & Fees",
+              "url": "https://stripe.com/pricing",
+              "publisher": "Stripe",
+              "date": "2026-12-23",
+              "summary": "국내 카드 결제는 성공한 거래 한 건마다 2.9% + 0.30달러. Billing 구독은 구독액의 0.7%, Invoicing 은 결제된 청구서 한 건마다 0.4%."
+            }
+          ]
+        },
+        {
+          "text": "Radar Lite 는 표준 결제 요금 사업자에게 추가 요금 없이 AI 사기 방지를 준다. 더 높은 단계는 월 10달러부터 70달러부터까지의 구독 플랜이나 종량제로 판다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Radar pricing",
+              "url": "https://stripe.com/radar/pricing",
+              "publisher": "Stripe",
+              "date": "2026-12-23",
+              "summary": "Radar 는 월 구독 플랜(월 10달러부터 70달러부터까지 여러 단계)과 종량제 가운데 고른다. Radar Lite 는 표준 결제 요금을 쓰는 사업자에게 추가 요금 없이 카드 결제 AI 사기 방지를 준다. 대기업은 맞춤 요금."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 학습·추론 인프라(금액 비공개)",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "모델을 직접 학습해 외부 모델 사용료가 없고, 사기 방지 기본판을 결제 수수료 안에 묶어 결제를 붙잡아 두는 구조로 읽힌다.",
+      "calc": [
+        {
+          "text": "2025년 매출 68억 달러 ÷ 총 결제액 1.9조 달러 ≈ 0.36% — 결제액 1달러당 약 0.36센트를 남긴다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Stripe 2025 annual letter",
+              "url": "https://stripe.com/newsroom/news/stripe-2025-update",
+              "publisher": "Stripe 뉴스룸",
+              "date": "2026",
+              "summary": "2025년 총 결제액 1.9조 달러(+34%, 세계 GDP 의 약 1.6%), 매출 68억 달러(+33%), 잉여현금흐름 32억 달러, EBITDA 12억 달러. 블랙프라이데이~사이버먼데이 4일간 5.78억 건·400억 달러 이상."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "기본 사기 방지는 수수료에 넣고, 규칙·검토 도구가 붙은 상위 단계만 따로 받는다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "Stripe API Reference — Idempotent requests",
@@ -2999,6 +3399,27 @@
       "publisher": "Stripe Dot Dev Blog · Cara Mecozzi, Steve Kaliski",
       "date": "2026-09-22",
       "summary": "브라우저로 결제하는 AI 에이전트를 위해 모든 Stripe Checkout 화면에 WebMCP 를 켠 기록. 도구를 한꺼번에 내놓지 않고 지금 상태에서 할 수 있는 것만 드러내며(점진적 도구 공개), 사람용 화면의 상태·폼을 그대로 써서 사업 로직을 에이전트용으로 갈라놓지 않는다. 60회·6개 모델 시험에서 토큰 42%·도구 호출 38% 감소, 39% 빨라졌다."
+    },
+    {
+      "title": "Using AI to optimize payments performance with the Payments Intelligence Suite",
+      "url": "https://stripe.com/blog/using-ai-optimize-payments-performance-payments-intelligence-suite",
+      "publisher": "Stripe",
+      "date": "2026-12-23",
+      "summary": "Radar 는 10년 넘게 Stripe 데이터로 학습해 왔고, 위험하지만 차단 기준에 못 미치는 거래를 다루는 새 다중 헤드 모델과 결정 계층으로 초기 사용자의 사기가 30% 넘게 줄었다. 1만 4천 개가 넘는 플랫폼 데이터로 학습한 모델로 연결 계정 사기도 잡는다."
+    },
+    {
+      "title": "Stripe Pricing & Fees",
+      "url": "https://stripe.com/pricing",
+      "publisher": "Stripe",
+      "date": "2026-12-23",
+      "summary": "국내 카드 결제는 성공한 거래 한 건마다 2.9% + 0.30달러. Billing 구독은 구독액의 0.7%, Invoicing 은 결제된 청구서 한 건마다 0.4%."
+    },
+    {
+      "title": "Radar pricing",
+      "url": "https://stripe.com/radar/pricing",
+      "publisher": "Stripe",
+      "date": "2026-12-23",
+      "summary": "Radar 는 월 구독 플랜(월 10달러부터 70달러부터까지 여러 단계)과 종량제 가운데 고른다. Radar Lite 는 표준 결제 요금을 쓰는 사업자에게 추가 요금 없이 카드 결제 AI 사기 방지를 준다. 대기업은 맞춤 요금."
     }
   ],
   "domain": "stripe.com",
@@ -3060,6 +3481,116 @@
           "summary": "PSD2 의 강력한 고객 인증이 언제부터 시행됐고 무엇을 요구하는지를 적은 문서."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "100밀리초 안에 의심하는 사기 판단 (Radar)",
+    "what": "결제 요청마다 1,000가지 넘는 특성을 계산해 다중 분기 DNN 이 100밀리초 안에 점수를 내고, 통과 · 차단 · 추가 인증 셋 중 하나로 보낸다. 너무 막으면 성공 결제 수수료가 사라지고 너무 열면 손실이 나므로, 결제 수수료로 버는 이 회사에서 돈에 가장 가까이 닿은 기술이다.",
+    "domain": "리스크·사기 방지",
+    "proof": [
+      {
+        "text": "수십억 건의 합법 결제 가운데 **0.1% 만 잘못 막는다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we built it: Stripe Radar",
+            "url": "https://stripe.dev/blog/how-we-built-it-stripe-radar",
+            "publisher": "Stripe 엔지니어링 블로그",
+            "summary": "100밀리초 안에 1,000가지 넘는 특성을 보고 사기를 판단하는 시스템. 로지스틱 회귀 → Wide & Deep(XGBoost+DNN) → 순수 DNN(ResNeXt 영감 다중 분기)으로 옮기며 훈련 시간을 85% 줄였고, 그 대가로 잃은 재현율 1.5%를 모델을 키워 메웠다."
+          }
+        ]
+      },
+      {
+        "text": "새 다중 헤드 모델과 결정 계층으로 초기 사용자의 사기가 **30% 넘게** 줄었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Using AI to optimize payments performance with the Payments Intelligence Suite",
+            "url": "https://stripe.com/blog/using-ai-optimize-payments-performance-payments-intelligence-suite",
+            "publisher": "Stripe",
+            "date": "2026-12-23",
+            "summary": "Radar 는 10년 넘게 Stripe 데이터로 학습해 왔고, 위험하지만 차단 기준에 못 미치는 거래를 다루는 새 다중 헤드 모델과 결정 계층으로 초기 사용자의 사기가 30% 넘게 줄었다. 1만 4천 개가 넘는 플랫폼 데이터로 학습한 모델로 연결 계정 사기도 잡는다."
+          }
+        ]
+      },
+      {
+        "text": "사기를 막아 지킨 매출이 **얼마인지**, 임계값 · 미탐지율은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Wide & Deep 에서 순수 DNN(ResNeXt 영감 다중 분기)으로",
+        "detail": "훈련 시간 85% 단축 → 하루에 여러 실험, 잃은 재현율은 모델을 키워 메움",
+        "domain": "리스크·사기 방지"
+      },
+      {
+        "name": "네트워크 전체 데이터로 학습",
+        "detail": "가맹점이 많을수록 모델이 좋아진다 — 데이터가 해자",
+        "domain": "리스크·사기 방지"
+      },
+      {
+        "name": "사후 조사 · 다크웹 모니터링으로 새 특성 발굴",
+        "detail": "성능을 재 본 뒤에만 채택",
+        "domain": "리스크·사기 방지"
+      },
+      {
+        "name": "통과 · 차단 사이에 추가 인증이라는 세 번째 길",
+        "detail": "애매한 거래를 막지 않고 3D Secure 로 보낸다",
+        "domain": "리스크·사기 방지"
+      },
+      {
+        "name": "판단 근거를 보여 주는 Risk insights",
+        "detail": "DNN 이 숨긴 이유를 가맹점에 따로 설명한다"
+      }
+    ],
+    "point": "사기 방지의 적은 사기만이 아니라 **잘못 막은 정상 결제**다. 0.1% 라는 숫자를 내세운 이유가 그것이다."
+  },
+  "money_chain": [
+    {
+      "domain": "결제 API·개발자 제품",
+      "problem": "연결이 끊긴 자리에서 재시도하면 두 번 청구되고, API 변경이 SDK · 문서와 어긋난다",
+      "solution": "멱등 키 + PaymentIntent 상태 모델 · OpenAPI 단일 출처 파이프라인",
+      "change": "개발자가 안심하고 붙여 결제가 끝까지 간다",
+      "revenue": "성공 결제 한 건마다 수수료",
+      "stream": "결제 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "리스크·사기 방지",
+      "problem": "너무 막으면 정상 매출이, 너무 열면 사기 손실이 난다",
+      "solution": "100밀리초 DNN 판단 + 추가 인증",
+      "change": "잘못 막는 합법 결제 0.1% · 초기 사용자 사기 30% 넘게 감소",
+      "revenue": "성공 결제 수 지킴 → 수수료 · Radar 요금",
+      "stream": "결제 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "매출 운영",
+      "problem": "구독 지표가 평균 24시간 늦게 나온다",
+      "solution": "Flink 증분 state + Pinot 윈도 집계",
+      "change": "최소 15분 지연 · 300밀리초 미만 질의",
+      "revenue": "Billing 을 쓸 이유 ↑ → 구독액 비례 요금",
+      "stream": "Revenue suite",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "자금 기록·검증",
+      "problem": "185개국 파트너가 제각각 보고해 돈이 제대로 옮겨졌는지 증명하기 어렵다",
+      "solution": "복식부기 불변 원장 + 정산 · 적시성 · 완전성 검증",
+      "change": "자금 이동의 99.9999% 이상을 설명할 수 있다",
+      "revenue": "신뢰 → 큰 가맹점 · 규제 대응 → 결제 수수료",
+      "stream": "결제 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 인프라",
+      "problem": "초당 500만 쿼리를 받는 저장소를 멈추지 않고 쪼개고 옮겨야 한다",
+      "solution": "DocDB 프록시 + 무중단 Data Movement Platform",
+      "change": "99.999% 가용성 · 2023년 1.5PB 이동",
+      "revenue": "결제가 멈추지 않는다 → 결제 수수료",
+      "stream": "결제 수수료",
+      "confidence": "inferred"
     }
   ]
 }

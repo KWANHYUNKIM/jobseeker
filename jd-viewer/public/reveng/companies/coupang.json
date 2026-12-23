@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "'내일 도착한다'는 약속 하나를 지키려고 물류를 직접 소유한 커머스",
   "business_model": "남의 물건을 중개만 하는 게 아니라 **직접 사서 직접 보관하고 직접 배송한다.** 2025년 연간 매출 345.34억 달러(49조 1,197억원) 중 프로덕트 커머스(로켓배송·로켓프레시·마켓플레이스·로켓그로스)가 295.92억 달러, 쿠팡이츠·쿠팡플레이·파페치·대만 같은 성장사업이 49.42억 달러다. 영업이익은 4.73억 달러(약 6,790억원)로 **매출 대비 이익률이 매우 얇고**, 성장사업은 연간 9.95억 달러의 EBITDA 손실을 낸다 — 커머스가 번 것을 새 사업에 붓는 구조다. 활성고객은 2,460만 명. 앞선 회사들과 다른 점은 수익원이 광고나 수수료가 아니라 **물건값 자체**이고, 그래서 물류 비용을 얼마나 줄이느냐가 곧 이익률이라는 것이다.\n\n**그리고 이 회사를 다섯 도메인에 걸쳐 읽으면 같은 처방이 세 번 반복된다.** SCM Workflow(물류), Indexing Platform 2.0(검색), core serving layer 템플릿(서빙)이 전부 **'반복되는 준비 작업을 플랫폼이 가져가고 사람은 로직만 쓴다'**로 끝난다. 세 글 모두 문제 진단이 같다 — 일의 대부분이 그 일 자체가 아니라 그 일을 하기 위한 준비였고, 그래서 도메인이 늘어날수록 성장 자체가 비용이 됐다는 것. 물류 비용이 곧 이익률인 회사가 **엔지니어링 반복 비용도 같은 눈으로 본다**는 점이 이 회사의 성격을 가장 잘 보여준다(마지막 문장은 이 사이트의 해석).",
   "revenue_total": "2025년 연간 매출 345억 3,400만 달러 (49조 1,197억원)",
@@ -80,7 +80,37 @@
       ],
       "features": [
         "delivery-area"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "지도(Leaflet · Mapbox) 위에 폴리곤을 그려 저장",
+          "h3-js polyfill 로 폴리곤을 육각형 ID 집합으로",
+          "같은 육각형이 두 영역에 있으면 저장 거부(겹침 검사)",
+          "주소 → 좌표 → 육각형 → 담당 영역 조회 API",
+          "영역별 하루 배송 건수를 육각형 단위로 집계해 지도에"
+        ],
+        "needs": [
+          "h3-js 또는 h3-py",
+          "PostGIS",
+          "Leaflet 또는 Mapbox GL",
+          "지오코딩 API(카카오 · 네이버)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡 자신이 한국 회사라 이 기능은 한국에 이미 있다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "H3 해상도(동네 배달이면 9~11 로 충분할 수 있다)",
+          "영역 크기 기준 — 하루 몇 건을 한 사람에게",
+          "격자 ID 저장 방식(압축 · 상위 레벨)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "물류센터·재고 배치",
@@ -126,7 +156,35 @@
       ],
       "features": [
         "scm-workflow"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "SQL 노드 · 계산 노드를 잇는 DAG 를 YAML 로 정의",
+          "노드별 SQL 을 Presto · Postgres 에 돌려 결과를 다음 노드로",
+          "계산 노드: 센터별 재고 · 주문으로 이동 수량 계산(간단한 휴리스틱)",
+          "실행 이력 · 실패 알림 화면"
+        ],
+        "needs": [
+          "Python",
+          "Airflow 또는 Dagster",
+          "PostgreSQL · Trino",
+          "간단한 웹 UI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡 자신이 한국 회사라 이 기능은 한국에 이미 있다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "노코드로 열어 줄 범위와 엔지니어가 지킬 범위",
+          "실험과 운영을 같은 자리에서 돌릴지 나눌지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "상품 검색·추천",
@@ -165,7 +223,35 @@
       ],
       "features": [
         "search-indexing"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "상품 데이터를 OpenSearch 에 색인",
+          "클릭 · 구매 로그를 파싱해 상품별 시그널(CTR · 판매량) 배치",
+          "시그널을 색인 문서 필드로 갱신",
+          "랭킹 함수(BM25 + 시그널 가중합)로 정렬",
+          "질의에 카테고리 · 브랜드 주석을 붙이는 간단한 사전"
+        ],
+        "needs": [
+          "OpenSearch",
+          "Spark 또는 pandas",
+          "Kafka(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡 자신이 한국 회사라 이 기능은 한국에 이미 있다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "시그널 가중치를 어떻게 정할지(수작업 → LTR)",
+          "색인 갱신 주기 — 전체 재색인 대 부분 갱신"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "주문·배송 약속",
@@ -211,7 +297,36 @@
       ],
       "features": [
         "core-serving"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "가격 · 재고 · 도착 예정일을 서비스마다 이벤트로 발행",
+          "하나의 조회용 저장소(Redis · DynamoDB)에 상품 단위로 합치기",
+          "read-through 캐시 + 갱신 이벤트로 무효화",
+          "재고처럼 초 단위 값은 별도 실시간 캐시",
+          "하위 서비스 장애 시 circuit breaker 로 마지막 값 반환"
+        ],
+        "needs": [
+          "Kafka 또는 SQS",
+          "Redis",
+          "DynamoDB 또는 MongoDB",
+          "Resilience4j 등"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡 자신이 한국 회사라 이 기능은 한국에 이미 있다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "어느 값까지 최종적 일관성을 허용할지",
+          "도착 약속이 틀렸을 때의 보상 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "마켓플레이스·셀러",
@@ -272,7 +387,36 @@
       ],
       "features": [
         "seller-understanding"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "상품 제목 · 설명을 LLM 에 넣어 카테고리 · 속성 JSON 추출",
+          "사람이 검수한 소량으로 정확도 측정",
+          "LLM 결과를 약한 레이블로 작은 분류 모델 학습(실시간용)",
+          "외국어 제목을 한국어로 번역해 검색 키워드 생성"
+        ],
+        "needs": [
+          "LLM API",
+          "Python",
+          "sentence-transformers",
+          "카테고리 트리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "쿠팡 자신이 한국 회사라 이 기능은 한국에 이미 있다. 다른 국내 사례는 웹 검색이 막혀(2026-12-23) 확인하지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "카테고리 트리 정의",
+          "약한 레이블 품질 검사 기준",
+          "LLM 비용 대 증류 모델 정확도"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2686,5 +2830,177 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "H3 육각 격자 위의 배송 영역 관리",
+    "what": "텍스트 주소 · 우편번호로 나누던 로켓배송 영역을 Uber H3 14 레벨(약 6.3㎡) 육각형 위로 옮겨, 경험 많은 사람만 하던 영역 세분을 지도 위에서 누구나 하게 하고 겹침 · 누락을 없앴다. 직접 사서 직접 배송하고 이익률이 얇은 회사라 한 사람이 하루에 도는 양 — 곧 라스트마일 비용 — 이 돈에 가장 가까이 닿는다.",
+    "domain": "배송 영역·라스트마일",
+    "proof": [
+      {
+        "text": "2025 년 매출 **345.34 억 달러** 중 프로덕트 커머스 **295.92 억 달러**, 영업이익 **4.73 억 달러** — 얇은 이익률이라 배송 비용이 곧 이익이다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "쿠팡, 처음으로 분기 성장 꺾여…영업이익 97% 급감",
+            "url": "https://zdnet.co.kr/view/?no=20260227064907",
+            "publisher": "ZDNet Korea",
+            "date": "2026-02-27",
+            "summary": "2025년 연간 매출 345.34억 달러(49조 1,197억원)·영업이익 4.73억 달러. 프로덕트 커머스 295.92억 달러, 성장사업 49.42억 달러(EBITDA 손실 9.95억 달러). 활성고객 2,460만. 4분기 영업이익 97% 급감."
+          }
+        ]
+      },
+      {
+        "text": "H3 영역 관리로 배송 비용 · 생산성이 얼마나 나아졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "우편번호를 고르고 그 안에 폴리곤 그리기",
+        "detail": "아파트 단지처럼 실제 배송이 갈리는 경계를 사람이 지도에서",
+        "domain": "배송 영역·라스트마일"
+      },
+      {
+        "name": "polyfill 로 14 레벨 육각형 집합 변환",
+        "detail": "격자 단위라 겹침 · 누락이 없다 — 복잡한 폴리곤은 비동기",
+        "domain": "배송 영역·라스트마일"
+      },
+      {
+        "name": "바깥 경계를 다시 폴리곤으로 보관",
+        "detail": "ID 목록만으로는 어려운 공간 분석용",
+        "domain": "배송 영역·라스트마일"
+      },
+      {
+        "name": "한국만 217 억 격자 — 저장 설계 뒤집기",
+        "detail": "영역별 격자 집합을 압축 · 상위 레벨로 묶어 저장",
+        "domain": "배송 영역·라스트마일"
+      }
+    ],
+    "point": "주소 텍스트를 **공간 데이터로 바꿔 사람의 감을 지도 도구로** 옮긴 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "배송 영역·라스트마일",
+      "problem": "우편번호 하나의 하루 배송이 세 자릿수가 되어 한 사람이 감당 못 한다",
+      "solution": "H3 육각 격자 위에서 영역을 세분하는 지도 도구",
+      "change": "겹침 · 누락 없는 영역, 누구나 세분 가능",
+      "revenue": "라스트마일 비용 ↓ → 얇은 이익률 방어",
+      "stream": "프로덕트 커머스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "물류센터·재고 배치",
+      "problem": "수요 예측 · 센터 간 분배의 데이터 작업이 담당 엔지니어에게 몰린다",
+      "solution": "노코드 데이터 빌더 + 로우코드 서비스 빌더(SCM Workflow)",
+      "change": "분석가 · 데이터 사이언티스트가 직접 파이프라인을 만든다",
+      "revenue": "재고를 맞는 센터에 → 익일 배송 가능 상품 ↑",
+      "stream": "프로덕트 커머스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "상품 검색·추천",
+      "problem": "랭킹 시그널 하나 추가에 며칠이 걸린다",
+      "solution": "Indexing Bus — 시그널을 플랫폼 위에서 바로 생성",
+      "change": "랭킹 엔지니어의 며칠이 몇 시간으로(회사 글)",
+      "revenue": "찾는 상품을 사게 해 구매 전환 ↑",
+      "stream": "프로덕트 커머스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "주문·배송 약속",
+      "problem": "상품 화면의 가격 · 재고 · 도착 보장이 여러 서비스에 흩어져 있다",
+      "solution": "공통 NoSQL + read-through 캐시 + 실시간 캐시(core serving layer)",
+      "change": "처리량 10 배 · 지연 1/3(회사 글)",
+      "revenue": "'내일 도착' 약속을 지켜 주문 유지",
+      "stream": "프로덕트 커머스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "마켓플레이스·셀러",
+      "problem": "여러 언어로 들어온 셀러 상품을 기계가 못 알아본다",
+      "solution": "LLM 단일 분류기 · 속성 추출 · 번역 · 약한 레이블",
+      "change": "카테고리별 모델 운영 부담 제거 · 정밀도 상승(회사 글)",
+      "revenue": "마켓플레이스 상품이 검색 · 광고에 오른다",
+      "stream": "프로덕트 커머스",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "카테고리마다 두던 분류 모델을 LLM 하나로 합치고 약한 레이블도 LLM 으로 만든다고 밝혔지만, 어떤 모델을 썼는지는 이번에 확인하지 못했다",
+    "agent": {
+      "type": "셀러 · 상품 이해용 LLM 분류기와 약한 레이블 생성",
+      "loop": "상품 정보(여러 언어) → LLM 분류기 → 카테고리 · 속성. 사람 레이블이 모자란 언어는 LLM 이 약한 레이블을 만들어 학습에 쓴다",
+      "harness": "자체 ML 플랫폼(멀티리전 + 온프렘 GPU 혼합)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Accelerating Coupang's AI Journey with LLMs",
+          "url": "https://medium.com/coupang-engineering/accelerating-coupangs-ai-journey-with-llms-2817d55004d3",
+          "publisher": "Coupang Engineering Blog · ML Platform Team",
+          "date": "2024-10-15",
+          "summary": "전 세계 셀러가 파는 마켓플레이스에서 다른 언어의 셀러·상품을 이해하는 문제. 카테고리마다 두던 분류 모델을 LLM 단일 분류기로 합치고, 사람 레이블이 부족한 언어를 LLM 약한 레이블로 메우며, GPU 부족을 멀티리전+온프렘 하이브리드로 푼 이야기."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 확인 못 한 LLM",
+        "role": "상품 분류 통합 · 약한 레이블 생성",
+        "origin": "원문을 이번에 다시 열지 못해 자체 학습인지 외부 모델인지 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Accelerating Coupang's AI Journey with LLMs",
+            "url": "https://medium.com/coupang-engineering/accelerating-coupangs-ai-journey-with-llms-2817d55004d3",
+            "publisher": "Coupang Engineering Blog · ML Platform Team",
+            "date": "2024-10-15",
+            "summary": "전 세계 셀러가 파는 마켓플레이스에서 다른 언어의 셀러·상품을 이해하는 문제. 카테고리마다 두던 분류 모델을 LLM 단일 분류기로 합치고, 사람 레이블이 부족한 언어를 LLM 약한 레이블로 메우며, GPU 부족을 멀티리전+온프렘 하이브리드로 푼 이야기."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "카테고리별 모델 여러 개를 하나의 LLM 분류기로 합친다",
+      "사람 레이블이 적은 언어는 LLM 레이블로 먼저 채우고 사람이 검수한다",
+      "GPU 가 모자라면 여러 리전과 자체 장비를 섞어 쓴다"
+    ],
+    "money": {
+      "unit": "AI 를 따로 팔지 않고 커머스 매출 안에서 회수",
+      "price": [
+        {
+          "text": "AI 기능 자체의 고객 가격은 없다. 돈은 프로덕트 커머스(2025년 295억 9,200만 달러)에서 나온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "쿠팡, 처음으로 분기 성장 꺾여…영업이익 97% 급감",
+              "url": "https://zdnet.co.kr/view/?no=20260227064907",
+              "publisher": "ZDNet Korea",
+              "date": "2026-02-27",
+              "summary": "2025년 연간 매출 345.34억 달러(49조 1,197억원)·영업이익 4.73억 달러. 프로덕트 커머스 295.92억 달러, 성장사업 49.42억 달러(EBITDA 손실 9.95억 달러). 활성고객 2,460만. 4분기 영업이익 97% 급감."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 학습 · 추론 — 멀티리전과 온프렘을 섞어 조달",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Accelerating Coupang's AI Journey with LLMs",
+              "url": "https://medium.com/coupang-engineering/accelerating-coupangs-ai-journey-with-llms-2817d55004d3",
+              "publisher": "Coupang Engineering Blog · ML Platform Team",
+              "date": "2024-10-15",
+              "summary": "전 세계 셀러가 파는 마켓플레이스에서 다른 언어의 셀러·상품을 이해하는 문제. 카테고리마다 두던 분류 모델을 LLM 단일 분류기로 합치고, 사람 레이블이 부족한 언어를 LLM 약한 레이블로 메우며, GPU 부족을 멀티리전+온프렘 하이브리드로 푼 이야기."
+            }
+          ]
+        }
+      ],
+      "margin": "분류 정확도가 검색 · 노출 품질을 올려 거래로 회수된다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    }
+  }
 }

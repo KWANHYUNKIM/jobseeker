@@ -5,7 +5,7 @@
   "country": "기타",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "fastmail.com",
   "one_liner": "메일함은 지우면 끝이라, 이 회사가 파는 것은 편지함이 아니라 되살릴 수 있음이다",
   "business_model": "메일 호스팅 구독을 판다. 갈래는 개인용 셋(Individual · Duo · Family)과 업무용 셋(Basic · Standard · Professional)이고 **업무용은 1인당** 값을 매긴다. **저장 용량이 요금을 가르는 축**이다 — 업무용 Basic 은 1인 6GB, Professional 은 1인 150GB 에 법적 준수를 위한 메일 보존 아카이브가 붙는다.\n\n함께 오는 것은 일정·연락처·네이티브 앱, 그리고 진짜 주소를 숨기는 **Masked Email** 이다. 지메일·아웃룩·야후·프로톤·HEY 에서 옮겨 오는 사람을 대놓고 부른다.\n\n**파는 것의 성질이 기술 선택을 정한다.** 메일은 사용자가 몇 년 치를 쌓아 두는 것이라 **지워지면 대체물이 없다** — 그래서 이 회사의 기술 이야기가 전부 백업과 데이터 위치로 간다(재구성).\n\n**법인은 호주에 있다** — 회사가 EU 리전 글에서 직접 밝힌다. 저장 위치를 고르게 팔면서도 **관할은 호주 법이고 그것은 고를 수 없다**고 같은 글에 적는다.",
@@ -125,7 +125,38 @@
       ],
       "features": [
         "backup-that-outlives-a-bad-command"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "메일 저장소(Maildir 또는 IMAP 서버 Dovecot)를 하나 둔다",
+          "restic 또는 borg 로 사용자별 증분 백업을 몇 시간마다 받는다",
+          "계정 이동 · 대량 작업 직전에 강제 스냅샷을 받는 훅",
+          "특정 시점의 폴더 하나만 골라 되살리는 관리 명령",
+          "복구 리허설을 주기적으로 돌려 실제로 되살아나는지 확인"
+        ],
+        "needs": [
+          "Dovecot",
+          "restic",
+          "S3 호환 오브젝트 스토리지",
+          "cron 또는 systemd timer",
+          "Python"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "백업 간격(몇 시간) — 그 사이 생긴 메일을 어떻게 건질지",
+          "보관 기간과 재패킹(prune) 주기",
+          "사용자가 스스로 되살리는 화면을 줄지, 지원 요청으로만 할지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "크리니티(KT DS와 클라우드 메일 플랫폼)·지란지교시큐리티가 메일 아카이빙·보관 솔루션을 판다. 다만 보관·감사용 아카이빙이고, 사용자가 특정 시점 폴더만 골라 되살리는 개인 메일 서비스형 복구 사례는 못 찾았다.",
+          "examples": [
+            "크리니티",
+            "지란지교시큐리티"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "메일함을 나라 경계 위에 올려놓는다",
@@ -201,7 +232,37 @@
       ],
       "features": [
         "region-you-choose-jurisdiction-you-do-not"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "지역 두 곳(EU · 기타)에 메일 저장소를 하나씩 둔다",
+          "계정마다 '주 지역' 칸을 두고 접속 · 수신을 그 지역으로 보낸다",
+          "도메인 MX 를 지역별로 나눠 들어오는 메일을 우선 라우팅",
+          "지역 바꾸기 — 대상 지역으로 전량 동기화 후 전환(dsync 등)",
+          "이동 전후 백업을 반드시 받는다"
+        ],
+        "needs": [
+          "Dovecot dsync",
+          "Postfix",
+          "DNS(MX) 관리",
+          "두 지역의 서버 또는 클라우드 리전"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "장애 시 다른 지역으로 넘길지 — 넘기면 '경계'가 평상시 약속이 된다",
+          "지역 변경 횟수 제한",
+          "청구 주소로 미리 지역을 고를지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "국내 기업 메일은 크리니티·KT DS 클라우드 메일처럼 국내 보관이 기본이고, 노션이 국내 데이터 레지던시를 낸 기사(IT조선)는 있다. 계정마다 주 지역을 정해 지역 간에 메일함을 옮기는 국내 메일 서비스는 검색에서 못 봤다.",
+          "examples": [
+            "크리니티",
+            "KT DS"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1158,6 +1219,172 @@
       "publisher": "Fastmail",
       "date": "2026-07-28",
       "summary": "플랫폼 팀 이야기다. 메일을 얹은 **서버, 들고 나는 네트워크 연결, 네트워크 대역, DNS** 를 자기들이 직접 굴린다. 이유를 한 줄로 적는다 — **'무언가 망가졌을 때 서비스 제공자의 응답을 기다리는 대신 우리가 직접 원인을 찾아 고치거나 우회로를 낼 수 있어야 하기 때문'** 이고, 그래서 문제를 **며칠이 아니라 몇 시간 안에** 끝낸다고 쓴다. 다만 이 글에는 수치도, 하드웨어 사양도, 무엇을 빌려 쓰는지도, 이 선택의 대가도 없다 — 기술 해부라기보다 팀을 기리는 글이다."
+    },
+    {
+      "title": "An MCP server for Fastmail",
+      "url": "https://www.fastmail.com/blog/an-mcp-server-for-fastmail/",
+      "publisher": "Fastmail",
+      "summary": "Fastmail 이 MCP 서버(api.fastmail.com/mcp)를 냈다. IMAP · CalDAV · CardDAV 옆의 또 하나의 API 로, 사용자가 고른 AI 클라이언트(Claude · ChatGPT 등)가 메일 · 일정 · 연락처를 다룬다. OAuth 동의 화면에서 읽기 · 쓰기 · 보내기 세 단계 권한을 고른다. Fastmail 에 AI 를 넣지 않았고 메일이 뒤에서 모델로 흘러가지도 않는다고 분명히 적는다 — \"앱에 AI 를 넣기\"가 아니라 \"AI 에 앱을 넣기\"를 택했고, 사용자 기기의 로컬 모델도 쓸 수 있다."
+    },
+    {
+      "title": "Email authentication: the trust layer that the future of email depends on",
+      "url": "https://www.fastmail.com/blog/the-future-of-email/",
+      "publisher": "Fastmail",
+      "summary": "AI 비서가 메일을 읽고 요약하고 대신 처리하게 되면서 SPF · DKIM · DMARC 인증이 신뢰의 바탕이 된다는 글. Fastmail 은 받은편지함에 AI 를 넣지 않았고 메일을 뒤에서 모델로 처리하지 않으며, MCP 서버는 사용자가 명시적으로 허락할 때만 쓰는 API 일 뿐이라고 다시 밝힌다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "지운 메일을 되돌리는 추가 전용 증분 백업",
+    "what": "복제 세 벌과 따로, 사용자마다 몇 시간 간격으로 바뀐 것만 덧붙여 쌓는 백업 원장을 둔다. 2026년 4월 자기들 작업이 복사본 세 벌 모두에서 폴더를 지웠을 때 이 원장으로 되살렸다. 메일 구독은 '몇 년 치가 안전하다'는 믿음을 파는 것이라 이 기술이 돈에 가장 가깝다.",
+    "domain": "지운 데이터를 되살릴 수 있게 한다",
+    "proof": [
+      {
+        "text": "계정 분리 작업 중 **세 벌 복제 모두에서 지워진 폴더**를 백업으로 되살렸고, 백업 틈에 있던 보낸 편지 5통은 `#jmapsubmission` 임시 파일에서 건졌다는 회사 공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Data resilience at Fastmail",
+            "url": "https://www.fastmail.com/blog/data-resilience-at-fastmail/",
+            "publisher": "Fastmail",
+            "date": "2026",
+            "summary": "**자기들이 사용자 메일함을 지운 사고**를 통째로 공개한 글이다. 2026년 4월 EU·비EU 계정을 가르는 작업 중에 세 가지가 겹쳐 터졌다 — ① **PR 5513** 이 복제(no-copyback replication)에서 원격 사용자 상태를 더 적극적으로 지우게 바꿨고, ② **PR 4852** 가 동기화를 **무덤돌(tombstone)을 따라 폴더 이름 변경 이력까지 좇도록** 바꿨고, ③ Fastmail 은 **기본 메일 주소를 그대로 Cyrus 사용자명으로 쓴다.** 그래서 '사용자 A 가 B 로 이름이 바뀌고, 같은 저장소에 **새로운 다른 A** 가 생긴' 뒤 B 를 다른 서버로 동기화하면, 시스템이 **B 의 옛 이름 이력과 겹치는 새 A 의 폴더들을 지웠다.** 피해는 **사용자 8명**이고 그들의 **폴더 일부가 통째로 지워졌다.** 이동 시스템이 **대상 저장소의 복사본 세 벌 모두에서** 지웠기 때문에 복제로는 되살릴 수 없었다. 살린 것은 백업이다 — **추가 전용 증분 백업에 가끔 재패킹**하는 방식이고, **몇 시간마다** 그리고 **계정을 서버 사이로 옮기기 직전과 직후에** 받는다. 한 명을 뺀 전원의 메일을 모두 되살렸고, 그 한 명의 **보낸 편지 5통**은 백업에 없었으나 Cyrus 안의 **`#jmapsubmission` 임시 파일**에서 건져 **결국 잃은 메일은 없다.** 고침도 두 번이다 — **PR 5961 이 불완전했고 PR 5988 에서야** 실제로 일어난 패턴을 그대로 재현하는 테스트와 함께 닫혔다. 복제와 백업이 어떻게 다른지도 적는다 — 복제는 **모든 것에 체크섬**을 달고, **정기 롤링 복제는 무언가를 즉시 지우는 법이 없다. 일주일쯤 뒤에 정리하도록 표시만 한다.** 이번 버그는 바로 그 안전장치를 비껴간 **즉시 삭제 경로**를 탔고, 그래서 복제로는 못 살렸다. 백업은 그와 달리 **모든 데이터와 메타데이터**를 담은 불변 스냅숏이라 '가장 최근 백업의 데이터는 안전했다'. 저장 배치도 밝힌다 — 기본이 **주 위치에 두 대 + 다른 지역에 한 대**이고, 오프사이트는 **필라델피아·세인트루이스·암스테르담** 중 하나다. **가장 큰 사이트가 잠시 꺼져도 계속 돌릴 만큼**의 여유 계산 자원을 둔다. 보낸 편지 5통은 **직접 만든 도구**로 임시 파일에서 건졌다. 앞으로 볼 것으로 복제 프로토콜을 `mboxname` 대신 **사용자 받은편지함의 uniqueid 기준**으로 옮기는 것을 든다 — 다만 **'몇 년은 걸릴 일'** 이라고 적는다. 반대로 이 글에 없는 것도 많다 — **시간선이 통째로 없다**(언제 알아챘는지, 누가 발견했는지, 복구에 얼마나 걸렸는지), 복구를 어떤 절차와 도구로 누가 했는지, 영향받은 사용자에게 알렸는지, 그 계정들의 백업이 정확히 언제 것이었는지, 5통을 건진 도구가 어떤 것인지, 사고 뒤 보안 감사를 했는지, 외부에 언제 어떻게 알렸는지가 없다."
+          }
+        ]
+      },
+      {
+        "text": "이 사고나 백업이 해지율 · 구독 매출에 준 영향은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "복제와 별개인 추가 전용 증분 백업",
+        "detail": "잘못된 삭제까지 복제되는 것을 막으려 과거 시점이 지워지지 않는 원장을 따로 둔다",
+        "domain": "지운 데이터를 되살릴 수 있게 한다"
+      },
+      {
+        "name": "조각이 쌓이면 재패킹",
+        "detail": "바뀐 것만 덧붙이다 조각이 많아지면 다시 묶는다",
+        "domain": "지운 데이터를 되살릴 수 있게 한다"
+      },
+      {
+        "name": "계정 이동 직전 · 직후 백업",
+        "detail": "가장 위험한 순간(서버 간 이동) 앞뒤로 따로 받는다",
+        "domain": "지운 데이터를 되살릴 수 있게 한다"
+      },
+      {
+        "name": "사고를 통째로 공개",
+        "detail": "원인 PR 번호까지 적어 신뢰를 지킨다"
+      }
+    ],
+    "point": "**복제는 백업이 아니다.** 잘못된 명령보다 오래 사는 별도 원장이 구독의 근거다."
+  },
+  "money_chain": [
+    {
+      "domain": "지운 데이터를 되살릴 수 있게 한다",
+      "problem": "잘못된 삭제는 복제 세 벌에 그대로 퍼져 메일이 영영 사라질 수 있다",
+      "solution": "시간을 거슬러 갈 수 있는 추가 전용 증분 백업 + 이동 전후 백업",
+      "change": "지워진 폴더 복구 · 사고 공개로 신뢰 유지",
+      "revenue": "구독 유지(해지 방지)",
+      "stream": "개인용 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "메일함을 나라 경계 위에 올려놓는다",
+      "problem": "EU 사용자 · 기업이 메일이 어느 나라에 저장되는지 묻는다",
+      "solution": "암스테르담 주 사본 · EU 우선 라우팅 · 켜 둔 채로 지역 이동",
+      "change": "현지 법 · 규정 준수 요구에 답함",
+      "revenue": "업무용 좌석 확보",
+      "stream": "업무용 구독(1인당)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "메일함에 AI 를 넣지 않고 MCP 서버만 열어 사용자가 고른 AI(로컬 모델 포함)가 허락받은 범위에서 메일 · 일정 · 연락처를 다루게 한다 — 자체 모델도 빌린 모델도 없는 연결형이다.",
+    "agent": {
+      "type": "사용자가 고른 AI 클라이언트용 MCP 서버",
+      "loop": "사용자 AI 클라이언트 → OAuth 동의(읽기 · 쓰기 · 보내기 중 선택) → MCP 서버 → 실제 Fastmail 계정의 메일 · 일정 · 연락처",
+      "harness": "자체(MCP 서버)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "An MCP server for Fastmail",
+          "url": "https://www.fastmail.com/blog/an-mcp-server-for-fastmail/",
+          "publisher": "Fastmail",
+          "summary": "Fastmail 이 MCP 서버(api.fastmail.com/mcp)를 냈다. IMAP · CalDAV · CardDAV 옆의 또 하나의 API 로, 사용자가 고른 AI 클라이언트(Claude · ChatGPT 등)가 메일 · 일정 · 연락처를 다룬다. OAuth 동의 화면에서 읽기 · 쓰기 · 보내기 세 단계 권한을 고른다. Fastmail 에 AI 를 넣지 않았고 메일이 뒤에서 모델로 흘러가지도 않는다고 분명히 적는다 — \"앱에 AI 를 넣기\"가 아니라 \"AI 에 앱을 넣기\"를 택했고, 사용자 기기의 로컬 모델도 쓸 수 있다."
+        },
+        {
+          "title": "Email authentication: the trust layer that the future of email depends on",
+          "url": "https://www.fastmail.com/blog/the-future-of-email/",
+          "publisher": "Fastmail",
+          "summary": "AI 비서가 메일을 읽고 요약하고 대신 처리하게 되면서 SPF · DKIM · DMARC 인증이 신뢰의 바탕이 된다는 글. Fastmail 은 받은편지함에 AI 를 넣지 않았고 메일을 뒤에서 모델로 처리하지 않으며, MCP 서버는 사용자가 명시적으로 허락할 때만 쓰는 API 일 뿐이라고 다시 밝힌다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "사용자가 고른 AI 클라이언트(Claude · ChatGPT · 로컬 모델 등)",
+        "role": "메일 요약 · 답장 초안 · 일정 조회",
+        "origin": "외부 — Fastmail 은 모델을 고르지도 돌리지도 않는다",
+        "kind": "external",
+        "provider": "사용자 선택(Anthropic · OpenAI · 로컬 등)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "An MCP server for Fastmail",
+            "url": "https://www.fastmail.com/blog/an-mcp-server-for-fastmail/",
+            "publisher": "Fastmail",
+            "summary": "Fastmail 이 MCP 서버(api.fastmail.com/mcp)를 냈다. IMAP · CalDAV · CardDAV 옆의 또 하나의 API 로, 사용자가 고른 AI 클라이언트(Claude · ChatGPT 등)가 메일 · 일정 · 연락처를 다룬다. OAuth 동의 화면에서 읽기 · 쓰기 · 보내기 세 단계 권한을 고른다. Fastmail 에 AI 를 넣지 않았고 메일이 뒤에서 모델로 흘러가지도 않는다고 분명히 적는다 — \"앱에 AI 를 넣기\"가 아니라 \"AI 에 앱을 넣기\"를 택했고, 사용자 기기의 로컬 모델도 쓸 수 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "기존 표준 API(IMAP · CalDAV · CardDAV) 옆에 MCP 를 하나 더 연다",
+      "권한을 읽기 · 쓰기 · 보내기 세 단계로 나눠 동의받는다",
+      "제품 화면에는 AI 를 넣지 않는다고 분명히 적는다"
+    ],
+    "money": {
+      "unit": "계정(사람) 단위 월정액 — AI 별도 과금 없음",
+      "price": [
+        {
+          "text": "개인용 Individual 월 8,400원(60GB) · Duo 월 14,000원 · Family 월 19,600원, 업무용은 1인당 Basic · Standard · Professional. MCP 서버에 따로 값을 매기지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fastmail — 요금제",
+              "url": "https://www.fastmail.com/pricing/",
+              "publisher": "Fastmail",
+              "summary": "개인용 셋과 업무용 셋으로 나뉜다. 개인용은 **Individual**(월 8,400원 · 연납 7,000원 · 총 60GB — 메일·연락처·일정 50GB 와 파일 10GB), **Duo**(월 14,000원 · 연납 11,200원 · 1인당 60GB 로 총 120GB), **Family**(월 19,600원 · 연납 15,400원 · 최대 6명 · 1인당 60GB 로 최대 360GB)다. 업무용은 **1인당** 값을 매긴다 — **Basic**(월 5,600원 · 연납 4,200원 · 1인 6GB), **Standard**(월 8,400원 · 연납 7,000원 · 1인 60GB · '가장 많이 쓰는' 것으로 표시하며 회사 주소와 외부 앱 연동을 준다), **Professional**(월 14,000원 · 연납 12,600원 · 1인 150GB · **법적 준수를 위한 메일 보존 아카이브**가 붙는다). 저장 용량이 요금을 가르는 축이다."
+            },
+            {
+              "title": "An MCP server for Fastmail",
+              "url": "https://www.fastmail.com/blog/an-mcp-server-for-fastmail/",
+              "publisher": "Fastmail",
+              "summary": "Fastmail 이 MCP 서버(api.fastmail.com/mcp)를 냈다. IMAP · CalDAV · CardDAV 옆의 또 하나의 API 로, 사용자가 고른 AI 클라이언트(Claude · ChatGPT 등)가 메일 · 일정 · 연락처를 다룬다. OAuth 동의 화면에서 읽기 · 쓰기 · 보내기 세 단계 권한을 고른다. Fastmail 에 AI 를 넣지 않았고 메일이 뒤에서 모델로 흘러가지도 않는다고 분명히 적는다 — \"앱에 AI 를 넣기\"가 아니라 \"AI 에 앱을 넣기\"를 택했고, 사용자 기기의 로컬 모델도 쓸 수 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "MCP 요청을 받는 API 서버 비용 — 모델 추론 비용은 사용자 쪽에 있다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "An MCP server for Fastmail",
+              "url": "https://www.fastmail.com/blog/an-mcp-server-for-fastmail/",
+              "publisher": "Fastmail",
+              "summary": "Fastmail 이 MCP 서버(api.fastmail.com/mcp)를 냈다. IMAP · CalDAV · CardDAV 옆의 또 하나의 API 로, 사용자가 고른 AI 클라이언트(Claude · ChatGPT 등)가 메일 · 일정 · 연락처를 다룬다. OAuth 동의 화면에서 읽기 · 쓰기 · 보내기 세 단계 권한을 고른다. Fastmail 에 AI 를 넣지 않았고 메일이 뒤에서 모델로 흘러가지도 않는다고 분명히 적는다 — \"앱에 AI 를 넣기\"가 아니라 \"AI 에 앱을 넣기\"를 택했고, 사용자 기기의 로컬 모델도 쓸 수 있다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가가 없으니 AI 사용이 늘어도 마진이 그대로다 — \"데이터는 사용자 것\"이라는 가치를 지키는 것 자체가 상품이다.",
+      "calc": [],
+      "build": [
+        "AI 를 끼워 값을 올리지 않고, 데이터를 맡기는 신뢰로 구독료를 받는다"
+      ]
+    }
+  }
 }

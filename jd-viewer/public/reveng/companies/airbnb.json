@@ -5,7 +5,7 @@
   "country": "US",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "airbnb.com",
   "one_liner": "숙박 마켓플레이스 — 2026년에 공개한 기술 이야기가 전부 남의 것에서 자기 것으로 옮기는 이야기다",
   "business_model": "호스트와 게스트를 잇고 예약마다 수수료를 받는다. 220개가 넘는 나라와 지역에서 활성 등록이 800만 개 이상이고 호스트가 500만 명 이상이다. 2026년 2분기 매출이 36억 달러로 17% 자랐고 총예약액이 272억 달러로 16%, 예약된 숙박과 좌석이 1억 4,830만 건으로 10% 늘었다. 숙소를 넘어 호텔로도 넓히는 중이다.\n\n**이 회사가 2026년에 공개한 기술 이야기 셋이 모두 옮기는 이야기다.** 관측을 벤더 기반에서 오픈소스 스택으로, 데이터 아키텍처를 한 제품에서 여러 제품 구조로, 신원 그래프를 벤더 서비스에서 자체 인프라로 옮겼다. **규모가 커진 회사가 빌려 쓰던 것을 하나씩 자기 것으로 바꾸는 국면으로 보인다**(재구성).",
@@ -131,7 +131,85 @@
       ],
       "features": [
         "small-enough-to-fix"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/airbnb/metrics-before.webp",
+          "caption": "**전: StatsD → veneur → 옛 백엔드** — 앱의 메트릭 라이브러리가 DogStatsD 로 내보냈다",
+          "source": {
+            "title": "Building a High-Volume Metrics Pipeline with OpenTelemetry and vmagent",
+            "url": "https://medium.com/airbnb-engineering/building-a-high-volume-metrics-pipeline-with-opentelemetry-and-vmagent-c714d6910b45",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-04",
+            "summary": "StatsD 와 자체 Veneur 기반 집계 파이프라인이 확장 한계에 닿아 OpenTelemetry 프로토콜과 vmagent 로 옮겼다. Veneur·recording rules·OTel Collector 자체 집계·Vector·m3aggregator 를 평가하고 거절한 뒤 vmagent 를 골랐다. 초당 1억 샘플 이상을 처리하고 JVM 서비스의 메트릭 CPU 소비가 10%에서 1% 미만으로 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/metrics-during.webp",
+          "caption": "**옮기는 동안 두 길로 쓴다** — OTLP 가 켜진 앱은 새 길로, 아니면 옛 길로 가고 그림자 경로로 Collector 에도 복사한다",
+          "source": {
+            "title": "Building a High-Volume Metrics Pipeline with OpenTelemetry and vmagent",
+            "url": "https://medium.com/airbnb-engineering/building-a-high-volume-metrics-pipeline-with-opentelemetry-and-vmagent-c714d6910b45",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-04",
+            "summary": "StatsD 와 자체 Veneur 기반 집계 파이프라인이 확장 한계에 닿아 OpenTelemetry 프로토콜과 vmagent 로 옮겼다. Veneur·recording rules·OTel Collector 자체 집계·Vector·m3aggregator 를 평가하고 거절한 뒤 vmagent 를 골랐다. 초당 1억 샘플 이상을 처리하고 JVM 서비스의 메트릭 CPU 소비가 10%에서 1% 미만으로 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/metrics-after.webp",
+          "caption": "**후: OTLP → otel-collector → Grafana Mimir** — StatsD 는 사이드카 · 외부 소프트웨어용으로만 남겼다",
+          "source": {
+            "title": "Building a High-Volume Metrics Pipeline with OpenTelemetry and vmagent",
+            "url": "https://medium.com/airbnb-engineering/building-a-high-volume-metrics-pipeline-with-opentelemetry-and-vmagent-c714d6910b45",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-04",
+            "summary": "StatsD 와 자체 Veneur 기반 집계 파이프라인이 확장 한계에 닿아 OpenTelemetry 프로토콜과 vmagent 로 옮겼다. Veneur·recording rules·OTel Collector 자체 집계·Vector·m3aggregator 를 평가하고 거절한 뒤 vmagent 를 골랐다. 초당 1억 샘플 이상을 처리하고 JVM 서비스의 메트릭 CPU 소비가 10%에서 1% 미만으로 줄었다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/metrics-router-aggregator.webp",
+          "caption": "**라우터가 같은 시계열을 같은 집계기로** — pod 라벨이 달라도 한 집계기에서 합쳐 Mimir 로 보낸다",
+          "source": {
+            "title": "Building a High-Volume Metrics Pipeline with OpenTelemetry and vmagent",
+            "url": "https://medium.com/airbnb-engineering/building-a-high-volume-metrics-pipeline-with-opentelemetry-and-vmagent-c714d6910b45",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-04",
+            "summary": "StatsD 와 자체 Veneur 기반 집계 파이프라인이 확장 한계에 닿아 OpenTelemetry 프로토콜과 vmagent 로 옮겼다. Veneur·recording rules·OTel Collector 자체 집계·Vector·m3aggregator 를 평가하고 거절한 뒤 vmagent 를 골랐다. 초당 1억 샘플 이상을 처리하고 JVM 서비스의 메트릭 CPU 소비가 10%에서 1% 미만으로 줄었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "앱에 OpenTelemetry SDK 를 붙여 OTLP 로 메트릭 내보내기",
+          "OpenTelemetry Collector 한 대로 받기",
+          "vmagent 로 라벨을 줄이는 스트리밍 집계 규칙 몇 개",
+          "VictoriaMetrics 단일 노드에 저장하고 Grafana 로 보기",
+          "옛 StatsD 와 두 길로 쓰며 값 대조"
+        ],
+        "needs": [
+          "OpenTelemetry SDK",
+          "OpenTelemetry Collector",
+          "vmagent",
+          "VictoriaMetrics",
+          "Grafana",
+          "Docker Compose"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 D2 '네이버 검색의 대규모 메트릭 저장소, VictoriaMetrics 운영기'가 12.5억 시계열 규모 운영과 무중단 전환을 공개했다.",
+          "examples": [
+            "네이버"
+          ]
+        },
+        "decide": [
+          "델타 · 누적 시간성 중 무엇을 쓸지",
+          "어떤 라벨을 집계에서 버릴지",
+          "샤딩이 필요해지는 규모의 기준",
+          "옛 경로를 끄는 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 제품을 하나의 데이터 구조로 담는다",
@@ -200,7 +278,37 @@
       ],
       "features": [
         "choose-per-domain-never-mix-within"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "제품 타입 컬럼을 둔 통합 목록 표(product_listing) 하나",
+          "제품마다 다른 개념은 전용 표로 분리",
+          "도메인마다 분리 · 통합 중 하나만 고르는 규칙 문서",
+          "식별자 이름 규칙 검사(dbt 테스트)",
+          "옛 표를 새 구조로 보여 주는 번역 뷰"
+        ],
+        "needs": [
+          "PostgreSQL 또는 BigQuery",
+          "dbt",
+          "SQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "야놀자·여기어때가 숙박·레저·교통을 한 플랫폼에서 판다(velog 비교 글). 여러 제품을 통합 목록 표와 전용 표로 나누는 데이터 모델 설계를 공개한 글은 찾지 못했다.",
+          "examples": [
+            "야놀자",
+            "여기어때"
+          ]
+        },
+        "decide": [
+          "어느 도메인을 분리 · 통합할지 — 회사 글의 구체 목록은 이 사이트가 본문을 다 읽지 못했다",
+          "번역 계층을 언제 걷어낼지",
+          "네임스페이스 이름 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "신원 그래프를 벤더에서 자기 것으로 옮긴다",
@@ -269,7 +377,74 @@
       ],
       "features": [
         "rent-the-storage-own-the-logic"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/airbnb/identity-graph-infra.webp",
+          "caption": "**그래프 인프라 한 벌** — 네임스페이스마다 관리 서비스가 Gremlin 으로 JanusGraph 를 부르고, 저장은 DynamoDB · 색인은 OpenSearch",
+          "source": {
+            "title": "Scaling Airbnb's identity graph with a unified knowledge graph infrastructure",
+            "url": "https://medium.com/airbnb-engineering/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure-ebac467b7836",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-05-19",
+            "summary": "70억 노드와 110억 엣지, 하루 500만 새 엣지 규모의 신원 그래프가 3자 PaaS 에서 벤더 종속·성능 병목·주기적인 수동 재부팅·롱테일 지연에 시달렸다. JanusGraph 를 DynamoDB 위에 올려 저장은 AWS 에 맡기고 그래프 로직 계층은 직접 쥐었고, 기본 잠금을 DynamoDB 조건부 쓰기로 바꿨다. 종단 P95 2.1초에서 1.0초로, 쓰기 용량은 10배가 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/identity-graph-migration.webp",
+          "caption": "**전: 3자 벤더** — 신원 그래프 서비스가 벤더 인스턴스에서 자체 JanusGraph 읽기 · 쓰기 클러스터로 옮겨 간다",
+          "source": {
+            "title": "Scaling Airbnb's identity graph with a unified knowledge graph infrastructure",
+            "url": "https://medium.com/airbnb-engineering/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure-ebac467b7836",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-05-19",
+            "summary": "70억 노드와 110억 엣지, 하루 500만 새 엣지 규모의 신원 그래프가 3자 PaaS 에서 벤더 종속·성능 병목·주기적인 수동 재부팅·롱테일 지연에 시달렸다. JanusGraph 를 DynamoDB 위에 올려 저장은 AWS 에 맡기고 그래프 로직 계층은 직접 쥐었고, 기본 잠금을 DynamoDB 조건부 쓰기로 바꿨다. 종단 P95 2.1초에서 1.0초로, 쓰기 용량은 10배가 됐다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/identity-graph-latency.webp",
+          "caption": "**같은 질의, 다른 지연** — 홉 수별 읽기 P95 · P99 를 벤더와 자체 인프라로 견줬다",
+          "source": {
+            "title": "Scaling Airbnb's identity graph with a unified knowledge graph infrastructure",
+            "url": "https://medium.com/airbnb-engineering/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure-ebac467b7836",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-05-19",
+            "summary": "70억 노드와 110억 엣지, 하루 500만 새 엣지 규모의 신원 그래프가 3자 PaaS 에서 벤더 종속·성능 병목·주기적인 수동 재부팅·롱테일 지연에 시달렸다. JanusGraph 를 DynamoDB 위에 올려 저장은 AWS 에 맡기고 그래프 로직 계층은 직접 쥐었고, 기본 잠금을 DynamoDB 조건부 쓰기로 바꿨다. 종단 P95 2.1초에서 1.0초로, 쓰기 용량은 10배가 됐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "계정 · 기기 · 결제수단을 꼭짓점, 같이 쓰임을 간선으로 둔 스키마",
+          "JanusGraph 를 Docker 로 띄우고 저장은 Cassandra 또는 DynamoDB Local",
+          "이벤트 스트림을 받아 간선을 쓰는 색인기",
+          "한 계정에서 n 홉 안에 이어진 계정을 찾는 Gremlin 질의 API",
+          "홉 수별 지연을 재는 부하 시험"
+        ],
+        "needs": [
+          "JanusGraph",
+          "Gremlin",
+          "DynamoDB 또는 Cassandra",
+          "OpenSearch",
+          "Java 또는 Python",
+          "Kafka"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "인터리젠이 단말 정보 수집으로 금융사기 예방을 다루고, 보이스피싱 자금 흐름을 그래프DB 로 잇는 글(skai_official 블로그)도 있다. 계정·기기·결제수단 신원 그래프를 벤더에서 자체 구축으로 옮긴 국내 사례는 보지 못했다.",
+          "examples": [
+            "인터리젠"
+          ]
+        },
+        "decide": [
+          "어떤 신호를 같은 사람으로 볼지(기기 · 결제수단 · 주소)",
+          "고팬아웃 꼭짓점을 자를 기준",
+          "잠금 대신 조건부 쓰기를 쓸지",
+          "개인정보 보관 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "검색 개인화",
@@ -293,7 +468,64 @@
       ],
       "features": [
         "fresh-guest-embedding"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/airbnb/guest-sequence-ranking.webp",
+          "caption": "**게스트 시퀀스가 순위로 들어간다** — 배치로 만든 임베딩을 검색 시점의 순위 모델이 함께 본다",
+          "source": {
+            "title": "The guest journey, updated in real time: extending Airbnb’s sequence recommender with Chronon",
+            "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-09-17",
+            "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+          }
+        },
+        {
+          "src": "/reveng/img/airbnb/chronon-model-transform.webp",
+          "caption": "**전: 하루 배치만** — 스트리밍 사건 경로를 더해 같은 인코더로 임베딩을 만들어 피처 스토어에 쓴다",
+          "source": {
+            "title": "The guest journey, updated in real time: extending Airbnb’s sequence recommender with Chronon",
+            "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-09-17",
+            "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "사용자 행동(조회 · 검색 · 예약)을 시간순 시퀀스로 쌓는 표",
+          "작은 Transformer 또는 GRU 로 시퀀스 임베딩을 하루 배치로 계산",
+          "검색 순위 모델에 임베딩을 피처로 넣어 오프라인 NDCG 비교",
+          "새 행동 이벤트마다 임베딩을 다시 계산해 Redis 에 쓰는 스트리밍 작업",
+          "배치 · 실시간 임베딩으로 A/B 시험"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch",
+          "Kafka",
+          "Redis",
+          "LightGBM 또는 XGBoost",
+          "Chronon (선택)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "컬리 기술블로그 '개인화 추천 시스템 — Collaborative Embedding 구축기'가 사용자 행동 시퀀스 임베딩을 다뤘고, 무신사도 AI 기반 상품 추천·검색 구현 사례를 공개했다(AWS 기술 블로그). 숙박 검색 순위에 넣는 점은 다르다.",
+          "examples": [
+            "컬리",
+            "무신사"
+          ]
+        },
+        "decide": [
+          "시퀀스 길이와 장기 · 단기 창",
+          "인코더 크기 — 사건마다 부를 비용",
+          "순위 모델에 넣는 방식(피처 · 유사도)",
+          "A/B 지표 — 클릭 · 예약 · 취소"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2098,6 +2330,234 @@
       "publisher": "The Airbnb Tech Blog",
       "date": "2026-09-17",
       "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+    },
+    {
+      "title": "The guest journey, updated in real time: extending Airbnb's sequence recommender with Chronon",
+      "url": "https://web.archive.org/web/2026/https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+      "publisher": "Airbnb Engineering (Wayback 보관본)",
+      "summary": "게스트의 예약 · 후기 · 탐색 기록으로 개인화 검색 순위를 만드는 트랜스포머 시퀀스 인코더를 매일 배치로 돌리던 것을, 피처 플랫폼 Chronon 에 근실시간 모델 변환과 푸시 모드를 더해 사건이 일어날 때 다시 계산하게 했다. 배치 방식은 최대 이틀 가까이 낡았고, 다층 트랜스포머를 서빙 경로에서 빼려고 추론을 두 단계로 나눴다. 기능은 오픈소스 Chronon 에 기여했다.",
+      "date": "2026"
     }
-  ]
+  ],
+  "signature": {
+    "name": "게스트의 최근 행동을 1분 안에 검색 순위에 반영 (시퀀스 인코더 + Chronon NRT Model Transform)",
+    "what": "게스트의 예약 · 리뷰 · 조회 이력을 Transformer 인코더로 임베딩해 검색 순위 모델에 넣는다. 페이지 조회 · 새 검색 같은 사건이 오면 스트리밍으로 시퀀스를 다시 만들고 같은 인코더로 임베딩을 바로 갱신한다. 순위가 예약을 정하고 예약에 수수료가 붙으니 이 회사의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "검색 개인화",
+    "proof": [
+      {
+        "text": "임베딩 신선도를 **약 이틀 → 1분 미만**으로 줄였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The guest journey, updated in real time: extending Airbnb’s sequence recommender with Chronon",
+            "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-09-17",
+            "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+          }
+        ]
+      },
+      {
+        "text": "NDCG **+1.67%**, 취소 안 된 예약 약 **+0.33%**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The guest journey, updated in real time: extending Airbnb’s sequence recommender with Chronon",
+            "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+            "publisher": "The Airbnb Tech Blog",
+            "date": "2026-09-17",
+            "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+          }
+        ]
+      },
+      {
+        "text": "예약 증가가 매출 · 수수료로 **얼마**인지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Transformer 시퀀스 인코더",
+        "detail": "예약 · 리뷰 · 조회 · 취소를 한 줄의 시퀀스로 읽어 게스트 임베딩을 만든다",
+        "domain": "검색 개인화"
+      },
+      {
+        "name": "Chronon Push Mode",
+        "detail": "새 시퀀스가 준비됐다고 알린다 — 폴링 대신 사건 주도",
+        "domain": "검색 개인화"
+      },
+      {
+        "name": "NRT Model Transform",
+        "detail": "피처 파이프라인 안에서 배치 때와 같은 인코더를 불러 학습 · 오프라인 로직을 복제하지 않는다",
+        "domain": "검색 개인화"
+      },
+      {
+        "name": "피처 스토어에 미리 계산해 두기",
+        "detail": "인코더를 서빙 경로 밖에 두고 순위 모델은 키-값 조회만 한다",
+        "domain": "검색 개인화"
+      }
+    ],
+    "point": "모델을 바꾸지 않고 **입력의 신선도만 이틀에서 1분으로** 당겨 예약을 올렸다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "이 규모를 관측하는 비용을 감당한다",
+      "problem": "StatsD UDP 는 높은 처리량에서 패킷을 잃고, 원시 데이터를 다 저장하면 관측 비용이 커진다",
+      "solution": "OTLP + OpenTelemetry Collector + vmagent 스트리밍 집계 · 샤딩",
+      "change": "초당 1억 샘플 이상을 TSDB 에 넣기 전에 줄인다",
+      "revenue": "관측 원가 ↓",
+      "stream": "예약 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 제품을 하나의 데이터 구조로 담는다",
+      "problem": "숙소 하나만 전제한 데이터 구조로는 호텔 · 체험을 담기 어렵고, 파이프라인을 둘로 돌려 검증해야 했다",
+      "solution": "도메인별 분리 / 통합 모델 + 하이브리드 금지 + 번역 계층",
+      "change": "여러 제품을 한 구조로 담는다",
+      "revenue": "새 제품 출시가 빨라진다",
+      "stream": "제품 확장 (호텔 · 체험)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "신원 그래프를 벤더에서 자기 것으로 옮긴다",
+      "problem": "벤더 그래프 서비스의 최적화기를 고칠 수 없고, 신원 그래프 패턴이 넷으로 흩어져 있었다",
+      "solution": "JanusGraph + DynamoDB 조건부 쓰기 + 병렬 getMultiSlices",
+      "change": "쓰기 P95 353ms → 156ms · 읽기 32~93% 개선",
+      "revenue": "신뢰 · 사기 방지로 예약을 지킨다",
+      "stream": "예약 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "검색 개인화",
+      "problem": "게스트 임베딩이 하루 배치라 지금 여행 계획 중인 의도를 놓친다",
+      "solution": "Chronon Push Mode + NRT Model Transform 으로 사건마다 임베딩 갱신",
+      "change": "신선도 약 이틀 → 1분 미만 · NDCG +1.67% · 취소 안 된 예약 약 +0.33%",
+      "revenue": "예약 ↑ → 예약 수수료 ↑",
+      "stream": "예약 수수료",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The guest journey, updated in real time: extending Airbnb’s sequence recommender with Chronon",
+          "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+          "publisher": "The Airbnb Tech Blog",
+          "date": "2026-09-17",
+          "summary": "게스트의 예약·리뷰·탐색 이력을 Transformer 시퀀스 인코더로 임베딩해 검색 순위에 쓰던 것을, 매일 밤 배치에서 거의 실시간으로 바꾼 이야기. 인코더를 서빙 경로 밖에 두는 두 단계 구조는 그대로 두고, 피처 플랫폼 Chronon 에 Push Mode(스트리밍이 값을 커밋하면 알림)와 NRT Model Transform(스트리밍 흐름 안에서 이미 배포된 모델 호출)을 더했다. 신선도가 약 이틀에서 1분 미만(보통 10~30초)으로, 오프라인 NDCG +1.67%, 온라인 취소 안 된 예약 약 +0.33%. 두 기능은 오픈소스에 기여했다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "검색 개인화용 시퀀스 모델은 직접 만들고, 고객 지원 AI 어시스턴트의 모델은 밝히지 않았다 — 자체 추천 + 비공개 지원 모델",
+    "agent": {
+      "type": "고객 지원 AI 어시스턴트와 개인화 검색 순위",
+      "loop": "지원: 게스트 문의 → AI 어시스턴트 → 해결 또는 사람 상담원에게 넘김. 검색: 게스트 행동 사건 → Chronon 근실시간 변환 → 시퀀스 인코더 임베딩 갱신 → 순위 모델",
+      "harness": "자체(피처 플랫폼 Chronon 은 오픈소스로 공개)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Airbnb Q1 2026 financial results — shareholder letter",
+          "url": "https://news.airbnb.com/airbnb-q1-2026-financial-results/",
+          "publisher": "Airbnb Newsroom",
+          "summary": "엔지니어가 만드는 코드의 약 60% 를 AI 와 함께 쓴다고 밝혔다. AI 어시스턴트로 고객 지원에 들어온 게스트 문의의 40% 넘게를 사람 상담원 없이 해결하고(2025년 4분기 약 3분의 1에서 상승) 1분기 예약당 비용이 전년보다 약 10% 줄었다. 2026년 조정 EBITDA 마진은 35% 이상으로 보고 AI 에 재투자한다고 적는다. 모델 이름은 없다.",
+          "date": "2026"
+        },
+        {
+          "title": "The guest journey, updated in real time: extending Airbnb's sequence recommender with Chronon",
+          "url": "https://web.archive.org/web/2026/https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+          "publisher": "Airbnb Engineering (Wayback 보관본)",
+          "summary": "게스트의 예약 · 후기 · 탐색 기록으로 개인화 검색 순위를 만드는 트랜스포머 시퀀스 인코더를 매일 배치로 돌리던 것을, 피처 플랫폼 Chronon 에 근실시간 모델 변환과 푸시 모드를 더해 사건이 일어날 때 다시 계산하게 했다. 배치 방식은 최대 이틀 가까이 낡았고, 다층 트랜스포머를 서빙 경로에서 빼려고 추론을 두 단계로 나눴다. 기능은 오픈소스 Chronon 에 기여했다.",
+          "date": "2026"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "트랜스포머 시퀀스 인코더",
+        "role": "게스트 여정 임베딩으로 검색 개인화",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Airbnb",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The guest journey, updated in real time: extending Airbnb's sequence recommender with Chronon",
+            "url": "https://web.archive.org/web/2026/https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+            "publisher": "Airbnb Engineering (Wayback 보관본)",
+            "summary": "게스트의 예약 · 후기 · 탐색 기록으로 개인화 검색 순위를 만드는 트랜스포머 시퀀스 인코더를 매일 배치로 돌리던 것을, 피처 플랫폼 Chronon 에 근실시간 모델 변환과 푸시 모드를 더해 사건이 일어날 때 다시 계산하게 했다. 배치 방식은 최대 이틀 가까이 낡았고, 다층 트랜스포머를 서빙 경로에서 빼려고 추론을 두 단계로 나눴다. 기능은 오픈소스 Chronon 에 기여했다.",
+            "date": "2026"
+          }
+        ]
+      },
+      {
+        "name": "이름 비공개 언어 모델",
+        "role": "고객 지원 AI 어시스턴트",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "무거운 시퀀스 모델은 서빙 경로에서 빼서 미리 임베딩을 만들고, 사건이 생기면 그 사람 것만 다시 계산한다",
+      "지원 어시스턴트는 사람 없이 끝낸 비율과 예약당 지원 비용으로 잰다"
+    ],
+    "money": {
+      "unit": "예약 수수료 (AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "AI 기능에는 따로 값을 받지 않는다. 돈은 예약 수수료에서 나오고 2026년 2분기 매출은 36억 달러다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Airbnb (ABNB) Q2 2026 Earnings",
+              "url": "https://news.airbnb.com/airbnb-q1-2026-financial-results/",
+              "publisher": "Airbnb Newsroom / 실적 발표",
+              "date": "2026",
+              "summary": "2026년 2분기 매출 36억 달러(+17%), 총예약액 272억 달러(+16%), 예약된 숙박·좌석 1억 4,830만 건(+10%). 220개가 넘는 나라와 지역에서 활성 등록 800만 개 이상, 호스트 500만 명 이상."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "지원 어시스턴트 모델 호출",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "시퀀스 인코더 추론 · 근실시간 재계산",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "The guest journey, updated in real time: extending Airbnb's sequence recommender with Chronon",
+              "url": "https://web.archive.org/web/2026/https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553",
+              "publisher": "Airbnb Engineering (Wayback 보관본)",
+              "summary": "게스트의 예약 · 후기 · 탐색 기록으로 개인화 검색 순위를 만드는 트랜스포머 시퀀스 인코더를 매일 배치로 돌리던 것을, 피처 플랫폼 Chronon 에 근실시간 모델 변환과 푸시 모드를 더해 사건이 일어날 때 다시 계산하게 했다. 배치 방식은 최대 이틀 가까이 낡았고, 다층 트랜스포머를 서빙 경로에서 빼려고 추론을 두 단계로 나눴다. 기능은 오픈소스 Chronon 에 기여했다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "margin": "AI 가 사람 상담을 대신하는 몫만큼 예약당 지원 비용이 약 10% 줄었다 — 원가 절감이 곧 마진이다.",
+      "calc": [
+        {
+          "text": "사람 없이 해결한 비율이 약 33% 에서 40% 넘게로 올랐다 — 사람이 맡는 문의는 약 67% 에서 60% 밑으로, 대략 10분의 1 줄었다((67−60) ÷ 67 ≈ 10%).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Airbnb Q1 2026 financial results — shareholder letter",
+              "url": "https://news.airbnb.com/airbnb-q1-2026-financial-results/",
+              "publisher": "Airbnb Newsroom",
+              "summary": "엔지니어가 만드는 코드의 약 60% 를 AI 와 함께 쓴다고 밝혔다. AI 어시스턴트로 고객 지원에 들어온 게스트 문의의 40% 넘게를 사람 상담원 없이 해결하고(2025년 4분기 약 3분의 1에서 상승) 1분기 예약당 비용이 전년보다 약 10% 줄었다. 2026년 조정 EBITDA 마진은 35% 이상으로 보고 AI 에 재투자한다고 적는다. 모델 이름은 없다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 AI 비용은 고객 가격이 아니라 상담 원가 절감으로 회수한다(사이트의 해석)"
+      ]
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "business_model": "**구독 하나로 번다.** FY2025 매출 25.21억 달러 · 유료 사용자 1,808만 · 사용자당 연 138.91달러. 개인·팀 요금제가 사실상 전부이고 전자서명(Dropbox Sign)·문서 공유 분석(DocSend)이 붙어 있다. **이 회사의 특이한 점은 원가 쪽에 있다** — 남의 클라우드가 아니라 자기 데이터센터에 파일을 두기 때문에, 매출총이익률이 **감가상각 일정**을 따라 움직인다. FY2025 에 GAAP 매출총이익률이 82.5% → 80.1% 로 떨어졌고 회사는 그 원인을 **'데이터센터 갱신 주기'**라고 명시했다.",
   "products": [
     "Dropbox (파일 저장·동기화·공유)",
@@ -118,7 +118,60 @@
       ],
       "features": [
         "magic-pocket"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dropbox/mp-overall.webp",
+          "caption": "**Magic Pocket 전체 그림** — 존 3곳 · 존 안의 셀 · 셀 안의 저장 장치, 그리고 블록 쓰기 순서",
+          "source": {
+            "title": "Inside the Magic Pocket",
+            "url": "https://dropbox.tech/infrastructure/inside-the-magic-pocket",
+            "publisher": "Dropbox Tech",
+            "date": "2016-05-06",
+            "summary": "Magic Pocket 의 내부 구조와 왜 화려한 기법을 전부 버렸는지. 저자 James Cowling."
+          }
+        },
+        {
+          "src": "/reveng/img/dropbox/mp-cell.webp",
+          "caption": "**셀 하나** — 마스터와 볼륨 매니저가 저장 장치들을 관리하고 복제 테이블이 위치를 기록",
+          "source": {
+            "title": "Inside the Magic Pocket",
+            "url": "https://dropbox.tech/infrastructure/inside-the-magic-pocket",
+            "publisher": "Dropbox Tech",
+            "date": "2016-05-06",
+            "summary": "Magic Pocket 의 내부 구조와 왜 화려한 기법을 전부 버렸는지. 저자 James Cowling."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "파일을 4MB 블록으로 나누고 SHA-256 으로 이름 붙이기",
+          "블록을 로컬 디스크 · MinIO 두 곳에 저장",
+          "PostgreSQL 에 해시 → 위치 인덱스",
+          "이미 있는 블록은 업로드 건너뛰기",
+          "주기적으로 블록 해시를 다시 읽어 손상 검사"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "MinIO",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 MYBOX 가 같은 개인 클라우드 저장소를 운영하지만, 블록을 해시로 나눠 중복을 없애는 저장 구조는 공개 자료에서 확인하지 못했다. 네이버 클라우드 플랫폼도 오브젝트 스토리지를 팔지만 사용자 파일 서비스와는 층이 다르다.",
+          "examples": [
+            "네이버 MYBOX",
+            "네이버 클라우드 플랫폼"
+          ]
+        },
+        "decide": [
+          "복제 수 · 지운 코딩 쓸지",
+          "블록 크기",
+          "삭제 · 가비지 컬렉션 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "파일 동기화",
@@ -187,7 +240,49 @@
       ],
       "features": [
         "nucleus-rewrite"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dropbox/sync-01.webp",
+          "caption": "**동기화 엔진의 자리** — 로컬 폴더 변경을 읽어 서버의 파일 내용 · 메타데이터 저장소와 맞춘다",
+          "source": {
+            "title": "Rewriting the heart of our sync engine",
+            "url": "https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine",
+            "publisher": "Dropbox Tech",
+            "date": "2020-03-09",
+            "summary": "동기화 엔진을 4년에 걸쳐 Rust 로 다시 쓴 이유와 그 판단 기준. 저자 Sujay Jayakar."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "로컬 · 원격 · 마지막 동기 세 상태를 SQLite 에 저장",
+          "파일마다 이동을 견디는 안정된 id",
+          "세 상태를 비교해 수렴 연산 목록을 내는 플래너",
+          "연산을 한 스레드에서 순서대로 실행 — 결정적 테스트",
+          "무작위 시나리오 테스트로 수렴 확인"
+        ],
+        "needs": [
+          "Rust",
+          "SQLite",
+          "파일 감시(notify)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 MYBOX PC 탐색기가 동기화 폴더(로컬 ↔ 클라우드 자동 동기화)를 제공하고, 네이버 웍스 드라이브도 업무용 동기화를 한다. 세 상태 비교 플래너 같은 내부 설계는 공개되지 않았다.",
+          "examples": [
+            "네이버 MYBOX",
+            "네이버 웍스 드라이브"
+          ]
+        },
+        "decide": [
+          "충돌 시 어느 쪽을 남길지",
+          "이동 감지 방법",
+          "무작위 테스트 시드 관리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "전송 효율",
@@ -256,7 +351,60 @@
       ],
       "features": [
         "compression"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dropbox/broccoli-flow.webp",
+          "caption": "**전: 서버에서만 압축** — 이제 데스크톱 클라이언트가 압축한 블록을 그대로 Magic Pocket 까지 보낸다",
+          "source": {
+            "title": "Broccoli: Syncing faster by syncing less",
+            "url": "https://dropbox.tech/infrastructure/-broccoli--syncing-faster-by-syncing-less",
+            "publisher": "Dropbox Tech",
+            "date": "2020-08-04",
+            "summary": "Brotli 를 고쳐 만든 압축기로 업로드 대역폭을 30% 줄인 기록. 저자 Rishabh Jain · Daniel Reiter Horn."
+          }
+        },
+        {
+          "src": "/reveng/img/dropbox/broccoli-savings.webp",
+          "caption": "**하루 평균 절감률** — 압축을 켠 뒤 30% 남짓, 품질 단계를 낮추면 조금 준다",
+          "source": {
+            "title": "Broccoli: Syncing faster by syncing less",
+            "url": "https://dropbox.tech/infrastructure/-broccoli--syncing-faster-by-syncing-less",
+            "publisher": "Dropbox Tech",
+            "date": "2020-08-04",
+            "summary": "Brotli 를 고쳐 만든 압축기로 업로드 대역폭을 30% 줄인 기록. 저자 Rishabh Jain · Daniel Reiter Horn."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "업로드 전에 블록을 Brotli 로 압축",
+          "회선 속도를 재서 빠르면 품질 단계를 낮추기",
+          "이미 압축된 형식(동영상 · 사진)은 건너뛰기",
+          "압축 해제 실패 시 원본 재전송 폴백",
+          "절감률 · 지연을 기록"
+        ],
+        "needs": [
+          "Brotli",
+          "zstd(대안)",
+          "측정 대시보드"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "이노릭스(INNORIX)·RAONK·클라우다이크가 기업용 대용량 파일 전송을 팔지만 분할·이어받기 중심이고, 회선 속도에 맞춰 압축 단계를 바꾸는 방식은 찾지 못했다.",
+          "examples": [
+            "이노릭스(INNORIX)",
+            "RAONK",
+            "클라우다이크"
+          ]
+        },
+        "decide": [
+          "압축 품질 단계와 기준 속도",
+          "건너뛸 확장자 목록"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "검색",
@@ -340,7 +488,48 @@
       ],
       "features": [
         "nautilus-search"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dropbox/nautilus-01.webp",
+          "caption": "**Nautilus 구조** — 왼쪽은 색인(추출 · 문서 이해 · 오프라인 빌드), 오른쪽은 서빙(Octopus · Root · Leaf)",
+          "source": {
+            "title": "Architecture of Nautilus, the new Dropbox search engine",
+            "url": "https://dropbox.tech/machine-learning/architecture-of-nautilus-the-new-dropbox-search-engine",
+            "publisher": "Dropbox Tech",
+            "date": "2018-09-27",
+            "summary": "네임스페이스 단위로 샤딩한 전문 검색 엔진. 색인과 서빙을 분리했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Apache Tika 로 문서에서 텍스트 추출",
+          "폴더(네임스페이스) 단위로 색인 나누기",
+          "질의 시 사용자가 가진 네임스페이스 색인만 검색",
+          "파일 변경 시 증분 색인"
+        ],
+        "needs": [
+          "Apache Tika",
+          "OpenSearch 또는 Tantivy",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 MYBOX 가 파일을 열지 않고 문서 내용으로 찾는 검색을 제공한다(사용 후기 블로그). 폴더 단위로 색인을 나누는 구조는 공개되지 않았다.",
+          "examples": [
+            "네이버 MYBOX",
+            "네이버 웍스 드라이브"
+          ]
+        },
+        "decide": [
+          "권한 변경 시 색인 반영 방법",
+          "전체 재색인 주기",
+          "한국어 형태소 분석기"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2796,6 +2985,34 @@
       "publisher": "Dropbox Tech",
       "date": "2018-10-02",
       "summary": "500ms 예산을 실제로 지키는 방법과 장애 대비. 지연의 상당 부분이 외부 시스템 메타데이터 조회였다는 발견. 저자 Diwaker Gupta."
+    },
+    {
+      "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+      "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+      "publisher": "Dropbox Tech Blog",
+      "date": "2025-04-24",
+      "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+    },
+    {
+      "title": "Selecting a model for semantic search at Dropbox scale",
+      "url": "https://dropbox.tech/machine-learning/selecting-model-semantic-search-dropbox-ai",
+      "publisher": "Dropbox Tech Blog",
+      "date": "2024-12-11",
+      "summary": "검색 엔진 Nautilus 에 시맨틱 검색을 붙이려고 임베딩 모델 11개(다국어 4개)를 MTEB 를 고친 자체 평가로 비교해 multilingual-e5-large 를 골랐다. 사전학습 모델로 사내에서 평가했고 사용자 데이터로 학습하지 않았다. 문서마다 제목+경로와 본문 첫 청크로 임베딩 두 개를 만든다."
+    },
+    {
+      "title": "With Mobius Labs’ Aana models, we’re bringing deeper multimodal understanding to Dropbox Dash",
+      "url": "https://dropbox.tech/machine-learning/mobius-labs-aana-dropbox-multimodal-understanding",
+      "publisher": "Dropbox Tech Blog",
+      "date": "2025-10-23",
+      "summary": "Mobius Labs 의 Aana 모델과 팀을 Dash 로 들인다. Aana 는 음성·시각·언어용 오픈소스 기반 모델을 미세조정해 묶은 것이고, HQQ 양자화 같은 추론 최적화와 Aana SDK 로 대규모 멀티모달 이해를 싸게 돌린다. 사진·동영상을 검색할 수 있게 하고 에이전트 작업의 바탕이 된다."
+    },
+    {
+      "title": "Find Your Dropbox Plan",
+      "url": "https://www.dropbox.com/plans",
+      "publisher": "Dropbox",
+      "date": null,
+      "summary": "요금제 표. Basic 무료(2GB), Plus 월 9.99달러(2,000GB), Standard 사용자당 월 15달러(팀 3,000GB부터), Advanced 사용자당 월 24달러(팀 15,000GB부터), Enterprise 는 문의. 연말 할인으로 3개월 무료가 표시된다. 표 안에 Dash 나 AI 크레딧 항목은 보이지 않는다."
     }
   ],
   "domain": "dropbox.com",
@@ -2915,5 +3132,331 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "자기 데이터센터에 파일을 두는 Magic Pocket",
+    "what": "블록(≤4MB) → 버킷 → 볼륨 → OSD 로 쌓고, 셀(약 50PB) 단위로 늘리며, 블록마다 최소 두 존에 둔다. 남의 클라우드를 떠나 500PB 를 자기 디스크로 옮겼기 때문에 구독 매출에서 원가가 얼마 빠지는지(매출총이익률)를 이 저장 인프라가 정한다 — 그래서 돈에 가장 가까이 닿는다.",
+    "domain": "저장 인프라",
+    "proof": [
+      {
+        "text": "FY2025 GAAP 매출총이익률이 **82.5% → 80.1%** 로 떨어졌고, 회사가 원인을 **데이터센터 갱신 주기**(감가상각)로 밝혔다 — 원가가 자체 인프라를 따라 움직인다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Dropbox Announces Fourth Quarter and Fiscal 2025 Results",
+            "url": "https://investors.dropbox.com/news-releases/news-release-details/dropbox-announces-fourth-quarter-and-fiscal-2025-results",
+            "publisher": "Dropbox Investor Relations",
+            "date": "2026-02",
+            "summary": "FY2025 실적. 매출총이익률 하락 원인을 데이터센터 갱신 주기의 감가상각으로 밝혔다."
+          }
+        ]
+      },
+      {
+        "text": "S3 에서 자체 인프라로 **500PB** 를 옮겼다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Scaling to exabytes and beyond",
+            "url": "https://dropbox.tech/infrastructure/magic-pocket-infrastructure",
+            "publisher": "Dropbox Tech",
+            "date": "2016-03-14",
+            "summary": "S3 에서 자체 인프라로 500PB 를 옮긴 과정과 일정. 저자 Akhil Gupta."
+          }
+        ]
+      },
+      {
+        "text": "클라우드 대비 **얼마**를 아꼈는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "블록 해시로 중복 업로드 없애기",
+        "detail": "이미 있는 블록은 다시 안 올린다",
+        "domain": "저장 인프라"
+      },
+      {
+        "name": "블록 인덱스는 샤딩된 MySQL",
+        "detail": "DHT 가 아니라 익숙한 DB 로 해시 → 위치",
+        "domain": "저장 인프라"
+      },
+      {
+        "name": "셀 단위 자기완결 확장 + 존 3곳 복제",
+        "detail": "1초 안에 존을 건넌다 · 지운 코딩으로 디스크 절약",
+        "domain": "저장 인프라"
+      },
+      {
+        "name": "올리기 전에 압축(Broccoli) · JPEG 재압축(Lepton)",
+        "detail": "회선과 디스크 원가를 함께 줄인다",
+        "domain": "전송 효율"
+      }
+    ],
+    "point": "남의 클라우드 요금을 **자기 감가상각으로 바꾼** 결정이 이 회사 손익의 모양을 만들었다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "저장 인프라",
+      "problem": "엑사바이트 파일을 남의 클라우드에 두면 원가가 그 요금을 따라간다",
+      "solution": "Magic Pocket 으로 자기 데이터센터에 저장",
+      "change": "원가가 감가상각 일정을 따라 움직인다 (회사 발표)",
+      "revenue": "구독 매출총이익률 유지",
+      "stream": "개인·팀 구독",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Dropbox Announces Fourth Quarter and Fiscal 2025 Results",
+          "url": "https://investors.dropbox.com/news-releases/news-release-details/dropbox-announces-fourth-quarter-and-fiscal-2025-results",
+          "publisher": "Dropbox Investor Relations",
+          "date": "2026-02",
+          "summary": "FY2025 실적. 매출총이익률 하락 원인을 데이터센터 갱신 주기의 감가상각으로 밝혔다."
+        }
+      ]
+    },
+    {
+      "domain": "파일 동기화",
+      "problem": "구 동기화 엔진이 이동을 삭제+추가로 봐 내구성 문제 · 수백만 파일로 못 늘어남",
+      "solution": "Rust 로 다시 쓴 Nucleus — 세 나무 비교 · 결정적 실행",
+      "change": "동기화가 믿을 만해진다",
+      "revenue": "제품의 핵심 가치 → 구독 유지",
+      "stream": "개인·팀 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "전송 효율",
+      "problem": "수백만 대가 매일 페타바이트를 올려 회선 비용이 크다",
+      "solution": "Broccoli 병렬 압축 · Lepton JPEG 재압축",
+      "change": "업로드 대역폭 약 30~33% 절감, p50 지연 약 35% 개선",
+      "revenue": "회선 · 디스크 원가 ↓",
+      "stream": "개인·팀 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "검색",
+      "problem": "권한이 제각각인 남의 파일을 다시 못 찾으면 맡긴 의미가 없다",
+      "solution": "네임스페이스 단위로 샤딩한 Nautilus 검색",
+      "change": "파일 · 내용 검색",
+      "revenue": "팀 요금제 가치 → 구독",
+      "stream": "개인·팀 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Dash 의 답은 이름을 밝히지 않은 LLM 이 쓰고(모델 중립), 검색 임베딩은 공개 모델 multilingual-e5-large 를 고르고, 멀티모달은 인수한 Mobius Labs 의 Aana(오픈 모델 미세조정)를 들였다 — 혼합형.",
+    "agent": {
+      "type": "업무 자료 검색 · 답변 RAG + 다단계 AI 에이전트(Dropbox Dash)",
+      "loop": "질의 → 전통 정보 검색으로 후보 → 즉석 청킹 → 더 큰 임베딩 모델로 재정렬 → LLM 이 답 생성(95% 넘는 질의가 2초 안) → 복잡한 일은 에이전트가 여러 단계로 나눠 실행",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+          "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+          "publisher": "Dropbox Tech Blog",
+          "date": "2025-04-24",
+          "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "답변 LLM(이름 비공개)",
+        "role": "RAG 답 생성 · 에이전트",
+        "origin": "여러 오픈 · 비공개 LLM 을 평가해 몇 계열로 좁혔지만 고객이 모델과 제공사를 고르게 모델 중립을 지킨다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+            "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+            "publisher": "Dropbox Tech Blog",
+            "date": "2025-04-24",
+            "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+          }
+        ]
+      },
+      {
+        "name": "multilingual-e5-large",
+        "role": "시맨틱 검색 문서 임베딩",
+        "origin": "공개 사전학습 모델 11개를 자체 평가해 골랐다(사용자 데이터로 학습하지 않음)",
+        "kind": "external",
+        "provider": "Microsoft (오픈 가중치)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Selecting a model for semantic search at Dropbox scale",
+            "url": "https://dropbox.tech/machine-learning/selecting-model-semantic-search-dropbox-ai",
+            "publisher": "Dropbox Tech Blog",
+            "date": "2024-12-11",
+            "summary": "검색 엔진 Nautilus 에 시맨틱 검색을 붙이려고 임베딩 모델 11개(다국어 4개)를 MTEB 를 고친 자체 평가로 비교해 multilingual-e5-large 를 골랐다. 사전학습 모델로 사내에서 평가했고 사용자 데이터로 학습하지 않았다. 문서마다 제목+경로와 본문 첫 청크로 임베딩 두 개를 만든다."
+          }
+        ]
+      },
+      {
+        "name": "Aana",
+        "role": "사진 · 동영상 · 음성 이해",
+        "origin": "인수한 Mobius Labs 가 오픈소스 기반 모델을 미세조정해 묶은 것, HQQ 양자화로 싸게 돌린다",
+        "kind": "tuned",
+        "provider": "Mobius Labs (Dropbox)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "With Mobius Labs’ Aana models, we’re bringing deeper multimodal understanding to Dropbox Dash",
+            "url": "https://dropbox.tech/machine-learning/mobius-labs-aana-dropbox-multimodal-understanding",
+            "publisher": "Dropbox Tech Blog",
+            "date": "2025-10-23",
+            "summary": "Mobius Labs 의 Aana 모델과 팀을 Dash 로 들인다. Aana 는 음성·시각·언어용 오픈소스 기반 모델을 미세조정해 묶은 것이고, HQQ 양자화 같은 추론 최적화와 Aana SDK 로 대규모 멀티모달 이해를 싸게 돌린다. 사진·동영상을 검색할 수 있게 하고 에이전트 작업의 바탕이 된다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "벡터 색인만 믿지 말고 전통 검색 + 즉석 청킹 + 재정렬로 지연과 품질을 같이 잡는다",
+      "LLM 판정자로 답의 정확도 · 근거를 끝에서 끝까지 잰다",
+      "모델은 갈아 끼울 수 있게 중립으로 둔다",
+      "임베딩은 공개 벤치마크를 자기 파일(파일명 · 경로)에 맞게 고쳐 고른다"
+    ],
+    "money": {
+      "unit": "저장 · 협업 구독(사용자 · 월)",
+      "price": [
+        {
+          "text": "Plus 월 9.99달러, Standard 사용자당 월 15달러, Advanced 사용자당 월 24달러(연말 할인가 별도). 요금제 표에 Dash 나 AI 사용량 항목은 보이지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Find Your Dropbox Plan",
+              "url": "https://www.dropbox.com/plans",
+              "publisher": "Dropbox",
+              "date": null,
+              "summary": "요금제 표. Basic 무료(2GB), Plus 월 9.99달러(2,000GB), Standard 사용자당 월 15달러(팀 3,000GB부터), Advanced 사용자당 월 24달러(팀 15,000GB부터), Enterprise 는 문의. 연말 할인으로 3개월 무료가 표시된다. 표 안에 Dash 나 AI 크레딧 항목은 보이지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "FY2025 매출 25.21억 달러, 유료 사용자 1,808만, 사용자당 연 138.91달러 — 성장은 −1.1%.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Dropbox Announces Fourth Quarter and Fiscal 2025 Results",
+              "url": "https://investors.dropbox.com/news-releases/news-release-details/dropbox-announces-fourth-quarter-and-fiscal-2025-results",
+              "publisher": "Dropbox Investor Relations",
+              "date": "2026-02",
+              "summary": "FY2025 실적. 매출총이익률 하락 원인을 데이터센터 갱신 주기의 감가상각으로 밝혔다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM · 임베딩 추론 — 재정렬 · 큰 청크는 컴퓨트가 들어 비용과 지연을 맞바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+              "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2025-04-24",
+              "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+            }
+          ]
+        },
+        {
+          "text": "멀티모달 추론 — 양자화(HQQ)로 원가를 낮춘다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "With Mobius Labs’ Aana models, we’re bringing deeper multimodal understanding to Dropbox Dash",
+              "url": "https://dropbox.tech/machine-learning/mobius-labs-aana-dropbox-multimodal-understanding",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2025-10-23",
+              "summary": "Mobius Labs 의 Aana 모델과 팀을 Dash 로 들인다. Aana 는 음성·시각·언어용 오픈소스 기반 모델을 미세조정해 묶은 것이고, HQQ 양자화 같은 추론 최적화와 Aana SDK 로 대규모 멀티모달 이해를 싸게 돌린다. 사진·동영상을 검색할 수 있게 하고 에이전트 작업의 바탕이 된다."
+            }
+          ]
+        }
+      ],
+      "margin": "Dash 의 값이 요금제 표에 따로 없어, AI 원가가 구독료 안에서 나가는지 따로 받는지 확인하지 못했다.",
+      "calc": [
+        {
+          "text": "Advanced 24달러 ÷ Standard 15달러 = 1.6배 — 같은 사용자 수에서 위 요금제가 받는 몫이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Find Your Dropbox Plan",
+              "url": "https://www.dropbox.com/plans",
+              "publisher": "Dropbox",
+              "date": null,
+              "summary": "요금제 표. Basic 무료(2GB), Plus 월 9.99달러(2,000GB), Standard 사용자당 월 15달러(팀 3,000GB부터), Advanced 사용자당 월 24달러(팀 15,000GB부터), Enterprise 는 문의. 연말 할인으로 3개월 무료가 표시된다. 표 안에 Dash 나 AI 크레딧 항목은 보이지 않는다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "검색 · 답변을 구독에 묶어 성장이 멈춘 사용자당 매출을 올리는 근거로 쓴다"
+      ]
+    },
+    "process": {
+      "summary": "검색 방식을 고르고 → 공개 데이터셋과 LLM 판정자로 모델을 비교하고 → 몇 계열로 좁히되 모델 중립을 지키고 → 다단계 일은 에이전트로 넘긴다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "검색 고르기",
+          "what": "지연 · 품질 · 비용을 맞바꿔 전통 검색 + 재정렬로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+              "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2025-04-24",
+              "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+            }
+          ]
+        },
+        {
+          "name": "모델 평가",
+          "what": "Natural Questions 등 공개 데이터셋과 LLM 판정자로 여러 모델 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Dash: How RAG and AI agents help us meet the needs of businesses",
+              "url": "https://dropbox.tech/machine-learning/building-dash-rag-multi-step-ai-agents-business-users",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2025-04-24",
+              "summary": "Dash 는 RAG 와 다단계 AI 에이전트로 흩어진 업무 자료에서 답을 찾는다. 검색은 벡터 색인 대신 전통 정보 검색에 즉석 청킹과 재정렬(더 큰 임베딩 모델)을 붙여 95% 넘는 질의를 2초 안에 답한다. 공개 데이터셋과 LLM 판정자로 여러 오픈·비공개 LLM 을 비교해 몇 계열로 좁혔지만, 고객이 편한 모델과 제공사를 고를 수 있게 모델 중립을 지킨다고 적고 모델 이름은 밝히지 않는다."
+            }
+          ],
+          "gate": "답 정확도"
+        },
+        {
+          "name": "임베딩 고르기",
+          "what": "MTEB 를 고친 자체 평가로 11개 중 multilingual-e5-large",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Selecting a model for semantic search at Dropbox scale",
+              "url": "https://dropbox.tech/machine-learning/selecting-model-semantic-search-dropbox-ai",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2024-12-11",
+              "summary": "검색 엔진 Nautilus 에 시맨틱 검색을 붙이려고 임베딩 모델 11개(다국어 4개)를 MTEB 를 고친 자체 평가로 비교해 multilingual-e5-large 를 골랐다. 사전학습 모델로 사내에서 평가했고 사용자 데이터로 학습하지 않았다. 문서마다 제목+경로와 본문 첫 청크로 임베딩 두 개를 만든다."
+            }
+          ]
+        },
+        {
+          "name": "멀티모달",
+          "what": "Mobius Labs 인수로 Aana 를 Dash 에 들임",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "With Mobius Labs’ Aana models, we’re bringing deeper multimodal understanding to Dropbox Dash",
+              "url": "https://dropbox.tech/machine-learning/mobius-labs-aana-dropbox-multimodal-understanding",
+              "publisher": "Dropbox Tech Blog",
+              "date": "2025-10-23",
+              "summary": "Mobius Labs 의 Aana 모델과 팀을 Dash 로 들인다. Aana 는 음성·시각·언어용 오픈소스 기반 모델을 미세조정해 묶은 것이고, HQQ 양자화 같은 추론 최적화와 Aana SDK 로 대규모 멀티모달 이해를 싸게 돌린다. 사진·동영상을 검색할 수 있게 하고 에이전트 작업의 바탕이 된다."
+            }
+          ]
+        }
+      ],
+      "people": "엔지니어가 평가 지표와 검색 구조를 정하고, 모델과 제공사는 고객이 고를 여지를 남긴다."
+    }
+  }
 }

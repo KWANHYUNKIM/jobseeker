@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "adyen.com",
   "one_liner": "결제 한 건이 회계 행 오십 개를 만드는 회사 — 그래서 병목이 결제가 아니라 그 뒤에 있다",
   "business_model": "**가맹점의 결제를 대신 처리하고 수수료를 받는다.** FY2025 순매출 **23억 6,420만 유로**(+18%, 고정환율 +21%), 처리 볼륨 **1조 3,943억 유로**, EBITDA **12억 4,570만 유로**로 마진 **53%**(2024년 50%). **순매출을 처리 볼륨으로 나누면 0.17% 정도**인데, 이건 이 사이트의 계산이고 회사가 그렇게 표현하지는 않는다.\n\n**그 비율이 이 회사의 기술적 성격을 정한다**(이 해석은 이 사이트의 것이다). 볼륨 대비 남는 것이 얇으니 **처리 원가가 곧 이익률**이고, 동시에 **한 건이라도 틀리면 그것이 돈이라서** 정확성을 깎아 원가를 줄일 수가 없다.\n\n**그리고 이 회사의 병목은 결제가 아니라 그 뒤에 있다.** 결제 처리는 초당 수백 건인데, **결제 한 건이 회계 데이터베이스에 약 50행을 남겨** 초당 회계 삽입이 **수천 건**이 된다 — **한 자릿수 배 더 큰 쪽이 결제가 아니라 장부다.**\n\n**설계 원칙의 이름부터 다르다 — \"Design to Duty\".** 시스템을 설계한 엔지니어가 **그것을 온콜로 지킨다.** 그리고 이 회사는 **클라우드에 있지 않다** — 역사적·법적·기술적 이유라고 적으며, 하드웨어와 소프트웨어가 묶여 있어 동적 확장이 제약된다는 대가도 함께 밝힌다.\n\n**두 기능에서 같은 습관이 보인다.** 첫째, **판정 기준을 미리 정해 둔다** — 설계는 사내 **20배 규칙**으로, 코드는 **\"새벽 4시에 이해되는가\"** 로, build-vs-buy 는 **핵심이냐 주변부냐**로 판정한다. 기준이 있으니 **다시 지어야 할 시점도 사고가 아니라 계산으로** 온다(실제로 자체 스트리밍 프레임워크가 지금 그 판정 앞에 서 있다).\n\n둘째, **거절의 근거가 사라진 뒤에도 자체 구현은 남는다.** Kafka 를 안 쓴 이유는 **그때는 exactly-once 를 지원하지 않아서** 라는 사실이었는데, 그 사실이 사라진 지금도 자체 프레임워크는 돌아가고 그 위에 최적화와 운영 지식이 쌓여 있다. 회사는 결론 대신 **질문을 공개했다.**\n\n셋째, **재조정이 싼 설계를 고른다.** 샤딩은 도메인 지식 대신 **라운드로빈**이고, 엣지는 **무상태**다 — 둘 다 *늘리고 줄일 때 아무것도 다시 배치하지 않아도 되는* 쪽이다. **클라우드에 있지 않아 하드웨어를 유연하게 못 늘리는 회사**에서는 이 선택의 값이 더 크다(이 연결은 이 사이트의 해석).\n\n넷째, **책임을 문서가 아니라 구조에 심는다** — Design to Duty. 다만 그 대가로 **측정할 수 없는 기준들**(새벽 4시, 핵심이냐 주변부냐)이 늘어나 사람의 판단에 기대게 된다. (이 묶음은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
@@ -126,7 +126,63 @@
       ],
       "features": [
         "payment-path"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/adyen/three-layers.jpg",
+          "caption": "**세 계층** — 가맹점 요청이 엣지 서비스 → 백엔드 회계 → 데이터 처리 순으로 지난다",
+          "source": {
+            "title": "Design to Duty: How we make architecture decisions at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "**설계한 사람이 그것을 온콜로 지킨다**는 원칙(Design to Duty)에서 출발해 결제 플랫폼의 구조를 설명한 글. 자바 단일 모노레포를 업무 도메인별 서브시스템으로 나누되 **데이터 계층에서 합친다.** 결제 경로는 지연을 우선하는 엣지(PAL) · 정확성을 우선하는 백엔드 · 처리량을 우선하는 데이터 처리 셋으로 갈린다. **클라우드에 있지 않다는 것**과 그 대가도 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/adyen/edge-pal.webp",
+          "caption": "**엣지 안쪽** — Checkout · Hosted Pages · POS 가 PAL 로 모이고, PAL 이 Risk · Recurring · 결제 수단 연결을 부른다",
+          "source": {
+            "title": "Design to Duty: How we make architecture decisions at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "**설계한 사람이 그것을 온콜로 지킨다**는 원칙(Design to Duty)에서 출발해 결제 플랫폼의 구조를 설명한 글. 자바 단일 모노레포를 업무 도메인별 서브시스템으로 나누되 **데이터 계층에서 합친다.** 결제 경로는 지연을 우선하는 엣지(PAL) · 정확성을 우선하는 백엔드 · 처리량을 우선하는 데이터 처리 셋으로 갈린다. **클라우드에 있지 않다는 것**과 그 대가도 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "결제 요청 API 하나 — PG 테스트 키로 카드 승인",
+          "무상태 API 서버 두 대를 로드밸런서 뒤에 두고 처리량 측정",
+          "멱등성 키 표(유일 제약)로 같은 요청의 두 번째 처리 막기",
+          "승인 결과를 큐에 넣고 뒤쪽 작업자가 저장 · 회계를 처리",
+          "지연은 엣지에서, 정확성은 뒤쪽에서 따로 지표화"
+        ],
+        "needs": [
+          "Java 또는 Kotlin",
+          "Spring Boot",
+          "PostgreSQL",
+          "큐(SQS · RabbitMQ 등)",
+          "PG SDK (토스페이먼츠 등)",
+          "부하 도구(k6)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "토스페이먼츠가 국내에서 카드 승인·결제 API 를 제공하는 PG 이고, 결제 API 멱등성 키 설계 글도 국내 개발 블로그에 여럿 있다. 여러 나라 카드망에 직접 붙는 단일 플랫폼이라는 점은 다르다.",
+          "examples": [
+            "토스페이먼츠"
+          ]
+        },
+        "decide": [
+          "실제 결제는 PG 계약 · 사업자가 필요하다 — 처음엔 테스트 키로",
+          "멱등성 키를 누가 만드나(가맹점 · 서버)와 보관 기간",
+          "CockroachDB 대신 PostgreSQL 유일 제약으로 충분한 규모",
+          "동기 구간과 비동기 구간의 경계"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "회계·리포팅 원장",
@@ -180,7 +236,73 @@
       ],
       "features": [
         "accounting-ledger"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/adyen/ledger-reporting-evolution.png",
+          "caption": "**장부가 자라 온 순서** — 회계 DB 에서 바로 리포트 → 리포팅 DB 분리 → 회계 DB 를 여러 샤드로",
+          "source": {
+            "title": "Design to Duty: The Accounting and Reporting Systems at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture-part2",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "결제 한 건이 회계 DB 에 **약 50행**을 남겨 초당 삽입이 수천 건이 되는 시스템 이야기. **Kafka 를 안 쓴 이유가 \"그때는 exactly-once 전달을 지원하지 않아서\"** 이고 PostgreSQL + 자바로 직접 만들었다. 샤딩은 도메인 지식 대신 **라운드로빈** — 어차피 집계는 전 샤드를 물어야 하기 때문이다. 그리고 **이 틀이 20배를 더 갈 수 있을지 사내에서 논쟁 중**이라고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/adyen/ledger-queue-shards.webp",
+          "caption": "**큐 처리기가 샤드에 나눠 쓴다** — PAL 이 큐에 넣고 처리기가 회계 DB 1…N 에 라운드로빈으로 쓴다",
+          "source": {
+            "title": "Design to Duty: The Accounting and Reporting Systems at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture-part2",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "결제 한 건이 회계 DB 에 **약 50행**을 남겨 초당 삽입이 수천 건이 되는 시스템 이야기. **Kafka 를 안 쓴 이유가 \"그때는 exactly-once 전달을 지원하지 않아서\"** 이고 PostgreSQL + 자바로 직접 만들었다. 샤딩은 도메인 지식 대신 **라운드로빈** — 어차피 집계는 전 샤드를 물어야 하기 때문이다. 그리고 **이 틀이 20배를 더 갈 수 있을지 사내에서 논쟁 중**이라고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/adyen/ledger-streams-reporting.png",
+          "caption": "**전: 리포팅 DB 하나** — 샤드마다 스트림을 두고 리포트마다 전용 테이블로 나눴다",
+          "source": {
+            "title": "Design to Duty: The Accounting and Reporting Systems at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture-part2",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "결제 한 건이 회계 DB 에 **약 50행**을 남겨 초당 삽입이 수천 건이 되는 시스템 이야기. **Kafka 를 안 쓴 이유가 \"그때는 exactly-once 전달을 지원하지 않아서\"** 이고 PostgreSQL + 자바로 직접 만들었다. 샤딩은 도메인 지식 대신 **라운드로빈** — 어차피 집계는 전 샤드를 물어야 하기 때문이다. 그리고 **이 틀이 20배를 더 갈 수 있을지 사내에서 논쟁 중**이라고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "결제 한 건을 차변 · 대변 여러 행으로 쓰는 복식 장부 표",
+          "쓰기를 큐로 받아 샤드 DB 둘에 라운드로빈으로 나누기",
+          "샤드마다 변경 스트림을 읽어 리포트별 테이블로 집계",
+          "합계 대조 작업 — 샤드 합 = 리포트 합",
+          "처리량을 20배로 올려 보는 부하 시험"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Java",
+          "Debezium 또는 논리 복제",
+          "Kafka (지금은 exactly-once 지원)",
+          "k6"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "토스 기술블로그의 결제 레거시 재구축 시리즈가 있고, 결제 원장 복식부기 설계 글은 개인 블로그(velog 등) 수준에서 보였다. 샤드 원장을 리포트별로 집계하는 대용량 공개 사례는 찾지 못했다.",
+          "examples": [
+            "토스"
+          ]
+        },
+        "decide": [
+          "한 결제가 남길 장부 행의 종류(수수료 · 정산 · 환불)",
+          "자체 프레임워크 대신 지금의 Kafka exactly-once 를 쓸지",
+          "샤드 수를 늘릴 때의 기준",
+          "리포트 지연 허용치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 가 개발 과정에 들어온다",
@@ -234,7 +356,40 @@
       ],
       "features": [
         "ai-in-sdlc"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "요청 길이 · 종류로 큰 모델과 작은 모델을 나누는 라우터",
+          "팀 공용 스킬 · 서브에이전트 · 훅을 한 저장소에서 내려받는 CLI",
+          "저장소의 서비스 의존 그래프를 만들어 MCP 서버로 노출",
+          "변경 파일 → 영향 서비스 목록을 PR 에 자동 댓글로",
+          "팀별 토큰 사용량 대시보드"
+        ],
+        "needs": [
+          "Python",
+          "LiteLLM",
+          "MCP SDK",
+          "Claude Code 또는 다른 코딩 에이전트",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "F&F 의 Bedrock 기반 LiteLLM 게이트웨이(키 발급·비용 차단), GS리테일 전사 AI Gateway 가 모델 라우팅·팀별 사용량 관리를 공개했다(AWS 기술 블로그). 서비스 의존 그래프를 MCP 로 노출해 PR 에 영향 범위를 다는 사례는 보지 못했다.",
+          "examples": [
+            "F&F",
+            "GS리테일"
+          ]
+        },
+        "decide": [
+          "어떤 요청을 작은 모델로 보낼지의 규칙",
+          "의존 그래프를 코드 정적 분석으로만 만들지, 실행 추적을 더할지",
+          "토큰 예산을 팀 단위로 걸지",
+          "사내 추론 인프라 없이 API 만으로 시작할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1619,6 +1774,13 @@
       "publisher": "Adyen",
       "date": "2026-09-04",
       "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+    },
+    {
+      "title": "Adyen Pricing",
+      "url": "https://www.adyen.com/pricing",
+      "publisher": "Adyen",
+      "date": "2026-12",
+      "summary": "거래마다 고정 처리 수수료(표시 지역 기준 0.13달러) + 결제 수단별 수수료(Visa · Mastercard 는 Interchange++ + 0.60%, 그 밖 수단은 % 또는 고정액). 가입비 · 월 요금 없음, 다른 제품은 따로 가격."
     }
   ],
   "eras": [
@@ -1710,5 +1872,330 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "지연 · 정확성 · 처리량을 따로 맞추는 세 계층 결제 경로 (PAL 엣지 · 백엔드 · 데이터 처리)",
+    "what": "결제 요청을 받는 무상태 엣지(PAL), 회계와 저장을 맡는 백엔드, 리포팅을 내는 데이터 처리 계층을 나눠 계층마다 다른 기준으로 설계한다. 매출이 처리 볼륨에 얇은 수수료를 매긴 것이라 결제가 빠르고 틀리지 않게 지나가는 이 경로가 곧 매출이다.",
+    "domain": "결제 처리 경로",
+    "proof": [
+      {
+        "text": "PAL 은 상태를 갖지 않아 **한 대가 초당 X건이면 두 대는 2X** — 선형으로 늘어난다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Design to Duty: How we make architecture decisions at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "**설계한 사람이 그것을 온콜로 지킨다**는 원칙(Design to Duty)에서 출발해 결제 플랫폼의 구조를 설명한 글. 자바 단일 모노레포를 업무 도메인별 서브시스템으로 나누되 **데이터 계층에서 합친다.** 결제 경로는 지연을 우선하는 엣지(PAL) · 정확성을 우선하는 백엔드 · 처리량을 우선하는 데이터 처리 셋으로 갈린다. **클라우드에 있지 않다는 것**과 그 대가도 적었다."
+          }
+        ]
+      },
+      {
+        "text": "이 경로가 나르는 처리 볼륨 **1조 3,943억 유로**, 순매출 **23억 6,420만 유로**(FY2025)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Adyen H2/FY2025 실적",
+            "url": "https://www.adyen.com/press-and-media/adyen-publishes-h2-2025-financial-results-3pgu2",
+            "publisher": "Adyen 보도자료 · IR",
+            "date": "2026",
+            "summary": "FY2025 순매출 **23억 6,420만 유로**(+18%, 고정환율 +21%), 처리 볼륨 **1조 3,943억 유로**, EBITDA **12억 4,570만 유로**로 마진 **53%**(2024년 50%). 하반기만 보면 순매출 12억 7,070만 유로, EBITDA 마진 55%."
+          }
+        ]
+      },
+      {
+        "text": "회계 틀이 **트래픽이 한 자릿수 배 이상 늘어나는 동안 버텼다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Design to Duty: The Accounting and Reporting Systems at Adyen",
+            "url": "https://www.adyen.com/knowledge-hub/design-to-duty-adyen-architecture-part2",
+            "publisher": "Adyen",
+            "date": "—",
+            "summary": "결제 한 건이 회계 DB 에 **약 50행**을 남겨 초당 삽입이 수천 건이 되는 시스템 이야기. **Kafka 를 안 쓴 이유가 \"그때는 exactly-once 전달을 지원하지 않아서\"** 이고 PostgreSQL + 자바로 직접 만들었다. 샤딩은 도메인 지식 대신 **라운드로빈** — 어차피 집계는 전 샤드를 물어야 하기 때문이다. 그리고 **이 틀이 20배를 더 갈 수 있을지 사내에서 논쟁 중**이라고 적는다."
+          }
+        ]
+      },
+      {
+        "text": "계층 분리로 지연 · 장애가 **얼마나** 줄었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "무상태 엣지 PAL",
+        "detail": "대수를 늘리면 처리량이 선형으로 는다",
+        "domain": "결제 처리 경로"
+      },
+      {
+        "name": "CockroachDB 로 멱등성",
+        "detail": "같은 결제가 두 번 처리되지 않게 — 직접 만들지 않고 가져다 썼다",
+        "domain": "결제 처리 경로"
+      },
+      {
+        "name": "PostgreSQL + 자바 자체 스트리밍 프레임워크",
+        "detail": "결제 한 건이 남기는 회계 50행을 exactly-once 로 나른다",
+        "domain": "회계·리포팅 원장"
+      },
+      {
+        "name": "라운드로빈 샤딩 + 20배 규칙",
+        "detail": "재조정 로직 없이 샤드를 늘리고, 지금의 20배를 견디는지로 설계를 판단한다",
+        "domain": "회계·리포팅 원장"
+      },
+      {
+        "name": "Design to Duty",
+        "detail": "설계한 엔지니어가 온콜로 지킨다"
+      }
+    ],
+    "point": "남는 것이 볼륨의 0.17% 정도인 사업이라 **원가는 줄이되 한 건도 틀리지 않게** — 계층마다 기준을 따로 둔 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "결제 처리 경로",
+      "problem": "결제 요청이 몰리면 지연이 늘고, 같은 결제가 두 번 처리될 위험이 있다",
+      "solution": "무상태 엣지 PAL 의 수평 확장 + CockroachDB 멱등성",
+      "change": "처리량이 대수에 비례해 늘고 중복 처리가 막힌다",
+      "revenue": "처리 볼륨 ↑ → 수수료 ↑",
+      "stream": "결제 처리 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "회계·리포팅 원장",
+      "problem": "결제 한 건이 회계 50행을 남겨 장부 쪽 삽입이 결제보다 한 자릿수 배 많다",
+      "solution": "PostgreSQL 기반 자체 스트리밍 + 라운드로빈 샤딩 + 스트림별 리포팅 테이블",
+      "change": "트래픽이 한 자릿수 배 이상 늘어나는 동안 버텼다 (회사 발표)",
+      "revenue": "정산 · 리포팅이 틀리지 않아 가맹점을 지킨다",
+      "stream": "결제 처리 수수료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 가 개발 과정에 들어온다",
+      "problem": "AI 로 코드를 쓰는 속도는 올랐지만 토큰 비용이 네 배로 뛰고 큰 모노레포를 안전하게 바꾸기 어렵다",
+      "solution": "시맨틱 라우팅 + BYOM + 사내 추론 인프라, Architect 그래프(MCP)",
+      "change": "토큰 비용 안정 · 변경의 폭발 반경을 미리 본다",
+      "revenue": "개발 원가 ↓",
+      "stream": "결제 처리 수수료",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품보다 개발에 AI 를 깊게 넣었고, Opus · GPT-5.6 같은 남의 모델과 오픈 모델을 사내 추론 기반에 붙여 의미 기반 라우팅으로 나눠 쓴다 — 외부 모델 라우팅형",
+    "agent": {
+      "type": "개발 생명주기 전반의 코딩 · 리뷰 에이전트(사내)",
+      "loop": "개발자 요청 → 하네스(Factory Droid · Devin · Gemini CLI 등) → 에이전트 마켓플레이스의 스킬 · 서브에이전트 · 훅 → 코드 · 서비스 · 인프라 그래프를 MCP 로 조회 → 머지 요청 → AI 코드 리뷰 · 위험 태그 → 사람 리뷰 → 회귀 감시 롤아웃",
+      "harness": "외부 하네스 여러 개를 쓰고, 공용 자원(스킬 등)은 자체 에이전트 마켓플레이스가 하네스별 형식으로 풀어 준다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI in our development lifecycle",
+          "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+          "publisher": "Adyen",
+          "date": "2026-09-04",
+          "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Opus · GPT-5.6",
+        "role": "어려운 일에 쓰는 상위 모델(토큰의 약 절반)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI in our development lifecycle",
+            "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+            "publisher": "Adyen",
+            "date": "2026-09-04",
+            "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+          }
+        ]
+      },
+      {
+        "name": "Sonnet · Kimi · GLM",
+        "role": "싼 일꾼 모델(토큰의 나머지 절반)",
+        "origin": "외부 모델 · 공개 가중치 모델",
+        "kind": "external",
+        "provider": "Anthropic · Moonshot AI · Zhipu AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI in our development lifecycle",
+            "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+            "publisher": "Adyen",
+            "date": "2026-09-04",
+            "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+          }
+        ]
+      },
+      {
+        "name": "사내 GenAI 추론 기반(BYOM)",
+        "role": "초기 코드 설명 · 테스트 작성 · 리뷰 지원, 지금은 의미 기반 라우팅과 자체 모델 연결",
+        "origin": "자체 추론 인프라 — 어떤 모델을 올렸는지는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "Adyen(인프라)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI in our development lifecycle",
+            "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+            "publisher": "Adyen",
+            "date": "2026-09-04",
+            "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델은 여럿을 쓰되 의미 기반 라우팅으로 어려운 일만 상위 모델로 보내 토큰 비용을 묶는다",
+      "스킬 · 서브에이전트 · 훅을 git 하나에 적고 하네스마다 형식을 풀어 주는 마켓플레이스로 공용 자원의 난립을 막는다",
+      "코드 · 서비스 · 인프라를 그래프로 만들어 사람과 AI 가 같은 맥락을 조회하게 한다",
+      "변경이 늘면 리뷰가 병목이 되므로 머지 요청마다 AI 위험 태그를 붙여 사람의 주의를 위험한 곳에 모은다"
+    ],
+    "process": {
+      "summary": "요청 → 하네스 · 마켓플레이스 스킬로 구현 → 그래프로 맥락 조회 → AI 코드 리뷰 · 위험 태그 → 사람 리뷰 → 회귀 감시 롤아웃",
+      "kind": "결제 플랫폼(사내 개발)",
+      "steps": [
+        {
+          "name": "구현",
+          "what": "개발자가 고른 하네스로 에이전트가 코드를 쓴다 — 90일간 파일 약 100만 개 수정, 커밋 2만 개 공동 작성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        },
+        {
+          "name": "AI 코드 리뷰",
+          "what": "AI 리뷰 코멘트의 50% 를 개발자가 받아들인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        },
+        {
+          "name": "위험 태그(시범)",
+          "what": "장애 가능성 · 핵심 흐름 · 보안 · 되돌림 가능성 등으로 낮음 · 중간 · 높음 · 모름을 붙인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        },
+        {
+          "name": "사람 리뷰",
+          "what": "품질 관리는 사람의 몫으로 남기고 위험에 비례해 리뷰한다",
+          "gate": "사람 승인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        }
+      ],
+      "people": "개발자 약 1,400명이 전원 AI 를 쓰고, 40명 규모 AI Champions 가 사용법을 퍼뜨린다. 병목은 코드 생성에서 리뷰로 옮겨 갔다고 적는다."
+    },
+    "money": {
+      "unit": "거래당 고정 처리 수수료 + 결제 수단별 수수료(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "거래마다 고정 처리 수수료 0.13달러 + 결제 수단 수수료(Visa · Mastercard 는 Interchange++ + 0.60%), 가입비 · 월 요금 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Adyen Pricing",
+              "url": "https://www.adyen.com/pricing",
+              "publisher": "Adyen",
+              "date": "2026-12",
+              "summary": "거래마다 고정 처리 수수료(표시 지역 기준 0.13달러) + 결제 수단별 수수료(Visa · Mastercard 는 Interchange++ + 0.60%, 그 밖 수단은 % 또는 고정액). 가입비 · 월 요금 없음, 다른 제품은 따로 가격."
+            }
+          ]
+        },
+        {
+          "text": "FY2025 순매출 23억 6,420만 유로, 처리 볼륨 1조 3,943억 유로, EBITDA 마진 53%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Adyen H2/FY2025 실적",
+              "url": "https://www.adyen.com/press-and-media/adyen-publishes-h2-2025-financial-results-3pgu2",
+              "publisher": "Adyen 보도자료 · IR",
+              "date": "2026",
+              "summary": "FY2025 순매출 **23억 6,420만 유로**(+18%, 고정환율 +21%), 처리 볼륨 **1조 3,943억 유로**, EBITDA **12억 4,570만 유로**로 마진 **53%**(2024년 50%). 하반기만 보면 순매출 12억 7,070만 유로, EBITDA 마진 55%."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "개발자 약 1,400명이 연 약 1조 토큰을 쓰고 3개월 새 4배로 늘었다 — 의미 기반 라우팅으로 비용을 안정시켰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 원가 쪽 생산성이다 — 설문 기준 시간 절감 15% 만으로 토큰에 쓴 돈의 약 2배를 돌려받는다고 회사가 계산한다.",
+      "calc": [
+        {
+          "text": "연 1조 토큰을 개발자 1,400명으로 나누면 1인당 연 약 7억 토큰이다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AI in our development lifecycle",
+              "url": "https://www.adyen.com/knowledge-hub/ai-in-our-development-lifecycle",
+              "publisher": "Adyen",
+              "date": "2026-09-04",
+              "summary": "개발자 약 1,400명, 코드 약 5,700만 줄을 몇 개의 큰 모노레포에 둔 회사가 AI 를 개발 전 과정에 넣은 스냅숏. 20년 된 모노레포가 AI 맥락의 이점이 됐지만 레포를 건너면 깨진다. 자체 IDE 확장(Codyen)에서 사기·만들기·오픈소스를 섞는 쪽으로 옮겼고, 시맨틱 라우팅과 BYOM 으로 토큰 비용을 잡았다. 공유 자원이 난립해 에이전트 마켓플레이스를 만들었고, 코드·서비스·인프라 그래프(Architect)와 변경 위험 태깅으로 '코드를 쓰는 것'과 '시스템을 바꾸는 것'의 차이를 메우려 한다. 토큰은 기본 한도 + 무제한 증액(팀장 승인)."
+            }
+          ]
+        },
+        {
+          "text": "순매출 23억 6,420만 유로 / 처리 볼륨 1조 3,943억 유로 ≈ 0.17%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Adyen H2/FY2025 실적",
+              "url": "https://www.adyen.com/press-and-media/adyen-publishes-h2-2025-financial-results-3pgu2",
+              "publisher": "Adyen 보도자료 · IR",
+              "date": "2026",
+              "summary": "FY2025 순매출 **23억 6,420만 유로**(+18%, 고정환율 +21%), 처리 볼륨 **1조 3,943억 유로**, EBITDA **12억 4,570만 유로**로 마진 **53%**(2024년 50%). 하반기만 보면 순매출 12억 7,070만 유로, EBITDA 마진 55%."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 를 따로 팔지 않고 같은 인원으로 더 많은 변경을 내 처리 원가를 낮추는 데 쓴다(사이트의 해석)"
+      ]
+    }
+  }
 }

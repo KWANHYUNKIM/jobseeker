@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "dolthub.com",
   "one_liner": "포크·브랜치·머지가 되는 SQL 데이터베이스 — 버전 관리를 애플리케이션이 아니라 저장 자료구조에서 만든다",
   "business_model": "코어는 아파치 2.0으로 열어 두고 그 주변을 판다. 공개 데이터를 무료로 호스팅하는 DoltHub, 그것을 조직 안에 세우는 DoltLab, 서버를 대신 운영해 주는 Hosted Dolt 가 README 에 나란히 적혀 있다. 여기에 Postgres 갈래인 Doltgres 와 DoltLite·Dumbo·Dolt Workbench 가 제품으로 붙는다.\n\n바로 앞에 판 DuckDB 와 견주면 오픈소스를 다루는 방식이 갈린다. 저쪽은 지식재산을 비영리 재단에 두고 회원 회비로 개발비를 대 **파는 쪽이 구조적으로 따로 서 있고**, 돌트는 회사가 코어를 들고 열되 호스팅과 자체 설치로 값을 받는다(재구성).\n\n이 회사에서 눈에 띄는 것은 글의 양이다. 엔지니어들이 거의 매일 쓰고, 자기 성능이 남보다 몇 배 느린지를 배수로 적어 올린다 — sysbench 에서 MySQL 보다 약 2배 느리다는 문장이 자기 자료구조 소개 글 안에 그대로 있다. 자랑이 아니라 기록으로 쓰는 블로그다(재구성).",
@@ -92,7 +92,59 @@
       ],
       "features": [
         "prolly-tree"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dolt/prolly-tree.webp",
+          "caption": "**프롤리 트리 전체 모양** — 키 범위로 나뉜 잎 청크 위에 내용 해시로 가리키는 윗 단이 쌓인다",
+          "source": {
+            "title": "Prolly Trees",
+            "url": "https://www.dolthub.com/blog/2024-03-03-prolly-trees",
+            "publisher": "DoltHub",
+            "date": "2024-03-03",
+            "summary": "돌트의 저장 자료구조 설명. 원래 Noms 구현에서 쓰던 단순 롤링 해시 대신 누적분포함수를 써서 청크 크기가 4KB 근처의 정규분포가 되게 고쳤다 — 청크가 클수록 그 안의 이진 탐색이 느려지기 때문이다. 청크 경계를 계산할 때 값은 보지 않고 키만 본다. 그래서 값이 같은 크기로 갱신되면 경계가 밀리지 않고, 엔트로피가 낮은 바이트열에서 생기는 문제도 피한다. B-트리와의 차이를 명확히 적는다 — 두 B-트리의 차이를 구하려면 양쪽을 훑어야 해서 트리 크기에 비례하지만, 프롤리 트리는 차이의 크기에 비례하는 시간에 구한다. 그리고 sysbench 에서 돌트가 MySQL 보다 약 2배 느리다는 것을 그대로 적으며 그 원인을 자료구조가 아니라 구현 언어(Go 대 C)로 돌린다. 경계 확률은 누적분포함수로 계산한다 — (CDF(끝) - CDF(시작)) / (1 - CDF(시작)) 을 목표 확률로 쓴다. 청크 안에서는 이진 탐색으로 키를 찾으므로 청크가 클수록 그만큼 느려지고, 그래서 크기를 정규분포로 유지하는 것이 중요하다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/dolt/prolly-diff.webp",
+          "caption": "**두 버전의 차이 구하기** — 해시가 같은 가지는 건너뛰고 다른 가지만 내려간다",
+          "source": {
+            "title": "Prolly Trees",
+            "url": "https://www.dolthub.com/blog/2024-03-03-prolly-trees",
+            "publisher": "DoltHub",
+            "date": "2024-03-03",
+            "summary": "돌트의 저장 자료구조 설명. 원래 Noms 구현에서 쓰던 단순 롤링 해시 대신 누적분포함수를 써서 청크 크기가 4KB 근처의 정규분포가 되게 고쳤다 — 청크가 클수록 그 안의 이진 탐색이 느려지기 때문이다. 청크 경계를 계산할 때 값은 보지 않고 키만 본다. 그래서 값이 같은 크기로 갱신되면 경계가 밀리지 않고, 엔트로피가 낮은 바이트열에서 생기는 문제도 피한다. B-트리와의 차이를 명확히 적는다 — 두 B-트리의 차이를 구하려면 양쪽을 훑어야 해서 트리 크기에 비례하지만, 프롤리 트리는 차이의 크기에 비례하는 시간에 구한다. 그리고 sysbench 에서 돌트가 MySQL 보다 약 2배 느리다는 것을 그대로 적으며 그 원인을 자료구조가 아니라 구현 언어(Go 대 C)로 돌린다. 경계 확률은 누적분포함수로 계산한다 — (CDF(끝) - CDF(시작)) / (1 - CDF(시작)) 을 목표 확률로 쓴다. 청크 안에서는 이진 탐색으로 키를 찾으므로 청크가 클수록 그만큼 느려지고, 그래서 크기를 정규분포로 유지하는 것이 중요하다고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "정렬된 키 · 값 목록을 키 해시로 청크 경계를 끊는 함수",
+          "청크를 내용 해시 주소로 저장하는 블록 저장소(파일 또는 SQLite)",
+          "청크 해시 목록으로 윗 단을 만들어 루트 해시 = 버전 하나",
+          "두 루트를 내려가며 해시가 다른 가지만 비교하는 diff",
+          "커밋 = 루트 해시 + 부모, 브랜치 = 이름 → 커밋"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "해시 함수(xxHash · SHA-256)",
+          "내용 주소 저장소",
+          "속성 기반 테스트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Git 처럼 브랜치·병합하는 버전 관리 DB 는 Dolt·Fluree 같은 해외 제품 소개만 국내 블로그에 있다. 국내 제품이나 도입 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "목표 청크 크기와 경계 확률 분포",
+          "해시 함수와 소금(레벨) 쓰는 법",
+          "충돌 처리 · 머지 규칙(셀 단위?)",
+          "가비지 컬렉션 시점"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "버전 관리를 SQL 문법 안으로 넣는다",
@@ -149,7 +201,34 @@
       ],
       "features": [
         "version-control-in-sql"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "기존 DB(SQLite · Postgres) 위에 commits · branches 메타 테이블",
+          "세션별 활성 브랜치를 연결 상태로 둔다",
+          "CALL commit(msg) 프로시저 — 작업 집합을 스냅샷으로 확정",
+          "두 커밋의 행 차이를 돌려주는 diff 테이블 함수",
+          "fast-forward 만 되는 merge"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "PL/pgSQL 또는 확장",
+          "SQL 파서(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "SQL 안에서 commit·diff 를 부르는 버전 관리 DB 를 만든 국내 제품은 찾지 못했다. 국내 글은 Dolt 를 소개하는 수준이다.",
+          "examples": []
+        },
+        "decide": [
+          "SQL 트랜잭션 커밋과 버전 커밋을 한 호출로 묶을지",
+          "충돌을 테이블로 보여 줄 형식",
+          "함수 · 프로시저 이름 체계"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 데이터베이스인 척 붙는다",
@@ -203,7 +282,45 @@
       ],
       "features": [
         "wire-compatible-doltgres"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dolt/doltgres-latency.webp",
+          "caption": "**Postgres 대비 지연 배수** — sysbench 항목별로 Doltgres 가 원본보다 몇 배 느린지 스스로 공개한다",
+          "source": {
+            "title": "Doltgres is as Fast as MySQL is Slow",
+            "url": "https://www.dolthub.com/blog/2026-08-13-doltgres-as-fast-as-mysql-is-slow/",
+            "publisher": "DoltHub",
+            "date": "2026-08-13",
+            "summary": "Postgres 호환 갈래인 Doltgres v1.0 의 성능 기록. sysbench 지연을 Postgres 15.5 기준 배수로 재면 Doltgres v1.0 이 2.6배(v0.56.3 의 4.4배에서 개선), MySQL 도 평균 2.6배, 돌트는 1.92배다. 세부 배수 — index_scan 2.64, types_table_scan 2.84, groupby_scan 1.84, oltp_read_write 3.05, oltp_point_select 2.47. 병목은 세 곳이었다: 와이어 형식 직렬화와 패킷 전송, 질의마다 되풀이해 읽던 컬렉션, 그리고 질의 분석과 인덱스 비용 판단. 고친 것 — 행 패킷을 128행마다 모아 보내는 버퍼드 플러시로 처리량 200% 이상, 읽기·변환·전송을 고루틴 셋으로 나눈 스풀링 동시성으로 50%, 출력 함수와 날짜 형식 캐싱으로 10~14%, fmt.Sprintf 를 직접 구현으로 대체, 컬렉션을 질의마다 다시 읽지 않고 캐싱해 5~15%, 확장 타입의 커버링 인덱스 버그 수정으로 21.5%, 선택도가 낮은 필터에서 인덱스 대신 테이블 스캔을 고르게 한 No Index GroupBy 로 중앙값 지연 43.8% 개선. 아직 갈 길이 멀다고 적으며 돌트의 1.92배가 사실상의 하한선이라고 본다. 벤치마크는 sysbench 18종이고 하드웨어는 적지 않는다. 와이어 통신에는 pgproto3 패키지를 쓴다. 버퍼드 플러시는 9줄 변경이었다고 밝힌다 — 그전에는 행 기술자를 포함해 행마다 패킷을 하나씩 보내며 CPU 를 크게 낭비하고 있었고, 여러 행을 돌려주는 벤치마크에서 처리량이 200% 이상, 최대 247% 올랐다. 스풀링은 RowIter 에서 행을 읽는 일, SQL() 로 와이어 형식으로 바꾸는 일, 클라이언트로 보내는 일을 셋으로 나눈 것이고 index_scan·table_scan·types_table_scan 에서 처리량이 50% 이상 올랐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "MySQL 와이어 프로토콜 라이브러리로 핸드셰이크 · 단순 질의 응답",
+          "질의를 자기 엔진(또는 SQLite)으로 넘겨 결과 행을 와이어 형식으로",
+          "mysql CLI · 드라이버 하나로 붙는지 확인",
+          "sysbench 로 원본 MySQL 과 지연 배수 측정해 기록"
+        ],
+        "needs": [
+          "go-mysql-server 또는 비슷한 라이브러리",
+          "sysbench",
+          "MySQL 드라이버"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "MySQL 와이어 프로토콜로 붙는 자체 엔진을 만든 국내 제품은 검색에서 나오지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 MySQL 버전 · 문법까지 흉내 낼지",
+          "지원하지 않는 기능의 오류 메시지",
+          "성능 목표 배수"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1701,6 +1818,330 @@
       "publisher": "DoltHub",
       "date": "2026-09-08",
       "summary": "디스코드에서 받은 질문 — **적응형 래딕스 트리(ART)가 프롤리 트리를 대신할 수 있나** — 에 답한 글이다. 먼저 공통점을 인정한다: ART 를 머클화하면(노드를 해시 테이블에 두고 자식을 해시로 가리키면) **이력 독립성·구조 공유를 그대로 얻고**, 돌트의 diff·머지가 요구하는 **'인덱스 나무를 나누는 방법이 정확히 하나'** 라는 조건도 100% 채운다. 그래도 바꾸지 않는 이유가 셋이다. ① **래딕스 트리는 사전식 순서만 안다** — 키를 바이트열로 보므로 리틀엔디언 정수·실수·decimal 처럼 **의미상 순서와 사전식 순서가 다른 타입**은 먼저 형식을 바꿔야 하고, 그 변환이 **간단치 않고 병목**이 된다(여러 바이트 단위로 보는 설계는 이미 ART 가 아니다). ② **높이가 키 길이를 따라간다** — 경로 압축·지연 확장으로 줄여도 최악에는 키 길이에 비례한다. ③ **'큰 것'은 균형이다** — 프롤리 트리는 **확률적으로 균형**이라 모든 잎이 같은 레벨에 있고 노드 크기가 키 분포와 상관없이 예측 가능한 분포를 따르는데, 래딕스 트리는 **키가 고르게 퍼져 있을 때만** 균형이다. 반대로 래딕스가 이기는 자리도 적는다 — 접근이 알려진 방식으로 치우쳐 있으면 빠를 수 있고, **키 접두사 하나에 해당하는 행 집합이 한 노드**라서 그 부분 집합의 머클 해시를 바로 얻는다. 실제 사용자 요청(`DOLT_HASHOF_TABLE` 을 필터한 부분 집합에 쓰고 싶다)이 **지금은 불가능**한 이유가 이것이고, 대신 **`DOLT_DIFF` 를 필터해 비어 있는지 보는 우회**를 권한다. 절충안도 그려 본다 — 복합 인덱스에서 **컬럼마다 프롤리 트리 한 층씩**, 앞 컬럼 잎이 다음 컬럼 나무의 뿌리를 가리키는 계층(노드 하나하나가 프롤리 트리인 래딕스 트리)을 opt-in 으로 두는 것. 균형을 잃어 **고른 접근에서는 평균이 느려지지만** 접근 패턴을 알면 빨라질 수 있고 접두사 해시도 생긴다. 판정은 **'지금은 더해지는 복잡도가 이득만 못하다'**, 래딕스가 이기는 경우는 **'극히 구체적이고 꽤 추측에 가깝다'.** 벤치마크 수치는 없다 — 전부 구조로 따진 논증이다."
+    },
+    {
+      "title": "Our AI Policy",
+      "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+      "publisher": "DoltHub",
+      "date": "2026-06-05",
+      "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+    },
+    {
+      "title": "DoltLite - Faster than SQLite",
+      "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+      "publisher": "DoltHub",
+      "date": "2026-12-15",
+      "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+    },
+    {
+      "title": "AI-Assisted Pull Requests: The Scourge",
+      "url": "https://www.dolthub.com/blog/2026-12-16-open-source-vibes/",
+      "publisher": "DoltHub",
+      "date": "2026-12-16",
+      "summary": "코딩 에이전트 때문에 코드 쓰기가 읽기보다 싸져 2026년 외부 PR 이 쏟아졌다는 글. 에이전트가 가장 최근 이슈부터 고치는 탓에 중요하지 않은 이슈가 앞당겨진다고 적는다. 병합되거나 DoltHub 엔지니어가 넘겨받거나 닫히는 세 갈래로 처리한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "내용으로 청크를 끊는 프롤리 트리 — 버전이 저장 구조에서 나온다",
+    "what": "키를 해싱해 내용으로 청크 경계를 정하므로 같은 데이터는 어느 버전에서든 같은 청크가 되고, 두 버전의 차이는 차이 크기만큼만 걸린다. 브랜치 · 머지 · 차이가 싸게 되는 것이 돌트가 파는 호스팅(DoltHub · Hosted Dolt)과 자체 설치(DoltLab)의 바탕이라 돈에 가장 가까이 닿는다.",
+    "domain": "버전을 저장 자료구조에서 만든다",
+    "proof": [
+      {
+        "text": "README 가 코어를 오픈소스로 두고 DoltHub · DoltLab · Hosted Dolt 를 나란히 내세운다 — 호스팅 · 자체 설치가 판매 제품이다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "dolthub/dolt — README",
+            "url": "https://github.com/dolthub/dolt",
+            "publisher": "DoltHub",
+            "summary": "깃 저장소처럼 포크·클론·브랜치·머지·푸시·풀 할 수 있는 SQL 데이터베이스라고 스스로를 소개한다. 깃이 파일을 버전 관리한다면 돌트는 테이블을 버전 관리한다는 문장을 표어로 쓴다. 라이선스는 아파치 2.0이고, MySQL 데이터베이스에 붙듯 그대로 붙어 스키마와 데이터를 읽고 고칠 수 있다. 버전 관리 기능은 SQL 안에서 시스템 테이블·함수·프로시저로 드러나며 깃 같은 명령줄 인터페이스도 함께 있다. 상업 제품 셋을 함께 적는다 — 돌트 데이터베이스를 공유하는 곳인 DoltHub(공개 데이터는 무료 호스팅), 그것을 자체 설치하는 DoltLab, 회사가 서버를 대신 운영하는 Hosted Dolt. PostgreSQL 갈래인 Doltgres 도 베타로 있다고 적는다."
+          }
+        ]
+      },
+      {
+        "text": "이 자료구조 덕에 매출 · 고객 수가 얼마나 늘었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "키만 해싱해 청크 경계 정하기",
+        "detail": "값이 바뀌어도 경계가 밀리지 않아 갱신이 안정된다 (내용 기반 청킹)",
+        "domain": "버전을 저장 자료구조에서 만든다"
+      },
+      {
+        "name": "누적분포함수로 청크 크기 고르게",
+        "detail": "롤링 해시가 만드는 아주 큰 청크를 막아 조회를 빠르게 한다",
+        "domain": "버전을 저장 자료구조에서 만든다"
+      },
+      {
+        "name": "내용 주소 블록 저장소",
+        "detail": "같은 청크는 한 번만 저장 — 버전 사이 구조 공유",
+        "domain": "버전을 저장 자료구조에서 만든다"
+      },
+      {
+        "name": "버전 관리를 SQL 프로시저 · 시스템 테이블로",
+        "detail": "DOLT_COMMIT · dolt_diff 를 연결을 유지한 채 부른다",
+        "domain": "버전 관리를 SQL 문법 안으로 넣는다"
+      },
+      {
+        "name": "MySQL · Postgres 와이어 호환",
+        "detail": "기존 드라이버 · 도구가 그대로 붙는다",
+        "domain": "남의 데이터베이스인 척 붙는다"
+      }
+    ],
+    "point": "버전 관리를 기능으로 덧붙이지 않고 **저장 구조로 내려 보낸** 것이 핵심이다 — 그래서 대가로 MySQL 보다 느린 배수를 스스로 공개한다."
+  },
+  "money_chain": [
+    {
+      "domain": "버전을 저장 자료구조에서 만든다",
+      "problem": "데이터의 과거 · 브랜치를 남기려면 통째 복사하거나 변경 로그를 따로 쌓아야 한다",
+      "solution": "프롤리 트리로 버전 사이 청크를 공유하고 차이를 차이 크기만큼만 계산",
+      "change": "브랜치 · 차이 · 머지가 싸진다",
+      "revenue": "버전 관리 데이터베이스를 호스팅 · 자체 설치로 판다",
+      "stream": "호스팅과 자체 설치",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "버전 관리를 SQL 문법 안으로 넣는다",
+      "problem": "버전 관리가 별도 도구면 애플리케이션이 DB 에 붙은 채로 브랜치를 못 만든다",
+      "solution": "브랜치 · 커밋 · 머지를 SQL 프로시저 · 시스템 테이블로",
+      "change": "애플리케이션 코드에서 바로 버전 관리",
+      "revenue": "제품에 묶이는 사용 → 호스팅 수요",
+      "stream": "호스팅과 자체 설치",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 데이터베이스인 척 붙는다",
+      "problem": "새 DB 는 드라이버 · 도구가 없어 도입이 막힌다",
+      "solution": "MySQL · Postgres 와이어 호환",
+      "change": "기존 도구 그대로 도입 · 대신 속도를 배수로 비교당함",
+      "revenue": "도입 장벽이 낮아져 유료 전환 후보가 는다",
+      "stream": "호스팅과 자체 설치",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 자체에는 모델이 없고 \"에이전트를 위한 데이터베이스\" 로 팔며, 새 제품 DoltLite 는 남의 코딩 에이전트(Claude·Codex·Gemini)로 짓는다 — 외부 모델로 개발하는 회사.",
+    "agent": {
+      "type": "코딩 에이전트로 짓는 개발(DoltLite·Dumbo) + 고객 에이전트의 변경을 브랜치로 가두는 데이터베이스",
+      "loop": "요구사항·패리티 테스트를 정한다 → 코딩 에이전트가 구현한다 → sysbench 와 Dolt 대조 테스트가 판정한다 → 통과한 것만 남긴다",
+      "harness": "외부 코딩 에이전트(Gas Town, Codex, Antigravity 등)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Our AI Policy",
+          "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+          "publisher": "DoltHub",
+          "date": "2026-06-05",
+          "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+        },
+        {
+          "title": "DoltLite - Faster than SQLite",
+          "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+          "publisher": "DoltHub",
+          "date": "2026-12-15",
+          "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude(Opus 4·Opus 5 등)",
+        "role": "DoltLite 초기 구현",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DoltLite - Faster than SQLite",
+            "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+            "publisher": "DoltHub",
+            "date": "2026-12-15",
+            "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+          }
+        ]
+      },
+      {
+        "name": "GPT Astra·Sol(Codex)",
+        "role": "DoltLite 성능 작업",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DoltLite - Faster than SQLite",
+            "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+            "publisher": "DoltHub",
+            "date": "2026-12-15",
+            "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+          }
+        ]
+      },
+      {
+        "name": "Gemini Neon(Antigravity)",
+        "role": "최근 성능 개선",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DoltLite - Faster than SQLite",
+            "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+            "publisher": "DoltHub",
+            "date": "2026-12-15",
+            "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+          }
+        ]
+      },
+      {
+        "name": "ChatGPT",
+        "role": "2023년 SQL 작성 보조(숨은 실험 명령)",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Our AI Policy",
+            "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+            "publisher": "DoltHub",
+            "date": "2026-06-05",
+            "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "사람이 유지보수할 코드(Dolt·Doltgres)와 사람이 읽지 않을 코드(DoltLite·Dumbo)를 저장소부터 나눈다",
+      "에이전트에게 기존 구현과 그 테스트를 오라클로 준다 — 같은 입력에 Dolt 와 같은 답이 나와야 한다",
+      "성능은 사람이 아니라 벤치마크(sysbench)가 판정한다"
+    ],
+    "money": {
+      "unit": "호스팅·자체 설치(가격 미확인)",
+      "price": [
+        {
+          "text": "Dolt 코어는 아파치 2.0 오픈소스로 무료다. DoltHub·DoltLab·Hosted Dolt 의 가격은 이번에 확인하지 못했다 — 요금 페이지가 스크립트로만 그려진다.",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 에이전트 사용료 — Fable 은 너무 비쌌다고 적지만 금액은 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DoltLite - Faster than SQLite",
+              "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+              "publisher": "DoltHub",
+              "date": "2026-12-15",
+              "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+            }
+          ]
+        },
+        {
+          "text": "에이전트가 만든 외부 PR 을 사람이 읽고 넘겨받는 리뷰 시간",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI-Assisted Pull Requests: The Scourge",
+              "url": "https://www.dolthub.com/blog/2026-12-16-open-source-vibes/",
+              "publisher": "DoltHub",
+              "date": "2026-12-16",
+              "summary": "코딩 에이전트 때문에 코드 쓰기가 읽기보다 싸져 2026년 외부 PR 이 쏟아졌다는 글. 에이전트가 가장 최근 이슈부터 고치는 탓에 중요하지 않은 이슈가 앞당겨진다고 적는다. 병합되거나 DoltHub 엔지니어가 넘겨받거나 닫히는 세 갈래로 처리한다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발 원가 쪽에만 있다. 팀이 4년 걸린 성능 개선을 대표 한 명이 여가 시간 9개월로 따라잡았다고 적으니, 인건비를 에이전트 사용료로 바꾸는 구조다(재구성).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 데이터베이스는 오픈소스로 두고, 에이전트의 변경을 브랜치로 가둬 검토·병합·되돌리는 쓰임새를 호스팅 상품으로 판다"
+      ]
+    },
+    "process": {
+      "summary": "저장소를 사람용과 에이전트용으로 나눈다 → 테스트를 먼저 둔다 → 에이전트가 구현한다 → 벤치마크로 잰다 → 사람용 저장소의 PR 은 사람이 전부 리뷰한다",
+      "kind": "데이터베이스 회사(두 갈래 개발)",
+      "steps": [
+        {
+          "name": "저장소 나누기",
+          "what": "Dolt·DoltLab·Doltgres 는 사람이 유지보수하는 코드, DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our AI Policy",
+              "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+              "publisher": "DoltHub",
+              "date": "2026-06-05",
+              "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+            }
+          ]
+        },
+        {
+          "name": "테스트 먼저",
+          "what": "기존 Dolt 와 그 테스트를 오라클로 삼는 패리티 테스트를 둔다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our AI Policy",
+              "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+              "publisher": "DoltHub",
+              "date": "2026-06-05",
+              "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+            }
+          ],
+          "gate": "패리티 테스트 통과"
+        },
+        {
+          "name": "에이전트 구현",
+          "what": "DoltLite 는 첫 주를 Gas Town 으로, 이후 Claude → Codex → Gemini Neon 으로 모델을 바꿔 가며 짰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DoltLite - Faster than SQLite",
+              "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+              "publisher": "DoltHub",
+              "date": "2026-12-15",
+              "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+            }
+          ]
+        },
+        {
+          "name": "벤치마크",
+          "what": "sysbench 로 4일째부터 지연을 잰다 — 6배 느림에서 읽기 2.5배 빠름까지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DoltLite - Faster than SQLite",
+              "url": "https://www.dolthub.com/blog/2026-12-15-doltlite-is-fast/",
+              "publisher": "DoltHub",
+              "date": "2026-12-15",
+              "summary": "대표가 코딩 에이전트로 9개월 만에 DoltLite 를 SQLite 보다 6배 느림에서 읽기 약 2.5배·쓰기 약 1.5배 빠름까지 끌어올린 기록. 첫 주는 Gas Town 으로, 초기 구현은 Claude, 성능 작업은 Codex 와 GPT Astra·Sol, 최근에는 Gemini Neon 으로 했다. Fable 은 너무 비쌌다고 적는다. sysbench 로 4일째부터 쟀다."
+            }
+          ],
+          "gate": "sysbench 지연"
+        },
+        {
+          "name": "사람 리뷰",
+          "what": "사람용 저장소의 PR 은 AI 사용 여부와 상관없이 같은 팀이 직접 리뷰한다 — 통합 테스트, 릴리스 노트식 설명, 읽히는 테스트, 설계 설명을 요구한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Our AI Policy",
+              "url": "https://www.dolthub.com/blog/2026-06-05-our-ai-policy/",
+              "publisher": "DoltHub",
+              "date": "2026-06-05",
+              "summary": "슬로건을 \"데이터의 Git\" 에서 \"에이전트를 위한 데이터베이스\" 로 바꾼 뒤 AI 사용 원칙을 밝힌 글. Dolt 자체는 AI 가 아니고 2019년에 AI 없이 설계됐다. 2023년 ChatGPT 가 SQL 을 써 주는 숨은 명령을 실험으로 넣었다. 블로그는 사람이 쓴다. Dolt·DoltLab·Doltgres 는 LLM 보조 PR 도 받지만 모든 PR 을 같은 팀이 직접 리뷰하고 통합 테스트·설명·읽히는 테스트·설계 설명을 요구한다. DoltLite·Dumbo 는 사람이 읽지 않는 쓰기 전용 코드로 정해 기존 Dolt 와 그 테스트를 오라클로 삼는다."
+            }
+          ],
+          "gate": "작성자가 설계를 설명할 수 있어야 한다"
+        }
+      ],
+      "people": "블로그 글은 사람이 쓴다. 사람용 코드는 사람이 리뷰하고, 쓰기 전용 코드는 테스트가 리뷰한다."
+    }
+  }
 }

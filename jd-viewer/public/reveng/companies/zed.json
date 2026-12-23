@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "zed.dev",
   "one_liner": "러스트로 밑바닥부터 다시 쓴 코드 편집기 — 편집기 자체는 공짜로 주고 그 안에서 에이전트가 하는 일을 판다",
   "business_model": "편집기는 오픈소스로 공짜로 주고, 편집기가 대신 생각해 주는 부분에서 돈을 받는다. 요금표가 그 경계를 그대로 드러낸다.\n\n무료 등급이 재는 단위가 특이하다 — 요청 수가 아니라 **수락된 편집 예측** 월 2,000건이다. 사용자가 제안을 받아들였을 때만 세므로, 빗나간 예측은 회사가 값을 치르고 사용자는 안 낸다. 유료(월 10달러)는 그 칸을 무제한으로 열고 토큰 5달러어치를 얹은 뒤 그 위부터 사용량으로 받는다. 조직용(좌석당 월 30달러)에는 모델을 얼마나 쓰느냐가 아니라 **누가 어떤 모델을 쓸 수 있느냐**가 들어 있다 — 조직 단위 모델 정책, 데이터 거버넌스, 지출 가시성, 역할 기반 권한.\n\n어느 등급에서든 자기 API 키를 꽂으면 회사를 건너뛸 수 있다는 것을 요금표에 함께 적어 둔다. 즉 이 회사가 파는 것은 모델 접근권이 아니라 **모델을 쓰기 좋게 만들어 둔 자리**다(재구성).\n\n이 엔진의 앞선 회사들과 견주면 과금 단위가 서 있는 자리가 다르다. Materialize 는 뷰를 최신으로 유지하느라 도는 시간을 크레딧으로 받아 원가가 곧 청구서였는데, Zed 는 **맞혔을 때만** 받는다 — 모델을 돌린 값은 이미 나갔고 그 뒤에 사용자가 받아들일지가 정해진다. 그래서 이 회사의 기술 문제는 값을 줄이는 쪽이 아니라 **맞힐 확률을 올리는 쪽**으로 몰린다(재구성).",
@@ -123,7 +123,48 @@
       ],
       "features": [
         "os-sandbox"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zed/sandbox-permission-prompt.webp",
+          "caption": "**권한 상승 요청** — 에이전트가 무엇을 왜 달라는지 띄우고, 한 번 · 스레드 · 영구 중에서 사용자가 고른다",
+          "source": {
+            "title": "Sandboxing",
+            "url": "https://zed.dev/blog/sandboxing",
+            "publisher": "Zed Industries",
+            "date": "2026-08-05",
+            "summary": "에이전트 패널의 터미널 도구와 페치 도구를 운영체제 샌드박스 안에 가둔다(맥은 Seatbelt, 리눅스는 bubblewrap 네임스페이스, 윈도우는 WSL 안에서만). 기본값은 프로젝트 밖 쓰기 금지·네트워크 금지이고 .git 쓰기는 아예 요청조차 못 하게 막는다(훅으로 샌드박스 밖 실행이 가능해지므로). 권한이 필요하면 에이전트가 무엇을 왜 달라는지를 띄우고 사용자가 1회·스레드 단위·영구 중에서 고른다. 명령어 패턴 규칙 방식은 셸 이스케이프·변수 치환·다른 인터프리터로 우회되므로 버렸다고 적는다. 한계도 함께 적는다 — 편집 도구·일반 터미널·LSP·MCP 서버는 덮지 못하고 build.rs·절차 매크로·.bashrc·깃 훅이 옆문으로 남으며, 심링크 교체(TOCTOU)는 실패 시 닫는 쪽으로 막았다고 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "에이전트 터미널 도구를 bubblewrap(리눅스)로 감싸 프로젝트 폴더만 쓰기 허용",
+          "기본 네트워크 차단",
+          ".git 폴더는 항상 읽기 전용",
+          "권한 상승 요청 창 — 한 번 · 세션 · 영구",
+          "허용 기록 로그"
+        ],
+        "needs": [
+          "bubblewrap",
+          "macOS sandbox-exec(Seatbelt)",
+          "Rust 또는 TypeScript"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스 '실행은 격리하고, 세션은 이어간다: 망분리 환경의 Agent Platform 설계기'가 에이전트 실행 격리 사례다. 편집기 안에서 한 번·세션·영구 권한을 묻는 사용자 쪽 설계는 아니다.",
+          "examples": [
+            "토스"
+          ]
+        },
+        "decide": [
+          "윈도우 지원 방식",
+          "네트워크를 도메인 단위로 열지",
+          "영구 허용을 어디에 저장할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "다음 편집을 미리 맞힌다",
@@ -191,7 +232,47 @@
       ],
       "features": [
         "zeta-distillation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zed/zeta2-data-collection-toggle.webp",
+          "caption": "**학습 데이터 수집 켜기** — 편집 예측 상태 메뉴에서 오픈소스 저장소 단위로 동의한다",
+          "source": {
+            "title": "We Rebuilt Zeta from the Training Data Up",
+            "url": "https://zed.dev/blog/zeta2",
+            "publisher": "Zed Industries",
+            "date": "2026-03-25",
+            "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "VS Code 확장으로 커서 주변 코드 · 최근 편집 수집",
+          "LSP 정의 조회로 주변 심볼 시그니처를 프롬프트에 추가",
+          "작은 공개 코드 모델(Qwen2.5-Coder 등)을 vLLM 으로 서빙",
+          "바꿀 부분만 diff 로 받아 고스트 텍스트로 표시",
+          "수락 · 거절 횟수로 수락률 측정"
+        ],
+        "needs": [
+          "vLLM",
+          "Qwen2.5-Coder 같은 공개 모델",
+          "LSP",
+          "VS Code Extension API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "'코드 자동완성 AI 국내', '다음 편집 예측', 'VS Code 확장 AI 자동완성 국내 스타트업'으로 찾았지만 해외 도구 소개(Continue·Augment Code)와 사내 챗봇(현대차 H Chat Pro)만 나오고 다음 편집을 맞히는 국내 제품은 없었다.",
+          "examples": []
+        },
+        "decide": [
+          "맥락 길이 · 지연 목표",
+          "학습 데이터 동의 수집 방식",
+          "미세조정을 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "글자를 무엇에 담을 것인가",
@@ -275,7 +356,67 @@
       ],
       "features": [
         "rope-sumtree"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/zed/rope.webp",
+          "caption": "**Rope** — 텍스트를 잎에 매단 나무로 들어 한가운데 삽입 · 삭제에 포인터만 고친다",
+          "source": {
+            "title": "Zed Decoded: Rope & SumTree",
+            "url": "https://zed.dev/blog/zed-decoded-rope-sumtree",
+            "publisher": "Zed Industries",
+            "date": "2024-04-23",
+            "summary": "편집기가 텍스트를 문자열 하나로 들고 있으면 2만 줄짜리 파일 한가운데에 한 단어를 넣는 데 뒤의 전부를 밀어야 하고, 523번째 줄이 어디인지 알려면 처음부터 줄바꿈을 세야 한다. Zed 는 로프를 쓰고 그 로프를 SumTree 로 만든다 — 잎에 텍스트 덩어리 여럿과 각 항목의 요약을 담고, 내부 노드는 아래 요약들을 다시 합친 B+ 트리다. 요약에는 UTF-8 길이, UTF-16 길이, 줄·칸 좌표, 가장 긴 줄 길이 따위가 들어 있어 오프셋과 줄·칸을 오가는 일이 O(log n) 이 된다. 덩어리는 릴리스 빌드에서 128자를 넘지 않고, 스냅샷은 텍스트를 복사하지 않고 참조 수만 올린다. 로프는 무엇 하나에 뛰어나지는 않지만 늘 무난히 좋다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/zed/sumtree-diagram.webp",
+          "caption": "**SumTree** — 잎마다 요약을 달고 위로 합쳐 오프셋 ↔ 줄 · 칸 변환을 O(log n) 으로",
+          "source": {
+            "title": "Zed Decoded: Rope & SumTree",
+            "url": "https://zed.dev/blog/zed-decoded-rope-sumtree",
+            "publisher": "Zed Industries",
+            "date": "2024-04-23",
+            "summary": "편집기가 텍스트를 문자열 하나로 들고 있으면 2만 줄짜리 파일 한가운데에 한 단어를 넣는 데 뒤의 전부를 밀어야 하고, 523번째 줄이 어디인지 알려면 처음부터 줄바꿈을 세야 한다. Zed 는 로프를 쓰고 그 로프를 SumTree 로 만든다 — 잎에 텍스트 덩어리 여럿과 각 항목의 요약을 담고, 내부 노드는 아래 요약들을 다시 합친 B+ 트리다. 요약에는 UTF-8 길이, UTF-16 길이, 줄·칸 좌표, 가장 긴 줄 길이 따위가 들어 있어 오프셋과 줄·칸을 오가는 일이 O(log n) 이 된다. 덩어리는 릴리스 빌드에서 128자를 넘지 않고, 스냅샷은 텍스트를 복사하지 않고 참조 수만 올린다. 로프는 무엇 하나에 뛰어나지는 않지만 늘 무난히 좋다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/zed/sumtree-three-lines.webp",
+          "caption": "**줄 세 개짜리 예** — 내부 노드가 아래 덩어리들의 길이 · 줄 수 요약을 든다",
+          "source": {
+            "title": "Zed Decoded: Rope & SumTree",
+            "url": "https://zed.dev/blog/zed-decoded-rope-sumtree",
+            "publisher": "Zed Industries",
+            "date": "2024-04-23",
+            "summary": "편집기가 텍스트를 문자열 하나로 들고 있으면 2만 줄짜리 파일 한가운데에 한 단어를 넣는 데 뒤의 전부를 밀어야 하고, 523번째 줄이 어디인지 알려면 처음부터 줄바꿈을 세야 한다. Zed 는 로프를 쓰고 그 로프를 SumTree 로 만든다 — 잎에 텍스트 덩어리 여럿과 각 항목의 요약을 담고, 내부 노드는 아래 요약들을 다시 합친 B+ 트리다. 요약에는 UTF-8 길이, UTF-16 길이, 줄·칸 좌표, 가장 긴 줄 길이 따위가 들어 있어 오프셋과 줄·칸을 오가는 일이 O(log n) 이 된다. 덩어리는 릴리스 빌드에서 128자를 넘지 않고, 스냅샷은 텍스트를 복사하지 않고 참조 수만 올린다. 로프는 무엇 하나에 뛰어나지는 않지만 늘 무난히 좋다고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Rust 로 덩어리(최대 128바이트) 잎을 가진 rope",
+          "잎마다 바이트 · 문자 · 줄바꿈 수 요약",
+          "offset ↔ (줄, 칸) 변환 O(log n)",
+          "줄바꿈 비트맵 + count_ones 최적화",
+          "큰 파일 삽입 벤치마크"
+        ],
+        "needs": [
+          "Rust",
+          "criterion(벤치마크)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'코드 에디터 rope 자료구조', 'rope 텍스트 에디터'로 찾았지만 Zed·Emacs 를 설명하는 글뿐이고, rope 위에 에디터를 짓는 국내 제품·사례는 없었다.",
+          "examples": []
+        },
+        "decide": [
+          "잎 크기",
+          "UTF-16 좌표도 지원할지",
+          "스냅샷을 Arc 로 공유할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1848,6 +1989,292 @@
       "publisher": "Zed Industries",
       "date": "2024-06-27",
       "summary": "편집기가 위치를 세는 방식을 다섯으로 나눠 쓴다. Point(줄·칸)는 줄을 오르내리기에 좋고, Offset(문서 처음부터의 바이트 수)은 여러 줄에 걸친 선택에 좋다. PointUtf16·OffsetUtf16 은 언어 서버 프로토콜이 위치를 UTF-16 으로 세기 때문에 따로 두는 것이고, SumTree 가 UTF-16 좌표를 이미 색인해 두어 변환이 빠르다(코드에는 Offset 보다 OffsetUtf16 이 훨씬 많다). DisplayPoint 는 소프트 랩·접기·인레이 힌트·탭·진단 블록까지 반영한 화면상의 자리라 파일의 23행 23열이 화면에서는 29행 36열이 되기도 한다. Anchor 는 좌표계라기보다 논리적 위치로, 어떤 글자의 왼쪽인지 오른쪽인지를 가리키며 램포트 타임스탬프로 된 삽입 식별자와 그 삽입 안에서의 바이트 오프셋으로 이뤄진다. CRDT 덕분에 편집이 지나가도 유효해서 협업과 백그라운드 작업이 위치를 잃지 않는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "편집 예측 모델 Zeta 는 오픈 모델(Seed-Coder-8B)을 바탕으로 직접 학습하고, 에이전트에는 Claude 같은 남의 모델을 쓴다 — 혼합형.",
+    "agent": {
+      "type": "코드 편집기 안 에이전트 + 편집 예측",
+      "loop": "예측: 커서 주변 LSP 맥락 → Zeta → 수락 시만 과금. 에이전트: 샌드박스(Seatbelt · bwrap)에서 도구 실행",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "We Rebuilt Zeta from the Training Data Up",
+          "url": "https://zed.dev/blog/zeta2",
+          "publisher": "Zed Industries",
+          "date": "2026-03-25",
+          "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+        },
+        {
+          "title": "Sandboxing",
+          "url": "https://zed.dev/blog/sandboxing",
+          "publisher": "Zed Industries",
+          "date": "2026-08-05",
+          "summary": "에이전트 패널의 터미널 도구와 페치 도구를 운영체제 샌드박스 안에 가둔다(맥은 Seatbelt, 리눅스는 bubblewrap 네임스페이스, 윈도우는 WSL 안에서만). 기본값은 프로젝트 밖 쓰기 금지·네트워크 금지이고 .git 쓰기는 아예 요청조차 못 하게 막는다(훅으로 샌드박스 밖 실행이 가능해지므로). 권한이 필요하면 에이전트가 무엇을 왜 달라는지를 띄우고 사용자가 1회·스레드 단위·영구 중에서 고른다. 명령어 패턴 규칙 방식은 셸 이스케이프·변수 치환·다른 인터프리터로 우회되므로 버렸다고 적는다. 한계도 함께 적는다 — 편집 도구·일반 터미널·LSP·MCP 서버는 덮지 못하고 build.rs·절차 매크로·.bashrc·깃 훅이 옆문으로 남으며, 심링크 교체(TOCTOU)는 실패 시 닫는 쪽으로 막았다고 밝힌다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Zeta2 · Zeta2.1",
+        "role": "편집 예측",
+        "origin": "자체 후학습(오픈 기반 Seed-Coder-8B, 동의받은 약 10 만 예제)",
+        "kind": "tuned",
+        "provider": "Zed",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "We Rebuilt Zeta from the Training Data Up",
+            "url": "https://zed.dev/blog/zeta2",
+            "publisher": "Zed Industries",
+            "date": "2026-03-25",
+            "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Sonnet 4.6 등",
+        "role": "에이전트",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Zed — Pricing",
+            "url": "https://zed.dev/pricing",
+            "publisher": "Zed Industries",
+            "summary": "Personal 무료(수락된 편집 예측 월 2,000건, 자기 API 키와 외부 에이전트는 무제한), Pro 월 10달러(편집 예측 무제한, 토큰 5달러어치 포함, 초과분은 사용량 과금, 2주 체험에 토큰 크레딧 20달러어치), Business 좌석당 월 30달러(조직 단위 모델 정책·데이터 거버넌스·지출 가시성·RBAC, 좌석 최소 수량 없음, 25석 이상은 주문서). Business 좌석에 고정 LLM 크레딧은 없고 표준 사용료 또는 자기 키를 쓴다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오픈 코드 모델을 자기 사용자 편집 데이터로 미세조정",
+      "LSP 로 타입 · 정의를 맥락에 넣어 추측을 줄인다"
+    ],
+    "money": {
+      "unit": "구독 + 사용량",
+      "price": [
+        {
+          "text": "개인 구독(Pro) — 월 10달러에 편집 예측을 무제한으로 열고 토큰 5달러어치를 포함한 뒤 그 위는 사용량으로 받는다. 무료 등급은 수락된 편집 예측 2,000건까지다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zed — Pricing",
+              "url": "https://zed.dev/pricing",
+              "publisher": "Zed Industries",
+              "summary": "Personal 무료(수락된 편집 예측 월 2,000건, 자기 API 키와 외부 에이전트는 무제한), Pro 월 10달러(편집 예측 무제한, 토큰 5달러어치 포함, 초과분은 사용량 과금, 2주 체험에 토큰 크레딧 20달러어치), Business 좌석당 월 30달러(조직 단위 모델 정책·데이터 거버넌스·지출 가시성·RBAC, 좌석 최소 수량 없음, 25석 이상은 주문서). Business 좌석에 고정 LLM 크레딧은 없고 표준 사용료 또는 자기 키를 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "조직 구독(Business) — 좌석당 월 30달러. 파는 것이 모델 사용량이 아니라 통제권이다 — 조직 단위 모델 정책, 데이터 거버넌스, 통합 지출 가시성, 역할 기반 권한. 좌석에 고정 크레딧은 없고 표준 사용료를 내거나 자기 키를 꽂는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zed — Pricing",
+              "url": "https://zed.dev/pricing",
+              "publisher": "Zed Industries",
+              "summary": "Personal 무료(수락된 편집 예측 월 2,000건, 자기 API 키와 외부 에이전트는 무제한), Pro 월 10달러(편집 예측 무제한, 토큰 5달러어치 포함, 초과분은 사용량 과금, 2주 체험에 토큰 크레딧 20달러어치), Business 좌석당 월 30달러(조직 단위 모델 정책·데이터 거버넌스·지출 가시성·RBAC, 좌석 최소 수량 없음, 25석 이상은 주문서). Business 좌석에 고정 LLM 크레딧은 없고 표준 사용료 또는 자기 키를 쓴다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "편집 예측 추론",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "외부 모델 토큰",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "수락된 예측만 세므로 빗나간 예측 원가는 Zed 가 진다 — 그래서 토큰을 3 배 줄인 Zeta2.1 이 곧 마진.",
+      "calc": [],
+      "build": [
+        "무료는 '수락된 예측' 수로 제한, 유료는 무제한 + 토큰 크레딧"
+      ]
+    },
+    "process": {
+      "summary": "학습 데이터부터 다시 모으고(동의받은 약 10 만 예제) → 같은 구조에 맥락(LSP)을 바꿔 학습하고 → 수락률로 재고 → 토큰 · 지연을 줄이는 판(2.1)을 낸다.",
+      "kind": "앱 + 자체 모델",
+      "steps": [
+        {
+          "name": "데이터 재구축",
+          "what": "손으로 고른 500 개 → 동의받은 약 10 만 개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "We Rebuilt Zeta from the Training Data Up",
+              "url": "https://zed.dev/blog/zeta2",
+              "publisher": "Zed Industries",
+              "date": "2026-03-25",
+              "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "맥락 개선",
+          "what": "LSP 로 심볼 타입 · 정의",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "We Rebuilt Zeta from the Training Data Up",
+              "url": "https://zed.dev/blog/zeta2",
+              "publisher": "Zed Industries",
+              "date": "2026-03-25",
+              "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "수락률 측정",
+          "what": "Zeta1 대비 30% 상승",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "We Rebuilt Zeta from the Training Data Up",
+              "url": "https://zed.dev/blog/zeta2",
+              "publisher": "Zed Industries",
+              "date": "2026-03-25",
+              "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+            }
+          ],
+          "gate": "수락률"
+        },
+        {
+          "name": "효율 판",
+          "what": "토큰 3 배 감소 · 50ms 빨라짐",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zeta2.1: 3x Fewer Tokens, 50ms Faster",
+              "url": "https://zed.dev/blog/zeta2-1",
+              "publisher": "Zed Industries",
+              "date": "2026-05-08",
+              "summary": "출력 형식을 멀티 리전으로 바꿨다. 앞 세대가 커서 주변의 큰 영역을 편집 반영된 채로 통째로 내놓았다면 이번에는 바꿀 코드 주변만 내놓는다. 평균 출력 토큰이 약 270에서 약 90으로 줄고 응답 시간 p50 은 189ms→136ms, p90 은 401ms→350ms 가 됐다. 같은 트래픽을 서버 30% 적게 받아 낸다. 수락률은 0.51% 오르고 거절률은 4.10% 줄었다. 모델 가중치는 허깅페이스에 공개돼 있고 프롬프트 조립 코드의 파이썬 바인딩을 PyPI 에 올렸다."
+            }
+          ]
+        }
+      ],
+      "people": "편집기는 오픈소스로 공개하고 모델 · 에이전트에서 받는다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "수락될 다음 편집을 미리 맞히는 편집 예측 모델 Zeta2",
+    "what": "커서 주변 코드와 LSP 가 아는 타입 · 정의를 넣어 사용자가 다음에 고칠 곳을 제안한다. 무료 등급이 재는 단위가 바로 수락된 편집 예측(월 2,000건)이고 Pro 가 그 칸을 무제한으로 여는 값이라, 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "다음 편집을 미리 맞힌다",
+    "proof": [
+      {
+        "text": "LSP 맥락을 넣은 Zeta2 의 **수락률이 앞 세대보다 30% 올랐다**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "We Rebuilt Zeta from the Training Data Up",
+            "url": "https://zed.dev/blog/zeta2",
+            "publisher": "Zed Industries",
+            "date": "2026-03-25",
+            "summary": "편집 예측 모델을 데이터부터 다시 만든 기록. Zeta1 은 손으로 고른 약 500개 예제로 학습했고 Zeta2 는 오픈소스 저장소에서 동의를 받아 모은 약 100,000개 예제로 학습한다. 모델 구조는 처음 내놓을 때와 같고 달라진 것은 맥락이다 — LSP 로 커서 주변 심볼의 타입과 정의를 끌어와 모델이 추측하지 않게 했다. 수락률이 Zeta1 보다 30% 높아졌고 지연도 파이프라인 개선의 곁가지로 줄었다. 큰 모델의 완성 품질에는 아직 못 미친다고 스스로 적는다."
+          }
+        ]
+      },
+      {
+        "text": "Zeta2.1 에서 평균 출력 토큰 **약 270 → 약 90**, 응답 p50 **189ms → 136ms**, 같은 트래픽에 **서버 30% 감소**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Zeta2.1: 3x Fewer Tokens, 50ms Faster",
+            "url": "https://zed.dev/blog/zeta2-1",
+            "publisher": "Zed Industries",
+            "date": "2026-05-08",
+            "summary": "출력 형식을 멀티 리전으로 바꿨다. 앞 세대가 커서 주변의 큰 영역을 편집 반영된 채로 통째로 내놓았다면 이번에는 바꿀 코드 주변만 내놓는다. 평균 출력 토큰이 약 270에서 약 90으로 줄고 응답 시간 p50 은 189ms→136ms, p90 은 401ms→350ms 가 됐다. 같은 트래픽을 서버 30% 적게 받아 낸다. 수락률은 0.51% 오르고 거절률은 4.10% 줄었다. 모델 가중치는 허깅페이스에 공개돼 있고 프롬프트 조립 코드의 파이썬 바인딩을 PyPI 에 올렸다."
+          }
+        ]
+      },
+      {
+        "text": "무료 등급 한도는 **수락된 편집 예측 월 2,000건**, Pro 는 월 10달러에 무제한",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Zed — Pricing",
+            "url": "https://zed.dev/pricing",
+            "publisher": "Zed Industries",
+            "date": "",
+            "summary": "Personal 무료(수락된 편집 예측 월 2,000건, 자기 API 키와 외부 에이전트는 무제한), Pro 월 10달러(편집 예측 무제한, 토큰 5달러어치 포함, 초과분은 사용량 과금, 2주 체험에 토큰 크레딧 20달러어치), Business 좌석당 월 30달러(조직 단위 모델 정책·데이터 거버넌스·지출 가시성·RBAC, 좌석 최소 수량 없음, 25석 이상은 주문서). Business 좌석에 고정 LLM 크레딧은 없고 표준 사용료 또는 자기 키를 쓴다."
+          }
+        ]
+      },
+      {
+        "text": "유료 전환율이나 구독 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "동의 기반 학습 데이터 수집",
+        "detail": "손으로 고른 약 500개 → 동의한 오픈소스 저장소에서 약 10만 개",
+        "domain": "다음 편집을 미리 맞힌다"
+      },
+      {
+        "name": "LSP 로 주변 심볼 타입 · 정의를 맥락에",
+        "detail": "멀리 있는 정의에 기대는 변경을 추측하지 않게",
+        "domain": "다음 편집을 미리 맞힌다"
+      },
+      {
+        "name": "큰 선생 모델로 정답 만들기(증류)",
+        "detail": "사용자가 실제로 쓴 코드를 정답으로 쓰지 않는다",
+        "domain": "다음 편집을 미리 맞힌다"
+      },
+      {
+        "name": "바꿀 곳 주변만 내놓는 출력 형식",
+        "detail": "토큰 · 지연 · 서버를 함께 줄인다",
+        "domain": "다음 편집을 미리 맞힌다"
+      }
+    ],
+    "point": "**수락된 것만 세는 과금**이라 모델을 키우기보다 받아들일 제안을 싸고 빠르게 내는 쪽으로 갔다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트에게 무엇을 허락할 것인가",
+      "problem": "에이전트에 터미널 · 네트워크를 주면 프롬프트 주입으로 남의 명령을 실행한다",
+      "solution": "OS 샌드박스 + .git 쓰기 금지 + 사용자가 기간을 고르는 권한 상승",
+      "change": "조직이 에이전트를 안심하고 켤 수 있음",
+      "revenue": "조직 단위 모델 정책 · 거버넌스 → 조직 구독",
+      "stream": "조직 구독(Business)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "다음 편집을 미리 맞힌다",
+      "problem": "빗나간 예측은 회사가 비용을 내고 사용자는 안 받아들인다",
+      "solution": "Zeta2 — 동의 데이터 · LSP 맥락 · 짧은 출력",
+      "change": "수락률 +30%, 서버 30% 감소(회사 발표)",
+      "revenue": "수락된 예측이 무료 한도를 채움 → Pro 전환",
+      "stream": "개인 구독(Pro)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Zed — Pricing",
+          "url": "https://zed.dev/pricing",
+          "publisher": "Zed Industries",
+          "date": "",
+          "summary": "Personal 무료(수락된 편집 예측 월 2,000건, 자기 API 키와 외부 에이전트는 무제한), Pro 월 10달러(편집 예측 무제한, 토큰 5달러어치 포함, 초과분은 사용량 과금, 2주 체험에 토큰 크레딧 20달러어치), Business 좌석당 월 30달러(조직 단위 모델 정책·데이터 거버넌스·지출 가시성·RBAC, 좌석 최소 수량 없음, 25석 이상은 주문서). Business 좌석에 고정 LLM 크레딧은 없고 표준 사용료 또는 자기 키를 쓴다."
+        }
+      ]
+    },
+    {
+      "domain": "글자를 무엇에 담을 것인가",
+      "problem": "큰 파일 편집 · 여러 커서 · 협업 스냅샷이 느리면 편집기가 무겁다",
+      "solution": "Rope + SumTree, 비트맵으로 줄바꿈 계산",
+      "change": "좌표 변환 최대 70% 빨라짐",
+      "revenue": "빠른 편집기 → 사용자 · 예측 수락 기회 ↑ (간접)",
+      "stream": "개인 구독(Pro)",
+      "confidence": "inferred"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "oned.jp",
   "one_liner": "치과 세미나 동영상 구독 1D — 치과의사·위생사·국시 앱으로 늘어난 프로덕트를 Cognito 대신 Ory Hydra 로 자체 구축한 공통 계정으로 묶으며 기존 사용자를 안은 채 강제 업데이트 한 번에 전환했고, 표시에 10초 넘게 걸리던 Laravel 은 Go·GraphQL·Next.js 로 갈아 끼우는 중이다",
   "business_model": "치과의사에게 **1D 프리미엄**(치과 세미나 동영상 1,600편 이상 무제한 시청 + 임상 도구 다운로드)을 월 11,760엔(세금 포함)~ 구독으로 판다 — 의원 경비로 처리할 수 있게 영수증을 발행한다. 곁에 **치과위생사용 앱·Web**, **국가시험 대책 앱** 같은 프로덕트가 있다. 이들의 과금 구조와 매출 비중은 확인하지 못했다.",
@@ -91,7 +91,38 @@
       ],
       "features": [
         "hydra-idp-migration"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "Ory Hydra 를 띄우고 로그인 · 동의 화면은 자체 앱으로",
+          "기존 users 의 id 를 그대로 sub 로 쓰게 복제",
+          "앱 하나를 OIDC 로그인으로 바꾸고, 옛 JWT 와 새 토큰을 iss 로 나눠 둘 다 받기",
+          "두 번째 앱에서 같은 계정으로 SSO",
+          "강제 업데이트 뒤 옛 서명 키 폐기"
+        ],
+        "needs": [
+          "Ory Hydra",
+          "OIDC",
+          "PostgreSQL · MySQL",
+          "AWS DMS(복제)",
+          "Go"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "네이버 D2 의 'n3r OIDC' 글이 여러 서비스가 한 계정으로 로그인하는 사내 OIDC 를 공개했다. Ory Hydra 를 쓴 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "네이버"
+          ]
+        },
+        "decide": [
+          "Cognito · Kratos · Hydra 중 무엇을 쓸지",
+          "옛 토큰을 언제 끊을지",
+          "JIT 프로비저닝 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다",
@@ -115,7 +146,62 @@
       ],
       "features": [
         "laravel-to-go-graphql"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/oned/infra-ecs-fargate.webp",
+          "caption": "**인프라 구성** — 사설 서브넷의 ECS(Fargate) 클러스터에 앱을 두고 DB 는 Aurora MySQL, Terraform 으로 관리",
+          "source": {
+            "title": "1D 歯科医療プラットフォームの技術スタック及び選定理由",
+            "url": "https://zenn.dev/oned_tech/articles/oned-tech-select",
+            "publisher": "ワンディー Techブログ (Zenn)",
+            "date": "2024-12-09",
+            "summary": "1D 치과 의료 플랫폼의 기술 스택과 선정 이유 — Laravel 에서 Go · GraphQL(gqlgen · ent) · Next.js 로, ECS Fargate · Aurora MySQL · Terraform."
+          }
+        },
+        {
+          "src": "/reveng/img/oned/oned-premium-top.jpg",
+          "caption": "**1D 프리미엄 화면** — 치과 세미나 동영상을 장르 · 방송 예정으로 고르는 동영상 구독 화면",
+          "source": {
+            "title": "1D 歯科医療プラットフォームの技術スタック及び選定理由",
+            "url": "https://zenn.dev/oned_tech/articles/oned-tech-select",
+            "publisher": "ワンディー Techブログ (Zenn)",
+            "date": "2024-12-09",
+            "summary": "1D 치과 의료 플랫폼의 기술 스택과 선정 이유 — Laravel 에서 Go · GraphQL(gqlgen · ent) · Next.js 로, ECS Fargate · Aurora MySQL · Terraform."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "느린 페이지 하나를 골라 GraphQL 쿼리 하나로 다시 정의",
+          "Go gqlgen 서버 + ent 로 그 쿼리 구현",
+          "Next.js 페이지가 Apollo Client 로 부르고 SSR",
+          "옛 Laravel 페이지와 경로별로 나눠 운영",
+          "속도(LCP)를 옛 · 새로 비교"
+        ],
+        "needs": [
+          "Go",
+          "gqlgen",
+          "ent",
+          "Next.js",
+          "Apollo Client",
+          "ECS Fargate"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "컬리 핀테크그룹이 GraphQL 기반 BFF 를 공개했지만, Laravel 모놀리스를 Go(gqlgen)로 갈아 끼운 국내 사례는 찾지 못했다.",
+          "examples": [
+            "컬리"
+          ]
+        },
+        "decide": [
+          "어느 페이지부터 옮길지",
+          "Laravel 과 DB 를 함께 쓸 때 쓰기 주인",
+          "ent 모델을 도메인 Entity 로 얼마나 감쌀지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -765,5 +851,113 @@
       "date": "2024-12-09",
       "summary": "Laravel 로 지은 레거시를 Go 로 갈아 끼워 왔다(일부 Laravel 이 남은 하이브리드, Go 로 통일 예정). 기술 부채가 쌓여 표시까지 10초 넘는 페이지가 있었고, 프런트도 Blade 템플릿이라 UI 와 백엔드의 의존이 높아 기능 추가·수정이 어려웠다. 선정 — Go(단순한 언어·컴파일 언어의 속도·동시성, 동영상 배신에 적합) · 클린 아키텍처 · GraphQL(gqlgen) · ent · React/TypeScript · Next.js · Apollo Client."
     }
-  ]
+  ],
+  "signature": {
+    "name": "10 초 걸리던 1D 를 Go · GraphQL · Next.js 로 — 구독 상품 화면을 빠르게",
+    "what": "1D 프리미엄은 치과 세미나 동영상 무제한 시청을 월 구독으로 판다. 표시까지 10 초 넘는 페이지가 있던 Laravel 모놀리스를 Go(gqlgen · ent) GraphQL 과 Next.js 로 갈아 끼워 화면 속도와 SEO 를 올리고, 적은 인원이 프런트 · 백엔드를 나눠 기능을 낼 수 있게 했다. 구독 상품의 얼굴인 화면이라 돈에 가장 가까이 닿아 있다.",
+    "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다",
+    "proof": [
+      {
+        "text": "바꾼 뒤 페이지 속도 · 구독 전환이 얼마나 나아졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "GraphQL 스키마를 프런트 · 백엔드의 약속으로",
+        "detail": "페이지마다 REST 엔드포인트를 만드는 대신 (gqlgen · Apollo Client)",
+        "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다"
+      },
+      {
+        "name": "ent 모델을 감싼 Entity",
+        "detail": "gqlgen + ent 의 편리함과 클린 아키텍처를 타협",
+        "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다"
+      },
+      {
+        "name": "Next.js(Vercel)로 SSR/SSG",
+        "detail": "페이지 속도 · SEO · 이미지 최적화",
+        "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다"
+      },
+      {
+        "name": "Laravel 과 Go 를 함께 돌리며 조금씩 이행",
+        "detail": "하이브리드 운영 — 한꺼번에 바꾸지 않는다",
+        "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다"
+      }
+    ],
+    "point": "두 사람 규모 팀이 **스키마 하나를 약속으로** 삼아 프런트와 백엔드를 떼어 놓은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "여러 앱이 하나의 계정으로 로그인하게 한다",
+      "problem": "프로덕트가 늘었는데 계정이 따로라 1D Web 계정으로 위생사 앱에 로그인할 수 없다",
+      "solution": "Ory Hydra + 자체 IDM 공통 계정, 기존 사용자를 주키 그대로 옮김",
+      "change": "프로덕트 사이 SSO",
+      "revenue": "곁 프로덕트로 사용자를 넘겨 교차 이용 ↑",
+      "stream": "위생사·국시 대책 등 곁 프로덕트",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "느린 Laravel 모놀리스를 Go 와 GraphQL 로 갈아 끼운다",
+      "problem": "표시까지 10 초 넘는 페이지, UI 와 백엔드가 얽혀 기능 추가가 어렵다",
+      "solution": "Go · GraphQL · Next.js 로 갈아 끼움",
+      "change": "화면 속도 · 개발 속도 ↑(수치 없음)",
+      "revenue": "구독 전환 · 유지",
+      "stream": "1D 프리미엄(치과의사 구독)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "1D 에 AI 기능이나 모델이 들어갔다는 공개 자료는 없다 — 회사 사이트와 기술 블로그 다섯 글 어디에도 AI 이야기가 없어 모두 확인 못 함으로 둔다.",
+    "agent": {
+      "type": "공개된 AI 에이전트 없음",
+      "loop": "확인 못 함",
+      "harness": "확인 못 함",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "비공개",
+        "role": "확인 못 함",
+        "origin": "공개 자료에 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "공개 자료가 없어 다시 만들 순서를 적을 수 없다"
+    ],
+    "money": {
+      "unit": "치과의사 구독(월정액) — AI 과금 없음",
+      "price": [
+        {
+          "text": "1D 프리미엄 월 11,760엔(세금 포함)부터, 세미나 영상 무제한 시청과 임상 도구, 실질 1개월 무료.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "1D（ワンディー） - 日本最大級の歯科医療メディア",
+              "url": "https://oned.jp/",
+              "publisher": "ワンディー株式会社",
+              "date": "2026-09-26",
+              "summary": "치과 진료를 돕는 동영상 미디어 **1D 프리미엄** — 월 11,760엔(세금 포함)~, 치과 세미나 1,600편 이상 무제한 시청(매달 신규 50편 이상), 임상부터 경영까지 전 분야, 14분야 마스터 코스, 배속 재생·마이리스트·슬라이드 검색, 환자 설명 자료·임상 조견표·경영 시스템 같은 실천 도구 다운로드. 언제든 해지, 영수증 발행(의원 경비 가능), 실질 1개월 무료."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 원가는 확인 못 함",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 가 원가나 값에 들어간다는 공개 자료가 없다.",
+      "calc": [],
+      "build": [
+        "확인된 AI 기능이 없어 해석하지 않는다"
+      ]
+    }
+  }
 }

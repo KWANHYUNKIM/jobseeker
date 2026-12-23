@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "모빌리티",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "newmo.me",
   "one_liner": "택시 회사를 사들여 직접 운영하며 DX 하는 모빌리티 회사 — 오사카 차량 수 1위, 급여 계산 · 음성 배차 AI · 미터 연계를 자체 개발",
   "business_model": "newmo 는 **택시 회사를 그룹으로 맞아(인수해) 직접 운영**하면서 그 운영을 소프트웨어로 바꾸는 회사다. 홈페이지가 든 사업은 다섯이다 — **택시 · 하이어 운영**, 택시 **배차 앱 'newmo'**, **일본판 라이드셰어(NRS)**, **자동운전 택시** 개발 운영, 에센셜 워커용 **인재 소개 'newジョブ'**. 2026 년 여름 아사히자동차 그룹 3사 인수로 **오사카 택시 차량 수 1위**가 됐고, 삿포로교통 택시 사업 일부 인수 · 쇼난 영업소 개업 · 사카이시 자동운전 택시 컨소시엄이 이어졌다(홈페이지 뉴스).\n\n기술 글은 그룹 택시 회사의 일 — **승무원 급여 계산**(일보 · 미수 · 보합급), **전화 배차를 받는 LLM 음성 에이전트 maido**, **차량 단말(TDA)과 택시 미터 연계** — 을 자체 시스템으로 옮기는 이야기다. 택시 회사의 매출은 승무원이 얼마나 많이 벌어 오느냐에 달려 있어, 늘어나는 승무원을 버티는 사무 처리가 택시 DX 의 열쇠라고 적는다.",
@@ -140,7 +140,38 @@
       ],
       "features": [
         "taxi-payroll-reconcile"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "영업소 한 곳의 일보(운행 · 현금 · 미수)를 입력하는 화면",
+          "카드 · 앱 결제 내역 CSV 를 올려 승무원 · 날짜별로 일보와 대조",
+          "금액 차이 자동 판정 — 허용 오차 · 이중 결제 후보 표시",
+          "보합급 규칙 하나(비율제)로 월 급여 계산",
+          "급여 결과를 회계 · 급여 SaaS 용 CSV 로 내보내기"
+        ],
+        "needs": [
+          "TypeScript",
+          "PostgreSQL",
+          "CSV 파서",
+          "결제 대행사 정산 파일 형식"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "쿱모빌리티(택시 협동조합)가 사납금 면제와 '전문 경영 체계'를 말하지만, 일보 · 카드 결제 대조 · 보합급 계산을 하는 국내 택시 운송사용 정산 서비스는 찾지 못했다.",
+          "examples": [
+            "쿱모빌리티"
+          ]
+        },
+        "decide": [
+          "승무원 · 차량과 결제를 짝짓는 키(시각 · 금액 · 차량 번호)",
+          "허용 오차와 사람이 확인할 기준",
+          "회사별 급여 규칙(보합 비율 · 공제)을 설정으로 둘지 코드로 둘지",
+          "법정 기록인 일보의 보존 형식"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다",
@@ -178,7 +209,64 @@
       ],
       "features": [
         "maido-voice-dispatch-eval"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/newmo/maido-transcribe-pipeline.png",
+          "caption": "**통화 녹음 → 문자 · 데이터** — Twilio 녹음을 Cloud Storage 로 옮겨 Speech-to-Text 로 받아 적고, BigQuery 에서 데이터마트로 가공한다",
+          "source": {
+            "title": "音声AI Agentの評価・テスト基盤を支えるUserSimulatorの実装",
+            "url": "https://tech.newmo.me/entry/2025/12/13/120000",
+            "publisher": "newmo",
+            "date": "2025-12-13",
+            "summary": "전화 배차 음성 에이전트 maido 를 평가하려고 YAML 시나리오로 움직이는 가짜 손님(UserSimulator)과 실제 통화에서 잘라 낸 음성 데이터셋을 만든 이야기."
+          }
+        },
+        {
+          "src": "/reveng/img/newmo/maido-transcript-dataset.webp",
+          "caption": "**문자 데이터마트의 스키마** — 통화마다 받아 적은 글과 낱말별 시작 · 끝 시각을 남겨, 음성 클립을 잘라 가짜 손님의 목소리로 쓴다",
+          "source": {
+            "title": "音声AI Agentの評価・テスト基盤を支えるUserSimulatorの実装",
+            "url": "https://tech.newmo.me/entry/2025/12/13/120000",
+            "publisher": "newmo",
+            "date": "2025-12-13",
+            "summary": "전화 배차 음성 에이전트 maido 를 평가하려고 YAML 시나리오로 움직이는 가짜 손님(UserSimulator)과 실제 통화에서 잘라 낸 음성 데이터셋을 만든 이야기."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Twilio 번호 하나로 전화를 받아 STT → LLM → TTS 로 대답",
+          "이름 · 장소 · 즉시/예약을 묻는 단계별 프롬프트, 장소는 지오코딩 API 로 확인",
+          "끝에 내용을 되읽어 재확인한 뒤 배차 요청을 큐에 넣기",
+          "YAML 시나리오 10개로 가짜 손님 LLM 을 돌려 통과율 재기",
+          "Langfuse 로 통화 트레이스를 쌓고 실패한 통화를 데이터셋에 더하기"
+        ],
+        "needs": [
+          "Twilio",
+          "Speech-to-Text · TTS",
+          "LLM API",
+          "Langfuse",
+          "DeepEval",
+          "지오코딩 API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "KTis 가 02-114 로 카카오 T 택시를 호출해 주고 114 상담의 절반을 AI 가 처리한다(뉴스핌 · 이데일리). LLM 음성 에이전트가 직접 배차하고 시뮬레이터로 재는 사례까지는 아니다.",
+          "examples": [
+            "KTis",
+            "카카오 T"
+          ]
+        },
+        "decide": [
+          "사람 상담원으로 넘기는 조건",
+          "가짜 손님 시나리오의 종류와 합격 기준",
+          "통화 녹음 보존 · 동의 안내",
+          "DSPy 로 자동 개선할 프롬프트의 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "회사마다 다른 택시 미터를 차량 단말에 이어 '지금 태울 수 있나' 를 안다",
@@ -217,7 +305,59 @@
       ],
       "features": [
         "tda-meter-link-softmeter"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/newmo/taxi-meter-hardware.jpg",
+          "caption": "**지금의 택시 미터** — 공차 · 운임을 보여 주는 하드웨어. 이 상태를 Bluetooth 로 차량 단말에 보내야 배차가 된다",
+          "source": {
+            "title": "ソフトメーターを考える",
+            "url": "https://tech.newmo.me/entry/2025/12/16/160000",
+            "publisher": "newmo",
+            "date": "2025-12-16",
+            "summary": "미터 연계(미터 → Bluetooth → 차량 단말 TDA)의 과제와, 미터를 소프트웨어로 만드는 소프트미터 · OBD2 차속 취득 검증."
+          }
+        },
+        {
+          "src": "/reveng/img/newmo/obd2-speed-log.webp",
+          "caption": "**OBD2 로 받은 차속** — 시험 차량에서 차속을 받아 봤더니 계기판보다 5km/h 쯤 낮았다. 소프트미터의 거리 추정 검증",
+          "source": {
+            "title": "ソフトメーターを考える",
+            "url": "https://tech.newmo.me/entry/2025/12/16/160000",
+            "publisher": "newmo",
+            "date": "2025-12-16",
+            "summary": "미터 연계(미터 → Bluetooth → 차량 단말 TDA)의 과제와, 미터를 소프트웨어로 만드는 소프트미터 · OBD2 차속 취득 검증."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "안드로이드 앱이 BLE 기기 하나에 GATT 로 붙어 상태 값 읽기",
+          "공차 · 실차 · 영차 상태를 서버로 보내고, 끊기면 재접속",
+          "서버에 차량별 현재 상태와 마지막 수신 시각 표시",
+          "OBD2 어댑터로 차속을 받아 GNSS 거리와 비교하는 기록 앱"
+        ],
+        "needs": [
+          "Android(Kotlin)",
+          "BLE GATT",
+          "OBD2 어댑터(ELM327)",
+          "GNSS"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "서울시가 GPS 기반 '앱미터기'를 도입해 택시 미터기를 바꾼다(연합뉴스 · 중앙일보). 회사마다 다른 미터를 BLE 로 차량 단말에 잇는 방식과는 출발점이 다르다.",
+          "examples": [
+            "서울시 앱미터기"
+          ]
+        },
+        "decide": [
+          "어느 미터 · 송신기 조합부터 붙일지",
+          "끊겼을 때 상태를 무엇으로 볼지(마지막 값 · 알 수 없음)",
+          "소프트미터는 인가 · 검정이 필요 — 실제 운임에 쓰지 않고 기록만"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "소수 팀이 구인 서비스 newジョブ 를 — 헤드리스 CMS 를 '관리 화면 기반' 으로 삼아 스키마 하나로 화면 · API · DB 를 따라가게",
@@ -256,7 +396,60 @@
       ],
       "features": [
         "newjob-payload-admin-base"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/newmo/payload-collections.jpg",
+          "caption": "**PayloadCMS 관리 화면** — 컬렉션을 TypeScript 로 정의하면 목록 · 편집 화면이 따라 나온다",
+          "source": {
+            "title": "PayloadCMSを「管理画面基盤」として使う — 半年の学びと設計判断",
+            "url": "https://tech.newmo.me/entry/2025/12/12/090000",
+            "publisher": "newmo",
+            "date": "2025-12-12",
+            "summary": "구인 서비스 newジョブ 의 관리 화면 기반으로 PayloadCMS 를 반년 쓴 설계 판단 — 컬렉션과 DB 테이블 분리, 스키마 관리."
+          }
+        },
+        {
+          "src": "/reveng/img/newmo/payload-collection-vs-table.jpg",
+          "caption": "**화면과 도메인을 떼어 놓는다** — 관리 화면의 컬렉션(콘텐츠 · 조직 · 마스터)과 정규화한 DB 테이블은 1:1 이 아니다",
+          "source": {
+            "title": "PayloadCMSを「管理画面基盤」として使う — 半年の学びと設計判断",
+            "url": "https://tech.newmo.me/entry/2025/12/12/090000",
+            "publisher": "newmo",
+            "date": "2025-12-12",
+            "summary": "구인 서비스 newジョブ 의 관리 화면 기반으로 PayloadCMS 를 반년 쓴 설계 판단 — 컬렉션과 DB 테이블 분리, 스키마 관리."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PayloadCMS 3 + PostgreSQL 로 구인 컬렉션(직종 · 지역 · 급여) 정의",
+          "운영자 롤 · API 키로 편집 권한 나누기",
+          "Next.js 에서 구인 목록 · 상세를 SSG 로 내고 JobPosting 구조화 데이터 넣기",
+          "스키마를 Drizzle → SQL 로 뽑아 마이그레이션 관리",
+          "Cloud Run 에 컨테이너로 올리기"
+        ],
+        "needs": [
+          "PayloadCMS 3",
+          "Next.js",
+          "PostgreSQL",
+          "Drizzle",
+          "Atlas",
+          "Cloud Run"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "헤드리스 CMS(Payload 등)로 소수 팀이 구인 서비스를 운영하는 국내 공개 사례를 찾지 못했다(CMS 제품 비교 · 홈페이지 제작 글만 나옴).",
+          "examples": []
+        },
+        "decide": [
+          "관리 화면 컬렉션과 DB 테이블을 어디서 떼어 놓을지",
+          "구조화 데이터에 넣을 항목",
+          "마이그레이션을 Payload 기본으로 둘지 Atlas 로 옮길지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1712,6 +1905,255 @@
       "url": "https://tech.newmo.me/entry/bi-as-code-for-reliable-numbers",
       "publisher": "newmo",
       "summary": "GUI BI 에서 같은 지표를 레포트마다 조금씩 다른 로직으로 집계, 매출 이중 계산이 나중에 드러남 → Lightdash 로 BI as Code(변경 관리 · 리뷰 · 속인화 해소). AI 가 즉석에서 내는 숫자와 관리된 숫자 중 무엇이 맞는지 모르는 혼란."
+    },
+    {
+      "title": "プルリクエストのリスクを判定する仕組み",
+      "url": "https://tech.newmo.me/entry/2026/10/27/100000",
+      "publisher": "newmo 기술 블로그",
+      "date": "2026-10-27",
+      "summary": "모노레포에서 AI 가 PR 을 읽고 안전하다고 본 것만 bot 이 승인하는 riskjudge. 기계 게이트(경로 · 차분 형태로 인증 · 결제 · 인프라 등은 무조건 사람) → LLM 게이트(JSON 구조화 출력) → 중요 영역 · 1,000줄 초과는 3회 판정해 한 표라도 우려면 사람 → Go 순수 함수의 결정식. 승인 여부는 LLM 이 아니라 코드가 정한다. 모델 이름은 밝히지 않는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "택시 배차 전화를 LLM 음성 에이전트 maido 가 받고 Langfuse 와 DSPy 로 프롬프트를 자동 개선하며, 사내 PR 은 LLM 판정과 코드 결정식을 거친 riskjudge 가 승인한다 — 쓰는 모델 이름은 밝히지 않았다",
+    "agent": {
+      "type": "전화 배차 LLM 음성 에이전트(maido)",
+      "loop": "전화 → 용건 확인 에이전트 → 영차 장소 에이전트(지리 정보 API 로 실재 확인 · 위경도 결정) → 대화 재확인 가드레일 → newmo 매칭 시스템에 배차 투입, 아니면 담당자 전환",
+      "harness": "자체(여러 에이전트로 나눔)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+          "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+          "publisher": "newmo",
+          "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 LLM",
+        "role": "음성 대화 · 배차 판단",
+        "origin": "공개 자료에 모델 · 제공사 없음",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+            "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+            "publisher": "newmo",
+            "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+          }
+        ]
+      },
+      {
+        "name": "riskjudge 의 LLM(이름 비공개)",
+        "role": "PR 차분을 읽고 위험 · 업무 로직 변경 · 확신도를 JSON 으로 낸다",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "プルリクエストのリスクを判定する仕組み",
+            "url": "https://tech.newmo.me/entry/2026/10/27/100000",
+            "publisher": "newmo 기술 블로그",
+            "date": "2026-10-27",
+            "summary": "모노레포에서 AI 가 PR 을 읽고 안전하다고 본 것만 bot 이 승인하는 riskjudge. 기계 게이트(경로 · 차분 형태로 인증 · 결제 · 인프라 등은 무조건 사람) → LLM 게이트(JSON 구조화 출력) → 중요 영역 · 1,000줄 초과는 3회 판정해 한 표라도 우려면 사람 → Go 순수 함수의 결정식. 승인 여부는 LLM 이 아니라 코드가 정한다. 모델 이름은 밝히지 않는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "통화를 단계별 에이전트로 쪼개 각 단계를 평가하기 쉬운 출력으로 만든다",
+      "배차 직전에 예약 · 5인 이상 · 2대 이상 · 반려동물을 다시 확인하는 가드레일을 둔다",
+      "Langfuse 트레이스로 데이터셋을 만들고 DSPy 가 프롬프트를 고치게 한다",
+      "경로로 정해지는 것은 LLM 전에 코드로 정하고, LLM 은 소견만 내며 승인 여부는 순수 함수가 정한다",
+      "중요 영역 · 큰 변경은 같은 판정을 세 번 돌려 다수결이 아니라 한 표라도 우려면 사람에게 넘긴다"
+    ],
+    "money": {
+      "unit": "택시 운임(그룹사 직접 운영) · 배차 앱",
+      "price": [
+        {
+          "text": "maido 는 따로 팔지 않고 그룹 택시 회사의 배차 전화를 받는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "DSPy 탐색으로 늘어나는 LLM 호출 수 — Langfuse 로 비용을 기록한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ]
+        }
+      ],
+      "margin": "사람 배차원의 시간을 줄이는 쪽으로 돌려받는다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "직접 운영하는 택시 회사의 인건비 절감으로 값을 매긴다"
+      ]
+    },
+    "process": {
+      "summary": "실제 통화 트레이스를 모으고 → 데이터셋에 정답을 붙이고 → DSPy 가 프롬프트를 고쳐 다시 평가하고 → 배포 없이 프롬프트를 바꾼다 · PR 은 기계 게이트 → LLM 게이트 → 3회 판정 → 결정식을 거쳐 bot 승인 아니면 사람 리뷰",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "기록",
+          "what": "Langfuse 가 통화를 세션 · 트레이스로 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ]
+        },
+        {
+          "name": "데이터셋",
+          "what": "트레이스로 평가 데이터를 만들고 사람이 기대 출력만 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ]
+        },
+        {
+          "name": "자동 개선",
+          "what": "DSPy 가 틀린 이유를 생각해 프롬프트에 반영하고 다시 평가한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ],
+          "gate": "데이터셋에서 이전에 되던 경우가 깨지지 않아야 한다"
+        },
+        {
+          "name": "배포",
+          "what": "Langfuse 프롬프트 관리로 배포 없이 갱신한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LangfuseとDSPyを使った定量的なプロンプト評価と改善の仕組み",
+              "url": "https://tech.newmo.me/entry/maido-langfuse-dspy",
+              "publisher": "newmo",
+              "summary": "maido(Mobility AI Dispatch Operator) — 택시를 타려는 손님의 전화를 받아 지정 장소로 영차. Langfuse 로 전화 세션 · 트레이스(입출력 · 오류 · 지연 · 비용)를 기록하고 배포 없이 프롬프트를 갱신, 실제 트레이스로 데이터셋을 만든다. DSPy 가 데이터셋으로 평가하며 프롬프트를 자동 개선 — 사람은 정답 데이터만 더한다."
+            }
+          ]
+        },
+        {
+          "name": "PR 위험 판정(riskjudge)",
+          "what": "인증 · 결제 · 인프라 · CI 설정 등은 기계 게이트가 바로 사람에게 보내고, 나머지는 LLM 이 JSON 으로 소견을 내며, 중요 영역 · 1,000줄 초과는 3회 판정 후 OR 로 모아 결정식이 approve 아니면 needs_human 을 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "プルリクエストのリスクを判定する仕組み",
+              "url": "https://tech.newmo.me/entry/2026/10/27/100000",
+              "publisher": "newmo 기술 블로그",
+              "date": "2026-10-27",
+              "summary": "모노레포에서 AI 가 PR 을 읽고 안전하다고 본 것만 bot 이 승인하는 riskjudge. 기계 게이트(경로 · 차분 형태로 인증 · 결제 · 인프라 등은 무조건 사람) → LLM 게이트(JSON 구조화 출력) → 중요 영역 · 1,000줄 초과는 3회 판정해 한 표라도 우려면 사람 → Go 순수 함수의 결정식. 승인 여부는 LLM 이 아니라 코드가 정한다. 모델 이름은 밝히지 않는다."
+            }
+          ],
+          "gate": "결정식(코드)"
+        }
+      ],
+      "people": "사람은 정답 데이터만 더하고 프롬프트 작성은 기계가 한다"
+    }
+  },
+  "signature": {
+    "name": "전화 배차를 받는 LLM 음성 에이전트 maido 와 그 평가 루프",
+    "what": "택시를 부르는 손님 전화를 사람 대신 받아 이름 · 영차 장소 · 즉시/예약을 한 단계씩 묻고 배차 시스템에 넣는다. 전화 한 통이 곧 운행 한 번(운임)이라, newmo 의 기술 가운데 돈에 가장 가까이 닿아 있다. 확률적으로 말하는 에이전트를 가짜 손님 · 실제 통화 데이터셋으로 재고 프롬프트를 고친다.",
+    "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다",
+    "proof": [
+      {
+        "text": "전화 배차 자동화로 배차 건수 · 운임 · 배차실 인건비가 **얼마나** 달라졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "단계별로 나눈 음성 에이전트",
+        "detail": "용건 확인 → 영차 장소(지리 정보 API 로 실재 확인) → 재확인 → 배차 투입",
+        "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다"
+      },
+      {
+        "name": "YAML 시나리오로 움직이는 가짜 손님",
+        "detail": "사용자 속성 · 답할 정보를 적은 시나리오로 에이전트를 끝까지 돌리고 DeepEval 로 회화 평가 (UserSimulator)",
+        "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다"
+      },
+      {
+        "name": "실제 통화를 잘라 만든 음성 데이터셋",
+        "detail": "Twilio 녹음 → Speech-to-Text(chirp) → BigQuery · dbt 데이터마트 → 음성 클립",
+        "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다"
+      },
+      {
+        "name": "트레이스를 데이터셋으로, 프롬프트는 기계가 개선",
+        "detail": "Langfuse 로 세션 · 트레이스를 쌓고 DSPy 가 재확인 가드레일 프롬프트를 다듬는다",
+        "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다"
+      }
+    ],
+    "point": "에이전트를 **만드는 기술보다 재는 기술**에 힘을 줬다 — 프롬프트를 바꿔도 전에 되던 통화가 깨지지 않는지 기계가 확인한다."
+  },
+  "money_chain": [
+    {
+      "domain": "택시 요금이 승무원 급여가 되기까지 — 일보 · 미수 대조 · 보합 계산을 틀리지 않게",
+      "problem": "현금 · 미수(카드 · 앱 · 티켓)가 섞여 입고 때 금액이 안 맞고, 승무원이 늘수록 티켓 센터 대조가 버티지 못한다",
+      "solution": "일보 · 미수 대조 · 급여 계산을 서브도메인으로 나누고 금액 차이를 자동 판정",
+      "change": "대조 · 급여 사무가 빨라지고 사람 손이 준다(수치 없음)",
+      "revenue": "운영 비용 ↓ · 인수한 회사를 붙이기 쉬워짐",
+      "stream": "택시 · 하이어 운임(그룹사 직접 운영)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "손님 전화를 LLM 음성 에이전트가 받아 배차하고, 그 대화를 시뮬레이터와 데이터셋으로 잰다",
+      "problem": "전화 배차를 사람이 받아 배차실 인력이 들고, 놓친 전화는 운행이 되지 않는다",
+      "solution": "LLM 음성 에이전트 maido 가 받고, 가짜 손님 · 실제 통화 데이터셋으로 평가",
+      "change": "배차실 부담 감소 · 받는 전화 수 유지(추정)",
+      "revenue": "운행 수 · 운임 유지, 배차실 비용 ↓",
+      "stream": "택시 · 하이어 운임(그룹사 직접 운영)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "회사마다 다른 택시 미터를 차량 단말에 이어 '지금 태울 수 있나' 를 안다",
+      "problem": "인수할 때마다 미터 × 송신기 조합이 늘고 무선이라 끊겨, 차가 지금 태울 수 있는지 모르면 배차를 못 한다",
+      "solution": "방식별 Bluetooth 연계 · 재접속, 나아가 GNSS + OBD2 차속의 소프트미터 검토",
+      "change": "무선 배차에 쓸 수 있는 차가 늘어남(추정)",
+      "revenue": "배차 성사 ↑",
+      "stream": "배차 앱 · 라이드셰어",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "소수 팀이 구인 서비스 newジョブ 를 — 헤드리스 CMS 를 '관리 화면 기반' 으로 삼아 스키마 하나로 화면 · API · DB 를 따라가게",
+      "problem": "소수 팀이 구인 정보 · SEO 구조화 데이터 · 운영 편집을 한꺼번에 받아야 한다",
+      "solution": "PayloadCMS 를 관리 화면 기반으로 — 스키마 하나에서 타입 · API · 관리 화면",
+      "change": "요건 변경을 적은 인원으로 따라감",
+      "revenue": "구인 소개 매출을 낼 서비스를 빨리 세움",
+      "stream": "인재 소개 newジョブ",
+      "confidence": "inferred"
     }
   ]
 }

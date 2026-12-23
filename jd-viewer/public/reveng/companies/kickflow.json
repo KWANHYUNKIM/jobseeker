@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "kickflow.com",
   "one_liner": "수백 ~ 수천 명 기업의 품의 · 결재 워크플로 SaaS — AI 기능은 여러 번 불러 채점하고, 190 개 시리얼라이저는 JSON 모양을 그대로 둔 채 갈아 끼운다",
   "business_model": "kickflow 는 **수백 ~ 수천 명 규모 기업용 품의(稟議) · 클라우드 워크플로**를 판다 — 신청 · 승인 흐름을 만들고, **조직 개편 · 인사 이동에 강한 조직도 관리**와 **API · Webhook 연계**를 강점으로 든다. 최근엔 **AI 가 기안 · 요약 · 폼 작성**(견적서 PDF · 회의록에서 폼 자동 입력)을 돕는다. 도쿄증권 프라임 상장사부터 스타트업까지 쓰고 서비스 계속률 99.76% 라고 적는다(홈페이지).\n\n요금은 **초기 비용 0엔 + 월액**, 스탠다드 · 엔터프라이즈 두 플랜이며 **50 ID 부터** 계약하고 월액은 구성에 따라 **개별 견적**이다(요금 페이지). 신규 사업 본부가 따로 있다(Disk I/O 글) — 무엇을 만드는지는 읽은 자료에 없다.",
@@ -87,7 +87,39 @@
       ],
       "features": [
         "ai-feature-eval"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "AI 기능 하나(요약)에 합성 입력 + 기대 조건 fixture 20개",
+          "실제 API 로 케이스당 3회 호출하는 하네스",
+          "구조 · 길이 · 금지어는 코드 채점, 의미는 LLM judge",
+          "합격률 · 안정성(3회 일치율) 리포트",
+          "모델을 바꿔 같은 세트로 비교"
+        ],
+        "needs": [
+          "Ruby 또는 Python",
+          "LLM API",
+          "promptfoo 등 eval 도구(선택)",
+          "CI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "하이퍼커넥트가 'LLM-as-a-Judge' 로 설명 품질을 정책 기반으로 채점하는 글을 냈고, 토스는 Toss Benchmark, 네이버 D2 는 통합 평가 프레임워크 OmniEvaluator 를 공개했다. 국내 결재 SaaS 로는 플로우 · NHN 두레이가 있다.",
+          "examples": [
+            "하이퍼커넥트",
+            "토스",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "합격 기준(몇 % 이상)",
+          "judge 모델과 채점 프롬프트",
+          "PR 마다 돌릴 smoke 범위 · 비용 상한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "수백 개 응답의 JSON 모양을 한 글자도 바꾸지 않은 채 안쪽(시리얼라이저 · 타입)을 갈아 끼운다",
@@ -126,7 +158,47 @@
       ],
       "features": [
         "api-shape-contract"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kickflow/alba-json-2x.webp",
+          "caption": "**후: render json 실행 시간** — 릴리스 전후 본번 평균, 티켓 상세 129.0 → 54.9ms 등 주요 화면 모두 2배 이상 빨라졌다",
+          "source": {
+            "title": "kickflow のシリアライザを Alba に移行しました",
+            "url": "https://tech.kickflow.co.jp/entry/2026/08/07/113611",
+            "publisher": "kickflow",
+            "date": "2026-08-07",
+            "summary": "2026-07, 전 API 응답을 지탱하는 시리얼라이저 약 190 파일을 ActiveModelSerializers(메인테이너 거의 없음)에서 Alba 로 일제 교체. 필수 조건은 JSON 모양을 바꾸지 않는 것(camelCase · 엔드포인트별 관련 제어). 기저 클래스에서 관련을 기본 '전개 안 함' 으로 두고 within 으로 명시. AMS 와 Alba 출력을 Hash 수준에서 완전 일치시키는 spec 으로 보장."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 시리얼라이저와 새 시리얼라이저의 출력을 Hash 로 비교하는 spec",
+          "쓰임이 적은 엔드포인트 한두 개부터 교체",
+          "관계 전개는 기본 끄고 컨트롤러에서 명시",
+          "남은 파일은 AI 에이전트로 일괄 변환 PR",
+          "OpenAPI 스키마에서 프런트 타입 생성"
+        ],
+        "needs": [
+          "Ruby on Rails",
+          "Alba",
+          "RSpec",
+          "openapi-typescript"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Rails 시리얼라이저를 출력 Hash 비교로 지키며 갈아 끼운 국내 사례는 Daum · 기술블로그 모음에서 찾지 못했다. 국내 기술블로그는 대부분 Spring 기반이라 Rails API 직렬화 이행 글이 보이지 않는다.",
+          "examples": []
+        },
+        "decide": [
+          "camelCase 변환 위치",
+          "관계 전개 기본값",
+          "타입 생성을 어디서 끊어 이을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "1,200 개 E2E 테스트가 '다시 돌리면 통과' 로 숨기던 불안정을 재고 줄여, CI 를 믿을 수 있게 한다",
@@ -165,7 +237,60 @@
       ],
       "features": [
         "e2e-flaky-measure-first"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kickflow/flaky-report.webp",
+          "caption": "**flaky 순위** — 커스텀 리포터가 '리트라이로 통과한 테스트' 를 모아 GitHub Actions Summary 에 올린다",
+          "source": {
+            "title": "flakyを可視化してから潰す：E2Eテストの安定化と高速化を同時に進めた話",
+            "url": "https://tech.kickflow.co.jp/entry/2026/07/22/072931",
+            "publisher": "kickflow",
+            "date": "2026-07-22",
+            "summary": "Playwright E2E 약 1,200 건을 nightly CI 에서 병렬 실행. 메인 워크플로 30일 실패율 67.9%(56 중 38), retry 워크플로 52.5%, 실행 50~70분 · 최장 180분. waitForTimeout 고정 대기 6,637 건(한 번 실행에 약 2.8시간 sleep), 테스트 데이터 준비의 약 9할이 UI 조작, force: true 85 건. 먼저 재는 장치(커스텀 리포터 · waitForTimeout 래칫)부터 만들고 줄이고 빠르게 — 가장 큰 원인은 공용 로그인 헬퍼, 빠르게 하니 flaky 가 늘어나는 역설."
+          }
+        },
+        {
+          "src": "/reveng/img/kickflow/e2e-speed-table.webp",
+          "caption": "**nightly E2E 소요 시간 추이** — Slack 통지까지 걸린 시간이 날마다 어떻게 줄었는지",
+          "source": {
+            "title": "flakyを可視化してから潰す：E2Eテストの安定化と高速化を同時に進めた話",
+            "url": "https://tech.kickflow.co.jp/entry/2026/07/22/072931",
+            "publisher": "kickflow",
+            "date": "2026-07-22",
+            "summary": "Playwright E2E 약 1,200 건을 nightly CI 에서 병렬 실행. 메인 워크플로 30일 실패율 67.9%(56 중 38), retry 워크플로 52.5%, 실행 50~70분 · 최장 180분. waitForTimeout 고정 대기 6,637 건(한 번 실행에 약 2.8시간 sleep), 테스트 데이터 준비의 약 9할이 UI 조작, force: true 85 건. 먼저 재는 장치(커스텀 리포터 · waitForTimeout 래칫)부터 만들고 줄이고 빠르게 — 가장 큰 원인은 공용 로그인 헬퍼, 빠르게 하니 flaky 가 늘어나는 역설."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Playwright 커스텀 리포터로 '리트라이 통과' 테스트 기록",
+          "CI 요약에 상습 flaky 순위",
+          "파일별 waitForTimeout 개수 기준선 래칫",
+          "공용 로그인 헬퍼를 상태 저장(storageState)으로",
+          "샤드 시작 시각을 흩어 서버 몰림 방지"
+        ],
+        "needs": [
+          "Playwright",
+          "GitHub Actions",
+          "Node.js"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "LINE · 하이퍼커넥트가 E2E 회귀 테스트 자동화를, 29CM QA 팀이 자동화 사용률을 올린 과정을 공개했다. 다만 '재시도 통과' flaky 를 리포터로 재고 waitForTimeout 래칫으로 줄인 국내 사례는 찾지 못했다.",
+          "examples": [
+            "하이퍼커넥트",
+            "29CM"
+          ]
+        },
+        "decide": [
+          "리트라이 횟수",
+          "래칫 기준선 갱신 규칙",
+          "샤드 수"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1360,6 +1485,240 @@
       "publisher": "kickflow",
       "summary": "신규 사업 본부의 Preview 환경(PR 마다 배포 · 공유 Preview DB · Supabase · Supavisor 풀러 · Inngest Cron)에서 DB 가 막혀 로그인이 불안정. 주요 지표(CPU · 메모리 · 접속 수)가 정상이라 'DB 는 문제없다' 고 오판 — 별축의 Disk I/O Budget 고갈. Cron 빈도 2분 → 1시간, 풀러 조정, Compute 업그레이드, Datadog 다층 모니터.",
       "date": "2026-08-03"
+    }
+  ],
+  "ai_build": {
+    "summary": "결재 워크플로의 AI 보조 기능 여섯 개를 OpenAI 모델로 돌리고, 평가 체계로 더 싼 gpt-5.6-luna 로 갈아탔다 — 모델은 빌려 쓴다",
+    "agent": {
+      "type": "업무 SaaS 안의 AI 보조 기능(티켓 요약 · 계산식 생성 · 정규식 · 입력 · 폼 작성 · 신청 전 리뷰)",
+      "loop": "사용자 입력 → 시스템 프롬프트와 함께 LLM 한 번 호출 → 결과를 화면에 제안",
+      "harness": "자체(Rails)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+          "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+          "publisher": "kickflow",
+          "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+          "date": "2026-08-27"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "gpt-5.4 → gpt-5.6-luna",
+        "role": "AI 보조 6기능",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+            "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+            "publisher": "kickflow",
+            "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+            "date": "2026-08-27"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "기능마다 합성 평가 데이터와 채점기를 두고 본번 경로로 여러 번 호출해 잰다",
+      "결정적인 판정은 기계 채점, 의미 품질만 LLM 심판에 맡긴다",
+      "모델 교체 때 새 모델과 옛 모델을 같은 조건으로 세 번씩 돌려 비교한다"
+    ],
+    "money": {
+      "unit": "ID 수 기준 월 라이선스(50ID 부터, 개별 견적)",
+      "price": [
+        {
+          "text": "초기 비용 0엔, 월액은 플랜과 ID 수로 개별 견적, 50ID 부터 계약, 30일 무료 체험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "料金 | kickflow",
+              "url": "https://kickflow.com/pricing/",
+              "publisher": "kickflow",
+              "summary": "초기 비용 0엔 + 월액. 스탠다드(스타트업 · 중소기업) · 엔터프라이즈(복잡한 승인 흐름 · 고급 보안 · 외부 연계) 두 플랜, 월액은 구성에 따라 개별 견적, 50 ID 부터 계약. 아카데믹 · 거버먼트 특별가."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "평가 한 번(6기능 · 185케이스 × 3회)에 약 0.2577달러 — 입력 100만 토큰당 0.20달러, 출력 1.20달러 기준 개산",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ]
+        }
+      ],
+      "margin": "AI 원가가 아주 작아 좌석 라이선스 안에 넣어도 남는 구조로 보인다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "평가 토큰 입력 1,055,793 × 0.20달러/100만 + 출력 38,748 × 1.20달러/100만 ≈ 0.211 + 0.046 ≈ 0.258달러로 글의 0.2577달러와 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 기능은 따로 과금하지 않고 좌석 단가에 녹인다"
+      ]
+    },
+    "process": {
+      "summary": "모델이나 프롬프트를 바꾸면 → 가벼운 smoke 와 전체 full 평가를 돌리고 → 매번 실패만 불합격으로 보고 → 사람이 확인한 뒤 내보낸다",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "smoke 평가",
+          "what": "주요 케이스로 일상 회귀를 빠르게 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ]
+        },
+        {
+          "name": "full 평가",
+          "what": "모델 갱신 때 185케이스를 새 · 옛 모델로 세 번씩 돌려 정확도 · 안전성 · 응답 시간 · 비용을 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ],
+          "gate": "세 번 중 세 번 재현되는 저하는 품질 회귀로 본다"
+        },
+        {
+          "name": "수동 확인",
+          "what": "차이가 작은 지표는 추가 실행과 화면 확인으로 흔들림과 저하를 가른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ]
+        },
+        {
+          "name": "기준 강화",
+          "what": "실측에 여유가 크면 임계값을 더 엄하게 바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+              "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+              "publisher": "kickflow",
+              "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단.",
+              "date": "2026-08-27"
+            }
+          ]
+        }
+      ],
+      "people": "자동 평가가 범위를 좁히고 사람이 최종 판단한다",
+      "cadence": "지금은 모델 · 프롬프트 변경 때 손으로 돌리고 야간 정기 실행을 준비 중"
+    }
+  },
+  "signature": {
+    "name": "흔들리는 AI 기능을 점수로 재는 eval 프레임워크 (기계 채점 + LLM-as-a-Judge)",
+    "what": "티켓 요약 · 계산식 생성 · 폼 입력 보조 같은 AI 기능을 본번과 같은 경로로 케이스마다 여러 번 실제 호출해 합격률 · 안정성으로 잰다. 'AI 탑재 워크플로' 가 파는 문구이고, 모델을 더 싼 것으로 바꿔도 되는지 판단하는 근거라 매출과 원가 양쪽에 닿는다.",
+    "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다",
+    "proof": [
+      {
+        "text": "첫 모델 업데이트에서 **품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단**했다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI機能の品質評価を自動化する：機械採点と LLM-as-a-Judge の役割分担",
+            "url": "https://tech.kickflow.co.jp/entry/2026/08/27/143040",
+            "publisher": "kickflow",
+            "date": "2026-08-27",
+            "summary": "티켓 요약 · 계산식 생성 · 입력 보조 같은 AI 기능은 같은 입력에도 출력이 흔들려 '기대값과 한 번 일치' 하는 기존 테스트로 품질을 못 잰다. 본번과 같은 경로로 실제로 여러 번 불러 채점 · 기록하는 eval 프레임워크. 결정적 판정은 기계 채점, 의미적 품질은 LLM judge. 일시 오류로 전체를 불합격시키지 않기, 문턱 · 평가 데이터는 운용하며 키운다, smoke/full 2단. 첫 모델 업데이트에서 품질 기준을 지킨 채 더 싼 모델로 바꿀 수 있다고 판단."
+          }
+        ]
+      },
+      {
+        "text": "모델 교체로 줄인 비용 금액은 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "본번 경로로 케이스마다 3회 실제 호출",
+        "detail": "모크로는 통합 버그와 실제 품질이 안 보인다",
+        "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다"
+      },
+      {
+        "name": "결정적 판정은 기계 채점, 의미 품질은 LLM judge",
+        "detail": "채점기 자체의 흔들림을 줄인다",
+        "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다"
+      },
+      {
+        "name": "'매번 실패' 만 불합격",
+        "detail": "일시 오류 한 번으로 전체를 떨어뜨리지 않는다",
+        "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다"
+      },
+      {
+        "name": "smoke / full 2단",
+        "detail": "실제 API 과금이라 PR 마다는 가볍게, 모델 교체 때는 전부",
+        "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다"
+      }
+    ],
+    "point": "AI 기능의 품질을 '느낌' 이 아니라 **합격률로 말하게 만든 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "같은 입력에도 흔들리는 AI 기능의 품질을, 여러 번 불러 점수로 재고 모델을 바꿀지 정한다",
+      "problem": "같은 입력에도 AI 출력이 흔들려 기존 테스트로 품질을 보증할 수 없다",
+      "solution": "여러 번 실제 호출 + 기계 채점 · LLM judge 로 합격률 측정",
+      "change": "품질 기준을 지킨 채 더 싼 모델로 교체 판단 (회사 글)",
+      "revenue": "AI 기능 원가 ↓ · AI 기능으로 신규 계약",
+      "stream": "kickflow 월액 라이선스(스탠다드 · 엔터프라이즈)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "수백 개 응답의 JSON 모양을 한 글자도 바꾸지 않은 채 안쪽(시리얼라이저 · 타입)을 갈아 끼운다",
+      "problem": "메인테이너가 거의 없는 ActiveModelSerializers 위에 약 190 파일이 있다",
+      "solution": "Alba 로 일제 교체 · 신구 Hash 완전 일치 spec",
+      "change": "JSON 조립 시간이 주요 화면 모두 2배 이상 빨라짐 (회사 글)",
+      "revenue": "화면 속도 · 유지보수 비용 → 계약 유지",
+      "stream": "kickflow 월액 라이선스(스탠다드 · 엔터프라이즈)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "1,200 개 E2E 테스트가 '다시 돌리면 통과' 로 숨기던 불안정을 재고 줄여, CI 를 믿을 수 있게 한다",
+      "problem": "E2E 1,200건이 리트라이로 초록을 만들며 불안정을 숨긴다",
+      "solution": "flaky 리포터 · waitForTimeout 래칫 · 공용 로그인 수정",
+      "change": "flaky 가 처음 숫자가 되고 실행 시간 단축",
+      "revenue": "출시 속도 · 품질 → 계약 유지",
+      "stream": "kickflow 월액 라이선스(스탠다드 · 엔터프라이즈)",
+      "confidence": "inferred"
     }
   ]
 }

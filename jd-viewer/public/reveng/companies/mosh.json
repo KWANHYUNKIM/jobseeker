@@ -5,7 +5,144 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "AI Studio 의 모델은 밝히지 않았지만, 동영상 요약은 OpenAI Whisper 와 Dify 를 거친 OpenAI 등의 LLM 으로, 닫은 릴 분석은 Gemini 로 만들었다 — 외부 모델 조립형",
+    "agent": {
+      "type": "판매 준비 채팅 보조(AI Studio, 베타) + 외부 AI 에서 MOSH 를 다루는 MCP 서버",
+      "loop": "크리에이터가 채팅으로 말을 건다 → 서비스 내용·가격 상담 → 상품과 판매 페이지 구성·문장을 만든다",
+      "harness": "공개 안 됨",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "MOSH — サービス販売プラットフォーム",
+          "url": "https://mosh.jp/",
+          "publisher": "MOSH",
+          "summary": "온라인 강좌·레슨·코칭을 파는 AI 탑재 서비스 판매 플랫폼이라고 소개한다. AI Studio(베타)에 채팅으로 말을 걸면 서비스 내용과 가격 상담, 상품 만들기, 판매 페이지 구성과 문장 쓰기를 AI 와 함께 할 수 있고 모든 플랜에서 쓴다. 월액 FREE 0엔·STARTER 1,380엔·GROW 2,980엔부터·PROFESSIONAL 14,980엔, 판매 수수료는 Stripe 카드 결제 기준 6.5% + 99엔/건이다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "공개 안 됨",
+        "role": "AI Studio 상담·문장 생성",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Whisper",
+        "role": "동영상 요약 — 음성 받아쓰기",
+        "origin": "OpenAI API 로 부른다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIを活用した動画要約機能の導入",
+            "url": "https://zenn.dev/moshjp/articles/f8219f1bb68a34",
+            "publisher": "MOSH (Zenn)",
+            "date": "2024-12-07",
+            "summary": "2024년에 낸 동영상 요약 기능. 영상을 S3 에 올리면 MediaConvert 로 음성을 뽑고, OpenAI Whisper 로 받아쓴 뒤 Dify 를 거쳐 OpenAI 등의 LLM 으로 요약해 저장 · 통지한다. 이벤트 구동 서버리스(Lambda) 구성."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI 등의 LLM(Dify 경유, 모델 이름 비공개)",
+        "role": "동영상 요약 — 받아쓴 글을 요약",
+        "origin": "Dify 워크플로를 거쳐 부르는 외부 LLM",
+        "kind": "external",
+        "provider": "OpenAI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIを活用した動画要約機能の導入",
+            "url": "https://zenn.dev/moshjp/articles/f8219f1bb68a34",
+            "publisher": "MOSH (Zenn)",
+            "date": "2024-12-07",
+            "summary": "2024년에 낸 동영상 요약 기능. 영상을 S3 에 올리면 MediaConvert 로 음성을 뽑고, OpenAI Whisper 로 받아쓴 뒤 Dify 를 거쳐 OpenAI 등의 LLM 으로 요약해 저장 · 통지한다. 이벤트 구동 서버리스(Lambda) 구성."
+          }
+        ]
+      },
+      {
+        "name": "Gemini(멀티모달 API)",
+        "role": "릴 분석 — 키프레임으로 분석 대본 생성(베타 후 종료)",
+        "origin": "Gemini API 를 직접 호출",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIでInstagramリールを分析・シナリオを生成する技術的挑戦",
+            "url": "https://zenn.dev/moshjp/articles/6dae9576f69543",
+            "publisher": "MOSH (Zenn)",
+            "date": "2025-06-30",
+            "summary": "짧게 베타로 냈다가 닫은 인스타그램 릴 분석 · 시나리오 생성 기능. 키프레임을 뽑아 Gemini 멀티모달 API 로 분석 대본을 만들고(Dify 에 영상 업로드가 불안정해 직접 호출로 바꿈), 대본을 새 주제의 시나리오로 다시 쓴다. AiClient 가 OpenAI · Dify · Gemini 서비스를 용도별로 골라 쓴다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "플랫폼 기능(상품·페이지·결제)을 도구로 열고 채팅이 그 도구를 부르게 한다",
+      "영상 기능은 업로드 → 인코딩 → 음성 추출 → 받아쓰기 → 요약을 이벤트로 잇는다 — 용도마다 값싼 모델과 멀티모달 모델을 갈라 쓴다"
+    ],
+    "money": {
+      "unit": "월액 플랜 + 판매 수수료",
+      "price": [
+        {
+          "text": "AI Studio 는 모든 플랜에서 쓴다. 월액 FREE 0엔, STARTER 1,380엔, GROW 2,980엔부터, PROFESSIONAL 14,980엔.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MOSH — サービス販売プラットフォーム",
+              "url": "https://mosh.jp/",
+              "publisher": "MOSH",
+              "summary": "온라인 강좌·레슨·코칭을 파는 AI 탑재 서비스 판매 플랫폼이라고 소개한다. AI Studio(베타)에 채팅으로 말을 걸면 서비스 내용과 가격 상담, 상품 만들기, 판매 페이지 구성과 문장 쓰기를 AI 와 함께 할 수 있고 모든 플랜에서 쓴다. 월액 FREE 0엔·STARTER 1,380엔·GROW 2,980엔부터·PROFESSIONAL 14,980엔, 판매 수수료는 Stripe 카드 결제 기준 6.5% + 99엔/건이다."
+            }
+          ]
+        },
+        {
+          "text": "판매 수수료 카드 6.5% + 99엔/건, 은행 이체 3.0% + 99엔/건.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "料金・決済手数料 | 月額0円から、手数料は売れたときだけ | MOSH",
+              "url": "https://mosh.jp/pricing",
+              "publisher": "MOSH",
+              "summary": "**월액 0 엔부터, 수수료는 팔렸을 때만** — 무료 플랜이면 고정비 0 엔. 월액 플랜(STARTER · GROW)과 팔렸을 때의 결제 수수료. **결제 수수료**: 카드 6.5% + 99 엔/건(연 결제액 1,200 만 엔 이상은 4.5% + 99 엔), 은행 이체 3.0% + 99 엔(이상은 2.0% + 99 엔); fincode by GMO 이용 시 +0.5%(국내 기준 심사로 계정 동결 위험 최소화 · 1 회 200 만 엔까지 · 분할 일괄 입금). 월 100 만 엔 이상이면 4.5%~ 특별 수수료 안내. 입금은 Stripe 매월 25 일경 · fincode 익월 말경, 이체 수수료 무료."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI Studio 모델 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 로 판매 페이지를 빨리 열게 하면 거래가 늘어 수수료로 돌아온다.",
+      "calc": [
+        {
+          "text": "1만 엔짜리 강좌를 카드로 한 번 팔면 수수료는 650 + 99 = 749엔이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "料金・決済手数料 | 月額0円から、手数料は売れたときだけ | MOSH",
+              "url": "https://mosh.jp/pricing",
+              "publisher": "MOSH",
+              "summary": "**월액 0 엔부터, 수수료는 팔렸을 때만** — 무료 플랜이면 고정비 0 엔. 월액 플랜(STARTER · GROW)과 팔렸을 때의 결제 수수료. **결제 수수료**: 카드 6.5% + 99 엔/건(연 결제액 1,200 만 엔 이상은 4.5% + 99 엔), 은행 이체 3.0% + 99 엔(이상은 2.0% + 99 엔); fincode by GMO 이용 시 +0.5%(국내 기준 심사로 계정 동결 위험 최소화 · 1 회 200 만 엔까지 · 분할 일괄 입금). 월 100 만 엔 이상이면 4.5%~ 특별 수수료 안내. 입금은 Stripe 매월 25 일경 · fincode 익월 말경, 이체 수수료 무료."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 는 무료로 열고 판매 수수료로 거둔다(사이트의 해석)"
+      ]
+    }
+  },
   "domain": "mosh.jp",
   "one_liner": "크리에이터가 레슨 · 강좌 · 서비스를 팔고 예약 · 결제 · 회원 사이트까지 한곳에서 운영하는 플랫폼 'MOSH' 의 회사 — 400 개 넘는 Lambda 를 Docker 화 · OpenAPI 정리 · Lambda-lith 로 한 걸음씩 옮기고, 제품들이 함께 쓰는 통지 기반은 Step Functions Saga 와 DynamoDB 조건부 쓰기로 빠짐도 중복도 없이 보낸다",
   "business_model": "MOSH 는 크리에이터(강사 · 코치 · 전문가 등)가 자기 서비스를 팔 수 있게 하는 플랫폼이다 — 판매 페이지, 예약, 결제, 게스트(고객) 관리, 회원 사이트, 스텝 메일까지 여러 제품을 조합하는 **컴파운드 전략**을 편다.\n\n돈은 두 곳에서 나온다. **팔렸을 때의 결제 수수료**(카드 6.5% + 99 엔/건, 은행 이체 3.0% + 99 엔/건, 연 1,200 만 엔 이상이면 낮아짐)와, 페이지 빌더 · 워크플로 · 회원 사이트를 규모에 맞게 쓰는 **월액 플랜**(STARTER · GROW, 무료 플랜은 고정비 0 엔)이다. 크리에이터가 많이 팔수록 MOSH 도 번다.\n\n기술 글은 400 개 넘는 Lambda 로 자란 애플리케이션을 옮기는 일과, 제품들이 함께 쓰는 통지 기반에 모여 있다.",
@@ -102,7 +239,82 @@
       ],
       "features": [
         "lambda-lith-portability-steps"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mosh/lambda-before.webp",
+          "caption": "**전: API 액션마다 Lambda** — API Gateway 뒤에 Lambda 가 줄줄이 붙은 구조",
+          "source": {
+            "title": "400超のLambda構成アプリケーションにおける漸進的リアーキテクチャ",
+            "url": "https://zenn.dev/soartec_lab/articles/7f25c754fa3687",
+            "publisher": "MOSH",
+            "date": "2025-04-17",
+            "summary": "프로덕티비티 팀. **AWS Lambda 400 개 이상**의 애플리케이션 — API Gateway · Lambda 전제라 로컬 개발이 어렵고, 코드 · 배포 파이프라인 · 인프라가 serverless 로 묶여 배포가 불안정 · 느리고, 코드 증가로 콜드 스타트 지연, Lambda 수에 비례하는 감시 도구 비용. 목표는 ECS/EKS 컨테이너지만 한 번에 하면 장기 개발 동안 계획이 낡는다 → **이식성(ISO/IEC 25010)** 을 높이는 **점진적 리아키텍처**: ① Lambda 아티팩트를 zip → **Docker**(부수 효과로 콜드 스타트 개선) ② 유지보수가 멈춘 12,000 행 openapi.yaml 을 정리 · 구조화(FastAPI 컨트롤러 자동 생성 · 스키마 주도) ③ API 액션마다의 Lambda 를 하나로 묶는 **Lambda-lith**(AWS 가이드에선 안티패턴, Compute Blog 에선 설계 접근의 하나 — 장단점이 뚜렷하지만 ECS/EKS 이행의 한 걸음), 라우팅은 FastAPI 로 앱 계층에서(API Gateway 와의 밀결합 해소). 다음: 배포를 serverless 파이프라인에서 독립 · ECS/EKS 이행."
+          }
+        },
+        {
+          "src": "/reveng/img/mosh/lambda-zip-to-docker.webp",
+          "caption": "**첫걸음: zip → Docker 이미지** — serverless 배포는 두고 아티팩트만 ECR 이미지로 바꾼다",
+          "source": {
+            "title": "400超のLambda構成アプリケーションにおける漸進的リアーキテクチャ",
+            "url": "https://zenn.dev/soartec_lab/articles/7f25c754fa3687",
+            "publisher": "MOSH",
+            "date": "2025-04-17",
+            "summary": "프로덕티비티 팀. **AWS Lambda 400 개 이상**의 애플리케이션 — API Gateway · Lambda 전제라 로컬 개발이 어렵고, 코드 · 배포 파이프라인 · 인프라가 serverless 로 묶여 배포가 불안정 · 느리고, 코드 증가로 콜드 스타트 지연, Lambda 수에 비례하는 감시 도구 비용. 목표는 ECS/EKS 컨테이너지만 한 번에 하면 장기 개발 동안 계획이 낡는다 → **이식성(ISO/IEC 25010)** 을 높이는 **점진적 리아키텍처**: ① Lambda 아티팩트를 zip → **Docker**(부수 효과로 콜드 스타트 개선) ② 유지보수가 멈춘 12,000 행 openapi.yaml 을 정리 · 구조화(FastAPI 컨트롤러 자동 생성 · 스키마 주도) ③ API 액션마다의 Lambda 를 하나로 묶는 **Lambda-lith**(AWS 가이드에선 안티패턴, Compute Blog 에선 설계 접근의 하나 — 장단점이 뚜렷하지만 ECS/EKS 이행의 한 걸음), 라우팅은 FastAPI 로 앱 계층에서(API Gateway 와의 밀결합 해소). 다음: 배포를 serverless 파이프라인에서 독립 · ECS/EKS 이행."
+          }
+        },
+        {
+          "src": "/reveng/img/mosh/lambda-to-lambda-lith.webp",
+          "caption": "**Lambda-lith** — 여러 Lambda 를 FastAPI 라우팅 하나로 묶는다",
+          "source": {
+            "title": "400超のLambda構成アプリケーションにおける漸進的リアーキテクチャ",
+            "url": "https://zenn.dev/soartec_lab/articles/7f25c754fa3687",
+            "publisher": "MOSH",
+            "date": "2025-04-17",
+            "summary": "프로덕티비티 팀. **AWS Lambda 400 개 이상**의 애플리케이션 — API Gateway · Lambda 전제라 로컬 개발이 어렵고, 코드 · 배포 파이프라인 · 인프라가 serverless 로 묶여 배포가 불안정 · 느리고, 코드 증가로 콜드 스타트 지연, Lambda 수에 비례하는 감시 도구 비용. 목표는 ECS/EKS 컨테이너지만 한 번에 하면 장기 개발 동안 계획이 낡는다 → **이식성(ISO/IEC 25010)** 을 높이는 **점진적 리아키텍처**: ① Lambda 아티팩트를 zip → **Docker**(부수 효과로 콜드 스타트 개선) ② 유지보수가 멈춘 12,000 행 openapi.yaml 을 정리 · 구조화(FastAPI 컨트롤러 자동 생성 · 스키마 주도) ③ API 액션마다의 Lambda 를 하나로 묶는 **Lambda-lith**(AWS 가이드에선 안티패턴, Compute Blog 에선 설계 접근의 하나 — 장단점이 뚜렷하지만 ECS/EKS 이행의 한 걸음), 라우팅은 FastAPI 로 앱 계층에서(API Gateway 와의 밀결합 해소). 다음: 배포를 serverless 파이프라인에서 독립 · ECS/EKS 이행."
+          }
+        },
+        {
+          "src": "/reveng/img/mosh/lambda-to-fargate.webp",
+          "caption": "**목표: 컨테이너** — 같은 FastAPI 앱을 ALB 뒤 Fargate 에서 돌린다",
+          "source": {
+            "title": "400超のLambda構成アプリケーションにおける漸進的リアーキテクチャ",
+            "url": "https://zenn.dev/soartec_lab/articles/7f25c754fa3687",
+            "publisher": "MOSH",
+            "date": "2025-04-17",
+            "summary": "프로덕티비티 팀. **AWS Lambda 400 개 이상**의 애플리케이션 — API Gateway · Lambda 전제라 로컬 개발이 어렵고, 코드 · 배포 파이프라인 · 인프라가 serverless 로 묶여 배포가 불안정 · 느리고, 코드 증가로 콜드 스타트 지연, Lambda 수에 비례하는 감시 도구 비용. 목표는 ECS/EKS 컨테이너지만 한 번에 하면 장기 개발 동안 계획이 낡는다 → **이식성(ISO/IEC 25010)** 을 높이는 **점진적 리아키텍처**: ① Lambda 아티팩트를 zip → **Docker**(부수 효과로 콜드 스타트 개선) ② 유지보수가 멈춘 12,000 행 openapi.yaml 을 정리 · 구조화(FastAPI 컨트롤러 자동 생성 · 스키마 주도) ③ API 액션마다의 Lambda 를 하나로 묶는 **Lambda-lith**(AWS 가이드에선 안티패턴, Compute Blog 에선 설계 접근의 하나 — 장단점이 뚜렷하지만 ECS/EKS 이행의 한 걸음), 라우팅은 FastAPI 로 앱 계층에서(API Gateway 와의 밀결합 해소). 다음: 배포를 serverless 파이프라인에서 독립 · ECS/EKS 이행."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Lambda 배포 아티팩트를 Docker 이미지로 바꿔 ECR 에 올리기",
+          "흩어진 OpenAPI 명세를 paths · schemas 로 나누기",
+          "명세에서 FastAPI 라우터를 생성하고 Lambda 하나(Mangum)로 묶기",
+          "같은 이미지를 로컬 · ECS Fargate 에서 띄우기",
+          "트래픽을 조금씩 컨테이너 쪽으로 옮기기"
+        ],
+        "needs": [
+          "Python",
+          "FastAPI",
+          "Mangum",
+          "Docker",
+          "AWS ECR · ECS Fargate",
+          "GitHub Actions"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'Lambda → 컨테이너 · ECS 이전기', 'Lambda 한계 컨테이너 전환' 으로 찾았지만 Lambda 수백 개를 한 이미지(FastAPI + Mangum)로 묶어 옮긴 국내 공개 사례는 없었다(AWS 서비스 소개 · 개인 블로그만).",
+          "examples": []
+        },
+        "decide": [
+          "Lambda-lith 에서 콜드 스타트를 얼마나 받아들일지",
+          "어느 API 부터 컨테이너로 옮길지",
+          "serverless framework 를 언제 걷어낼지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다",
@@ -126,7 +338,62 @@
       ],
       "features": [
         "hikyaku-saga-idempotent-notify"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mosh/hikyaku-architecture.webp",
+          "caption": "**飛脚 전체 구조** — API → S3 · EventBridge → Step Functions → 메일 · LINE, 상태는 DynamoDB",
+          "source": {
+            "title": "AWS StepFunctions + DynamoDB で構築する堅牢かつ高可用性で拡張性のある通知基盤",
+            "url": "https://zenn.dev/doriven/articles/8d47769ebc548f",
+            "publisher": "MOSH",
+            "date": "2025-12-24",
+            "summary": "프로덕티비티(플랫폼 엔지니어링) 팀의 사내 제품용 통지 기반 **'飛脚(Hikyaku)'**. MOSH 는 여러 제품을 조합해 새 가치를 만드는 **컴파운드 전략** — 통지 기반은 핵심 공통 서비스. 사용자 관점: 게스트에게 통지가 바르게 닿는 건 당연 품질(크리에이터와 게스트를 잇는 플랫폼). 사업 관점: 결제 · 게스트 관리 같은 기반과 조합. 제품 관점: 고객 관리의 크리에이터 → 게스트 통지, 회원 사이트의 스텝 메일, 결제 정보 통지. **Step Functions 의 Saga 오케스트레이션**으로 통지 워크플로 — 통지 종류 확장 · 사전 · 사후 처리 추가가 쉽다. 부분 장애로 도중 종료되면 **Redrive** 로 재실행하지만 중복 실행 우려 → **DynamoDB 조건부 쓰기**로 멱등성. ECS Fargate 실행, 큰 메시지 페이로드는 S3, S3 이벤트로 EventBridge → Step Functions, 채널 SES(메일) 등. 채널은 SES(메일) · LINE Messaging API, 개발은 TypeScript · Hono · OpenAPI + Orval + Zod. Step Functions 를 고른 이유: 처리 가시성 · **Redrive**(실행 시점의 정의로 재실행 — 정의 자체의 버그면 같은 파라미터로 새로 실행해야) · Saga 확장성. 3 층: API(메시지 단위로 수신자를 배열로 한 번에 — 1,000 명이면 1 요청, S3 저장 후 EventBridge 로 기동, notificationId 반환) → ETL(Fargate, 채널별 JSONL, notificationMessageId 는 배열 인덱스 %07d 로 결정적) → 통지(Map State Express 병렬). Express 는 at-least-once 라 중복 가능 → DynamoDB 조건부 쓰기(없음 · FAILED · IN_PROGRESS 3 분 경과일 때만 IN_PROGRESS 기록, 끝나면 DONE/FAILED). RDB · EFS · Redis · S3 도 검토 — 강한 일관성 · 한 자릿수 ms · 온디맨드 · TTL(60 일, Redrive 14 일 고려)로 DynamoDB."
+          }
+        },
+        {
+          "src": "/reveng/img/mosh/hikyaku-step-functions.webp",
+          "caption": "**Step Functions 흐름(일부)** — 메일 · LINE 을 병렬 Map 으로 보내고 단계마다 기록",
+          "source": {
+            "title": "AWS StepFunctions + DynamoDB で構築する堅牢かつ高可用性で拡張性のある通知基盤",
+            "url": "https://zenn.dev/doriven/articles/8d47769ebc548f",
+            "publisher": "MOSH",
+            "date": "2025-12-24",
+            "summary": "프로덕티비티(플랫폼 엔지니어링) 팀의 사내 제품용 통지 기반 **'飛脚(Hikyaku)'**. MOSH 는 여러 제품을 조합해 새 가치를 만드는 **컴파운드 전략** — 통지 기반은 핵심 공통 서비스. 사용자 관점: 게스트에게 통지가 바르게 닿는 건 당연 품질(크리에이터와 게스트를 잇는 플랫폼). 사업 관점: 결제 · 게스트 관리 같은 기반과 조합. 제품 관점: 고객 관리의 크리에이터 → 게스트 통지, 회원 사이트의 스텝 메일, 결제 정보 통지. **Step Functions 의 Saga 오케스트레이션**으로 통지 워크플로 — 통지 종류 확장 · 사전 · 사후 처리 추가가 쉽다. 부분 장애로 도중 종료되면 **Redrive** 로 재실행하지만 중복 실행 우려 → **DynamoDB 조건부 쓰기**로 멱등성. ECS Fargate 실행, 큰 메시지 페이로드는 S3, S3 이벤트로 EventBridge → Step Functions, 채널 SES(메일) 등. 채널은 SES(메일) · LINE Messaging API, 개발은 TypeScript · Hono · OpenAPI + Orval + Zod. Step Functions 를 고른 이유: 처리 가시성 · **Redrive**(실행 시점의 정의로 재실행 — 정의 자체의 버그면 같은 파라미터로 새로 실행해야) · Saga 확장성. 3 층: API(메시지 단위로 수신자를 배열로 한 번에 — 1,000 명이면 1 요청, S3 저장 후 EventBridge 로 기동, notificationId 반환) → ETL(Fargate, 채널별 JSONL, notificationMessageId 는 배열 인덱스 %07d 로 결정적) → 통지(Map State Express 병렬). Express 는 at-least-once 라 중복 가능 → DynamoDB 조건부 쓰기(없음 · FAILED · IN_PROGRESS 3 분 경과일 때만 IN_PROGRESS 기록, 끝나면 DONE/FAILED). RDB · EFS · Redis · S3 도 검토 — 강한 일관성 · 한 자릿수 ms · 온디맨드 · TTL(60 일, Redrive 14 일 고려)로 DynamoDB."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "메시지 + 수신자 배열을 받는 통지 API",
+          "페이로드를 S3 에 두고 Step Functions 실행 시작",
+          "수신자마다 Map 으로 메일 · LINE 발송",
+          "DynamoDB 조건부 쓰기(notificationId + 수신자)로 중복 차단",
+          "실패하면 Redrive 로 다시 돌리기"
+        ],
+        "needs": [
+          "AWS Step Functions",
+          "DynamoDB",
+          "S3",
+          "EventBridge",
+          "Amazon SES",
+          "LINE Messaging API(한국이면 카카오 알림톡)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "아이엠시티 '통합메시징 발송시스템' 같은 대량 메시지 발송 제품은 있지만, 수신자 단위 조건부 쓰기로 중복 발송을 막고 Redrive 로 다시 보내는 설계를 공개한 국내 사례는 못 찾았다.",
+          "examples": [
+            "아이엠시티"
+          ]
+        },
+        "decide": [
+          "멱등 키를 무엇으로 할지",
+          "발송 실패를 몇 번까지 재시도할지",
+          "통지 종류별 템플릿 관리"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -934,6 +1201,93 @@
       "publisher": "MOSH",
       "date": "2025-03-07",
       "summary": "발표 슬라이드. 기존: Cognito 인증 + API Gateway 인가, **엔드포인트마다 Lambda**, serverless(CloudFormation)로 관리 — 스택당 리소스 상한 500 이라 API Gateway + Lambda 를 스택 분할. 파이프라인 하나가 파이썬 코드를 zip 해 다른 AWS 리소스와 함께 배포(인프라와 앱 동시 릴리스 강제). 새 확인 환경을 만들면 Lambda 가 또 같은 수만큼. 그 사이 앱은 400 개로 자라 **사건 ①** 전 Lambda 가 공유하는 zip 아티팩트가 상한(압축 후 50MB)에 닿아 배포 불가 **사건 ②** 다음 달 CloudFormation 리소스 상한으로 배포 불가. 단계 ① Docker 이미지(상한 10GB) · ECR — 배포 재개, 빌드가 파이프라인에서 독립, 콜드 스타트 기동 시간 20% 감 ② 12,000 행 OpenAPI 를 paths · schemas 로 구조화 — FastAPI 컨트롤러 자동 생성 ③ Lambda-lith — API Gateway 라우팅을 한 Lambda 로, FastAPI 가 라우팅, CloudFormation 리소스 수 감소로 배포 재개 · API Gateway 분할 불필요, 로컬에서 FastAPI 로 개발, 상시 기동으로 콜드 스타트 빈도 · 평균 지연 · Lambda 비용 · 감시 비용 감소. 다음 ④ ECS/EKS(API Gateway → ELB, 컨테이너에서 Cognito 인가 — Cognito 도 벗어나고 싶다) ⑤ 리소스 서버의 하나로(올인원 제품에 경계 지은 리소스 서버가 늘어날 것)."
+    },
+    {
+      "title": "MOSH — サービス販売プラットフォーム",
+      "url": "https://mosh.jp/",
+      "publisher": "MOSH",
+      "summary": "온라인 강좌·레슨·코칭을 파는 AI 탑재 서비스 판매 플랫폼이라고 소개한다. AI Studio(베타)에 채팅으로 말을 걸면 서비스 내용과 가격 상담, 상품 만들기, 판매 페이지 구성과 문장 쓰기를 AI 와 함께 할 수 있고 모든 플랜에서 쓴다. 월액 FREE 0엔·STARTER 1,380엔·GROW 2,980엔부터·PROFESSIONAL 14,980엔, 판매 수수료는 Stripe 카드 결제 기준 6.5% + 99엔/건이다."
+    },
+    {
+      "title": "AIを活用した動画要約機能の導入",
+      "url": "https://zenn.dev/moshjp/articles/f8219f1bb68a34",
+      "publisher": "MOSH (Zenn)",
+      "date": "2024-12-07",
+      "summary": "2024년에 낸 동영상 요약 기능. 영상을 S3 에 올리면 MediaConvert 로 음성을 뽑고, OpenAI Whisper 로 받아쓴 뒤 Dify 를 거쳐 OpenAI 등의 LLM 으로 요약해 저장 · 통지한다. 이벤트 구동 서버리스(Lambda) 구성."
+    },
+    {
+      "title": "AIでInstagramリールを分析・シナリオを生成する技術的挑戦",
+      "url": "https://zenn.dev/moshjp/articles/6dae9576f69543",
+      "publisher": "MOSH (Zenn)",
+      "date": "2025-06-30",
+      "summary": "짧게 베타로 냈다가 닫은 인스타그램 릴 분석 · 시나리오 생성 기능. 키프레임을 뽑아 Gemini 멀티모달 API 로 분석 대본을 만들고(Dify 에 영상 업로드가 불안정해 직접 호출로 바꿈), 대본을 새 주제의 시나리오로 다시 쓴다. AiClient 가 OpenAI · Dify · Gemini 서비스를 용도별로 골라 쓴다."
+    }
+  ],
+  "signature": {
+    "name": "다시 보내되 두 번은 안 보내는 통지 기반 '飛脚'",
+    "what": "예약 확인 · 결제 정보 · 스텝 메일처럼 크리에이터가 게스트에게 보내는 통지를 제품마다 만들지 않고 한 기반에 모았다. Step Functions Saga 로 단계를 나누고, 부분 장애 뒤 Redrive 로 다시 돌려도 DynamoDB 조건부 쓰기로 같은 통지가 두 번 나가지 않게 한다. 결제 · 예약이 끝까지 닿아야 수수료가 남으므로 돈에 가장 가까운 기반이다.",
+    "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다",
+    "proof": [
+      {
+        "text": "부분 장애 뒤 재실행해도 **같은 통지가 두 번 나가지 않게** 만들었다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AWS StepFunctions + DynamoDB で構築する堅牢かつ高可用性で拡張性のある通知基盤",
+            "url": "https://zenn.dev/doriven/articles/8d47769ebc548f",
+            "publisher": "MOSH",
+            "date": "2025-12-24",
+            "summary": "프로덕티비티(플랫폼 엔지니어링) 팀의 사내 제품용 통지 기반 **'飛脚(Hikyaku)'**. MOSH 는 여러 제품을 조합해 새 가치를 만드는 **컴파운드 전략** — 통지 기반은 핵심 공통 서비스. 사용자 관점: 게스트에게 통지가 바르게 닿는 건 당연 품질(크리에이터와 게스트를 잇는 플랫폼). 사업 관점: 결제 · 게스트 관리 같은 기반과 조합. 제품 관점: 고객 관리의 크리에이터 → 게스트 통지, 회원 사이트의 스텝 메일, 결제 정보 통지. **Step Functions 의 Saga 오케스트레이션**으로 통지 워크플로 — 통지 종류 확장 · 사전 · 사후 처리 추가가 쉽다. 부분 장애로 도중 종료되면 **Redrive** 로 재실행하지만 중복 실행 우려 → **DynamoDB 조건부 쓰기**로 멱등성. ECS Fargate 실행, 큰 메시지 페이로드는 S3, S3 이벤트로 EventBridge → Step Functions, 채널 SES(메일) 등. 채널은 SES(메일) · LINE Messaging API, 개발은 TypeScript · Hono · OpenAPI + Orval + Zod. Step Functions 를 고른 이유: 처리 가시성 · **Redrive**(실행 시점의 정의로 재실행 — 정의 자체의 버그면 같은 파라미터로 새로 실행해야) · Saga 확장성. 3 층: API(메시지 단위로 수신자를 배열로 한 번에 — 1,000 명이면 1 요청, S3 저장 후 EventBridge 로 기동, notificationId 반환) → ETL(Fargate, 채널별 JSONL, notificationMessageId 는 배열 인덱스 %07d 로 결정적) → 통지(Map State Express 병렬). Express 는 at-least-once 라 중복 가능 → DynamoDB 조건부 쓰기(없음 · FAILED · IN_PROGRESS 3 분 경과일 때만 IN_PROGRESS 기록, 끝나면 DONE/FAILED). RDB · EFS · Redis · S3 도 검토 — 강한 일관성 · 한 자릿수 ms · 온디맨드 · TTL(60 일, Redrive 14 일 고려)로 DynamoDB."
+          }
+        ]
+      },
+      {
+        "text": "통지 누락 · 중복이 **얼마나** 줄었는지, 매출 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "수신자 배열을 한 번에 받는 통지 API",
+        "detail": "클라이언트가 개별 재시도를 안 한다 (OpenAPI · Orval)",
+        "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다"
+      },
+      {
+        "name": "큰 페이로드는 S3, 기동은 EventBridge",
+        "detail": "워크플로 밖에 데이터를 두고 notificationId 로 추적",
+        "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다"
+      },
+      {
+        "name": "Step Functions Saga + Redrive",
+        "detail": "실패한 단계부터 다시 돌린다",
+        "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다"
+      },
+      {
+        "name": "DynamoDB 조건부 쓰기로 멱등",
+        "detail": "이미 보낸 통지는 다시 쓰지 못하게 막는다",
+        "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다"
+      }
+    ],
+    "point": "**재시도는 쉽게, 중복은 불가능하게** — 둘을 같이 잡은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "Lambda 400 개에 묶인 앱을, 멈추지 않고 어디서든 도는 형태로 옮긴다",
+      "problem": "400개 넘는 Lambda 에 묶여 배포가 불안정 · 느리고 감시 비용이 Lambda 수에 비례한다",
+      "solution": "Docker 화 · OpenAPI 정리 · Lambda-lith 로 한 걸음씩 컨테이너로",
+      "change": "배포 안정성 회복 · 어디서든 도는 앱 (회사 글)",
+      "revenue": "운영 비용 ↓ · 기능 출시 ↑ → 월액 플랜 유지",
+      "stream": "월액 플랜(STARTER · GROW)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "크리에이터가 게스트에게 보내는 통지를, 한 번도 빠뜨리지도 두 번 보내지도 않는다",
+      "problem": "제품마다 통지를 만들어 품질이 갈리고, 재시도하면 두 번 간다",
+      "solution": "공통 통지 기반 '飛脚' (Saga · Redrive · 조건부 쓰기)",
+      "change": "누락 · 중복 없는 통지",
+      "revenue": "예약 · 결제 완료 ↑",
+      "stream": "결제 수수료",
+      "confidence": "inferred"
     }
   ]
 }

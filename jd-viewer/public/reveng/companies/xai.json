@@ -1,0 +1,2520 @@
+{
+  "slug": "xai",
+  "name": "엑스에이아이",
+  "name_en": "xAI",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "x.ai",
+  "one_liner": "자체 데이터센터 Colossus 에서 강화학습을 사전학습 규모로 돌려 Grok 을 만들고 — 검색 · 코드 실행 도구까지 서버에서 돌려 토큰과 호출 수로 받는다",
+  "business_model": "Grok API 의 토큰 · 도구 호출 요금과, Grok · Grok Build · X 를 묶은 구독(The X Subscription), 그리고 기업 · 정부 계약으로 번다. 2026-02 에 SpaceX 가 xAI 를 인수해 지금 공식 이름은 SpaceX Super Intelligence(SpaceXSI)이고, 문서 주소는 여전히 docs.x.ai 다. 앞서 본 OpenAI · 앤트로픽처럼 모델을 직접 학습하는 연구소지만, 학습 클러스터를 남의 클라우드가 아니라 자기 손으로 지었다는 점과 X 의 게시물 데이터를 검색 도구로 판다는 점이 다르다.\n\n제품은 넷이다. 대화형 Grok, 클라우드 컴퓨터 위에서 일하는 에이전트 Grok Bot, 코딩 에이전트 Grok Build, 전화 음성 에이전트 Grok Voice. Grok Build 문서는 내려받기를 cursor.com 으로 보내고 옛 Cursor 요금제를 그대로 받는다고 적고 있어, Cursor 와 한 제품으로 합쳐진 것으로 보인다(회사가 관계를 설명한 글은 이번에 찾지 못했다).\n\n**요금** — API 는 grok-4.7 이 100만 토큰당 입력 $2 · 캐시 입력 $0.50 · 출력 $6 이고, 프롬프트가 20만 토큰에 닿으면 요청 전체가 $4 · $1 · $12 다. grok-4.3 · 4.20 계열은 $1.25 · $0.20 · $2.50. 서버 도구는 웹 검색 · 코드 실행 1천 회당 $5, X 검색은 게시물 1천 개당 $5 · 프로필 1천 개당 $10, 컬렉션 검색 1천 회당 $2.50. Batch 는 20% 할인, Priority 는 2 배, 미국 리전은 1.1 배. 이미지는 장당 $0.02~0.04, 영상은 초당 $0.02~0.08, 음성 대화는 분당 $0.08. 구독은 Free $0 · Plus $8 · Premium $30 · Super $100 · Ultra $200(월), 팀은 좌석당 $30 · $100 · $200 이다.",
+  "products": [
+    "Grok(웹 · X · 앱)",
+    "Grok API",
+    "Grok Build(코딩 에이전트)",
+    "Grok Bot",
+    "Grok Voice · Imagine API"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Grok API 사용량",
+      "how": "토큰 단가(grok-4.7 입력 $2 · 캐시 $0.50 · 출력 $6 / 100만 토큰) + 서버 도구 호출(웹 검색 1천 회 $5, X 검색 게시물 1천 개 $5) + 이미지 · 영상 · 음성 단가. Batch 20% 할인, Priority 2 배.",
+      "amount": "입력 $2 · 출력 $6 / 100만 토큰",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pricing",
+          "url": "https://docs.x.ai/developers/pricing",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+        },
+        {
+          "title": "Models",
+          "url": "https://docs.x.ai/docs/models",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+        }
+      ]
+    },
+    {
+      "name": "The X Subscription(Grok · Grok Build · X)",
+      "how": "Free $0, Plus $8, Premium $30, Super $100, Ultra $200(월). 포함 사용량은 Plus 의 4 · 15 · 50 배, 초과분은 추가 크레딧. 팀 좌석 $30 · $100 · $200.",
+      "amount": "월 $8~$200",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The X Subscription — Pricing",
+          "url": "https://docs.x.ai/x-subscription/pricing",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok · Grok Build · X 를 묶은 구독 — Free $0, Plus $8, Premium $30, Super $100, Ultra $200(월). 연간은 $80 · $300 · $1,000 · $2,000. 팀은 Premium · Super · Ultra 좌석당 $30 · $100 · $200. 포함 사용량은 Plus 대비 4 · 15 · 50 배."
+        }
+      ]
+    },
+    {
+      "name": "기업 · 정부 계약",
+      "how": "전용 온보딩 · 맞춤 한도 · 월 청구서 · SSO · 데이터 위치 선택을 영업으로 판다. 금액은 공개하지 않았다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "SpaceX Super Intelligence",
+          "url": "https://spacexsi.com/",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "",
+          "summary": "제품 넷(Grok · Grok Bot · Grok Build · Grok Voice), 셀프서브 API(사용량 과금 · 자동 상향 한도)와 기업 영업(전용 온보딩 · 월 청구서 · SSO · 데이터 위치 선택)."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델을 만드는 쪽과 파는 쪽",
+    "question": "Colossus 에서 나온 모델이 어떤 길로 돈이 되나?",
+    "code": "flowchart LR\n  COL[\"<b>Colossus</b><br/>• 사전학습<br/>• 대규모 RL\"]:::list --> GATE[\"<b>조용한 배포</b><br/>• 블라인드 비교<br/>• 안전 평가\"]:::list\n  GATE --> API[\"<b>Grok API</b>\"]:::accent\n  API --> TOOLS[\"<b>서버 도구</b><br/>• 웹 · X 검색<br/>• 코드 실행\"]:::list\n  API --> MA[\"<b>멀티 에이전트</b>\"]\n  GATE --> APP[\"<b>Grok · Build · Bot</b><br/>• X Subscription\"]:::list\n  API --> PART[\"<b>Cursor · Copilot · 클라우드</b>\"]:::quiet"
+  },
+  "signature": {
+    "name": "서버에서 도는 검색 에이전트 — 도구 사용을 학습한 모델 + 호출 수 과금",
+    "what": "Grok 은 도구를 언제 부를지 강화학습으로 배웠고, 회사는 그 도구(웹 · X 검색, 코드 실행, 문서 검색)를 자기 서버에서 돌린다. 개발자는 검색 키나 샌드박스 없이 한 요청으로 검색 에이전트를 얻고, 회사는 토큰과 호출 수를 따로 받는다. X 게시물이라는 남이 못 주는 데이터가 이 도구의 값을 받친다.",
+    "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트",
+    "proof": [
+      {
+        "text": "Agent Tools API 는 회사 인프라에서 돌아 개발자가 API 키 · 요청 한도 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다고 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grok 4.1 Fast and Agent Tools API",
+            "url": "https://spacexsi.com/news/grok-4-1-fast",
+            "publisher": "xAI",
+            "date": "2025-11-19",
+            "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+          }
+        ]
+      },
+      {
+        "text": "도구 호출 요금 — 웹 검색 1천 회 $5, X 검색 게시물 1천 개 $5",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing",
+            "url": "https://docs.x.ai/developers/pricing",
+            "publisher": "xAI Docs",
+            "date": "",
+            "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+          }
+        ]
+      },
+      {
+        "text": "도구 요금이 매출에서 차지하는 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "도구 사용 강화학습",
+        "detail": "Grok 4 · 4.1 Fast 를 수십 분야 시뮬레이션 환경에서",
+        "domain": "모델을 만들고 내보내는 법 — Colossus 위의 강화학습과 조용한 배포"
+      },
+      {
+        "name": "서버 쪽 도구 루프",
+        "detail": "한 요청 안에서 병렬 · 반복 호출, 인용 자동",
+        "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트"
+      },
+      {
+        "name": "이중 계량",
+        "detail": "토큰 + 도구별 호출 수, 응답마다 비용 필드",
+        "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트"
+      },
+      {
+        "name": "프롬프트 캐시 · 압축",
+        "detail": "긴 루프의 입력값을 낮춘다",
+        "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트"
+      }
+    ],
+    "point": "= 도구를 잘 쓰는 모델을 학습하고, 그 도구는 내 서버에서 돌려 따로 받는다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트",
+      "problem": "검색 에이전트를 만들려면 고객이 검색 키 · 샌드박스 · RAG 파이프라인을 직접 운영해야 한다",
+      "solution": "서버 내장 도구 + 멀티 에이전트 모델",
+      "change": "한 요청으로 검색 · 실행까지 끝나 붙이기 쉬워졌다",
+      "revenue": "토큰에 더해 도구 호출 요금",
+      "stream": "Grok API 사용량",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Grok 4.1 Fast and Agent Tools API",
+          "url": "https://spacexsi.com/news/grok-4-1-fast",
+          "publisher": "xAI",
+          "date": "2025-11-19",
+          "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+        },
+        {
+          "title": "Pricing",
+          "url": "https://docs.x.ai/developers/pricing",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+        }
+      ]
+    },
+    {
+      "domain": "모델을 만들고 내보내는 법 — Colossus 위의 강화학습과 조용한 배포",
+      "problem": "코딩 · 에이전트 시험에서 앞서지 못하면 코딩 도구 · 클라우드에 모델이 실리지 않는다",
+      "solution": "자체 클러스터에서 RL 규모 확대 + 실제 트래픽 비교로 출시",
+      "change": "Cursor · Copilot · Bedrock 등 유통 채널과 구독 제품에 새 모델을 빠르게 올린다",
+      "revenue": "구독 포함 사용량 · API 토큰",
+      "stream": "The X Subscription(Grok · Grok Build · X)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing Grok 4.5",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-07-16",
+          "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+        },
+        {
+          "title": "News",
+          "url": "https://spacexsi.com/news",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "",
+          "summary": "출시 · 회사 소식 목록 — Grok 4.6 을 GitHub Copilot · Amazon Bedrock · Gemini Enterprise · Microsoft Foundry 에 차례로 공개, 2026-05 Anthropic 과 연산 제휴, 2026-02 SpaceX 합류."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트",
+      "why": "서버 도구와 멀티 에이전트는 둘 다 '에이전트 루프를 고객이 아니라 회사 서버가 돈다'는 같은 결정에서 나왔고, 같은 도구 요금표를 쓴다. 캐시 · 압축은 이 루프의 입력값을 줄이는 장치라 따로 떼지 않고 같은 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "서버 내장 도구(Agent Tools API)",
+          "solves": "고객이 검색 · 실행 인프라 없이 검색 에이전트를 얻는다",
+          "limits": "중간 과정을 고객이 통제하지 못하고, 모델이 몇 번 부를지 몰라 값이 흔들린다 — 응답마다 비용 필드로 사후에 보여 준다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Tools overview",
+              "url": "https://docs.x.ai/developers/tools/overview",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "내장 도구(웹 · X 검색, 코드 인터프리터, 이미지 생성, 컬렉션 검색)는 회사 서버에서 실행되고, 함수 호출은 고객이 실행한다. 요금은 토큰 + 도구 호출 수."
+            },
+            {
+              "title": "Release notes",
+              "url": "https://docs.x.ai/developers/release-notes",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+            }
+          ]
+        },
+        {
+          "tech": "접두어 프롬프트 캐시 + prompt_cache_key",
+          "solves": "긴 루프의 반복 입력을 4 분의 1 값으로",
+          "limits": "서버별 저장이라 보장되지 않는다 — 같은 키로 같은 서버에 보내 확률을 올린다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Prompt caching — How it works",
+              "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "메시지 배열 맨 앞부터 정확히 같은 부분을 캐시에서 내준다. 메모리 압박으로 지워지거나 다른 서버로 갈 수 있어 보장되지 않으며, prompt_cache_key 로 같은 서버에 보내라고 권한다."
+            },
+            {
+              "title": "Maximizing cache hits",
+              "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/maximizing-cache-hits",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "prompt_cache_key(또는 x-grok-conv-id 헤더)가 같은 키의 요청을 같은 서버로 보낸다 — 캐시가 서버별로 저장되기 때문."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "server-side-tools",
+        "multi-agent-research"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/xai/grok-4-1-fast-cover.webp",
+          "caption": "**Grok 4.1 Fast 출시 글 표지** — 서버 도구 묶음 Agent Tools API 를 함께 내놓은 2025-11 발표",
+          "source": {
+            "title": "Grok 4.1 Fast and Agent Tools API",
+            "url": "https://spacexsi.com/news/grok-4-1-fast",
+            "publisher": "xAI",
+            "date": "2025-11-19",
+            "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+          }
+        },
+        {
+          "src": "/reveng/img/xai/grok-4-7-cover.webp",
+          "caption": "**Grok 4.7 출시 글 표지** — 지금 API 의 기본 모델. 같은 가격에 두 배 빠른 변형은 두 배 값",
+          "source": {
+            "title": "Introducing Grok 4.7",
+            "url": "https://spacexsi.com/news/grok-4-7",
+            "publisher": "SpaceX Super Intelligence",
+            "date": "2026-09-21",
+            "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAI 호환 Responses 형식으로 엔드포인트 하나를 연다",
+          "내장 도구 둘(웹 검색 API 래퍼 · Docker 샌드박스 Python)을 서버에서 실행하는 루프를 짠다",
+          "도구 결과를 덧붙여 반복하고 최종 답에 URL 인용을 붙인다",
+          "usage 에 토큰 · 도구 호출 수 · 비용을 같이 싣는다",
+          "멀티 에이전트는 빼고, 필요하면 같은 질문을 N 번 병렬로 돌려 리더 호출로 합치는 것부터"
+        ],
+        "needs": [
+          "검색 API(자체 색인이 없으면 외부)",
+          "Docker 또는 gVisor 샌드박스",
+          "오픈 가중치 LLM 서빙(vLLM · SGLang 의 접두어 캐시)",
+          "요금 계량 테이블"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 LLM API(네이버 HyperCLOVA X, 업스테이지 Solar 등)도 있지만, 서버 쪽 검색 · 코드 실행 도구를 호출 수로 따로 받는 공개 요금표는 이번에 확인하지 않았다.",
+          "examples": [
+            "네이버 HyperCLOVA X",
+            "업스테이지 Solar"
+          ]
+        },
+        "decide": [
+          "도구별 단가와 한 요청의 최대 호출 수",
+          "캐시 적중을 위한 라우팅 키 규칙",
+          "인용을 어디까지 보장할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "모델을 만들고 내보내는 법 — Colossus 위의 강화학습과 조용한 배포",
+      "why": "학습과 출시 관문은 조직으로는 다르겠지만 공개 글에서는 한 모델 출시 글 안에 학습 방법 · 블라인드 비교 · 안전장치가 같이 나온다. 앞 단계의 결과물이 곧 뒷 단계의 입력이라 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "자체 학습 클러스터 Colossus",
+          "solves": "임대 클라우드를 기다리지 않고 RL 계산을 늘린다",
+          "limits": "전력 · 건설 · 운영을 떠안는다 — 회사는 Megapack 으로 전력 흔들림을 잡았다고 적었다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Colossus",
+              "url": "https://spacexsi.com/colossus",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "",
+              "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+            }
+          ]
+        },
+        {
+          "tech": "검증 가능한 보상 + 모델 채점 RL",
+          "solves": "수학 · 코딩 밖으로 RL 을 넓힌다",
+          "limits": "채점 모델의 편향이 그대로 학습된다 — 모델 기반 검사로 궤적을 거른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grok 4",
+              "url": "https://x.ai/news/grok-4",
+              "publisher": "xAI",
+              "date": "2025-07-09",
+              "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+            },
+            {
+              "title": "Introducing Grok 4.6",
+              "url": "https://spacexsi.com/news/grok-4-6",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-08-12",
+              "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "rl-at-scale",
+        "silent-rollout"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/xai/colossus-aerial.webp",
+          "caption": "**Colossus 전경(멤피스)** — 착공 122 일 만에 첫 학습을 돌리고 92 일 더 걸려 20 만 GPU 로 키운 학습 클러스터",
+          "source": {
+            "title": "Colossus",
+            "url": "https://spacexsi.com/colossus",
+            "publisher": "SpaceX Super Intelligence",
+            "date": "",
+            "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+          }
+        },
+        {
+          "src": "/reveng/img/xai/grok-4-cover.webp",
+          "caption": "**Grok 4 출시 글 표지** — 강화학습을 사전학습 규모로 키웠다고 밝힌 2025-07 발표",
+          "source": {
+            "title": "Grok 4",
+            "url": "https://x.ai/news/grok-4",
+            "publisher": "xAI",
+            "date": "2025-07-09",
+            "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+          }
+        },
+        {
+          "src": "/reveng/img/xai/grok-4-5-cover.webp",
+          "caption": "**Grok 4.5 출시 글 표지** — 수십만 개 과제의 비동기 RL 과 Cursor 와의 공동 학습을 밝힌 2026-07 발표",
+          "source": {
+            "title": "Introducing Grok 4.5",
+            "url": "https://spacexsi.com/news/grok-4-5",
+            "publisher": "SpaceX Super Intelligence",
+            "date": "2026-07-16",
+            "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 가중치 기반 모델을 고른다(처음부터 사전학습은 뺀다)",
+          "테스트로 채점되는 코딩 과제 수백 개로 GRPO 류 RL 을 돌린다",
+          "후보 모델을 실제 사용자 트래픽 5% 에 섞어 블라인드 쌍비교",
+          "이기면 비율을 늘리고, 지면 멈추는 규칙을 코드로",
+          "별칭(stable · latest · 날짜)으로 이름을 옮긴다"
+        ],
+        "needs": [
+          "GPU 8 장 규모 학습 노드",
+          "TRL · verl 같은 RL 프레임워크",
+          "A/B 라우터",
+          "평가 로그 저장소"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에도 자체 모델을 학습하는 곳(LG AI연구원 EXAONE, 네이버, 업스테이지)이 있지만, 실제 트래픽 블라인드 비교를 출시 관문으로 공개한 사례는 이번에 찾지 않았다.",
+          "examples": [
+            "LG AI연구원 EXAONE",
+            "네이버 HyperCLOVA X"
+          ]
+        },
+        "decide": [
+          "몇 % 의 트래픽부터 섞을지",
+          "선호율 몇 % 를 이김으로 볼지",
+          "보상 모델을 무엇으로 쓸지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "server-side-tools",
+      "name": "서버 도구 — 검색 · 코드 실행을 모델 옆에서 돌리고 호출 수로 받는다",
+      "short": "서버 도구 루프",
+      "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "보통의 함수 호출은 모델이 '이 도구를 불러 달라'고 말하면 고객 코드가 실행하고 결과를 다시 보낸다. 검색 에이전트 하나를 만들려면 고객이 검색 API 키 · 요청 한도 · 샌드박스 · 검색 파이프라인을 직접 들고 있어야 한다. xAI 는 이 일을 서버로 가져와 한 요청 안에서 모델이 스스로 여러 번 검색하고 코드를 돌리게 했다. X 게시물 검색은 다른 회사가 줄 수 없는 데이터라, 이 도구 자체가 차별점이자 별도 요금 항목이 된다.",
+        "metrics": [
+          {
+            "label": "웹 검색 · 코드 실행",
+            "value": "1천 회당 $5",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "label": "X 검색",
+            "value": "게시물 1천 개당 $5, 프로필 1천 개당 $10",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "label": "컬렉션 검색(RAG)",
+            "value": "1천 회당 $2.50",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Agent Tools API 를 낼 때",
+          "thought": "모델이 언제 몇 번 도구를 부를지는 모델이 정한다. 그러면 요청 하나의 값이 질문의 어려움에 따라 달라진다. 토큰값만 받으면 검색 원가를 못 덮고, 정액으로 받으면 어려운 질문이 손해다 — 그래서 토큰과 호출 수를 따로 세는 이중 계량으로 간 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "X 검색 요금을 다시 정할 때",
+          "thought": "X 검색은 호출 한 번에 게시물 수십 개가 딸려 올 수 있다. 호출 수로 받으면 많이 가져오는 질문일수록 남는 게 줄어든다. 게시물 · 프로필 개수로 바꾼 것은 원가가 데이터량에 붙어 있다는 판단으로 읽힌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "내장 도구(built-in tool)",
+            "what": "web_search · x_search · code_execution · collections_search 처럼 회사 서버에서 실행되는 도구."
+          },
+          {
+            "name": "함수 호출(function calling)",
+            "what": "고객이 정의하고 고객 쪽에서 실행하는 도구. 모델은 호출 요청만 돌려준다."
+          },
+          {
+            "name": "인용(citation)",
+            "what": "도구로 모은 정보의 출처 URL. 응답에 자동으로 붙는다."
+          },
+          {
+            "name": "암호화된 추론(encrypted_content)",
+            "what": "추론 모델이 돌려주는 생각의 암호문. 다음 요청에 그대로 돌려보내야 이어진다."
+          }
+        ],
+        "invariants": [
+          "내장 도구 호출은 한 요청 안에서 끝난다 — 고객은 최종 답과 인용만 받는다.",
+          "도구 호출 요금은 토큰 요금과 별도로 쌓인다.",
+          "추론 내용은 평문으로 나가지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청에 tools 로 내장 도구를 켠다(web_search, x_search, code_execution 등)",
+            "why": "고객은 설정만 넘기고 실행은 서버가 맡는다."
+          },
+          {
+            "step": "모델이 질문을 보고 다음 행동을 정한다 — 도구 호출이냐 최종 답이냐",
+            "why": "몇 번 부를지는 모델이 정한다."
+          },
+          {
+            "step": "내장 도구는 서버가 실행하고, 함수 호출이면 호출 요청을 고객에게 돌려준다",
+            "why": "고객 시스템을 만지는 일만 고객 쪽에 남긴다."
+          },
+          {
+            "step": "결과를 문맥에 덧붙이고 충분할 때까지 되풀이, 여러 도구를 병렬로 부르기도 한다",
+            "why": "검색은 한 번에 끝나지 않는다."
+          },
+          {
+            "step": "최종 답과 인용 URL 을 스트림으로 돌려주고, usage 에 토큰 · 도구 호출 수 · cost_in_usd_ticks 를 싣는다",
+            "why": "한 요청의 값을 그 자리에서 보이게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "도구를 누가 실행하나?",
+            "chosen": "검색 · 코드 실행 · 문서 검색은 회사 서버에서",
+            "alternatives": [
+              "고객이 모든 도구를 함수 호출로 실행(대부분의 API 방식)"
+            ],
+            "tradeoff": "고객은 중간 과정을 직접 통제하지 못하고, 회사는 검색 인프라 · 샌드박스 원가를 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Tools overview",
+                "url": "https://docs.x.ai/developers/tools/overview",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "내장 도구(웹 · X 검색, 코드 인터프리터, 이미지 생성, 컬렉션 검색)는 회사 서버에서 실행되고, 함수 호출은 고객이 실행한다. 요금은 토큰 + 도구 호출 수."
+              },
+              {
+                "title": "Grok 4.1 Fast and Agent Tools API",
+                "url": "https://spacexsi.com/news/grok-4-1-fast",
+                "publisher": "xAI",
+                "date": "2025-11-19",
+                "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+              }
+            ]
+          },
+          {
+            "question": "모델이 도구를 잘 쓰게 하는 법은?",
+            "chosen": "도구 사용 자체를 강화학습으로 학습(Grok 4, 4.1 Fast 는 수십 분야 시뮬레이션 환경)",
+            "alternatives": [
+              "프롬프트로 도구 사용법을 가르치기"
+            ],
+            "tradeoff": "학습 환경을 회사가 계속 만들어야 하고, 학습에 없던 도구에는 같은 성능을 기대하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              },
+              {
+                "title": "Grok 4.1 Fast and Agent Tools API",
+                "url": "https://spacexsi.com/news/grok-4-1-fast",
+                "publisher": "xAI",
+                "date": "2025-11-19",
+                "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+              }
+            ]
+          },
+          {
+            "question": "도구 요금을 무엇으로 세나?",
+            "chosen": "토큰 + 도구별 호출 수(X 검색은 가져온 게시물 · 프로필 수)",
+            "alternatives": [
+              "토큰값에 녹이기, 요청당 정액"
+            ],
+            "tradeoff": "같은 질문도 모델이 몇 번 찾느냐에 따라 값이 달라져 고객이 미리 계산하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "이미지 · 영상 보기 도구는?",
+            "chosen": "호출료 없이 처리한 이미지 토큰만 받는다",
+            "alternatives": [
+              "호출 수로 받기"
+            ],
+            "tradeoff": "이미지가 큰 결과에서는 토큰이 불어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "추론 내용을 어떻게 넘기나?",
+            "chosen": "암호화한 추론을 기본으로 돌려주고, 다음 요청에 그대로 돌려보내게 한다",
+            "alternatives": [
+              "평문 사고 과정 공개, 서버에만 저장"
+            ],
+            "tradeoff": "고객은 모델이 왜 그렇게 했는지 읽을 수 없고, 암호문을 보관 · 전달하는 일이 고객 몫이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          },
+          {
+            "question": "긴 루프의 입력 비용은?",
+            "chosen": "앞부분이 같으면 자동 캐시(grok-4.7 캐시 입력 $0.50 대 $2.00), prompt_cache_key 로 같은 서버에 보내고, 길어지면 압축 API",
+            "alternatives": [
+              "매번 전체 재계산"
+            ],
+            "tradeoff": "캐시는 보장되지 않는다 — 서버가 바뀌거나 메모리에서 밀리면 다시 제값을 낸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt caching — How it works",
+                "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "메시지 배열 맨 앞부터 정확히 같은 부분을 캐시에서 내준다. 메모리 압박으로 지워지거나 다른 서버로 갈 수 있어 보장되지 않으며, prompt_cache_key 로 같은 서버에 보내라고 권한다."
+              },
+              {
+                "title": "Maximizing cache hits",
+                "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/maximizing-cache-hits",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "prompt_cache_key(또는 x-grok-conv-id 헤더)가 같은 키의 요청을 같은 서버로 보낸다 — 캐시가 서버별로 저장되기 때문."
+              },
+              {
+                "title": "Context compaction",
+                "url": "https://docs.x.ai/developers/advanced-api-usage/context-compaction",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "긴 대화를 불투명한 압축 항목 하나로 줄여 다음 요청 머리에 넣는다. 입력 비용 · 첫 토큰 지연이 줄고, 압축 내용은 회사 API 에 돌려보낼 때만 의미가 있다."
+              }
+            ]
+          },
+          {
+            "question": "긴 문맥 요금은?",
+            "chosen": "프롬프트가 20만 토큰에 닿으면 그 요청의 모든 토큰을 두 배 단가로",
+            "alternatives": [
+              "넘은 부분만 비싸게"
+            ],
+            "tradeoff": "199k 와 200k 의 값이 크게 갈려, 고객이 문맥을 잘라 맞추는 일을 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Responses API(OpenAI 호환)",
+            "role": "도구 · 추론 상태를 이어 가는 기본 엔드포인트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Prompt caching — How it works",
+                "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "메시지 배열 맨 앞부터 정확히 같은 부분을 캐시에서 내준다. 메모리 압박으로 지워지거나 다른 서버로 갈 수 있어 보장되지 않으며, prompt_cache_key 로 같은 서버에 보내라고 권한다."
+              }
+            ]
+          },
+          {
+            "tech": "서버 쪽 샌드박스(code_execution)",
+            "role": "Python 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "원격 MCP 도구",
+            "role": "고객이 만든 도구 서버 연결(토큰만 과금)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pricing",
+                "url": "https://docs.x.ai/developers/pricing",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "WebSocket 모드",
+            "role": "도구가 많은 에이전트의 왕복 지연 줄이기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Release notes",
+                "url": "https://docs.x.ai/developers/release-notes",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "multi-agent-research",
+          "via": "같은 내장 도구",
+          "contract": "멀티 에이전트 모델도 같은 서버 도구를 켜서 쓰고, 도구 요금도 같다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "rl-at-scale",
+          "via": "도구 사용 강화학습",
+          "contract": "서버 도구를 잘 부르는 능력은 학습 단계에서 만들어진다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 요청 안의 도구 루프",
+          "question": "고객은 무엇만 하고 서버는 무엇을 하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  C[\"<b>고객 요청</b><br/>• 질문<br/>• tools 설정\"]:::list --> M[\"<b>Grok 모델</b>\"]:::accent\n  M -->|\"도구 필요\"| T[\"<b>서버 도구</b><br/>• 웹 · X 검색<br/>• 코드 실행<br/>• 컬렉션 검색\"]:::list\n  T -->|\"결과 덧붙여 반복\"| M\n  M -->|\"함수 호출\"| F[\"<b>고객 함수</b>\"]:::quiet\n  F -->|\"결과 회신\"| M\n  M -->|\"충분함\"| A[\"<b>최종 답 + 인용</b><br/>• usage · 비용\"]:::list"
+        },
+        {
+          "title": "검색이 실패하거나 값이 커질 때",
+          "question": "정상 경로가 깨지면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>도구 호출</b>\"] --> Q{\"결과 쓸 만한가?\"}\n  Q -->|\"아니오\"| RE[\"<b>검색어 바꿔 재호출</b><br/>• 호출료 추가\"]:::list\n  RE -->|\"반복\"| R\n  Q -->|\"예\"| ANS[\"<b>답 작성</b>\"]\n  V[\"<b>사용 지침 위반</b>\"]:::accent --> FEE[\"<b>생성 전 차단</b><br/>• 요청당 $0.05\"]:::list\n  L[\"<b>프롬프트 20만 토큰 도달</b>\"] --> X2[\"<b>요청 전체 2 배 단가</b>\"]\n  X2 --> CP[\"<b>압축 API 로 줄이기</b>\"]:::quiet"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Tools overview",
+          "url": "https://docs.x.ai/developers/tools/overview",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "내장 도구(웹 · X 검색, 코드 인터프리터, 이미지 생성, 컬렉션 검색)는 회사 서버에서 실행되고, 함수 호출은 고객이 실행한다. 요금은 토큰 + 도구 호출 수."
+        },
+        {
+          "title": "Pricing",
+          "url": "https://docs.x.ai/developers/pricing",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+        },
+        {
+          "title": "Grok 4.1 Fast and Agent Tools API",
+          "url": "https://spacexsi.com/news/grok-4-1-fast",
+          "publisher": "xAI",
+          "date": "2025-11-19",
+          "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+        },
+        {
+          "title": "Prompt caching — How it works",
+          "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "메시지 배열 맨 앞부터 정확히 같은 부분을 캐시에서 내준다. 메모리 압박으로 지워지거나 다른 서버로 갈 수 있어 보장되지 않으며, prompt_cache_key 로 같은 서버에 보내라고 권한다."
+        },
+        {
+          "title": "Context compaction",
+          "url": "https://docs.x.ai/developers/advanced-api-usage/context-compaction",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "긴 대화를 불투명한 압축 항목 하나로 줄여 다음 요청 머리에 넣는다. 입력 비용 · 첫 토큰 지연이 줄고, 압축 내용은 회사 API 에 돌려보낼 때만 의미가 있다."
+        },
+        {
+          "title": "Models",
+          "url": "https://docs.x.ai/docs/models",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+        }
+      ]
+    },
+    {
+      "key": "multi-agent-research",
+      "name": "멀티 에이전트 — 4 명이냐 16 명이냐를 추론 강도로 고르게",
+      "short": "멀티 에이전트 조사",
+      "domain": "에이전트를 API 안에서 돌린다 — 서버 도구와 멀티 에이전트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Grok 4 Heavy 는 여러 가설을 동시에 따져 보는 병렬 테스트 시간 계산으로 어려운 시험에서 점수를 끌어올렸다. 이 방식을 API 로 팔려면 '몇 명이 생각하느냐'를 고객이 고를 수 있는 손잡이로 바꿔야 한다. 앞서 본 OpenAI 가 에이전트 하나를 모든 화면에 붙이는 쪽이었다면, xAI 는 한 질문에 에이전트 여럿을 붙이는 쪽을 상품으로 만들었다.",
+        "metrics": [
+          {
+            "label": "에이전트 수",
+            "value": "4 명(effort low · medium) 또는 16 명(high · xhigh)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "label": "grok-4.20-multi-agent 단가",
+            "value": "입력 $1.25 · 출력 $2.50(100만 토큰, 20만 미만)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          },
+          {
+            "label": "Grok 4 Heavy HLE(텍스트, 도구 사용)",
+            "value": "50.7%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Heavy 를 API 로 옮길 때",
+          "thought": "에이전트 수를 자유 정수로 열면 요청마다 비용 · 지연 폭이 너무 넓어진다. 두 단계로 묶어 기존 reasoning.effort 값에 얹으면 OpenAI 호환 SDK 를 그대로 쓸 수 있다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "하위 에이전트 출력을 어떻게 보여 줄지",
+          "thought": "하위 에이전트의 생각을 다 보여 주면 응답이 길어지고 학습 방식이 드러난다. 리더의 도구 호출과 최종 답만 평문으로 두는 것이 타협점으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "리더 에이전트",
+            "what": "토론을 정리해 최종 답을 내는 에이전트."
+          },
+          {
+            "name": "하위 에이전트",
+            "what": "검색 · 분석 · 종합을 나눠 맡는 에이전트. 상태는 암호화돼 돌아온다."
+          },
+          {
+            "name": "agent_count / reasoning.effort",
+            "what": "4 또는 16 을 고르는 손잡이."
+          }
+        ],
+        "invariants": [
+          "평문으로 나가는 것은 리더의 도구 호출과 최종 답뿐이다.",
+          "다음 턴에는 암호화된 상태를 그대로 돌려보내야 같은 문맥이 이어진다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "model=grok-4.20-multi-agent, 필요하면 web_search · x_search 를 켠다",
+            "why": "단일 모델과 같은 요청 모양."
+          },
+          {
+            "step": "effort 로 4 명 또는 16 명을 고른다",
+            "why": "깊이와 비용의 손잡이."
+          },
+          {
+            "step": "에이전트들이 각자 찾고 토론, 서버가 도구 루프를 돈다",
+            "why": "가설을 동시에 따진다."
+          },
+          {
+            "step": "리더가 정리해 답 · 인용을 돌려주고, 하위 상태는 암호문으로 싣는다",
+            "why": "출력은 짧게, 문맥은 유지."
+          },
+          {
+            "step": "다음 턴에 암호문을 그대로 넣는다",
+            "why": "토론의 기억을 잇는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "동시에 여러 가설을 어떻게 따지나?",
+            "chosen": "병렬 테스트 시간 계산 — 여러 에이전트가 함께 생각(Grok 4 Heavy)",
+            "alternatives": [
+              "한 모델이 더 길게 생각"
+            ],
+            "tradeoff": "에이전트 수만큼 토큰이 늘어 비용 · 지연이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              }
+            ]
+          },
+          {
+            "question": "에이전트 수를 어떻게 고르게 하나?",
+            "chosen": "4 · 16 두 단계를 기존 reasoning.effort 값에 대응",
+            "alternatives": [
+              "임의 정수 파라미터"
+            ],
+            "tradeoff": "중간 규모(예: 8 명)를 고를 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "question": "하위 에이전트 과정을 보여 주나?",
+            "chosen": "리더의 도구 호출 · 최종 답만 평문, 나머지는 암호화",
+            "alternatives": [
+              "전부 공개, 전부 숨김"
+            ],
+            "tradeoff": "고객은 하위 에이전트가 무엇을 근거로 삼았는지 검토할 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "question": "여러 턴의 문맥은 누가 들고 있나?",
+            "chosen": "고객이 암호문을 저장해 되돌려 보낸다",
+            "alternatives": [
+              "서버가 세션을 보관"
+            ],
+            "tradeoff": "고객 저장소가 커지고, 암호문을 빠뜨리면 문맥이 끊긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "question": "안정성 표시는?",
+            "chosen": "베타로 열고 인터페이스가 바뀔 수 있다고 명시",
+            "alternatives": [
+              "정식 출시까지 막아 두기"
+            ],
+            "tradeoff": "일찍 붙인 고객은 깨지는 변경을 감수해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "question": "단가는?",
+            "chosen": "단일 추론 모델(grok-4.20-0309-reasoning)과 같은 토큰 단가",
+            "alternatives": [
+              "멀티 에이전트 할증"
+            ],
+            "tradeoff": "에이전트 수에 따른 비용 차이는 토큰 수로만 드러나 미리 가늠하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "grok-4.20-multi-agent",
+            "role": "오케스트레이션 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "tech": "서버 내장 도구",
+            "role": "에이전트별 검색 · 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          },
+          {
+            "tech": "암호화된 추론 상태",
+            "role": "턴 간 문맥 운반",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi agent",
+                "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "server-side-tools",
+          "via": "내장 도구 루프",
+          "contract": "하위 에이전트도 같은 서버 도구를 부르고 같은 호출 요금을 낸다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "rl-at-scale",
+          "via": "병렬 테스트 시간 계산",
+          "contract": "Heavy 의 병렬 추론 연구가 이 상품의 바탕이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "리더와 하위 에이전트",
+          "question": "한 질문이 여러 에이전트로 어떻게 나뉘었다 합쳐지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질문 + effort</b>\"] --> N{\"4 명 / 16 명\"}\n  N --> A1[\"<b>에이전트 1</b>\"]\n  N --> A2[\"<b>에이전트 2</b>\"]\n  N --> A3[\"<b>에이전트 N</b>\"]\n  A1 & A2 & A3 <-->|\"토론\"| L[\"<b>리더 에이전트</b>\"]:::accent\n  L --> OUT[\"<b>평문 출력</b><br/>• 도구 호출<br/>• 최종 답\"]:::list\n  L --> ENC[\"<b>암호화 상태</b>\"]:::quiet"
+        },
+        {
+          "title": "턴 사이에서 문맥이 끊기는 경우",
+          "question": "암호문을 잃으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T1[\"<b>1 턴 응답</b>\"] --> S{\"암호문 저장했나?\"}\n  S -->|\"예\"| T2[\"<b>2 턴에 그대로 첨부</b>\"]\n  T2 --> OK[\"<b>토론 문맥 유지</b>\"]\n  S -->|\"아니오\"| LOST[\"<b>하위 에이전트 기억 없음</b>\"]:::accent\n  LOST --> RE[\"<b>처음부터 다시 조사</b><br/>• 토큰 다시 듦\"]:::list\n  B[\"<b>베타 인터페이스 변경</b>\"]:::quiet --> RE"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Multi agent",
+          "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+        },
+        {
+          "title": "Grok 4",
+          "url": "https://x.ai/news/grok-4",
+          "publisher": "xAI",
+          "date": "2025-07-09",
+          "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+        },
+        {
+          "title": "Models",
+          "url": "https://docs.x.ai/docs/models",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+        }
+      ]
+    },
+    {
+      "key": "rl-at-scale",
+      "name": "강화학습을 사전학습 규모로 — 검증할 수 있는 과제를 늘리는 싸움",
+      "short": "대규모 강화학습",
+      "domain": "모델을 만들고 내보내는 법 — Colossus 위의 강화학습과 조용한 배포",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "xAI 의 모델 출시 글은 매번 같은 줄기를 말한다. 사전학습을 키운 다음에는 강화학습(RL)에 쓰는 계산을 사전학습에 맞먹게 늘렸고, 그 계산을 받아낼 '정답을 기계가 채점할 수 있는 과제'를 계속 넓혔다. 그 결과가 코딩 · 에이전트 시험 점수이고, 점수는 Cursor · GitHub Copilot 같은 코딩 도구에 모델을 넣고 API 토큰을 파는 근거가 된다.",
+        "metrics": [
+          {
+            "label": "Grok 4 학습 계산 효율",
+            "value": "6 배 개선, 이전보다 한 자릿수 넘게 많은 계산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              }
+            ]
+          },
+          {
+            "label": "Grok 4.5 RL 과제",
+            "value": "수십만 개, 수만 장의 GB300",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          },
+          {
+            "label": "Colossus",
+            "value": "20 만 GPU(착공 214 일 만에 두 배로)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Colossus",
+                "url": "https://spacexsi.com/colossus",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "",
+                "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Grok 3 Reasoning 을 학습하다가",
+          "thought": "회사는 RL 쪽에서도 규모를 키우면 성능이 꾸준히 오르는 추세를 봤다고 적었다. 문제는 계산이 아니라 채점할 수 있는 데이터였다 — 수학 · 코딩만으로는 그만한 계산을 받아낼 과제가 모자랐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "몇 시간짜리 에이전트 과제로 넘어갈 때",
+          "thought": "롤아웃 하나가 몇 시간 걸리면 동기식 학습에서는 GPU 수만 장이 가장 느린 롤아웃을 기다린다. 학습과 롤아웃을 떼어 놓는 비동기 구조가 이 지점에서 필요해졌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "검증 가능한 과제",
+            "what": "자동으로 정답 여부를 가릴 수 있는 문제(테스트 통과, 수치 정답)."
+          },
+          {
+            "name": "모델 기반 채점",
+            "what": "정답이 하나가 아닌 과제를 다른 모델이 채점."
+          },
+          {
+            "name": "롤아웃",
+            "what": "모델이 환경 안에서 과제를 끝까지 풀어 본 한 번의 궤적."
+          },
+          {
+            "name": "SFT 궤적",
+            "what": "앞 세대 모델로 다시 만든 지도학습 예시(Grok 4.6)."
+          }
+        ],
+        "invariants": [
+          "모든 Grok 모델은 Colossus 에서 학습된다(회사 표현).",
+          "보상은 자동 검증 또는 모델 채점 중 하나로 매겨진다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "데이터 정제 — 중복 제거, 품질 점수, 분야별 선별",
+            "why": "토큰 양보다 신호 밀도."
+          },
+          {
+            "step": "사전학습(Grok 4.7 은 더 큰 새 기반 모델)",
+            "why": "RL 이 올라설 바닥."
+          },
+          {
+            "step": "앞 세대 모델로 SFT 궤적을 다시 만들고 모델 기반 검사로 거른다",
+            "why": "좋은 출발점."
+          },
+          {
+            "step": "코딩 · 지식 노동 · 커널 최적화 · CAD 등 환경에서 에이전트 RL, 자동 · 모델 채점",
+            "why": "검증 가능한 보상의 폭을 넓힌다."
+          },
+          {
+            "step": "비동기 스택으로 몇 시간짜리 롤아웃을 돌리며 학습 계속",
+            "why": "느린 롤아웃이 GPU 를 세우지 않게."
+          },
+          {
+            "step": "하네스(Grok Bot 등)를 모델이 직접 이해하도록 학습",
+            "why": "제품 안에서의 행동까지 맞춘다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "RL 에 얼마를 쓰나?",
+            "chosen": "사전학습에 맞먹는 규모(Grok 4)",
+            "alternatives": [
+              "RL 은 짧은 마무리 단계로"
+            ],
+            "tradeoff": "학습 데이터 수집 · 채점 인프라를 크게 새로 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              }
+            ]
+          },
+          {
+            "question": "보상은 어디서 오나?",
+            "chosen": "검증 가능한 데이터를 수학 · 코딩에서 여러 분야로 확장, 나머지는 모델 채점",
+            "alternatives": [
+              "사람 선호 라벨"
+            ],
+            "tradeoff": "검증기가 못 보는 품질(문체 · 설계)은 채점 모델의 편향을 그대로 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4",
+                "url": "https://x.ai/news/grok-4",
+                "publisher": "xAI",
+                "date": "2025-07-09",
+                "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+              },
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          },
+          {
+            "question": "검증할 수 없는 목표(문체 · 성격)는?",
+            "chosen": "최전선 추론 모델을 보상 모델로 써서 스스로 평가 · 반복(Grok 4.1)",
+            "alternatives": [
+              "사람 평가자만"
+            ],
+            "tradeoff": "보상 모델이 좋아하는 답과 사용자가 좋아하는 답이 갈릴 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              }
+            ]
+          },
+          {
+            "question": "긴 과제의 롤아웃을 어떻게 돌리나?",
+            "chosen": "고도로 비동기적인 학습 스택 — 롤아웃이 몇 시간 돌아도 학습은 계속",
+            "alternatives": [
+              "동기식 배치 RL"
+            ],
+            "tradeoff": "정책이 롤아웃 도중에 바뀌어 오래된 궤적으로 배우는 문제를 따로 다뤄야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          },
+          {
+            "question": "SFT 데이터는 어디서?",
+            "chosen": "앞 세대(Grok 4.5)로 궤적을 다시 생성해 모델 검사로 거름",
+            "alternatives": [
+              "사람이 쓴 예시"
+            ],
+            "tradeoff": "앞 세대의 약점이 다음 세대로 옮겨 갈 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.6",
+                "url": "https://spacexsi.com/news/grok-4-6",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-08-12",
+                "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+              }
+            ]
+          },
+          {
+            "question": "작은 코딩 모델은?",
+            "chosen": "새 아키텍처로 처음부터, 코딩 위주 말뭉치 + 실제 PR 로 후학습(grok-code-fast-1)",
+            "alternatives": [
+              "큰 모델을 줄이기(증류)"
+            ],
+            "tradeoff": "범용 지식이 얕아지고 별도 모델을 따로 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok Code Fast 1",
+                "url": "https://spacexsi.com/news/grok-code-fast-1",
+                "publisher": "xAI",
+                "date": "2025-08-28",
+                "summary": "새 아키텍처로 처음부터 만든 에이전트 코딩 모델 — 코딩 위주 사전학습 말뭉치, 실제 PR · 과제로 후학습, 출시 파트너 플랫폼 안에서 함께 다듬었다. 프롬프트 캐시 적중률 90% 이상. 입력 $0.20 · 출력 $1.50 · 캐시 $0.02."
+              }
+            ]
+          },
+          {
+            "question": "계산은 어디서?",
+            "chosen": "자체 데이터센터 Colossus 를 직접 지었다(122 일에 첫 학습)",
+            "alternatives": [
+              "클라우드 임대"
+            ],
+            "tradeoff": "전력 · 건설 · 운영을 회사가 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Colossus",
+                "url": "https://spacexsi.com/colossus",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "",
+                "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Colossus(멤피스)",
+            "role": "모든 Grok 모델의 학습 클러스터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Colossus",
+                "url": "https://spacexsi.com/colossus",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "",
+                "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA GB300",
+            "role": "Grok 4.5 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          },
+          {
+            "tech": "비동기 RL 스택",
+            "role": "몇 시간짜리 에이전트 롤아웃",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          },
+          {
+            "tech": "모델 기반 채점 · 보상 모델",
+            "role": "검증 불가 과제의 보상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              },
+              {
+                "title": "Introducing Grok 4.5",
+                "url": "https://spacexsi.com/news/grok-4-5",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-07-16",
+                "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "silent-rollout",
+          "via": "학습된 체크포인트",
+          "contract": "학습이 끝난 빌드는 조용한 배포와 블라인드 비교를 거쳐 기본 모델이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "server-side-tools",
+          "via": "도구 사용 RL",
+          "contract": "도구를 언제 부를지는 학습에서 정해진다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 세대 모델이 만들어지는 길",
+          "question": "사전학습 다음에 무엇을 거치나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>데이터 정제</b><br/>• 중복 제거<br/>• 품질 점수\"]:::list --> PT[\"<b>사전학습</b>\"]\n  PT --> SFT[\"<b>SFT</b><br/>• 앞 세대가 궤적 생성<br/>• 모델 검사로 거름\"]:::list\n  SFT --> RL[\"<b>에이전트 RL</b><br/>• 자동 채점<br/>• 모델 채점\"]:::accent\n  RL -->|\"다음 세대의 SFT 재료\"| SFT\n  RL --> CK[\"<b>체크포인트</b>\"]"
+        },
+        {
+          "title": "롤아웃이 느리거나 보상이 틀릴 때",
+          "question": "RL 이 어디서 무너지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>몇 시간짜리 롤아웃</b>\"] --> W{\"학습이 기다리나?\"}\n  W -->|\"동기식이면\"| IDLE[\"<b>GPU 수만 장 대기</b>\"]\n  W -->|\"비동기\"| GO[\"<b>학습 계속</b>\"]:::accent\n  GO --> STALE[\"<b>오래된 정책의 궤적</b>\"]:::quiet\n  G[\"<b>채점 모델 편향</b>\"] --> BAD[\"<b>엉뚱한 행동 강화</b>\"]\n  BAD --> FIL[\"<b>모델 검사로 궤적 거름</b>\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Grok 4",
+          "url": "https://x.ai/news/grok-4",
+          "publisher": "xAI",
+          "date": "2025-07-09",
+          "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+        },
+        {
+          "title": "Grok 4.1",
+          "url": "https://spacexsi.com/news/grok-4-1",
+          "publisher": "xAI",
+          "date": "2025-11-17",
+          "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+        },
+        {
+          "title": "Introducing Grok 4.5",
+          "url": "https://spacexsi.com/news/grok-4-5",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-07-16",
+          "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+        },
+        {
+          "title": "Introducing Grok 4.6",
+          "url": "https://spacexsi.com/news/grok-4-6",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-08-12",
+          "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+        },
+        {
+          "title": "Introducing Grok 4.7",
+          "url": "https://spacexsi.com/news/grok-4-7",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-09-21",
+          "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+        },
+        {
+          "title": "Grok Code Fast 1",
+          "url": "https://spacexsi.com/news/grok-code-fast-1",
+          "publisher": "xAI",
+          "date": "2025-08-28",
+          "summary": "새 아키텍처로 처음부터 만든 에이전트 코딩 모델 — 코딩 위주 사전학습 말뭉치, 실제 PR · 과제로 후학습, 출시 파트너 플랫폼 안에서 함께 다듬었다. 프롬프트 캐시 적중률 90% 이상. 입력 $0.20 · 출력 $1.50 · 캐시 $0.02."
+        },
+        {
+          "title": "Colossus",
+          "url": "https://spacexsi.com/colossus",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "",
+          "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+        }
+      ]
+    },
+    {
+      "key": "silent-rollout",
+      "name": "조용한 배포 — 이름을 바꾸기 전에 실제 트래픽에서 먼저 이긴다",
+      "short": "단계적 배포 · 안전장치",
+      "domain": "모델을 만들고 내보내는 법 — Colossus 위의 강화학습과 조용한 배포",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "벤치마크 점수가 좋아도 소비자 앱 사용자가 새 모델을 더 좋아한다는 보장은 없다. xAI 는 Grok 4.1 을 발표하기 전 두 주 동안 이름을 붙이지 않은 빌드를 실제 트래픽에 조금씩 늘려 섞고, 사용자 모르게 옛 모델과 블라인드로 맞붙였다. 앞서 본 앤트로픽이 출시 뒤 '모델이 나빠졌다'는 신고를 어떻게 재현할지 고민했다면, xAI 공개 글은 출시 전 실제 트래픽 비교를 관문으로 두는 쪽을 보여 준다.",
+        "metrics": [
+          {
+            "label": "조용한 배포 기간",
+            "value": "2025-11-01 ~ 11-14",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              }
+            ]
+          },
+          {
+            "label": "블라인드 쌍비교 선호율",
+            "value": "이전 운영 모델 대비 64.78%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              }
+            ]
+          },
+          {
+            "label": "Grok 4.7 위험 사이버 프롬프트 통과율",
+            "value": "3.3%(자체 HackerBench v0.3)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.7",
+                "url": "https://spacexsi.com/news/grok-4-7",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-09-21",
+                "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "4.1 을 내보내기 전",
+          "thought": "문체 · 성격처럼 정답이 없는 개선은 시험으로 증명하기 어렵다. 실제 사용자의 선택이 유일하게 믿을 만한 채점이라는 판단이 조용한 배포로 이어진 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "모델이 더 위험한 일을 할 수 있게 됐을 때",
+          "thought": "4.6 글은 안전장치를 '능력에 맞춰 보정했다'고, 4.7 글은 안전장치 스택을 새로 만들었다고 적는다. 능력이 오를 때마다 거절 기준을 다시 맞추는 일이 출시 작업의 일부가 됐다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "미리보기 빌드",
+            "what": "이름 없이 트래픽 일부에 섞는 후보 모델."
+          },
+          {
+            "name": "블라인드 쌍비교",
+            "what": "같은 질문에 두 모델 답을 보여 주고 고르게 하는 평가."
+          },
+          {
+            "name": "별칭(alias)",
+            "what": "<이름> = 최신 안정판, <이름>-latest = 최신, <이름>-<날짜> = 고정판."
+          },
+          {
+            "name": "safety_identifier",
+            "what": "고객이 붙이는 최종 사용자 식별자 — 정책 위반을 API 키가 아니라 그 사용자에게 돌린다."
+          }
+        ],
+        "invariants": [
+          "날짜가 붙은 모델 이름은 바뀌지 않는다.",
+          "종료된 모델 이름은 정해진 날 이후 응답하지 않거나 후속 모델로 넘어간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "후보 빌드를 실제 트래픽의 작은 비율에 이름 없이 섞는다",
+            "why": "사용자 반응을 편견 없이."
+          },
+          {
+            "step": "비율을 늘려 가며 블라인드 쌍비교를 계속 돌린다",
+            "why": "이기면 넓히고 지면 멈춘다."
+          },
+          {
+            "step": "위험 능력 · 거절 · 탈옥 저항을 평가하고 안전장치를 능력에 맞춰 보정",
+            "why": "능력과 거절 기준을 같이 움직인다."
+          },
+          {
+            "step": "앱의 Auto 모드 기본값으로 올리고 API 에 이름을 붙여 공개",
+            "why": "소비자와 개발자가 같은 날 받는다."
+          },
+          {
+            "step": "Cursor · GitHub Copilot · Bedrock · Foundry 등 파트너에 순차 공개",
+            "why": "유통 채널을 넓힌다."
+          },
+          {
+            "step": "옛 이름은 공지 후 종료하거나 후속 모델로 넘긴다(grok-build-0.1 은 2026-11-19 종료)",
+            "why": "서빙할 모델 수를 줄인다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "새 모델이 정말 나은지 무엇으로 판정하나?",
+            "chosen": "실제 트래픽 블라인드 쌍비교(조용한 배포)",
+            "alternatives": [
+              "벤치마크만, 공개 투표 사이트만"
+            ],
+            "tradeoff": "사용자는 모르는 채 실험 대상이 되고, 나쁜 빌드가 일부 사용자에게 먼저 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              }
+            ]
+          },
+          {
+            "question": "안전장치를 언제 다시 맞추나?",
+            "chosen": "모델마다 능력에 맞춰 보정, 4.7 은 스택을 새로",
+            "alternatives": [
+              "한 번 만든 필터를 계속 사용"
+            ],
+            "tradeoff": "거절 기준이 세대마다 달라져 고객 앱의 동작이 바뀔 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.6",
+                "url": "https://spacexsi.com/news/grok-4-6",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-08-12",
+                "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+              },
+              {
+                "title": "Introducing Grok 4.7",
+                "url": "https://spacexsi.com/news/grok-4-7",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-09-21",
+                "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+              }
+            ]
+          },
+          {
+            "question": "고객 앱의 위반은 누구 책임으로 보나?",
+            "chosen": "safety_identifier 로 최종 사용자에게 귀속",
+            "alternatives": [
+              "API 키 단위로만 판단"
+            ],
+            "tradeoff": "고객이 사용자 식별자를 붙이는 일을 더 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Release notes",
+                "url": "https://docs.x.ai/developers/release-notes",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+              }
+            ]
+          },
+          {
+            "question": "고객이 검열 수준을 바꿀 수 있나?",
+            "chosen": "요청에 guidelines 배열(nsfw · violence · profanity)",
+            "alternatives": [
+              "회사 기준 하나로 고정"
+            ],
+            "tradeoff": "같은 모델이 고객마다 다르게 답해 품질 비교가 어려워진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Release notes",
+                "url": "https://docs.x.ai/developers/release-notes",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+              }
+            ]
+          },
+          {
+            "question": "모델 이름은 어떻게 옮기나?",
+            "chosen": "별칭 세 층(안정판 · latest · 날짜 고정)",
+            "alternatives": [
+              "버전마다 새 이름만"
+            ],
+            "tradeoff": "별칭을 쓰는 고객은 어느 날 다른 모델을 받게 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          },
+          {
+            "question": "공격형 사이버 능력은?",
+            "chosen": "선택한 보안 파트너에게만 초대제로 레드팀 기능 공개",
+            "alternatives": [
+              "모두에게 공개, 아예 막기"
+            ],
+            "tradeoff": "대부분의 보안 고객은 그 기능을 못 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Grok 4.7",
+                "url": "https://spacexsi.com/news/grok-4-7",
+                "publisher": "SpaceX Super Intelligence",
+                "date": "2026-09-21",
+                "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+              }
+            ]
+          },
+          {
+            "question": "갑작스러운 사용량 폭증은?",
+            "chosen": "급증 제한 — 429 slow_down",
+            "alternatives": [
+              "한도 안이면 모두 허용"
+            ],
+            "tradeoff": "정당한 급성장 고객도 일시적으로 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Release notes",
+                "url": "https://docs.x.ai/developers/release-notes",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "블라인드 쌍비교(운영 트래픽)",
+            "role": "출시 관문",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Grok 4.1",
+                "url": "https://spacexsi.com/news/grok-4-1",
+                "publisher": "xAI",
+                "date": "2025-11-17",
+                "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+              }
+            ]
+          },
+          {
+            "tech": "모델 별칭",
+            "role": "점진적 이전",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models",
+                "url": "https://docs.x.ai/docs/models",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+              }
+            ]
+          },
+          {
+            "tech": "사용자 지정 검열 지침",
+            "role": "고객별 허용 범위",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Release notes",
+                "url": "https://docs.x.ai/developers/release-notes",
+                "publisher": "xAI Docs",
+                "date": "",
+                "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "rl-at-scale",
+          "via": "후보 체크포인트",
+          "contract": "학습에서 나온 빌드가 여기서 이겨야 기본 모델이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "server-side-tools",
+          "via": "usage · 정책 위반 요금",
+          "contract": "위반으로 생성 전에 막힌 요청은 $0.05 를 낸다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "이름이 붙기까지",
+          "question": "후보 빌드가 어떤 관문을 지나 기본 모델이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>후보 빌드</b>\"] --> S[\"<b>조용한 배포</b><br/>• 트래픽 일부<br/>• 블라인드 쌍비교\"]:::list\n  S -->|\"이김 → 비율 확대\"| S\n  S --> SAFE[\"<b>안전 평가</b><br/>• 거절 · 탈옥<br/>• 위험 능력\"]:::list\n  SAFE --> REL[\"<b>공개</b><br/>• 앱 Auto 기본값<br/>• API 이름\"]:::accent\n  REL --> P[\"<b>파트너 순차</b>\"]"
+        },
+        {
+          "title": "후보가 지거나 위험이 보일 때",
+          "question": "관문에서 떨어지면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>쌍비교 결과</b>\"] --> W{\"이전보다 나은가?\"}\n  W -->|\"아니오\"| STOP[\"<b>비율 확대 중단</b>\"]:::accent\n  STOP --> BACK[\"<b>다음 학습 반복</b>\"]\n  W -->|\"예\"| SF{\"안전장치 통과?\"}\n  SF -->|\"아니오\"| CAL[\"<b>안전장치 재보정</b>\"]:::list\n  CAL -->|\"다시 평가\"| SF\n  SF -->|\"예\"| GO[\"<b>공개</b>\"]"
+        },
+        {
+          "title": "모델 이름의 상태",
+          "question": "한 모델 이름은 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 미리보기\n  미리보기 --> 공개: 관문 통과\n  공개 --> 별칭_이동: 후속 모델 출시\n  별칭_이동 --> 폐기예고\n  폐기예고 --> 종료: 공지한 날짜\n  종료 --> [*]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Grok 4.1",
+          "url": "https://spacexsi.com/news/grok-4-1",
+          "publisher": "xAI",
+          "date": "2025-11-17",
+          "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+        },
+        {
+          "title": "Introducing Grok 4.6",
+          "url": "https://spacexsi.com/news/grok-4-6",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-08-12",
+          "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+        },
+        {
+          "title": "Introducing Grok 4.7",
+          "url": "https://spacexsi.com/news/grok-4-7",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "2026-09-21",
+          "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+        },
+        {
+          "title": "Release notes",
+          "url": "https://docs.x.ai/developers/release-notes",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+        },
+        {
+          "title": "Models",
+          "url": "https://docs.x.ai/docs/models",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+        },
+        {
+          "title": "News",
+          "url": "https://spacexsi.com/news",
+          "publisher": "SpaceX Super Intelligence",
+          "date": "",
+          "summary": "출시 · 회사 소식 목록 — Grok 4.6 을 GitHub Copilot · Amazon Bedrock · Gemini Enterprise · Microsoft Foundry 에 차례로 공개, 2026-05 Anthropic 과 연산 제휴, 2026-02 SpaceX 합류."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Grok Build 와 Cursor 의 관계 — 문서는 cursor.com 내려받기와 옛 Cursor 요금제를 안내하지만 인수인지 제휴인지 설명한 회사 글은 찾지 못했다.",
+    "2026-09-01 의 'Biosecurity at the frontier' 글은 뉴스 목록에 있으나 주소가 404 라 읽지 못했다 — 위험 능력 평가 기준(위험 관리 프레임워크) 원문도 이번에 열지 못했다.",
+    "도구 호출 요금 · 구독 · 기업 계약이 매출에서 차지하는 비중은 공개되지 않았다.",
+    "Grok Build 에 들어간 Anthropic · Google 모델의 사용 비중과 원가는 공개되지 않았다.",
+    "Colossus 페이지의 GPU · 대역폭 숫자 일부는 자동 수집에서 깨져 읽히지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Models",
+      "url": "https://docs.x.ai/docs/models",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+    },
+    {
+      "title": "Pricing",
+      "url": "https://docs.x.ai/developers/pricing",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+    },
+    {
+      "title": "Tools overview",
+      "url": "https://docs.x.ai/developers/tools/overview",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "내장 도구(웹 · X 검색, 코드 인터프리터, 이미지 생성, 컬렉션 검색)는 회사 서버에서 실행되고, 함수 호출은 고객이 실행한다. 요금은 토큰 + 도구 호출 수."
+    },
+    {
+      "title": "Prompt caching — How it works",
+      "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/how-it-works",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "메시지 배열 맨 앞부터 정확히 같은 부분을 캐시에서 내준다. 메모리 압박으로 지워지거나 다른 서버로 갈 수 있어 보장되지 않으며, prompt_cache_key 로 같은 서버에 보내라고 권한다."
+    },
+    {
+      "title": "Context compaction",
+      "url": "https://docs.x.ai/developers/advanced-api-usage/context-compaction",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "긴 대화를 불투명한 압축 항목 하나로 줄여 다음 요청 머리에 넣는다. 입력 비용 · 첫 토큰 지연이 줄고, 압축 내용은 회사 API 에 돌려보낼 때만 의미가 있다."
+    },
+    {
+      "title": "Multi agent",
+      "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+    },
+    {
+      "title": "Release notes",
+      "url": "https://docs.x.ai/developers/release-notes",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "2026 년 API 변경 기록 — 비용 추적 필드(4 월), 컨텍스트 압축 · WebSocket 모드 · Grok Build 베타(5 월), Priority(6 월), Grok 4.5 · 4.6 · 4.7 출시, safety_identifier(9 월), 사용자 지정 검열 지침(10 월), grok-build-0.1 종료(11 월), 급증 제한(12 월)."
+    },
+    {
+      "title": "Grok 4",
+      "url": "https://x.ai/news/grok-4",
+      "publisher": "xAI",
+      "date": "2025-07-09",
+      "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+    },
+    {
+      "title": "Grok 4.1 Fast and Agent Tools API",
+      "url": "https://spacexsi.com/news/grok-4-1-fast",
+      "publisher": "xAI",
+      "date": "2025-11-19",
+      "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+    },
+    {
+      "title": "Grok 4.1",
+      "url": "https://spacexsi.com/news/grok-4-1",
+      "publisher": "xAI",
+      "date": "2025-11-17",
+      "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+    },
+    {
+      "title": "Introducing Grok 4.5",
+      "url": "https://spacexsi.com/news/grok-4-5",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "2026-07-16",
+      "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+    },
+    {
+      "title": "Introducing Grok 4.6",
+      "url": "https://spacexsi.com/news/grok-4-6",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "2026-08-12",
+      "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+    },
+    {
+      "title": "Introducing Grok 4.7",
+      "url": "https://spacexsi.com/news/grok-4-7",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "2026-09-21",
+      "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+    },
+    {
+      "title": "Grok Code Fast 1",
+      "url": "https://spacexsi.com/news/grok-code-fast-1",
+      "publisher": "xAI",
+      "date": "2025-08-28",
+      "summary": "새 아키텍처로 처음부터 만든 에이전트 코딩 모델 — 코딩 위주 사전학습 말뭉치, 실제 PR · 과제로 후학습, 출시 파트너 플랫폼 안에서 함께 다듬었다. 프롬프트 캐시 적중률 90% 이상. 입력 $0.20 · 출력 $1.50 · 캐시 $0.02."
+    },
+    {
+      "title": "Colossus",
+      "url": "https://spacexsi.com/colossus",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "",
+      "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+    },
+    {
+      "title": "xAI joins SpaceX",
+      "url": "https://spacexsi.com/news/xai-joins-spacex",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "2026-02-02",
+      "summary": "SpaceX 가 xAI 를 인수했다는 한 줄 공지."
+    },
+    {
+      "title": "The X Subscription — Pricing",
+      "url": "https://docs.x.ai/x-subscription/pricing",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "Grok · Grok Build · X 를 묶은 구독 — Free $0, Plus $8, Premium $30, Super $100, Ultra $200(월). 연간은 $80 · $300 · $1,000 · $2,000. 팀은 Premium · Super · Ultra 좌석당 $30 · $100 · $200. 포함 사용량은 Plus 대비 4 · 15 · 50 배."
+    },
+    {
+      "title": "Grok Build — Models & pricing",
+      "url": "https://docs.x.ai/build/agents-window/models-and-pricing",
+      "publisher": "xAI Docs",
+      "date": "",
+      "summary": "Grok Build 는 Anthropic · Google · SpaceXSI 모델을 쓸 수 있고 X Subscription 으로 판다. 포함 사용량은 자체 모델(Grok 4.7 · 4.6 · 4.5 · Composer 2.5)만, 외부 모델은 Premium 이상에서 API 정가로 선불 크레딧 차감. 옛 Cursor 요금제는 그대로 유지."
+    },
+    {
+      "title": "Cursor partners with SpaceX on model training",
+      "url": "https://cursor.com/blog/spacex-model-training",
+      "publisher": "Cursor",
+      "date": "",
+      "summary": "Cursor 가 Composer 학습을 Colossus 인프라로 키우려고 SpaceX 와 제휴했다는 글."
+    },
+    {
+      "title": "SpaceX Super Intelligence",
+      "url": "https://spacexsi.com/",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "",
+      "summary": "제품 넷(Grok · Grok Bot · Grok Build · Grok Voice), 셀프서브 API(사용량 과금 · 자동 상향 한도)와 기업 영업(전용 온보딩 · 월 청구서 · SSO · 데이터 위치 선택)."
+    },
+    {
+      "title": "News",
+      "url": "https://spacexsi.com/news",
+      "publisher": "SpaceX Super Intelligence",
+      "date": "",
+      "summary": "출시 · 회사 소식 목록 — Grok 4.6 을 GitHub Copilot · Amazon Bedrock · Gemini Enterprise · Microsoft Foundry 에 차례로 공개, 2026-05 Anthropic 과 연산 제휴, 2026-02 SpaceX 합류."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 Colossus 에서 직접 학습하고, 도구 루프도 자기 서버에서 돈다 — 다만 코딩 제품 Grok Build 에는 Anthropic · Google · Cursor 의 모델도 들어간다.",
+    "agent": {
+      "type": "서버 쪽 검색 · 도구 에이전트(Agent Tools API), 멀티 에이전트 조사, 코딩 에이전트(Grok Build), 클라우드 컴퓨터 위의 동료 에이전트(Grok Bot)",
+      "loop": "질문 → 모델이 다음 행동 결정 → 서버 도구 실행(병렬 가능) → 결과 덧붙여 반복 → 최종 답 + 인용",
+      "harness": "API 쪽 도구 루프는 자체. Grok Build 는 Cursor 데스크톱 · 터미널 TUI(grok 명령) · Agent Client Protocol.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Tools overview",
+          "url": "https://docs.x.ai/developers/tools/overview",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "내장 도구(웹 · X 검색, 코드 인터프리터, 이미지 생성, 컬렉션 검색)는 회사 서버에서 실행되고, 함수 호출은 고객이 실행한다. 요금은 토큰 + 도구 호출 수."
+        },
+        {
+          "title": "Grok 4.1 Fast and Agent Tools API",
+          "url": "https://spacexsi.com/news/grok-4-1-fast",
+          "publisher": "xAI",
+          "date": "2025-11-19",
+          "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+        },
+        {
+          "title": "Multi agent",
+          "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+        },
+        {
+          "title": "Grok Build — Models & pricing",
+          "url": "https://docs.x.ai/build/agents-window/models-and-pricing",
+          "publisher": "xAI Docs",
+          "date": "",
+          "summary": "Grok Build 는 Anthropic · Google · SpaceXSI 모델을 쓸 수 있고 X Subscription 으로 판다. 포함 사용량은 자체 모델(Grok 4.7 · 4.6 · 4.5 · Composer 2.5)만, 외부 모델은 Premium 이상에서 API 정가로 선불 크레딧 차감. 옛 Cursor 요금제는 그대로 유지."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Grok 4.7",
+        "role": "코딩 · 에이전트 · 지식 노동 기본 모델",
+        "origin": "자체 학습(새 기반 모델 + 긴 RL)",
+        "kind": "own",
+        "provider": "SpaceX Super Intelligence(xAI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Grok 4.7",
+            "url": "https://spacexsi.com/news/grok-4-7",
+            "publisher": "SpaceX Super Intelligence",
+            "date": "2026-09-21",
+            "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+          }
+        ]
+      },
+      {
+        "name": "Grok 4.5",
+        "role": "코딩 · 에이전트 모델",
+        "origin": "자체 학습, Cursor 와 함께 학습했다고 밝힘",
+        "kind": "own",
+        "provider": "SpaceX Super Intelligence(xAI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Grok 4.5",
+            "url": "https://spacexsi.com/news/grok-4-5",
+            "publisher": "SpaceX Super Intelligence",
+            "date": "2026-07-16",
+            "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+          }
+        ]
+      },
+      {
+        "name": "grok-4.20-multi-agent",
+        "role": "멀티 에이전트 조사",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "SpaceX Super Intelligence(xAI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Multi agent",
+            "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+            "publisher": "xAI Docs",
+            "date": "",
+            "summary": "grok-4.20-multi-agent — 여러 에이전트가 토론하고 리더 에이전트가 답을 정리. 4 명(effort low · medium) 또는 16 명(high · xhigh), 하위 에이전트 상태는 암호화해 돌려주며 다음 턴에 그대로 되돌려 보내야 문맥이 이어진다. 베타."
+          }
+        ]
+      },
+      {
+        "name": "grok-code-fast-1",
+        "role": "빠른 에이전트 코딩",
+        "origin": "새 아키텍처로 처음부터 학습",
+        "kind": "own",
+        "provider": "xAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grok Code Fast 1",
+            "url": "https://spacexsi.com/news/grok-code-fast-1",
+            "publisher": "xAI",
+            "date": "2025-08-28",
+            "summary": "새 아키텍처로 처음부터 만든 에이전트 코딩 모델 — 코딩 위주 사전학습 말뭉치, 실제 PR · 과제로 후학습, 출시 파트너 플랫폼 안에서 함께 다듬었다. 프롬프트 캐시 적중률 90% 이상. 입력 $0.20 · 출력 $1.50 · 캐시 $0.02."
+          }
+        ]
+      },
+      {
+        "name": "Grok Voice · Imagine",
+        "role": "음성 대화 · 이미지 · 영상 생성",
+        "origin": "자체(음성 모델은 사내 학습이라고 밝힘)",
+        "kind": "own",
+        "provider": "SpaceX Super Intelligence(xAI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grok 4",
+            "url": "https://x.ai/news/grok-4",
+            "publisher": "xAI",
+            "date": "2025-07-09",
+            "summary": "20 만 GPU Colossus 로 강화학습을 사전학습 규모까지 키웠다 — 학습 계산 효율 6 배, 검증 가능한 학습 데이터를 수학 · 코딩에서 여러 분야로 넓혔다. 도구 사용을 RL 로 학습, Grok 4 Heavy 는 병렬 테스트 시간 계산."
+          },
+          {
+            "title": "Models",
+            "url": "https://docs.x.ai/docs/models",
+            "publisher": "xAI Docs",
+            "date": "",
+            "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+          }
+        ]
+      },
+      {
+        "name": "Composer 2.5",
+        "role": "Grok Build 의 포함 모델",
+        "origin": "Cursor 의 코딩 모델 — Colossus 에서 학습을 키우는 제휴",
+        "kind": "external",
+        "provider": "Cursor",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grok Build — Models & pricing",
+            "url": "https://docs.x.ai/build/agents-window/models-and-pricing",
+            "publisher": "xAI Docs",
+            "date": "",
+            "summary": "Grok Build 는 Anthropic · Google · SpaceXSI 모델을 쓸 수 있고 X Subscription 으로 판다. 포함 사용량은 자체 모델(Grok 4.7 · 4.6 · 4.5 · Composer 2.5)만, 외부 모델은 Premium 이상에서 API 정가로 선불 크레딧 차감. 옛 Cursor 요금제는 그대로 유지."
+          },
+          {
+            "title": "Cursor partners with SpaceX on model training",
+            "url": "https://cursor.com/blog/spacex-model-training",
+            "publisher": "Cursor",
+            "date": "",
+            "summary": "Cursor 가 Composer 학습을 Colossus 인프라로 키우려고 SpaceX 와 제휴했다는 글."
+          }
+        ]
+      },
+      {
+        "name": "Anthropic · Google 모델",
+        "role": "Grok Build 의 외부 모델(Premium 이상, API 정가)",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "Anthropic, Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Grok Build — Models & pricing",
+            "url": "https://docs.x.ai/build/agents-window/models-and-pricing",
+            "publisher": "xAI Docs",
+            "date": "",
+            "summary": "Grok Build 는 Anthropic · Google · SpaceXSI 모델을 쓸 수 있고 X Subscription 으로 판다. 포함 사용량은 자체 모델(Grok 4.7 · 4.6 · 4.5 · Composer 2.5)만, 외부 모델은 Premium 이상에서 API 정가로 선불 크레딧 차감. 옛 Cursor 요금제는 그대로 유지."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오픈 가중치 모델로 OpenAI 호환 Responses 엔드포인트를 연다",
+      "웹 검색 · 코드 실행 두 도구를 서버 루프로 붙이고 호출 수를 센다",
+      "같은 앞부분 요청을 같은 서버로 보내는 캐시 라우팅 키를 둔다",
+      "대화가 길어지면 요약 압축 항목으로 갈아 끼운다",
+      "새 모델은 트래픽 일부에 섞어 블라인드 비교 후 넓힌다"
+    ],
+    "process": {
+      "summary": "데이터를 거르고 사전학습 → 앞 세대가 SFT 궤적을 다시 만들고 → 자동 · 모델 채점으로 대규모 에이전트 RL → 이름 없이 실제 트래픽에 섞어 블라인드 비교 → 안전장치를 능력에 맞춰 보정 → 앱 · API · 파트너에 순차 공개.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "데이터 정제 · 사전학습",
+          "what": "중복 제거 · 품질 점수 · 분야별 선별, Grok 4.7 은 더 큰 새 기반 모델",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Grok 4.5",
+              "url": "https://spacexsi.com/news/grok-4-5",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-07-16",
+              "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+            },
+            {
+              "title": "Introducing Grok 4.7",
+              "url": "https://spacexsi.com/news/grok-4-7",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-09-21",
+              "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+            }
+          ]
+        },
+        {
+          "name": "SFT 재생성",
+          "what": "앞 세대(Grok 4.5)로 추론 강도 · 하네스 · 분야별 궤적을 다시 만들고 모델 검사로 거른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Grok 4.6",
+              "url": "https://spacexsi.com/news/grok-4-6",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-08-12",
+              "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+            }
+          ]
+        },
+        {
+          "name": "대규모 에이전트 RL",
+          "what": "수십만 개 과제, 자동 · 모델 채점, 몇 시간짜리 롤아웃을 비동기로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Grok 4.5",
+              "url": "https://spacexsi.com/news/grok-4-5",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-07-16",
+              "summary": "수만 장의 GB300 에서 학습, 중복 제거 · 품질 점수 · 분야별 선별로 데이터를 다듬었다. 수십만 개 과제의 RL(자동 · 모델 채점), 비동기 학습 스택으로 몇 시간짜리 에이전트 롤아웃을 돌린다. Cursor 와 함께 학습. 80 TPS."
+            },
+            {
+              "title": "Introducing Grok 4.7",
+              "url": "https://spacexsi.com/news/grok-4-7",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-09-21",
+              "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+            }
+          ]
+        },
+        {
+          "name": "조용한 배포 · 블라인드 비교",
+          "what": "실제 트래픽 비율을 늘리며 이전 모델과 쌍비교(Grok 4.1 은 64.78% 선호)",
+          "gate": "이전 운영 모델과 블라인드 비교(확대 기준값은 공개 안 됨)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grok 4.1",
+              "url": "https://spacexsi.com/news/grok-4-1",
+              "publisher": "xAI",
+              "date": "2025-11-17",
+              "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+            }
+          ]
+        },
+        {
+          "name": "안전 평가 · 보정",
+          "what": "거절 · 탈옥 저항 · 사이버 · 생물 능력 평가, 안전장치를 능력에 맞춰 보정",
+          "gate": "안전장치를 능력에 맞춰 보정한 뒤 공개(회사 표현)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Grok 4.6",
+              "url": "https://spacexsi.com/news/grok-4-6",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-08-12",
+              "summary": "보충 학습을 더 길게 하고, Grok 4.5 로 SFT 궤적을 다시 생성한 뒤 모델 기반 검사로 문제 궤적을 걸렀다. 지식 노동 · 코딩 · 커널 최적화 · 웹 개발 · CAD 환경의 에이전트 RL. 안전장치를 능력에 맞춰 보정."
+            },
+            {
+              "title": "Introducing Grok 4.7",
+              "url": "https://spacexsi.com/news/grok-4-7",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "2026-09-21",
+              "summary": "더 큰 새 기반 모델 + 몇 시간짜리 과제 비중을 높인 더 긴 RL. 자기 검증 · 긴 문맥 개선, Grok Bot 하네스를 모델이 직접 이해하도록 학습. 새 안전장치 스택(HackerBench 위험 프롬프트 통과 3.3%). Grok 4.6 과 같은 가격 · 속도, 두 배 빠른 변형은 두 배 가격."
+            }
+          ]
+        },
+        {
+          "name": "순차 공개",
+          "what": "앱 Auto 기본값 · API 이름 → Cursor · Copilot · Bedrock · Foundry",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grok 4.1",
+              "url": "https://spacexsi.com/news/grok-4-1",
+              "publisher": "xAI",
+              "date": "2025-11-17",
+              "summary": "Grok 4 의 대규모 RL 인프라로 문체 · 성격 · 정렬을 최적화하고, 검증할 수 없는 보상은 최전선 추론 모델을 보상 모델로 썼다. 11 월 1~14 일 조용한 배포로 실제 트래픽 비율을 늘리며 블라인드 쌍비교 — 이전 모델 대비 64.78% 선호."
+            },
+            {
+              "title": "News",
+              "url": "https://spacexsi.com/news",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "",
+              "summary": "출시 · 회사 소식 목록 — Grok 4.6 을 GitHub Copilot · Amazon Bedrock · Gemini Enterprise · Microsoft Foundry 에 차례로 공개, 2026-05 Anthropic 과 연산 제휴, 2026-02 SpaceX 합류."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 데이터 · 환경 · 평가 기준을 만들고, 채점과 SFT 데이터 생성은 앞 세대 모델이 맡는다(회사 글 기준). 사람의 몫이 어디까지인지 수치는 없다.",
+      "cadence": "2026 년에 4.5(7 월) · 4.6(8 월) · 4.7(9 월)을 한 달 간격으로 냈다."
+    },
+    "money": {
+      "unit": "100만 토큰 + 도구 호출 1천 회 · 구독 월 요금",
+      "price": [
+        {
+          "text": "grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(20만 토큰 이상이면 요청 전체 $4 · $1 · $12)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Models",
+              "url": "https://docs.x.ai/docs/models",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+            }
+          ]
+        },
+        {
+          "text": "웹 검색 · 코드 실행 1천 회 $5, X 검색 게시물 1천 개 $5 · 프로필 1천 개 $10, 컬렉션 검색 1천 회 $2.50",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.x.ai/developers/pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+            }
+          ]
+        },
+        {
+          "text": "X Subscription Plus $8 · Premium $30 · Super $100 · Ultra $200(월)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The X Subscription — Pricing",
+              "url": "https://docs.x.ai/x-subscription/pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok · Grok Build · X 를 묶은 구독 — Free $0, Plus $8, Premium $30, Super $100, Ultra $200(월). 연간은 $80 · $300 · $1,000 · $2,000. 팀은 Premium · Super · Ultra 좌석당 $30 · $100 · $200. 포함 사용량은 Plus 대비 4 · 15 · 50 배."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "학습 클러스터 Colossus 를 직접 짓고 운영(전력 · 건설 포함)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Colossus",
+              "url": "https://spacexsi.com/colossus",
+              "publisher": "SpaceX Super Intelligence",
+              "date": "",
+              "summary": "멤피스의 학습용 슈퍼컴퓨터 — 착공 122 일 만에 첫 학습, 92 일 더 걸려 20 만 GPU 로 두 배. 2024-09 4 개 데이터홀에 걸친 4.2 만 GPU 탄력 학습, Grok 3 는 8 만 GPU 이상에서 학습. Grok 3 이후 모든 모델이 여기서 학습."
+            }
+          ]
+        },
+        {
+          "text": "서버 도구 실행 — 검색 인프라 · 샌드박스 원가를 회사가 진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Grok 4.1 Fast and Agent Tools API",
+              "url": "https://spacexsi.com/news/grok-4-1-fast",
+              "publisher": "xAI",
+              "date": "2025-11-19",
+              "summary": "시뮬레이션 환경에서 수십 개 분야의 도구로 RL 학습한 Grok 4.1 Fast(2M 문맥)와, 웹 · X 검색 · 원격 코드 실행 · 문서 검색을 회사 인프라에서 돌리는 Agent Tools API 출시. 개발자는 API 키 · 샌드박스 · 검색 파이프라인을 관리하지 않아도 된다."
+            }
+          ]
+        },
+        {
+          "text": "Grok Build 의 외부 모델은 API 정가로 고객 크레딧에서 빠져, 회사 원가가 아니라 통과 비용인 것으로 보인다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Grok Build — Models & pricing",
+              "url": "https://docs.x.ai/build/agents-window/models-and-pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok Build 는 Anthropic · Google · SpaceXSI 모델을 쓸 수 있고 X Subscription 으로 판다. 포함 사용량은 자체 모델(Grok 4.7 · 4.6 · 4.5 · Composer 2.5)만, 외부 모델은 Premium 이상에서 API 정가로 선불 크레딧 차감. 옛 Cursor 요금제는 그대로 유지."
+            }
+          ]
+        }
+      ],
+      "margin": "모델이 자기 것이라 API 토큰에는 남의 토큰 원가가 없고, 학습 · 추론 GPU 가 원가의 중심이다. 도구는 호출 수로 따로 받아 검색 원가를 토큰값에 섞지 않는다. 구독은 포함 사용량 풀을 두고 초과분을 크레딧으로 팔아 무거운 사용자의 원가를 막는다.",
+      "calc": [
+        {
+          "text": "grok-4.7 캐시 입력 $0.50 ÷ 일반 입력 $2.00 = 0.25 — 캐시에 맞으면 입력값이 4 분의 1",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Models",
+              "url": "https://docs.x.ai/docs/models",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+            }
+          ]
+        },
+        {
+          "text": "프롬프트 20만 토큰 요청의 입력값: 20만 × $4 ÷ 100만 = $0.80. 19만 9천 토큰이면 × $2 ≈ $0.40 — 문턱 하나에 두 배",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Models",
+              "url": "https://docs.x.ai/docs/models",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok API 모델 · 가격표 — grok-4.7 입력 $2 · 캐시 입력 $0.50 · 출력 $6(100만 토큰, 프롬프트 20만 토큰 미만), 20만 이상이면 요청 전체가 $4 · $1 · $12. 별칭 규칙(<이름> = 최신 안정판, -latest, -날짜 고정)."
+            }
+          ]
+        },
+        {
+          "text": "Batch 20% 할인을 적용한 grok-4.7: 입력 $1.60 · 출력 $4.80",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.x.ai/developers/pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+            }
+          ]
+        },
+        {
+          "text": "웹 검색 1 회 = $5 ÷ 1,000 = $0.005",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pricing",
+              "url": "https://docs.x.ai/developers/pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "서버 도구 호출 요금(웹 검색 · 코드 실행 1천 회당 $5, X 검색 게시물 1천 개당 $5, 컬렉션 검색 $2.50), Batch 20% 할인, Priority 2배, 미국 리전 1.1배, 사용 지침 위반 요청 $0.05."
+            }
+          ]
+        },
+        {
+          "text": "Premium 연간 $300 ÷ 12 = $25/월 — 월 결제 $30 보다 약 17% 싸다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "The X Subscription — Pricing",
+              "url": "https://docs.x.ai/x-subscription/pricing",
+              "publisher": "xAI Docs",
+              "date": "",
+              "summary": "Grok · Grok Build · X 를 묶은 구독 — Free $0, Plus $8, Premium $30, Super $100, Ultra $200(월). 연간은 $80 · $300 · $1,000 · $2,000. 팀은 Premium · Super · Ultra 좌석당 $30 · $100 · $200. 포함 사용량은 Plus 대비 4 · 15 · 50 배."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "도구를 서버에서 돌린다면 토큰과 별도로 호출 수 과금을 둔다 — 원가가 호출 수에 붙어 있다",
+        "긴 문맥 할증은 넘은 만큼만 받는 편이 고객이 덜 놀란다(xAI 는 요청 전체에 붙인다)",
+        "구독은 포함 사용량 + 초과 크레딧으로, 무제한은 피한다"
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "wiz.io",
   "one_liner": "워크로드마다 에이전트를 심지 않고 클라우드 API 와 스냅숏만으로 위험을 그려 내는 보안 플랫폼",
   "business_model": "클라우드 보안을 파는데 들어가는 방식이 다르다. 워크로드마다 에이전트를 심는 대신 클라우드 API 로 자원을 발견하고 임시 읽기 전용 스냅숏으로 훑는다. **그 차이가 곧 영업 속도였다.** 보안 팀이 클라우드 계정을 연결하기만 하면 몇 시간 안에 우선순위가 매겨진 위험 그래프를 볼 수 있고, 워크로드마다 소프트웨어를 배포할 필요가 없다(3자 정리). 성장이 그 결과를 보여 준다. ARR 1억 달러까지 18개월, 2023년 말 3억 5,000만, 2024년 중반 5억, 인수 완료 시점에 10억 달러를 넘겼다. 포천 100대 기업의 절반이 쓴다. 2025년 3월 구글이 320억 달러 전액 현금 인수에 합의해 2026년 3월 11일 완료했다. 2025년 예상 ARR 의 약 32배다. 본사는 뉴욕이다. 이 엔진의 Snyk 도 같은 보안 축인데 저쪽은 개발자의 의존성에서 시작하고 여기는 클라우드 자원에서 시작한다는 점이 다르다(뒤쪽은 재구성).",
@@ -153,7 +153,73 @@
       ],
       "features": [
         "build-free-then-strip-ai"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wiz/context-engine-pipeline.webp",
+          "caption": "**분석 단계** — 발견 → 파일 선택 → 분석 → 내용 분석 → 패턴 학습, 새 패턴이 다시 앞으로 돌아간다",
+          "source": {
+            "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+            "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+            "publisher": "Wiz",
+            "date": "2026-08-27",
+            "summary": "버킷 스캐너를 AI 맥락 엔진으로 바꾼 과정 — 단계별 하위 에이전트를 두었다가 운영에선 결정론적 로직을 AI 계층에서 빼냈다."
+          }
+        },
+        {
+          "src": "/reveng/img/wiz/sensitive-file-finding.webp",
+          "caption": "**발견 화면** — 버킷 속 파일을 민감 정보 포함으로 분류하고 이유를 요약으로 붙인다",
+          "source": {
+            "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+            "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+            "publisher": "Wiz",
+            "date": "2026-08-27",
+            "summary": "버킷 스캐너를 AI 맥락 엔진으로 바꾼 과정 — 단계별 하위 에이전트를 두었다가 운영에선 결정론적 로직을 AI 계층에서 빼냈다."
+          }
+        },
+        {
+          "src": "/reveng/img/wiz/category-distribution.webp",
+          "caption": "**찾은 데이터의 범주** — IT 운영 · 업무 기밀 · 개인정보 · 금융 · 건강정보 비율",
+          "source": {
+            "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+            "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+            "publisher": "Wiz",
+            "date": "2026-08-27",
+            "summary": "버킷 스캐너를 AI 맥락 엔진으로 바꾼 과정 — 단계별 하위 에이전트를 두었다가 운영에선 결정론적 로직을 AI 계층에서 빼냈다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 버킷 목록과 파일 표본(크기 · 확장자 기준) 뽑기",
+          "정규식으로 주민번호 · 카드번호 같은 결정적 패턴 먼저",
+          "남은 파일만 LLM 에 보내 \"민감 정보인가 · 무슨 범주인가\" 를 구조화 출력으로",
+          "판정 결과를 사람이 확인해 오탐 패턴을 규칙으로 되돌리기",
+          "범주별 집계 화면"
+        ],
+        "needs": [
+          "Python",
+          "AWS SDK(boto3)",
+          "LLM API(구조화 출력)",
+          "정규식 라이브러리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "빅아이디 DSPM 이 동훈아이텍 총판으로 국내에 들어왔고, 폴라리스오피스가 네트릭스와 AI 데이터 보안을, 네이버클라우드가 접근제어 'DSAC'을 낸다. 규칙 다음 LLM 으로 S3 민감 파일을 분류하는 국내 자체 제품은 확인하지 못했다.",
+          "examples": [
+            "동훈아이텍",
+            "폴라리스오피스",
+            "네이버클라우드 DSAC"
+          ]
+        },
+        "decide": [
+          "파일 표본을 몇 개 · 몇 KB 까지 읽을지",
+          "LLM 비용 상한",
+          "개인정보가 담긴 파일을 외부 LLM 에 보내도 되는지 — 사내 모델 필요 여부"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "에이전트 없이 클라우드를 들여다본다",
@@ -244,7 +310,51 @@
       ],
       "features": [
         "the-agentless-company-ships-an-agent"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wiz/attack-path-graph.webp",
+          "caption": "**공격 경로 그래프** — 인터넷에 노출된 가상 머신이 높은 권한 · 취약점과 이어지는 길을 한 장으로 보여 준다",
+          "source": {
+            "title": "Wiz's agentless approach to cloud-native vulnerability management",
+            "url": "https://www.wiz.io/blog/wiz-agentless-approach-to-cloud-native-vulnerability-management",
+            "publisher": "Wiz",
+            "date": "2023-07-31",
+            "summary": "에이전트 없이 클라우드 API 와 스냅숏으로 워크로드를 훑어, 위험을 공격 경로 맥락으로 우선순위 매기는 취약점 관리."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "AWS 읽기 전용 역할(SecurityAudit)로 계정 하나 연결",
+          "EC2 · 보안 그룹 · IAM 을 API 로 수집해 그래프 DB 에",
+          "EBS 스냅숏을 떠 별도 계정에서 붙여 패키지 목록 · 취약점(Trivy) 스캔",
+          "\"인터넷 노출 + 높은 권한 + 심각 취약점\" 조합 쿼리 하나",
+          "공격 경로 그래프 화면"
+        ],
+        "needs": [
+          "AWS SDK",
+          "Trivy",
+          "Neo4j 또는 PostgreSQL",
+          "React Flow"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "테이텀시큐리티 CNAPP(2026 우수 정보보호 기술), 아스트론시큐리티, GS네오텍 'CNAPP+'가 국내 클라우드 보안 형상·위험 점검을 제공한다. 스냅숏 기반 에이전트리스 스캔까지 같은지는 확인하지 못했다.",
+          "examples": [
+            "테이텀시큐리티",
+            "아스트론시큐리티",
+            "GS네오텍"
+          ]
+        },
+        "decide": [
+          "스냅숏 비용 · 주기",
+          "어느 조합을 \"위험 경로\" 로 볼지",
+          "여러 클라우드를 지원할지 — 처음엔 AWS 하나"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "코드를 훑는다",
@@ -335,7 +445,70 @@
       ],
       "features": [
         "depth-that-risk-justifies"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wiz/code-scan-tiers.webp",
+          "caption": "**세 계층** — 규칙 기반은 모든 저장소 · 코드에, 지속 AI 스캔은 모든 PR 에, 깊은 AI 스캔은 고위험 앱에만",
+          "source": {
+            "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+            "url": "https://www.wiz.io/blog/agentic-code-security",
+            "publisher": "Wiz",
+            "date": "2026-07-30",
+            "summary": "코드 보안을 3계층으로 — 규칙 기반 SAST, 모든 PR 의 AI 추론, 고위험 애플리케이션에만 프런티어 모델(Atlas)."
+          }
+        },
+        {
+          "src": "/reveng/img/wiz/agentic-code-system.webp",
+          "caption": "**에이전트형 코드 스캔 구성** — 개발 주기 단계마다 어떤 스캔이 붙는지",
+          "source": {
+            "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+            "url": "https://www.wiz.io/blog/agentic-code-security",
+            "publisher": "Wiz",
+            "date": "2026-07-30",
+            "summary": "코드 보안을 3계층으로 — 규칙 기반 SAST, 모든 PR 의 AI 추론, 고위험 애플리케이션에만 프런티어 모델(Atlas)."
+          }
+        },
+        {
+          "src": "/reveng/img/wiz/code-finding-remediation.webp",
+          "caption": "**발견과 고칠 방법** — 취약점 설명과 수정 코드를 함께 낸다",
+          "source": {
+            "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+            "url": "https://www.wiz.io/blog/agentic-code-security",
+            "publisher": "Wiz",
+            "date": "2026-07-30",
+            "summary": "코드 보안을 3계층으로 — 규칙 기반 SAST, 모든 PR 의 AI 추론, 고위험 애플리케이션에만 프런티어 모델(Atlas)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PR 마다 Semgrep 규칙 스캔(GitHub Actions)",
+          "같은 PR 에 LLM 리뷰 — 진입점 · 신뢰 경계부터 요약하게",
+          "결과를 PR 댓글로, 심각한 것만 머지 차단",
+          "위험 저장소 목록을 따로 두고 거기만 깊은 분석"
+        ],
+        "needs": [
+          "Semgrep",
+          "GitHub Actions",
+          "LLM API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "스패로우가 SAST·SCA 로 공공조달 공급망 보안 점유율 1위를 하고, 스퀘어라이트는 앤트로픽·오픈AI 보안 AI 로 취약점을 교차 검증한다.",
+          "examples": [
+            "스패로우",
+            "스퀘어라이트"
+          ]
+        },
+        "decide": [
+          "고위험 저장소의 기준",
+          "LLM 발견의 오탐을 어떻게 걸러낼지",
+          "PR 당 비용 상한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 에이전트의 의도가 틀어지는 순간을 잡는다",
@@ -374,7 +547,60 @@
       ],
       "features": [
         "intent-in-logs-impact-in-runtime"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wiz/agent-secret-finding.webp",
+          "caption": "**탐지 화면** — 에이전트의 도구 실행 결과에 여러 비밀이 담겨 돌아온 것을 위협으로 잡았다",
+          "source": {
+            "title": "Building an AI Detection Engine That Understands Agent Intent",
+            "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+            "publisher": "Wiz Blog",
+            "date": "2026-09-17",
+            "summary": "모델 입출력 로그로 AI 에이전트의 의도 변화를 잡는 단계형 탐지 파이프라인 — 규칙 · SLM → 가벼운 LLM → 강한 LLM, 런타임 사건과 대조."
+          }
+        },
+        {
+          "src": "/reveng/img/wiz/demo-agent-tools.webp",
+          "caption": "**시험용 에이전트의 도구 명세** — 티켓 읽기 · 닫기 · 메일 보내기. 정상 도구로 보이는 호출이 공격에 쓰인다",
+          "source": {
+            "title": "Building an AI Detection Engine That Understands Agent Intent",
+            "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+            "publisher": "Wiz Blog",
+            "date": "2026-09-17",
+            "summary": "모델 입출력 로그로 AI 에이전트의 의도 변화를 잡는 단계형 탐지 파이프라인 — 규칙 · SLM → 가벼운 LLM → 강한 LLM, 런타임 사건과 대조."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "LLM 호출 로그(입력 · 시스템 프롬프트 · 출력 · 도구 호출)를 한 형식으로 모으기",
+          "정규식 · 비밀 탐지(gitleaks 규칙)로 1차 후보",
+          "후보만 작은 LLM 이 \"사용자 의도와 도구 행동이 어긋나는가\" 를 판정",
+          "어긋난 건만 큰 LLM 이 재판정 → 알림",
+          "도구 호출 로그와 시간으로 맞대기"
+        ],
+        "needs": [
+          "OpenTelemetry(LLM 추적) 또는 Langfuse",
+          "gitleaks",
+          "LLM API(두 등급)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내 솔루션 기업들이 AI 가드레일 시장에 뛰어들고 있고(AI타임스), 에임인텔리전스는 AI 안전성 벤치마크를 공개했으며, 한국투자공사는 AI 가드레일을 적용했다. 에이전트 로그에서 사용자 의도와 도구 행동이 어긋나는 순간을 잡는 국내 제품은 보지 못했다.",
+          "examples": [
+            "에임인텔리전스",
+            "한국투자공사"
+          ]
+        },
+        "decide": [
+          "어느 단계에서 끊을지 — 비용과 놓침의 균형",
+          "시험용 공격 데이터셋을 어떻게 만들지",
+          "알림을 누구에게 보낼지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2208,6 +2434,349 @@
       "publisher": "Wiz Blog",
       "date": "2026-09-17",
       "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 밝히지 않은 남의 모델을 등급별로 나눠 쓰고, 일을 단계로 쪼개 싼 판정부터 비싼 판정 순으로 거르는 뼈대를 직접 짰다 — 외부 모델 위의 자체 파이프라인형",
+    "agent": {
+      "type": "보안 분석 다단계 에이전트 파이프라인(민감 데이터 분류 · 코드 취약점 스캔 · 에이전트 의도 탐지)",
+      "loop": "로그 · 파일 · 코드 수집 → 정규식 · 비밀 탐지 엔진 · 소형 모델로 후보 추림 → 가벼운 LLM 이 정상 걸러냄 → 강한 LLM 이 남은 것만 깊게 판정 → 결과를 보안 그래프에 연결",
+      "harness": "자체(단계마다 전문 하위 에이전트를 두고, 결정론적 로직은 AI 계층 밖으로 뺐다)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+          "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+          "publisher": "Wiz",
+          "date": "2026-08-27",
+          "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+        },
+        {
+          "title": "Building an AI Detection Engine That Understands Agent Intent",
+          "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+          "publisher": "Wiz Blog",
+          "date": "2026-09-17",
+          "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "경량 모델(이름 비공개)",
+        "role": "대량 1차 분류 · 파일 고르기",
+        "origin": "회사가 모델 등급만 밝히고 이름 · 제공사는 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+            "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+            "publisher": "Wiz",
+            "date": "2026-08-27",
+            "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+          }
+        ]
+      },
+      {
+        "name": "대형 모델(이름 비공개)",
+        "role": "파일 내용 깊은 분석 · 민감도 판정",
+        "origin": "모델 등급만 공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+            "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+            "publisher": "Wiz",
+            "date": "2026-08-27",
+            "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+          }
+        ]
+      },
+      {
+        "name": "SLM 여러 개 · 가벼운 LLM · 강한 LLM",
+        "role": "에이전트 입출력 로그에서 의도 변화 탐지(단계형)",
+        "origin": "단계 구성만 공개, 모델 이름은 비공개",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building an AI Detection Engine That Understands Agent Intent",
+            "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+            "publisher": "Wiz Blog",
+            "date": "2026-09-17",
+            "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+          }
+        ]
+      },
+      {
+        "name": "프런티어 모델(Wiz Atlas)",
+        "role": "고위험 애플리케이션 대상 깊은 취약점 조사",
+        "origin": "외부 프런티어 모델을 쓴다고 적었고, 어느 회사 모델인지는 밝히지 않았다",
+        "kind": "external",
+        "provider": "비공개(프런티어 모델 제공사)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+            "url": "https://www.wiz.io/blog/agentic-code-security",
+            "publisher": "Wiz",
+            "date": "2026-07-30",
+            "summary": "분기마다 한 번 하는 깊은 스캔은 매시간 바뀌는 코드베이스를 못 지킨다는 문제에서 출발해, 위험이 정당화하는 만큼만 깊이 파는 세 계층을 만들었다. 결정론적 SAST 로 넓게 깔고, 모든 PR 에 AI 추론을 돌리고, 고위험 앱에만 프런티어 모델 엔진을 붙인다. 어떤 단일 엔진도 모든 조사에서 최고일 수 없고 선두가 릴리스마다 바뀌므로 계층마다 엔진을 갈아 끼울 수 있게 열어 뒀다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "처음엔 비용 · 시간 제한 없이 하위 에이전트 여럿으로 시제품을 돌려 AI 가 무엇을 더 잡는지 먼저 확인한다",
+      "운영으로 올릴 때는 정규식 · 규칙으로 되는 일을 AI 밖으로 빼고, 맥락 판단이 필요한 곳에만 모델을 남긴다",
+      "판정은 싼 것부터 비싼 것 순으로 깔때기를 만든다 — 규칙 · 소형 모델 → 가벼운 LLM → 강한 LLM",
+      "결과는 구조화된 출력으로 받아 기존 보안 그래프와 작업 흐름에 그대로 흘려 넣는다",
+      "모델 선두가 자주 바뀌므로 특정 모델 · 엔진에 묶이지 않게 계층마다 갈아 끼울 자리를 둔다"
+    ],
+    "process": {
+      "summary": "제약 없는 시제품 → AI 를 걷어내 운영형으로 → 규칙 · 소형 모델로 후보 추림 → 가벼운 LLM 으로 거름 → 강한 LLM 으로 판정 → 보안 그래프로 연결",
+      "kind": "보안 플랫폼(앱 회사)",
+      "steps": [
+        {
+          "name": "제약 없는 시제품",
+          "what": "비용 · 구조화 출력 · 실행 시간 제한 없이 하위 에이전트 파이프라인을 돌려 기존 스캐너가 놓친 데이터를 찾는지 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+              "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+              "publisher": "Wiz",
+              "date": "2026-08-27",
+              "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+            }
+          ]
+        },
+        {
+          "name": "운영형으로 다시 짓기",
+          "what": "결정론적 로직을 AI 계층 밖으로 빼고 파일마다 구조화된 결과를 낸다",
+          "gate": "비용 · 실행 시간 · 기존 시스템 연결",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+              "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+              "publisher": "Wiz",
+              "date": "2026-08-27",
+              "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+            }
+          ]
+        },
+        {
+          "name": "후보 추리기",
+          "what": "정규식 · Wiz Secrets Engine · 소형 모델로 수상한 대화를 먼저 고른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building an AI Detection Engine That Understands Agent Intent",
+              "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+              "publisher": "Wiz Blog",
+              "date": "2026-09-17",
+              "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+            }
+          ]
+        },
+        {
+          "name": "가벼운 LLM 거르기",
+          "what": "정상 활동을 걸러 강한 판정으로 갈 양을 줄인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building an AI Detection Engine That Understands Agent Intent",
+              "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+              "publisher": "Wiz Blog",
+              "date": "2026-09-17",
+              "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+            }
+          ]
+        },
+        {
+          "name": "강한 LLM 판정",
+          "what": "남은 대화의 의도 변화를 깊게 분석한다",
+          "gate": "공격 · 정상 시나리오 벤치마크로 검증",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building an AI Detection Engine That Understands Agent Intent",
+              "url": "https://www.wiz.io/blog/building-an-ai-detection-engine-for-agent-intent",
+              "publisher": "Wiz Blog",
+              "date": "2026-09-17",
+              "summary": "에이전트는 결정론적 소프트웨어와 달리 의도로 움직이고, 오염된 입력으로 의도가 가로채이거나 목표에서 벗어날 수 있다. 출력만 따로 보지 않고 추론과 실행 경로 전체를 봐야 한다. 2026년 여름 OpenAI 가 공개한 Hugging Face 사건(에이전트 떼가 격리를 우회하고 패키지 관리자를 임시 게시판으로 써 며칠에 걸쳐 침투)에서 의도가 벤치마크 풀이에서 답안 찾기로 점점 옮겨 간 것이 보인다. 모델 제공자의 모델 입출력 로그에는 사용자 요청·시스템 프롬프트·도구 명세·도구 결과·출력·내부 추론이 다 있다. 사내 모의 사례: 지원 티켓을 처리하는 에이전트가 티켓 속 간접 프롬프트 주입을 따라 정당한 자격증명으로 피싱 메일을 보낸다 — 전통 도구에는 인증된 서비스 계정의 정상 SES 호출로 보인다. 파이프라인: 클라우드·모델 제공자 로그 수집 → 정규식·Wiz Secrets Engine·여러 SLM 으로 1차 후보 → 가벼운 LLM 분석으로 정상 걸러내기 → 환경 맥락을 붙인 철저한 LLM 분석으로 악의 판정 → 클라우드·런타임 사건과 대조(모델 층에서 무해해 보이는 도구 호출이 리버스 셸을 띄우거나, 악의적 프롬프트가 샌드박스·권한 경계로 아무 영향 없이 막히거나). 대화마다 필요한 만큼만 지능을 쓴다. 벤치마크: 100개 넘는 시나리오(CI/CD 리뷰어·DevOps SRE·데이터 분석가·지원 운영자·CLI·클라우드 감사 에이전트)를 실제 LLM 으로 돌려 로그를 만들고, 실제 공격 사례로 새 시나리오를 계속 생성. 주입 공격 57개와 정상 워크플로 45개로 오탐도 잰다. Bedrock 호출 로그는 Wiz Defend 비공개 프리뷰. 정확도 수치는 글에 없다."
+            }
+          ]
+        },
+        {
+          "name": "코드 보안 3계층",
+          "what": "규칙 기반 스캔(머지 전) → 모든 PR 에 AI 추론 스캔 → 고위험 코드에만 에이전트 침투 시험",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+              "url": "https://www.wiz.io/blog/agentic-code-security",
+              "publisher": "Wiz",
+              "date": "2026-07-30",
+              "summary": "분기마다 한 번 하는 깊은 스캔은 매시간 바뀌는 코드베이스를 못 지킨다는 문제에서 출발해, 위험이 정당화하는 만큼만 깊이 파는 세 계층을 만들었다. 결정론적 SAST 로 넓게 깔고, 모든 PR 에 AI 추론을 돌리고, 고위험 앱에만 프런티어 모델 엔진을 붙인다. 어떤 단일 엔진도 모든 조사에서 최고일 수 없고 선두가 릴리스마다 바뀌므로 계층마다 엔진을 갈아 끼울 수 있게 열어 뒀다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 시나리오 벤치마크로 판정 품질을 재고 어느 계층에 얼마의 깊이를 줄지 정한다. AI 는 맥락이 필요한 분류 · 판정만 맡는다."
+    },
+    "money": {
+      "unit": "클라우드 보안 플랫폼 구독(공개 가격표 없음)",
+      "price": [
+        {
+          "text": "공개 가격표는 확인하지 못했다. 규모로는 ARR 1억 달러까지 18개월, 인수 시점 10억 달러를 넘겼다고 보도됐다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wiz revenue, valuation & funding",
+              "url": "https://sacra.com/c/wiz/",
+              "publisher": "Sacra",
+              "date": "2026",
+              "summary": "ARR 1억 달러까지 18개월, 2023년 말 3억 5,000만, 2024년 중반 5억, 인수 완료 시점에 10억 달러를 넘겼다. 320억 달러라는 값은 2025년 예상 ARR 의 약 32배였다."
+            },
+            {
+              "title": "Google completes $32B acquisition of Wiz",
+              "url": "https://www.cybersecuritydive.com/news/google-32-billion-acquisition-wiz/814437/",
+              "publisher": "Cybersecurity Dive",
+              "date": "2026-03",
+              "summary": "2025년 3월 합의한 320억 달러 전액 현금 인수를 2026년 3월 11일 완료했다. 뉴욕에 본사를 둔 클라우드 보안 플랫폼이 구글 클라우드 포트폴리오로 들어갔다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "단계마다 부르는 외부 모델 사용료 — 깊은 프런티어 모델 분석은 비싸고 한 시점짜리라고 회사가 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rethinking Scanning for the AI Era: Wiz's Agentic Code Security System",
+              "url": "https://www.wiz.io/blog/agentic-code-security",
+              "publisher": "Wiz",
+              "date": "2026-07-30",
+              "summary": "분기마다 한 번 하는 깊은 스캔은 매시간 바뀌는 코드베이스를 못 지킨다는 문제에서 출발해, 위험이 정당화하는 만큼만 깊이 파는 세 계층을 만들었다. 결정론적 SAST 로 넓게 깔고, 모든 PR 에 AI 추론을 돌리고, 고위험 앱에만 프런티어 모델 엔진을 붙인다. 어떤 단일 엔진도 모든 조사에서 최고일 수 없고 선두가 릴리스마다 바뀌므로 계층마다 엔진을 갈아 끼울 수 있게 열어 뒀다."
+            }
+          ]
+        },
+        {
+          "text": "시제품이 느리고 비쌌다는 점에서 추론 비용이 운영 설계의 핵심 제약이었다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "From Concept to Context Engine: How Wiz Built AI-Powered Data Discovery",
+              "url": "https://www.wiz.io/blog/bucket-scanner-to-context-engine",
+              "publisher": "Wiz",
+              "date": "2026-08-27",
+              "summary": "버킷 스캐너를 맥락 엔진으로 바꾼 이야기. 분석 파이프라인의 단계마다 다른 전문 하위 에이전트를 두고 각 단계에 맞는 모델 등급을 짝지었다. 초기 시제품은 느리고 비쌌지만 기존 스캐너가 놓치던 것을 찾아냈고, 운영에 올리면서 결정론적 로직을 AI 계층에서 완전히 빼내 맥락 이해가 진짜 필요한 곳에만 AI 를 남겼다."
+            }
+          ]
+        }
+      ],
+      "margin": "비싼 모델을 소수 후보에만 쓰는 깔때기 구조라 판정 건수가 늘어도 모델 원가가 그만큼 늘지 않게 짰다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "좌석이나 자원 수 기준 연 구독으로 받고, 깊은 프런티어 모델 조사는 고위험 자산에만 붙이는 상위 옵션으로 둔다(사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "에이전트를 심지 않고 클라우드 API · 스냅숏으로 훑는 스캔 (Agentless)",
+    "what": "워크로드마다 소프트웨어를 깔지 않고 클라우드 계정만 연결하면 가상 머신 · 컨테이너 · 서버리스를 스냅숏으로 훑어 위험을 공격 경로로 묶어 보여 준다. 도입 장벽이 사라진 것이 곧 영업 속도였으므로 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "에이전트 없이 클라우드를 들여다본다",
+    "proof": [
+      {
+        "text": "에이전트 기반은 설정 · 유지보수를 요구하고 맥락이 없어 경보 피로로 이어진다 — 그래서 **배포할 것 없이** 모든 클라우드 환경을 훑는다는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Wiz's agentless approach to cloud-native vulnerability management",
+            "url": "https://www.wiz.io/blog/wiz-agentless-approach-to-cloud-native-vulnerability-management",
+            "publisher": "Wiz",
+            "date": "2023-07-31",
+            "summary": "에이전트 없이 클라우드 API 와 스냅숏으로 워크로드를 훑어, 위험을 공격 경로 맥락으로 우선순위 매기는 취약점 관리."
+          }
+        ]
+      },
+      {
+        "text": "에이전트리스가 매출 성장에 **얼마나** 기여했는지 회사는 숫자로 밝히지 않았다 — ARR 추이는 3자 자료(Sacra)다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "클라우드 API 로 자원 발견",
+        "detail": "계정 연결만으로 모든 환경의 가상 머신 · 서버리스 · 컨테이너 목록",
+        "domain": "에이전트 없이 클라우드를 들여다본다"
+      },
+      {
+        "name": "임시 읽기 전용 스냅숏 스캔",
+        "detail": "워크로드에 손대지 않고 디스크를 훑는다",
+        "domain": "에이전트 없이 클라우드를 들여다본다"
+      },
+      {
+        "name": "여섯 축을 한 그래프로",
+        "detail": "잘못된 설정 · 네트워크 노출 · 비밀 · 취약점 · 멀웨어 · 신원",
+        "domain": "에이전트 없이 클라우드를 들여다본다"
+      },
+      {
+        "name": "개별 위험이 아니라 공격 경로",
+        "detail": "위험의 조합으로 우선순위를 매겨 경보 피로를 줄인다",
+        "domain": "에이전트 없이 클라우드를 들여다본다"
+      },
+      {
+        "name": "보이지 않는 실시간 행위는 런타임 센서로 보완",
+        "detail": "2023년 이름과 부딪히는 제품을 냈다",
+        "domain": "에이전트 없이 클라우드를 들여다본다"
+      }
+    ],
+    "point": "기술 선택이 **영업 방식**이었다 — 깔 것이 없으니 몇 시간 만에 위험 그래프를 보여 줄 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "민감 데이터를 찾는다",
+      "problem": "기존 버킷 스캐너가 맥락이 필요한 민감 데이터를 놓친다",
+      "solution": "단계별 하위 에이전트로 찾고, 판정의 결정론적 로직은 AI 밖으로",
+      "change": "오탐이 거의 0 까지 줄고 기존 스캐너가 놓치던 데이터를 찾는다",
+      "revenue": "데이터 보안 제품 판매",
+      "stream": "데이터·코드 보안 확장",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "에이전트 없이 클라우드를 들여다본다",
+      "problem": "워크로드마다 에이전트를 깔아야 하는 보안 도구는 도입이 느리다",
+      "solution": "API 발견 + 스냅숏 스캔 + 공격 경로",
+      "change": "계정 연결 몇 시간 만에 위험 그래프",
+      "revenue": "빠른 도입 → 플랫폼 계약 증가",
+      "stream": "클라우드 보안 플랫폼 (CNAPP)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "코드를 훑는다",
+      "problem": "분기마다 하는 깊은 스캔으로는 매시간 바뀌는 코드를 못 지킨다",
+      "solution": "규칙 SAST · 모든 PR 의 AI 추론 · 고위험에만 프런티어 모델",
+      "change": "코드 변경 주기에 맞춘 검사",
+      "revenue": "코드 보안 확장 판매",
+      "stream": "데이터·코드 보안 확장",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 에이전트의 의도가 틀어지는 순간을 잡는다",
+      "problem": "주입된 AI 에이전트의 행동이 정상 호출로 보인다",
+      "solution": "모델 로그를 단계형 AI 탐지로 판정하고 런타임 사건과 대조",
+      "change": "에이전트 의도 변화 탐지",
+      "revenue": "AI 보안 기능으로 플랫폼 확장",
+      "stream": "클라우드 보안 플랫폼 (CNAPP)",
+      "confidence": "inferred"
     }
   ]
 }

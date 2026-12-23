@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "duckdb.org",
   "one_liner": "호스트 프로그램 안에 박혀 도는 분석 데이터베이스 — 데이터를 엔진으로 옮기는 대신 엔진이 데이터가 있는 프로세스로 들어간다",
   "business_model": "이 자리에 오는 다른 회사들과 구조가 다르다. **파는 회사가 먼저 있고 오픈소스가 그 회사의 유입 경로인 것이 아니라, 비영리 재단이 지식재산과 상표를 들고 있고 회사들이 그 재단에 회비를 낸다.** 네덜란드에 세운 DuckDB 재단이 DuckDB·DuckLake·Quack 의 핵심 지식재산을 보유하고, MIT 라이선스를 되돌릴 수 없이 허용적으로 유지한다고 못 박는다 — 나중에 독점 조건으로 갈아탈 길을 스스로 닫아 둔 것이다.\n\n개발비는 회원 회비에서 나온다. 실버가 연 1만 유로 이상, 골드가 연 10만 유로 이상이고 골드 회원에 AWS·MotherDuck·Posit 이 있다. 이사회는 데이터베이스 연구자 셋이고 그중 둘이 2018년 CWI 암스테르담에서 이 엔진을 만든 사람들이다.\n\n이 엔진에 있는 오픈소스 인프라 회사들과 견주면 자리가 분명해진다. ClickHouse·Grafana Labs·Turso 는 회사가 제품을 팔고 오픈소스가 그 앞단이지만, 여기는 IP 가 비영리 재단에 있어 **파는 쪽이 구조적으로 따로 서 있다**(재구성). 클라우드 제품을 파는 MotherDuck 이 회사가 아니라 골드 회원으로 이름을 올린 것이 그 관계를 그대로 보여 준다.",
@@ -89,7 +89,60 @@
       ],
       "features": [
         "quack-protocol"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duckdb/quack-bulk.svg",
+          "caption": "**대량 전송 시간** — TPC-H lineitem 최대 6천만 행을 Quack · Arrow Flight · PostgreSQL 프로토콜로 비교(낮을수록 좋음)",
+          "source": {
+            "title": "Quack: The DuckDB Client-Server Protocol",
+            "url": "https://duckdb.org/2026/05/12/quack-remote-protocol.html",
+            "publisher": "DuckDB",
+            "date": "2026-05-12",
+            "summary": "프로세스 안에서만 돌던 데이터베이스에 클라이언트·서버 모드를 붙인 기록. 같은 파일에 여러 프로세스가 동시에 쓰지 못하는 것이 계기다. 포스트그레스 와이어 프로토콜은 행 단위라 대량 전송에 가망이 없다고 적고, Arrow Flight SQL 은 질의마다 왕복이 최소 둘이며 밖에서 통제하는 형식에 묶일 수 없다는 이유로 물린다. 전송은 HTTP over TCP 를 쓰고(로드밸런서·방화벽·침입 탐지 같은 수십 년치 인프라를 그대로 얻는다), 직렬화는 WAL 파일에서 수년간 검증된 내부 형식을 재사용하며 MIME 타입은 application/duckdb 다. 상호작용은 언제나 클라이언트가 이끌고 작은 질의는 왕복 한 번에 끝나며, 결과가 크면 뒤이은 fetch 메시지를 여러 스레드로 병렬로 받는다. 인증은 시작할 때 만드는 무작위 토큰이 기본이고 콜백으로 LDAP·파일·SQL 매크로까지 바꿔 끼운다. 기본 포트는 9494(넷스케이프 내비게이터가 나온 해)이고 기본은 로컬호스트 바인딩에 로컬 SSL 없음, 인터넷에 열려면 리버스 프록시를 권한다. 수치(AWS m8g.2xlarge, 핑 약 0.280ms) — 6천만 행 76GB CSV 전송이 Quack 4.94초, Arrow Flight 17.40초, PostgreSQL 158.37초. 병렬 삽입은 8스레드에서 초당 5,434 트랜잭션으로 PostgreSQL 의 4,320을 넘지만 그 위에서 정체하고 그다음부터는 PostgreSQL 이 앞선다 — 엔진 자체의 한계라고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/duckdb/quack-transactional.svg",
+          "caption": "**작은 쓰기 처리량** — 행마다 INSERT 트랜잭션 하나, 스레드를 늘리며 초당 트랜잭션 비교",
+          "source": {
+            "title": "Quack: The DuckDB Client-Server Protocol",
+            "url": "https://duckdb.org/2026/05/12/quack-remote-protocol.html",
+            "publisher": "DuckDB",
+            "date": "2026-05-12",
+            "summary": "프로세스 안에서만 돌던 데이터베이스에 클라이언트·서버 모드를 붙인 기록. 같은 파일에 여러 프로세스가 동시에 쓰지 못하는 것이 계기다. 포스트그레스 와이어 프로토콜은 행 단위라 대량 전송에 가망이 없다고 적고, Arrow Flight SQL 은 질의마다 왕복이 최소 둘이며 밖에서 통제하는 형식에 묶일 수 없다는 이유로 물린다. 전송은 HTTP over TCP 를 쓰고(로드밸런서·방화벽·침입 탐지 같은 수십 년치 인프라를 그대로 얻는다), 직렬화는 WAL 파일에서 수년간 검증된 내부 형식을 재사용하며 MIME 타입은 application/duckdb 다. 상호작용은 언제나 클라이언트가 이끌고 작은 질의는 왕복 한 번에 끝나며, 결과가 크면 뒤이은 fetch 메시지를 여러 스레드로 병렬로 받는다. 인증은 시작할 때 만드는 무작위 토큰이 기본이고 콜백으로 LDAP·파일·SQL 매크로까지 바꿔 끼운다. 기본 포트는 9494(넷스케이프 내비게이터가 나온 해)이고 기본은 로컬호스트 바인딩에 로컬 SSL 없음, 인터넷에 열려면 리버스 프록시를 권한다. 수치(AWS m8g.2xlarge, 핑 약 0.280ms) — 6천만 행 76GB CSV 전송이 Quack 4.94초, Arrow Flight 17.40초, PostgreSQL 158.37초. 병렬 삽입은 8스레드에서 초당 5,434 트랜잭션으로 PostgreSQL 의 4,320을 넘지만 그 위에서 정체하고 그다음부터는 PostgreSQL 이 앞선다 — 엔진 자체의 한계라고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "DuckDB 를 라이브러리로 넣은 작은 앱(Python 또는 브라우저 WASM)",
+          "로컬 CSV · Parquet 을 바로 SQL 로 질의",
+          "판다스 · Arrow 데이터를 복사 없이 등록해 질의",
+          "결과를 표 · 차트로 보여 주기"
+        ],
+        "needs": [
+          "DuckDB",
+          "Python 또는 duckdb-wasm",
+          "Apache Arrow"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "국산 DBMS(티베로·큐브리드·알티베이스)는 모두 서버형이고, 앱 프로세스 안에 넣는 임베디드 분석 DB 는 찾지 못했다. 국내에서는 DuckDB 를 그대로 쓰는 개인 블로그 정리가 대부분이다.",
+          "examples": [
+            "티베로",
+            "큐브리드",
+            "알티베이스"
+          ]
+        },
+        "decide": [
+          "어떤 데이터를 어디에 둘지(로컬 · S3)",
+          "메모리 한도 설정",
+          "브라우저판으로 갈지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "네트워크 너머를 로컬 파일처럼 읽는다",
@@ -128,7 +181,78 @@
       ],
       "features": [
         "async-remote-read"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duckdb/async-io-sync.svg",
+          "caption": "**전: 동기 읽기** — 작업 스레드가 원격 읽기가 끝날 때까지 아무것도 못 한다",
+          "source": {
+            "title": "Asynchronous I/O in DuckDB: Work, Thread, Work",
+            "url": "https://duckdb.org/2026/07/31/asynchronous-io.html",
+            "publisher": "DuckDB",
+            "date": "2026-07-31",
+            "summary": "원격 저장소 읽기를 비동기로 바꾼 기록. 스레드 풀을 둘로 나눈다 — CPU 하나당 하나인 REGULAR 작업자와, 시스템 스레드의 네 배(최대 256)인 ASYNC 작업자다. 원격 I/O 스레드는 네트워크를 기다리는 동안 CPU 를 거의 쓰지 않기 때문이다. 필요할 때 읽는 대신 미리 읽는 쪽을 골랐고, 디코딩이 느리고 네트워크가 빠르면 미리 받은 데이터가 쌓이므로 임시 메모리 관리자와 협상하고 read_ahead_depth 로 깊이를 정한다(기본 무제한, 고정 개수, 끄기). 수치 — S3 파케이 22GB 단일 파일 8.230초에서 2.844초(약 3배), S3 CSV 80.89GB 877.563초에서 45.264초(약 20배), TPC-H 질의 넷 동시 실행 35.8초에서 15.6초, 네트워크 10.7에서 24.9 Gbit/s, CPU 평균 5.9코어에서 48.1코어. 앞선 구조에서는 작업자 스레드가 원격 읽기 동안 그대로 묶여 있어 64코어 기계에서 평균 6코어만 돌았다. 새 구조에서는 데이터가 아직 안 왔으면 스캔 태스크를 세워 두고 그 작업자가 다른 파이프라인 일을 하며, 마지막 페치 태스크가 그 태스크를 깨워 아무 작업자에서나 재개된다. 잡의 모양은 포맷마다 다르다 — 파케이는 로우 그룹이 잡이 되고 투영·필터 푸시다운으로 정해진 컬럼 바이트 범위가 페치 태스크가 되지만, CSV 는 대체로 고정 바이트 범위의 스캔 경계라 버퍼를 순차로 적재한다. 지금 비동기인 것은 파케이와 압축 없는 탐색 가능한 UTF-8 CSV 이고 JSON 과 자체 포맷은 아직 동기다. 시스템콜 오버헤드와 I/O 에 묶이는 스레드 수를 줄일 수 있는 io_uring 을 앞으로 살펴보겠다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/duckdb/async-io-async.svg",
+          "caption": "**비동기 읽기** — ASYNC 스레드 둘이 가져오기를 걸어 두는 동안 작업 스레드는 디코딩",
+          "source": {
+            "title": "Asynchronous I/O in DuckDB: Work, Thread, Work",
+            "url": "https://duckdb.org/2026/07/31/asynchronous-io.html",
+            "publisher": "DuckDB",
+            "date": "2026-07-31",
+            "summary": "원격 저장소 읽기를 비동기로 바꾼 기록. 스레드 풀을 둘로 나눈다 — CPU 하나당 하나인 REGULAR 작업자와, 시스템 스레드의 네 배(최대 256)인 ASYNC 작업자다. 원격 I/O 스레드는 네트워크를 기다리는 동안 CPU 를 거의 쓰지 않기 때문이다. 필요할 때 읽는 대신 미리 읽는 쪽을 골랐고, 디코딩이 느리고 네트워크가 빠르면 미리 받은 데이터가 쌓이므로 임시 메모리 관리자와 협상하고 read_ahead_depth 로 깊이를 정한다(기본 무제한, 고정 개수, 끄기). 수치 — S3 파케이 22GB 단일 파일 8.230초에서 2.844초(약 3배), S3 CSV 80.89GB 877.563초에서 45.264초(약 20배), TPC-H 질의 넷 동시 실행 35.8초에서 15.6초, 네트워크 10.7에서 24.9 Gbit/s, CPU 평균 5.9코어에서 48.1코어. 앞선 구조에서는 작업자 스레드가 원격 읽기 동안 그대로 묶여 있어 64코어 기계에서 평균 6코어만 돌았다. 새 구조에서는 데이터가 아직 안 왔으면 스캔 태스크를 세워 두고 그 작업자가 다른 파이프라인 일을 하며, 마지막 페치 태스크가 그 태스크를 깨워 아무 작업자에서나 재개된다. 잡의 모양은 포맷마다 다르다 — 파케이는 로우 그룹이 잡이 되고 투영·필터 푸시다운으로 정해진 컬럼 바이트 범위가 페치 태스크가 되지만, CSV 는 대체로 고정 바이트 범위의 스캔 경계라 버퍼를 순차로 적재한다. 지금 비동기인 것은 파케이와 압축 없는 탐색 가능한 UTF-8 CSV 이고 JSON 과 자체 포맷은 아직 동기다. 시스템콜 오버헤드와 I/O 에 묶이는 스레드 수를 줄일 수 있는 io_uring 을 앞으로 살펴보겠다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/duckdb/async-io-jobs.svg",
+          "caption": "**잡과 미리 읽기 큐** — 스캔을 잡으로 쪼개고 가져오기 작업을 ASYNC 풀에 바로 건다",
+          "source": {
+            "title": "Asynchronous I/O in DuckDB: Work, Thread, Work",
+            "url": "https://duckdb.org/2026/07/31/asynchronous-io.html",
+            "publisher": "DuckDB",
+            "date": "2026-07-31",
+            "summary": "원격 저장소 읽기를 비동기로 바꾼 기록. 스레드 풀을 둘로 나눈다 — CPU 하나당 하나인 REGULAR 작업자와, 시스템 스레드의 네 배(최대 256)인 ASYNC 작업자다. 원격 I/O 스레드는 네트워크를 기다리는 동안 CPU 를 거의 쓰지 않기 때문이다. 필요할 때 읽는 대신 미리 읽는 쪽을 골랐고, 디코딩이 느리고 네트워크가 빠르면 미리 받은 데이터가 쌓이므로 임시 메모리 관리자와 협상하고 read_ahead_depth 로 깊이를 정한다(기본 무제한, 고정 개수, 끄기). 수치 — S3 파케이 22GB 단일 파일 8.230초에서 2.844초(약 3배), S3 CSV 80.89GB 877.563초에서 45.264초(약 20배), TPC-H 질의 넷 동시 실행 35.8초에서 15.6초, 네트워크 10.7에서 24.9 Gbit/s, CPU 평균 5.9코어에서 48.1코어. 앞선 구조에서는 작업자 스레드가 원격 읽기 동안 그대로 묶여 있어 64코어 기계에서 평균 6코어만 돌았다. 새 구조에서는 데이터가 아직 안 왔으면 스캔 태스크를 세워 두고 그 작업자가 다른 파이프라인 일을 하며, 마지막 페치 태스크가 그 태스크를 깨워 아무 작업자에서나 재개된다. 잡의 모양은 포맷마다 다르다 — 파케이는 로우 그룹이 잡이 되고 투영·필터 푸시다운으로 정해진 컬럼 바이트 범위가 페치 태스크가 되지만, CSV 는 대체로 고정 바이트 범위의 스캔 경계라 버퍼를 순차로 적재한다. 지금 비동기인 것은 파케이와 압축 없는 탐색 가능한 UTF-8 CSV 이고 JSON 과 자체 포맷은 아직 동기다. 시스템콜 오버헤드와 I/O 에 묶이는 스레드 수를 줄일 수 있는 io_uring 을 앞으로 살펴보겠다고 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/duckdb/async-io-throughput.svg",
+          "caption": "**질의 중 네트워크 처리량** — v1.5.5 와 v2.0.0-dev 두 설정 비교",
+          "source": {
+            "title": "Asynchronous I/O in DuckDB: Work, Thread, Work",
+            "url": "https://duckdb.org/2026/07/31/asynchronous-io.html",
+            "publisher": "DuckDB",
+            "date": "2026-07-31",
+            "summary": "원격 저장소 읽기를 비동기로 바꾼 기록. 스레드 풀을 둘로 나눈다 — CPU 하나당 하나인 REGULAR 작업자와, 시스템 스레드의 네 배(최대 256)인 ASYNC 작업자다. 원격 I/O 스레드는 네트워크를 기다리는 동안 CPU 를 거의 쓰지 않기 때문이다. 필요할 때 읽는 대신 미리 읽는 쪽을 골랐고, 디코딩이 느리고 네트워크가 빠르면 미리 받은 데이터가 쌓이므로 임시 메모리 관리자와 협상하고 read_ahead_depth 로 깊이를 정한다(기본 무제한, 고정 개수, 끄기). 수치 — S3 파케이 22GB 단일 파일 8.230초에서 2.844초(약 3배), S3 CSV 80.89GB 877.563초에서 45.264초(약 20배), TPC-H 질의 넷 동시 실행 35.8초에서 15.6초, 네트워크 10.7에서 24.9 Gbit/s, CPU 평균 5.9코어에서 48.1코어. 앞선 구조에서는 작업자 스레드가 원격 읽기 동안 그대로 묶여 있어 64코어 기계에서 평균 6코어만 돌았다. 새 구조에서는 데이터가 아직 안 왔으면 스캔 태스크를 세워 두고 그 작업자가 다른 파이프라인 일을 하며, 마지막 페치 태스크가 그 태스크를 깨워 아무 작업자에서나 재개된다. 잡의 모양은 포맷마다 다르다 — 파케이는 로우 그룹이 잡이 되고 투영·필터 푸시다운으로 정해진 컬럼 바이트 범위가 페치 태스크가 되지만, CSV 는 대체로 고정 바이트 범위의 스캔 경계라 버퍼를 순차로 적재한다. 지금 비동기인 것은 파케이와 압축 없는 탐색 가능한 UTF-8 CSV 이고 JSON 과 자체 포맷은 아직 동기다. 시스템콜 오버헤드와 I/O 에 묶이는 스레드 수를 줄일 수 있는 io_uring 을 앞으로 살펴보겠다고 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 의 Parquet 을 로우 그룹 단위로 나눠 읽기 목록 만들기",
+          "비동기 HTTP 클라이언트로 몇 개를 미리 걸어 두기",
+          "받은 것부터 디코딩 · 집계",
+          "동기 읽기와 실행 시간 비교"
+        ],
+        "needs": [
+          "Python asyncio 또는 Rust tokio",
+          "pyarrow",
+          "S3 · HTTP range 요청"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "S3 의 Parquet 을 로컬 파일처럼 읽는 국산 엔진은 찾지 못했다. 국내 자료는 DuckDB 2.0 출시 소식·실무 정리 같은 소개 글뿐이다.",
+          "examples": []
+        },
+        "decide": [
+          "미리 읽기 깊이",
+          "메모리 예산",
+          "재시도 · 대기 설정"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "문법을 계속 고칠 수 있게 만든다",
@@ -167,7 +291,59 @@
       ],
       "features": [
         "peg-parser"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/duckdb/parser-workflow.svg",
+          "caption": "**질의 처리 단계** — 토크나이저 · 파서 · 트랜스포머를 거쳐 바인더로 간다",
+          "source": {
+            "title": "DuckDB v2.0: Your Database Deserves a Better Parser",
+            "url": "https://duckdb.org/2026/08/20/duckdb-20-peg-parser.html",
+            "publisher": "DuckDB",
+            "date": "2026-08-20",
+            "summary": "2018년부터 쓰던 PostgreSQL 유래의 YACC/Bison 파서를 PEG 파서로 바꿨다. LALR(1) 파서는 shift/reduce·reduce/reduce 충돌이 잦아 GROUP BY ALL 같은 작은 문법 추가가 기존 규칙과 얽힌다. PEG 는 대안의 순서를 명시적으로 적으므로 그런 충돌이 없고 문법을 늘리기 쉬우며 서드파티 확장이 실행 중에 문법을 더할 길도 열린다(다만 그 API 는 아직 프리뷰이고 v2.0 전에 바뀔 수 있다). 대가도 적는다 — 괄호가 짝이 안 맞는 잘못된 질의에서 되돌아가기가 반복돼 지수적으로 느려졌고, 팩랫 파싱(메모이제이션)으로 괄호 19개짜리가 10.6초에서 0.001초가 됐다. 메모리를 더 쓰는 대신 지수적 폭발을 막은 것이다. 새 파서는 같은 AST 를 내놓아 질의 동작은 그대로다. 하루아침에 바꾼 것이 아니다 — v1.2 에서 자동완성을 위한 연구 시제품으로 들어왔고 v1.5 에서 옵트인 실험 기능이 됐다가 v2.0 에서 기본이 된다. 시제품을 제품 파서로 만드는 일은 문법을 옮겨 적는 것보다 훨씬 많은 일이었다고 적는다. 문법은 토크나이저가 낸 토큰 위에서 돌며 ParseResult 트리를 만들고 그것을 다시 DuckDB 내부 AST 로 바꾸는데, 언어 동작을 바꾸지 않기로 한 곳에서는 옛 파서와 같은 AST 를 내놓아야 한다고 못 박는다. 다만 그 동등성을 어떻게 검증했는지는 밝히지 않고, 다르게 동작하는 질의를 찾으면 이슈로 알려 달라고 적는다. 확장은 이제 폴백 파서를 쓰지 않고 문법과 변환기를 직접 등록할 수 있으며 키워드도 RESERVED 같은 범주로 함께 등록한다."
+          }
+        },
+        {
+          "src": "/reveng/img/duckdb/parser-architecture.svg",
+          "caption": "**새 파서 구조** — PostgreSQL 에서 온 앞단만 PEG 로 바꾸고 뒤의 AST · 실행은 그대로",
+          "source": {
+            "title": "DuckDB v2.0: Your Database Deserves a Better Parser",
+            "url": "https://duckdb.org/2026/08/20/duckdb-20-peg-parser.html",
+            "publisher": "DuckDB",
+            "date": "2026-08-20",
+            "summary": "2018년부터 쓰던 PostgreSQL 유래의 YACC/Bison 파서를 PEG 파서로 바꿨다. LALR(1) 파서는 shift/reduce·reduce/reduce 충돌이 잦아 GROUP BY ALL 같은 작은 문법 추가가 기존 규칙과 얽힌다. PEG 는 대안의 순서를 명시적으로 적으므로 그런 충돌이 없고 문법을 늘리기 쉬우며 서드파티 확장이 실행 중에 문법을 더할 길도 열린다(다만 그 API 는 아직 프리뷰이고 v2.0 전에 바뀔 수 있다). 대가도 적는다 — 괄호가 짝이 안 맞는 잘못된 질의에서 되돌아가기가 반복돼 지수적으로 느려졌고, 팩랫 파싱(메모이제이션)으로 괄호 19개짜리가 10.6초에서 0.001초가 됐다. 메모리를 더 쓰는 대신 지수적 폭발을 막은 것이다. 새 파서는 같은 AST 를 내놓아 질의 동작은 그대로다. 하루아침에 바꾼 것이 아니다 — v1.2 에서 자동완성을 위한 연구 시제품으로 들어왔고 v1.5 에서 옵트인 실험 기능이 됐다가 v2.0 에서 기본이 된다. 시제품을 제품 파서로 만드는 일은 문법을 옮겨 적는 것보다 훨씬 많은 일이었다고 적는다. 문법은 토크나이저가 낸 토큰 위에서 돌며 ParseResult 트리를 만들고 그것을 다시 DuckDB 내부 AST 로 바꾸는데, 언어 동작을 바꾸지 않기로 한 곳에서는 옛 파서와 같은 AST 를 내놓아야 한다고 못 박는다. 다만 그 동등성을 어떻게 검증했는지는 밝히지 않고, 다르게 동작하는 질의를 찾으면 이슈로 알려 달라고 적는다. 확장은 이제 폴백 파서를 쓰지 않고 문법과 변환기를 직접 등록할 수 있으며 키워드도 RESERVED 같은 범주로 함께 등록한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "토큰 단위로 도는 작은 PEG 문법(SELECT 부분 집합)",
+          "대안 순서 명시 + 자리별 결과 기억(packrat)",
+          "파싱 결과를 AST 로 바꾸는 트랜스포머",
+          "새 문법(예: GROUP BY ALL) 하나를 규칙 추가로 넣어 보기"
+        ],
+        "needs": [
+          "PEG 라이브러리(pest · lark · cpp-peglib)",
+          "테스트 질의 모음"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "국산 DBMS(티베로·큐브리드·알티베이스)가 자체 SQL 처리기를 갖지만, 문법을 규칙 추가로 고쳐 나가는 PEG 파서 같은 공개 사례는 찾지 못했다.",
+          "examples": [
+            "티베로",
+            "큐브리드",
+            "알티베이스"
+          ]
+        },
+        "decide": [
+          "오류 메시지 형식",
+          "확장 문법을 실행 중에 받을지",
+          "기존 파서와의 호환 검사 방법"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1651,6 +1827,134 @@
       "publisher": "DuckDB",
       "date": "2026-05-12",
       "summary": "프로세스 안에서만 돌던 데이터베이스에 클라이언트·서버 모드를 붙인 기록. 같은 파일에 여러 프로세스가 동시에 쓰지 못하는 것이 계기다. 포스트그레스 와이어 프로토콜은 행 단위라 대량 전송에 가망이 없다고 적고, Arrow Flight SQL 은 질의마다 왕복이 최소 둘이며 밖에서 통제하는 형식에 묶일 수 없다는 이유로 물린다. 전송은 HTTP over TCP 를 쓰고(로드밸런서·방화벽·침입 탐지 같은 수십 년치 인프라를 그대로 얻는다), 직렬화는 WAL 파일에서 수년간 검증된 내부 형식을 재사용하며 MIME 타입은 application/duckdb 다. 상호작용은 언제나 클라이언트가 이끌고 작은 질의는 왕복 한 번에 끝나며, 결과가 크면 뒤이은 fetch 메시지를 여러 스레드로 병렬로 받는다. 인증은 시작할 때 만드는 무작위 토큰이 기본이고 콜백으로 LDAP·파일·SQL 매크로까지 바꿔 끼운다. 기본 포트는 9494(넷스케이프 내비게이터가 나온 해)이고 기본은 로컬호스트 바인딩에 로컬 SSL 없음, 인터넷에 열려면 리버스 프록시를 권한다. 수치(AWS m8g.2xlarge, 핑 약 0.280ms) — 6천만 행 76GB CSV 전송이 Quack 4.94초, Arrow Flight 17.40초, PostgreSQL 158.37초. 병렬 삽입은 8스레드에서 초당 5,434 트랜잭션으로 PostgreSQL 의 4,320을 넘지만 그 위에서 정체하고 그다음부터는 PostgreSQL 이 앞선다 — 엔진 자체의 한계라고 적는다."
+    },
+    {
+      "title": "Vector Similarity Search in DuckDB",
+      "url": "https://duckdb.org/2024/05/03/vector-similarity-search-vss.html",
+      "publisher": "DuckDB",
+      "date": "2024-05-03",
+      "summary": "새 vss 확장의 미리보기. 고정 길이 배열 위에 HNSW 인덱스를 얹어 벡터 유사도 검색을 빠르게 한다. 임베딩을 만드는 모델은 DuckDB 밖의 일이다."
+    }
+  ],
+  "signature": {
+    "name": "부른 프로그램 안에서 도는 내장 분석 엔진 (in-process)",
+    "what": "별도 서버로 뜨지 않고 호스트 프로세스 안에 박혀 돌아서 연결 · 직렬화 · 데이터 이동 값이 사라진다. 의존성 없이 엣지 기기부터 큰 서버까지 같은 코드가 돈다. AWS · MotherDuck · Posit 같은 회사가 이 엔진을 자기 제품에 넣어 쓰기 때문에 재단에 회비를 낸다 — 재단 수입에 가장 가까이 닿는 기술이다.",
+    "domain": "호스트 프로세스 안에 산다",
+    "proof": [
+      {
+        "text": "재단 회원 등급이 실버 **연 1만 유로 이상** · 골드 **연 10만 유로 이상**이고 골드 회원에 **AWS · MotherDuck · Posit** 이 있다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DuckDB Foundation",
+            "url": "https://duckdb.foundation/",
+            "publisher": "DuckDB Foundation",
+            "summary": "네덜란드에 세운 비영리 재단이 DuckDB·DuckLake·Quack 의 핵심 지식재산과 상표를 들고 있다. MIT 라이선스이며 되돌릴 수 없이 허용적으로 유지된다고 못 박는다 — 독점 조건으로 재라이선스할 수 없다. 이사회는 데이터베이스 연구자 셋(2018년 CWI 암스테르담에서 DuckDB 를 만든 Hannes Mühleisen 과 Mark Raasveldt, 그리고 Peter Boncz)이다. 개발비는 회원 회비로 댄다 — 실버는 연 1만 유로 이상, 골드는 연 10만 유로 이상이고 골드에 AWS·MotherDuck·Posit 이 있으며 실버가 15곳 이상이다."
+          }
+        ]
+      },
+      {
+        "text": "회비 총액 · 회원 수는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "외부 의존성 0, 헤더 · 구현 두 파일로 합칠 수 있게",
+        "detail": "어디에나 넣을 수 있어야 한다",
+        "domain": "호스트 프로세스 안에 산다"
+      },
+      {
+        "name": "외부 자료구조를 복사 없이 질의",
+        "detail": "판다스 데이터프레임을 옮겨 담지 않고 바로 SQL",
+        "domain": "호스트 프로세스 안에 산다"
+      },
+      {
+        "name": "필요할 때만 프로세스 밖으로 — Quack 프로토콜",
+        "detail": "작은 질의는 왕복 한 번, 큰 결과는 클라이언트가 병렬 fetch",
+        "domain": "호스트 프로세스 안에 산다"
+      },
+      {
+        "name": "원격 읽기용 ASYNC 스레드 풀 분리",
+        "detail": "CPU 수의 네 배까지 늘려 네트워크 대기를 겹친다",
+        "domain": "네트워크 너머를 로컬 파일처럼 읽는다"
+      },
+      {
+        "name": "YACC → PEG 파서 교체",
+        "detail": "문법 충돌 없이 새 문법을 계속 더한다",
+        "domain": "문법을 계속 고칠 수 있게 만든다"
+      }
+    ],
+    "point": "데이터베이스를 **서버가 아니라 라이브러리로** 만든 선택 하나가 성능 · 배포 · 수익 구조(남이 넣어 쓰고 재단에 회비)를 함께 정했다."
+  },
+  "ai_build": {
+    "summary": "DuckDB 는 AI 모델을 만들거나 쓰지 않는다 — 공개된 것은 임베딩 벡터를 빠르게 찾는 vss 확장(HNSW 인덱스) 하나다.",
+    "agent": {
+      "type": "해당 없음 — 에이전트나 AI 제품이 없다",
+      "loop": "해당 없음. vss 확장은 고정 길이 배열 칸에 HNSW 인덱스를 얹어 유사도 질의를 빠르게 할 뿐이다",
+      "harness": "해당 없음",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Vector Similarity Search in DuckDB",
+          "url": "https://duckdb.org/2024/05/03/vector-similarity-search-vss.html",
+          "publisher": "DuckDB",
+          "date": "2024-05-03",
+          "summary": "새 vss 확장의 미리보기. 고정 길이 배열 위에 HNSW 인덱스를 얹어 벡터 유사도 검색을 빠르게 한다. 임베딩을 만드는 모델은 DuckDB 밖의 일이다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "없음(공개 안 됨)",
+        "role": "임베딩은 DuckDB 밖에서 만든다",
+        "origin": "DuckDB 가 쓰거나 만든 모델은 공개 자료에 없다",
+        "kind": "unknown",
+        "provider": "없음",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Vector Similarity Search in DuckDB",
+            "url": "https://duckdb.org/2024/05/03/vector-similarity-search-vss.html",
+            "publisher": "DuckDB",
+            "date": "2024-05-03",
+            "summary": "새 vss 확장의 미리보기. 고정 길이 배열 위에 HNSW 인덱스를 얹어 벡터 유사도 검색을 빠르게 한다. 임베딩을 만드는 모델은 DuckDB 밖의 일이다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "임베딩은 바깥 모델로 만들고 DuckDB 에는 배열 칸으로 넣는다",
+      "vss 확장으로 HNSW 인덱스를 만들어 거리 함수 질의를 빠르게 한다"
+    ]
+  },
+  "money_chain": [
+    {
+      "domain": "호스트 프로세스 안에 산다",
+      "problem": "분석 DB 를 따로 띄우면 연결 · 직렬화 · 데이터 이동 비용이 든다",
+      "solution": "호스트 프로세스 안에서 도는 의존성 없는 엔진 + 필요할 때 Quack 프로토콜",
+      "change": "남의 제품 · 노트북 · 엣지에 그대로 들어간다",
+      "revenue": "엔진을 넣어 쓰는 회사들이 재단 회원으로 회비를 낸다",
+      "stream": "재단 회원 회비",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "네트워크 너머를 로컬 파일처럼 읽는다",
+      "problem": "데이터가 S3 에 있으면 작은 엔진이 네트워크를 기다리며 논다",
+      "solution": "미리 읽기 큐 + 대기 전용 ASYNC 스레드 풀",
+      "change": "Q6 실행 8.230초 → 2.844초 (약 3배)",
+      "revenue": "클라우드 데이터 위 사용 확대 → 회원사 제품 가치",
+      "stream": "재단 회원 회비",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "문법을 계속 고칠 수 있게 만든다",
+      "problem": "표준 밖 편의 문법을 더할 때마다 LALR 파서가 충돌한다",
+      "solution": "PEG 파서로 교체, 확장이 실행 중 문법 추가",
+      "change": "새 문법을 빨리 더한다",
+      "revenue": "개발 속도 → 엔진 채택 유지",
+      "stream": "재단 회원 회비",
+      "confidence": "inferred"
     }
   ]
 }

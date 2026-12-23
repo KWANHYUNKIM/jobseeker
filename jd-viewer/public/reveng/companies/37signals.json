@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "37signals.com",
   "one_liner": "클라우드에서 나온 회사 — 연 320만 달러 청구서를 공개하고 앱과 10페타바이트를 자기 데이터센터로 되돌렸다",
   "business_model": "베이스캠프·HEY·Fizzy 를 구독으로 팔고, ONCE 로는 한 번 사서 자기 서버에 설치하는 소프트웨어를 판다. 요금과 고객 수는 제품 사이트로 넘겨 이 사이클에서 확인하지 못했다.\n\n**이 회사가 이 엔진에서 특이한 것은 파는 것이 아니라 쓰는 것을 공개한다는 점이다.** 2022년 클라우드 청구서를 서비스별로 통째로 냈다 — 연 3,201,564달러. 그리고 그것을 줄이겠다고 적고 실제로 앱과 데이터를 데이터센터로 되돌렸다.\n\n데이터센터를 직접 운영하지는 않고 Deft 와 협력한다. 물리 데이터센터 두 곳이 제품군을 받친다.",
@@ -140,6 +140,53 @@
       ],
       "features": [
         "leave-the-cloud"
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 앱의 월 청구액과 배포 시간을 기록한다",
+          "데이터센터 대신 임대 서버 한 대에 컨테이너를 올린다",
+          "백업을 복원한 뒤 테스트 도메인을 전환하고 이전 버전으로 되돌려 본다"
+        ],
+        "needs": [
+          "Docker",
+          "Kamal",
+          "MySQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "물리 서버를 빌릴 수 있지만 클라우드 밖으로 앱을 옮기는 운영 절차는 별도로 짜야 한다.",
+          "examples": [
+            "네이버클라우드 Bare Metal Server"
+          ]
+        },
+        "decide": [
+          "장비비와 당직 비용을 비교할 기간",
+          "전환을 취소할 오류율"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": [
+        {
+          "src": "/reveng/img/37signals/figure-4-1.webp",
+          "caption": "**서버 배치** — 시카고 시설에서 장비가 어느 랙에 꽂히는지 표시했다.",
+          "source": {
+            "title": "37signals datacenter overview",
+            "url": "https://dev.37signals.com/37signals-datacenter-overview/",
+            "publisher": "37signals",
+            "date": "2023-08-10"
+          }
+        },
+        {
+          "src": "/reveng/img/37signals/figure-4-2.webp",
+          "caption": "**통신 경로** — 서버 위쪽으로 여러 갈래 연결을 두어 장비 하나에 의존하지 않는다.",
+          "source": {
+            "title": "37signals datacenter overview",
+            "url": "https://dev.37signals.com/37signals-datacenter-overview/",
+            "publisher": "37signals",
+            "date": "2023-08-10"
+          }
+        }
       ]
     },
     {
@@ -224,7 +271,34 @@
       ],
       "features": [
         "dual-write-then-verify"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "로컬 버킷 두 개에 시험 파일을 넣는다",
+          "업로드만 이중화하고 실패한 키를 기록한다",
+          "기존 객체를 복사하고 rclone check로 차이를 다시 검사한다",
+          "읽기를 전환하고 원본 삭제 없이 복구를 시험한다"
+        ],
+        "needs": [
+          "MinIO",
+          "rclone",
+          "SQLite"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "S3에서 가져올 수 있지만 새 업로드까지 양쪽에 기록하는 앱 로직은 별개다.",
+          "examples": [
+            "네이버클라우드 Object Migration"
+          ]
+        },
+        "decide": [
+          "동일 키 덮어쓰기 처리",
+          "원본 보존 기간"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": []
     },
     {
       "name": "사지 않고 만든다",
@@ -308,6 +382,53 @@
       ],
       "features": [
         "build-instead-of-buy"
+      ],
+      "rebuild": {
+        "mvp": [
+          "서로 다른 두 위치에서 공개 URL을 주기적으로 요청한다",
+          "상태 코드와 응답 시간을 한 표에 쌓는다",
+          "브라우저 녹화는 빼고 연속 실패만 알린다"
+        ],
+        "needs": [
+          "HTTP",
+          "cron",
+          "SQLite"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "여러 지역에서 같은 주소의 접속 상태와 응답 시간을 비교할 수 있다.",
+          "examples": [
+            "와탭 URL 모니터링"
+          ]
+        },
+        "decide": [
+          "재검사 간격",
+          "장애 알림에 필요한 실패 지역 수"
+        ],
+        "confidence": "inferred"
+      },
+      "shots": [
+        {
+          "src": "/reveng/img/37signals/figure-6-1.webp",
+          "caption": "**지역 지도** — 세계 지도 위에 점검 위치가 표시된다.",
+          "source": {
+            "title": "Introducing Upright",
+            "url": "https://dev.37signals.com/introducing-upright/",
+            "publisher": "37signals",
+            "date": "2026-02-16"
+          }
+        },
+        {
+          "src": "/reveng/img/37signals/figure-6-3.webp",
+          "caption": "**검사별 상태** — 같은 검사도 실행 위치에 따라 성공과 실패가 갈린다.",
+          "source": {
+            "title": "Introducing Upright",
+            "url": "https://dev.37signals.com/introducing-upright/",
+            "publisher": "37signals",
+            "date": "2026-02-16"
+          }
+        }
       ]
     }
   ],
@@ -2041,6 +2162,192 @@
       "publisher": "37signals",
       "date": "2026-04-17",
       "summary": "기계 한 대에서 여러 앱을 한꺼번에 돌리는 오픈소스 앱 서버 ONCE 를 소개한 글이다. 카트리지를 갈아 끼우던 옛 게임기에서 착상을 얻었다고 적는다. 자체 호스팅 소프트웨어가 만들던 마찰을 먼저 든다 — 앱마다 기계나 VM 을 따로 둬야 해서 여러 서비스를 돌리는 것이 낭비였고, 설치가 의존과 설정을 늘어놓은 문서 세 쪽짜리가 되기 일쑤였으며, 그 학습 곡선이 기술자가 아닌 사람을 배제했다. 만든 것은 이렇다 — 도커로 묶고, Kamal Proxy 로 여러 앱을 무중단 배포하며, 복고풍 터미널 UI 로 앱을 관리하고, 도커 네트워크로 여러 컨테이너를 함께 지휘한다. 딸린 기능으로 24시간마다 도는 자동 갱신(도커 레이어 덕에 값싸다), 30일치를 남기는 매일 자동 백업, HyperLogLog 로 세는 트래픽·고유 방문자 집계, 글자 필터가 되는 로그 보기, 메일을 쓰는 앱을 위한 SMTP 설정, 환경 변수 편집 화면이 있다. 대신 앱에 제약을 건다 — `/up` 으로 응답해야 하고 데이터는 `/storage` 에 둬야 하며 한 조직이 쓰는 배포에서는 SQLite 로 표준화한다. 맞바꿈을 분명히 적는다: 대다수 사람들은 온갖 번거로움 없이 값을 얻는 빠른 길을 원하지 최대한의 맞춤을 원하지 않는다 — 그래서 유연함 대신 단순함을 골랐다."
+    },
+    {
+      "title": "Basecamp — Works with AI agents",
+      "url": "https://basecamp.com/ai",
+      "publisher": "37signals",
+      "date": "2026-12-23",
+      "summary": "베이스캠프를 ChatGPT·Claude·Grok·Grok Bot 같은 남의 AI 비서에 MCP 서버(mcp.basecamp.com/mcp)로 잇는 안내 페이지다. 사용자는 비서가 보내 준 로그인 화면에서 접근을 승인하고, 읽기만 할지 바꾸기까지 허락할지를 고른다. 이번 주 진행 요약, 밀린 할 일 정리, 회의록을 할 일로 바꾸기, 2주 넘게 검토 칸에 머문 카드 되돌리기 같은 예시 질문을 든다. ChatGPT 에서는 Codex 에서도 쓸 수 있다고 적는다."
+    },
+    {
+      "title": "Basecamp — Pricing",
+      "url": "https://basecamp.com/pricing",
+      "publisher": "37signals",
+      "date": "2026-12-23",
+      "summary": "무료(프로젝트 1개·1GB·3명), Freelancer 월 29달러(프로젝트 3개·10GB·5명), Pro 월 79달러(8개·25GB·10명), Pro Plus 월 99달러(12개·100GB·15명), Pro Unlimited 월 199달러(연납, 무제한 프로젝트·1TB·무제한 사용자). 모든 등급에 \"자기 AI 에이전트 붙이기(CLI 와 에이전트용 스킬)\"와 \"ChatGPT·Claude 공식 커넥터(MCP)\"가 들어 있다 — AI 연결로 따로 돈을 받지 않는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "새 파일을 양쪽에 쓰며 S3에서 빠져나오기",
+    "what": "고객이 올리는 파일은 계속 받으면서 과거 파일을 자체 저장소로 옮긴다. 구독료에서 매년 빠져나가는 저장 비용을 바꾸려면 복사뿐 아니라 원본 없이도 서비스가 돌아간다는 검증이 필요하다.",
+    "domain": "페타바이트를 되찾는다",
+    "proof": [
+      {
+        "text": "2022년 S3 지출은 **907,838달러**였다. 이전 전 비용이지 절감액은 아니다.",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Our cloud spend in 2022",
+            "url": "https://dev.37signals.com/our-cloud-spend-in-2022/",
+            "publisher": "37signals",
+            "date": "2023-01-13",
+            "summary": "2022년 S3 지출은 907,838달러였다. 이전 전 비용이지 절감액은 아니다."
+          }
+        ]
+      },
+      {
+        "text": "실제 데이터 전송은 **10일 미만**에 마쳤다.",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Moving Mountains of Data off S3",
+            "url": "https://dev.37signals.com/moving-mountains-of-data-off-s3/",
+            "publisher": "37signals",
+            "date": "2026-01-08",
+            "summary": "실제 데이터 전송은 10일 미만에 마쳤다."
+          }
+        ]
+      },
+      {
+        "text": "장비와 인건비까지 뺀 순절감액은 이 글에서 공개하지 않았다.",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "이중 쓰기",
+        "detail": "새 파일을 S3와 FlashBlade 양쪽에 기록한다."
+      },
+      {
+        "name": "복사 작업 분할",
+        "detail": "Rails 앱 Nostos가 Solid Queue로 rclone 작업을 나눈다."
+      },
+      {
+        "name": "실시간 대조",
+        "detail": "목록 스냅숏의 시차를 피하려고 rclone으로 양쪽을 다시 읽는다."
+      },
+      {
+        "name": "전환 검사",
+        "detail": "S3 접근을 차단해 남아 있는 의존성을 찾는다."
+      }
+    ],
+    "point": "원본을 지워도 되는지 판단하는 절차까지가 이전이다."
+  },
+  "money_chain": [
+    {
+      "domain": "클라우드에서 나온다",
+      "problem": "여러 클러스터를 관리하는 일이 늘었다",
+      "solution": "작은 앱부터 Kamal로 자체 서버에 배포했다",
+      "change": "앱마다 따로 운영하던 배포 장치를 줄인다",
+      "revenue": "구독 서비스의 운영비 부담을 낮춘다",
+      "stream": "구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "페타바이트를 되찾는다",
+      "problem": "복사하는 동안 새 파일이 쌓인다",
+      "solution": "이중 쓰기와 반복 대조를 병행한다",
+      "change": "미복사 파일을 확인하고 읽기 대상을 바꾼다",
+      "revenue": "파일 보관에 드는 구독 원가를 관리한다",
+      "stream": "구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "사지 않고 만든다",
+      "problem": "외부에서 접속이 끊긴 위치를 알기 어렵다",
+      "solution": "Upright가 지역별로 같은 요청을 보낸다",
+      "change": "특정 지역의 실패를 전체 장애와 구분한다",
+      "revenue": "장애로 인한 구독 이탈 위험을 줄인다",
+      "stream": "구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "베이스캠프에 자체 AI 는 넣지 않고 MCP 서버와 CLI 를 열어 사용자가 고른 ChatGPT·Claude 같은 남의 비서가 들어와 일하게 한다 — 모델을 빌리지도 만들지도 않는 연결형이다.",
+    "agent": {
+      "type": "외부 AI 비서가 쓰는 업무 도구 연결(MCP 서버 · CLI)",
+      "loop": "사용자의 AI 비서 → MCP 서버(mcp.basecamp.com/mcp) → 사용자가 승인한 범위(읽기 또는 쓰기) 안에서 프로젝트·할 일·카드를 읽고 바꾼다",
+      "harness": "자체(MCP 서버 · CLI · 에이전트용 스킬)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Basecamp — Works with AI agents",
+          "url": "https://basecamp.com/ai",
+          "publisher": "37signals",
+          "date": "2026-12-23",
+          "summary": "베이스캠프를 ChatGPT·Claude·Grok·Grok Bot 같은 남의 AI 비서에 MCP 서버(mcp.basecamp.com/mcp)로 잇는 안내 페이지다. 사용자는 비서가 보내 준 로그인 화면에서 접근을 승인하고, 읽기만 할지 바꾸기까지 허락할지를 고른다. 이번 주 진행 요약, 밀린 할 일 정리, 회의록을 할 일로 바꾸기, 2주 넘게 검토 칸에 머문 카드 되돌리기 같은 예시 질문을 든다. ChatGPT 에서는 Codex 에서도 쓸 수 있다고 적는다."
+        },
+        {
+          "title": "Basecamp — Pricing",
+          "url": "https://basecamp.com/pricing",
+          "publisher": "37signals",
+          "date": "2026-12-23",
+          "summary": "무료(프로젝트 1개·1GB·3명), Freelancer 월 29달러(프로젝트 3개·10GB·5명), Pro 월 79달러(8개·25GB·10명), Pro Plus 월 99달러(12개·100GB·15명), Pro Unlimited 월 199달러(연납, 무제한 프로젝트·1TB·무제한 사용자). 모든 등급에 \"자기 AI 에이전트 붙이기(CLI 와 에이전트용 스킬)\"와 \"ChatGPT·Claude 공식 커넥터(MCP)\"가 들어 있다 — AI 연결로 따로 돈을 받지 않는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "사용자가 고른 AI 비서(ChatGPT · Claude · Grok 등)",
+        "role": "질문 해석 · 요약 · 할 일 생성",
+        "origin": "외부 모델 — 베이스캠프가 고르지 않고 사용자가 고른다",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic · xAI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Basecamp — Works with AI agents",
+            "url": "https://basecamp.com/ai",
+            "publisher": "37signals",
+            "date": "2026-12-23",
+            "summary": "베이스캠프를 ChatGPT·Claude·Grok·Grok Bot 같은 남의 AI 비서에 MCP 서버(mcp.basecamp.com/mcp)로 잇는 안내 페이지다. 사용자는 비서가 보내 준 로그인 화면에서 접근을 승인하고, 읽기만 할지 바꾸기까지 허락할지를 고른다. 이번 주 진행 요약, 밀린 할 일 정리, 회의록을 할 일로 바꾸기, 2주 넘게 검토 칸에 머문 카드 되돌리기 같은 예시 질문을 든다. ChatGPT 에서는 Codex 에서도 쓸 수 있다고 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "제품 안에 채팅 창을 붙이는 대신 MCP 서버를 먼저 연다",
+      "접근 승인 화면에서 읽기와 쓰기를 나눠 고르게 한다",
+      "비서마다 연결 안내(디렉터리 등록 · 직접 주소 입력)를 따로 쓴다"
+    ],
+    "money": {
+      "unit": "계정 단위 월정액(AI 연결은 모든 등급에 포함)",
+      "price": [
+        {
+          "text": "베이스캠프 요금 — 무료(프로젝트 1개)부터 Freelancer 월 29달러, Pro 월 79달러, Pro Plus 월 99달러, Pro Unlimited 월 199달러(연납)까지. AI 커넥터와 에이전트용 CLI 는 무료 등급에도 들어 있다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Basecamp — Pricing",
+              "url": "https://basecamp.com/pricing",
+              "publisher": "37signals",
+              "date": "2026-12-23",
+              "summary": "무료(프로젝트 1개·1GB·3명), Freelancer 월 29달러(프로젝트 3개·10GB·5명), Pro 월 79달러(8개·25GB·10명), Pro Plus 월 99달러(12개·100GB·15명), Pro Unlimited 월 199달러(연납, 무제한 프로젝트·1TB·무제한 사용자). 모든 등급에 \"자기 AI 에이전트 붙이기(CLI 와 에이전트용 스킬)\"와 \"ChatGPT·Claude 공식 커넥터(MCP)\"가 들어 있다 — AI 연결로 따로 돈을 받지 않는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "MCP 서버로 들어오는 추가 API 호출의 서버 비용 — 모델 추론 비용은 사용자가 고른 비서 쪽이 진다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Basecamp — Works with AI agents",
+              "url": "https://basecamp.com/ai",
+              "publisher": "37signals",
+              "date": "2026-12-23",
+              "summary": "베이스캠프를 ChatGPT·Claude·Grok·Grok Bot 같은 남의 AI 비서에 MCP 서버(mcp.basecamp.com/mcp)로 잇는 안내 페이지다. 사용자는 비서가 보내 준 로그인 화면에서 접근을 승인하고, 읽기만 할지 바꾸기까지 허락할지를 고른다. 이번 주 진행 요약, 밀린 할 일 정리, 회의록을 할 일로 바꾸기, 2주 넘게 검토 칸에 머문 카드 되돌리기 같은 예시 질문을 든다. ChatGPT 에서는 Codex 에서도 쓸 수 있다고 적는다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가를 지지 않으므로 AI 연결이 늘어도 마진이 깎이지 않는다 — 대신 AI 로 따로 받는 돈도 없다.",
+      "calc": [],
+      "build": [
+        "AI 기능은 값에 넣지 않고 기존 요금제의 기본 기능으로 둔다 — 원가가 사용자 쪽 비서에 있으니 가능하다"
+      ]
+    }
+  }
 }

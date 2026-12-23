@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "tribeau.jp",
   "one_liner": "미용 의료 입소문·예약 앱 트리뷰 — AI 상담에서 LLM 의 일을 '어느 부품에 무엇을 보일지' 지정하는 템플릿 JSON 까지로 좁혀 실데이터는 프런트가 가져오고 후보는 자사 데이터 밖에서 내지 않게 해 비용을 약 1/10 로, 사내 MCP 는 공유 인가 서버에 Workspace 그룹 인가를 얹어 '더하기만' 으로 늘린다",
   "business_model": "이용자는 미용 외과·미용 피부과·심미 치과의 입소문·시술·클리닉을 찾고 온라인으로 상담·예약한다. 돈은 클리닉 쪽에서 온다 — 클리닉이 계약해 게재하고 집환·예약 획득 지원(전임 담당자, 트렌드 정보, 전자 차트 예약 연계)을 받는다. 요금 구조는 공개하지 않는다.",
@@ -72,7 +72,61 @@
       ],
       "features": [
         "ai-consult-deferred-rag"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/tribeau/ai-consult-screens.webp",
+          "caption": "**AI 상담 화면** — 고민 정리 · 클리닉 추천 · 메뉴 카드 · 입소문 카드가 실데이터로 나온다",
+          "source": {
+            "title": "体験・安全・コストをトレードオフにしない、「美容医療 AI相談」の設計と実装（フロントエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/72c9278da55a3b",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-07-23",
+            "summary": "2026년 7월 트리뷰 앱에 낸 AI 상담 — 고민을 듣고 시술·클리닉·메뉴 후보를 정리해 예약까지. '진단·적부 판단은 하지 않는 정보 검색 보조 도구'. 체험·안전·비용이 모두 안 되던 프로토타입 → LLM 의 일을 '어느 화면 부품에 무엇을 표시할지 지정하는 템플릿 JSON' 까지로 좁히고, 화면 조립과 실데이터 취득은 프런트가 · 안전·거버넌스 이득 · 비용 실측 약 1/10."
+          }
+        },
+        {
+          "src": "/reveng/img/tribeau/ai-consult-frontend-flow.webp",
+          "caption": "**프런트 구조** — LLM 은 템플릿 JSON 과 ID 만, 프런트가 API 로 실데이터를 받아 카드로 합친다",
+          "source": {
+            "title": "体験・安全・コストをトレードオフにしない、「美容医療 AI相談」の設計と実装（フロントエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/72c9278da55a3b",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-07-23",
+            "summary": "2026년 7월 트리뷰 앱에 낸 AI 상담 — 고민을 듣고 시술·클리닉·메뉴 후보를 정리해 예약까지. '진단·적부 판단은 하지 않는 정보 검색 보조 도구'. 체험·안전·비용이 모두 안 되던 프로토타입 → LLM 의 일을 '어느 화면 부품에 무엇을 표시할지 지정하는 템플릿 JSON' 까지로 좁히고, 화면 조립과 실데이터 취득은 프런트가 · 안전·거버넌스 이득 · 비용 실측 약 1/10."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "시술 · 메뉴 · 입소문 검색 API 세 개(ID 로 조회)",
+          "LLM 답변 안에 {\"template\",\"ids\"} JSON 을 넣게 하는 시스템 프롬프트",
+          "프런트가 JSON 을 파싱해 카드 틀을 그리고 ID 로 실데이터 채우기",
+          "진단 · 시술 적부 판단을 거절하는 가드레일 + 레이트 리밋",
+          "카드에서 바로 예약 화면으로"
+        ],
+        "needs": [
+          "LLM API(도구 호출 · 프롬프트 캐시)",
+          "Next.js 또는 React",
+          "검색 API 서버",
+          "WAF · 가드레일"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "바비톡이 고민 상담부터 가격 · 병원까지 답하는 'AI 검색'을 냈고(약업신문), 강남언니가 미용 의료 상담 · 예약 플랫폼이다. 답변에 템플릿 · ID 를 넣어 카드로 그리는 방식인지는 확인하지 못했다.",
+          "examples": [
+            "바비톡",
+            "강남언니"
+          ]
+        },
+        "decide": [
+          "의료광고 · 의료법 기준에서 할 수 있는 답의 범위",
+          "템플릿 종류와 스키마",
+          "모델 선택(캐시 지원 여부)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "전사원이 쓰는 사내 MCP 를 빠르고 안전하게 늘린다",
@@ -96,7 +150,51 @@
       ],
       "features": [
         "shared-mcp-auth"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/tribeau/internal-mcp-architecture.webp",
+          "caption": "**사내 MCP 기반** — Load Balancer 뒤 인가 서버(AS)와 MCP 별 리소스 서버, 로그는 Datadog · BigQuery 로",
+          "source": {
+            "title": "社内MCPを\"素早く安全に\"増やすために、ちゃんとしておきたい共通基盤（認証・認可・ログの話）",
+            "url": "https://zenn.dev/tribeau/articles/0d03b4c9fdf360",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-06-18",
+            "summary": "전사원이 Claude·Notion AI·Codex 등에서 MCP 로 사내 시스템을 다루게 하는 공통 기반. GCP — Cloud Load Balancer 가 공유 인가 서버(AS)와 리소스 서버(RS, 둘 다 Cloud Run)로 경로 라우팅. 표준 사양 준수 + 독자 설계 판단(Workspace 그룹으로 인가해 멤버 관리를 이중화하지 않는다 · 토큰 수명과 실효) · 로그는 단기 Datadog·장기 BigQuery · 새 MCP 는 '더하기만'."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OAuth 2.1 + PKCE 인가 서버 하나(Google 로그인)",
+          "Workspace 그룹으로 MCP · 툴 권한 판정",
+          "대상 MCP 를 aud 에 박은 JWT 발급",
+          "각 MCP 는 JWKS 로 토큰 검증만",
+          "요청 로그를 한곳(BigQuery 등)에 남기기"
+        ],
+        "needs": [
+          "Cloud Run(또는 서버리스)",
+          "Google Workspace API",
+          "JWT · JWKS 라이브러리",
+          "MCP SDK",
+          "로그 저장소"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "GS에너지(사내 인증 · 업무 시스템 연계)·한화솔루션(사내 LLM Gateway)의 전사 Claude 도입 사례가 AWS 블로그에 있다. 사내 MCP 마다 OAuth 2.1 토큰 · 그룹 권한을 붙인 구조까지 공개한 것은 아니다.",
+          "examples": [
+            "GS에너지",
+            "한화솔루션"
+          ]
+        },
+        "decide": [
+          "리프레시 토큰 수명과 재검사 시점",
+          "툴 단위 권한을 어디에 정의할지",
+          "감사 로그 보관 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -851,6 +949,123 @@
     "클리닉 게재 요금 구조와 매출 규모를 확인하지 못했다.",
     "입소문 신뢰성(가짜 리뷰 대응)이나 예약 연계 쪽의 기술 결정 글은 아직 못 봤다."
   ],
+  "ai_build": {
+    "summary": "AI 상담의 답은 Bedrock 의 Claude Sonnet 4.5 가 쓰고 검색 임베딩은 Titan — 모델은 전부 빌렸고, 화면에 내는 후보는 자사 실데이터로만 낸다.",
+    "agent": {
+      "type": "미용 의료 AI 상담 에이전트(RAG + 도구)",
+      "loop": "사용자 고민 입력 → 시나리오별 프롬프트로 LLM 이 상담 단계를 판단 → MCP 도구로 트리뷰 실데이터를 검색(구체 후보는 실데이터 밖에서 내지 않는다) → 템플릿 JSON 과 ID 만 반환 → 프런트가 실데이터를 받아 화면을 조립하고, 입소문 본문은 ID 로 표시 시점에 합류",
+      "harness": "자체 — Bedrock converse API 와 DB·모델을 갖지 않는 Rails 프록시 MCP 서버, Bedrock Guardrails",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LLMにすべてを任せない、「美容医療 AI相談」の設計と実装（バックエンド編）",
+          "url": "https://zenn.dev/tribeau/articles/69274df0a2084d",
+          "publisher": "TRIBEAU Tech Blog (Zenn)",
+          "date": "2026-08-04",
+          "summary": "AI 상담의 백엔드. 여건과 규제 · 전체 처리 흐름과 기술 구성 · 프로토타입의 세 과제 · LLM·API·RAG 역할 분담(시나리오에 따른 프롬프트, 툴로 LLM 의 행동 범위를 규정 — '화면에 내는 구체 후보는 트리뷰 실데이터 밖에서 내지 않는다', 일반론은 LLM 지식) · 지연 확장적 RAG · 모델 선정과 다층적 품질 향상."
+        },
+        {
+          "title": "体験・安全・コストをトレードオフにしない、「美容医療 AI相談」の設計と実装（フロントエンド編）",
+          "url": "https://zenn.dev/tribeau/articles/72c9278da55a3b",
+          "publisher": "TRIBEAU Tech Blog (Zenn)",
+          "date": "2026-07-23",
+          "summary": "2026년 7월 트리뷰 앱에 낸 AI 상담 — 고민을 듣고 시술·클리닉·메뉴 후보를 정리해 예약까지. '진단·적부 판단은 하지 않는 정보 검색 보조 도구'. 체험·안전·비용이 모두 안 되던 프로토타입 → LLM 의 일을 '어느 화면 부품에 무엇을 표시할지 지정하는 템플릿 JSON' 까지로 좁히고, 화면 조립과 실데이터 취득은 프런트가 · 안전·거버넌스 이득 · 비용 실측 약 1/10."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Sonnet 4.5",
+        "role": "상담 응답·템플릿 JSON 생성",
+        "origin": "Amazon Bedrock 으로 호출. GPT-OSS 120B·Kimi K2.5 같은 오픈 웨이트 모델도 비용 때문에 검증했지만 Sonnet 4.5 를 골랐다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLMにすべてを任せない、「美容医療 AI相談」の設計と実装（バックエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/69274df0a2084d",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-08-04",
+            "summary": "AI 상담의 백엔드. 여건과 규제 · 전체 처리 흐름과 기술 구성 · 프로토타입의 세 과제 · LLM·API·RAG 역할 분담(시나리오에 따른 프롬프트, 툴로 LLM 의 행동 범위를 규정 — '화면에 내는 구체 후보는 트리뷰 실데이터 밖에서 내지 않는다', 일반론은 LLM 지식) · 지연 확장적 RAG · 모델 선정과 다층적 품질 향상."
+          }
+        ]
+      },
+      {
+        "name": "Titan Text Embeddings V2",
+        "role": "입소문·시술 정보 벡터 검색",
+        "origin": "Bedrock Knowledge Base + OpenSearch Serverless 와 함께 쓴다",
+        "kind": "external",
+        "provider": "Amazon",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLMにすべてを任せない、「美容医療 AI相談」の設計と実装（バックエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/69274df0a2084d",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-08-04",
+            "summary": "AI 상담의 백엔드. 여건과 규제 · 전체 처리 흐름과 기술 구성 · 프로토타입의 세 과제 · LLM·API·RAG 역할 분담(시나리오에 따른 프롬프트, 툴로 LLM 의 행동 범위를 규정 — '화면에 내는 구체 후보는 트리뷰 실데이터 밖에서 내지 않는다', 일반론은 LLM 지식) · 지연 확장적 RAG · 모델 선정과 다층적 품질 향상."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM 에게 화면과 본문을 맡기지 말고 무엇을 보일지 지정하는 템플릿 JSON 과 ID 까지만 내게 한다",
+      "후보는 자사 데이터 검색 도구에서만 나오게 묶어 중립성과 법무 위험을 구조로 막는다",
+      "비용은 모델 단가보다 프롬프트 캐시와 출력 축소가 더 크게 줄인다"
+    ],
+    "money": {
+      "unit": "클리닉 게재·집객 계약(AI 상담 자체 과금은 확인 못 함)",
+      "price": [
+        {
+          "text": "클리닉이 계약해 앱에 게재하고 예약 획득을 지원받는다. 요금 체계는 공개하지 않는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "トリビュー｜美容クリニックの集患 × 口コミ × 症例アプリ",
+              "url": "https://lp-tribeau.studio.site/",
+              "publisher": "株式会社トリビュー",
+              "date": "2026-09-26",
+              "summary": "클리닉용 안내. 광고로 얻기 어려운 미용 외과까지 폭넓은 집환·예약 획득 · 시술 확도가 높은 사용자에게 접근 · 축적 데이터로 시술·예약 트렌드 정보 · 전자 차트 각사와 예약 기능 연계 · 계약 뒤 1원마다 전임 담당자. '예약한 클리닉을 안 이유' 로 사용자 절반 넘게 '트리뷰에서 처음 알았다'. 요금은 공개하지 않는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 토큰 비용 — 템플릿 JSON 설계로 실측 비용이 약 1/10 이 됐다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "体験・安全・コストをトレードオフにしない、「美容医療 AI相談」の設計と実装（フロントエンド編）",
+              "url": "https://zenn.dev/tribeau/articles/72c9278da55a3b",
+              "publisher": "TRIBEAU Tech Blog (Zenn)",
+              "date": "2026-07-23",
+              "summary": "2026년 7월 트리뷰 앱에 낸 AI 상담 — 고민을 듣고 시술·클리닉·메뉴 후보를 정리해 예약까지. '진단·적부 판단은 하지 않는 정보 검색 보조 도구'. 체험·안전·비용이 모두 안 되던 프로토타입 → LLM 의 일을 '어느 화면 부품에 무엇을 표시할지 지정하는 템플릿 JSON' 까지로 좁히고, 화면 조립과 실데이터 취득은 프런트가 · 안전·거버넌스 이득 · 비용 실측 약 1/10."
+            }
+          ]
+        },
+        {
+          "text": "비용 면에서는 단가보다 프롬프트 캐시(TTL 1시간)가 더 효과가 컸다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMにすべてを任せない、「美容医療 AI相談」の設計と実装（バックエンド編）",
+              "url": "https://zenn.dev/tribeau/articles/69274df0a2084d",
+              "publisher": "TRIBEAU Tech Blog (Zenn)",
+              "date": "2026-08-04",
+              "summary": "AI 상담의 백엔드. 여건과 규제 · 전체 처리 흐름과 기술 구성 · 프로토타입의 세 과제 · LLM·API·RAG 역할 분담(시나리오에 따른 프롬프트, 툴로 LLM 의 행동 범위를 규정 — '화면에 내는 구체 후보는 트리뷰 실데이터 밖에서 내지 않는다', 일반론은 LLM 지식) · 지연 확장적 RAG · 모델 선정과 다층적 품질 향상."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 상담은 사용자를 예약까지 데려가 클리닉 쪽 매출을 키우는 입구로 읽힌다. 출력 토큰을 템플릿 JSON 으로 줄여 사용자가 늘어도 원가가 덜 따라오게 했다.",
+      "calc": [],
+      "build": [
+        "상담 무료 + 예약을 받는 쪽(클리닉)에게 과금하는 구조로 두고, 출력 토큰을 최소로 설계한다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "株式会社トリビュー ｜ ありたい自分でいられる世界を実現する",
@@ -886,6 +1101,85 @@
       "publisher": "TRIBEAU Tech Blog (Zenn)",
       "date": "2026-06-18",
       "summary": "전사원이 Claude·Notion AI·Codex 등에서 MCP 로 사내 시스템을 다루게 하는 공통 기반. GCP — Cloud Load Balancer 가 공유 인가 서버(AS)와 리소스 서버(RS, 둘 다 Cloud Run)로 경로 라우팅. 표준 사양 준수 + 독자 설계 판단(Workspace 그룹으로 인가해 멤버 관리를 이중화하지 않는다 · 토큰 수명과 실효) · 로그는 단기 Datadog·장기 BigQuery · 새 MCP 는 '더하기만'."
+    }
+  ],
+  "signature": {
+    "name": "LLM 은 ID 만 — 실데이터는 화면에서 합치는 미용 의료 AI 상담",
+    "what": "LLM 은 답변 안에 템플릿 JSON 과 시술 · 메뉴 · 입소문 ID 만 넣고, 프런트가 그 ID 로 실데이터 API 를 불러 카드로 조립한다. 지어낸 후보 · 바뀐 입소문이 화면에 나갈 수 없고, 고민에서 클리닉 메뉴 · 예약까지 바로 잇는다. 돈은 클리닉 집환 · 예약에서 오므로 예약으로 이어지는 상담이 매출에 가장 가깝다.",
+    "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담",
+    "proof": [
+      {
+        "text": "비용이 초기판 대비 실측 **약 1/10**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLMにすべてを任せない、「美容医療 AI相談」の設計と実装（バックエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/69274df0a2084d",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-08-04",
+            "summary": "AI 상담의 백엔드. 여건과 규제 · 전체 처리 흐름과 기술 구성 · 프로토타입의 세 과제 · LLM·API·RAG 역할 분담(시나리오에 따른 프롬프트, 툴로 LLM 의 행동 범위를 규정 — '화면에 내는 구체 후보는 트리뷰 실데이터 밖에서 내지 않는다', 일반론은 LLM 지식) · 지연 확장적 RAG · 모델 선정과 다층적 품질 향상."
+          },
+          {
+            "title": "体験・安全・コストをトレードオフにしない、「美容医療 AI相談」の設計と実装（フロントエンド編）",
+            "url": "https://zenn.dev/tribeau/articles/72c9278da55a3b",
+            "publisher": "TRIBEAU Tech Blog (Zenn)",
+            "date": "2026-07-23",
+            "summary": "2026년 7월 트리뷰 앱에 낸 AI 상담 — 고민을 듣고 시술·클리닉·메뉴 후보를 정리해 예약까지. '진단·적부 판단은 하지 않는 정보 검색 보조 도구'. 체험·안전·비용이 모두 안 되던 프로토타입 → LLM 의 일을 '어느 화면 부품에 무엇을 표시할지 지정하는 템플릿 JSON' 까지로 좁히고, 화면 조립과 실데이터 취득은 프런트가 · 안전·거버넌스 이득 · 비용 실측 약 1/10."
+          }
+        ]
+      },
+      {
+        "text": "상담에서 예약 · 클리닉 매출로 얼마나 이어졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "LLM 출력은 템플릿 JSON + ID 까지",
+        "detail": "화면 조립 · 실데이터 취득은 프런트가 맡는다",
+        "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담"
+      },
+      {
+        "name": "지연 확장 RAG",
+        "detail": "입소문 본문 대신 ID 만 돌려 토큰과 법무 위험을 함께 줄인다",
+        "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담"
+      },
+      {
+        "name": "시술 마스터를 시스템 프롬프트에",
+        "detail": "일반론은 LLM, 개별 데이터는 툴 — 툴로 행동 범위를 정한다 (Bedrock converse)",
+        "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담"
+      },
+      {
+        "name": "WAF → Guardrails → 모델의 다층 방어",
+        "detail": "악용 · 비용 폭주 · 부적절 출력을 앞에서 끊는다 (AWS WAF · Bedrock Guardrails)",
+        "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담"
+      },
+      {
+        "name": "프롬프트 캐시가 단가보다 크다",
+        "detail": "매 요청 보내는 툴 정의 · 시스템 프롬프트를 캐시",
+        "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담"
+      }
+    ],
+    "point": "편향 · 비용 · 법무를 프롬프트가 아니라 **구조로** 막았다 — LLM 이 실데이터를 만지지 않는다."
+  },
+  "money_chain": [
+    {
+      "domain": "LLM 에게 전부 맡기지 않는 미용 의료 AI 상담",
+      "problem": "고민에서 시술 · 클리닉 · 예약까지 가기 어렵고, LLM 에 맡기면 법령 · 비용 문제가 난다",
+      "solution": "LLM 은 템플릿 JSON 과 ID 만, 실데이터는 API 로 합치는 AI 상담",
+      "change": "비용 약 1/10 · 상담에서 메뉴 예약으로 바로 연결 (전환 수치 없음)",
+      "revenue": "예약 획득 ↑ → 클리닉 게재 가치 ↑",
+      "stream": "클리닉 게재·집환 지원",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "전사원이 쓰는 사내 MCP 를 빠르고 안전하게 늘린다",
+      "problem": "사내 MCP 가 늘 때마다 인증 · 인가 · 로그를 다시 짠다",
+      "solution": "공유 인가 서버 + Workspace 그룹 인가 + 검증 몇 줄의 리소스 서버",
+      "change": "새 MCP 를 더하기만으로 늘린다 (수치 없음)",
+      "revenue": "업무 효율 ↑ (간접)",
+      "stream": "클리닉 게재·집환 지원",
+      "confidence": "inferred"
     }
   ]
 }

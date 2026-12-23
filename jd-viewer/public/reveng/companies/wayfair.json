@@ -5,7 +5,145 @@
   "country": "US",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "웨이페어는 Gemini를 미세 조정해 학습용 사진을 고르고 창고에서는 직접 학습한 YOLO로 파손을 찾는다.",
+    "agent": {
+      "type": "Tarragon 포장 손상 탐지",
+      "loop": "사진 선별 → 탐지기 학습 → 현장 검수",
+      "harness": "창고 카메라와 분류 설비를 연결한 자체 시스템",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+          "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+          "publisher": "Wayfair Tech",
+          "date": "2026-03-26",
+          "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini 2.0 Flash",
+        "role": "주석을 달 손상 사진 선별",
+        "origin": "Google 모델을 창고 사진으로 미세 조정",
+        "kind": "tuned",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+            "publisher": "Wayfair Tech",
+            "date": "2026-03-26",
+            "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+          }
+        ]
+      },
+      {
+        "name": "YOLO 기반 Tarragon",
+        "role": "컨베이어 위 포장의 손상 위치 탐지",
+        "origin": "기존 탐지 구조를 써서 직접 학습했으며 초기 가중치는 미확인",
+        "kind": "own",
+        "provider": "Wayfair",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+            "publisher": "Wayfair Tech",
+            "date": "2026-03-26",
+            "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "파손이 드문 사진 묶음에서 검수 후보를 먼저 추린다.",
+      "정상 상자를 잘못 돌려보낸 비율과 놓친 파손을 함께 잰다."
+    ],
+    "process": {
+      "summary": "사진 선별 → 탐지기 학습 → 현장 검수",
+      "kind": "물류 운영사",
+      "steps": [
+        {
+          "name": "사진 선별",
+          "what": "사람이 분류한 소량의 사진으로 Gemini를 조정해 드문 파손 사례를 모은다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+              "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+              "publisher": "Wayfair Tech",
+              "date": "2026-03-26",
+              "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+            }
+          ]
+        },
+        {
+          "name": "탐지기 학습",
+          "what": "작업자가 수리 필요 여부를 표시하고 이 자료로 탐지기를 학습한다.",
+          "gate": "손상 등급 3과 4가 조치 대상이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+              "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+              "publisher": "Wayfair Tech",
+              "date": "2026-03-26",
+              "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+            }
+          ]
+        },
+        {
+          "name": "현장 검수",
+          "what": "탐지 결과에 따라 의심 상자를 별도 통로로 보내 사람이 확인한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+              "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+              "publisher": "Wayfair Tech",
+              "date": "2026-03-26",
+              "summary": "미세 조정한 Gemini로 드문 손상 사례를 골라 주석을 달고 YOLO로 실시간 탐지해 수동 검수대로 보낸다."
+            }
+          ]
+        }
+      ],
+      "people": "작업자는 손상 기준을 정하고 의심 상자를 확인하며 모델은 사진을 선별하고 손상 위치를 찾는다."
+    },
+    "money": {
+      "unit": "미국 쇼핑 멤버십 연회비",
+      "price": [
+        {
+          "text": "Wayfair Rewards는 연 29달러다. 창고 검사 건당 요금은 확인되지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Wayfair Rewards 회원 첫해 실적",
+              "url": "https://www.aboutwayfair.com/category/company-news/wayfair-rewards-members-saved-50-million-in-the-first-year",
+              "publisher": "Wayfair",
+              "date": "2025-10-22",
+              "summary": "미국 멤버십은 연 29달러다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사진 주석 작업과 실시간 영상 처리, 수동 재검사에 비용이 든다.",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "파손 배송으로 인한 재발송 비용을 얼마나 줄이는지가 관건이다.",
+      "calc": [],
+      "build": [
+        "재발송을 피한 금액과 검수대 운영비를 비교해 검사 단가를 정한다."
+      ]
+    }
+  },
   "domain": "wayfair.com",
   "one_liner": "파는 것이 크고 무겁고 잘 깨진다 — 그래서 물건의 물리적 상태를 소프트웨어가 판정하는 일이 도메인이 된다",
   "business_model": "가구와 대형 홈 상품을 온라인으로 판다. 2025 회계연도 순매출 125억 달러(+5.1%), 4분기 33억 달러(+6.9%), 국제 15억 달러(+0.4%). 연간 주문은 4,000만 건이다.\n\n**그런데 고객 수는 줄었다** — 활성 고객 2,130만 명으로 0.5% 감소. 매출이 늘고 고객이 준 자리를 활성 고객당 순매출 586달러(+5.6%)가 메운다. 적게 사지만 비싼 것을 사는 쪽으로 기울었다는 뜻이다(재구성).\n\n**이 엔진의 다른 커머스와 자리가 다르다**(아래 비교는 재구성). Target 은 매장 1,995곳이 배송 거점이고 출하의 97.6%가 매장 발인데 여기는 매장이 없다. 쿠팡은 자체 물류센터로 소형 다품종을 익일에 보내는데 여기가 보내는 것은 소파와 침대와 식탁이다. Zalando·무신사·Vinted·Mercari 는 의류이거나 C2C 다.\n\n그래서 기술 문제의 모양이 다르다. **물건이 크고 무겁고 잘 깨지고 반품이 비싸다.** 그 결과 물리적 상태를 판정하는 일(포장이 찌그러졌나, 치수가 맞나, 고객이 보낸 사진의 손상이 진짜인가)이 소프트웨어 도메인이 된다. 도메인 셋을 제품 갈래로 자르지 않고 **물건이 크다는 사실이 만드는 문제**로 자른 이유가 그것이다 — 상태를 판정하는 일, 분류로는 못 찾는 것을 찾게 하는 일, 문제가 생긴 뒤를 수습하는 일(재구성).",
@@ -237,7 +375,72 @@
       "features": [
         "damage-judgment",
         "dimension-validation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wayfair/tarragon-in-action.webp",
+          "caption": "**컨베이어 위 손상 판정** — 상자 사진에 손상 위치와 등급 · 점수를 붙인다",
+          "source": {
+            "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+            "publisher": "Wayfair Tech",
+            "date": "2026-03-26",
+            "summary": "창고 컨베이어 위에서 포장 손상을 카메라로 판정하는 시스템(Tarragon). 문제는 손상된 배송은 교체 지연과 불편으로 고객 경험에 영향을 주고, 물류 부담을 키워 비용도 올린다. 여섯 각도 라인 카메라로 찍고 YOLO 로 상자를 찾은 뒤 파인튜닝한 Gemini 2.0 Flash 분류기가 손상 등급을 매긴다(0~2 대 3~4). Vertex AI 엔드포인트로 서빙하고 Pub/Sub 으로 분기 신호를 보내는데, 전체가 1초 SLA 안에 끝나야 한다. 버린 대안이 명시돼 있지 않다. 대신 대가·한계를 여섯 줄 적는다 — 우리 창고 환경에 맞는 라벨된 데이터가 없다는 것이 큰 과제였다, 손상이 드물어서 라벨링할 손상 예시를 수동으로 찾는 것은 '건초 더미에서 바늘 찾기' 문제다, \"사람 주석자들이 이미지 수준 손상/무손상 라벨의 16% 에서 의견이 갈렸다\", 노이즈 데이터를 처음에 포함시키면 성능이 떨어진다, 카메라 노출이 일정하게 어긋난 캘리브레이션 문제를 고치는 데 하드웨어 벤더와 몇 달간 조율이 필요했다, 그리고 클라우드 추론은 로컬 실행 대비 약 250ms 지연을 더한다. 주석은 20% 이중 · 80% 단일, 기준선 정확도는 3.3% 이고 모델은 그 대비 12배 이상. 배치는 켄터키 Erlanger 창고."
+          }
+        },
+        {
+          "src": "/reveng/img/wayfair/sorter-flow.webp",
+          "caption": "**판정 뒤 분기** — 스캐너 → 손상 판정 → 정상은 출고, 손상은 수동 검토 라인으로",
+          "source": {
+            "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+            "publisher": "Wayfair Tech",
+            "date": "2026-03-26",
+            "summary": "창고 컨베이어 위에서 포장 손상을 카메라로 판정하는 시스템(Tarragon). 문제는 손상된 배송은 교체 지연과 불편으로 고객 경험에 영향을 주고, 물류 부담을 키워 비용도 올린다. 여섯 각도 라인 카메라로 찍고 YOLO 로 상자를 찾은 뒤 파인튜닝한 Gemini 2.0 Flash 분류기가 손상 등급을 매긴다(0~2 대 3~4). Vertex AI 엔드포인트로 서빙하고 Pub/Sub 으로 분기 신호를 보내는데, 전체가 1초 SLA 안에 끝나야 한다. 버린 대안이 명시돼 있지 않다. 대신 대가·한계를 여섯 줄 적는다 — 우리 창고 환경에 맞는 라벨된 데이터가 없다는 것이 큰 과제였다, 손상이 드물어서 라벨링할 손상 예시를 수동으로 찾는 것은 '건초 더미에서 바늘 찾기' 문제다, \"사람 주석자들이 이미지 수준 손상/무손상 라벨의 16% 에서 의견이 갈렸다\", 노이즈 데이터를 처음에 포함시키면 성능이 떨어진다, 카메라 노출이 일정하게 어긋난 캘리브레이션 문제를 고치는 데 하드웨어 벤더와 몇 달간 조율이 필요했다, 그리고 클라우드 추론은 로컬 실행 대비 약 250ms 지연을 더한다. 주석은 20% 이중 · 80% 단일, 기준선 정확도는 3.3% 이고 모델은 그 대비 12배 이상. 배치는 켄터키 Erlanger 창고."
+          }
+        },
+        {
+          "src": "/reveng/img/wayfair/tarragon-deploy.webp",
+          "caption": "**배치 구조** — 스캔 터널 → FTP · 이미지 처리기 → GCP 의 YOLO 모델 · Pub/Sub → 분기 결정을 PLC 로",
+          "source": {
+            "title": "Real-Time Package Damage Detection at Scale: Integrating YOLO in Warehouse Operations",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/real-time-package-damage-detection-at-scale-integrating-yolo-in-warehouse-operations",
+            "publisher": "Wayfair Tech",
+            "date": "2026-03-26",
+            "summary": "창고 컨베이어 위에서 포장 손상을 카메라로 판정하는 시스템(Tarragon). 문제는 손상된 배송은 교체 지연과 불편으로 고객 경험에 영향을 주고, 물류 부담을 키워 비용도 올린다. 여섯 각도 라인 카메라로 찍고 YOLO 로 상자를 찾은 뒤 파인튜닝한 Gemini 2.0 Flash 분류기가 손상 등급을 매긴다(0~2 대 3~4). Vertex AI 엔드포인트로 서빙하고 Pub/Sub 으로 분기 신호를 보내는데, 전체가 1초 SLA 안에 끝나야 한다. 버린 대안이 명시돼 있지 않다. 대신 대가·한계를 여섯 줄 적는다 — 우리 창고 환경에 맞는 라벨된 데이터가 없다는 것이 큰 과제였다, 손상이 드물어서 라벨링할 손상 예시를 수동으로 찾는 것은 '건초 더미에서 바늘 찾기' 문제다, \"사람 주석자들이 이미지 수준 손상/무손상 라벨의 16% 에서 의견이 갈렸다\", 노이즈 데이터를 처음에 포함시키면 성능이 떨어진다, 카메라 노출이 일정하게 어긋난 캘리브레이션 문제를 고치는 데 하드웨어 벤더와 몇 달간 조율이 필요했다, 그리고 클라우드 추론은 로컬 실행 대비 약 250ms 지연을 더한다. 주석은 20% 이중 · 80% 단일, 기준선 정확도는 3.3% 이고 모델은 그 대비 12배 이상. 배치는 켄터키 Erlanger 창고."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "택배 상자 사진 수백 장을 모아 손상 등급(정상 · 경미 · 심각) 라벨",
+          "YOLO 로 상자 영역 잘라내기",
+          "잘린 이미지를 작은 분류기(또는 VLM)로 등급 판정",
+          "판정 결과를 JSON 스키마로 강제하고 '미결정' 칸 두기",
+          "고객 사진 업로드 화면에서 같은 판정 돌리기"
+        ],
+        "needs": [
+          "Ultralytics YOLO",
+          "PyTorch 또는 Gemini API",
+          "FastAPI",
+          "라벨링 도구(Label Studio)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "피스업은 피지컬 AI 로 물류센터 검수를 자동화하고, 인천공항과 포스코DX 는 AI 수하물 이상탐지 시스템을 함께 개발한다. 고객 사진으로 택배 상자 손상 등급을 판정하는 국내 서비스는 찾지 못했다.",
+          "examples": [
+            "피스업",
+            "포스코DX"
+          ]
+        },
+        "decide": [
+          "등급 기준과 사람 검토로 보낼 임계값",
+          "판정 지연 상한(창고는 1초)",
+          "파인튜닝할지 범용 VLM 으로 갈지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "분류가 아니라 생김새로 찾게 한다",
@@ -276,7 +479,62 @@
       ],
       "features": [
         "beyond-taxonomy"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wayfair/visual-search-app.webp",
+          "caption": "**앱 화면** — 사진 속 방에서 'Get the Look' 으로 의자 · 탁자를 골라 닮은 상품을 본다",
+          "source": {
+            "title": "Seeing Beyond Labels: How Wayfair Decoupled Taxonomy to Power Visual Discovery",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/seeing-beyond-labels-how-wayfair-decoupled-taxonomy-to-power-visual-discovery",
+            "publisher": "Wayfair Tech",
+            "date": "2026-06-09",
+            "summary": "사진으로 물건을 찾는 기능에서 분류 체계를 떼어 낸 이야기. 문제를 한 줄로 적는다 — 표준 시스템은 하드 필터처럼 작동한다: 사용자의 사진을 러브시트로 분류하면 검색을 그 카테고리로만 제한한다. 옛 방식의 값도 적는다 — 비즈니스가 분류 체계를 갱신하거나 새 틈새 카테고리를 추가할 때마다 바탕 모델을 대량의 새 주석 데이터로 재학습시켜야 한다. 스택은 YOLOX(위치 찾기) · OpenCLIP(임베딩) · Google Vertex AI Vector Search 와 ScaNN, 평가는 LLM-as-a-Judge. 카탈로그는 이미지 2억 장. 결과 — 검색 정밀도가 기존 대비 10% 이상·Google Lens 대비 15% 이상, 시각 유사도는 기존 대비 13%·Lens 대비 20%, 전체 성공률은 기존 대비 19%·Lens 대비 18%, 직접 검색 참여 16% 증가, 추천 캐러셀 참여 4% 증가. 버린 대안이 명시돼 있지 않고, 새 시스템의 한계도 한 줄이 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/wayfair/visual-search-arch.webp",
+          "caption": "**구조** — 오프라인은 카탈로그 이미지 색인, 온라인은 물체 찾기 → 이미지 인코딩 → 벡터 검색 → 결과 다듬기",
+          "source": {
+            "title": "Seeing Beyond Labels: How Wayfair Decoupled Taxonomy to Power Visual Discovery",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/seeing-beyond-labels-how-wayfair-decoupled-taxonomy-to-power-visual-discovery",
+            "publisher": "Wayfair Tech",
+            "date": "2026-06-09",
+            "summary": "사진으로 물건을 찾는 기능에서 분류 체계를 떼어 낸 이야기. 문제를 한 줄로 적는다 — 표준 시스템은 하드 필터처럼 작동한다: 사용자의 사진을 러브시트로 분류하면 검색을 그 카테고리로만 제한한다. 옛 방식의 값도 적는다 — 비즈니스가 분류 체계를 갱신하거나 새 틈새 카테고리를 추가할 때마다 바탕 모델을 대량의 새 주석 데이터로 재학습시켜야 한다. 스택은 YOLOX(위치 찾기) · OpenCLIP(임베딩) · Google Vertex AI Vector Search 와 ScaNN, 평가는 LLM-as-a-Judge. 카탈로그는 이미지 2억 장. 결과 — 검색 정밀도가 기존 대비 10% 이상·Google Lens 대비 15% 이상, 시각 유사도는 기존 대비 13%·Lens 대비 20%, 전체 성공률은 기존 대비 19%·Lens 대비 18%, 직접 검색 참여 16% 증가, 추천 캐러셀 참여 4% 증가. 버린 대안이 명시돼 있지 않고, 새 시스템의 한계도 한 줄이 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상품 이미지 수만 장을 OpenCLIP 으로 임베딩",
+          "벡터 DB(pgvector · Qdrant)에 색인",
+          "업로드 사진에서 YOLO 로 물건을 잘라 같은 모델로 임베딩",
+          "근접 이웃 상위 20개를 보여 주고 카테고리는 정렬에만 쓰기",
+          "LLM 으로 결과 유사도를 채점하는 평가 스크립트"
+        ],
+        "needs": [
+          "OpenCLIP",
+          "YOLOX 또는 YOLO",
+          "pgvector 또는 Qdrant",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "오늘의집·무신사·네이버가 사진을 올려 비슷한 상품을 찾는 AI 검색을 경쟁하고 있고(세계일보), 네이버는 '스마트 렌즈' 이미지 검색을 낸 적이 있다.",
+          "examples": [
+            "오늘의집",
+            "무신사",
+            "네이버 스마트렌즈"
+          ]
+        },
+        "decide": [
+          "카테고리를 아예 무시할지 가중치로만 쓸지",
+          "평가 기준(정밀도 · 시각 유사도)",
+          "카탈로그 재색인 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "주문 뒤에 생긴 문제를 누가 어떻게 풀 것인가",
@@ -316,7 +574,62 @@
       "features": [
         "resolution-choice",
         "supplier-intervention"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wayfair/resolution-journey.webp",
+          "caption": "**좋은 길 · 나쁜 길** — 맞는 해결을 처음에 주면 한 번에 끝나고, 틀리면 다시 연락한다",
+          "source": {
+            "title": "Getting Customers the Right Resolution the First Time With Machine Learning",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/getting-customers-the-right-resolution-the-first-time-with-machine-learning",
+            "publisher": "Wayfair Tech",
+            "date": "2026-07-17",
+            "summary": "주문 뒤 문제가 생겼을 때 어떤 해결책을 줄지 상담원에게 추천하는 시스템. 해결책의 예를 그대로 든다 — 부분 환불, 교체 선반만 보내기, 또는 새 책장 전체 보내기. 문제는 고객의 문제에 맞는 해결책을 고르는 일이 복잡하다 는 것이고, 고정된 비즈니스 규칙에서 동적 모델로 옮겼다. 대가를 다섯 줄 적는데 그중 둘이 이 기능의 핵심이다 — 시스템은 사람 상담원이 가진 모든 정보를 갖고 있지 않다, 그리고 \"우리 과거 데이터는 불완전하다. 최종적으로 선택된 해결책만 기록한다\" 와 \"다른 해결책을 골랐다면 결과가 어땠을지 우리는 모른다\". 그래서 상담원을 대체하지 않고 후보만 좁힌다 — 해결책은 이 총체적 평가가 부적합하다고 표시하고 명백히 더 나은 대안이 있을 때만 후보에서 제거된다, 그 층이 보수적이어서 상담원의 선택지를 불필요하게 제한하지 않게 한다. 수치는 셋 — 학습에 최근 고객 상호작용 100만 건 이상, 첫 접촉 해결률(FCR) 약 2% 상대 개선, 고객 규모 수억 명. 스택은 CatBoost 와 Platt scaling, 그리고 입력으로 Saffron 을 쓴다 — 고객 사진을 분석해 물리적 손상을 평가하는 VLM 기반 시스템 Saffron 을 본문에서 링크로 건다. 버린 대안은 명시돼 있지 않다(규칙에서 모델로 갔다고만 적고 다른 모델 구조를 왜 안 썼는지는 없다)."
+          }
+        },
+        {
+          "src": "/reveng/img/wayfair/resolution-ranking-flow.webp",
+          "caption": "**두 층 추천** — 가능한 해결 → 적합성 거르기(1층) → 순위 매기기(2층)",
+          "source": {
+            "title": "Getting Customers the Right Resolution the First Time With Machine Learning",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/getting-customers-the-right-resolution-the-first-time-with-machine-learning",
+            "publisher": "Wayfair Tech",
+            "date": "2026-07-17",
+            "summary": "주문 뒤 문제가 생겼을 때 어떤 해결책을 줄지 상담원에게 추천하는 시스템. 해결책의 예를 그대로 든다 — 부분 환불, 교체 선반만 보내기, 또는 새 책장 전체 보내기. 문제는 고객의 문제에 맞는 해결책을 고르는 일이 복잡하다 는 것이고, 고정된 비즈니스 규칙에서 동적 모델로 옮겼다. 대가를 다섯 줄 적는데 그중 둘이 이 기능의 핵심이다 — 시스템은 사람 상담원이 가진 모든 정보를 갖고 있지 않다, 그리고 \"우리 과거 데이터는 불완전하다. 최종적으로 선택된 해결책만 기록한다\" 와 \"다른 해결책을 골랐다면 결과가 어땠을지 우리는 모른다\". 그래서 상담원을 대체하지 않고 후보만 좁힌다 — 해결책은 이 총체적 평가가 부적합하다고 표시하고 명백히 더 나은 대안이 있을 때만 후보에서 제거된다, 그 층이 보수적이어서 상담원의 선택지를 불필요하게 제한하지 않게 한다. 수치는 셋 — 학습에 최근 고객 상호작용 100만 건 이상, 첫 접촉 해결률(FCR) 약 2% 상대 개선, 고객 규모 수억 명. 스택은 CatBoost 와 Platt scaling, 그리고 입력으로 Saffron 을 쓴다 — 고객 사진을 분석해 물리적 손상을 평가하는 VLM 기반 시스템 Saffron 을 본문에서 링크로 건다. 버린 대안은 명시돼 있지 않다(규칙에서 모델로 갔다고만 적고 다른 모델 구조를 왜 안 썼는지는 없다)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "과거 문의 · 해결 · 재연락 여부 데이터 정리",
+          "해결책마다 적합 여부를 규칙으로 1차 거르기",
+          "CatBoost 로 '재연락 없이 끝날 확률' 학습 + Platt scaling 보정",
+          "상담원 화면에 해결책 순위 · 확률 보이기",
+          "재연락률로 효과 측정"
+        ],
+        "needs": [
+          "CatBoost",
+          "scikit-learn",
+          "PostgreSQL",
+          "상담 도구 연동"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "센드버드·채널톡·플레이오토가 이커머스 AI 상담을 팔고, 플레이오토는 단독 해결률 87%를 밝혔다. 해결책마다 '재연락 없이 끝날 확률'을 보정해 상담원에게 순위로 보여 주는 방식과는 다르다.",
+          "examples": [
+            "센드버드",
+            "채널톡",
+            "플레이오토"
+          ]
+        },
+        "decide": [
+          "해결 비용을 순위에 넣을지",
+          "상담원이 추천을 무시할 때 기록 방법",
+          "대화 감시 LLM 의 개입 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "만든 화면이 시안과 같은지 기계가 본다",
@@ -340,7 +653,61 @@
       ],
       "features": [
         "design-qa-skill"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/wayfair/design-qa-before-after.webp",
+          "caption": "**전 · 후** — 손으로 하면 분기마다 1주 넘게, 스킬로는 한 번에 약 5분 · 1달러",
+          "source": {
+            "title": "Engineering Design QA Out of the Process: How Wayfair Taught AI to Catch Design Bugs",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/engineering-design-qa-out-of-the-process-how-wayfair-taught-ai-to-catch-design-bugs",
+            "publisher": "Wayfair Tech",
+            "date": "2026-09-24",
+            "summary": "디자이너가 Figma 시안과 실제 화면을 눈으로 대조하던 디자인 QA 를 에디터 안의 스킬(/design-QA → /Fix)로 옮긴 이야기. 세 번 만들었다 — 손으로 흉내 낸 판, 일부러 무겁게 계측한 판, 그걸 줄인 스킬. 파일럿 약 70회·8개 제품에서 정밀도 약 90%·재현율 약 86%, 한 번에 약 5분·1달러(첫 자동판의 약 10분의 1). 디자이너 분기당 1주라는 절감은 추정이라고 스스로 밝힌다."
+          }
+        },
+        {
+          "src": "/reveng/img/wayfair/design-qa-workflow.webp",
+          "caption": "**지금의 흐름** — 시안과 빌드 비교(/design-QA) → 고칠 목록 → 코드에 적용(/Fix)",
+          "source": {
+            "title": "Engineering Design QA Out of the Process: How Wayfair Taught AI to Catch Design Bugs",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/engineering-design-qa-out-of-the-process-how-wayfair-taught-ai-to-catch-design-bugs",
+            "publisher": "Wayfair Tech",
+            "date": "2026-09-24",
+            "summary": "디자이너가 Figma 시안과 실제 화면을 눈으로 대조하던 디자인 QA 를 에디터 안의 스킬(/design-QA → /Fix)로 옮긴 이야기. 세 번 만들었다 — 손으로 흉내 낸 판, 일부러 무겁게 계측한 판, 그걸 줄인 스킬. 파일럿 약 70회·8개 제품에서 정밀도 약 90%·재현율 약 86%, 한 번에 약 5분·1달러(첫 자동판의 약 10분의 1). 디자이너 분기당 1주라는 절감은 추정이라고 스스로 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Figma API 로 프레임의 색 · 글꼴 · 간격 값 뽑기",
+          "Playwright 로 같은 화면의 계산된 스타일 뽑기",
+          "두 값을 비교해 불일치 목록(파일 · 속성) 만들기",
+          "Claude Code 스킬로 /design-QA · /Fix 명령 묶기",
+          "불일치마다 고정 ID 를 줘 다시 돌릴 때 추적"
+        ],
+        "needs": [
+          "Figma REST API",
+          "Playwright",
+          "Claude Code 또는 Cursor",
+          "Node.js"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "아임웹은 봇이 검수하고 수정하는 QA 자동화 과정을 기술블로그에 공개했고, 네이버 D2 는 Figma→Code 자동화 스킬 실전기를 썼다. Figma 값과 계산된 스타일을 자동 대조하는 디자인 QA 를 공개한 국내 사례는 아직 없다.",
+          "examples": [
+            "아임웹",
+            "네이버 D2"
+          ]
+        },
+        "decide": [
+          "허용 오차(px · 색 차이)",
+          "시안 요소와 DOM 요소를 짝짓는 방법",
+          "스킬 본문 — 글에 공개되지 않음"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -430,6 +797,13 @@
       "publisher": "Wayfair Tech",
       "date": "2026-09-24",
       "summary": "디자이너가 Figma 시안과 실제 화면을 눈으로 대조하던 디자인 QA 를 에디터 안의 스킬(/design-QA → /Fix)로 옮긴 이야기. 세 번 만들었다 — 손으로 흉내 낸 판, 일부러 무겁게 계측한 판, 그걸 줄인 스킬. 파일럿 약 70회·8개 제품에서 정밀도 약 90%·재현율 약 86%, 한 번에 약 5분·1달러(첫 자동판의 약 10분의 1). 디자이너 분기당 1주라는 절감은 추정이라고 스스로 밝힌다."
+    },
+    {
+      "title": "Wayfair Rewards 회원 첫해 실적",
+      "url": "https://www.aboutwayfair.com/category/company-news/wayfair-rewards-members-saved-50-million-in-the-first-year",
+      "publisher": "Wayfair",
+      "date": "2025-10-22",
+      "summary": "미국 멤버십은 연 29달러다."
     }
   ],
   "features": [
@@ -3796,6 +4170,91 @@
           "summary": "코로케이션 계약 만료가 이전 일정을 밀었다는 사실과 이전 중 늘어난 지연을 회사가 직접 적었다."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "분류를 거치지 않고 생김새로 찾는 사진 검색 (YOLOX + OpenCLIP + 벡터 검색)",
+    "what": "고객 사진에서 YOLOX 로 물건을 찾고 OpenCLIP 으로 임베딩해 이미지 2억 장 카탈로그에서 닮은 상품을 꺼낸다. 카테고리로 먼저 거르지 않으니 '러브시트로 분류됐다'는 이유로 소파 결과가 잘리지 않는다. 매장이 없는 가구 판매에서 '이런 것' 을 찾게 하는 길이라 상품 판매에 가장 가깝다.",
+    "domain": "분류가 아니라 생김새로 찾게 한다",
+    "proof": [
+      {
+        "text": "검색 정밀도 기존 대비 **10% 이상** · Google Lens 대비 **15% 이상**, 전체 성공률 기존 대비 **19%**, 직접 검색 참여 **16% 증가**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Seeing Beyond Labels: How Wayfair Decoupled Taxonomy to Power Visual Discovery",
+            "url": "https://www.aboutwayfair.com/careers/tech-blog/seeing-beyond-labels-how-wayfair-decoupled-taxonomy-to-power-visual-discovery",
+            "publisher": "Wayfair Tech",
+            "date": "2026-06-09",
+            "summary": "사진으로 물건을 찾는 기능에서 분류 체계를 떼어 낸 이야기. 문제를 한 줄로 적는다 — 표준 시스템은 하드 필터처럼 작동한다: 사용자의 사진을 러브시트로 분류하면 검색을 그 카테고리로만 제한한다. 옛 방식의 값도 적는다 — 비즈니스가 분류 체계를 갱신하거나 새 틈새 카테고리를 추가할 때마다 바탕 모델을 대량의 새 주석 데이터로 재학습시켜야 한다. 스택은 YOLOX(위치 찾기) · OpenCLIP(임베딩) · Google Vertex AI Vector Search 와 ScaNN, 평가는 LLM-as-a-Judge. 카탈로그는 이미지 2억 장. 결과 — 검색 정밀도가 기존 대비 10% 이상·Google Lens 대비 15% 이상, 시각 유사도는 기존 대비 13%·Lens 대비 20%, 전체 성공률은 기존 대비 19%·Lens 대비 18%, 직접 검색 참여 16% 증가, 추천 캐러셀 참여 4% 증가. 버린 대안이 명시돼 있지 않고, 새 시스템의 한계도 한 줄이 없다."
+          }
+        ]
+      },
+      {
+        "text": "사진 검색이 주문 · 매출을 얼마나 늘렸는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "YOLOX 로 물건 위치 찾기",
+        "detail": "사진 속 여러 물건 중 하나를 잘라 검색한다",
+        "domain": "분류가 아니라 생김새로 찾게 한다"
+      },
+      {
+        "name": "OpenCLIP 임베딩 + 벡터 검색(Vertex AI · ScaNN)",
+        "detail": "카탈로그를 오프라인 색인하고 온라인에서 닮은 것을 꺼낸다",
+        "domain": "분류가 아니라 생김새로 찾게 한다"
+      },
+      {
+        "name": "분류 체계를 검색에서 떼기",
+        "detail": "카테고리는 하드 필터가 아니라 결과 다듬기에만 쓴다",
+        "domain": "분류가 아니라 생김새로 찾게 한다"
+      },
+      {
+        "name": "LLM-as-a-Judge 평가",
+        "detail": "사람 대신 모델이 결과의 시각 유사도를 채점해 Lens 와 비교",
+        "domain": "분류가 아니라 생김새로 찾게 한다"
+      }
+    ],
+    "point": "분류가 검색을 자르지 않게 한 것이 핵심 — **카테고리 경계 밖의 닮은 물건**까지 팔 수 있게 됐다."
+  },
+  "money_chain": [
+    {
+      "domain": "창고와 사진에서 물건의 상태를 판정한다",
+      "problem": "손상된 상자가 그대로 나가 교체 지연 · 물류 비용이 생기고, 공급업체 치수가 틀려 반품이 난다",
+      "solution": "컨베이어 6각도 카메라 + YOLO + 파인튜닝 Gemini(1초 SLA), 고객 사진은 VLM + 스키마 검증, 치수는 두 출처 교차 검증",
+      "change": "손상 판정 정확도 기준선 3.3% 대비 12배 이상",
+      "revenue": "반품 · 재배송 비용 ↓",
+      "stream": "상품 판매 — 가구·홈 상품",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "분류가 아니라 생김새로 찾게 한다",
+      "problem": "사진 검색이 카테고리 분류에 묶여 닮은 상품을 놓친다",
+      "solution": "YOLOX + OpenCLIP + 벡터 검색, 분류 체계 분리",
+      "change": "정밀도 10% 이상 ↑ · 직접 검색 참여 16% ↑",
+      "revenue": "탐색 → 구매 전환 ↑",
+      "stream": "상품 판매 — 가구·홈 상품",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "주문 뒤에 생긴 문제를 누가 어떻게 풀 것인가",
+      "problem": "고객 문제마다 맞는 해결(부분 환불 · 부품 · 전체 교체)을 고르기 어려워 재접촉이 생긴다",
+      "solution": "CatBoost + Platt scaling 해결책 순위, 공급업체 대화는 LLM 에이전트 Wilma 가 감시",
+      "change": "첫 접촉 해결률 약 2% 상대 개선",
+      "revenue": "사고 비용 ↓ · 재구매 유지",
+      "stream": "상품 판매 — 가구·홈 상품",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "만든 화면이 시안과 같은지 기계가 본다",
+      "problem": "디자이너가 시안과 화면을 눈으로 대조해 분기마다 1주 넘게 든다",
+      "solution": "에디터 스킬 /design-QA → /Fix + Figma 연동 + 브라우저 검사",
+      "change": "한 번에 약 5분 · 1달러, 정밀도 약 90%",
+      "revenue": "개발 비용 ↓ (매출 직접 연결은 약함)",
+      "stream": "상품 판매 — 가구·홈 상품",
+      "confidence": "inferred"
     }
   ]
 }

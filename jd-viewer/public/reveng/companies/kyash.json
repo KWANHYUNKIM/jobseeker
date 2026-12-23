@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "kyash.co",
   "one_liner": "심사 없는 Visa 프리페이드 카드 앱과 기업용 은행 송금 대행의 핀테크 — 은행업이 아니라 자금이동업자라 은행과 직접 이어 이체하고, 타임아웃과 나중에 오는 불능 통지 사이에서도 잔액을 맞추며, 모바일은 KMP 공통 로직을 서브모듈로 붙인다",
   "business_model": "Kyash 는 심사 · 서류 없이 무료로 발행하는 **Visa 프리페이드 카드**와 앱을 운영한다. 미리 넣어 둔 잔액 범위에서 결제하고, 친구 송금 · 가계부 · 공유 계좌 · 후불 입금 · 급한 지출용 '스포트머니'까지 한 앱에 있다. 은행업이 아니라 **자금이동업자**다.\n\n2021 년부터는 기업이 Kyash 앱으로 돈을 보내는 송금을, 2024 년 1 월부터는 **은행 계좌로 보내는 법인 송금 서비스**를 한다. 기업의 타행 이체 수수료보다 싸게 대신 보내고, 모은 송금 건수로 은행과 건당 단가를 협상한다 — 건당 수십 엔의 이익을 매달 수십만 건으로 쌓는다.\n\n기술 글은 은행과 직접 잇는 이체의 정합성과, 모바일의 KMP 공통 로직 구성에 모여 있다.",
@@ -127,7 +127,72 @@
       ],
       "features": [
         "bank-transfer-timeout-reconciliation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kyash/zengin-network.png",
+          "caption": "**전은 밖에서 은행과 잇는다** — Kyash 는 전은 네트워크에 참가하지 않아 제휴 은행의 API 를 거쳐 다른 은행 계좌로 보낸다",
+          "source": {
+            "title": "銀行振込設計で考えていること",
+            "url": "https://zenn.dev/k_omo/articles/2df29eaebb4509",
+            "publisher": "Kyash",
+            "date": "2024-12-12",
+            "summary": "서버 EM. Kyash 는 은행업이 아니라 **자금이동업자**라 전은 네트워크에 참가하지 않고, 은행과 시스템 연계로 이체를 한다 — B2B 사업에서 은행 접속을 개발. 설계 관점: ① 오류 구분(자사 검증 · 은행 검증 · 송금 계좌 이상 → 즉시 알림 · 수취 계좌 이상 · 은행 장애), ② **타임아웃**(잔액 감산 → 이체 의뢰에서 성공 · 실패를 모를 때 — 멱등 ID 재시도 · 거래 ID 조회 · 일시 지정 목록 대조의 세 방식, 은행마다 다르고 문의 · 관리 화면 운용뿐인 곳도), ③ 한 건씩 즉시 vs 모아서 일괄(**출금까지의 시간과 배치 출금 비용의 트레이드오프**), ④ 코어타임(평일 8:30~15:30) / 모아타임의 은행 사양 차이, ⑤ **이체 불능 통지** — API 성공은 접수 완료일 뿐, 수취 은행 사정으로 나중에 비동기 취소가 온다 → 잔액 정합과 '의뢰 완료'로 전하는 커뮤니케이션."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/corp-remit-flow.webp",
+          "caption": "**법인 송금 두 갈래** — 기업이 Kyash 앱으로 보내거나 은행 계좌로 보낸다",
+          "source": {
+            "title": "KyashのBtoB新事業 - 前編 - 法人送金の課題と我々が提供する価値について",
+            "url": "https://blog.kyash.co/entry/2025/05/09/185213",
+            "publisher": "Kyash",
+            "date": "2025-05-09",
+            "summary": "2021 년부터 Kyash 앱으로의 기업 송금, 2024 년 1 월부터 **은행 계좌로의 법인 송금**. 기업의 타행 이체 수수료(연 수백만~수천만 엔) · 은행마다 다른 파일 포맷 · 육안 확인의 부담을 대신한다 — 초기 비용 0, 보내는 만큼만 수수료, 원칙 24 시간 365 일 즉시, API 또는 파일 업로드(전은 포맷 지원), 예약 · 승인 · 검증. 송금 건수를 모아 은행과 **건당 단가를 협상** — 건당 이익은 수십 엔이지만 매달 수십만 건으로 안정 수익(원가 절감 구조는 기업 비밀). 금융 기능은 장애가 절대 안 되면서 새 요건 · 외부 연계가 매일 생긴다 — '딱 좋은 추상화'."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/corp-remit-scale.webp",
+          "caption": "**건수를 모은다** — 여러 기업의 송금을 법인 송금 서비스 하나로 모아 여러 은행으로 보낸다",
+          "source": {
+            "title": "KyashのBtoB新事業 - 前編 - 法人送金の課題と我々が提供する価値について",
+            "url": "https://blog.kyash.co/entry/2025/05/09/185213",
+            "publisher": "Kyash",
+            "date": "2025-05-09",
+            "summary": "2021 년부터 Kyash 앱으로의 기업 송금, 2024 년 1 월부터 **은행 계좌로의 법인 송금**. 기업의 타행 이체 수수료(연 수백만~수천만 엔) · 은행마다 다른 파일 포맷 · 육안 확인의 부담을 대신한다 — 초기 비용 0, 보내는 만큼만 수수료, 원칙 24 시간 365 일 즉시, API 또는 파일 업로드(전은 포맷 지원), 예약 · 승인 · 검증. 송금 건수를 모아 은행과 **건당 단가를 협상** — 건당 이익은 수십 엔이지만 매달 수십만 건으로 안정 수익(원가 절감 구조는 기업 비밀). 금융 기능은 장애가 절대 안 되면서 새 요건 · 외부 연계가 매일 생긴다 — '딱 좋은 추상화'."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "지갑 잔액 테이블과 이체 요청 테이블(상태: 요청 · 성공 · 실패 · 모름)",
+          "잔액 감산과 이체 요청 생성을 한 트랜잭션에",
+          "은행(또는 PG 이체 API) 호출, 타임아웃이면 상태를 '모름'으로",
+          "'모름' 건을 주기적으로 거래 ID 조회로 확정하는 작업",
+          "나중에 오는 실패 통지(웹훅)로 잔액 되돌리기 + 사용자 알림"
+        ],
+        "needs": [
+          "Go 또는 Kotlin",
+          "PostgreSQL",
+          "은행 · 펌뱅킹 API(테스트 환경)",
+          "작업 큐"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "더즌의 '무중단' 펌뱅킹 이중화, 토스 송금 오류 보도처럼 국내도 은행 이체 결과 불명 문제를 다루지만, 지갑 잔액과 '모름' 상태 재조회로 정합성을 맞추는 설계를 공개한 사례는 찾지 못했다.",
+          "examples": [
+            "더즌",
+            "토스"
+          ]
+        },
+        "decide": [
+          "이체 대행은 전자금융업 등록이 필요할 수 있다 — 처음엔 테스트 환경으로",
+          "'모름'을 몇 번 · 얼마 동안 확인할지",
+          "은행별 확인 방식이 다를 때의 어댑터 경계"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "iOS 와 Android 가 같은 로직을 한 번만 쓰되, 고치기 쉬움을 잃지 않는다",
@@ -173,7 +238,58 @@
       ],
       "features": [
         "kmp-reactor-shared-logic"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kyash/kmp-payment-list.webp",
+          "caption": "**공통 로직을 쓰는 화면** — 지출 목록 화면. 이 화면의 Reactor 가 KMP 로 정의돼 두 앱이 같이 쓴다",
+          "source": {
+            "title": "Kotlin Multiplatform の SKIE (スカイ)を導入して、iOS エンジニアの開発者体験を改善しました。",
+            "url": "https://blog.kyash.co/entry/2023/12/01/123716",
+            "publisher": "Kyash",
+            "date": "2023-12-01",
+            "summary": "Kyash 모바일은 작년부터 KMP — SwiftUI/Compose 등 보이는 부분 외를 Kotlin 으로 공통화해 'iOS/Android 다운 체험'과 '두 OS 의 사양 차이를 구조로 없애기'를 양립, 2023 년 11 월 86 화면. 아키텍처는 ReactorKit 을 참고한 자체 구현(Action → State · 단발 Event). Event 가 sealed class 라 iOS 에선 switch 에 쓸모없는 default 가 필요하고 **처리 누락이 빌드 오류가 안 된다**(에러 다이얼로그 Event 누락 버그가 실제로). **SKIE** 의 sealed class 기능(onEnum → Swift enum)으로 해결. Flow · suspend 기능은 Swift 에서 안 써 빌드 시간을 위해 끔, Analytics 도 끔. 문제: 도입 전후 빌드 캐시 비호환(CI 의 xcode-cache 키를 나눠 해결), 0.5.2 이하에서 풀 빌드 3 분 → 12 분(0.5.3 으로 개선)."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/kmp-pair-pro.webp",
+          "caption": "**KMP 의 자리** — Android · iOS 가 Reactor · UseCase · Data 층을 KMP 하나로 함께 쓴다",
+          "source": {
+            "title": "AndroidとiOSのエンジニアでKMPの実装をペアプロしている話",
+            "url": "https://blog.kyash.co/entry/2023/12/05/095604",
+            "publisher": "Kyash",
+            "date": "2023-12-05",
+            "summary": "KMP 로 UI 는 네이티브(Compose/SwiftUI), UI 레이어 중 View 외 — StateHolder(Reactor)부터 — 를 공통화. KMP 도입 과제였던 '같은 로직을 두 번 구현하는 문제'와 'OS 마다 로직이 달라 생긴 인시던트'는 꽤 해소. 새 과제: **KMP 담당 엔지니어의 편중**(바쁘면 Kotlin 에 익숙한 Android 가 맡고 iOS 는 오랜만에 쓸 때 비용이 큼) · **OS 차이를 포함한 인식 어긋남의 되돌림**. 팀이 Android/iOS 1 명씩이 된 것을 계기로 **페어 프로**로 Reactor 를 함께 구현 — 되돌림 · 리뷰 대기가 줄지만 시간 감각을 잃고 다른 팀 리뷰를 못 해 포모도로(25 분)로 체크포인트."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "KMP 공유 모듈 하나(State · Action · Event 를 갖는 Reactor)",
+          "Android 는 Compose 로, iOS 는 SwiftUI 로 화면만",
+          "SKIE 로 Swift 쪽에서 sealed class 를 enum 처럼",
+          "공유 모듈을 서브모듈로 붙여 빌드 · 디버그 확인",
+          "화면 하나씩 공통 Reactor 로 옮기기"
+        ],
+        "needs": [
+          "Kotlin Multiplatform",
+          "SKIE",
+          "SwiftUI",
+          "Jetpack Compose"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "Kotlin Multiplatform(+SKIE) 도입기는 국내 tistory · 브런치 개인 글과 지디넷코리아 정식 출시 기사로 확인되지만, 결제 앱 기업이 Reactor 형태로 공유 로직을 운영한다는 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "서브모듈로 붙일지 SDK(바이너리)로 배포할지",
+          "무엇까지 공통화할지(UI 레이어의 View 외까지)",
+          "혼자라면 Flutter 같은 다른 길과 비교"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 프로세서 없이 Visa 결제 한 건을 여러 서비스가 함께 승인한다",
@@ -197,7 +313,72 @@
       ],
       "features": [
         "card-processing-choreography-saga"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kyash/direct-db-event-store.jpg",
+          "caption": "**서비스마다 DB + Event Store** — 각 서비스는 자기 DB 로 읽고 쓰고, 버스에 흐르는 모든 이벤트를 따로 기록해 복구에 쓴다",
+          "source": {
+            "title": "ウォレットアプリKyashの先 〜 Kyash Directのアーキテクチャ",
+            "url": "https://speakerdeck.com/k315k1010/uoretutoapurikyashfalsexian-kyash-directfalseakitekutiya",
+            "publisher": "Kyash(builderscon tokyo 2019)",
+            "date": "2019-08-30",
+            "summary": "Kyash 는 이슈잉(Visa 카드 발행 라이선스 · 자금결제법 등록) · **프로세싱**(국내외 Visa 가맹점 결제 처리 시스템) · 앱을 **수직 통합** — 2019 년 4 월 이를 B 향 결제 플랫폼 **Kyash Direct**(API 로 회원 · 카드 발행 · 잔액 · 거래, 파트너가 관리하는 자산을 펀딩 소스로)로 발표. 기존 월렛에 기능을 더하려다(Fit&Gap) 멀티테넌트 · 법인 · 펀딩 소스 확장성 등 영향이 커 **스크래치 개발**(장점: 근본 해결 · 쌓인 도메인 지식 · 기존 제약 없음 / 단점: 만들 게 많고 실패 위험 · 견적 어려움 · 두 계통 보유). 월렛의 반성 — 유스케이스 단위 서비스 경계 · 물리 DB 공유 · Orchestrator 비대. **Microservices 유지**(나중에 바꾸기 어려운 쪽의 이점), 경계는 **DDD 경계 컨텍스트**(Partner · User · Account · Card · Processing · Clearing · Funding), 연계는 **Message Pub/Sub 의 Choreography**, 저장은 **서비스별 DB + Event Store**(Event Sourcing 은 재생 성능 문제), WebAPI 는 **API Facade** 가 Command/Document 로 변환, 조회는 **CQRS**(QueryMaterializer — 수 초 지연 허용), 일관성은 **Saga**(오소리: Processing 이 각 서비스의 Trying 결과를 모아 판단 → Confirmed)."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/direct-saga-authorization.jpg",
+          "caption": "**Saga 로 승인하기** — Processing 이 User · Account · Card 의 결과 이벤트가 다 모이면 승인 · 거절을 정한다",
+          "source": {
+            "title": "ウォレットアプリKyashの先 〜 Kyash Directのアーキテクチャ",
+            "url": "https://speakerdeck.com/k315k1010/uoretutoapurikyashfalsexian-kyash-directfalseakitekutiya",
+            "publisher": "Kyash(builderscon tokyo 2019)",
+            "date": "2019-08-30",
+            "summary": "Kyash 는 이슈잉(Visa 카드 발행 라이선스 · 자금결제법 등록) · **프로세싱**(국내외 Visa 가맹점 결제 처리 시스템) · 앱을 **수직 통합** — 2019 년 4 월 이를 B 향 결제 플랫폼 **Kyash Direct**(API 로 회원 · 카드 발행 · 잔액 · 거래, 파트너가 관리하는 자산을 펀딩 소스로)로 발표. 기존 월렛에 기능을 더하려다(Fit&Gap) 멀티테넌트 · 법인 · 펀딩 소스 확장성 등 영향이 커 **스크래치 개발**(장점: 근본 해결 · 쌓인 도메인 지식 · 기존 제약 없음 / 단점: 만들 게 많고 실패 위험 · 견적 어려움 · 두 계통 보유). 월렛의 반성 — 유스케이스 단위 서비스 경계 · 물리 DB 공유 · Orchestrator 비대. **Microservices 유지**(나중에 바꾸기 어려운 쪽의 이점), 경계는 **DDD 경계 컨텍스트**(Partner · User · Account · Card · Processing · Clearing · Funding), 연계는 **Message Pub/Sub 의 Choreography**, 저장은 **서비스별 DB + Event Store**(Event Sourcing 은 재생 성능 문제), WebAPI 는 **API Facade** 가 Command/Document 로 변환, 조회는 **CQRS**(QueryMaterializer — 수 초 지연 허용), 일관성은 **Saga**(오소리: Processing 이 각 서비스의 Trying 결과를 모아 판단 → Confirmed)."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/direct-overview.jpg",
+          "caption": "**전체 그림** — API Facade 가 Command 를 보내고, 서비스가 Event 를 내고, Query 는 따로 만든 읽기 모델에서 답한다(CQRS)",
+          "source": {
+            "title": "ウォレットアプリKyashの先 〜 Kyash Directのアーキテクチャ",
+            "url": "https://speakerdeck.com/k315k1010/uoretutoapurikyashfalsexian-kyash-directfalseakitekutiya",
+            "publisher": "Kyash(builderscon tokyo 2019)",
+            "date": "2019-08-30",
+            "summary": "Kyash 는 이슈잉(Visa 카드 발행 라이선스 · 자금결제법 등록) · **프로세싱**(국내외 Visa 가맹점 결제 처리 시스템) · 앱을 **수직 통합** — 2019 년 4 월 이를 B 향 결제 플랫폼 **Kyash Direct**(API 로 회원 · 카드 발행 · 잔액 · 거래, 파트너가 관리하는 자산을 펀딩 소스로)로 발표. 기존 월렛에 기능을 더하려다(Fit&Gap) 멀티테넌트 · 법인 · 펀딩 소스 확장성 등 영향이 커 **스크래치 개발**(장점: 근본 해결 · 쌓인 도메인 지식 · 기존 제약 없음 / 단점: 만들 게 많고 실패 위험 · 견적 어려움 · 두 계통 보유). 월렛의 반성 — 유스케이스 단위 서비스 경계 · 물리 DB 공유 · Orchestrator 비대. **Microservices 유지**(나중에 바꾸기 어려운 쪽의 이점), 경계는 **DDD 경계 컨텍스트**(Partner · User · Account · Card · Processing · Clearing · Funding), 연계는 **Message Pub/Sub 의 Choreography**, 저장은 **서비스별 DB + Event Store**(Event Sourcing 은 재생 성능 문제), WebAPI 는 **API Facade** 가 Command/Document 로 변환, 조회는 **CQRS**(QueryMaterializer — 수 초 지연 허용), 일관성은 **Saga**(오소리: Processing 이 각 서비스의 Trying 결과를 모아 판단 → Confirmed)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "승인 요청을 받는 Processing 서비스 하나(가짜 카드 네트워크 입력)",
+          "User · Card · Account 서비스가 버스 이벤트로 각자 확인 · 예약(Trying)",
+          "Processing 이 결과 이벤트를 모아 승인/거절 결정",
+          "결정 이벤트로 각 서비스가 Confirmed/Canceled 로 확정(Saga)",
+          "모든 이벤트를 Event Store 에 기록, 조회는 별도 읽기 모델"
+        ],
+        "needs": [
+          "Go",
+          "AWS SNS · SQS 또는 Kafka",
+          "Aurora/PostgreSQL",
+          "Event Store(S3 또는 테이블)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "BC카드의 자체 결제망 · 결제 인프라, 레몬페이먼츠의 선불카드 개발 착수 보도는 있으나, 외부 프로세서 없이 여러 마이크로서비스가 이벤트로 Visa 승인 한 건을 함께 결정하는 구조의 국내 공개 사례는 없다.",
+          "examples": [
+            "BC카드",
+            "레몬페이먼츠"
+          ]
+        },
+        "decide": [
+          "실제 카드 승인은 카드 발행 라이선스 · 브랜드 인증이 필요하다 — 시뮬레이터로",
+          "승인 응답 제한 시간 안에 결과가 안 모이면 어떻게 할지",
+          "이벤트 스키마 버전 관리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 여신 API 위에서 돈을 빌려주는 기능을, 서로 기다리지 않고 틀리지 않게 만든다",
@@ -221,7 +402,72 @@
       ],
       "features": [
         "spot-money-mock-server-spec-first"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kyash/spotmoney-teams.jpg",
+          "caption": "**세 팀의 관계** — 모바일 팀 · Kyash API 팀 · 제휴사 API 가 앞 팀의 완성을 기다리는 구조",
+          "source": {
+            "title": "Kyash x Postman: Powering a Culture of Quality",
+            "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+            "publisher": "Kyash(Kyash TechTalk #8)",
+            "date": "2025-09-30",
+            "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/spotmoney-mock-server.jpg",
+          "caption": "**Postman mock server** — 연결 대상만 환경 변수로 바꿔 운영 코드를 거친 채 흉내 낸 API 에 요청한다",
+          "source": {
+            "title": "Kyash x Postman: Powering a Culture of Quality",
+            "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+            "publisher": "Kyash(Kyash TechTalk #8)",
+            "date": "2025-09-30",
+            "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+          }
+        },
+        {
+          "src": "/reveng/img/kyash/spotmoney-postman-test.jpg",
+          "caption": "**OpenAPI 로 먼저 쓰는 테스트** — 명세를 컬렉션으로 들여와 400 응답 사례를 더하고 응답 검사 스크립트를 붙인다",
+          "source": {
+            "title": "Kyash x Postman: Powering a Culture of Quality",
+            "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+            "publisher": "Kyash(Kyash TechTalk #8)",
+            "date": "2025-09-30",
+            "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "팀끼리 합의한 OpenAPI 명세 하나",
+          "제휴사 사양(Excel)을 LLM 으로 OpenAPI 로 바꾸고 사람이 확인",
+          "명세로 Postman 컬렉션 · mock server 만들기",
+          "연결 주소만 환경 변수로 바꿔 운영 코드가 mock 을 부르게",
+          "컬렉션 테스트를 GitHub Actions 에서 돌리기"
+        ],
+        "needs": [
+          "OpenAPI",
+          "Postman(또는 Prism · WireMock)",
+          "GitHub Actions",
+          "LLM"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "핀다 · 쿠콘처럼 금융사 API 위에서 대출 중개 · 연동을 하는 국내 서비스는 있으나, 제휴 명세를 OpenAPI 로 바꿔 mock 서버로 병행 개발하는 방식의 공개 사례는 확인하지 못했다.",
+          "examples": [
+            "핀다",
+            "쿠콘"
+          ]
+        },
+        "decide": [
+          "mock 에 5xx · 지연 같은 실패 사례를 얼마나 넣을지",
+          "제휴사 사양이 바뀔 때 명세를 누가 고칠지",
+          "대부 기능 자체는 대부업 등록이 필요하다 — 제휴 구조로"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1789,6 +2035,233 @@
       "publisher": "Kyash",
       "date": "2024-10-08",
       "summary": "GeNiE 가 제공하는 대부(렌딩) 특화 임베디드 금융 서비스 '마네의 램프'를 Kyash 앱에 도입 — 양사의 '사업 공창 모델'로 'Kyash 스포트머니'를 10 월 8 일부터 제공."
+    }
+  ],
+  "ai_build": {
+    "summary": "고객용 AI 기능은 공개 자료에 없고, 개발 중 제휴사 Excel 사양을 Gemini 로 OpenAPI 로 바꾸는 데 썼다 — 사내 도구로 빌려 쓴다",
+    "agent": {
+      "type": "사내 개발 보조(사양 변환)",
+      "loop": "Excel · PDF 사양 → 생성 AI 가 OpenAPI yaml 로 변환 → 사람이 사실 확인 → Postman 테스트 · mock 생성",
+      "harness": "외부 도구(Gemini, 앞으로 Gemini CLI 자동화 희망)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Kyash x Postman: Powering a Culture of Quality",
+          "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+          "publisher": "Kyash(Kyash TechTalk #8)",
+          "date": "2025-09-30",
+          "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini",
+        "role": "사양서 → OpenAPI 변환",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Kyash x Postman: Powering a Culture of Quality",
+            "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+            "publisher": "Kyash(Kyash TechTalk #8)",
+            "date": "2025-09-30",
+            "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "AI 변환 결과를 반드시 사람이 사양서와 대조한다",
+      "변환한 OpenAPI 로 테스트를 먼저 쓰고 구현한다"
+    ],
+    "money": {
+      "unit": "결제 · 송금 수수료(구조 일부 비공개)",
+      "price": [
+        {
+          "text": "Kyash 는 Visa 프리페이드 결제와 송금 · 후불 서비스로 번다. AI 기능에 따로 받는 값은 없다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 생성 AI 이용료 — 회사가 Gemini · NotebookLM 을 마음껏 쓰게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발 시간을 줄이는 데 쓰여 매출과 직접 잇지 않는다.",
+      "calc": [],
+      "build": [
+        "사내 도구로 둔다"
+      ]
+    },
+    "process": {
+      "summary": "사양을 OpenAPI 로 맞추고 → 테스트를 먼저 쓰고(처음엔 실패) → mock 으로 앞 팀을 대신해 구현하고 → 제휴사와 결합 시험한다",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "사양 합의",
+          "what": "OpenAPI 로, 없으면 Excel 을 AI 로 변환해 사람이 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ]
+        },
+        {
+          "name": "테스트 먼저",
+          "what": "Postman 응답 후 스크립트를 먼저 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ]
+        },
+        {
+          "name": "구현",
+          "what": "테스트가 통과하도록 구현",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ],
+          "gate": "테스트 Success"
+        },
+        {
+          "name": "결합 시험",
+          "what": "제휴사 GeNiE 와 ITb · UAT",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Kyash x Postman: Powering a Culture of Quality",
+              "url": "https://speakerdeck.com/unionsep/kyash-x-postman-powering-a-culture-of-quality",
+              "publisher": "Kyash(Kyash TechTalk #8)",
+              "date": "2025-09-30",
+              "summary": "크레디트 사업부 QA · 백엔드. **스포트머니**는 Kyash 만으로 못 만드는 기능 — 공창 모델로 GeNiE 시스템과 API 연계해 여신 제품을 만들고, 해외의 사외 개발 멤버와 사양을 공유하며 ITb · UAT 를 촘촘히. 여신이라 불량을 최소로. 구성: mobile team — Kyash backend team — GeNiE API team 이 사이에 끼어, 앞이 완성되지 않으면 뒤가 테스트를 못 한다. 처음엔 백엔드가 **Stub** 을 만들어 모바일을 풀었지만 운영 코드를 거치지 않아 정밀도가 낮고 보수 코드가 2 배. → **Postman mock server**: 목 엔드포인트만 환경 변수로 바꿔 운영 코드를 거쳐 요청, 엣지 케이스 · 5xx 재현. 팀이 합의한 **OpenAPI 로 먼저 테스트를 쓰고**(처음엔 200 · 400 두 패턴) 통과하도록 구현. GeNiE 의 API 사양은 Excel — AI 로 OpenAPI yaml 로 바꿔 Collection · mock 을 만들었고, 그 팩트체크 과정에서 사람이 사양서를 다시 읽어 기존 구현의 개선점이 드러남. 톱다운이 아니라 개발자가 스스로 쓰고 싶게 보급. 매주 GeNiE 와 정례를 해도 인식 차이가 생긴다 — TDD · SDD."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 초안을 만들고 사람이 사실을 확인한다"
+    }
+  },
+  "signature": {
+    "name": "'모름'까지 다루는 은행 이체 — 싸게 대신 보내는 법인 송금의 바닥",
+    "what": "잔액을 먼저 줄이고 제휴 은행 API 로 이체를 의뢰한 뒤, 타임아웃이면 은행마다 주는 방식(멱등 ID 재시도 · 거래 ID 조회 · 목록 대조)으로 결과를 확인하고, 나중에 오는 불능 통지는 비동기로 되돌린다. 법인 송금은 건당 수십 엔의 이익을 매달 수십만 건으로 쌓는 사업이라, 사람 손 없이 잔액이 맞아야 남는다 — 그래서 Kyash 기술 가운데 돈에 가장 가깝다.",
+    "domain": "성공했는지 모르는 은행 이체에서도 잔액을 어긋나지 않게 한다",
+    "proof": [
+      {
+        "text": "송금 건수를 모아 은행과 **건당 단가를 협상**하고, 고객 기업이 은행에 내는 **이체 수수료보다 싸게** 보낸다 — 회사 블로그",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "KyashのBtoB新事業 - 前編 - 法人送金の課題と我々が提供する価値について",
+            "url": "https://blog.kyash.co/entry/2025/05/09/185213",
+            "publisher": "Kyash",
+            "date": "2025-05-09",
+            "summary": "2021 년부터 Kyash 앱으로의 기업 송금, 2024 년 1 월부터 **은행 계좌로의 법인 송금**. 기업의 타행 이체 수수료(연 수백만~수천만 엔) · 은행마다 다른 파일 포맷 · 육안 확인의 부담을 대신한다 — 초기 비용 0, 보내는 만큼만 수수료, 원칙 24 시간 365 일 즉시, API 또는 파일 업로드(전은 포맷 지원), 예약 · 승인 · 검증. 송금 건수를 모아 은행과 **건당 단가를 협상** — 건당 이익은 수십 엔이지만 매달 수십만 건으로 안정 수익(원가 절감 구조는 기업 비밀). 금융 기능은 장애가 절대 안 되면서 새 요건 · 외부 연계가 매일 생긴다 — '딱 좋은 추상화'."
+          }
+        ]
+      },
+      {
+        "text": "법인 송금의 매출 · 건수 · 이체 사고율은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "실패를 '성공 · 확실한 실패 · 모름'으로 나누기",
+        "detail": "모름일 때 잔액을 섣불리 되돌리지 않는다",
+        "domain": "성공했는지 모르는 은행 이체에서도 잔액을 어긋나지 않게 한다"
+      },
+      {
+        "name": "은행별 타임아웃 확인 방식",
+        "detail": "멱등 ID 재시도 · 거래 ID 조회 · 목록 대조 중 그 은행이 주는 것을 쓴다",
+        "domain": "성공했는지 모르는 은행 이체에서도 잔액을 어긋나지 않게 한다"
+      },
+      {
+        "name": "불능 통지의 비동기 취소",
+        "detail": "성공 화면은 '의뢰 완료'일 뿐 — 나중에 실패가 오면 잔액을 되돌린다",
+        "domain": "성공했는지 모르는 은행 이체에서도 잔액을 어긋나지 않게 한다"
+      },
+      {
+        "name": "건수를 모아 은행 단가 협상",
+        "detail": "기술이 아니라 사업 쪽 레버 — 정합성이 있어야 건수를 늘릴 수 있다"
+      }
+    ],
+    "point": "건당 수십 엔짜리 사업에서는 **사람이 한 건도 손대지 않는 것**이 이익이다. 이체의 '모름'을 코드로 닫은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "성공했는지 모르는 은행 이체에서도 잔액을 어긋나지 않게 한다",
+      "problem": "은행 이체가 타임아웃되면 성공인지 모르고, 성공 뒤에도 불능 통지가 온다 — 잔액이 어긋날 수 있다",
+      "solution": "오류 3분류 + 은행별 확인 방식 + 불능 통지 비동기 취소",
+      "change": "사람이 맞추지 않아도 잔액이 맞는다",
+      "revenue": "건당 수수료 차익을 대량 건수로 쌓는다",
+      "stream": "법인 송금 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "iOS 와 Android 가 같은 로직을 한 번만 쓰되, 고치기 쉬움을 잃지 않는다",
+      "problem": "iOS 와 Android 에 같은 로직을 두 번 써서 OS 마다 로직이 달라 인시던트가 났다",
+      "solution": "KMP 로 Reactor 공통화 + SKIE + 페어 프로그래밍",
+      "change": "같은 로직을 한 번만 쓰고 OS 차이 인시던트가 줄었다(회사 블로그)",
+      "revenue": "앱 기능을 빨리 내 카드 결제 이용 유지",
+      "stream": "Visa 프리페이드 카드 결제",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 프로세서 없이 Visa 결제 한 건을 여러 서비스가 함께 승인한다",
+      "problem": "남의 프로세서 없이 Visa 승인을 직접 돌려주는데, 월렛식 구조는 개념이 흩어지고 DB 공유로 변경이 퍼졌다",
+      "solution": "경계 컨텍스트 마이크로서비스 + Pub/Sub Choreography + 서비스별 DB · Event Store + CQRS + Saga",
+      "change": "결제 승인을 여러 서비스가 일관되게 함께 내린다",
+      "revenue": "카드 결제 수수료(인터체인지)",
+      "stream": "Visa 프리페이드 카드 결제",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 여신 API 위에서 돈을 빌려주는 기능을, 서로 기다리지 않고 틀리지 않게 만든다",
+      "problem": "제휴사 여신 API · Kyash API · 모바일이 서로 완성을 기다리고, 대부 기능이라 작은 불량도 크다",
+      "solution": "Postman mock server 로 운영 코드를 거쳐 요청 + OpenAPI 먼저 테스트",
+      "change": "기다리지 않고 병행 개발 · 엣지 케이스 재현",
+      "revenue": "스포트머니 출시 · 운영",
+      "stream": "후불 입금 · 스포트머니",
+      "confidence": "inferred"
     }
   ]
 }

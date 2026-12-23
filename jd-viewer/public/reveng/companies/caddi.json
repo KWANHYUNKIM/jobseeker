@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "in_progress",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "caddi.com",
   "one_liner": "제조업의 특주 부품 조달에서 시작해 도면·제조 데이터를 AI 로 잇는 회사 — 여러 제품이 한 문으로 들어오게 인증을 떼어 내고, 쌓인 데이터는 스캔량을 깎아 꺼낸다",
   "business_model": "미션이 **'제조 산업의 잠재력을 해방한다'** 이고 10년 비전은 **물적 이노베이션 10배 가속**이다. 창업자들이 **제조 현장에서** 왔다고 적는다 — 판금 부품 불량을 밤새 고치고, 납기를 맞추려 부품을 가방에 담아 신칸센을 탔다.\n\n**두 시기가 있다.** **2017년 창업** 뒤 먼저 **제조업의 특주 부품 수발주 플랫폼**을 만들어 **세계 톱3 규모의 취급량**을 이뤘고, **2022년 이후** 거기서 쌓은 핵심 기술로 **제조업 AI 데이터 플랫폼**(도면·제품 데이터를 받아 구조화하고 의미를 잇고, 검색·에이전트·업무 제품으로 쓰게 하는)을 편다.\n\n제품은 **CADDi Drawer**(도면 데이터 활용)와 **CADDi Quote**(견적) 등 여럿이고, 여러 앱을 내는 **'컴파운드 전략'** 을 밀고 있다.\n\n규모: **직원 910명 이상**, **누적 조달 363억 엔**, **기업 가치 1,820억 엔**, **고객 22개국**, **닛케이225(디스크리트 계열) 도입률 50% 이상.** **매출은 확인하지 못했다.**",
@@ -62,6 +62,86 @@
           "summary": "미션은 **「モノづくり産業のポテンシャルを解放する」**(제조 산업의 잠재력을 해방한다), 10년 비전은 **물적 이노베이션을 10배 가속**하는 것이다. 출발이 제조 현장이라고 적는다 — 판금 부품 불량을 밤새 고치고 납기를 맞추려 **부품을 여행 가방에 담아 신칸센을 탄** 날에서 시작했다. 숫자: **직원 910명 이상(글로벌)**, **누적 자금 조달 363억 엔**, **기업 가치 1,820억 엔**, **고객이 22개국**, **닛케이225(디스크리트 계열) 도입률 50% 이상.** **2017년** 가토 유시로(CEO)와 고바시 아키후미(CTO, 전 애플 제품 개발·미 항공우주 기업 위성 영상 처리)가 공동 창업했다. 사업의 두 시기를 적는다 — 먼저 **제조업의 특주 부품 수발주 플랫폼**을 만들어 **세계 톱3 규모의 취급량**을 이뤘고, **2022년 이후** 그 핵심 기술로 **제조업 AI 데이터 플랫폼**을 만들어 펼친다. 자본금 **257.3억 엔**(자본 준비금 포함). 매출은 이 페이지에 없다."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "어제까지는 풀어 두고 오늘은 원본을 읽는 BigQuery 테이블 (union view)",
+    "what": "Firestore 변경 이력이 JSON 한 컬럼에 쌓여 파티션을 못 걸던 테이블을, 전날까지는 JSON 을 풀어 파티션을 건 최적화 테이블로, 오늘은 원본을 읽는 뷰로 나누고 union 한다. 데이터 플랫폼은 쌓인 데이터를 꺼낼 때마다 스캔 요금이 나가므로, 이 회사의 공개 기술 가운데 돈(비용)에 가장 직접 닿아 있다.",
+    "domain": "쌓인 제조 데이터를 싸게 꺼낸다",
+    "proof": [
+      {
+        "text": "실시간성을 지킨 채 **쿼리 비용 90% 절감**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "巨大JSONカラムをもつテーブルを最適化し、サービスレベルを下げずにBigQueryのクエリコストを90％カットした話",
+            "url": "https://caddi.tech/2024/12/04/100935",
+            "publisher": "CADDi",
+            "date": "2024-12-04",
+            "summary": "Data Management 팀('필요 없어진 것을 바로 버릴 수 있는 데이터 기반')의 글이다. BigQuery 는 **On-demand(스캔량 과금)** 로 쓰고, 줄이는 방침을 **행·열·횟수** 셋으로 정리한다. 사례: Firestore 를 실시간으로 잇는 테이블(Stream Firestore to BigQuery 확장 — 문서 id·timestamp·**갱신 후 전체 데이터를 JSON 한 컬럼에**)을 보는 쿼리 비용이 **월 약 2,600달러**였다. 파티션은 timestamp 인데 실제 필터는 **JSON 안의 created_at** 이라 파티션을 못 걸고, 일부만 쓰려 해도 **거대한 JSON 을 거의 전부 스캔**했다. 게다가 사용자는 **니어 리얼타임** 연계를 요구했다. 해법: **전날까지는 JSON 을 풀고 파티션을 건 최적화 테이블**(dbt incremental), **당일은 원본을 읽는 뷰**와 union 해 실시간성을 지켰다 — 서비스 수준을 낮추지 않고 **쿼리 비용 90% 절감** — 월 **2,600달러 → 240달러.** 최적화 테이블은 dbt **incremental(merge, unique_key=job_id)** 로 **최근 7일 원본만** 다시 읽어 합치고 **created_at 일 단위 파티션 + 클러스터**를 건다. 당일 뷰는 **원본의 최근 1일**만 JSON 을 풀어 보여 준다. 둘을 union 한 뒤 **job_id·created_at 마다 updated_at 가 가장 늦은 행만**(row_number) 남긴다. 글쓴이는 나중에 이것이 **람다 아키텍처**라 불린다는 것을 알았다고 적고, dbt 로 누구나 테이블을 만들게 되며 **비효율 테이블이 늘어 비용이 새는** 위험을 글을 쓴 계기로 든다."
+          }
+        ]
+      },
+      {
+        "text": "고치기 전 그 테이블을 보는 쿼리 비용은 **월 약 2,600달러**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "巨大JSONカラムをもつテーブルを最適化し、サービスレベルを下げずにBigQueryのクエリコストを90％カットした話",
+            "url": "https://caddi.tech/2024/12/04/100935",
+            "publisher": "CADDi",
+            "date": "2024-12-04",
+            "summary": "Data Management 팀('필요 없어진 것을 바로 버릴 수 있는 데이터 기반')의 글이다. BigQuery 는 **On-demand(스캔량 과금)** 로 쓰고, 줄이는 방침을 **행·열·횟수** 셋으로 정리한다. 사례: Firestore 를 실시간으로 잇는 테이블(Stream Firestore to BigQuery 확장 — 문서 id·timestamp·**갱신 후 전체 데이터를 JSON 한 컬럼에**)을 보는 쿼리 비용이 **월 약 2,600달러**였다. 파티션은 timestamp 인데 실제 필터는 **JSON 안의 created_at** 이라 파티션을 못 걸고, 일부만 쓰려 해도 **거대한 JSON 을 거의 전부 스캔**했다. 게다가 사용자는 **니어 리얼타임** 연계를 요구했다. 해법: **전날까지는 JSON 을 풀고 파티션을 건 최적화 테이블**(dbt incremental), **당일은 원본을 읽는 뷰**와 union 해 실시간성을 지켰다 — 서비스 수준을 낮추지 않고 **쿼리 비용 90% 절감** — 월 **2,600달러 → 240달러.** 최적화 테이블은 dbt **incremental(merge, unique_key=job_id)** 로 **최근 7일 원본만** 다시 읽어 합치고 **created_at 일 단위 파티션 + 클러스터**를 건다. 당일 뷰는 **원본의 최근 1일**만 JSON 을 풀어 보여 준다. 둘을 union 한 뒤 **job_id·created_at 마다 updated_at 가 가장 늦은 행만**(row_number) 남긴다. 글쓴이는 나중에 이것이 **람다 아키텍처**라 불린다는 것을 알았다고 적고, dbt 로 누구나 테이블을 만들게 되며 **비효율 테이블이 늘어 비용이 새는** 위험을 글을 쓴 계기로 든다."
+          }
+        ]
+      },
+      {
+        "text": "이 절감이 제품 가격 · 매출에 어떻게 이어졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "스캔량 과금 아래 줄일 것을 행 · 열 · 횟수로 나눈다",
+        "detail": "무엇을 덜 읽을지부터 정한다 (BigQuery On-demand)",
+        "domain": "쌓인 제조 데이터를 싸게 꺼낸다"
+      },
+      {
+        "name": "전날까지의 JSON 을 풀어 파티션 · 클러스터를 건 테이블에 merge",
+        "detail": "dbt incremental 로 최근 7일을 다시 읽어 job_id 로 merge (dbt · BigQuery)",
+        "domain": "쌓인 제조 데이터를 싸게 꺼낸다"
+      },
+      {
+        "name": "오늘 몫은 원본을 그대로 읽는 뷰로",
+        "detail": "니어 리얼타임 요구를 지킨다 (current_view)",
+        "domain": "쌓인 제조 데이터를 싸게 꺼낸다"
+      },
+      {
+        "name": "두 쪽을 union view 하나로 내보낸다",
+        "detail": "쓰는 쪽은 테이블이 나뉜 것을 모른다 (union_view)",
+        "domain": "쌓인 제조 데이터를 싸게 꺼낸다"
+      }
+    ],
+    "point": "실시간을 포기하지 않고 비용만 깎았다. **'과거와 오늘을 가른다'** 는 한 가지 결정이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "여러 제품이 한 문으로 들어온다",
+      "problem": "앱마다 OIDC 클라이언트를 따로 두어, 새 앱을 낼 때마다 인증 설정 · 지원 · SDK 업그레이드가 반복된다",
+      "solution": "인증 흐름을 중앙 게이트웨이로 모으고, 안쪽은 CADDi Internal Token 하나로 통일",
+      "change": "새 앱 온보딩과 기반 변경을 중앙에서 한다 — 여러 앱을 빨리 내는 컴파운드 전략의 바탕",
+      "revenue": "한 고객에게 더 많은 앱을 판다 (교차 판매)",
+      "stream": "제조업 AI 데이터 플랫폼(Drawer·Quote 등)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "쌓인 제조 데이터를 싸게 꺼낸다",
+      "problem": "JSON 한 컬럼에 쌓인 변경 이력을 볼 때마다 거의 전부 스캔해 월 약 2,600달러가 나간다",
+      "solution": "전날까지는 최적화 테이블, 오늘은 원본 뷰로 나눠 union",
+      "change": "실시간성을 지킨 채 쿼리 비용 90% 절감 (회사 발표)",
+      "revenue": "데이터 플랫폼 운영 비용 ↓ → 마진 ↑",
+      "stream": "제조업 AI 데이터 플랫폼(Drawer·Quote 등)",
+      "confidence": "inferred"
     }
   ],
   "domain_map": {
@@ -168,7 +248,63 @@
       ],
       "features": [
         "gateway-and-internal-token"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/caddi/auth-before-sdk.jpg",
+          "caption": "**전: 앱마다 auth0 sdk** — 앱 셋이 각자 OIDC 로 Auth0 에 붙었다. 기반을 바꾸면 세 곳을 다 고쳐야 했다",
+          "source": {
+            "title": "CADDi の Control Plane を支えるシステムたちの紹介",
+            "url": "https://caddi.tech/2026/02/24/092138",
+            "publisher": "CADDi",
+            "date": "2026-02-24",
+            "summary": "**CADDi Drawer 와 CADDi Quote** 등 여러 앱을 내는 **'컴파운드 전략(멀티 프로덕트화)'** 을 밀면서, 공통 기능을 **Control Plane**(테넌트 수명 주기·인증·인가·과금·지표처럼 모든 테넌트에 걸친 운영 기능)으로 떼어 낸다. 조직도 **역콘웨이 법칙**으로 짰다 — 시스템의 '있어야 할 모습'을 먼저 정하고 사람을 맞췄다. 원래 인증인가 그룹은 **Drawer 의 인증만** 맡았고, Drawer 와 **밀결합된 시스템을 떼어 내는 중**이다(끝난 것도 있고 아직 아닌 것도 있다). **인증 플랫폼**: 전에는 **모든 앱이 각자 nextjs-auth0 SDK 를 넣고 OIDC 클라이언트**가 됐다. 확장성은 됐지만 조직이 커지며 문제 셋 — 기반을 고치면 **각 앱의 설정·배포까지** 챙겨야 하고, 새 앱마다 개발자가 OIDC 파라미터(Callback URL·Scope)를 몰라 **매번 지원이 필요**했고, nextjs-auth0 v4 같은 **파괴적 변경을 각 팀이 따라가야** 했다. 그래서 인증 흐름을 **중앙에서 쥐는 게이트웨이/프록시 패턴**(oauth2-proxy 에 가깝다)으로 바꿨다. 동시에 내부에서는 Auth0 토큰 대신 **CADDi 자체 Internal Token** 을 쓴다 — JWT 클레임을 스스로 쥐려고, 그리고 외부 IDaaS 에 내부 로직을 기대면 **흐름이 안 보이므로** **Auth0 는 '인증'만, 인가는 Internal Token 으로.** **M2M Token Issuer**: 사용자 없는 시스템 간 호출·배치용으로 OAuth2 Client Credentials 로 Internal Token 을 발급한다. 지금은 **client_id/secret 을 손으로 나눠** 주는데 이런 수동 배포가 필요 없는 방식(OAuth SPIFFE Client Authentication 등)으로 가려 한다. **Tenant Platform**: 테넌트 정보(어떤 고객이 어떤 플랜·기능 옵션)를 **Drawer DB 에서 떼어** 독립 서비스로 두고 Quote 등도 같은 인터페이스로 본다. **고객 업무 데이터(도면 등)는 두지 않고 관리 메타데이터만** — Data/Application Plane 과 경계를 긋는다. 고객 관리자용 **테넌트 관리 UI**(초대·역할·차단)도 인증인가 그룹이 제공하고 각 앱은 만들지 않는다. **분리는 아직 완전하지 않다**고 적고, R&D 로 **Google Zanzibar** 류 범용 인가 시스템(Cedar·SpiceDB)을 검증 중이다. 백엔드는 **Go** 를 적극 쓰고 서비스 메시 층에서 인증 제어도 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/caddi/auth-proxy.webp",
+          "caption": "**후: 인증 Proxy 하나** — 세션이 없으면 Auth0 로그인으로 보내고, 있으면 Internal Token 을 붙여 App A·B·C 로 넘긴다",
+          "source": {
+            "title": "CADDi の Control Plane を支えるシステムたちの紹介",
+            "url": "https://caddi.tech/2026/02/24/092138",
+            "publisher": "CADDi",
+            "date": "2026-02-24",
+            "summary": "**CADDi Drawer 와 CADDi Quote** 등 여러 앱을 내는 **'컴파운드 전략(멀티 프로덕트화)'** 을 밀면서, 공통 기능을 **Control Plane**(테넌트 수명 주기·인증·인가·과금·지표처럼 모든 테넌트에 걸친 운영 기능)으로 떼어 낸다. 조직도 **역콘웨이 법칙**으로 짰다 — 시스템의 '있어야 할 모습'을 먼저 정하고 사람을 맞췄다. 원래 인증인가 그룹은 **Drawer 의 인증만** 맡았고, Drawer 와 **밀결합된 시스템을 떼어 내는 중**이다(끝난 것도 있고 아직 아닌 것도 있다). **인증 플랫폼**: 전에는 **모든 앱이 각자 nextjs-auth0 SDK 를 넣고 OIDC 클라이언트**가 됐다. 확장성은 됐지만 조직이 커지며 문제 셋 — 기반을 고치면 **각 앱의 설정·배포까지** 챙겨야 하고, 새 앱마다 개발자가 OIDC 파라미터(Callback URL·Scope)를 몰라 **매번 지원이 필요**했고, nextjs-auth0 v4 같은 **파괴적 변경을 각 팀이 따라가야** 했다. 그래서 인증 흐름을 **중앙에서 쥐는 게이트웨이/프록시 패턴**(oauth2-proxy 에 가깝다)으로 바꿨다. 동시에 내부에서는 Auth0 토큰 대신 **CADDi 자체 Internal Token** 을 쓴다 — JWT 클레임을 스스로 쥐려고, 그리고 외부 IDaaS 에 내부 로직을 기대면 **흐름이 안 보이므로** **Auth0 는 '인증'만, 인가는 Internal Token 으로.** **M2M Token Issuer**: 사용자 없는 시스템 간 호출·배치용으로 OAuth2 Client Credentials 로 Internal Token 을 발급한다. 지금은 **client_id/secret 을 손으로 나눠** 주는데 이런 수동 배포가 필요 없는 방식(OAuth SPIFFE Client Authentication 등)으로 가려 한다. **Tenant Platform**: 테넌트 정보(어떤 고객이 어떤 플랜·기능 옵션)를 **Drawer DB 에서 떼어** 독립 서비스로 두고 Quote 등도 같은 인터페이스로 본다. **고객 업무 데이터(도면 등)는 두지 않고 관리 메타데이터만** — Data/Application Plane 과 경계를 긋는다. 고객 관리자용 **테넌트 관리 UI**(초대·역할·차단)도 인증인가 그룹이 제공하고 각 앱은 만들지 않는다. **분리는 아직 완전하지 않다**고 적고, R&D 로 **Google Zanzibar** 류 범용 인가 시스템(Cedar·SpiceDB)을 검증 중이다. 백엔드는 **Go** 를 적극 쓰고 서비스 메시 층에서 인증 제어도 한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Next.js 앱 둘을 띄우고 앞에 oauth2-proxy(또는 직접 만든 리버스 프록시) 하나를 둔다",
+          "프록시가 Auth0(또는 Keycloak) 로 OIDC 로그인 · 세션 쿠키를 쥔다",
+          "로그인된 요청에 테넌트 · 사용자 클레임을 담은 내부 JWT 를 붙여 앱에 넘긴다",
+          "앱은 내부 JWT 서명만 검증한다 — OIDC SDK 를 걷어 낸다",
+          "배치용 M2M 토큰 발급 엔드포인트(client_credentials + resource · scope)"
+        ],
+        "needs": [
+          "oauth2-proxy 또는 Go 리버스 프록시",
+          "Auth0 / Keycloak",
+          "JWT (JWKS)",
+          "Next.js",
+          "RFC 8707 Resource Indicators"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 D2 '로그인 화면, 이제 만들지 마세요 - n3r OIDC', flex '통합 인가와 재사용성' 처럼 여러 서비스가 공통 로그인 · 인가를 쓰는 사례는 있다. 여러 B2B 제품 앞의 프록시가 테넌트 클레임을 담은 내부 JWT 를 붙이는 구조와는 차이가 있다.",
+          "examples": [
+            "네이버",
+            "flex"
+          ]
+        },
+        "decide": [
+          "내부 토큰에 담을 클레임과 수명",
+          "프록시 장애 시 전 앱이 막히는 것을 어떻게 줄일지 (다중화 · 헬스체크)",
+          "테넌트를 어디서 가릴지 — 서브도메인 · 경로 · 토큰",
+          "글에 없는 게이트웨이 구현 세부(프레임워크 · 세션 저장소)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "쌓인 제조 데이터를 싸게 꺼낸다",
@@ -207,7 +343,71 @@
       ],
       "features": [
         "yesterday-optimized-today-raw"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/caddi/bq-raw-json.webp",
+          "caption": "**전: 원본 테이블** — timestamp · document_id 옆 data 한 칸에 문서 전체가 JSON 으로 들어 있어, 실제 필터인 created_at 으로 파티션을 못 건다",
+          "source": {
+            "title": "巨大JSONカラムをもつテーブルを最適化し、サービスレベルを下げずにBigQueryのクエリコストを90％カットした話",
+            "url": "https://caddi.tech/2024/12/04/100935",
+            "publisher": "CADDi",
+            "date": "2024-12-04",
+            "summary": "Data Management 팀('필요 없어진 것을 바로 버릴 수 있는 데이터 기반')의 글이다. BigQuery 는 **On-demand(스캔량 과금)** 로 쓰고, 줄이는 방침을 **행·열·횟수** 셋으로 정리한다. 사례: Firestore 를 실시간으로 잇는 테이블(Stream Firestore to BigQuery 확장 — 문서 id·timestamp·**갱신 후 전체 데이터를 JSON 한 컬럼에**)을 보는 쿼리 비용이 **월 약 2,600달러**였다. 파티션은 timestamp 인데 실제 필터는 **JSON 안의 created_at** 이라 파티션을 못 걸고, 일부만 쓰려 해도 **거대한 JSON 을 거의 전부 스캔**했다. 게다가 사용자는 **니어 리얼타임** 연계를 요구했다. 해법: **전날까지는 JSON 을 풀고 파티션을 건 최적화 테이블**(dbt incremental), **당일은 원본을 읽는 뷰**와 union 해 실시간성을 지켰다 — 서비스 수준을 낮추지 않고 **쿼리 비용 90% 절감** — 월 **2,600달러 → 240달러.** 최적화 테이블은 dbt **incremental(merge, unique_key=job_id)** 로 **최근 7일 원본만** 다시 읽어 합치고 **created_at 일 단위 파티션 + 클러스터**를 건다. 당일 뷰는 **원본의 최근 1일**만 JSON 을 풀어 보여 준다. 둘을 union 한 뒤 **job_id·created_at 마다 updated_at 가 가장 늦은 행만**(row_number) 남긴다. 글쓴이는 나중에 이것이 **람다 아키텍처**라 불린다는 것을 알았다고 적고, dbt 로 누구나 테이블을 만들게 되며 **비효율 테이블이 늘어 비용이 새는** 위험을 글을 쓴 계기로 든다."
+          }
+        },
+        {
+          "src": "/reveng/img/caddi/bq-union-view.webp",
+          "caption": "**후: 날마다 최적화 테이블 + 오늘은 원본 뷰** — 둘을 Union View 로 합쳐 내보낸다",
+          "source": {
+            "title": "巨大JSONカラムをもつテーブルを最適化し、サービスレベルを下げずにBigQueryのクエリコストを90％カットした話",
+            "url": "https://caddi.tech/2024/12/04/100935",
+            "publisher": "CADDi",
+            "date": "2024-12-04",
+            "summary": "Data Management 팀('필요 없어진 것을 바로 버릴 수 있는 데이터 기반')의 글이다. BigQuery 는 **On-demand(스캔량 과금)** 로 쓰고, 줄이는 방침을 **행·열·횟수** 셋으로 정리한다. 사례: Firestore 를 실시간으로 잇는 테이블(Stream Firestore to BigQuery 확장 — 문서 id·timestamp·**갱신 후 전체 데이터를 JSON 한 컬럼에**)을 보는 쿼리 비용이 **월 약 2,600달러**였다. 파티션은 timestamp 인데 실제 필터는 **JSON 안의 created_at** 이라 파티션을 못 걸고, 일부만 쓰려 해도 **거대한 JSON 을 거의 전부 스캔**했다. 게다가 사용자는 **니어 리얼타임** 연계를 요구했다. 해법: **전날까지는 JSON 을 풀고 파티션을 건 최적화 테이블**(dbt incremental), **당일은 원본을 읽는 뷰**와 union 해 실시간성을 지켰다 — 서비스 수준을 낮추지 않고 **쿼리 비용 90% 절감** — 월 **2,600달러 → 240달러.** 최적화 테이블은 dbt **incremental(merge, unique_key=job_id)** 로 **최근 7일 원본만** 다시 읽어 합치고 **created_at 일 단위 파티션 + 클러스터**를 건다. 당일 뷰는 **원본의 최근 1일**만 JSON 을 풀어 보여 준다. 둘을 union 한 뒤 **job_id·created_at 마다 updated_at 가 가장 늦은 행만**(row_number) 남긴다. 글쓴이는 나중에 이것이 **람다 아키텍처**라 불린다는 것을 알았다고 적고, dbt 로 누구나 테이블을 만들게 되며 **비효율 테이블이 늘어 비용이 새는** 위험을 글을 쓴 계기로 든다."
+          }
+        },
+        {
+          "src": "/reveng/img/caddi/bq-dbt-lineage.webp",
+          "caption": "**dbt 계보** — raw_table 에서 current_view(view) 와 optimized_table(incremental) 이 갈라져 union_view 로 모인다",
+          "source": {
+            "title": "巨大JSONカラムをもつテーブルを最適化し、サービスレベルを下げずにBigQueryのクエリコストを90％カットした話",
+            "url": "https://caddi.tech/2024/12/04/100935",
+            "publisher": "CADDi",
+            "date": "2024-12-04",
+            "summary": "Data Management 팀('필요 없어진 것을 바로 버릴 수 있는 데이터 기반')의 글이다. BigQuery 는 **On-demand(스캔량 과금)** 로 쓰고, 줄이는 방침을 **행·열·횟수** 셋으로 정리한다. 사례: Firestore 를 실시간으로 잇는 테이블(Stream Firestore to BigQuery 확장 — 문서 id·timestamp·**갱신 후 전체 데이터를 JSON 한 컬럼에**)을 보는 쿼리 비용이 **월 약 2,600달러**였다. 파티션은 timestamp 인데 실제 필터는 **JSON 안의 created_at** 이라 파티션을 못 걸고, 일부만 쓰려 해도 **거대한 JSON 을 거의 전부 스캔**했다. 게다가 사용자는 **니어 리얼타임** 연계를 요구했다. 해법: **전날까지는 JSON 을 풀고 파티션을 건 최적화 테이블**(dbt incremental), **당일은 원본을 읽는 뷰**와 union 해 실시간성을 지켰다 — 서비스 수준을 낮추지 않고 **쿼리 비용 90% 절감** — 월 **2,600달러 → 240달러.** 최적화 테이블은 dbt **incremental(merge, unique_key=job_id)** 로 **최근 7일 원본만** 다시 읽어 합치고 **created_at 일 단위 파티션 + 클러스터**를 건다. 당일 뷰는 **원본의 최근 1일**만 JSON 을 풀어 보여 준다. 둘을 union 한 뒤 **job_id·created_at 마다 updated_at 가 가장 늦은 행만**(row_number) 남긴다. 글쓴이는 나중에 이것이 **람다 아키텍처**라 불린다는 것을 알았다고 적고, dbt 로 누구나 테이블을 만들게 되며 **비효율 테이블이 늘어 비용이 새는** 위험을 글을 쓴 계기로 든다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Firestore(또는 Postgres CDC) 변경을 BigQuery 원본 테이블에 JSON 으로 쌓는다",
+          "dbt incremental 모델로 최근 N일 원본을 읽어 JSON 을 풀고 키로 merge, created_at 파티션 · 클러스터를 건다",
+          "오늘 몫만 원본에서 읽어 푸는 view 를 만든다",
+          "두 쪽을 union view 로 합쳐 대시보드 · 질의가 그것만 보게 한다",
+          "INFORMATION_SCHEMA.JOBS 로 고치기 전후 스캔량을 비교한다"
+        ],
+        "needs": [
+          "BigQuery",
+          "dbt",
+          "Firestore 'Stream to BigQuery' 확장 또는 Datastream",
+          "SQL (JSON 함수)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "어피닛 'DBT를 활용해 준실시간으로 클라이언트 Journey 파악하기' 가 CDC + dbt 증분 모델 + 파티션으로 스캔 비용을 줄인 같은 기법이지만, 제조 데이터가 아니라 서비스 로그 대상이다.",
+          "examples": [
+            "어피닛"
+          ]
+        },
+        "decide": [
+          "merge 로 다시 읽을 기간(글은 7일) — 늦게 오는 변경을 얼마나 받을지",
+          "dbt 를 언제 돌릴지 — 하루 한 번이면 어제 몫이 뷰로 넘어가는 경계 처리",
+          "union 에서 같은 키가 겹칠 때 어느 쪽을 쓸지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -982,7 +1182,226 @@
       "publisher": "CADDi",
       "date": "2026-05-21",
       "summary": "Control Plane 의 **M2M Token Issuer**(OAuth 2.0 Client Credentials 로 사내 시스템 간·배치용 Internal Token 을 발급)를 고친 기록이다. 처음에는 **'움직이는 것을 빨리 내놓기'** 를 앞세워 **권한 제어를 최소한으로** 지었다. Client Credentials 에는 사용자가 없어 **동의 과정이 없으니** 허용 범위를 scope 로 명시해야 하는데, 사내에서 쓰임이 늘자 **'어느 클라이언트에 어느 서비스가 어떤 조작을 허락하나'** 를 통제하고 싶어졌다. **RFC 8707 Resource Indicators** 를 따랐다 — 토큰 요청의 `resource` 로 목적지를 지정하면 토큰의 `aud` 가 된다. **RFC 를 따르면 다른 팀 개발자에게 설명하기 쉽다**는 이점도 적는다. 받는 서비스는 **Istio RequestAuthentication 으로 aud 를, AuthorizationPolicy 로 scope 를** 검증하고, 자기 식별자와 다른 aud 는 거부한다 — **다른 서비스 앞 토큰으로는 못 들어온다.** 원칙은 **'토큰 하나 = 요청 하나'** 로 매번 받는 것이지만, 여러 `resource` 를 지정해 aud 여럿을 넣는 것도 지원한다. 이때 **scope 는 모든 resource 에 공통(교집합)** 이어야 하고, **resource 마다 다른 scope 는 지원하지 않기로 했다** — 권한 범위가 넓어져 **최소 권한이라는 목적과 맞지 않기** 때문이다. 그래서 서비스 사이로 요청이 사슬처럼 이어져도 **같은 토큰을 넘기며 각 서비스가 독립적으로 aud·scope 를 검증**한다. 식별자는 **URL 대신 URN** — 쿠버네티스 서비스 URL 이 가장 직관적이지만 **Control Plane 과 Data/Application Plane 을 다른 클러스터로 나눠** 두어 클러스터 내 URL 은 고유성을 보장 못 하고, URL 이면 **RFC 9728(Protected Resource Metadata) 엔드포인트로 오해**될 수 있다. 식별자는 aud 에 싣는 **논리 이름**일 뿐이다. 다만 **형식을 엄격히 강제하지 않고 규칙만 주고 쓰는 쪽에 맡긴다.** scope 운영 규칙을 어디까지 발급자가 정할지는 **아직 검토 중**이다."
+    },
+    {
+      "title": "キャディでのRAG技術の選定と開発プロセスの歴史",
+      "url": "https://caddi.tech/2025/12/04/090000",
+      "publisher": "CADDi Tech Blog",
+      "date": "2025-12-04",
+      "summary": "도면 · 문서 RAG 를 처음엔 LangChain · litellm 으로 청킹 · 임베딩을 하고 Elasticsearch 로 검색한 뒤 LLM 을 부르는 구성으로 Streamlit 에 띄워 고객 피드백을 빨리 받았다. 본 개발로 가며 LangChain 의 숨겨진 로직과 잦은 파괴적 변경 때문에 자체 구현으로 바꿨고, 별도 마이크로서비스 대신 제품에 직접 넣었다(β 단계, 개발자 3명이 모두 MLE)."
+    },
+    {
+      "title": "製造業特化LLMを開発するための評価ベンチマーク",
+      "url": "https://caddi.tech/2025/12/22/090000",
+      "publisher": "CADDi Tech Blog",
+      "date": "2025-12-22",
+      "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
     }
   ],
-  "hold_reason": "특주 부품 수발주(창업 사업) 수익원에 이을 시스템 자료를 두 번 찾아 두 번 다 없었다(2026-09-26 — caddi.tech 2023~2026 62편 제목·tech.caddi.com 첫 화면, 다시 tech.caddi.com 의 직원 note 16편·caddi.com 뉴스룸). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 수발주·견적·공급망 시스템 글이 나오면 지우고 다시 판다."
+  "hold_reason": "특주 부품 수발주(창업 사업) 수익원에 이을 시스템 자료를 두 번 찾아 두 번 다 없었다(2026-09-26 — caddi.tech 2023~2026 62편 제목·tech.caddi.com 첫 화면, 다시 tech.caddi.com 의 직원 note 16편·caddi.com 뉴스룸). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 수발주·견적·공급망 시스템 글이 나오면 지우고 다시 판다.",
+  "ai_build": {
+    "summary": "범용 LLM(GPT · Gemini 계열)을 자체 벤치마크로 고르고, 동의받은 도면 데이터로 미세조정한 제조업 특화 LLM 을 목표로 한다 — 지금은 빌려 쓰면서 다듬는 쪽으로 가는 혼합형이다.",
+    "agent": {
+      "type": "제조 데이터 검색 · 분석 에이전트(Discovery & Agents)와 도면 · 문서 RAG",
+      "loop": "질문 → 청킹 · 임베딩된 자료를 Elasticsearch 로 검색 → LLM 호출 → 답",
+      "harness": "자체 구현(초기 LangChain · litellm 에서 바꿨다), 제품에 직접 넣었다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "キャディでのRAG技術の選定と開発プロセスの歴史",
+          "url": "https://caddi.tech/2025/12/04/090000",
+          "publisher": "CADDi Tech Blog",
+          "date": "2025-12-04",
+          "summary": "도면 · 문서 RAG 를 처음엔 LangChain · litellm 으로 청킹 · 임베딩을 하고 Elasticsearch 로 검색한 뒤 LLM 을 부르는 구성으로 Streamlit 에 띄워 고객 피드백을 빨리 받았다. 본 개발로 가며 LangChain 의 숨겨진 로직과 잦은 파괴적 변경 때문에 자체 구현으로 바꿨고, 별도 마이크로서비스 대신 제품에 직접 넣었다(β 단계, 개발자 3명이 모두 MLE)."
+        },
+        {
+          "title": "AI Data Platform for Manufacturing — CADDi",
+          "url": "https://caddi.com/",
+          "publisher": "CADDi",
+          "date": "",
+          "summary": "플랫폼을 네 층으로 적는다 — **Data Layer**(모든 종류의 데이터를 받아 구조화·분석, 특히 **제조 고유의 제품 관련 데이터** 해석), **Semantic Layer**(흩어진 정보에 의미를 붙여 잇는다 — AI 가 **회사마다의 맥락** 안에서 추론하게), **Discovery & Agents**(운영 데이터를 검색하고 AI 에이전트가 분석을 수행), **Workflow Products**(설계·조달·생산기술 업무용 제품 — 결정과 결과가 **자동으로 데이터로 쌓여** 지식이 순환한다). 고객 사례 수치: 자동차 OEM **10만 시간 절감**, 반도체 장비 제조사 **규제 물질 조사 시간 90% 이상 단축**, 산업 기계 제조사 **30%**(항목 미상)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT 계열 · Gemini 계열",
+        "role": "범용 LLM — 벤치마크로 비교해 과제별로 고른다",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "製造業特化LLMを開発するための評価ベンチマーク",
+            "url": "https://caddi.tech/2025/12/22/090000",
+            "publisher": "CADDi Tech Blog",
+            "date": "2025-12-22",
+            "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+          }
+        ]
+      },
+      {
+        "name": "제조업 특화 LLM(개발 목표)",
+        "role": "도면 · 3D · 사양서를 이해하는 범용 제조 LLM",
+        "origin": "자기 데이터로 미세조정 등을 적용할 계획 — 아직 목표 단계",
+        "kind": "tuned",
+        "provider": "CADDi",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "製造業特化LLMを開発するための評価ベンチマーク",
+            "url": "https://caddi.tech/2025/12/22/090000",
+            "publisher": "CADDi Tech Blog",
+            "date": "2025-12-22",
+            "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "프로토타입은 프레임워크로 빨리 띄워 고객 피드백을 받고, 본 개발에서 숨은 로직이 짐이 되면 자체 구현으로 바꾼다",
+      "모델을 고르기 전에 숙련자가 도면을 읽는 과정을 태스크로 만든 자체 벤치마크부터 짓는다",
+      "평가 데이터는 기계학습 활용에 동의한 고객 데이터만으로 만든다",
+      "LLM as a Judge 는 판단 이유까지 내게 해 사람이 타당성을 본다"
+    ],
+    "money": {
+      "unit": "제조사 대상 플랫폼 계약(구조 비공개)",
+      "price": [
+        {
+          "text": "도면 데이터 활용(Drawer) · 견적(Quote) 등 업무 제품과 제조업 AI 데이터 플랫폼을 판다. 금액은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "会社情報 — CADDi",
+              "url": "https://caddi.com/company/",
+              "publisher": "CADDi",
+              "date": "",
+              "summary": "미션은 **「モノづくり産業のポテンシャルを解放する」**(제조 산업의 잠재력을 해방한다), 10년 비전은 **물적 이노베이션을 10배 가속**하는 것이다. 출발이 제조 현장이라고 적는다 — 판금 부품 불량을 밤새 고치고 납기를 맞추려 **부품을 여행 가방에 담아 신칸센을 탄** 날에서 시작했다. 숫자: **직원 910명 이상(글로벌)**, **누적 자금 조달 363억 엔**, **기업 가치 1,820억 엔**, **고객이 22개국**, **닛케이225(디스크리트 계열) 도입률 50% 이상.** **2017년** 가토 유시로(CEO)와 고바시 아키후미(CTO, 전 애플 제품 개발·미 항공우주 기업 위성 영상 처리)가 공동 창업했다. 사업의 두 시기를 적는다 — 먼저 **제조업의 특주 부품 수발주 플랫폼**을 만들어 **세계 톱3 규모의 취급량**을 이뤘고, **2022년 이후** 그 핵심 기술로 **제조업 AI 데이터 플랫폼**을 만들어 펼친다. 자본금 **257.3억 엔**(자본 준비금 포함). 매출은 이 페이지에 없다."
+            },
+            {
+              "title": "AI Data Platform for Manufacturing — CADDi",
+              "url": "https://caddi.com/",
+              "publisher": "CADDi",
+              "date": "",
+              "summary": "플랫폼을 네 층으로 적는다 — **Data Layer**(모든 종류의 데이터를 받아 구조화·분석, 특히 **제조 고유의 제품 관련 데이터** 해석), **Semantic Layer**(흩어진 정보에 의미를 붙여 잇는다 — AI 가 **회사마다의 맥락** 안에서 추론하게), **Discovery & Agents**(운영 데이터를 검색하고 AI 에이전트가 분석을 수행), **Workflow Products**(설계·조달·생산기술 업무용 제품 — 결정과 결과가 **자동으로 데이터로 쌓여** 지식이 순환한다). 고객 사례 수치: 자동차 OEM **10만 시간 절감**, 반도체 장비 제조사 **규제 물질 조사 시간 90% 이상 단축**, 산업 기계 제조사 **30%**(항목 미상)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 사용료 — 큰 도면은 줄여서 넣어야 추론 속도와 계산비가 맞는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ]
+        },
+        {
+          "text": "아노테이션 조직 공수",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ]
+        }
+      ],
+      "margin": "고객 사례(자동차 OEM 10만 시간 절감 등) 같은 업무 시간 절감이 값의 근거다 — 과금 구조는 확인하지 못했다.",
+      "calc": [],
+      "build": [
+        "업무 시간 절감 수치를 근거로 연간 계약을 맺고, 자체 모델로 옮겨 토큰 원가를 줄인다(해석)"
+      ]
+    },
+    "process": {
+      "summary": "숙련자가 도면을 읽는 과정을 말로 풀어 태스크로 만들고 → 동의받은 데이터로 평가 세트를 만들고 → 지표 · 사람 검증으로 LLM 을 비교하고 → 사내 평가 시스템으로 고르고 다듬는다.",
+      "kind": "앱 회사 + 모델 연구",
+      "steps": [
+        {
+          "name": "과정 언어화",
+          "what": "숙련 설계자 · 기술자가 도면을 이해하는 과정을 듣고 태스크로 옮긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ]
+        },
+        {
+          "name": "평가 데이터",
+          "what": "동의받은 고객 데이터만, 아노테이션 조직이 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ],
+          "gate": "데이터 활용 동의"
+        },
+        {
+          "name": "평가 방법",
+          "what": "LLM 간 우열이 갈리고 실제 앱 개발과 같은 방식인지 — 지표 여럿",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ]
+        },
+        {
+          "name": "사람 검증",
+          "what": "LLM as a Judge 의 판단과 이유를 사람이 확인한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ],
+          "gate": "사람 검증"
+        },
+        {
+          "name": "평가 시스템",
+          "what": "태스크별 LLM 정확도를 사내 시스템으로 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "製造業特化LLMを開発するための評価ベンチマーク",
+              "url": "https://caddi.tech/2025/12/22/090000",
+              "publisher": "CADDi Tech Blog",
+              "date": "2025-12-22",
+              "summary": "두 목적의 제조업 LLM 평가 벤치마크 — 어떤 LLM 을 고를지 정하고, 도면 이미지 · 3D 모델 · 사양서에 미세조정 등을 적용해 제조업 과제를 푸는 범용 LLM 을 개발하는 것(특히 후자). 먼저 OpenAI GPT 계열 · Google Gemini 계열이 무엇을 잘하고 못하는지 본다. 숙련자가 도면을 읽는 과정을 언어화해 태스크(이미지 캡션 등)로 정의하고, 기계학습 활용에 동의한 고객 데이터만 써서 아노테이션 조직이 평가 데이터를 만든다. LLM as a Judge 결과는 판단 이유까지 내게 해 사람이 타당성을 확인한다. 사내 평가 시스템으로 태스크별 정확도를 본다."
+            }
+          ]
+        }
+      ],
+      "people": "숙련자는 과정을 말하고, 아노테이션 조직이 데이터를 만들고, ML 엔지니어가 태스크 · 지표 · 시스템을 짓는다.",
+      "cadence": ""
+    }
+  }
 }

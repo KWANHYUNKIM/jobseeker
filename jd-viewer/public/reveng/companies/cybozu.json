@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "blog.cybozu.io",
   "one_liner": "20년 넘은 그룹웨어를 팔면서 그것을 계속 옮겨 싣는 일본 SaaS",
   "business_model": "회사 안에서 쓰는 업무 도구를 구독으로 판다. 주력은 kintone(코드 없이 업무 앱을 만드는 플랫폼)이고, 그 밖에 Cybozu Office(중소기업 그룹웨어)·Garoon(중대형 그룹웨어)·Mailwise(공유 메일)를 함께 판다. 도쿄증권거래소 프라임 상장사(4776)라 실적이 공개된다.\n\n2025년 12월기에 크게 뛰었다 — 매출 374억 3,000만 엔(+26.1%), 영업이익 101억 100만 엔(+106.4%)으로 영업이익이 두 배가 됐다. 그 절반 이상이 kintone 에서 나온다(216억 8,900만 엔, +33.9%). 다만 2026년 전망이 조심스럽다 — 매출은 421억 6,800만 엔(+12.7%)을 보는데 영업이익은 105억 1,400만 엔(+4.1%)이다. **매출이 두 자릿수로 느는데 이익 증가를 한 자릿수로 잡았다**는 뜻이고, 그 배경은 확인하지 못했다.\n\n**이 회사의 기술 이야기는 새로 만드는 이야기가 아니라 옛 가정을 지키면서 새 바닥에 올리는 이야기다.** 20년 넘은 제품을 아직 팔기 때문이다. Cybozu Office 와 Mailwise 는 C++ CGI 이고 테넌트마다 SQLite 파일을 쓰는데, 그 파일에 걸린 fcntl 잠금이 쿠버네티스의 스케줄링과 정면으로 부딪힌다(재구성).\n\n도메인 둘을 제품(kintone·Office·Garoon)으로 자르지 않고 **오래 판 것이 만든 벽의 종류**로 잘랐다. 하나는 옛 코드의 가정이 새 바닥과 부딪히는 벽이고 다른 하나는 테넌트 수가 만드는 벽인데, 둘 다 이 회사가 오래 SaaS 를 판 결과지만 부딪히는 자리가 다르다(재구성).",
@@ -249,7 +249,61 @@
       ],
       "features": [
         "same-node-rolling"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cybozu/k8s-deployment-pod-affinity.webp",
+          "caption": "**한 노드에 옛 · 새 Pod** — 롤링 업데이트 중 새 Pod 은 옛 Pod 이 잡은 파일 잠금을 기다렸다가 같은 ReadWriteOnce 볼륨을 쓴다",
+          "source": {
+            "title": "20年以上続くSQLiteベースのアプリケーションをKubernetesへ移行する",
+            "url": "https://blog.cybozu.io/entry/2026/08/27/090000",
+            "publisher": "サイボウズ (Cybozu Inside Out)",
+            "date": "2026-08-27",
+            "summary": "20년 넘은 C++ CGI 애플리케이션을 멈추지 않고 쿠버네티스로 옮긴 기록이다. 대상은 Cybozu Office 와 Mailwise 로, 테넌트마다 SQLite 파일을 쓰고 VM 위에서 돌던 것을 사내 쿠버네티스 기반 Neco 로 옮겼다.\n\n버린 대안에 이유가 명시된다 — 案 1: StatefulSet を利用する…一方で、更新時は古い Pod を削除してから新しい Pod を作成するため、リリースのたびにダウンタイムが発生する(1안 StatefulSet 은 갱신할 때 옛 파드를 지우고 새 파드를 만들어 릴리스마다 다운타임이 난다). 그래서 2안 — Deployment 에 Pod Affinity 와 ReadWriteOnce PersistentVolume 을 붙였다: Deployment のローリングアップデートによりダウンタイムなしでリリースできる(롤링 업데이트로 다운타임 없이 릴리스할 수 있다).\n\n그 선택의 제약을 바로 적는다 — 同じボリュームをマウントする複数の Pod 間で排他制御を機能させるには、それらの Pod が同じ Kubernetes ノード上で動いている必要があります(같은 볼륨을 마운트한 파드들 사이에서 fcntl 배타 제어가 되려면 그 파드들이 같은 노드 위에서 돌아야 한다). Pod Affinity 가 그래서 필요했다.\n\n데이터 이관은 두 단계로 나눴다 — 대상 파일이 수억 개라 月 1 回の定期メンテナンスの時間内にすべてを転送することはできません(월 1회 정기 점검 시간 안에 다 옮길 수 없다). 그래서 미리 대부분을 옮겨 두고, 점검 시간에는 rsync 와 mtime 기반으로 차분만 맞춘다. 약 300만 파일 전송이 15분쯤에 끝난다.\n\n그 밖의 결정 — 사이드카 gRPC 래퍼로 CLI 기반 작업(테넌트 초기화·유지보수)을 웹 요청 처리와 갈라 놓고, gRPC 서버를 별도 Image Volume 에 두어 제품 릴리스 주기와 떼어 놓았다. 모니터링은 프로세스가 살아 있는지를 넘어 디스크 쓰기가 되는지까지 본다.\n\n커널 동작을 직접 조사해 검증했다 — カーネルの挙動を調べました 라 적고 O_DIRECT 와 타임스탬프 경계, 파드 재시작 뒤 페이지 캐시가 남는지를 실험했다(5GB 랜덤 데이터를 쓰고 977.2M 캐시를 확인, 테스트 파드 메모리 상한 1Gi). 파일을 여는 경로는 bpftrace 로 지켜본다."
+          }
+        },
+        {
+          "src": "/reveng/img/cybozu/k8s-pod-layout.webp",
+          "caption": "**Pod 안의 구성** — 웹 요청을 받는 Apache + CGI 컨테이너와 gRPC 로 명령을 받는 컨테이너가 같은 볼륨을 나눠 쓰고, gRPC 서버는 Image Volume 으로 따로 붙인다",
+          "source": {
+            "title": "20年以上続くSQLiteベースのアプリケーションをKubernetesへ移行する",
+            "url": "https://blog.cybozu.io/entry/2026/08/27/090000",
+            "publisher": "サイボウズ (Cybozu Inside Out)",
+            "date": "2026-08-27",
+            "summary": "20년 넘은 C++ CGI 애플리케이션을 멈추지 않고 쿠버네티스로 옮긴 기록이다. 대상은 Cybozu Office 와 Mailwise 로, 테넌트마다 SQLite 파일을 쓰고 VM 위에서 돌던 것을 사내 쿠버네티스 기반 Neco 로 옮겼다.\n\n버린 대안에 이유가 명시된다 — 案 1: StatefulSet を利用する…一方で、更新時は古い Pod を削除してから新しい Pod を作成するため、リリースのたびにダウンタイムが発生する(1안 StatefulSet 은 갱신할 때 옛 파드를 지우고 새 파드를 만들어 릴리스마다 다운타임이 난다). 그래서 2안 — Deployment 에 Pod Affinity 와 ReadWriteOnce PersistentVolume 을 붙였다: Deployment のローリングアップデートによりダウンタイムなしでリリースできる(롤링 업데이트로 다운타임 없이 릴리스할 수 있다).\n\n그 선택의 제약을 바로 적는다 — 同じボリュームをマウントする複数の Pod 間で排他制御を機能させるには、それらの Pod が同じ Kubernetes ノード上で動いている必要があります(같은 볼륨을 마운트한 파드들 사이에서 fcntl 배타 제어가 되려면 그 파드들이 같은 노드 위에서 돌아야 한다). Pod Affinity 가 그래서 필요했다.\n\n데이터 이관은 두 단계로 나눴다 — 대상 파일이 수억 개라 月 1 回の定期メンテナンスの時間内にすべてを転送することはできません(월 1회 정기 점검 시간 안에 다 옮길 수 없다). 그래서 미리 대부분을 옮겨 두고, 점검 시간에는 rsync 와 mtime 기반으로 차분만 맞춘다. 약 300만 파일 전송이 15분쯤에 끝난다.\n\n그 밖의 결정 — 사이드카 gRPC 래퍼로 CLI 기반 작업(테넌트 초기화·유지보수)을 웹 요청 처리와 갈라 놓고, gRPC 서버를 별도 Image Volume 에 두어 제품 릴리스 주기와 떼어 놓았다. 모니터링은 프로세스가 살아 있는지를 넘어 디스크 쓰기가 되는지까지 본다.\n\n커널 동작을 직접 조사해 검증했다 — カーネルの挙動を調べました 라 적고 O_DIRECT 와 타임스탬프 경계, 파드 재시작 뒤 페이지 캐시가 남는지를 실험했다(5GB 랜덤 데이터를 쓰고 977.2M 캐시를 확인, 테스트 파드 메모리 상한 1Gi). 파일을 여는 경로는 bpftrace 로 지켜본다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 앱을 그대로 컨테이너 이미지로 감싼다 (Apache + CGI)",
+          "테넌트 데이터는 ReadWriteOnce PV 에 둔다",
+          "Deployment + Pod Affinity 로 같은 볼륨을 쓰는 Pod 을 한 노드에 모은다",
+          "롤링 업데이트 중 파일 잠금이 지켜지는지 동시 쓰기 시험",
+          "데이터는 미리 복사 → 점검 시간에 차이만 동기화"
+        ],
+        "needs": [
+          "Kubernetes",
+          "Docker",
+          "rsync",
+          "PersistentVolume (블록 스토리지)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "LG유플러스의 BSS 클라우드 현대화가 가장 가까운 국내 공개 사례다. 20년 된 CGI 앱을 그대로 감싸 쿠버네티스로 옮기며 파일 잠금을 지킨 것과는 결이 다르다.",
+          "examples": [
+            "LG유플러스"
+          ]
+        },
+        "decide": [
+          "노드 장애 때 볼륨을 다른 노드로 옮기는 시간 — 글에 상세가 없다",
+          "명령 실행을 사이드카로 뗄지 kubectl exec 로 둘지",
+          "점검 시간 길이와 차이 동기화 방법",
+          "SQLite 를 그대로 둘지 DB 로 옮길지 — 글은 그대로 두는 쪽"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "테넌트가 사만 개일 때 문을 여는 법",
@@ -295,7 +349,61 @@
       ],
       "features": [
         "issuer-from-domain"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cybozu/ksm-horizontal-sharding.webp",
+          "caption": "**지표 수집기 샤딩** — kube-state-metrics 가 모든 자원을 받아 샤드에 나누고, 각 샤드가 자기 몫만 /metrics 로 낸다",
+          "source": {
+            "title": "kube-state-metrics を Deployment 単位でシャーディングする",
+            "url": "https://blog.cybozu.io/entry/2026/08/06/113000",
+            "publisher": "サイボウズ (Cybozu Inside Out)",
+            "date": "2026-08-06",
+            "summary": "사내 쿠버네티스 기반(Neco)에서 자원이 늘자 지표 수집기 한 대가 주기를 못 지켰다. 그래서 Deployment 단위로 샤딩했다(--shard=0 --total-shards=3 처럼 샤드 번호를 명시).\n\n버린 대안 둘에 이유가 각각 있다 — DaemonSet 샤딩: ノード障害時にPodの状態変化を収集できない可能性がある(노드 장애 때 그 파드의 상태 변화를 못 모을 수 있다) · 자동 샤딩: 更新中は特定のシャードを担当する Pod が一時的に存在しなくなります。このタイミングでメトリクスの取得が行われると…メトリクスの欠損につながります(갱신 중에는 특정 샤드를 맡을 파드가 잠시 사라져서, 그때 수집이 돌면 지표가 빈다).\n\n대가를 적고 그것을 어떻게 감당하는지도 적는다 — 複数のDeployment間で、シャード構成の整合性を保つ必要がある(여러 Deployment 사이에서 샤드 구성의 일관성을 지켜야 한다). 다만 NecoではKSMのマニフェストをJsonnetから生成しており…許容できる範囲である(Jsonnet 으로 생성하므로 감당할 수 있는 범위다).\n\n고른 기준이 분명하다 — 갱신 중과 노드 장애 때의 가용성을 구성의 단순함보다 앞에 뒀다(재구성). 다만 수치가 거의 없다 — 샤드 구성 예시뿐이고 지연이나 자원 절감 숫자가 없다. 그래서 조사를 이어 가며 기능으로 쓰지 않았다."
+          }
+        },
+        {
+          "src": "/reveng/img/cybozu/ksm-reduce-metrics.webp",
+          "caption": "**샤딩 전에 줄이는 두 방법** — 가져오는 자원을 줄이거나, 다루는 지표를 줄인다",
+          "source": {
+            "title": "kube-state-metrics を Deployment 単位でシャーディングする",
+            "url": "https://blog.cybozu.io/entry/2026/08/06/113000",
+            "publisher": "サイボウズ (Cybozu Inside Out)",
+            "date": "2026-08-06",
+            "summary": "사내 쿠버네티스 기반(Neco)에서 자원이 늘자 지표 수집기 한 대가 주기를 못 지켰다. 그래서 Deployment 단위로 샤딩했다(--shard=0 --total-shards=3 처럼 샤드 번호를 명시).\n\n버린 대안 둘에 이유가 각각 있다 — DaemonSet 샤딩: ノード障害時にPodの状態変化を収集できない可能性がある(노드 장애 때 그 파드의 상태 변화를 못 모을 수 있다) · 자동 샤딩: 更新中は特定のシャードを担当する Pod が一時的に存在しなくなります。このタイミングでメトリクスの取得が行われると…メトリクスの欠損につながります(갱신 중에는 특정 샤드를 맡을 파드가 잠시 사라져서, 그때 수집이 돌면 지표가 빈다).\n\n대가를 적고 그것을 어떻게 감당하는지도 적는다 — 複数のDeployment間で、シャード構成の整合性を保つ必要がある(여러 Deployment 사이에서 샤드 구성의 일관성을 지켜야 한다). 다만 NecoではKSMのマニフェストをJsonnetから生成しており…許容できる範囲である(Jsonnet 으로 생성하므로 감당할 수 있는 범위다).\n\n고른 기준이 분명하다 — 갱신 중과 노드 장애 때의 가용성을 구성의 단순함보다 앞에 뒀다(재구성). 다만 수치가 거의 없다 — 샤드 구성 예시뿐이고 지연이나 자원 절감 숫자가 없다. 그래서 조사를 이어 가며 기능으로 쓰지 않았다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "요청의 테넌트 도메인을 허용 목록 패턴(*.kintone.com 등)으로 검증",
+          "도메인으로 issuer URL 을 조립하고 .well-known/openid-configuration 을 받아 캐시",
+          "OIDC 로그인 후 세션에 테넌트 도메인을 묶는다",
+          "도메인이 바뀌면 세션을 버리고 다시 로그인",
+          "개발 환경은 Cognito 같은 고정 IdP 로 같은 미들웨어를 탄다"
+        ],
+        "needs": [
+          "OIDC 클라이언트 라이브러리",
+          "Redis (Discovery 캐시 · 세션)",
+          "AWS Cognito (개발용)",
+          "HTTPS"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 그룹웨어로 다우오피스가 있지만, 테넌트 도메인마다 OIDC issuer 를 찾아 로그인하는 구조를 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "다우오피스"
+          ]
+        },
+        "decide": [
+          "도메인 허용 목록 규칙 — 아무 issuer 나 믿으면 위험하다",
+          "Discovery 문서 캐시 시간",
+          "Pre Token Generation Lambda 로 토큰을 어떻게 맞출지 — 글에 전체가 없다",
+          "테넌트별 클라이언트 등록을 어떻게 받을지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 가 찾은 취약점을 사람이 믿을 수 있게 한다",
@@ -356,7 +464,50 @@
       ],
       "features": [
         "logos-security-harness"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cybozu/logos-overview.webp",
+          "caption": "**Logos 전체 구조** — 스캔 하네스 Horos 와 사내 지식 Wiki Ergon 이 가운데 있고, kintone · Garoon 같은 제품이 그 위에 기대어 스캔된다",
+          "source": {
+            "title": "Mythos 対策プロジェクトの 2 ヶ月(概要編)",
+            "url": "https://blog.cybozu.io/entry/logos-overview",
+            "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+            "date": "2026-09-01",
+            "summary": "더 강한 AI 가 공격자 손에 들어갈 위험에 대비해 두 달 동안 제품 보안 스캔 하네스를 만든 프로젝트(Logos)의 개요. 상담해야 할 팀(AI 규정·PSIRT·제품)을 멤버로 불러 즉석 횡단 팀을 꾸렸고, 주요 앱에서 후보 약 260건 중 약 50건을 취약점으로 인정했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "샌드박스 VM 에 제품 소스를 넣고 LLM 에이전트로 취약점 후보를 찾게 한다",
+          "과거 판정 · 사양을 Markdown 저장소로 모아 에이전트가 읽게 한다",
+          "이전 스캔 결과를 다음 스캔 맥락에 쌓는 되먹임 루프",
+          "중복 · 재현 안 되는 후보를 거르는 트리아지 프롬프트(SKILL)",
+          "사람이 확정한 결과를 다시 Wiki 에 적는다"
+        ],
+        "needs": [
+          "Claude Code 또는 비슷한 에이전트",
+          "클라우드 VM 샌드박스",
+          "Git (Markdown Wiki)",
+          "MCP"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "파이오링크 블루헌터가 AI 에이전트 기반 CTEM 으로 오픈소스 취약점 28건을 찾았다. 자사 제품 소스를 샌드박스에서 스캔해 결과를 되먹이는 루프와 트리아지까지 같은지는 공개되지 않았다.",
+          "examples": [
+            "파이오링크"
+          ]
+        },
+        "decide": [
+          "SAST 만으로 끝낼 제품과 DAST 로 넘길 제품의 기준",
+          "스캔을 몇 단계로 나눌지 — 글은 100분짜리를 나눴다",
+          "Wiki 에 넣을 자료의 범위 · 비밀 처리",
+          "오탐률을 무엇으로 잴지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -441,6 +592,13 @@
       "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
       "date": "2026-09-04",
       "summary": "두 달의 회고. 버튼 하나로 도는 AI 보안 스캔 제품은 사내 맥락과 트리아지 결과를 받을 방법이 없어 같은 오탐을 되풀이했다. 이제는 모델 차이보다 하네스 차이가 크다고 적는다. 하네스는 원래 있던 팀과 문화를 이은 것뿐이라 말하고, AI Slop 때문에 공개 버그 바운티를 일시 중지했다."
+    },
+    {
+      "title": "kintone 料金",
+      "url": "https://kintone.cybozu.co.jp/price/",
+      "publisher": "サイボウズ",
+      "date": "2026-12-23",
+      "summary": "라이트 월 1,000엔, 스탠다드 월 1,800엔, 와이드 월 3,000엔(1인, 세금 별도). 옵션으로 AI 크레딧이 월 2,500엔에 1,000크레딧이다."
     }
   ],
   "features": [
@@ -2211,5 +2369,279 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "이십 년 된 CGI 그룹웨어를 멈추지 않고 쿠버네티스로 — Deployment + Pod Affinity + ReadWriteOnce",
+    "what": "테넌트마다 SQLite 파일에 fcntl 잠금을 거는 C++ CGI 앱(Cybozu Office · Mailwise)을 그 잠금 가정을 지킨 채 사내 쿠버네티스(Neco)에 올렸다. 같은 볼륨을 쓰는 옛 · 새 Pod 을 한 노드에 모아 롤링 업데이트 동안에도 잠금이 통하게 했다. 아직 구독료를 받는 오래된 제품을 릴리스마다 멈추지 않고 계속 팔게 하는 기술이라 돈에 가장 가깝다.",
+    "domain": "이십 년 된 것을 멈추지 않고 옮긴다",
+    "proof": [
+      {
+        "text": "StatefulSet 은 **릴리스마다 다운타임**이 나서 버리고, Deployment 롤링 업데이트 + Pod Affinity + ReadWriteOnce 로 멈추지 않는 릴리스를 골랐다는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "20年以上続くSQLiteベースのアプリケーションをKubernetesへ移行する",
+            "url": "https://blog.cybozu.io/entry/2026/08/27/090000",
+            "publisher": "サイボウズ (Cybozu Inside Out)",
+            "date": "2026-08-27",
+            "summary": "20년 넘은 C++ CGI 애플리케이션을 멈추지 않고 쿠버네티스로 옮긴 기록이다. 대상은 Cybozu Office 와 Mailwise 로, 테넌트마다 SQLite 파일을 쓰고 VM 위에서 돌던 것을 사내 쿠버네티스 기반 Neco 로 옮겼다.\n\n버린 대안에 이유가 명시된다 — 案 1: StatefulSet を利用する…一方で、更新時は古い Pod を削除してから新しい Pod を作成するため、リリースのたびにダウンタイムが発生する(1안 StatefulSet 은 갱신할 때 옛 파드를 지우고 새 파드를 만들어 릴리스마다 다운타임이 난다). 그래서 2안 — Deployment 에 Pod Affinity 와 ReadWriteOnce PersistentVolume 을 붙였다: Deployment のローリングアップデートによりダウンタイムなしでリリースできる(롤링 업데이트로 다운타임 없이 릴리스할 수 있다).\n\n그 선택의 제약을 바로 적는다 — 同じボリュームをマウントする複数の Pod 間で排他制御を機能させるには、それらの Pod が同じ Kubernetes ノード上で動いている必要があります(같은 볼륨을 마운트한 파드들 사이에서 fcntl 배타 제어가 되려면 그 파드들이 같은 노드 위에서 돌아야 한다). Pod Affinity 가 그래서 필요했다.\n\n데이터 이관은 두 단계로 나눴다 — 대상 파일이 수억 개라 月 1 回の定期メンテナンスの時間内にすべてを転送することはできません(월 1회 정기 점검 시간 안에 다 옮길 수 없다). 그래서 미리 대부분을 옮겨 두고, 점검 시간에는 rsync 와 mtime 기반으로 차분만 맞춘다. 약 300만 파일 전송이 15분쯤에 끝난다.\n\n그 밖의 결정 — 사이드카 gRPC 래퍼로 CLI 기반 작업(테넌트 초기화·유지보수)을 웹 요청 처리와 갈라 놓고, gRPC 서버를 별도 Image Volume 에 두어 제품 릴리스 주기와 떼어 놓았다. 모니터링은 프로세스가 살아 있는지를 넘어 디스크 쓰기가 되는지까지 본다.\n\n커널 동작을 직접 조사해 검증했다 — カーネルの挙動を調べました 라 적고 O_DIRECT 와 타임스탬프 경계, 파드 재시작 뒤 페이지 캐시가 남는지를 실험했다(5GB 랜덤 데이터를 쓰고 977.2M 캐시를 확인, 테스트 파드 메모리 상한 1Gi). 파일을 여는 경로는 bpftrace 로 지켜본다."
+          }
+        ]
+      },
+      {
+        "text": "이설로 운영비 · 해지율이 **얼마나** 달라졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Deployment 롤링 업데이트",
+        "detail": "옛 Pod 을 지우기 전에 새 Pod 을 띄운다 — StatefulSet 의 다운타임을 피한다",
+        "domain": "이십 년 된 것을 멈추지 않고 옮긴다"
+      },
+      {
+        "name": "Pod Affinity + ReadWriteOnce PV",
+        "detail": "같은 볼륨을 쓰는 옛 · 새 Pod 을 한 노드에 모아 SQLite 의 fcntl 잠금이 그대로 통하게",
+        "domain": "이십 년 된 것을 멈추지 않고 옮긴다"
+      },
+      {
+        "name": "CLI 작업은 사이드카 gRPC 래퍼로",
+        "detail": "테넌트 초기화 같은 명령 실행을 웹 컨테이너와 가른다",
+        "domain": "이십 년 된 것을 멈추지 않고 옮긴다"
+      },
+      {
+        "name": "gRPC 서버를 Image Volume 으로",
+        "detail": "제품 이미지와 따로 갈아 끼워 릴리스 주기를 뗀다",
+        "domain": "이십 년 된 것을 멈추지 않고 옮긴다"
+      },
+      {
+        "name": "데이터는 두 단계로 옮긴다",
+        "detail": "미리 대부분을 보내고 점검 시간에는 차이만"
+      }
+    ],
+    "point": "옛 코드를 고치지 않고 **옛 가정(한 노드 · 파일 잠금)을 쿠버네티스 쪽에서 맞춰 준** 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "이십 년 된 것을 멈추지 않고 옮긴다",
+      "problem": "VM 위 20년 된 CGI 앱이 테넌트별 SQLite 잠금 때문에 쿠버네티스 스케줄링과 부딪힌다",
+      "solution": "Deployment + Pod Affinity + ReadWriteOnce, 사이드카 gRPC · Image Volume",
+      "change": "릴리스마다 멈추지 않고 사내 기반으로 옮김",
+      "revenue": "오래된 제품의 구독 유지 · 운영 통합",
+      "stream": "그룹웨어 구독 (Cybozu Office · Garoon · Mailwise 등)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "테넌트가 사만 개일 때 문을 여는 법",
+      "problem": "테넌트가 4만 개를 넘고 늘고 줄어 테넌트별 OIDC 설정을 관리할 수 없다",
+      "solution": "주소의 kintone_domain 으로 issuer 를 조립하고 OIDC Discovery 로 종점을 받는다",
+      "change": "설정 없이 모든 테넌트에 로그인 · 테넌트가 섞이지 않음",
+      "revenue": "kintone 위 부가 기능(대시보드)을 전 테넌트에 낼 수 있음",
+      "stream": "kintone 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 가 찾은 취약점을 사람이 믿을 수 있게 한다",
+      "problem": "버튼 하나짜리 AI 보안 스캔은 사내 맥락이 없어 같은 오탐을 되풀이한다",
+      "solution": "스캔 하네스 Horos + LLM-Wiki Ergon + PSIRT 트리아지 SKILL",
+      "change": "주요 앱에서 후보 약 260건 중 약 50건을 취약점으로 인정",
+      "revenue": "제품 신뢰 유지 → 구독 해지 방지",
+      "stream": "kintone 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 보안 스캔 하네스 Horos 를 직접 짓고 모델은 Opus 4.8 같은 외부 모델을 쓰다 더 나은 모델이 나오면 바꿔 끼운다 — 하네스는 자체, 모델은 빌려 쓴다",
+    "agent": {
+      "type": "제품 보안 스캔 에이전트(Logos 프로젝트의 Horos + LLM-Wiki Ergon)",
+      "loop": "AWS 샌드박스에 소스 · Wiki · 스킬을 넣음 → SAST(필요하면 DAST) 스캔 → AI 가 중복 · 재현을 먼저 트리아지 → 결과를 다음 회차 맥락에 쌓아 반복 → PSIRT 보고",
+      "harness": "자체(가벼운 직접 구현)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Mythos 対策プロジェクトの 2 ヶ月(概要編)",
+          "url": "https://blog.cybozu.io/entry/logos-overview",
+          "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+          "date": "2026-09-01",
+          "summary": "더 강한 AI 가 공격자 손에 들어갈 위험에 대비해 두 달 동안 제품 보안 스캔 하네스를 만든 프로젝트(Logos)의 개요. 상담해야 할 팀(AI 규정·PSIRT·제품)을 멤버로 불러 즉석 횡단 팀을 꾸렸고, 주요 앱에서 후보 약 260건 중 약 50건을 취약점으로 인정했다."
+        },
+        {
+          "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+          "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+          "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+          "date": "2026-09-02",
+          "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Opus 4.8",
+        "role": "취약점 스캔 · 트리아지",
+        "origin": "외부 모델(상위 모델이 나오면 교체 전제)",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Mythos 対策プロジェクトの 2 ヶ月(概要編)",
+            "url": "https://blog.cybozu.io/entry/logos-overview",
+            "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+            "date": "2026-09-01",
+            "summary": "더 강한 AI 가 공격자 손에 들어갈 위험에 대비해 두 달 동안 제품 보안 스캔 하네스를 만든 프로젝트(Logos)의 개요. 상담해야 할 팀(AI 규정·PSIRT·제품)을 멤버로 불러 즉석 횡단 팀을 꾸렸고, 주요 앱에서 후보 약 260건 중 약 50건을 취약점으로 인정했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델보다 반복 루프를 먼저 짓는다 — 이전 결과를 다음 맥락에 쌓는다",
+      "실행은 AWS 인스턴스에 가두고 소스 · Wiki · 스킬만 넣는다",
+      "긴 스캔을 단계로 쪼개 중간 결과를 남긴다",
+      "PSIRT 의 트리아지 방법을 스킬로 옮긴다"
+    ],
+    "money": {
+      "unit": "kintone 좌석 구독 + AI 크레딧 옵션",
+      "price": [
+        {
+          "text": "kintone 라이트 월 1,000엔, 스탠다드 1,800엔, 와이드 3,000엔(1인, 세금 별도)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "kintone 料金",
+              "url": "https://kintone.cybozu.co.jp/price/",
+              "publisher": "サイボウズ",
+              "date": "2026-12-23",
+              "summary": "라이트 월 1,000엔, 스탠다드 월 1,800엔, 와이드 월 3,000엔(1인, 세금 별도). 옵션으로 AI 크레딧이 월 2,500엔에 1,000크레딧이다."
+            }
+          ]
+        },
+        {
+          "text": "AI 크레딧 옵션 월 2,500엔에 1,000크레딧",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "kintone 料金",
+              "url": "https://kintone.cybozu.co.jp/price/",
+              "publisher": "サイボウズ",
+              "date": "2026-12-23",
+              "summary": "라이트 월 1,000엔, 스탠다드 월 1,800엔, 와이드 월 3,000엔(1인, 세금 별도). 옵션으로 AI 크레딧이 월 2,500엔에 1,000크레딧이다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "스캔 토큰 — 특히 DAST 는 토큰을 아주 많이 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+              "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-02",
+              "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+            }
+          ]
+        }
+      ],
+      "margin": "보안 스캔은 사내 방어용이라 따로 팔지 않는다. 고객용 AI 는 크레딧으로 쓴 만큼 받는다.",
+      "calc": [
+        {
+          "text": "AI 크레딧은 1크레딧당 2.5엔(2,500엔 ÷ 1,000)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "kintone 料金",
+              "url": "https://kintone.cybozu.co.jp/price/",
+              "publisher": "サイボウズ",
+              "date": "2026-12-23",
+              "summary": "라이트 월 1,000엔, 스탠다드 월 1,800엔, 와이드 월 3,000엔(1인, 세금 별도). 옵션으로 AI 크레딧이 월 2,500엔에 1,000크레딧이다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 기능은 좌석 요금과 떼어 크레딧으로 받는다"
+      ]
+    },
+    "process": {
+      "summary": "AI 담당 · PSIRT · 제품 팀을 즉석 횡단 팀으로 묶고 → 하네스로 스캔하고 → AI 가 먼저 거르고 → PSIRT 가 판정한다",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "횡단 팀",
+          "what": "AI 규정 팀 · PSIRT · 제품 팀을 멤버로 불러 결정을 빨리 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(概要編)",
+              "url": "https://blog.cybozu.io/entry/logos-overview",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-01",
+              "summary": "더 강한 AI 가 공격자 손에 들어갈 위험에 대비해 두 달 동안 제품 보안 스캔 하네스를 만든 프로젝트(Logos)의 개요. 상담해야 할 팀(AI 규정·PSIRT·제품)을 멤버로 불러 즉석 횡단 팀을 꾸렸고, 주요 앱에서 후보 약 260건 중 약 50건을 취약점으로 인정했다."
+            }
+          ]
+        },
+        {
+          "name": "SAST",
+          "what": "소스를 정적으로 훑어 의심 지점을 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+              "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-02",
+              "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+            }
+          ]
+        },
+        {
+          "name": "DAST",
+          "what": "SAST 가 한계에 닿은 제품만 실제로 띄워 공격을 재현한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+              "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-02",
+              "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+            }
+          ],
+          "gate": "PSIRT 가 'SAST 졸업'을 인정해야 넘어간다"
+        },
+        {
+          "name": "AI 트리아지",
+          "what": "보고 전 중복 · 재현을 AI 가 먼저 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+              "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-02",
+              "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+            }
+          ]
+        },
+        {
+          "name": "PSIRT 판정",
+          "what": "사람이 재현 확인과 중요도 판정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Mythos 対策プロジェクトの 2 ヶ月(ハーネス編)",
+              "url": "https://blog.cybozu.io/entry/logos-harness-horos",
+              "publisher": "サイボウズ (Cybozu Inside Out) · yellow-sabotech",
+              "date": "2026-09-02",
+              "summary": "스캔 하네스 Horos 의 구조. 이전 결과를 다음 컨텍스트에 쌓는 피드백 루프, AWS 인스턴스 샌드박스, SAST 가 한계에 닿은 제품만 DAST 로 넘기는 규칙, PSIRT 의 판단을 SKILL 로 옮긴 사전 트리아지, 100분짜리 스캔의 단계 분할."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 찾고 거르며 사람이 판정한다",
+      "cadence": "두 달 동안 한 프로젝트"
+    }
+  }
 }

@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "ferrous-systems.com",
   "one_liner": "남이 만든 언어를 받아 안전 인증을 붙여 파는 회사 — 코드가 아니라 '이걸 써도 된다'는 문서를 판다",
   "business_model": "파는 것이 넷이다. 교육 과정, 회사에 붙어 문제를 함께 푸는 팀 증강, 소프트웨어 개발, 그리고 제품인 **Ferrocene** — 인증된 러스트 툴체인이다.\n\n특이한 것은 **제품 자체가 완전한 오픈소스**라는 점이다. MIT 또는 Apache-2.0 으로 열려 있고 **인증 문서 전체가 거기 포함된다.** 그런데도 사용자당 월 25유로로 구독을 판다. 즉 파는 것은 컴파일러 바이너리가 아니라 **그것을 안전 규격에 맞게 썼다고 말할 수 있는 근거와 그 뒤를 받치는 책임**이다(재구성).\n\n러스트 자체는 남이 만든다. 이 회사는 상류의 다운스트림으로 움직이며 3개월마다 판을 낸다 — 공식 rustc 가 보통 6주 주기인 것과 다르다. 고친 것은 전부 상류에 보고한다고 적는다.\n\n이 엔진의 지그 재단과 자리가 정반대다 — 저쪽은 언어를 **만들고** 여기는 남의 언어를 **인증한다.**",
@@ -145,7 +145,83 @@
       ],
       "features": [
         "certified-subset-boundary"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/ferrous-systems/callgraph-1.webp",
+          "caption": "**기본 검사** — 인증 표시된 `validated()` 가 비인증 `normal_def()` 를 부르자 컴파일 오류와 두 위치를 함께 보인다",
+          "source": {
+            "title": "Callgraph analysis",
+            "url": "https://ferrous-systems.com/blog/callgraph-analysis/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-04",
+            "summary": "인증된 함수가 검증되지 않은 함수를 절대 부르지 않게 보장하는 도구를 만든 이야기다. 필요한 이유는 IEC 61508 의 SIL-2 를 `core` 라이브러리의 일부에 대해 맞추기 위해서다. 어려운 점은 러스트가 언어와 컴파일러가 촘촘히 붙어 있어서 `do_io()?` 처럼 순해 보이는 코드가 숨은 함수를 부른다는 것 — 손으로 확인하는 것이 불가능하다. 세운 규칙은 한 문장이다: 검증된 함수 집합은 함수 호출 연산에 대해 닫혀 있어야 한다. 개발자가 `#[ferrocene::prevalidated]` 로 표시하면 도구가 검증 안 된 코드 호출을 막는다. 구현은 상호 보완하는 두 패스다. 단형화 전(THIR) 패스는 `cargo check` 때 돌아 빠른 피드백을 주며 직접 호출·매크로 확장·`?` 같은 내장 문법의 설탕 해제를 잡고, 크기 변환을 통한 함수 포인터와 트레이트 객체의 간접 호출도 본다. 단형화 후(MIR) 패스는 `cargo build` 때 돌아 제네릭 인스턴스화를 따라가며 타입이 관여하는 호출까지 잡고 크레이트 경계를 넘어 깊이 중첩된 제네릭도 다룬다. 물린 대안 넷을 이유와 함께 적는다 — 클리피 린트는 의존성에 재귀적으로 적용되지 않고 특정 패닉 패턴만 알아본다, 효과 타입 시스템은 새 언어를 만드는 일이 된다, 링커 시점 검사는 패닉에만 통하고 최적화 수준에 좌우되며 `panic = \"abort\"` 와 맞지 않는다, `cfg` 로 core 를 포크하는 것은 유지할 수 없는 타깃 변종(`aarch64-unknown-none.subset`)을 낳는다. 한계도 적는다 — 단형화 전 패스는 인스턴스화되지 않은 제네릭에 완전하지 않고(그래서 단형화 후 패스가 있지만 피드백이 늦다), 단형화 후 패스는 `cargo check` 가 아니라 빌드 때만 오류를 낸다. 태도를 한 줄로 밝힌다: 위음성보다 위양성을 택한다. 검증 안 된 함수는 고치지 않아도 되게 하위 호환을 지킨다."
+          }
+        },
+        {
+          "src": "/reveng/img/ferrous-systems/callgraph-2.webp",
+          "caption": "**숨은 호출** — `x?` 한 줄이 펼쳐지며 부르는 `Try::branch` 를 잡아내고 '인증 가능한지 지원팀에 문의'를 안내한다",
+          "source": {
+            "title": "Callgraph analysis",
+            "url": "https://ferrous-systems.com/blog/callgraph-analysis/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-04",
+            "summary": "인증된 함수가 검증되지 않은 함수를 절대 부르지 않게 보장하는 도구를 만든 이야기다. 필요한 이유는 IEC 61508 의 SIL-2 를 `core` 라이브러리의 일부에 대해 맞추기 위해서다. 어려운 점은 러스트가 언어와 컴파일러가 촘촘히 붙어 있어서 `do_io()?` 처럼 순해 보이는 코드가 숨은 함수를 부른다는 것 — 손으로 확인하는 것이 불가능하다. 세운 규칙은 한 문장이다: 검증된 함수 집합은 함수 호출 연산에 대해 닫혀 있어야 한다. 개발자가 `#[ferrocene::prevalidated]` 로 표시하면 도구가 검증 안 된 코드 호출을 막는다. 구현은 상호 보완하는 두 패스다. 단형화 전(THIR) 패스는 `cargo check` 때 돌아 빠른 피드백을 주며 직접 호출·매크로 확장·`?` 같은 내장 문법의 설탕 해제를 잡고, 크기 변환을 통한 함수 포인터와 트레이트 객체의 간접 호출도 본다. 단형화 후(MIR) 패스는 `cargo build` 때 돌아 제네릭 인스턴스화를 따라가며 타입이 관여하는 호출까지 잡고 크레이트 경계를 넘어 깊이 중첩된 제네릭도 다룬다. 물린 대안 넷을 이유와 함께 적는다 — 클리피 린트는 의존성에 재귀적으로 적용되지 않고 특정 패닉 패턴만 알아본다, 효과 타입 시스템은 새 언어를 만드는 일이 된다, 링커 시점 검사는 패닉에만 통하고 최적화 수준에 좌우되며 `panic = \"abort\"` 와 맞지 않는다, `cfg` 로 core 를 포크하는 것은 유지할 수 없는 타깃 변종(`aarch64-unknown-none.subset`)을 낳는다. 한계도 적는다 — 단형화 전 패스는 인스턴스화되지 않은 제네릭에 완전하지 않고(그래서 단형화 후 패스가 있지만 피드백이 늦다), 단형화 후 패스는 `cargo check` 가 아니라 빌드 때만 오류를 낸다. 태도를 한 줄로 밝힌다: 위음성보다 위양성을 택한다. 검증 안 된 함수는 고치지 않아도 되게 하위 호환을 지킨다."
+          }
+        },
+        {
+          "src": "/reveng/img/ferrous-systems/callgraph-3.webp",
+          "caption": "**함수 포인터** — 포인터로 바뀐 뒤에는 인증 여부를 알 수 없으니 '언젠가 부른다'고 보수적으로 가정한다",
+          "source": {
+            "title": "Callgraph analysis",
+            "url": "https://ferrous-systems.com/blog/callgraph-analysis/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-04",
+            "summary": "인증된 함수가 검증되지 않은 함수를 절대 부르지 않게 보장하는 도구를 만든 이야기다. 필요한 이유는 IEC 61508 의 SIL-2 를 `core` 라이브러리의 일부에 대해 맞추기 위해서다. 어려운 점은 러스트가 언어와 컴파일러가 촘촘히 붙어 있어서 `do_io()?` 처럼 순해 보이는 코드가 숨은 함수를 부른다는 것 — 손으로 확인하는 것이 불가능하다. 세운 규칙은 한 문장이다: 검증된 함수 집합은 함수 호출 연산에 대해 닫혀 있어야 한다. 개발자가 `#[ferrocene::prevalidated]` 로 표시하면 도구가 검증 안 된 코드 호출을 막는다. 구현은 상호 보완하는 두 패스다. 단형화 전(THIR) 패스는 `cargo check` 때 돌아 빠른 피드백을 주며 직접 호출·매크로 확장·`?` 같은 내장 문법의 설탕 해제를 잡고, 크기 변환을 통한 함수 포인터와 트레이트 객체의 간접 호출도 본다. 단형화 후(MIR) 패스는 `cargo build` 때 돌아 제네릭 인스턴스화를 따라가며 타입이 관여하는 호출까지 잡고 크레이트 경계를 넘어 깊이 중첩된 제네릭도 다룬다. 물린 대안 넷을 이유와 함께 적는다 — 클리피 린트는 의존성에 재귀적으로 적용되지 않고 특정 패닉 패턴만 알아본다, 효과 타입 시스템은 새 언어를 만드는 일이 된다, 링커 시점 검사는 패닉에만 통하고 최적화 수준에 좌우되며 `panic = \"abort\"` 와 맞지 않는다, `cfg` 로 core 를 포크하는 것은 유지할 수 없는 타깃 변종(`aarch64-unknown-none.subset`)을 낳는다. 한계도 적는다 — 단형화 전 패스는 인스턴스화되지 않은 제네릭에 완전하지 않고(그래서 단형화 후 패스가 있지만 피드백이 늦다), 단형화 후 패스는 `cargo check` 가 아니라 빌드 때만 오류를 낸다. 태도를 한 줄로 밝힌다: 위음성보다 위양성을 택한다. 검증 안 된 함수는 고치지 않아도 되게 하위 호환을 지킨다."
+          }
+        },
+        {
+          "src": "/reveng/img/ferrous-systems/ide-lint.webp",
+          "caption": "**편집기 안 경고** — Zed 의 LSP 가 `unvalidated` 린트를 줄 옆에 띄운다. 툴체인은 `rust-toolchain.toml` 에서 고른다",
+          "source": {
+            "title": "Ferrocene 26.05.0 now available!",
+            "url": "https://ferrous-systems.com/blog/ferrocene-26-05-0/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-07",
+            "summary": "26.05.0 판 발표다. 새로 들어간 것은 인증된 부분집합을 검사하는 `#[warn(ferrocene::unvalidated)]` 린트, 특정 CPU 에 대한 인증 지원, 인증된 `core::fmt`, 그리고 레드햇과 함께 만든 `aarch64-rhivos2-linux-gnu` 타깃(레드햇의 차량 내 운영체제용)이다. CPU 로는 `thumbv7em-none-eabihf` 에 `-C target-cpu=cortex-m4`, `aarch64-unknown-none` 에 `-C target-cpu=cortex-a53` 가 더해졌고, 인증된 `aarch64-unknown-linux-gnu` 호스트 플랫폼이 처음 들어갔다(우선 RHIVOS2 를 겨냥한다). 인증 주체는 TÜV SÜD 이고 ISO 26262(ASIL D)·IEC 61508(SIL 3)·IEC 62304(Class C)에 따른 안전 관련 개발에 쓸 수 있다고 적는다. 상류에서는 러스트 1.93.0·1.93.1·1.94.0·1.94.1·1.95.0 의 변경을 받아들였다(`asm!` 줄의 `cfg`, match 의 if-let 가드 등). 구독 가격은 사용자당 월 25유로 또는 연 240유로다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "인증 범위 함수에 붙일 속성(attribute) 하나를 정한다",
+          "rustc_driver 또는 MIR 덤프로 크레이트의 호출 그래프를 뽑는다",
+          "표시된 함수에서 닿는 호출 중 표시 안 된 것을 오류로 낸다",
+          "함수 포인터 · dyn 변환은 무조건 오류(보수적)",
+          "cargo 하위 명령으로 감싸 CI 에서 돌린다"
+        ],
+        "needs": [
+          "Rust nightly",
+          "rustc_driver / rustc_private",
+          "cargo",
+          "GitHub Actions"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "제네릭 인스턴스화를 어디까지 따라갈지",
+          "위양성을 줄이는 허용 목록을 둘지",
+          "대상 rustc 판을 무엇으로 고정할지"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "차량 SW 안전 검증은 슈어소프트테크·세온이앤에스 같은 국내 회사가 한다. Rust의 인증 범위 경계를 정적으로 검사하는 도구는 없고, 국내 기사(오토일렉트로닉스)도 벡터-HighTec 같은 해외 Rust 기능안전 소식뿐이다.",
+          "examples": [
+            "슈어소프트테크",
+            "세온이앤에스"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 언어를 받아 인증한다",
@@ -255,7 +331,34 @@
       ],
       "features": [
         "downstream-of-a-moving-language"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "상류 stable 판 하나를 골라 포크를 고정한다",
+          "상류 변경을 분기마다 rebase 하는 스크립트",
+          "고정 판에 보안 · 버그 패치만 백포트",
+          "타깃 1~2개(예: thumbv7em-none-eabihf)만 CI 로 빌드 · 시험",
+          "CI 에 시간 · 메모리 한계를 건다"
+        ],
+        "needs": [
+          "Rust 툴체인 소스",
+          "git",
+          "CI 러너(ARM 크로스 빌드)",
+          "QEMU"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "주기를 3개월로 할지 상류 6주를 따를지",
+          "몇 판을 동시에 패치할지",
+          "실제 인증은 제3자 기관 계약이 필요 — 혼자서는 '인증 준비'까지"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "'컴파일러 기능안전 인증 ISO 26262', 'Ferrocene', 'Rust 기능안전 인증'으로 찾았다. 나온 것은 TASKING 같은 해외 툴체인의 국내 공급 기사뿐이고, 언어 툴체인을 포크해 인증받은 국내 회사는 없었다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "인증 문서까지 열어 놓고 판다",
@@ -356,7 +459,46 @@
       ],
       "features": [
         "open-the-evidence-sell-the-signature"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/ferrous-systems/callgraph-6.webp",
+          "caption": "**공개 API 문서의 인증 표시** — `i32` 메서드마다 'IEC 61508 (SIL 2) · ISO 26262 (ASIL B) 로 인증됨'을 붙여 누구나 볼 수 있다",
+          "source": {
+            "title": "Callgraph analysis",
+            "url": "https://ferrous-systems.com/blog/callgraph-analysis/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-04",
+            "summary": "인증된 함수가 검증되지 않은 함수를 절대 부르지 않게 보장하는 도구를 만든 이야기다. 필요한 이유는 IEC 61508 의 SIL-2 를 `core` 라이브러리의 일부에 대해 맞추기 위해서다. 어려운 점은 러스트가 언어와 컴파일러가 촘촘히 붙어 있어서 `do_io()?` 처럼 순해 보이는 코드가 숨은 함수를 부른다는 것 — 손으로 확인하는 것이 불가능하다. 세운 규칙은 한 문장이다: 검증된 함수 집합은 함수 호출 연산에 대해 닫혀 있어야 한다. 개발자가 `#[ferrocene::prevalidated]` 로 표시하면 도구가 검증 안 된 코드 호출을 막는다. 구현은 상호 보완하는 두 패스다. 단형화 전(THIR) 패스는 `cargo check` 때 돌아 빠른 피드백을 주며 직접 호출·매크로 확장·`?` 같은 내장 문법의 설탕 해제를 잡고, 크기 변환을 통한 함수 포인터와 트레이트 객체의 간접 호출도 본다. 단형화 후(MIR) 패스는 `cargo build` 때 돌아 제네릭 인스턴스화를 따라가며 타입이 관여하는 호출까지 잡고 크레이트 경계를 넘어 깊이 중첩된 제네릭도 다룬다. 물린 대안 넷을 이유와 함께 적는다 — 클리피 린트는 의존성에 재귀적으로 적용되지 않고 특정 패닉 패턴만 알아본다, 효과 타입 시스템은 새 언어를 만드는 일이 된다, 링커 시점 검사는 패닉에만 통하고 최적화 수준에 좌우되며 `panic = \"abort\"` 와 맞지 않는다, `cfg` 로 core 를 포크하는 것은 유지할 수 없는 타깃 변종(`aarch64-unknown-none.subset`)을 낳는다. 한계도 적는다 — 단형화 전 패스는 인스턴스화되지 않은 제네릭에 완전하지 않고(그래서 단형화 후 패스가 있지만 피드백이 늦다), 단형화 후 패스는 `cargo check` 가 아니라 빌드 때만 오류를 낸다. 태도를 한 줄로 밝힌다: 위음성보다 위양성을 택한다. 검증 안 된 함수는 고치지 않아도 되게 하위 호환을 지킨다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "언어 명세 일부를 문서로(mdBook) 쓴다",
+          "명세 항목마다 ID 를 달고 시험에 같은 ID 를 단다",
+          "ID 로 명세 ↔ 시험을 잇는 추적성 행렬을 자동 생성",
+          "덮이지 않은 항목을 CI 에서 실패로",
+          "문서를 오픈소스로 공개하고 지원 · 서명을 유료로"
+        ],
+        "needs": [
+          "mdBook 또는 Sphinx",
+          "Python(행렬 생성)",
+          "CI"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "어떤 라이선스로 열지",
+          "무료와 유료의 경계(서명 · 패치 · 지원)",
+          "명세 항목 ID 규칙"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "공개한 언어 명세와 시험을 추적성으로 잇고 인증·지원을 유료로 파는 국내 사례는 찾지 못했다. 검색에서는 전자정부 언어 전환을 주장하는 김승주 교수 칼럼(데일리시큐)만 나왔다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2050,5 +2192,155 @@
       "publisher": "Ferrous Systems",
       "summary": "인증에 쓰이는 문서 묶음을 한자리에 낸다. 여덟이다. **안전 매뉴얼**은 기능 안전 규격에 따라 Ferrocene 을 쓸 때의 사용법과 제약을 적는다. **인증 계획**은 ISO 26262 에 따라 툴체인을 TCL 3/ASIL D 수준으로 인증하는 단계와 활동을 적는다. **언어 명세**는 Ferrocene 이 구현한 러스트 언어의 기대 동작을 적는다. **평가 보고서**는 일어날 수 있는 위험 사건을 전부 식별하고 그것을 줄일 대책을 세운다. **인증 보고서**는 Ferrocene 이 어떻게 인증되고 core 라이브러리가 어떻게 인증되는지, 어떤 시험으로 기능과 검증 목표를 증명할 수 있는지를 설명한다. **내부 절차**는 개발 환경 설치와 기존 기반 사용, 툴체인을 다루는 엔지니어링 수준의 절차를 담는다. **평가 계획**은 해당되는 요구사항을 평가해 인증 수준과 core 인증 수준, 수행할 활동을 정한다. **추적성 행렬**은 언어 명세의 세부를 시험 스위트에 이어 문서로 적은 요구사항이 전부 시험으로 덮이게 한다. 관계는 이렇다 — 명세가 기대 동작을 정의하고, 보고서·평가 자료·추적성 행렬이 그에 대한 적합성을 보이는 증거가 된다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "인증된 코드가 인증 안 된 코드를 못 부르게 막는 호출 그래프 검사",
+    "what": "`#[ferrocene::prevalidated]` 로 표시한 함수 집합이 호출에 대해 닫혀 있는지를 컴파일러 안에서 두 겹(THIR · MIR)으로 검사한다. `?` 설탕 해제 · 매크로 · 함수 포인터 · 트레이트 객체 · 제네릭 인스턴스화까지 따라간다. 이 검사가 있어야 `core` 의 부분집합을 SIL 2 · ASIL B 로 인증해 팔 수 있으므로 구독 가치에 가장 가깝다.",
+    "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다",
+    "proof": [
+      {
+        "text": "컴파일러는 ISO 26262 **ASIL D** · IEC 61508 **SIL 3** · IEC 62304 **Class C**, `core` 인증 부분집합은 ASIL B · SIL 2 로 인증(TÜV SÜD)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Ferrocene — 인증된 러스트 툴체인",
+            "url": "https://ferrocene.dev/",
+            "publisher": "Ferrous Systems",
+            "summary": "자동차·산업·의료·항공우주처럼 안전과 임무가 걸린 시스템에 쓰라고 만든 오픈소스 인증 러스트 툴체인이다. 컴파일러가 ISO 26262 의 ASIL D(자동차 최고 위험 등급) · IEC 61508 의 SIL 3(산업) · IEC 62304 의 Class C(의료)에 맞게 인증돼 있고, `core` 라이브러리의 인증된 부분집합은 ISO 26262 ASIL B 와 IEC 61508 SIL 2 를 덮는다. 지원 대상으로 리눅스·QNX 와 Armv8-A·Armv7E-M 베어메탈을 든다. MIT 또는 Apache-2.0 으로 완전히 오픈소스이며 **인증 문서 전체가 여기 포함된다**고 밝힌다. 상류 러스트 프로젝트의 다운스트림으로 움직이며, 공식 rustc 가 보통 6주마다 나오는 데 비해 이쪽은 3개월 주기로 낸다. 고친 것은 전부 상류에 보고한다고 적는다. 현재 판은 26.05.0 이다."
+          },
+          {
+            "title": "Ferrocene 26.05.0 now available!",
+            "url": "https://ferrous-systems.com/blog/ferrocene-26-05-0/",
+            "publisher": "Ferrous Systems",
+            "date": "2026-07",
+            "summary": "26.05.0 판 발표다. 새로 들어간 것은 인증된 부분집합을 검사하는 `#[warn(ferrocene::unvalidated)]` 린트, 특정 CPU 에 대한 인증 지원, 인증된 `core::fmt`, 그리고 레드햇과 함께 만든 `aarch64-rhivos2-linux-gnu` 타깃(레드햇의 차량 내 운영체제용)이다. CPU 로는 `thumbv7em-none-eabihf` 에 `-C target-cpu=cortex-m4`, `aarch64-unknown-none` 에 `-C target-cpu=cortex-a53` 가 더해졌고, 인증된 `aarch64-unknown-linux-gnu` 호스트 플랫폼이 처음 들어갔다(우선 RHIVOS2 를 겨냥한다). 인증 주체는 TÜV SÜD 이고 ISO 26262(ASIL D)·IEC 61508(SIL 3)·IEC 62304(Class C)에 따른 안전 관련 개발에 쓸 수 있다고 적는다. 상류에서는 러스트 1.93.0·1.93.1·1.94.0·1.94.1·1.95.0 의 변경을 받아들였다(`asm!` 줄의 `cfg`, match 의 if-let 가드 등). 구독 가격은 사용자당 월 25유로 또는 연 240유로다."
+          }
+        ]
+      },
+      {
+        "text": "인증 서명 · 평가자 보고서는 기업 요금제에 묶어 판다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Ferrocene — 지원 기간과 요금제",
+            "url": "https://ferrocene.dev/",
+            "publisher": "Ferrous Systems",
+            "summary": "제품 페이지가 지원 정책도 적는다. 공식 rustc 의 릴리스 주기가 보통 6주인 데 비해 Ferrocene 은 3개월 주기로 내며 그 사이에도 상류의 개선을 따라간다. 개인과 기업 요금제 모두 **고른 판에 대해 2년간 패치 릴리스**를 준다. 기업 요금제는 여기에 **요청하는 어느 판이든 패치 릴리스**를 주고, 인증 서명과 평가자 보고서, 인증 지원을 함께 준다. 공개 문서는 public-docs.ferrocene.dev 에 있고 고객 포털은 customers.ferrocene.dev 다. 그 밖의 릴리스 채널 구조나 인증판을 받는 절차는 이 페이지에 더 적혀 있지 않다."
+          }
+        ]
+      },
+      {
+        "text": "고객 수 · 매출 · 이 검사로 줄어든 인증 비용은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "`#[ferrocene::prevalidated]` 표시",
+        "detail": "무엇이 인증 범위인지 사람이 정한다",
+        "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다"
+      },
+      {
+        "name": "단형화 전 패스(cargo check)",
+        "detail": "직접 · 숨은 · 간접 호출을 빨리 잡는다",
+        "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다"
+      },
+      {
+        "name": "단형화 후 패스(cargo build)",
+        "detail": "제네릭 인스턴스화를 크레이트 경계 너머까지 본다",
+        "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다"
+      },
+      {
+        "name": "위양성을 택하는 보수적 판정",
+        "detail": "함수 포인터로 바뀌면 '언젠가 부른다'고 가정",
+        "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다"
+      },
+      {
+        "name": "`ferrocene::unvalidated` 린트로 IDE 에 노출",
+        "detail": "편집기에서 바로 경고를 본다",
+        "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다"
+      }
+    ],
+    "point": "인증은 문서가 아니라 **컴파일러가 강제하는 경계**에서 나온다. 문서가 공짜여도 이 경계와 서명은 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "인증받은 것과 아닌 것 사이에 선을 긋는다",
+      "problem": "순해 보이는 러스트 코드가 숨은 비인증 함수를 불러 안전 규격을 깬다",
+      "solution": "호출 그래프 닫힘 검사 + unvalidated 린트",
+      "change": "`core` 부분집합 인증(SIL 2 · ASIL B) · `core::fmt` 인증 추가",
+      "revenue": "안전 시스템 팀의 사용자당 구독",
+      "stream": "Ferrocene 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 언어를 받아 인증한다",
+      "problem": "상류 러스트가 6주마다 바뀌는데 인증은 고정된 판에만 붙는다",
+      "solution": "3개월 다운스트림 주기 · 상류 수정 · 2년 패치",
+      "change": "인증판이 상류를 따라가며 오래 유지된다",
+      "revenue": "판 유지 · 패치 요청으로 기업 요금제",
+      "stream": "Ferrocene 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "인증 문서까지 열어 놓고 판다",
+      "problem": "닫힌 인증 툴체인은 비싸고 근거를 볼 수 없다",
+      "solution": "컴파일러 · 인증 문서를 MIT/Apache-2.0 으로 공개",
+      "change": "감사자 · 고객이 근거를 직접 본다 — 도입 문턱 감소",
+      "revenue": "구독 · 교육 · 컨설팅으로 이어짐",
+      "stream": "교육·컨설팅·개발",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "공개 자료에서 Ferrous Systems 가 AI 기능을 만들거나 LLM 을 쓴다는 내용을 찾지 못했다 — 모델 정보는 공개되지 않음.",
+    "agent": {
+      "type": "공개된 AI 에이전트 없음",
+      "loop": "블로그 사이트맵의 글 160여 편 가운데 AI · LLM 을 다룬 글이 없다",
+      "harness": "해당 없음",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "공개되지 않음",
+        "role": "해당 없음",
+        "origin": "공개 자료에 AI 모델 언급이 없다",
+        "kind": "unknown",
+        "provider": "공개되지 않음",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "이 회사의 제품(인증된 러스트 툴체인)에는 AI 가 들어 있지 않다 — 다시 만든다면 AI 가 아니라 인증 문서와 책임이 핵심이다"
+    ],
+    "money": {
+      "unit": "사용자당 월 구독(Ferrocene)과 교육 · 컨설팅 계약",
+      "price": [
+        {
+          "text": "Ferrocene 구독은 사용자당 월 25유로다. AI 와는 관계가 없다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Ferrocene — 인증된 러스트 툴체인",
+              "url": "https://ferrocene.dev/",
+              "publisher": "Ferrous Systems",
+              "summary": "자동차·산업·의료·항공우주처럼 안전과 임무가 걸린 시스템에 쓰라고 만든 오픈소스 인증 러스트 툴체인이다. 컴파일러가 ISO 26262 의 ASIL D(자동차 최고 위험 등급) · IEC 61508 의 SIL 3(산업) · IEC 62304 의 Class C(의료)에 맞게 인증돼 있고, `core` 라이브러리의 인증된 부분집합은 ISO 26262 ASIL B 와 IEC 61508 SIL 2 를 덮는다. 지원 대상으로 리눅스·QNX 와 Armv8-A·Armv7E-M 베어메탈을 든다. MIT 또는 Apache-2.0 으로 완전히 오픈소스이며 **인증 문서 전체가 여기 포함된다**고 밝힌다. 상류 러스트 프로젝트의 다운스트림으로 움직이며, 공식 rustc 가 보통 6주마다 나오는 데 비해 이쪽은 3개월 주기로 낸다. 고친 것은 전부 상류에 보고한다고 적는다. 현재 판은 26.05.0 이다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 관련 원가는 공개 자료에 없다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 로 버는 구조는 확인되지 않았다.",
+      "calc": [],
+      "build": []
+    }
+  }
 }

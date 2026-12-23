@@ -1,0 +1,2242 @@
+{
+  "slug": "granola",
+  "name": "그래놀라",
+  "name_en": "Granola",
+  "country": "EU",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "granola.ai",
+  "one_liner": "봇 없는 AI 회의 메모장 — 기기 소리를 받아쓰고 소리는 버리며, 쌓인 노트를 에이전트 챗과 MCP 로 꺼내 쓰게 한다",
+  "business_model": "회의 메모장을 무료로 주고, 쌓인 노트를 30 일 넘게 보고 · 팀과 엮고 · 다른 도구로 꺼내 쓰는 데 좌석 요금을 받는다. 노트는 무제한으로 쓸 수 있지만 무료 요금제는 30 일이 지난 노트를 열 수 없어서, 기록이 쌓일수록 유료로 넘어갈 이유가 커진다. 앞서 본 Intercom 의 Fin 이 해결 건마다 돈을 받고 ElevenLabs 가 크레딧을 깎아 가는 것과 달리, Granola 는 사용량과 무관한 좌석 정액이다. 2026 년 3 월 시리즈 C 1.25 억 달러(기업가치 15 억 달러)를 받았고, 매출은 공개하지 않았다.\n\n받아쓰기와 요약은 외부 제공사 모델을 쓴다. 그래서 회사가 직접 만드는 것은 봇 없는 소리 받기, 내 메모를 출발점으로 한 노트, 노트를 찾아 읽는 검색 · 에이전트 설계다.\n\n**요금** — Basic 무료(기록 30 일, Chat 은 Auto 모델만) · Business 사용자당 월 $14(무제한 기록 · 통합 · API · 모델 선택) · Enterprise $35 부터(SSO · SCIM · 관리자 통제 · HIPAA). 작업공간 단위 과금, 활성 멤버가 좌석이다. 스타트업 · 학생은 Business 12 개월 무료, 비영리는 50% 할인.",
+  "products": [
+    "Granola(Mac · Windows · iPhone · Android · Apple Watch)",
+    "Granola Chat · Recipes",
+    "Granola MCP",
+    "개인 · 기업 API"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Business 좌석 구독",
+      "how": "사용자당 월 $14. 무제한 기록, Notion · HubSpot 등 통합, API, Chat 모델 선택, 회의 전 Brief · 후속 이메일.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Granola pricing",
+          "url": "https://www.granola.ai/pricing",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+        }
+      ],
+      "amount": "사용자당 월 $14"
+    },
+    {
+      "name": "Enterprise 계약",
+      "how": "$35 부터. SSO · SCIM · 감사 API · 관리자 MCP 통제 · 작업공간 단위 보관 정책 · HIPAA. 50 좌석 이상 · 연간 계약은 영업팀.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Granola pricing",
+          "url": "https://www.granola.ai/pricing",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+        },
+        {
+          "title": "Granola raises $125M to put your company's context to work",
+          "url": "https://www.granola.ai/blog/series-c",
+          "publisher": "Granola",
+          "date": "2026-03-25",
+          "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+        }
+      ],
+      "amount": "$35 부터"
+    }
+  ],
+  "domain_map": {
+    "title": "회의 한 번이 쓸 수 있는 맥락이 되기까지",
+    "question": "소리는 어디서 노트가 되고, 노트는 어디서 돈이 되나?",
+    "code": "flowchart LR\n  subgraph D1[\"<b>봇 없이 듣는다</b>\"]\n    A[\"<b>기기 소리</b>\"] --> T[\"<b>녹취록</b>\"]\n    T --> N[\"<b>노트</b>\"]\n    SN[\"<b>스냅샷</b>\"] --> N\n  end\n  subgraph D2[\"<b>쌓인 회의를 꺼낸다</b>\"]\n    I[\"<b>BM25 색인</b>\"] --> CH[\"<b>Granola Chat</b>\"]\n    I --> M[\"<b>MCP</b>\"]\n  end\n  N --> I\n  T --> I\n  M --> EXT[\"<b>Claude · ChatGPT · Cursor</b>\"]:::quiet\n  CH -->|\"30일 넘은 기록\"| PAY[\"<b>Business 좌석</b>\"]:::accent\n  M -->|\"녹취록 접근\"| PAY"
+  },
+  "signature": {
+    "name": "에이전트가 녹취록을 읽게 만든 MCP 검색",
+    "what": "회의 맥락의 값은 사용자가 쓰는 AI 도구에서 바로 꺼내질 때 나온다. Granola 는 작업공간별 BM25 색인을 만든 뒤, 색인보다 도구 설명 · 서버 지시를 고쳐 에이전트가 노트에서 녹취록으로 내려가게 했고 평가 정답 사실 비율을 40% 에서 79% 로 올렸다. 녹취록 접근은 유료 요금제에만 열린다.",
+    "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색",
+    "proof": [
+      {
+        "text": "69 문항 평가에서 정답 사실 비율 40% → 79%(같은 모델 · 데이터)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we help your agent find what it's looking for",
+            "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+            "publisher": "Granola",
+            "date": "2026-11-12",
+            "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+          }
+        ]
+      },
+      {
+        "text": "MCP 로 녹취록 · 전체 기록을 읽는 것은 유료 요금제만",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Granola MCP",
+            "url": "https://www.granola.ai/blog/granola-mcp",
+            "publisher": "Granola",
+            "date": "2026-02-04",
+            "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+          },
+          {
+            "title": "Granola pricing",
+            "url": "https://www.granola.ai/pricing",
+            "publisher": "Granola",
+            "date": "",
+            "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+          }
+        ]
+      },
+      {
+        "text": "이 기능으로 늘어난 유료 전환 수는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "작업공간별 Turbopuffer BM25 색인",
+        "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색"
+      },
+      {
+        "name": "평가 하네스(검색 · 보존 · 정확 분리, n=10)",
+        "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색"
+      },
+      {
+        "name": "도구 설명 · 서버 지시 문구 실험",
+        "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색"
+      },
+      {
+        "name": "화자 · 참석자가 붙은 녹취록",
+        "domain": "봇 없이 듣는다 — 기기 소리 받아쓰기와 노트"
+      }
+    ]
+  },
+  "money_chain": [
+    {
+      "domain": "봇 없이 듣는다 — 기기 소리 받아쓰기와 노트",
+      "problem": "회의 봇은 대면 회의에서 안 되고 어색하다",
+      "solution": "기기 소리를 바로 받아쓰는 앱, 오디오는 버리고 알림 · 관리자 통제로 투명성 보완",
+      "change": "어느 회의에서나 무료로 노트가 쌓이고, 기업은 보관 · 동의 정책을 걸고 들일 수 있다",
+      "revenue": "기업 단위 도입",
+      "stream": "Enterprise 계약",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Why Granola doesn't use a bot",
+          "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+          "publisher": "Granola",
+          "date": "2026-06-01",
+          "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+        },
+        {
+          "title": "Granola Security",
+          "url": "https://www.granola.ai/security",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+        },
+        {
+          "title": "Granola pricing",
+          "url": "https://www.granola.ai/pricing",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+        }
+      ]
+    },
+    {
+      "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색",
+      "problem": "쌓인 노트에서 답을 찾으려면 녹취록을 손으로 복사해야 했다",
+      "solution": "에이전트형 Chat 과 MCP 검색, 녹취록 색인",
+      "change": "30 일 넘은 기록과 녹취록이 질문 한 번으로 꺼내진다",
+      "revenue": "무료 → 좌석 전환",
+      "stream": "Business 좌석 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we help your agent find what it's looking for",
+          "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+          "publisher": "Granola",
+          "date": "2026-11-12",
+          "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+        },
+        {
+          "title": "Introducing Granola MCP",
+          "url": "https://www.granola.ai/blog/granola-mcp",
+          "publisher": "Granola",
+          "date": "2026-02-04",
+          "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+        },
+        {
+          "title": "Granola pricing",
+          "url": "https://www.granola.ai/pricing",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "봇 없이 듣는다 — 기기 소리 받아쓰기와 노트",
+      "why": "받아쓰기 · 노트 작성 · 스냅샷은 모두 '회의 중 사용자가 아무것도 안 해도 무엇을 남기나'를 다룬다. 스냅샷이 화자 표시용 권한을 그대로 쓰는 것처럼 한 몸으로 만들어져 같은 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "시스템 오디오 + 마이크 캡처",
+          "solves": "봇 없이 어느 회의 앱 · 대면 회의에서도 같은 입력",
+          "limits": "참석자에게 저절로 보이지 않는다 — 채팅 메시지 · 워터마크 · 동의 안내로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Why Granola doesn't use a bot",
+              "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+              "publisher": "Granola",
+              "date": "2026-06-01",
+              "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+            }
+          ]
+        },
+        {
+          "tech": "외부 받아쓰기 제공사",
+          "solves": "음성 인식을 직접 학습하지 않고 바로 쓴다",
+          "limits": "인식 품질 · 단가가 제공사 몫이다. 오디오를 안 남기므로 틀린 녹취록을 원본으로 되짚을 수 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Granola Security",
+              "url": "https://www.granola.ai/security",
+              "publisher": "Granola",
+              "date": "",
+              "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+            }
+          ]
+        },
+        {
+          "tech": "macOS Accessibility API",
+          "solves": "데스크톱 회의 앱 안의 상태(화자 · 화면 공유)를 읽는다",
+          "limits": "권한을 하나 더 받아야 한다 — 온보딩에 넣어 마찰을 줄였다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Snapshots: from several Friday demos to a shipped feature",
+              "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+              "publisher": "Granola",
+              "date": "2026-10-06",
+              "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "botless-capture",
+        "snapshots"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/granola/no-bot-call.webp",
+          "caption": "화상회의 옆에 Granola 노트가 떠 있고, 회의에 봇은 없다. 오른쪽 작은 막대가 받아쓰기 중임을 보여 준다.",
+          "source": {
+            "title": "Granola — AI notepad for meetings",
+            "url": "https://www.granola.ai",
+            "publisher": "Granola",
+            "date": "",
+            "summary": "회의에 봇이 들어가지 않고 백그라운드로 받아쓴다. Zoom · Meet · Teams · 대면 회의 모두 지원, MCP 커넥터로 AI 도구에 노트를 연결."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/transparency-chat.webp",
+          "caption": "받아쓰기를 시작하면 회의 채팅에 'Granola 로 받아쓰는 중'이라는 메시지가 저절로 올라간다.",
+          "source": {
+            "title": "Why Granola doesn't use a bot",
+            "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+            "publisher": "Granola",
+            "date": "2026-06-01",
+            "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/transparency-watermark.webp",
+          "caption": "받아쓰는 동안 내 영상 위에 Granola 표시가 계속 붙어 있어 참석자가 알 수 있다.",
+          "source": {
+            "title": "Why Granola doesn't use a bot",
+            "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+            "publisher": "Granola",
+            "date": "2026-06-01",
+            "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/grey-black.webp",
+          "caption": "내가 쓴 짧은 메모(검정)를 AI 가 회의 내용으로 살을 붙인다(회색). 누가 쓴 글인지 색으로 갈린다.",
+          "source": {
+            "title": "Introducing Granola: the AI-powered notepad for meetings",
+            "url": "https://www.granola.ai/blog/announcement",
+            "publisher": "Granola",
+            "date": "2024-05-22",
+            "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/snapshots-panel.webp",
+          "caption": "회의 중 Nub 옆에 저장된 슬라이드 미리보기와 '이 회의에서 끄기' 버튼이 뜬다.",
+          "source": {
+            "title": "Building Snapshots: from several Friday demos to a shipped feature",
+            "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+            "publisher": "Granola",
+            "date": "2026-10-06",
+            "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "데스크톱 앱에서 시스템 오디오와 마이크를 함께 받는다(macOS ScreenCaptureKit 등)",
+          "스트리밍 받아쓰기 API 로 실시간 전송, 오디오는 저장하지 않는다",
+          "회의가 끝나면 사용자 메모 + 녹취록을 LLM 에 넣어 노트 작성, AI 글은 색을 달리한다",
+          "받아쓰기 시작 때 동의 안내 한 줄을 띄운다"
+        ],
+        "needs": [
+          "Electron 또는 네이티브 데스크톱 앱",
+          "스트리밍 STT API(Deepgram · AssemblyAI 등)",
+          "LLM API",
+          "캘린더 API(Google · Microsoft)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 클로바노트 · 다글로 같은 국내 받아쓰기 · 요약 서비스가 있다. 다만 공개 자료로 확인한 범위에서 봇 없이 PC 시스템 오디오를 받아 사용자 메모를 다듬는 방식은 비교하지 못했다.",
+          "examples": [
+            "네이버 클로바노트",
+            "다글로"
+          ]
+        },
+        "decide": [
+          "오디오를 남길지 버릴지",
+          "어느 회의 앱부터 화자 구분을 지원할지",
+          "동의 안내를 얼마나 강하게 걸지(사용자 선택 · 강제)"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색",
+      "why": "앱 안 Chat 과 외부 에이전트용 MCP 는 같은 검색 도구와 같은 색인을 쓰고, 회사도 두 글을 서로 이어 설명한다. 그래서 '쌓인 노트를 찾아 읽는 일'로 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "BM25 색인(Turbopuffer, 작업공간별 namespace)",
+          "solves": "한 문맥 창에 안 들어가는 한 달 치 녹취록을 조각으로 검색",
+          "limits": "색인이 있어도 에이전트가 부르지 않으면 쓸모없다 — 도구 설명 · 서버 지시로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we help your agent find what it's looking for",
+              "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+              "publisher": "Granola",
+              "date": "2026-11-12",
+              "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+            }
+          ]
+        },
+        {
+          "tech": "검색 → 추리기 → 읽기 반복 에이전트",
+          "solves": "전부 읽지 않고 필요한 곳에만 깊이를 쓴다",
+          "limits": "검색이 빗나가면 필요한 회의를 못 본다 — Coverage Notes 로 무엇을 봤는지 드러낸다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Granola thinks about designing agents",
+              "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+              "publisher": "Granola",
+              "date": "2026-05-06",
+              "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+            }
+          ]
+        },
+        {
+          "tech": "MCP(Streamable HTTP + OAuth)",
+          "solves": "Claude · ChatGPT · Cursor 에 따로 연동을 만들지 않고 한 번에 붙는다",
+          "limits": "클라이언트 쪽 동작을 통제할 수 없어 클라이언트마다 답이 다르다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Granola MCP",
+              "url": "https://www.granola.ai/blog/granola-mcp",
+              "publisher": "Granola",
+              "date": "2026-02-04",
+              "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+            },
+            {
+              "title": "How we help your agent find what it's looking for",
+              "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+              "publisher": "Granola",
+              "date": "2026-11-12",
+              "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "agentic-chat",
+        "mcp-retrieval"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/granola/mcp-query.webp",
+          "caption": "AI 채팅이 query_granola_meetings 도구를 불러 4~8 월 거래 회의를 요약하는 장면.",
+          "source": {
+            "title": "Introducing Granola MCP",
+            "url": "https://www.granola.ai/blog/granola-mcp",
+            "publisher": "Granola",
+            "date": "2026-02-04",
+            "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/chat-sources.webp",
+          "caption": "폴더 Chat 의 답 문장마다 번호 인용이 붙고, 누르면 어느 회의의 어느 말인지 뜬다.",
+          "source": {
+            "title": "Granola 2.0: A second brain for your team",
+            "url": "https://www.granola.ai/blog/two-dot-zero",
+            "publisher": "Granola",
+            "date": "2025-05-14",
+            "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/model-picker.webp",
+          "caption": "Chat 의 모델 고르기. 기본은 Automatic 이고 표준 · 추론 모델을 여러 제공사에서 고를 수 있다(2025 년 화면).",
+          "source": {
+            "title": "Granola 2.0: A second brain for your team",
+            "url": "https://www.granola.ai/blog/two-dot-zero",
+            "publisher": "Granola",
+            "date": "2025-05-14",
+            "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+          }
+        },
+        {
+          "src": "/reveng/img/granola/brief-how.webp",
+          "caption": "회의 전 Brief 를 만드는 동안 거친 단계 — 링크드인 확인, 지난 회의 검색, 메일 확인 — 를 그대로 보여 준다.",
+          "source": {
+            "title": "New: Briefs prepare you for your next meeting as you join",
+            "url": "https://www.granola.ai/blog/briefs-prepare-you-for-your-next-meeting-as-you-join",
+            "publisher": "Granola",
+            "date": "2026-05-20",
+            "summary": "밤사이 다음 날 회의를 준비 — 참석자 확인, 지난 노트, (선택) Gmail, 필요하면 웹 검색. 2~3 줄 요약, 모든 사실에 인용."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "회의가 끝날 때마다 녹취록을 조각으로 잘라 화자 · 참석자 · 날짜를 붙여 BM25 색인에 넣는다",
+          "search_meetings · get_note · search_transcript 세 도구를 가진 MCP 서버(OAuth)",
+          "도구 응답에 '노트는 색인, 녹취록이 기록'처럼 다음 단계를 알려 준다",
+          "정답 사실을 단 질문 수십 개로 검색 · 보존 · 정확을 따로 재고 10 번씩 반복한다"
+        ],
+        "needs": [
+          "MCP SDK",
+          "BM25 검색(Turbopuffer · OpenSearch · SQLite FTS)",
+          "LLM 심판 + ROUGE-L",
+          "OAuth 2.0"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "더플레이토(AI 회의록에서 지식 관리로), 액션파워 다글로가 회의를 기록·요약하지만, 쌓인 회의를 MCP 도구로 에이전트에게 열어 주는 기능은 확인하지 못했다.",
+          "examples": [
+            "더플레이토",
+            "다글로"
+          ]
+        },
+        "decide": [
+          "벡터 검색을 섞을지(Granola 글에는 BM25 만 나온다)",
+          "조각 크기",
+          "무료 요금제에 녹취록 접근을 줄지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "botless-capture",
+      "name": "받아쓰기 — 봇을 부르지 않고, 소리는 남기지 않는다",
+      "short": "봇 없는 받아쓰기",
+      "domain": "봇 없이 듣는다 — 기기 소리 받아쓰기와 노트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Granola 는 회의에 봇을 보내지 않는다. 사용자의 컴퓨터가 듣는 시스템 오디오와 마이크를 바로 받아써서, 대면 회의 · 즉석 통화 · 어느 화상회의 앱에서든 같은 방식으로 동작한다. 이것이 없으면 '메모장처럼 열자마자 쓰는 도구'라는 제품의 전제가 무너진다. 앞서 본 Deepgram 이 받아쓰기 모델 자체를 판다면, Granola 는 그런 받아쓰기 제공사를 빌려 쓰고 그 위의 노트를 판다.",
+        "metrics": [
+          {
+            "label": "하루 받아쓰는 대화",
+            "value": "수백만 분(2025 년 5 월)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola 2.0: A second brain for your team",
+                "url": "https://www.granola.ai/blog/two-dot-zero",
+                "publisher": "Granola",
+                "date": "2025-05-14",
+                "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+              }
+            ]
+          },
+          {
+            "label": "오디오 보관",
+            "value": "데스크톱은 보관 안 함, 모바일은 회의 뒤 받아쓰기까지 임시 캐시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 설계",
+          "thought": "봇은 대면 회의에서 안 되고, 플랫폼마다 동작이 다르고, 무엇보다 어색하다. 회사는 봇 방식을 진지하게 검토조차 하지 않았다고 썼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "오디오를 남길지 정할 때",
+          "thought": "녹음이 쓸모 있는 건 알지만, 남기는 순간 메모장이 아니라 녹음기가 된다. 기록을 다 남기는 것보다 중요한 것을 붙잡는 쪽을 골랐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "봇이 없다는 대가를 마주했을 때",
+          "thought": "봇은 참석자 목록에 떠서 저절로 알려지지만 로컬 앱은 아무도 모른다. 알리는 일을 사용자 몫으로만 두면 신뢰 문제가 남으니, 알림을 자동으로 만들어야 한다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "회의 노트(Note)",
+            "what": "사용자가 쓴 메모(검정)와 AI 가 덧붙인 글(회색)이 한 문서에 섞인 결과물"
+          },
+          {
+            "name": "녹취록(Transcript)",
+            "what": "받아쓰기 결과. 오디오 대신 저장되는 원본 기록"
+          },
+          {
+            "name": "투명성 신호",
+            "what": "회의 채팅 자동 메시지 · 영상 워터마크 · 시작 시 동의 안내"
+          }
+        ],
+        "invariants": [
+          "사용자가 회의마다 직접 시작해야 받아쓴다 — 저절로 시작하지 않는다",
+          "데스크톱에서 오디오는 받아쓴 뒤 남지 않는다. 남는 것은 녹취록과 노트뿐이다",
+          "AI 가 쓴 글은 사용자가 쓴 글과 색으로 구분된다"
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "캘린더가 다가오는 회의를 알리고, 사용자가 한 번 눌러 시작",
+            "why": "저절로 시작하지 않는다는 원칙과 '한 번이면 된다'는 편의를 함께 지키려고"
+          },
+          {
+            "step": "시스템 오디오 + 마이크를 받아 받아쓰기 제공사로 실시간 전송",
+            "why": "봇 없이 어느 앱 · 대면 회의에서도 같은 입력을 얻으려고"
+          },
+          {
+            "step": "오디오는 버리고 녹취록만 저장",
+            "why": "녹음기가 아니라 메모장으로 느끼게 하려고"
+          },
+          {
+            "step": "켜져 있는 동안 채팅 메시지 · 영상 워터마크로 참석자에게 알림",
+            "why": "봇이 저절로 주던 가시성을 대신하려고"
+          },
+          {
+            "step": "회의가 끝나면 사용자 메모 + 녹취록 + 참석자 · 목적을 합쳐 노트 작성, AI 글은 회색",
+            "why": "요약이 아니라 '내 노트'를 다듬어 주는 것이 차별점이라서"
+          },
+          {
+            "step": "Zoom In 으로 문장의 근거 인용을 보여 줌",
+            "why": "AI 가 틀릴 수 있으니 확인할 길을 남기려고"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "회의 소리를 어떻게 얻나",
+            "chosen": "기기의 시스템 오디오와 마이크를 직접 받는 데스크톱 앱",
+            "alternatives": [
+              "회의에 봇을 들여보내기"
+            ],
+            "tradeoff": "다른 참석자가 Granola 가 켜진 줄 모른다. 알림 기능을 따로 만들고 사용자가 설정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Granola doesn't use a bot",
+                "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+                "publisher": "Granola",
+                "date": "2026-06-01",
+                "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "오디오를 남길까",
+            "chosen": "받아쓰고 버린다(데스크톱)",
+            "alternatives": [
+              "녹음 파일을 보관해 다시 듣게 하기"
+            ],
+            "tradeoff": "녹취록이 틀렸을 때 원본 소리로 되돌아가 확인할 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Granola doesn't use a bot",
+                "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+                "publisher": "Granola",
+                "date": "2026-06-01",
+                "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+              },
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          },
+          {
+            "question": "모바일 대면 회의는 어떻게 받아쓰나",
+            "chosen": "오디오를 잠시 캐시했다가 회의 뒤 받아쓴다",
+            "alternatives": [
+              "데스크톱처럼 실시간 받아쓰기"
+            ],
+            "tradeoff": "회의 중에는 녹취록이 없고, 짧은 시간이지만 기기에 오디오가 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          },
+          {
+            "question": "봇이 없을 때 참석자에게 어떻게 알리나",
+            "chosen": "회의 채팅 자동 메시지 + 영상 워터마크 + 시작 때 동의 안내, Enterprise 는 관리자가 강제",
+            "alternatives": [
+              "사용자 재량에 전부 맡기기"
+            ],
+            "tradeoff": "설정에 몇 분이 들고, 대면 회의에서는 결국 말로 알려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Granola doesn't use a bot",
+                "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+                "publisher": "Granola",
+                "date": "2026-06-01",
+                "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+              },
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          },
+          {
+            "question": "받아쓰기 모델을 만들까 빌릴까",
+            "chosen": "외부 제공사(Deepgram · AssemblyAI 등)를 쓴다",
+            "alternatives": [
+              "자체 음성 인식 모델 학습"
+            ],
+            "tradeoff": "인식 품질 · 단가를 제공사에 맡긴다. 제공사를 어떻게 나눠 쓰는지는 공개하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          },
+          {
+            "question": "노트를 AI 가 새로 쓸까, 내 메모를 다듬을까",
+            "chosen": "사용자 메모를 출발점으로 다듬고 AI 글은 회색으로 구분",
+            "alternatives": [
+              "녹취록만으로 일반 요약 생성"
+            ],
+            "tradeoff": "메모를 쓰는 사용자와 안 쓰는 사용자의 결과 품질이 달라지고, 화면에 두 색이 섞인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Granola: the AI-powered notepad for meetings",
+                "url": "https://www.granola.ai/blog/announcement",
+                "publisher": "Granola",
+                "date": "2024-05-22",
+                "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+              }
+            ]
+          },
+          {
+            "question": "누가 무슨 말을 했는지 어떻게 가르나",
+            "chosen": "macOS 손쉬운 사용(Accessibility) API 로 회의 앱 상태를 읽어 화자 표시를 돕는다",
+            "alternatives": [
+              "오디오만으로 화자 분리"
+            ],
+            "tradeoff": "macOS 권한 하나를 더 받아야 해서 온보딩에 단계가 늘었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Deepgram · AssemblyAI 등 받아쓰기 제공사",
+            "role": "실시간 · 사후 받아쓰기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI · Anthropic 등 LLM",
+            "role": "노트 작성 · 정리(출시 때는 GPT-4o)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              },
+              {
+                "title": "Introducing Granola: the AI-powered notepad for meetings",
+                "url": "https://www.granola.ai/blog/announcement",
+                "publisher": "Granola",
+                "date": "2024-05-22",
+                "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+              }
+            ]
+          },
+          {
+            "tech": "macOS Accessibility API",
+            "role": "화자 표시 · 회의 앱 상태 파악",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "tech": "AWS VPC(미국)",
+            "role": "노트 · 녹취록 저장, 저장 · 전송 암호화, 매일 백업",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Security",
+                "url": "https://www.granola.ai/security",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "snapshots",
+          "via": "Accessibility 권한 · Nub",
+          "contract": "화자 표시용으로 받은 권한과 회의 감지를 스냅샷이 그대로 쓴다",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "agentic-chat",
+          "via": "노트 · 녹취록 저장소",
+          "contract": "여기서 만든 노트와 녹취록이 Chat 의 검색 대상이 된다",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "봇 없이 노트가 만들어지기까지",
+          "question": "소리는 어디로 가고 무엇이 남나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  CAL[\"<b>캘린더 알림</b>\"] --> START[\"<b>사용자가 시작</b>\"]\n  START --> AUD[\"<b>기기 소리</b><br/>• 시스템 오디오<br/>• 마이크\"]:::list\n  AUD --> STT[\"<b>받아쓰기 제공사</b>\"]\n  STT --> TR[\"<b>녹취록 저장</b>\"]\n  AUD -.->|\"받아쓴 뒤\"| DEL[\"<b>오디오 폐기</b>\"]:::quiet\n  TR --> NOTE[\"<b>노트 작성</b><br/>• 내 메모 = 검정<br/>• AI = 회색\"]:::list\n  MEMO[\"<b>사용자 메모</b>\"] --> NOTE\n  class NOTE accent"
+        },
+        {
+          "title": "회의 한 건의 상태",
+          "question": "받아쓰기는 언제 켜지고 언제 끝나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 예정: 캘린더 감지\n  예정 --> 받아쓰는중: 사용자가 시작\n  받아쓰는중 --> 받아쓰는중: 채팅 알림 · 워터마크\n  받아쓰는중 --> 노트작성: 회의 끝\n  노트작성 --> 완료: <b>노트 · 녹취록 저장</b>\n  완료 --> 삭제: 보관 기간 · 사용자 삭제\n  삭제 --> [*]"
+        },
+        {
+          "title": "봇이 없어서 생기는 구멍",
+          "question": "참석자가 모르는 채 받아쓰게 될 때 무엇이 막나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>받아쓰기 시작</b>\"] --> B{\"화상회의인가?\"}\n  B -->|\"예\"| C[\"<b>자동 알림</b><br/>• 채팅 메시지<br/>• 영상 워터마크\"]:::list\n  B -->|\"대면\"| D[\"<b>동의 안내</b><br/>• 시작할 때마다 묻기\"]:::list\n  C --> E{\"Enterprise 인가?\"}\n  E -->|\"예\"| F[\"<b>관리자가 강제</b>\"]:::accent\n  E -->|\"아니오\"| G[\"<b>사용자 설정에 의존</b>\"]:::quiet\n  D --> H[\"<b>말로 알림</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Why Granola doesn't use a bot",
+          "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+          "publisher": "Granola",
+          "date": "2026-06-01",
+          "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+        },
+        {
+          "title": "Granola Security",
+          "url": "https://www.granola.ai/security",
+          "publisher": "Granola",
+          "date": "",
+          "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+        },
+        {
+          "title": "Introducing Granola: the AI-powered notepad for meetings",
+          "url": "https://www.granola.ai/blog/announcement",
+          "publisher": "Granola",
+          "date": "2024-05-22",
+          "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+        },
+        {
+          "title": "Granola 2.0: A second brain for your team",
+          "url": "https://www.granola.ai/blog/two-dot-zero",
+          "publisher": "Granola",
+          "date": "2025-05-14",
+          "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+        },
+        {
+          "title": "Building Snapshots: from several Friday demos to a shipped feature",
+          "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+          "publisher": "Granola",
+          "date": "2026-10-06",
+          "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+        }
+      ]
+    },
+    {
+      "key": "snapshots",
+      "name": "스냅샷 — 누르지 않아도 공유 화면이 노트에 붙는다",
+      "short": "자동 스냅샷",
+      "domain": "봇 없이 듣는다 — 기기 소리 받아쓰기와 노트",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "회의에서 보여 준 슬라이드 · 차트는 녹취록에 남지 않는다. Snapshots 는 화면 공유에서 쓸 만한 장면을 저절로 노트에 붙여, 말한 것과 보여 준 것을 같이 남긴다. 'MCP 로 공유 슬라이드 스크린샷을 볼 수 있다'고 회사가 밝힌 것처럼, 이 이미지는 외부 에이전트에게도 가는 맥락이 된다.",
+        "metrics": [
+          {
+            "label": "아이디어에서 출시까지",
+            "value": "1 월 시제품 → 9 월 Mac 앱 데모 → 1 주 스프린트로 출시(2026 년)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "1 월 첫 데모",
+          "thought": "Nub 에 스크린샷 버튼을 달자 반응은 '멋진 데모'였다. 하지만 누르는 것을 기억해야 하면 회의에 집중하라는 Granola 의 약속과 어긋난다고 느꼈다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "7 월 사내 시험",
+          "thought": "이미지는 잘 저장됐는데 사람들이 켜져 있는지, 어디에 저장됐는지를 몰랐다. 기능의 절반은 저장이 아니라 보여 주기와 끄기였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "데스크톱 앱 지원을 고민할 때",
+          "thought": "브라우저 회의만으로는 부족하다. 앱 안을 들여다볼 방법이 없어 막혀 있다가, 화자 표시 쪽 작업이 그 길을 열었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "스냅샷",
+            "what": "화면 공유에서 자동으로 저장된 이미지 한 장, 회의 노트에 묶인다"
+          },
+          {
+            "name": "Nub",
+            "what": "회의 중 화면에 떠 있는 작은 Granola 창 — 상태 · 끄기 버튼이 있다"
+          }
+        ],
+        "invariants": [
+          "회의마다 끌 수 있어야 한다",
+          "저장된 이미지는 노트 안에서 보여야 한다(맨 아래 숨기지 않는다)"
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "회의 앱의 화면 공유를 감지(브라우저는 Chrome 확장, 데스크톱 앱은 Accessibility API)",
+            "why": "사용자 입력 없이 공유가 시작된 걸 알아야 해서"
+          },
+          {
+            "step": "공유 화면에서 쓸 만한 장면을 골라 저장",
+            "why": "모든 프레임을 남기면 노트가 이미지로 덮인다"
+          },
+          {
+            "step": "Nub 의 패널에 저장 중임과 미리보기, '이 회의에서 끄기'를 보여 줌",
+            "why": "사내 시험에서 켜져 있는지 모른다는 피드백이 나와서"
+          },
+          {
+            "step": "노트의 입력창 바로 위에 이미지 묶음으로 붙임",
+            "why": "맨 아래에 두었더니 찾지 못했다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "언제 찍나",
+            "chosen": "공유 화면을 감지해 저절로 찍는다",
+            "alternatives": [
+              "Nub 의 스크린샷 버튼(1 월)",
+              "평소 스크린샷을 감지해 붙일지 묻기(3 월)"
+            ],
+            "tradeoff": "감지 로직이 회의 앱마다 따로 필요하고, 사용자가 무엇이 찍히는지 덜 통제한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "question": "어디서 먼저 만드나",
+            "chosen": "이미 있던 Chrome 확장으로 Google Meet 부터",
+            "alternatives": [
+              "처음부터 데스크톱 앱까지"
+            ],
+            "tradeoff": "한동안 브라우저 회의에서만 동작했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "question": "데스크톱 회의 앱 안을 어떻게 보나",
+            "chosen": "화자 표시용으로 쓰던 macOS Accessibility API 를 재사용",
+            "alternatives": [
+              "스냅샷만을 위한 별도 감지"
+            ],
+            "tradeoff": "macOS 권한을 하나 더 받아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "question": "권한 요청을 어디서 받나",
+            "chosen": "온보딩 단계에 Accessibility 권한을 넣는다",
+            "alternatives": [
+              "기능을 처음 쓸 때 따로 요청"
+            ],
+            "tradeoff": "첫 설치 과정이 한 단계 길어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "question": "저장한 이미지를 어디에 보여 주나",
+            "chosen": "노트의 입력창 바로 위 이미지 묶음 + Nub 미리보기",
+            "alternatives": [
+              "노트 맨 아래에 붙이기"
+            ],
+            "tradeoff": "노트 본문 가까이 공간을 차지한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 끄게 하나",
+            "chosen": "회의마다 끄는 버튼을 Nub 패널에 둔다",
+            "alternatives": [
+              "설정 화면에서만 켜고 끄기"
+            ],
+            "tradeoff": "회의 중에 사용자가 한 번 더 판단할 거리가 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Chrome 확장",
+            "role": "브라우저 회의(Meet)의 공유 화면 감지 · 저장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "tech": "macOS Accessibility API",
+            "role": "Zoom · Teams 같은 데스크톱 회의 앱 상태 파악",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          },
+          {
+            "tech": "Nub(떠 있는 창)",
+            "role": "상태 · 미리보기 · 끄기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building Snapshots: from several Friday demos to a shipped feature",
+                "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+                "publisher": "Granola",
+                "date": "2026-10-06",
+                "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "botless-capture",
+          "via": "같은 권한 · 같은 회의 세션",
+          "contract": "받아쓰기가 켜진 회의에만 스냅샷이 붙는다",
+          "confidence": "inferred"
+        },
+        {
+          "to": "mcp-retrieval",
+          "via": "MCP 도구",
+          "contract": "외부 AI 도구가 공유 슬라이드 스크린샷을 볼 수 있다",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "공유 화면이 노트에 붙기까지",
+          "question": "사용자가 아무것도 안 누르면 무엇이 일어나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  SH[\"<b>화면 공유 시작</b>\"] --> DET{\"어디서 열린 회의?\"}\n  DET -->|\"브라우저\"| EXT[\"<b>Chrome 확장</b>\"]\n  DET -->|\"데스크톱 앱\"| AX[\"<b>Accessibility API</b>\"]\n  EXT --> PICK[\"<b>장면 골라 저장</b>\"]:::accent\n  AX --> PICK\n  PICK --> NUB[\"<b>Nub 패널</b><br/>• 미리보기<br/>• 이 회의에서 끄기\"]:::list\n  PICK --> NOTE[\"<b>노트 입력창 위</b>\"]"
+        },
+        {
+          "title": "스냅샷이 지나온 모양",
+          "question": "버튼에서 자동까지 무엇이 바뀌었나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 버튼: 1월 NubSnap\n  버튼 --> 감지: 3월 스크린샷 감지\n  감지 --> 확장: 7월 Meet 자동 저장\n  확장 --> 데스크톱: Accessibility 온보딩\n  데스크톱 --> 출시: <b>1주 스프린트</b>\n  출시 --> [*]"
+        },
+        {
+          "title": "사용자가 모를 때",
+          "question": "자동 저장이 오히려 혼란을 줄 때 무엇으로 막나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>이미지 자동 저장</b>\"] --> B{\"사용자가 알아챘나?\"}\n  B -->|\"아니오\"| C[\"<b>켜졌는지 모름</b><br/>• 팝업 놓침<br/>• 이미지 못 찾음\"]:::list\n  C --> D[\"<b>Nub 미리보기 · 입력창 위 배치</b>\"]:::accent\n  B -->|\"원치 않음\"| E[\"<b>이 회의에서 끄기</b>\"]\n  F[\"<b>권한 없음</b>\"] --> G[\"<b>브라우저 회의만 동작</b>\"]:::quiet\n  D -->|\"다시 확인\"| B"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building Snapshots: from several Friday demos to a shipped feature",
+          "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+          "publisher": "Granola",
+          "date": "2026-10-06",
+          "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+        },
+        {
+          "title": "Introducing Granola MCP",
+          "url": "https://www.granola.ai/blog/granola-mcp",
+          "publisher": "Granola",
+          "date": "2026-02-04",
+          "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+        }
+      ]
+    },
+    {
+      "key": "agentic-chat",
+      "name": "에이전트 챗 — 10 개를 깊게보다 100 개를 넓게 읽는다",
+      "short": "에이전트형 Chat",
+      "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "노트가 수천 개 쌓이면 '이 고객은 지금 어떤 상태인가' 같은 질문은 회의 하나가 아니라 몇 달 치 대화를 훑어야 답이 나온다. Granola Chat 은 내 노트 · 녹취록 · Team Space · 공유받은 노트를 가로질러 답하고, 그 답에 무엇을 봤는지를 붙인다. 앞서 본 Intercom 의 Fin 이 해결 한 건에 돈을 받는다면, Granola 는 이 검색이 30 일 넘은 기록까지 닿는 것에 좌석 요금을 받는다.",
+        "metrics": [
+          {
+            "label": "녹취록 대 노트 토큰",
+            "value": "녹취록이 노트의 약 10 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Granola thinks about designing agents",
+                "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+                "publisher": "Granola",
+                "date": "2026-05-06",
+                "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+              }
+            ]
+          },
+          {
+            "label": "사내 실사용 예",
+            "value": "70 명 넘는 회사에서 한 질문에 38 초 생각",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Granola thinks about designing agents",
+                "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+                "publisher": "Granola",
+                "date": "2026-05-06",
+                "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Chat 을 다시 만들 때",
+          "thought": "녹취록은 가장 생생하지만 지저분하고 10 배 비싸다. 직장의 질문은 한 대화를 완벽히 기억하는 것보다 여러 대화의 흐름을 보는 데서 풀린다고 판단했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "수십만 명에게 맞출 때",
+          "thought": "내 에이전트는 내가 단점을 메꿔 주지만 제품 에이전트는 그럴 수 없다. 그래서 품질을 지능이 아니라 실패 모양으로 보자 — 가장 피할 것은 '확신하며 틀린 답'이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Space",
+            "what": "Team Space 와 My Notes — 무엇을 누구에게 보일지 정하는 경계, 안에 폴더"
+          },
+          {
+            "name": "Recipe",
+            "what": "전문가가 쓴 저장 · 공유 가능한 프롬프트"
+          },
+          {
+            "name": "Coverage Notes",
+            "what": "답과 함께 붙는 '무엇을 얼마나 봤는가' 표시"
+          }
+        ],
+        "invariants": [
+          "답의 사실에는 인라인 인용이 붙는다",
+          "사용자가 볼 권한이 있는 노트만 검색 대상이다"
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "질문이 빠른 답인지 여러 노트를 훑는 깊은 질문인지 가른다",
+            "why": "모든 질문에 같은 깊이를 쓰면 비용 · 지연이 커져서"
+          },
+          {
+            "step": "넓게 검색해 후보 회의를 추린다",
+            "why": "전부 읽고 답하는 것은 비용 · 지연 · 안정성에서 확장되지 않는다"
+          },
+          {
+            "step": "주로 노트를 읽고, 필요할 때만 녹취록으로 내려간다",
+            "why": "녹취록은 10 배 토큰이라 깊이는 필요한 곳에만 쓴다"
+          },
+          {
+            "step": "검색 → 추리기 → 읽기를 반복",
+            "why": "사람이 정보를 찾듯 처음 본 결과가 모자라면 다시 넓힌다"
+          },
+          {
+            "step": "답에 인라인 인용과 Coverage Notes 를 붙인다",
+            "why": "덜 완벽하더라도 한계를 드러내는 답이 낫다고 봐서"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "깊이냐 폭이냐",
+            "chosen": "100 개 회의를 높은 수준(노트)으로",
+            "alternatives": [
+              "10 개 회의를 녹취록까지 자세히"
+            ],
+            "tradeoff": "한 회의의 세부 수치 · 발언은 놓칠 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Granola thinks about designing agents",
+                "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+                "publisher": "Granola",
+                "date": "2026-05-06",
+                "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+              }
+            ]
+          },
+          {
+            "question": "다 읽고 답할까, 찾아가며 읽을까",
+            "chosen": "검색 → 후보 → 읽기 → 반복",
+            "alternatives": [
+              "관련 노트를 전부 문맥에 넣고 한 번에 답"
+            ],
+            "tradeoff": "처음 검색이 빗나가면 필요한 회의를 못 볼 수 있고, 반복이 길면 답이 느려진다(사내 예 38 초).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Granola thinks about designing agents",
+                "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+                "publisher": "Granola",
+                "date": "2026-05-06",
+                "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+              }
+            ]
+          },
+          {
+            "question": "불확실성을 숨길까 보여 줄까",
+            "chosen": "Coverage Notes 로 무엇을 봤는지와 모자란 곳을 보여 준다",
+            "alternatives": [
+              "깔끔한 한 줄 답만 보여 주기"
+            ],
+            "tradeoff": "답이 덜 매끈해 보이고, 판단 일부가 사용자에게 넘어간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Granola thinks about designing agents",
+                "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+                "publisher": "Granola",
+                "date": "2026-05-06",
+                "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+              }
+            ]
+          },
+          {
+            "question": "근거를 어떻게 확인시키나",
+            "chosen": "인라인 인용으로 원 노트에 바로 들어가게",
+            "alternatives": [
+              "답 끝에 출처 목록만"
+            ],
+            "tradeoff": "인용을 달 수 없는 문장은 답에서 빠지거나 약해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Chat just got smarter",
+                "url": "https://www.granola.ai/blog/granola-chat-just-got-smarter",
+                "publisher": "Granola",
+                "date": "2026-04-21",
+                "summary": "Chat 을 에이전트형으로 다시 만들었다 — 내 노트 · 녹취록 · Team Space · 공유받은 노트 전체, 인라인 인용, 새 Recipes."
+              },
+              {
+                "title": "Granola 2.0: A second brain for your team",
+                "url": "https://www.granola.ai/blog/two-dot-zero",
+                "publisher": "Granola",
+                "date": "2025-05-14",
+                "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 모델로 답하나",
+            "chosen": "여러 제공사 모델(Claude · GPT · Gemini), 기본은 Auto, 유료는 직접 고르기",
+            "alternatives": [
+              "한 제공사 모델에 고정"
+            ],
+            "tradeoff": "모델마다 답 품질 · 비용이 달라 평가할 조합이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola 2.0: A second brain for your team",
+                "url": "https://www.granola.ai/blog/two-dot-zero",
+                "publisher": "Granola",
+                "date": "2025-05-14",
+                "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+              },
+              {
+                "title": "Granola raises $125M to put your company's context to work",
+                "url": "https://www.granola.ai/blog/series-c",
+                "publisher": "Granola",
+                "date": "2026-03-25",
+                "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+              },
+              {
+                "title": "Granola pricing",
+                "url": "https://www.granola.ai/pricing",
+                "publisher": "Granola",
+                "date": "",
+                "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+              }
+            ]
+          },
+          {
+            "question": "자주 쓰는 질문을 어떻게 다루나",
+            "chosen": "전문가가 쓴 Recipe 로 저장 · 공유",
+            "alternatives": [
+              "매번 사용자가 프롬프트 작성"
+            ],
+            "tradeoff": "Recipe 의 품질 관리를 회사가 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola Chat just got smarter",
+                "url": "https://www.granola.ai/blog/granola-chat-just-got-smarter",
+                "publisher": "Granola",
+                "date": "2026-04-21",
+                "summary": "Chat 을 에이전트형으로 다시 만들었다 — 내 노트 · 녹취록 · Team Space · 공유받은 노트 전체, 인라인 인용, 새 Recipes."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Claude · GPT · Gemini",
+            "role": "Chat 답변 · 추론, Auto 가 골라 준다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola raises $125M to put your company's context to work",
+                "url": "https://www.granola.ai/blog/series-c",
+                "publisher": "Granola",
+                "date": "2026-03-25",
+                "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+              },
+              {
+                "title": "Granola 2.0: A second brain for your team",
+                "url": "https://www.granola.ai/blog/two-dot-zero",
+                "publisher": "Granola",
+                "date": "2025-05-14",
+                "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+              }
+            ]
+          },
+          {
+            "tech": "Spaces · 폴더 권한",
+            "role": "검색 범위를 볼 권한이 있는 노트로 제한",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Granola raises $125M to put your company's context to work",
+                "url": "https://www.granola.ai/blog/series-c",
+                "publisher": "Granola",
+                "date": "2026-03-25",
+                "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+              }
+            ]
+          },
+          {
+            "tech": "BM25 검색(Turbopuffer)",
+            "role": "노트 키워드 검색 · 사람 검색 도구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "mcp-retrieval",
+          "via": "같은 검색 도구",
+          "contract": "앱 안 Chat 의 키워드 · 사람 검색을 MCP 로 옮겨 외부 에이전트도 쓰게 했다",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "botless-capture",
+          "via": "노트 · 녹취록",
+          "contract": "받아쓰기가 만든 노트를 1 차로, 녹취록을 2 차로 읽는다",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "질문 하나가 답이 되기까지",
+          "question": "Chat 은 어디까지 읽고 언제 멈추나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질문</b>\"] --> S[\"<b>넓게 검색</b>\"]\n  S --> SL[\"<b>후보 추리기</b>\"]\n  SL --> RD[\"<b>읽기</b><br/>• 노트 먼저<br/>• 필요하면 녹취록\"]:::list\n  RD -->|\"모자람\"| S\n  RD --> A[\"<b>답 + 인용</b><br/>• Coverage Notes\"]:::list\n  class A accent"
+        },
+        {
+          "title": "답이 될 수 있는 네 가지 모양",
+          "question": "좋은 답과 피할 답은 무엇으로 갈리나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 쓸모있고완전\n  [*] --> 쓸모있지만불완전\n  [*] --> 불완전함을밝힘\n  [*] --> 확신하며틀림\n  확신하며틀림 --> 불완전함을밝힘: <b>Coverage Notes</b>\n  쓸모있지만불완전 --> 쓸모있고완전: 사용자가 더 찾게 함"
+        },
+        {
+          "title": "검색이 빗나갈 때",
+          "question": "필요한 회의를 못 봤을 때 답은 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>후보 읽기 끝</b>\"] --> B{\"근거가 충분한가?\"}\n  B -->|\"예\"| C[\"<b>인용 붙여 답</b>\"]\n  B -->|\"아니오\"| D{\"더 찾을 여지?\"}\n  D -->|\"예\"| E[\"<b>다시 검색</b>\"]\n  E -->|\"반복\"| A\n  D -->|\"아니오\"| F[\"<b>모자란 곳을 밝힌 답</b>\"]:::accent\n  F --> G[\"<b>사용자 선택</b><br/>• 받아들이기<br/>• 더 시키기<br/>• 출처 직접 열기\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How Granola thinks about designing agents",
+          "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+          "publisher": "Granola",
+          "date": "2026-05-06",
+          "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+        },
+        {
+          "title": "Granola Chat just got smarter",
+          "url": "https://www.granola.ai/blog/granola-chat-just-got-smarter",
+          "publisher": "Granola",
+          "date": "2026-04-21",
+          "summary": "Chat 을 에이전트형으로 다시 만들었다 — 내 노트 · 녹취록 · Team Space · 공유받은 노트 전체, 인라인 인용, 새 Recipes."
+        },
+        {
+          "title": "Granola 2.0: A second brain for your team",
+          "url": "https://www.granola.ai/blog/two-dot-zero",
+          "publisher": "Granola",
+          "date": "2025-05-14",
+          "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+        },
+        {
+          "title": "Granola raises $125M to put your company's context to work",
+          "url": "https://www.granola.ai/blog/series-c",
+          "publisher": "Granola",
+          "date": "2026-03-25",
+          "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+        }
+      ]
+    },
+    {
+      "key": "mcp-retrieval",
+      "name": "MCP 검색 — 색인보다 어려운 것은 에이전트가 녹취록을 읽게 하는 일",
+      "short": "MCP 녹취록 검색",
+      "domain": "쌓인 회의를 꺼낸다 — 에이전트 챗과 MCP 검색",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사용자들은 녹취록을 손으로 복사해 Claude · ChatGPT 에 붙여 넣고 있었다. Granola MCP 는 그 일을 없애고 회의 맥락을 사용자가 이미 쓰는 AI 도구로 보낸다. Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록을 열어 주므로 MCP 의 품질이 곧 유료 전환의 이유가 된다.",
+        "metrics": [
+          {
+            "label": "평가 정답 사실 비율",
+            "value": "40% → 79%(69 문항, 같은 모델 · 데이터)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "label": "녹취록을 써야 하는 질문에서 녹취록 사용",
+            "value": "6% → 약 45% → 83%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "label": "한 시간 회의 녹취록",
+            "value": "6~8 만 자",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "색인을 만든 직후",
+          "thought": "바로 내보낼 수 있다고 낙관했지만 첫 평가에서 34% 의 에이전트가 녹취록 검색을 부르지도 않았다. 색인이 아니라 읽는 쪽을 고쳐야 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "녹취록 사용을 올린 뒤",
+          "thought": "어려운 문제는 나아졌는데 에이전트가 인용을 다듬어 쉬운 문제가 나빠졌다. 그래서 어려운 문제를 돌릴 때마다 쉬운 문제도 같이 돌려야 한다는 교훈을 얻었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "노트를 빼 봤을 때",
+          "thought": "녹취록만 주면 답이 더 나빴다. 누가 누구인지, 프로젝트 이름이 무엇을 가리키는지는 노트에만 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "녹취록 조각(chunk)",
+            "what": "회의가 끝나면 잘라 넣는 단위 — 참석자, 그 조각에서 말한 사람, 버전 문자열을 붙인다"
+          },
+          {
+            "name": "작업공간 namespace",
+            "what": "작업공간마다 하나의 BM25 색인"
+          },
+          {
+            "name": "MCP 연결",
+            "what": "OAuth 로 한 사용자로 붙는 연결 — 활성 작업공간의 노트만 돌려준다"
+          }
+        ],
+        "invariants": [
+          "MCP 연결 하나는 한 Granola 사용자로만 동작한다(API 키 없음)",
+          "Basic 연결은 최근 30 일 노트만, 녹취록은 유료만"
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "회의가 끝나면 녹취록을 조각으로 잘라 참석자 · 화자 · 버전을 붙여 작업공간 색인에 넣는다",
+            "why": "한 달 치 녹취록은 한 문맥 창에 안 들어간다"
+          },
+          {
+            "step": "에이전트가 search_meetings 로 회의를 찾는다(키워드 없으면 날짜순)",
+            "why": "날짜 필터 하나뿐이던 list_meetings 로는 에이전트가 6~7 개만 읽고 답했다"
+          },
+          {
+            "step": "도구 응답 · 서버 지시로 '노트는 색인이고 녹취록이 기록'임을 알린다",
+            "why": "색인이 있어도 에이전트가 부르지 않아서"
+          },
+          {
+            "step": "요약 질문은 노트로, 세부는 녹취록 검색으로",
+            "why": "늘 녹취록으로 보내면 요약 질문에서 놓치는 게 생겼다"
+          },
+          {
+            "step": "기본은 의역, 직접 인용은 요청받았을 때만",
+            "why": "에이전트가 인용을 다듬어 근거 없는 따옴표가 40% 까지 났다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "녹취록을 어떻게 건네나",
+            "chosen": "작업공간별 BM25 색인에서 조각을 검색",
+            "alternatives": [
+              "회의 하나씩 전체 녹취록을 문맥에 넣기(이전 방식)"
+            ],
+            "tradeoff": "조각만 보니 앞뒤 맥락이 잘린다 — 그래서 노트를 먼저 읽게 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "어떤 검색을 쓰나",
+            "chosen": "Turbopuffer 위 BM25 키워드 검색",
+            "alternatives": [
+              "벡터 검색은 공개 글에 언급 없음"
+            ],
+            "tradeoff": "말을 바꿔 묻는 질문에는 약할 수 있다(추정).",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "에이전트가 안 읽을 때 무엇을 고치나",
+            "chosen": "색인 대신 도구 설명 · 서버 지시를 고친다",
+            "alternatives": [
+              "색인 품질을 계속 올리기"
+            ],
+            "tradeoff": "MCP 는 클라이언트 쪽 동작을 통제할 수 없어 문구 실험에 기대야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "인용을 어떻게 다루나",
+            "chosen": "기본은 의역, 직접 인용은 요청 때만",
+            "alternatives": [
+              "녹취록 원문 인용을 권장"
+            ],
+            "tradeoff": "녹취록 쪽 이득을 일부 내줬다(정답 사실 약 50% → 41%).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "요약 질문도 녹취록으로 보낼까",
+            "chosen": "요약은 노트로, 세부만 녹취록",
+            "alternatives": [
+              "언제나 녹취록 먼저"
+            ],
+            "tradeoff": "질문이 요약인지 세부인지 에이전트가 가려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "품질을 무엇으로 재나",
+            "chosen": "검색됐나 · 답에 남았나 · 정확한가 셋을 따로, n=10 반복",
+            "alternatives": [
+              "최종 답 정확도 하나로"
+            ],
+            "tradeoff": "평가 하나에 판정 장치(결정적 검사 · ROUGE-L · LLM 심판)가 셋 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "question": "문구 실험을 누가 돌리나",
+            "chosen": "실험 장부를 준 에이전트가 밤새 변형 20 개를 돌림(88 배치 · 데이터셋 5 · 모델 4 · 클라이언트 2)",
+            "alternatives": [
+              "사람이 하나씩 바꿔 보기"
+            ],
+            "tradeoff": "평가 장치가 틀리면 에이전트가 틀린 방향으로 언덕을 오른다 — 그래서 심판을 믿지 않는 결정적 검사를 같이 뒀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "MCP(Streamable HTTP + OAuth 2.0)",
+            "role": "Claude · ChatGPT · Cursor 등에 회의 맥락 제공",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Granola MCP",
+                "url": "https://www.granola.ai/blog/granola-mcp",
+                "publisher": "Granola",
+                "date": "2026-02-04",
+                "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+              }
+            ]
+          },
+          {
+            "tech": "Turbopuffer BM25",
+            "role": "작업공간별 노트 · 녹취록 조각 색인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          },
+          {
+            "tech": "ROUGE-L · LLM 심판 · 문자열 일치 검사",
+            "role": "평가 하네스의 세 판정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we help your agent find what it's looking for",
+                "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+                "publisher": "Granola",
+                "date": "2026-11-12",
+                "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "agentic-chat",
+          "via": "검색 도구",
+          "contract": "앱 Chat 에 먼저 있던 검색 도구를 MCP 로 옮겼고, MCP 평가가 Chat 과 같은 검색을 잰다",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "snapshots",
+          "via": "MCP 도구",
+          "contract": "공유 슬라이드 스크린샷도 MCP 로 읽힌다",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "외부 에이전트가 녹취록에 닿기까지",
+          "question": "Claude 가 '지난달 고객이 가격에 대해 한 말'을 어떻게 찾나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  AG[\"<b>외부 에이전트</b><br/>• Claude · ChatGPT · Cursor\"]:::list --> MCP[\"<b>Granola MCP</b><br/>• OAuth 한 사용자\"]:::list\n  MCP --> SM[\"<b>search_meetings</b>\"]\n  SM --> NOTE[\"<b>노트 읽기</b>\"]\n  NOTE -->|\"세부가 필요\"| TS[\"<b>녹취록 조각 검색</b><br/>• BM25\"]:::list\n  TS --> ANS[\"<b>의역한 답</b>\"]:::accent\n  NOTE -->|\"요약이면\"| ANS"
+        },
+        {
+          "title": "평가가 가른 세 단계",
+          "question": "사실 하나가 어디서 빠졌는지 어떻게 아나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 검색됨: 도구 응답에 들어옴\n  [*] --> 검색실패: 검색을 고친다\n  검색됨 --> 답에남음: ROUGE-L\n  검색됨 --> 버려짐: 모델 · 결과 표시를 고친다\n  답에남음 --> 정확: <b>LLM 심판 + 결정적 검사</b>\n  답에남음 --> 틀림: 문맥 과다 · 경로 오류"
+        },
+        {
+          "title": "에이전트가 녹취록을 안 읽을 때",
+          "question": "색인이 있어도 확신에 찬 틀린 답이 나오면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>노트만 읽음</b>\"] --> B[\"<b>확신하며 틀린 답</b><br/>• 34% 는 녹취록 검색 안 함\"]:::list\n  B --> C[\"<b>도구 설명 · 서버 지시 수정</b>\"]:::accent\n  C --> D[\"<b>녹취록 사용 83%</b>\"]\n  D --> E{\"인용을 다듬었나?\"}\n  E -->|\"예\"| F[\"<b>근거 없는 따옴표 → 실패</b>\"]\n  F --> G[\"<b>기본은 의역</b>\"]\n  G -->|\"쉬운 문제도 다시\"| H[\"<b>노트 문제 72% 회복</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we help your agent find what it's looking for",
+          "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+          "publisher": "Granola",
+          "date": "2026-11-12",
+          "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+        },
+        {
+          "title": "Introducing Granola MCP",
+          "url": "https://www.granola.ai/blog/granola-mcp",
+          "publisher": "Granola",
+          "date": "2026-02-04",
+          "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+        },
+        {
+          "title": "How Granola thinks about designing agents",
+          "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+          "publisher": "Granola",
+          "date": "2026-05-06",
+          "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "요금제 페이지 본문에는 숫자가 안 보여서 같은 페이지의 메타 설명(Basic 무료 · Business $14 · Enterprise $35 부터)으로 가격을 읽었다. Enterprise $35 가 사용자당 월 단가인지는 확인하지 못했다.",
+    "받아쓰기 제공사를 어떻게 나눠 쓰는지, 노트 작성에 지금 어느 모델을 쓰는지는 공개하지 않았다.",
+    "비 Enterprise 요금제의 익명화 데이터로 무엇을 학습하는지는 공개 자료에 없다.",
+    "매출 · 유료 사용자 수는 공개하지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Granola pricing",
+      "url": "https://www.granola.ai/pricing",
+      "publisher": "Granola",
+      "date": "",
+      "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+    },
+    {
+      "title": "Granola Security",
+      "url": "https://www.granola.ai/security",
+      "publisher": "Granola",
+      "date": "",
+      "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+    },
+    {
+      "title": "Why Granola doesn't use a bot",
+      "url": "https://www.granola.ai/blog/why-granola-doesnt-use-a-bot",
+      "publisher": "Granola",
+      "date": "2026-06-01",
+      "summary": "회의 봇 대신 컴퓨터의 시스템 오디오와 마이크로 받아쓴다. 오디오는 녹음 · 보관하지 않는다. 대가로 다른 참석자에게 안 보이므로 자동 채팅 메시지 · 영상 워터마크 · 시작할 때 동의 안내를 만들었다."
+    },
+    {
+      "title": "Introducing Granola: the AI-powered notepad for meetings",
+      "url": "https://www.granola.ai/blog/announcement",
+      "publisher": "Granola",
+      "date": "2024-05-22",
+      "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+    },
+    {
+      "title": "Granola 2.0: A second brain for your team",
+      "url": "https://www.granola.ai/blog/two-dot-zero",
+      "publisher": "Granola",
+      "date": "2025-05-14",
+      "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+    },
+    {
+      "title": "How Granola thinks about designing agents",
+      "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+      "publisher": "Granola",
+      "date": "2026-05-06",
+      "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+    },
+    {
+      "title": "Granola Chat just got smarter",
+      "url": "https://www.granola.ai/blog/granola-chat-just-got-smarter",
+      "publisher": "Granola",
+      "date": "2026-04-21",
+      "summary": "Chat 을 에이전트형으로 다시 만들었다 — 내 노트 · 녹취록 · Team Space · 공유받은 노트 전체, 인라인 인용, 새 Recipes."
+    },
+    {
+      "title": "Introducing Granola MCP",
+      "url": "https://www.granola.ai/blog/granola-mcp",
+      "publisher": "Granola",
+      "date": "2026-02-04",
+      "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+    },
+    {
+      "title": "How we help your agent find what it's looking for",
+      "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+      "publisher": "Granola",
+      "date": "2026-11-12",
+      "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+    },
+    {
+      "title": "Building Snapshots: from several Friday demos to a shipped feature",
+      "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+      "publisher": "Granola",
+      "date": "2026-10-06",
+      "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+    },
+    {
+      "title": "Granola raises $125M to put your company's context to work",
+      "url": "https://www.granola.ai/blog/series-c",
+      "publisher": "Granola",
+      "date": "2026-03-25",
+      "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+    },
+    {
+      "title": "New: Briefs prepare you for your next meeting as you join",
+      "url": "https://www.granola.ai/blog/briefs-prepare-you-for-your-next-meeting-as-you-join",
+      "publisher": "Granola",
+      "date": "2026-05-20",
+      "summary": "밤사이 다음 날 회의를 준비 — 참석자 확인, 지난 노트, (선택) Gmail, 필요하면 웹 검색. 2~3 줄 요약, 모든 사실에 인용."
+    },
+    {
+      "title": "How to evolve a product",
+      "url": "https://www.granola.ai/blog/how-to-evolve-a-product",
+      "publisher": "Granola",
+      "date": "2024-06-25",
+      "summary": "초기에는 반복 코드 · 한 덩어리 · 테스트 없이 변형하기 쉽게 만들고, 대상 사용자에게 손으로 보내 고르고, 출시 · 문서를 피해 버리기 쉽게 했다."
+    },
+    {
+      "title": "Start with a dot-plot",
+      "url": "https://www.granola.ai/blog/dot-plot",
+      "publisher": "Granola",
+      "date": "2025-05-10",
+      "summary": "가입 순 사용자 × 날마다 회의 수 점 그림이 퍼널 · DAU 분석을 대신한다. 출시 전 1 년 동안 벽에 건 유일한 대시보드."
+    },
+    {
+      "title": "Granola — AI notepad for meetings",
+      "url": "https://www.granola.ai",
+      "publisher": "Granola",
+      "date": "",
+      "summary": "회의에 봇이 들어가지 않고 백그라운드로 받아쓴다. Zoom · Meet · Teams · 대면 회의 모두 지원, MCP 커넥터로 AI 도구에 노트를 연결."
+    }
+  ],
+  "ai_build": {
+    "summary": "받아쓰기는 Deepgram · AssemblyAI 같은 제공사, 노트 · Chat 은 OpenAI · Anthropic · Google 모델을 빌려 쓴다 — 모델은 외부, 검색 색인 · 에이전트 도구 · 평가는 자체.",
+    "agent": {
+      "type": "회의 기록 검색 에이전트(Granola Chat) + 외부 에이전트용 MCP 서버",
+      "loop": "질문 → 넓게 검색 → 후보 추리기 → 노트 읽기 → 필요하면 녹취록 조각 검색 → 반복 → 인용 · Coverage Notes 붙인 답",
+      "harness": "자체(Chat). 외부에는 MCP 서버로 도구만 내주고, 에이전트 루프는 Claude · ChatGPT · Cursor 쪽이 돈다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How Granola thinks about designing agents",
+          "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+          "publisher": "Granola",
+          "date": "2026-05-06",
+          "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+        },
+        {
+          "title": "How we help your agent find what it's looking for",
+          "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+          "publisher": "Granola",
+          "date": "2026-11-12",
+          "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+        },
+        {
+          "title": "Introducing Granola MCP",
+          "url": "https://www.granola.ai/blog/granola-mcp",
+          "publisher": "Granola",
+          "date": "2026-02-04",
+          "summary": "Claude · ChatGPT · Cursor 에 붙는 자체 MCP 커넥터(mcp.granola.ai, Streamable HTTP + OAuth, API 키 없음). Basic 은 최근 30 일 노트만, 유료는 전체 기록과 녹취록."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "받아쓰기 모델(Deepgram · AssemblyAI 등)",
+        "role": "실시간 · 사후 받아쓰기",
+        "origin": "외부 받아쓰기 제공사",
+        "kind": "external",
+        "provider": "Deepgram · AssemblyAI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Granola Security",
+            "url": "https://www.granola.ai/security",
+            "publisher": "Granola",
+            "date": "",
+            "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+          }
+        ]
+      },
+      {
+        "name": "GPT-4o",
+        "role": "출시 때 노트 작성 · 질문 답변",
+        "origin": "OpenAI API",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Granola: the AI-powered notepad for meetings",
+            "url": "https://www.granola.ai/blog/announcement",
+            "publisher": "Granola",
+            "date": "2024-05-22",
+            "summary": "내가 쓴 메모와 들은 내용을 합쳐 노트를 쓴다. 내가 쓴 글은 검정, AI 가 쓴 글은 회색, Zoom In 으로 근거 인용을 본다. GPT-4o 를 내장."
+          }
+        ]
+      },
+      {
+        "name": "최신 Claude · GPT · Gemini(Auto 또는 직접 선택)",
+        "role": "Chat 답변 · 추론, Spaces 의 팀 Chat",
+        "origin": "여러 제공사 API",
+        "kind": "external",
+        "provider": "Anthropic · OpenAI · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Granola raises $125M to put your company's context to work",
+            "url": "https://www.granola.ai/blog/series-c",
+            "publisher": "Granola",
+            "date": "2026-03-25",
+            "summary": "시리즈 C 1.25 억 달러(기업가치 15 억 달러). Spaces, 개인 · 기업 API, MCP 갱신. Chat 은 최신 Claude · GPT · Gemini 모델."
+          },
+          {
+            "title": "Granola 2.0: A second brain for your team",
+            "url": "https://www.granola.ai/blog/two-dot-zero",
+            "publisher": "Granola",
+            "date": "2025-05-14",
+            "summary": "팀 공유 폴더와 폴더 Chat(인라인 인용), OpenAI · Anthropic · Google 추론 모델 선택(Auto 기본). 매일 수백만 분의 대화를 받아쓴다."
+          }
+        ]
+      },
+      {
+        "name": "익명화 데이터로 학습하는 모델(이름 비공개)",
+        "role": "공개 안 됨 — 비 Enterprise 요금제 데이터로 '제품 개선' 학습",
+        "origin": "회사가 대상을 밝히지 않음",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Granola Security",
+            "url": "https://www.granola.ai/security",
+            "publisher": "Granola",
+            "date": "",
+            "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "받아쓰기 · LLM 은 API 로 빌리고, 회의 소리를 봇 없이 받는 앱부터 만든다",
+      "노트를 1 차 색인으로, 녹취록 조각을 2 차 색인으로 둔다",
+      "에이전트 도구 설명을 코드처럼 평가로 고친다(검색 · 보존 · 정확 분리)",
+      "답에 무엇을 봤는지 붙여 '확신하며 틀린 답'을 막는다"
+    ],
+    "process": {
+      "summary": "금요일 데모로 아이디어를 꺼내 보고 → 사내에서 자기 회의로 먼저 쓰고 → 평가로 언덕을 오르고 → 베타 피드백을 모아 짧은 스프린트로 내보낸 뒤 → 점 그림으로 쓰임새를 본다.",
+      "kind": "앱 회사(모델은 외부)",
+      "steps": [
+        {
+          "name": "금요일 데모",
+          "what": "엔지니어가 아니어도 누구나 매주 금요일 만든 것을 보여 준다. 스냅샷처럼 반쯤 접어 둔 아이디어가 여러 금요일을 거쳐 돌아온다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Snapshots: from several Friday demos to a shipped feature",
+              "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+              "publisher": "Granola",
+              "date": "2026-10-06",
+              "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+            }
+          ]
+        },
+        {
+          "name": "사내에서 먼저 쓰기",
+          "what": "회사가 거의 모든 회의를 사내에 공유해 두어서, 새 기능을 자기 회의 데이터로 먼저 쓰고 시험 문항도 거기서 만든다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we help your agent find what it's looking for",
+              "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+              "publisher": "Granola",
+              "date": "2026-11-12",
+              "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+            },
+            {
+              "title": "Building Snapshots: from several Friday demos to a shipped feature",
+              "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+              "publisher": "Granola",
+              "date": "2026-10-06",
+              "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+            }
+          ]
+        },
+        {
+          "name": "평가로 언덕 오르기",
+          "what": "검색됐나 · 답에 남았나 · 정확한가를 따로 재고 LLM 의 무작위성 때문에 10 번씩 돌린다. 밤새 에이전트에게 문구 변형을 돌리게 하기도 한다.",
+          "gate": "어려운 문제를 돌릴 때 쉬운 문제도 함께 통과해야 하고, 근거 없는 따옴표 하나면 그 문항은 실패",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we help your agent find what it's looking for",
+              "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+              "publisher": "Granola",
+              "date": "2026-11-12",
+              "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+            }
+          ]
+        },
+        {
+          "name": "베타 후 짧은 스프린트",
+          "what": "소수 베타 사용자의 피드백을 모은 뒤 디자이너 · 디자인 엔지니어가 함께 1 주 스프린트로 다듬어 내보낸다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building Snapshots: from several Friday demos to a shipped feature",
+              "url": "https://www.granola.ai/blog/some-ideas-take-a-few-fridays",
+              "publisher": "Granola",
+              "date": "2026-10-06",
+              "summary": "1 월 Nub 의 스크린샷 버튼 → 3 월 스크린샷 감지 → 7 월 Chrome 확장으로 Meet 화면 자동 저장 → 화자 표시용 macOS 손쉬운 사용(Accessibility) 권한을 온보딩에 넣으며 데스크톱 앱까지 → 1 주 스프린트로 출시."
+            }
+          ]
+        },
+        {
+          "name": "점 그림으로 쓰임새 보기",
+          "what": "퍼널 · DAU 대신 사용자별 날마다의 회의 수를 점으로 찍은 표를 큰 화면에 띄워 놓고, 새 프로젝트마다 점 그림을 따로 만든다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Start with a dot-plot",
+              "url": "https://www.granola.ai/blog/dot-plot",
+              "publisher": "Granola",
+              "date": "2025-05-10",
+              "summary": "가입 순 사용자 × 날마다 회의 수 점 그림이 퍼널 · DAU 분석을 대신한다. 출시 전 1 년 동안 벽에 건 유일한 대시보드."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 아이디어 · 평가 기준 · 마지막 다듬기를 맡고, 문구 실험 같은 반복은 에이전트에게 밤새 맡기기도 한다. 초기에는 반복 코드 · 테스트 없이 빨리 바꾸는 쪽을 택했다(2024 년 글).",
+      "cadence": "매주 금요일 데모, 출시 직전 1 주 스프린트"
+    },
+    "money": {
+      "unit": "작업공간의 활성 사용자 좌석(월)",
+      "price": [
+        {
+          "text": "Basic 무료(30 일 기록) · Business 사용자당 월 $14 · Enterprise $35 부터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Granola pricing",
+              "url": "https://www.granola.ai/pricing",
+              "publisher": "Granola",
+              "date": "",
+              "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "받아쓰기 — 외부 제공사 사용료(단가 비공개), 회의 시간에 비례할 것으로 추정",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Granola Security",
+              "url": "https://www.granola.ai/security",
+              "publisher": "Granola",
+              "date": "",
+              "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+            }
+          ]
+        },
+        {
+          "text": "노트 작성 · Chat — LLM 토큰. 녹취록은 노트의 약 10 배 토큰이라 Chat 은 노트를 먼저 읽는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Granola thinks about designing agents",
+              "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+              "publisher": "Granola",
+              "date": "2026-05-06",
+              "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+            }
+          ]
+        },
+        {
+          "text": "저장 — 미국 AWS VPC, 오디오는 저장하지 않아 녹취록 · 노트만 남는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Granola Security",
+              "url": "https://www.granola.ai/security",
+              "publisher": "Granola",
+              "date": "",
+              "summary": "받아쓰기 제공사(Deepgram · AssemblyAI 등)와 AI 제공사(OpenAI · Anthropic 등)를 쓴다. 데스크톱은 실시간 받아쓰기 후 오디오를 저장하지 않고, 모바일은 잠시 캐시했다가 회의 뒤 받아쓴다. 비 Enterprise 요금제는 익명화 데이터로 학습(끌 수 있음), 노트는 미국 AWS VPC."
+            }
+          ]
+        }
+      ],
+      "margin": "좌석 정액이라 회의를 많이 하는 사용자일수록 받아쓰기 · 토큰 원가가 늘고 받는 돈은 같다. 그래서 오디오를 안 남기고, Chat 이 비싼 녹취록 대신 노트를 먼저 읽게 하는 설계가 원가를 누르는 쪽으로 작동하는 것으로 보인다(추정).",
+      "calc": [
+        {
+          "text": "Business 한 좌석은 연 $168($14 × 12). 스타트업 · 학생에게 주는 12 개월 무료는 좌석당 $168 어치다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Granola pricing",
+              "url": "https://www.granola.ai/pricing",
+              "publisher": "Granola",
+              "date": "",
+              "summary": "Basic 무료(기록 30 일), Business 사용자당 월 $14(무제한 기록 · 통합), Enterprise $35 부터(SSO · 관리자 통제). 작업공간 단위 과금, 활성 멤버가 좌석, 스타트업 · 학생은 Business 12 개월 무료."
+            }
+          ]
+        },
+        {
+          "text": "한 시간 녹취록이 6~8 만 자이고 녹취록이 노트의 약 10 배 토큰이라면, 노트를 먼저 읽는 Chat 은 같은 예산으로 회의를 약 10 배 더 훑는다(10 개 대신 100 개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How we help your agent find what it's looking for",
+              "url": "https://www.granola.ai/blog/how-we-help-your-agent-find-what-its-looking-for",
+              "publisher": "Granola",
+              "date": "2026-11-12",
+              "summary": "작업공간마다 Turbopuffer BM25 색인에 녹취록 조각을 넣었지만 34% 의 에이전트가 녹취록 검색을 아예 안 불렀다. 도구 설명 · 서버 지시를 고쳐 녹취록 사용 6%→83%, 인용 변형 문제는 '기본은 의역'으로. 평가 정답 사실 비율 40%→79%."
+            },
+            {
+              "title": "How Granola thinks about designing agents",
+              "url": "https://www.granola.ai/blog/how-granola-thinks-about-designing-agents",
+              "publisher": "Granola",
+              "date": "2026-05-06",
+              "summary": "녹취록은 노트의 약 10 배 토큰 — 10 개 회의를 자세히 대신 100 개를 넓게 읽기로. 검색 → 후보 → 읽기 → 반복, '확신하며 틀린 답'을 피하려 Coverage Notes 로 무엇을 봤는지 보여 준다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "무료는 쓰는 양을 막지 말고 기록 기간(30 일)을 막아 쌓인 노트가 유료 전환을 끌게 한다",
+        "좌석 정액이면 원가가 큰 녹취록 처리를 필요할 때만 하도록 설계한다",
+        "외부 에이전트 연결(MCP)은 무료에도 열되, 녹취록 · 전체 기록은 유료로 둔다"
+      ]
+    }
+  }
+}

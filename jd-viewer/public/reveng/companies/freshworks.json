@@ -5,7 +5,7 @@
   "country": "IN",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "freshworks.com/explore-cx · /explore-it",
   "one_liner": "한 덩어리 Rails 앱 위에 여러 고객을 얹고 그 폭발 반경을 계속 잘라 온 인도 SaaS",
   "business_model": "업무용 소프트웨어를 구독으로 판다. 사업이 둘로 갈린다 — 고객 응대 쪽(Freshdesk·Freshchat)과 사내 업무 쪽(Freshservice 중심의 ITSM). 2026년 2분기 총매출 2억 3,740만 달러(+16%)로 그해 첫 GAAP 흑자를 냈고, 순 달러 유지율은 106%다. **성장의 무게가 사내 업무 쪽에 있다** — 전체가 16% 느는 동안 그쪽 ARR 이 24% 늘었다. 회사는 AI 를 판매의 축으로 적는다(신규 엔터프라이즈 거래의 71% 이상에 코파일럿이 붙는다).\n\n**그런데 기술 블로그는 그 이야기를 안 한다**(재구성). 읽을 수 있는 엔지니어링 글은 Rails@Scale 이라는 시리즈에 몰려 있고, 회사는 그 취지를 제품을 키우며 쓴 기법들을 이야기한다고 적는다. 그래서 이 문서의 도메인은 파는 것이 아니라 **한 덩어리 Rails 앱 위에 여러 고객을 얹은 값**을 따라간다.\n\n도메인 셋을 제품(CX·EX)으로 자르지 않고 **그 한 덩어리가 어디서 터지느냐**로 잘랐다. 한 고객이 전체를 막는 자리, 백그라운드 잡이 자원을 고르게 못 쓰는 자리, 그리고 그 덩어리를 멈추지 않고 올리는 자리다(재구성).",
@@ -133,7 +133,38 @@
       ],
       "features": [
         "split-then-cut"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "HAProxy 앞단에 호스트 · 경로 규칙으로 백엔드 풀 두 개(일반 · 격리) 만들기",
+          "말썽 고객 도메인을 설정 한 줄로 격리 풀로 보내기",
+          "느린 경로(리포트 등)를 별도 풀로",
+          "앱에 서킷 브레이커(Semian · resilience4j)를 DB · Redis 호출에 드라이런으로 먼저",
+          "MySQL 긴 쿼리 자동 중단(max_execution_time)"
+        ],
+        "needs": [
+          "HAProxy",
+          "Ruby on Rails",
+          "Semian",
+          "MySQL",
+          "Envoy(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "티맥스티베로가 멀티테넌시 이중 전략을 냈고(디지털데일리), 두올테크가 ECS 기반 SaaS로 전환했다(AWS 블로그). 말썽 고객을 격리 풀로 보내고 서킷 브레이커를 거는 앱 계층 격리의 국내 공개 사례는 못 봤다.",
+          "examples": [
+            "티맥스티베로",
+            "두올테크"
+          ]
+        },
+        "decide": [
+          "격리 기준(에러율 · 지연)",
+          "서킷 브레이커 임계치",
+          "중단할 쿼리 시간 한도"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "큐 이백 개를 기계에 어떻게 얹는가",
@@ -172,7 +203,34 @@
       ],
       "features": [
         "rename-before-push"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "큐별 RPM · 평균 실행시간 · SLA 를 모아 표로",
+          "규칙으로 큐 → 버킷 매핑 만들기",
+          "Sidekiq 클라이언트 미들웨어에서 푸시 직전 큐 이름 바꾸기",
+          "매핑을 Redis 에 두고 프로세스마다 5분 캐시",
+          "버킷마다 워커 그룹 · 인스턴스 크기 따로"
+        ],
+        "needs": [
+          "Ruby",
+          "Sidekiq",
+          "Redis",
+          "Prometheus/Grafana"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "'Sidekiq 국내', '비동기 작업 큐 운영', '메시지 큐 운영 국내 기업'으로 찾았다. 큐 수백 개를 지표로 버킷에 묶어 워커를 나눈 국내 공개 사례는 나오지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "버킷 수와 경계",
+          "매핑 변경 시 이미 쌓인 잡 처리",
+          "캐시 만료 시간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "한 코드베이스가 두 판을 동시에 안다",
@@ -256,7 +314,35 @@
       ],
       "features": [
         "know-both-versions"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "bootboot 으로 Gemfile_next.lock 두 벌",
+          "CI 에서 PR 마다 두 버전 테스트",
+          "폐기 경고를 테스트에서 raise",
+          "캐시 키에 버전 넣기 · 직렬화는 평범한 객체로",
+          "블루그린으로 일부 트래픽부터 전환"
+        ],
+        "needs": [
+          "Ruby on Rails",
+          "bootboot",
+          "deprecation_toolkit",
+          "CI(GitHub Actions)",
+          "Memcached"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'레일즈 버전 업그레이드 국내 사례', '루비 온 레일즈 국내 기업', '레일즈 국내 스타트업'으로 찾았다. 일반 소개 글(요즘IT·브런치)만 나왔고, 듀얼 부트로 두 판을 동시에 시험한 국내 업그레이드 사례는 없었다.",
+          "examples": []
+        },
+        "decide": [
+          "테스트 분할 그룹 수",
+          "전환 비율 단계",
+          "되돌림 기준"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -314,6 +400,20 @@
       "publisher": "Freshworks Engineering",
       "date": "2022-07-14",
       "summary": "Freshdesk Contact Center 의 Rails 를 4.2.0 에서 5.2.6 으로 올린 기록이다. 올리는 이유를 넷 적는다 — 보안 패치, 젬 호환, 새 기능, 그리고 미루면 더 어려워진다(The older your version of Rails is, the harder it is to upgrade).\n\n핵심은 이중 부팅이다 — bootboot 젬으로 한 코드베이스가 두 버전에서 다 돌게 하고 환경변수 DEPENDENCIES_NEXT 를 스위치로 쓴다. 잠금 파일도 Gemfile.lock(4.2)과 Gemfile_next.lock(5.2) 로 갈랐다. 목적이 분명하다 — 제품 팀의 개발이 업그레이드와 나란히 계속 돌아가게 하는 것이다.\n\n테스트를 먼저 고쳤다 — 한 번 도는 데 1시간 45분이라 This high wait time was a severe bottleneck 였다. 테스트 파일을 K개 그룹으로 나눠 그룹마다 별도 도커 컨테이너와 전용 데이터베이스를 줘 20분 미만으로 줄였다. 커버리지는 약 90% 이고 PR 마다 두 버전에서 모두 유닛 테스트를 돌렸다.\n\n폐기 경고는 테스트를 깨뜨려 잡았다 — deprecation_toolkit 으로 5.0·5.1·5.2 의 폐기를 모으고 테스트 환경의 ActiveSupport::Deprecation::Behavior 를 raise 로 두었다. 유닛 테스트가 못 덮는 것은 프로덕션에서 deprecation.rails 알림으로 찾았다.\n\n데이터는 양방향으로 읽혀야 했다 — 직렬화 컬럼·쿠키·캐시의 기존 데이터를 새 버전이 읽어야 하고 새 버전이 만든 것도 옛 버전이 읽을 수 있어야 한다. Rails 객체를 그대로 저장한 것은 평범한 루비 객체로 바꾸고, 캐시는 버전별 Memcache 키로 갈랐다.\n\n넘기는 것은 블루그린이다 — 두 버전의 인스턴스 그룹을 함께 띄우고 트래픽을 점진 전환하며 로그에 버전 태그를 달았다. 실패하면 안정적으로 돌던 이전 색으로 되돌릴 준비를 해 뒀다.\n\n그래도 셋이 터졌다 — 분석 기능이 DateTime 정밀도 차이로 깨져 컬럼을 고쳤고, Kernel 의 capture 제거로 예상 못 한 오류가 났으며, Rails 5.2 의 CSRF 토큰 HMAC 생성 방식이 4.2 와 하위 호환이 안 돼 몽키패치를 넣어야 했다. 회사가 교훈을 한 줄로 적는다: You never know if something might break even if you have 100% code coverage. So have a battle-tested fallback to mitigate failures.\n\n끝나고 치웠다 — 이중 부팅의 if/else, 하위 호환 몽키패치, 버전별 캐시 키, Gemfile_next.lock 을 전부 지우고 new_framework_defaults 를 살펴 config.load_defaults 를 올렸다.\n\n버린 대안은 하나도 안 적는다. 그리고 트래픽 규모·오류율·성능 비교·투입 인원·달력 기준 기간·고친 폐기 건수가 전부 없다."
+    },
+    {
+      "title": "Freddy AI — Freshworks AI capabilities",
+      "url": "https://www.freshworks.com/freddy-ai/",
+      "publisher": "Freshworks",
+      "date": "",
+      "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+    },
+    {
+      "title": "Freshdesk Omni — Pricing",
+      "url": "https://www.freshworks.com/freshdesk/omni/pricing/",
+      "publisher": "Freshworks",
+      "date": "",
+      "summary": "Freshdesk Omni 요금(연간 결제, 상담원당 월): Growth 29달러, Pro 79달러, Enterprise 119달러. 모든 요금제에 Freddy AI Agent 세션 첫 500건이 들어 있고 추가 세션은 100건당 49달러, MCP 행동은 1,000건당 15달러, 연결 앱 작업은 5,000건당 80달러. Pro 에는 Freddy AI Copilot 을 상담원당 월 29달러에 붙인다."
     }
   ],
   "features": [
@@ -1843,5 +1943,242 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "큐 이백 개를 성격별 버킷으로 다시 묶는다 (Sidekiq 미들웨어)",
+    "what": "200개 넘는 백그라운드 큐가 기계에 무작위로 흩어져 어떤 층은 10% 미만, 어떤 층은 60~70% 를 썼다. 큐를 RPM · 실행시간 · SLA 로 재서 10개 버킷으로 묶고, 개발자 코드는 그대로 둔 채 미들웨어가 큐 이름을 갈아 끼운다. 구독 매출의 원가인 인프라 비용에 바로 닿는다.",
+    "domain": "큐 이백 개를 기계에 어떻게 얹는가",
+    "proof": [
+      {
+        "text": "버킷 재분류 뒤 **인프라 20% 감소**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Sidekiq queue management using custom middleware",
+            "url": "https://www.freshworks.com/explore-it/sidekiq-queue-management-using-custom-middleware/",
+            "publisher": "Freshworks Engineering (Rails@Scale)",
+            "date": "2020-05-14",
+            "summary": "200개 넘는 Sidekiq 큐를 성격별 10개 버킷으로 묶고 미들웨어로 큐 이름을 바꿔 인프라를 20% 줄였다."
+          }
+        ]
+      },
+      {
+        "text": "절감액이 이익에 얼마나 반영됐는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "큐를 RPM · 실행시간 · SLA 로 측정",
+        "detail": "realtime · scheduled · external 같은 10개 버킷으로 묶는다",
+        "domain": "큐 이백 개를 기계에 어떻게 얹는가"
+      },
+      {
+        "name": "Sidekiq 클라이언트 미들웨어로 큐 이름 재매핑",
+        "detail": "잡이 Redis 로 밀리기 직전에 바꿔 개발자 코드를 안 고친다",
+        "domain": "큐 이백 개를 기계에 어떻게 얹는가"
+      },
+      {
+        "name": "매핑을 5분 로컬 캐시",
+        "detail": "푸시마다 Redis 를 부르지 않는다",
+        "domain": "큐 이백 개를 기계에 어떻게 얹는가"
+      },
+      {
+        "name": "버킷마다 맞는 인스턴스 종류",
+        "detail": "사용률을 고르게 맞춘다",
+        "domain": "큐 이백 개를 기계에 어떻게 얹는가"
+      }
+    ],
+    "point": "코드를 바꾸지 않고 **이름 한 겹**을 끼워 배치를 바꿨다. 측정 → 재분류 → 투명한 재매핑이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "하나가 느려지면 전부가 막힌다",
+      "problem": "한 고객의 DB 장애가 웹 클러스터 전체를 내릴 뻔했다",
+      "solution": "HAProxy shell 라우팅 · Semian 서킷 브레이커 · 긴 트랜잭션 중단",
+      "change": "장애 범위를 한 shell 로 가둠",
+      "revenue": "가용성 → 고객 유지(순 달러 유지율)",
+      "stream": "CX — 고객 응대 소프트웨어 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "큐 이백 개를 기계에 어떻게 얹는가",
+      "problem": "큐 배치가 무작위라 기계 사용률이 10%~70% 로 들쭉날쭉",
+      "solution": "성격별 10개 버킷 + 미들웨어 큐 이름 재매핑",
+      "change": "인프라 20% 감소 (회사 발표)",
+      "revenue": "원가 ↓ → 이익률 ↑",
+      "stream": "CX — 고객 응대 소프트웨어 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "한 코드베이스가 두 판을 동시에 안다",
+      "problem": "Rails 업그레이드 동안 기능 출시가 멈출 위험",
+      "solution": "bootboot 이중 부팅 · 폐기 경고를 테스트 실패로 · 블루그린 전환",
+      "change": "기능 출시를 멈추지 않고 업그레이드",
+      "revenue": "제품 개발 속도 유지",
+      "stream": "CX — 고객 응대 소프트웨어 구독",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Freddy AI 는 자체 모델 · 미세조정한 오픈소스 모델 · 상용 LLM 을 작업마다 골라 쓴다고 회사가 직접 밝혔다 — 혼합형. 다만 어느 작업에 어떤 모델인지는 공개하지 않았다.",
+    "agent": {
+      "type": "고객 응대 셀프서비스 AI Agent + 상담원 보조 Copilot + 운영 분석 Insights",
+      "loop": "고객 문의 → AI Agent 가 요청을 이해하고 답하거나 MCP · 연결 앱으로 행동(세션 단위로 셈) → 넘어간 건은 상담원이 Copilot 의 맥락 · 제안 · 다음 단계와 함께 처리 → Insights 가 추세와 원인을 띄운다",
+      "harness": "자체(노코드 설정, 모델 교체 가능 구조)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Freddy AI — Freshworks AI capabilities",
+          "url": "https://www.freshworks.com/freddy-ai/",
+          "publisher": "Freshworks",
+          "date": "",
+          "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+        },
+        {
+          "title": "Freshdesk Omni — Pricing",
+          "url": "https://www.freshworks.com/freshdesk/omni/pricing/",
+          "publisher": "Freshworks",
+          "date": "",
+          "summary": "Freshdesk Omni 요금(연간 결제, 상담원당 월): Growth 29달러, Pro 79달러, Enterprise 119달러. 모든 요금제에 Freddy AI Agent 세션 첫 500건이 들어 있고 추가 세션은 100건당 49달러, MCP 행동은 1,000건당 15달러, 연결 앱 작업은 5,000건당 80달러. Pro 에는 Freddy AI Copilot 을 상담원당 월 29달러에 붙인다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "자체 모델(이름 비공개)",
+        "role": "Freddy AI 의 일부 작업",
+        "origin": "10년 넘은 워크플로 데이터로 만든 자체 모델",
+        "kind": "own",
+        "provider": "Freshworks",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Freddy AI — Freshworks AI capabilities",
+            "url": "https://www.freshworks.com/freddy-ai/",
+            "publisher": "Freshworks",
+            "date": "",
+            "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+          }
+        ]
+      },
+      {
+        "name": "미세조정한 오픈소스 모델(이름 비공개)",
+        "role": "Freddy AI 의 일부 작업",
+        "origin": "오픈소스 모델을 다듬어 씀",
+        "kind": "tuned",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Freddy AI — Freshworks AI capabilities",
+            "url": "https://www.freshworks.com/freddy-ai/",
+            "publisher": "Freshworks",
+            "date": "",
+            "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+          }
+        ]
+      },
+      {
+        "name": "상용 LLM(제공사 비공개)",
+        "role": "Freddy AI 의 일부 작업",
+        "origin": "외부 모델, 작업마다 성능을 평가해 고른다",
+        "kind": "external",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Freddy AI — Freshworks AI capabilities",
+            "url": "https://www.freshworks.com/freddy-ai/",
+            "publisher": "Freshworks",
+            "date": "",
+            "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델 하나에 묶이지 말고 작업마다 자체 · 튜닝 · 상용 모델을 평가해 고르는 층을 둔다",
+      "AI Agent 는 세션 단위, 행동은 MCP · 연결 앱 작업 단위로 세어 원가가 드는 곳마다 따로 값을 매긴다",
+      "출력 필터 · 개인정보 보호 · 감사 로그를 처음부터 넣어 기업 고객의 조달 관문을 넘는다"
+    ],
+    "money": {
+      "unit": "상담원 좌석 + AI Agent 세션 + Copilot 좌석 부가",
+      "price": [
+        {
+          "text": "Freshdesk Omni 상담원당 월 29달러(Growth) · 79달러(Pro) · 119달러(Enterprise), 연간 결제. 모든 요금제에 AI Agent 세션 500건 포함, 추가는 100건당 49달러, MCP 행동 1,000건당 15달러. Copilot 은 Pro 에서 상담원당 월 29달러 부가.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Freshdesk Omni — Pricing",
+              "url": "https://www.freshworks.com/freshdesk/omni/pricing/",
+              "publisher": "Freshworks",
+              "date": "",
+              "summary": "Freshdesk Omni 요금(연간 결제, 상담원당 월): Growth 29달러, Pro 79달러, Enterprise 119달러. 모든 요금제에 Freddy AI Agent 세션 첫 500건이 들어 있고 추가 세션은 100건당 49달러, MCP 행동은 1,000건당 15달러, 연결 앱 작업은 5,000건당 80달러. Pro 에는 Freddy AI Copilot 을 상담원당 월 29달러에 붙인다."
+            }
+          ]
+        },
+        {
+          "text": "2026년 2분기 매출 2억 3,740만 달러(+16%). Freddy AI Copilot 이 신규 엔터프라이즈 거래의 71% 넘게 붙는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Freshworks Reports Record Second Quarter 2026 Results",
+              "url": "https://ir.freshworks.com/news/news-details/2026/Freshworks-Reports-Record-Second-Quarter-2026-Results/default.aspx",
+              "publisher": "Freshworks Investor Relations",
+              "date": "2026-08",
+              "summary": "2026년 2분기 — 총매출 2억 3,740만 달러(+16% YoY), EX ARR +24% YoY, GAAP 순이익 320만 달러로 2026년 첫 GAAP 흑자. Freddy AI Copilot 이 신규 엔터프라이즈 거래의 71% 이상에 붙는다고 적는다. 매출 추정치를 일곱 분기 연속 넘겼고 Rule of 40 을 여덟 분기 연속 달성했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "상용 LLM 사용료와 자체 · 튜닝 모델 서빙 — 작업마다 섞여 금액 비공개",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Freddy AI — Freshworks AI capabilities",
+              "url": "https://www.freshworks.com/freddy-ai/",
+              "publisher": "Freshworks",
+              "date": "",
+              "summary": "Freddy AI 는 상담원 보조 Copilot, 고객 셀프서비스 AI Agent, 보고 · 자동화 Insights 로 이루어진 내장 기능 묶음이다. 머신러닝 · LLM · 자동화를 섞어 요청을 이해하고 답을 제안하고 행동한다고 적는다. 모델은 가리지 않는다 — 자체 모델, 미세조정한 오픈소스 모델, 상용 LLM 을 섞어 쓰고 작업마다 성능이 가장 좋은 모델을 계속 평가해 고른다고 밝힌다. 10년 넘게 쌓인 워크플로 데이터와 서비스 도메인 맥락을 바탕으로 했다고 하며, 출력 필터 · 개인정보 보호 · 권한 · 감사 로그 · 프롬프트 공격 방어를 든다."
+            }
+          ]
+        }
+      ],
+      "margin": "세션 하나에 0.49달러를 받으므로 세션당 모델 원가가 그보다 낮아야 남는다. 작업마다 값싼 모델을 고르는 구조가 마진을 지키는 장치다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "추가 세션 100건당 49달러는 세션당 0.49달러다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Freshdesk Omni — Pricing",
+              "url": "https://www.freshworks.com/freshdesk/omni/pricing/",
+              "publisher": "Freshworks",
+              "date": "",
+              "summary": "Freshdesk Omni 요금(연간 결제, 상담원당 월): Growth 29달러, Pro 79달러, Enterprise 119달러. 모든 요금제에 Freddy AI Agent 세션 첫 500건이 들어 있고 추가 세션은 100건당 49달러, MCP 행동은 1,000건당 15달러, 연결 앱 작업은 5,000건당 80달러. Pro 에는 Freddy AI Copilot 을 상담원당 월 29달러에 붙인다."
+            }
+          ]
+        },
+        {
+          "text": "Pro 상담원 10명에 Copilot 을 붙이면 월 1,080달러((79 + 29) × 10)다. Copilot 이 좌석값을 약 37% 올린다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Freshdesk Omni — Pricing",
+              "url": "https://www.freshworks.com/freshdesk/omni/pricing/",
+              "publisher": "Freshworks",
+              "date": "",
+              "summary": "Freshdesk Omni 요금(연간 결제, 상담원당 월): Growth 29달러, Pro 79달러, Enterprise 119달러. 모든 요금제에 Freddy AI Agent 세션 첫 500건이 들어 있고 추가 세션은 100건당 49달러, MCP 행동은 1,000건당 15달러, 연결 앱 작업은 5,000건당 80달러. Pro 에는 Freddy AI Copilot 을 상담원당 월 29달러에 붙인다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "고객 응대 SaaS 라면 좌석값 안에 AI 세션 일부를 넣어 써 보게 하고, 넘는 세션과 상담원 보조는 따로 받는다(이 사이트의 해석)"
+      ]
+    }
+  }
 }

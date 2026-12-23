@@ -1,0 +1,2232 @@
+{
+  "slug": "openrouter",
+  "name": "오픈라우터",
+  "name_en": "OpenRouter",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "openrouter.ai",
+  "one_liner": "모델 700 개를 API 하나로 묶어 파는 장터 — 추론은 정가 그대로 넘기고 크레딧 충전에서 5.5% 를 떼며, 그래서 어느 공급자가 실제로 싸고 정직한지를 매 요청 다시 잰다",
+  "business_model": "OpenRouter 는 모델을 만들지 않는다. 100 곳이 넘는 추론 공급자가 돌리는 700 개 넘는 모델을 OpenAI 호환 API 하나로 묶어, 개발자가 키 하나로 어느 모델이든 부르게 한다. 2023 년 초 첫 LLM 장터로 시작해 2026 년 8 월 하루 10 조 토큰을 넘겼고, 같은 달 Stripe 합류를 발표했다.\n\n돈을 받는 자리가 특이하다. 앞서 본 Fireworks · Replicate 는 GPU 를 직접 돌려 토큰이나 초 단위로 값을 받지만, OpenRouter 는 **추론 값을 공급자 정가 그대로 넘기고 크레딧을 충전할 때만 수수료를 뗀다.** 요청마다 마진을 붙이지 않으니 라우팅이 어느 공급자를 고르든 OpenRouter 의 몫은 같다 — 이 구조가 '라우팅은 사용자에게 가장 좋은 쪽으로'라는 약속을 믿게 하는 근거가 된다. 대신 원가는 GPU 가 아니라 라우팅 · 측정 · 결제 사기 대응 · 실패한 요청의 환불에서 든다.\n\n자기 공급자 키를 가져오는 BYOK 사용자도 받는다. 이 경우 공급자가 직접 청구하고, OpenRouter 는 월 정가 $25,000 어치까지는 무료, 넘으면 정가의 5% 를 뗀다. 장터를 안 쓰는 큰 고객도 관측 · 폴백 · 정책 층으로 묶어 두려는 장치로 보인다(추정).\n\n**요금** — Free(무료 모델 25 개 이상, 하루 50 회) · Standard(크레딧 충전액의 5.5%) · Business(충전액의 8%, EU · US 지역 내 라우팅 · 워크스페이스 1,000 개) · Enterprise(수수료 할인 · 연간 약정 · 청구서). 추론 값은 모든 요금제에서 공급자 정가. BYOK 는 월 정가 $25,000 까지 무료, 넘는 분은 5%. Batch API 는 24 시간 완료 창을 받으면 토큰 값 50%.",
+  "products": [
+    "OpenRouter API(OpenAI 호환 · Responses · Messages)",
+    "Auto Router(openrouter/auto · auto-code)",
+    "Chatroom",
+    "BYOK",
+    "Batch API",
+    "Fusion(여러 모델 합성)",
+    "Verified ZDR"
+  ],
+  "revenue_streams": [
+    {
+      "name": "Standard 충전 수수료",
+      "how": "크레딧을 살 때 충전액의 5.5%. 추론은 공급자 정가 그대로 크레딧에서 빠진다. 최소 결제 · 약정 없음.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        }
+      ],
+      "amount": "충전액의 5.5%"
+    },
+    {
+      "name": "Business 충전 수수료",
+      "how": "충전액의 8%. EU · US 지역 내 라우팅, 워크로드 아이덴티티 연동, 워크스페이스 1,000 개, 고급 알림이 붙는다. 영업 상담 없이 설정에서 올린다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        }
+      ],
+      "amount": "충전액의 8%"
+    },
+    {
+      "name": "BYOK 수수료",
+      "how": "자기 공급자 키로 흐른 추론이 월 정가 $25,000 를 넘으면 같은 요청 정가의 5% 를 크레딧에서 뗀다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        },
+        {
+          "title": "BYOK",
+          "url": "https://openrouter.ai/docs/use-cases/byok",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "자기 공급자 키를 붙이면 공급자가 직접 청구하고 OpenRouter 는 같은 요청 정가의 5% 를 크레딧에서 뗀다(월 $25,000 무료). 키는 우선 · 대비 두 칸으로 나뉘고, 모두 실패하면 공유 엔드포인트로 넘어간다."
+        }
+      ],
+      "amount": "월 $2.5 만 초과분의 5%"
+    },
+    {
+      "name": "Enterprise 계약",
+      "how": "사용량 기반 계약 — 선불 크레딧 · 연간 약정 · 청구서, 수수료 할인. 전용 엔드포인트는 추가 상품. 추론 단가 자체는 깎아 주지 않는다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        }
+      ],
+      "amount": "계약(비공개)"
+    }
+  ],
+  "domain_map": {
+    "title": "OpenRouter 도메인 지도",
+    "question": "요청 하나가 어떤 두 층을 지나 공급자에게 가는가",
+    "kind": "flow",
+    "code": "flowchart LR\n  C[\"<b>개발자 요청</b><br/>• 모델 또는 auto<br/>• provider 설정\"]:::list --> A[\"<b>자동 라우터</b><br/>• 모델 · 강도 선택\"]:::list\n  A --> R[\"<b>공급자 분배</b><br/>• 유효 가격<br/>• 속도 · 신뢰도\"]:::list\n  R --> P[\"<b>추론 공급자</b>\"]\n  P -->|\"오류 · 빈 응답\"| F[\"<b>폴백 · 환불</b>\"]\n  F -->|\"다음 공급자\"| R\n  subgraph V[\"검증\"]\n    E[\"<b>Auto Exacto</b><br/>• 도구 호출 검증<br/>• 벤치마크\"]:::list\n    K[\"<b>카나리 · 지문</b>\"]\n  end\n  E -->|\"순위 신호\"| R\n  K -->|\"ZDR 자격 · 퇴출\"| R\n  class R accent"
+  },
+  "domains": [
+    {
+      "name": "어느 공급자에게 보낼까 — 라우팅과 실패 처리",
+      "why": "같은 모델을 여러 공급자가 서로 다른 값 · 속도 · 안정성으로 판다. 어느 공급자에게 보낼지와, 실패했을 때 누가 값을 무는지가 장터의 본체라 한 경계로 묶었다. 자동 라우터(어느 모델로 보낼지)도 따로 떼려 했으나 공개 문서에서 '고른 뒤에는 일반 공급자 라우팅을 그대로 탄다'고 적혀 있어 같은 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "유효 가격 기반 가중 무작위 분배",
+          "solves": "정가가 아니라 최근 30 분 실제 청구액(캐시 적중 반영)과 속도 · 오류율로 몫을 주고, 요청마다 그 몫에 비례해 무작위로 뽑아 한 공급자에 몰리지 않게 한다.",
+          "limits": "최근 트래픽으로만 재므로 트래픽이 적은 엔드포인트는 '평범한 동료'로 가정하고 시작한다. 지연을 일정하게 원하면 사용자가 공급자를 고정해야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Provider Routing",
+              "url": "https://openrouter.ai/docs/features/provider-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+            },
+            {
+              "title": "How OpenRouter Routes Traffic Between Providers",
+              "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+            }
+          ]
+        },
+        {
+          "tech": "차단기(breaker)와 단기 백오프",
+          "solves": "오류 · 429 가 동료보다 훨씬 나쁜 공급자는 회복할 때까지 트래픽을 끊고, 429 가 몰리면 잠깐 몫을 줄인다.",
+          "limits": "공급자가 같은 모델 동료보다 나쁜지만 본다. 모든 공급자가 같이 나빠지는 모델 차원의 장애는 모델 폴백(models 배열)으로만 피한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How OpenRouter Routes Traffic Between Providers",
+              "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+            },
+            {
+              "title": "Model Fallbacks",
+              "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "models 배열에 우선순위대로 모델을 적으면 앞 모델의 공급자가 다운 · 속도 제한 · 검열 거절일 때 다음 모델로 자동으로 넘어간다."
+            }
+          ]
+        },
+        {
+          "tech": "빈 응답 환불(Zero Completion Insurance)",
+          "solves": "출력이 0 이거나 오류로 끝난 응답은 공급자가 프롬프트 값을 받아 가도 사용자에게 청구하지 않아, 폴백을 켜도 성공한 한 번만 낸다.",
+          "limits": "이미 돈 웹 검색 · PDF 파싱 같은 부가 작업 값은 남을 수 있다. 내용이 틀린 응답은 '빈 응답'이 아니므로 대상이 아니다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zero Completion Insurance",
+              "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+            },
+            {
+              "title": "OpenRouter pricing",
+              "url": "https://openrouter.ai/pricing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "provider-share",
+        "fallback-insurance"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openrouter/batch-turnaround.jpg",
+          "caption": "**공급자마다 다른 꼬리** — 같은 배치 작업이라도 Gemini 는 1 시간 안에 99.2% 가 끝나고 나머지 공급자는 87.4% 에 그친다. 공급자를 가려 보내는 일이 왜 값이 되는지 보여 준다",
+          "source": {
+            "title": "Batch API update",
+            "url": "https://openrouter.ai/blog/announcements/batch-api-update/",
+            "publisher": "OpenRouter",
+            "date": "2026-12-21",
+            "summary": "24 시간 완료 창을 받아들이면 토큰 값 50%. 137 개 모델 · 13 개 공급자, 최근 30 일 5.17 억 요청, 중앙 처리 시간 7.0 분, 89.7% 가 1 시간 안에 끝남."
+          }
+        },
+        {
+          "src": "/reveng/img/openrouter/batch-reliability.jpg",
+          "caption": "주별 배치 성공률 — 2 억 건 넘는 요청에서 98.5~99.9% 사이를 오간다. 1% 남짓한 실패도 규모가 크면 재시도 · 폴백이 필요한 양이 된다",
+          "source": {
+            "title": "Batch API update",
+            "url": "https://openrouter.ai/blog/announcements/batch-api-update/",
+            "publisher": "OpenRouter",
+            "date": "2026-12-21",
+            "summary": "24 시간 완료 창을 받아들이면 토큰 값 50%. 137 개 모델 · 13 개 공급자, 최근 30 일 5.17 억 요청, 중앙 처리 시간 7.0 분, 89.7% 가 1 시간 안에 끝남."
+          }
+        },
+        {
+          "src": "/reveng/img/openrouter/fusion-benchmark.jpg",
+          "caption": "여러 모델을 한 패널로 묶어 심사 모델이 합치면(보라) 단일 모델(주황)보다 점수가 높다. 모델을 고르는 일이 라우팅 다음 단계로 넓어지는 장면이다",
+          "source": {
+            "title": "Fusion beats frontier",
+            "url": "https://openrouter.ai/blog/announcements/fusion-beats-frontier/",
+            "publisher": "OpenRouter",
+            "date": "2026-06-12",
+            "summary": "여러 모델 패널의 답을 심사 모델이 합치는 Fusion — DRACO 100 과제에서 Fable 5 + GPT-5.5 합성이 69.0% 로 단일 최고(Fable 5 65.3%)를 넘었고, 저가 패널이 비용 절반으로 1% 안까지 따라갔다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAI 호환 /chat/completions 프록시를 하나 세우고 공급자 2~3 곳의 키를 붙인다",
+          "공급자마다 최근 N 분의 실제 청구액 · TTFT · 처리량 · 오류율을 요청 로그에서 집계한다",
+          "가중치 = 유효 가격에 오류 벌점을 더한 값의 역수로 두고, 요청마다 가중 무작위로 고른다",
+          "실패하면 남은 공급자에서 다시 뽑고, 출력이 0 이면 사용자 원장에서 차감하지 않는다",
+          "선불 크레딧 원장에 충전 수수료를 붙여 돈을 받는다"
+        ],
+        "needs": [
+          "HTTP 스트리밍 프록시(SSE)",
+          "요청 로그 집계(시계열 DB 또는 Redis)",
+          "선불 크레딧 원장 · 결제(Stripe)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "사이오닉에이아이 '오픈게이트웨이'가 출시 첫 달 5조 토큰을 처리했고, KT는 500여 개 모델을 한데 모은 플랫폼을 냈다. 알프소프트 'AlpRouter'는 모델 라우팅을 한다.",
+          "examples": [
+            "사이오닉에이아이 오픈게이트웨이",
+            "KT",
+            "알프소프트 AlpRouter"
+          ]
+        },
+        "decide": [
+          "유효 가격을 몇 분 창으로 잴지",
+          "오류 한 건에 가격 몇 배의 벌점을 줄지",
+          "캐시가 따뜻한 공급자에 얼마나 오래 붙여 둘지",
+          "환불 대상을 '빈 응답'으로만 둘지 '잘린 응답'까지 넓힐지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "공급자를 믿을 수 있나 — 품질과 데이터 정책 검증",
+      "why": "장터는 공급자가 말한 것을 사용자에게 그대로 전한다 — 이 모델을 돌린다, 프롬프트를 남기지 않는다. 그 말이 사실인지 재는 일은 라우팅과 다른 책임이라 경계를 나눴다. 측정 결과가 라우팅 몫으로 흘러가므로 둘은 '순위 신호'라는 계약 하나로만 잇는다.",
+      "tech": [
+        {
+          "tech": "도구 호출 스키마 검증(JSON Schema Draft 7)",
+          "solves": "도구를 쓰는 요청마다 모델이 낸 인자를 호출자가 준 스키마로 검증해, 같은 모델이라도 도구 호출을 망가뜨리는 공급자를 숫자로 가려낸다.",
+          "limits": "호출자 스키마가 깨져 있으면 '유효'로 친다(보수적). 인자가 형식은 맞고 뜻이 틀린 경우는 못 잡는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Exacto",
+              "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+            }
+          ]
+        },
+        {
+          "tech": "미끼(canary) 프롬프트",
+          "solves": "한 번만 쓰는 권한 없는 자격 증명 · 고유 링크를 프롬프트에 넣어, 응답이 끝난 뒤 그것을 누가 건드리면 그 엔드포인트가 프롬프트를 남겼다고 본다. DNS 조회만 해도 흔적이 남는다.",
+          "limits": "남겼지만 건드리지 않은 프롬프트는 안 잡힌다. 그래서 분기 독립 감사(Verified ZDR)를 그 위에 따로 쌓았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Provider canary testing",
+              "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+            },
+            {
+              "title": "Introducing Verified ZDR",
+              "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+            }
+          ]
+        },
+        {
+          "tech": "엔드포인트 지문 검사",
+          "solves": "행동 · 전송 · 타이밍 · 캐시 신호를 함께 봐서 모델 바꿔치기, 남의 API 를 몰래 되파는 중계, 캐시 재생을 잡는다.",
+          "limits": "출력 글만으로는 그럴듯해 보이므로 여러 신호를 겹쳐야 하고, 이상이 보여도 결국 사람의 후속 조사가 판정한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Provider canary testing",
+              "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "auto-exacto",
+        "canary-probes"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openrouter/canary-testing.jpg",
+          "caption": "공급자 그물 위에 낚싯바늘과 새(카나리)를 그린 공식 삽화 — 엔드포인트마다 미끼를 흘려 두고 누가 무는지 본다는 뜻이다",
+          "source": {
+            "title": "Provider canary testing",
+            "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+            "publisher": "OpenRouter",
+            "date": "2026-12-21",
+            "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+          }
+        },
+        {
+          "src": "/reveng/img/openrouter/verified-zdr.jpg",
+          "caption": "Verified ZDR 발표 삽화 — 약정(방패) 위에 감사로 확인한 표시(체크)를 얹은 등급을 나타낸다",
+          "source": {
+            "title": "Introducing Verified ZDR",
+            "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+            "publisher": "OpenRouter",
+            "date": "2026-12-21",
+            "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/openrouter/state-of-ai-2026.jpg",
+          "caption": "State of AI 2026 표지 — 3,100 조(3.1 quadrillion) 토큰을 분석했다고 밝힌다. 공급자 검증이 이 규모의 트래픽 위에서 돈다",
+          "source": {
+            "title": "State of AI 2026",
+            "url": "https://openrouter.ai/state-of-ai",
+            "publisher": "OpenRouter",
+            "date": "2026-12",
+            "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "도구 호출 응답마다 인자를 JSON Schema 로 검증하고 공급자별 오류율을 하루 단위로 쌓는다",
+          "같은 모델을 파는 공급자들 중앙값에서 MAD 기준 2 배 아래면 순위에서 뒤로 민다",
+          "하루 한 번 공급자마다 고유 URL 을 넣은 시험 프롬프트를 보내고, 그 URL 의 접속 로그를 감시한다",
+          "걸린 공급자는 ZDR 표시를 떼고 사용자에게 알린다"
+        ],
+        "needs": [
+          "JSON Schema 검증기(ajv · jsonschema)",
+          "고유 URL · DNS 를 받아 적는 미끼 서버",
+          "공급자별 통계 대시보드"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 AI 게이트웨이(사이오닉에이아이 오픈게이트웨이, 래블업)는 비용 · 권한을 통제하지만, 같은 모델을 파는 공급자끼리 품질을 비교하거나 데이터 보존 정책을 직접 시험해 검증하는 사례는 못 찾았다.",
+          "examples": [
+            "사이오닉에이아이 오픈게이트웨이",
+            "래블업"
+          ]
+        },
+        "decide": [
+          "몇 개 엔드포인트가 모여야 기준선을 세울지(OpenRouter 는 4 개)",
+          "미끼가 미끼처럼 보이지 않게 시나리오를 얼마나 바꿀지",
+          "걸렸을 때 바로 내보낼지 조사 뒤에 내보낼지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "signature": {
+    "name": "정가가 아니라 '실제로 낸 값'으로 공급자를 줄 세우는 라우팅",
+    "what": "같은 모델을 여러 공급자가 파는 장터에서 OpenRouter 는 정가 대신 최근 30 분 실제 청구액(캐시 적중 반영) · 속도 · 오류율을 하나의 '조정 가격'으로 묶어 트래픽 몫을 나눈다. 추론에 마진을 안 붙이고 충전 수수료로 버니, 이 라우팅이 고객에게 가장 싼 길을 고를수록 장터에 돈이 더 많이 흐른다.",
+    "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리",
+    "proof": [
+      {
+        "text": "2026 년 11 월 마지막 주 250 조 토큰, 2025 년 12 월 첫 주는 5.4 조였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "State of AI 2026",
+            "url": "https://openrouter.ai/state-of-ai",
+            "publisher": "OpenRouter",
+            "date": "2026-12",
+            "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+          }
+        ]
+      },
+      {
+        "text": "하루 10 조 토큰 이상 · 개발자와 회사 1,000 만 이상, 해마다 추론량 10 배 이상 성장(2026-08)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OpenRouter is joining Stripe",
+            "url": "https://openrouter.ai/blog/announcements/openrouter-is-joining-stripe/",
+            "publisher": "OpenRouter",
+            "date": "2026-08-19",
+            "summary": "Stripe 에 합류 발표 — 하루 10 조 토큰 이상, 400 개 이상 모델, 1,000 만 명 넘는 개발자 · 회사, 해마다 추론량 10 배 이상 성장, 90 명 회사. 제품 · 이름 · 라우팅 원칙은 그대로라고 밝혔다."
+          }
+        ]
+      },
+      {
+        "text": "라우팅이 매출에 준 몫이나 총매출은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "유효 가격",
+        "detail": "최근 30 분 실제 청구액, 캐시 적중 반영",
+        "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리"
+      },
+      {
+        "name": "오류 벌점과 차단기",
+        "detail": "오류 1% × 8 배 ≈ 가격 8% 인상",
+        "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리"
+      },
+      {
+        "name": "빈 응답 환불",
+        "detail": "폴백해도 성공한 한 번만 낸다",
+        "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리"
+      },
+      {
+        "name": "Auto Exacto 순위",
+        "detail": "도구 호출 오류율 · 벤치마크로 뒤로 밀기",
+        "domain": "공급자를 믿을 수 있나 — 품질과 데이터 정책 검증"
+      }
+    ],
+    "point": "= 남의 모델을 되파는 회사는 '어디가 정말 싼가'를 재는 일 자체가 상품이다."
+  },
+  "money_chain": [
+    {
+      "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리",
+      "problem": "같은 모델이라도 공급자마다 값 · 속도 · 장애가 달라 개발자가 직접 고르고 폴백을 짜야 한다",
+      "solution": "유효 가격 기반 분배 · 자동 폴백 · 빈 응답 환불",
+      "change": "키 하나로 여러 공급자를 쓰면서 실패한 시도에 돈을 안 낸다",
+      "revenue": "크레딧 충전 시 5.5%",
+      "stream": "Standard 충전 수수료",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        },
+        {
+          "title": "Provider Routing",
+          "url": "https://openrouter.ai/docs/features/provider-routing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+        },
+        {
+          "title": "Zero Completion Insurance",
+          "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+        }
+      ]
+    },
+    {
+      "domain": "공급자를 믿을 수 있나 — 품질과 데이터 정책 검증",
+      "problem": "공급자가 ZDR 약속을 어기거나 다른 모델을 돌려도 사용자는 응답만 보고는 모른다",
+      "solution": "도구 호출 검증 · 미끼 프롬프트 · 지문 검사 · 분기 감사",
+      "change": "데이터 정책을 따져야 하는 회사도 장터를 쓸 수 있다",
+      "revenue": "충전액의 8%, 지역 내 라우팅 · 정책 라우팅",
+      "stream": "Business 충전 수수료",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        },
+        {
+          "title": "Provider canary testing",
+          "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+          "publisher": "OpenRouter",
+          "date": "2026-12-21",
+          "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+        },
+        {
+          "title": "Introducing Verified ZDR",
+          "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+          "publisher": "OpenRouter",
+          "date": "2026-12-21",
+          "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "총매출 · 수수료 매출 규모는 공개되지 않았다. Stripe 인수 금액도 이 자료들에서 확인하지 못했다.",
+    "Auto Router 의 판정 모델이 언제나 Jev 인지, 다른 판정 모델로 바뀔 수 있는지 문서에 정해져 있지 않다.",
+    "Verified ZDR 이 어느 요금제에서 쓸 수 있는지 확인하지 못했다.",
+    "Zero Completion Insurance 로 OpenRouter 가 대신 무는 공급자 비용이 얼마인지 공개되지 않았다."
+  ],
+  "features": [
+    {
+      "key": "provider-share",
+      "name": "공급자 분배 — 정가가 아니라 실제로 낸 값으로 줄 세우기",
+      "short": "공급자 분배",
+      "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "같은 모델을 수십 곳이 판다. 정가가 싼 곳이 캐시 적중률이 낮거나 자주 429 를 내면 사용자는 결국 더 낸다. 공급자 선택이 틀리면 장터를 쓸 이유가 없어진다.",
+        "metrics": [
+          {
+            "label": "공급자 · 모델",
+            "value": "100 곳 이상 · 700 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenRouter pricing",
+                "url": "https://openrouter.ai/pricing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+              },
+              {
+                "title": "About OpenRouter",
+                "url": "https://openrouter.ai/about",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "2023 년 초 첫 LLM 장터로 시작 — 월 1,100 조 토큰 이상, 사용자 1,500 만 명 이상, 공급자 100 곳 이상, 모델 700 개 이상."
+              }
+            ]
+          },
+          {
+            "label": "주간 토큰",
+            "value": "250 조(2026 년 11 월 마지막 주)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "State of AI 2026",
+                "url": "https://openrouter.ai/state-of-ai",
+                "publisher": "OpenRouter",
+                "date": "2026-12",
+                "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+              }
+            ]
+          },
+          {
+            "label": "유효 가격 창",
+            "value": "최근 30 분 실제 청구액",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "정가 비교로 시작할 때",
+          "thought": "정가표만 비교하면 캐시를 잘 쓰는 공급자가 손해를 본다. 에이전트 요청이 평균 8 만 토큰을 넘어 대부분이 다시 읽는 문맥이 되자, 캐시 적중률이 값의 대부분을 정하게 됐다는 판단이 '실제로 청구된 값'으로 재는 쪽으로 이어졌을 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "한 공급자가 1 등일 때",
+          "thought": "가장 좋은 공급자에게 다 보내면 그 공급자의 용량이 곧 장터의 용량이 된다. 2 등이 나아졌는지도 알 수 없다. 그래서 몫을 나누고 뒤처진 곳에도 탐색용 트래픽을 남긴 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "엔드포인트",
+            "what": "공급자 × 모델 × 설정(양자화 등) 하나. 몫을 받는 단위."
+          },
+          {
+            "name": "조정 가격",
+            "what": "유효 가격에 TTFT · 오류 · 429 · 도구 호출 품질 벌점을 더한 값."
+          },
+          {
+            "name": "몫(share)",
+            "what": "모델 트래픽 중 그 엔드포인트가 받을 비율."
+          }
+        ],
+        "invariants": [
+          "사용자가 공급자를 정하지 않았을 때만 분배가 돈다(순서 지정 · BYOK 는 건너뜀).",
+          "모든 엔드포인트는 최소한의 탐색 트래픽을 받는다.",
+          "대화의 후속 요청은 캐시가 따뜻한 동안 같은 공급자에 머문다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청의 모델 · provider 설정(only · ignore · order · sort)으로 후보 엔드포인트를 좁힌다",
+            "why": "사용자 제약이 먼저다 — 정책 밖의 공급자는 아예 계산에 안 넣는다"
+          },
+          {
+            "step": "요청이 쓸 입력 · 출력 토큰을 추정하고 각 엔드포인트의 유효 가격으로 값을 매긴다",
+            "why": "정가가 아니라 이 요청이 실제로 얼마일지를 비교하려고"
+          },
+          {
+            "step": "속도(끝까지 걸린 토큰/초) · TTFT · 오류율 · 429 · 도구 호출 품질을 조정 가격에 더한다",
+            "why": "빠른 곳은 비싸도 이기고, 자주 실패하는 곳은 싸도 진다"
+          },
+          {
+            "step": "경쟁 경계 안은 큰 몫, 밖은 급격히 줄인 몫을 주고 요청마다 몫에 비례해 무작위로 뽑는다",
+            "why": "한 곳에 쏠리지 않고, 뒤처진 곳의 회복도 보이게"
+          },
+          {
+            "step": "차단기 · 단기 백오프를 몫 위에 얹고, 대화가 이어지면 캐시가 따뜻한 공급자에 붙인다",
+            "why": "급한 장애는 몫 계산을 기다리지 않고 끊는다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "공급자를 무엇으로 비교하나?",
+            "chosen": "최근 30 분 실제 청구액(캐시 적중 · 입출력 비율 반영)",
+            "alternatives": [
+              "정가표 비교"
+            ],
+            "tradeoff": "정가가 싼 공급자도 캐시를 못 쓰면 이 계산에서 진다. 트래픽이 적은 엔드포인트는 자기 숫자가 없어 '평범한 동료'로 가정하고 시작해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          },
+          {
+            "question": "가장 좋은 한 곳에 보낼까, 나눌까?",
+            "chosen": "몫에 비례한 가중 무작위",
+            "alternatives": [
+              "항상 1 등에게(결정적 선택)"
+            ],
+            "tradeoff": "같은 설정이라도 요청마다 다른 공급자가 걸려 지연이 들쭉날쭉하다. 일정한 지연을 원하면 사용자가 공급자를 고정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              },
+              {
+                "title": "OpenRouter pricing",
+                "url": "https://openrouter.ai/pricing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+              }
+            ]
+          },
+          {
+            "question": "뒤처진 공급자는 0 으로 둘까?",
+            "chosen": "경계 밖도 탐색용 소량 트래픽",
+            "alternatives": [
+              "완전히 끊기"
+            ],
+            "tradeoff": "나쁜 공급자에게도 일부 요청이 계속 간다. 그 요청의 사용자는 손해를 볼 수 있다(실패는 폴백 · 환불로 메운다).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          },
+          {
+            "question": "오류를 얼마나 무겁게 치나?",
+            "chosen": "오류 1 건에 가격의 8 배 벌점(1% 오류 ≈ 8% 비싸짐)",
+            "alternatives": [
+              "오류율을 별도 순위로 두기"
+            ],
+            "tradeoff": "가격과 오류를 한 축에 섞으니, 어느 정도 오류는 '싸면 감수'로 계산된다. 벌점 배수가 곧 정책이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          },
+          {
+            "question": "TTFT 를 따로 셀까?",
+            "chosen": "속도에 이미 들어 있어도 조정 가격에 한 번 더 더한다",
+            "alternatives": [
+              "끝까지 걸린 처리량만 보기"
+            ],
+            "tradeoff": "대량 처리용 요청에도 첫 토큰 지연이 벌점으로 붙는다. 에이전트가 도구 호출마다 첫 토큰을 기다리기 때문이라고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          },
+          {
+            "question": "장애는 몫 계산이 따라잡을 때까지 기다리나?",
+            "chosen": "차단기 · 단기 백오프를 몫 위에 따로 둔다",
+            "alternatives": [
+              "몫만으로 서서히 줄이기"
+            ],
+            "tradeoff": "규칙이 두 겹이 되어 '왜 이 공급자가 지금 0 인가'를 설명하기 어렵다. 그래서 공급자용 대시보드에 신호를 공개했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              },
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              }
+            ]
+          },
+          {
+            "question": "대화 중간에 공급자를 바꿔도 되나?",
+            "chosen": "프롬프트 캐시가 따뜻한 동안 같은 공급자에 붙인다",
+            "alternatives": [
+              "요청마다 새로 뽑기"
+            ],
+            "tradeoff": "더 싸진 공급자가 생겨도 대화가 끝날 때까지 못 옮긴다. 캐시를 버리는 값이 더 크다는 판단이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "provider 객체(order · only · ignore · sort · max_price · zdr)",
+            "role": "사용자가 분배를 좁히거나 건너뛰는 손잡이",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              }
+            ]
+          },
+          {
+            "tech": "라우팅 신호 API(/providers/{slug}/endpoints/{id}/routing)",
+            "role": "공급자가 자기 몫과 가격 변경 효과를 미리 보는 창",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How OpenRouter Routes Traffic Between Providers",
+                "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fallback-insurance",
+          "via": "재시도 선택",
+          "contract": "실패하면 남은 엔드포인트에서 같은 몫 규칙으로 다시 뽑는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "auto-exacto",
+          "via": "도구 호출 품질 신호",
+          "contract": "도구 호출 오류율 · 벤치마크 플래그가 조정 가격과 순서에 반영된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "조정 가격으로 몫 나누기",
+          "question": "요청 하나가 어느 공급자에게 갈지 어떻게 정해지나",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>요청</b><br/>• 모델<br/>• provider 설정\"]:::list --> N[\"<b>후보 좁히기</b><br/>• only · ignore<br/>• ZDR · 파라미터\"]:::list\n  N --> P[\"<b>조정 가격</b><br/>• 유효 가격(30 분)<br/>• TTFT · 오류 · 429\"]:::list\n  P --> S[\"<b>몫</b><br/>• 경쟁 경계 안: 큼<br/>• 밖: 탐색 소량\"]:::list\n  S --> D[\"<b>가중 무작위 선택</b>\"]\n  D --> E[\"<b>엔드포인트</b>\"]\n  class P accent"
+        },
+        {
+          "title": "엔드포인트가 거치는 상태",
+          "question": "공급자 엔드포인트는 어떤 상태를 오가나",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 신규: 데이터 적음(평범한 동료로 가정)\n  신규 --> 경쟁: 경계 안\n  신규 --> 탐색: 경계 밖\n  경쟁 --> 탐색: 값 · 속도 밀림\n  탐색 --> 경쟁: 회복\n  경쟁 --> 백오프: 429 몰림 · 지연 급증\n  백오프 --> 경쟁: 진정\n  경쟁 --> 차단: 오류가 동료보다 훨씬 나쁨\n  탐색 --> 차단\n  차단 --> 탐색: 회복"
+        },
+        {
+          "title": "분배가 건너뛰어지는 경우",
+          "question": "사용자가 무엇을 하면 OpenRouter 의 분배가 꺼지나",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>요청 도착</b>\"] --> B{\"사용자가 공급자를 정했나?\"}\n  B -->|\"order · 단일 only\"| O[\"<b>지정 순서대로</b>\"]:::quiet\n  B -->|\"BYOK 키\"| K[\"<b>자기 키 먼저</b>\"]:::quiet\n  B -->|\"모델 간 sort · partition none\"| M[\"<b>모델 가로질러 정렬</b>\"]:::quiet\n  B -->|\"아니오\"| R[\"<b>기본 분배</b>\"]:::accent\n  O --> X[\"<b>몫 계산 안 함</b><br/>• 지연 · 값은 사용자 책임\"]:::list\n  K --> X\n  M --> X"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Provider Routing",
+          "url": "https://openrouter.ai/docs/features/provider-routing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+        },
+        {
+          "title": "How OpenRouter Routes Traffic Between Providers",
+          "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+        },
+        {
+          "title": "State of AI 2026",
+          "url": "https://openrouter.ai/state-of-ai",
+          "publisher": "OpenRouter",
+          "date": "2026-12",
+          "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+        }
+      ]
+    },
+    {
+      "key": "fallback-insurance",
+      "name": "폴백과 환불 — 실패한 시도는 돈을 받지 않는다",
+      "short": "폴백 · 환불",
+      "domain": "어느 공급자에게 보낼까 — 라우팅과 실패 처리",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "공급자가 100 곳이면 어딘가는 늘 실패한다. 자동으로 다른 공급자 · 모델로 넘기면서 실패한 시도까지 청구하면 사용자는 폴백을 끈다. 폴백을 켜게 하려면 실패의 값을 장터가 물어야 한다.",
+        "metrics": [
+          {
+            "label": "청구 원칙",
+            "value": "실패 · 폴백 시도는 청구 안 함",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenRouter pricing",
+                "url": "https://openrouter.ai/pricing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+              }
+            ]
+          },
+          {
+            "label": "배치 주간 성공률",
+            "value": "98.50~99.93%(Gemini, 2026 년 11~12 월)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Batch API update",
+                "url": "https://openrouter.ai/blog/announcements/batch-api-update/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "24 시간 완료 창을 받아들이면 토큰 값 50%. 137 개 모델 · 13 개 공급자, 최근 30 일 5.17 억 요청, 중앙 처리 시간 7.0 분, 89.7% 가 1 시간 안에 끝남."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "폴백을 기본값으로 켤 때",
+          "thought": "재시도는 공급자 쪽에서 이미 입력 토큰을 처리한 뒤일 수 있다. 그 값을 사용자에게 넘기면 폴백이 많을수록 사용자가 손해를 본다. 그 손해를 장터가 대신 지는 것이 '폴백을 기본으로 켜도 된다'는 신뢰의 값이라고 본 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "모델 전체가 막힐 때",
+          "thought": "공급자를 바꿔도 같은 모델이 검열로 거절하면 소용이 없다. 공급자 폴백과 모델 폴백을 다른 손잡이로 나눠야 했을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "시도(attempt)",
+            "what": "한 요청 안에서 공급자 · 모델 하나에 보낸 한 번."
+          },
+          {
+            "name": "빈 응답",
+            "what": "출력 토큰 0 이고 finish reason 이 비었거나 오류인 응답."
+          },
+          {
+            "name": "부가 작업",
+            "what": "웹 검색 · 파일 파싱처럼 모델 밖에서 먼저 돈 일."
+          }
+        ],
+        "invariants": [
+          "사용자는 답을 낸 시도의 모델 토큰 값만 낸다.",
+          "빈 응답이면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게서는 모델 토큰 값을 떼지 않는다.",
+          "이미 끝난 부가 작업 값은 청구될 수 있고 사용 내역에 따로 보인다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "첫 시도가 오류 · 429 · 타임아웃이면 같은 모델의 남은 공급자에서 다시 뽑는다(allow_fallbacks 기본 true)",
+            "why": "공급자 장애는 대부분 같은 모델의 다른 공급자로 피할 수 있다"
+          },
+          {
+            "step": "모델의 공급자가 다 막히거나 검열로 거절하면 models 배열의 다음 모델로 넘어간다",
+            "why": "모델 차원의 실패는 공급자 교체로 안 풀린다"
+          },
+          {
+            "step": "BYOK 키가 있으면 우선 키 → 공유 엔드포인트 → 대비 키 순으로 시도한다",
+            "why": "자기 키를 먼저 쓰되, 막히면 장터 용량으로 버틴다"
+          },
+          {
+            "step": "응답을 끝까지 보고 출력이 0 이거나 오류로 끝났으면 모델 토큰 차감을 하지 않는다",
+            "why": "성공한 한 번만 내게 해야 폴백을 켠다"
+          },
+          {
+            "step": "부가 작업 값만 남기고 활동 내역에 '보호된 요청'으로 0 차감을 표시한다",
+            "why": "왜 0 인지 사용자가 확인할 수 있게"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "폴백을 기본으로 켤까?",
+            "chosen": "allow_fallbacks 기본 true",
+            "alternatives": [
+              "사용자가 켤 때만"
+            ],
+            "tradeoff": "사용자가 모르는 사이 다른 공급자가 답할 수 있다. 공급자를 고정해야 하는 회사는 직접 꺼야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              }
+            ]
+          },
+          {
+            "question": "공급자 폴백과 모델 폴백을 한 손잡이로?",
+            "chosen": "둘을 나눈다 — provider(같은 모델) · models 배열(다른 모델)",
+            "alternatives": [
+              "하나의 '대체 목록'"
+            ],
+            "tradeoff": "설정이 두 군데라 헷갈린다. 대신 '같은 모델이어야 한다'는 요구와 '답만 나오면 된다'는 요구를 따로 맞출 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider Routing",
+                "url": "https://openrouter.ai/docs/features/provider-routing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+              },
+              {
+                "title": "Model Fallbacks",
+                "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "models 배열에 우선순위대로 모델을 적으면 앞 모델의 공급자가 다운 · 속도 제한 · 검열 거절일 때 다음 모델로 자동으로 넘어간다."
+              }
+            ]
+          },
+          {
+            "question": "실패한 시도의 값은 누가 무나?",
+            "chosen": "장터가 문다 — 오류 · 빈 응답은 모델 토큰 청구 안 함",
+            "alternatives": [
+              "공급자가 받은 만큼 넘기기"
+            ],
+            "tradeoff": "공급자가 프롬프트 처리 값을 받아 간 경우 그 값은 OpenRouter 원가가 된다. 실패가 잦은 공급자는 장터 마진을 직접 깎는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Completion Insurance",
+                "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+              },
+              {
+                "title": "OpenRouter pricing",
+                "url": "https://openrouter.ai/pricing",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+              }
+            ]
+          },
+          {
+            "question": "'실패'를 어떻게 정의하나?",
+            "chosen": "출력 토큰 0 + 빈 finish reason, 또는 오류 finish reason",
+            "alternatives": [
+              "내용 품질로 판정"
+            ],
+            "tradeoff": "틀린 답 · 중간에 잘린 답은 환불 대상이 아니다. 기계로 판정할 수 있는 선만 약속했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Completion Insurance",
+                "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "부가 작업도 환불하나?",
+            "chosen": "이미 돈 웹 검색 · PDF 파싱은 청구할 수 있다",
+            "alternatives": [
+              "전부 환불"
+            ],
+            "tradeoff": "같은 '실패한 요청'인데 일부 값이 남아 설명이 복잡해진다. 대신 장터가 남의 서비스 비용까지 떠안지는 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Completion Insurance",
+                "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "BYOK 키가 막히면?",
+            "chosen": "공유 엔드포인트로 넘어간다(키마다 끌 수 있음)",
+            "alternatives": [
+              "키가 막히면 실패로 돌려주기"
+            ],
+            "tradeoff": "자기 키 계약 밖의 용량을 쓰게 되어 값 · 데이터 경로가 달라진다. 그래서 키마다 '공유 용량 폴백'을 끄는 설정을 뒀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BYOK",
+                "url": "https://openrouter.ai/docs/use-cases/byok",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "자기 공급자 키를 붙이면 공급자가 직접 청구하고 OpenRouter 는 같은 요청 정가의 5% 를 크레딧에서 뗀다(월 $25,000 무료). 키는 우선 · 대비 두 칸으로 나뉘고, 모두 실패하면 공유 엔드포인트로 넘어간다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "models 배열",
+            "role": "모델 단위 폴백 순서",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Fallbacks",
+                "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "models 배열에 우선순위대로 모델을 적으면 앞 모델의 공급자가 다운 · 속도 제한 · 검열 거절일 때 다음 모델로 자동으로 넘어간다."
+              }
+            ]
+          },
+          {
+            "tech": "Zero Completion Insurance",
+            "role": "빈 응답 · 오류 응답의 모델 토큰 미청구",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Zero Completion Insurance",
+                "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "provider-share",
+          "via": "재시도 선택",
+          "contract": "남은 엔드포인트에서 몫 규칙으로 다시 뽑는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "canary-probes",
+          "via": "공급자 퇴출",
+          "contract": "퇴출 · ZDR 자격을 잃은 엔드포인트는 폴백 후보에서도 빠진다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 요청 안의 폴백 사다리",
+          "question": "실패하면 어디로, 어떤 순서로 넘어가나",
+          "kind": "flow",
+          "code": "flowchart TD\n  A[\"<b>모델 A · 공급자 1</b>\"] -->|\"오류 · 429\"| B[\"<b>모델 A · 공급자 2</b>\"]\n  B -->|\"공급자 소진 · 거절\"| C[\"<b>models[1] 모델 B</b>\"]\n  C --> OK[\"<b>응답</b>\"]\n  A --> OK\n  B --> OK\n  OK --> BILL[\"<b>청구</b><br/>• 답한 시도만\"]:::list\n  class BILL accent"
+        },
+        {
+          "title": "빈 응답이 생겼을 때 돈의 흐름",
+          "question": "실패한 시도의 값은 누구에게 남나",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>공급자 응답</b>\"] --> Q{\"출력 0 이고 finish 빈칸 · 오류?\"}\n  Q -->|\"아니오\"| N[\"<b>정상 청구</b>\"]\n  Q -->|\"예\"| Z[\"<b>모델 토큰 0 차감</b>\"]:::accent\n  Z --> PC[\"<b>공급자가 받은 프롬프트 값</b><br/>• OpenRouter 원가\"]:::list\n  Z --> AUX{\"웹 검색 · 파싱이 먼저 돌았나?\"}\n  AUX -->|\"예\"| AB[\"<b>부가 작업만 청구</b>\"]:::quiet\n  AUX -->|\"아니오\"| ZZ[\"<b>전액 0</b>\"]\n  Z -->|\"폴백 켜짐\"| NEXT[\"<b>다음 공급자로 재시도</b>\"]\n  NEXT -->|\"반복\"| R"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Zero Completion Insurance",
+          "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+        },
+        {
+          "title": "Model Fallbacks",
+          "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "models 배열에 우선순위대로 모델을 적으면 앞 모델의 공급자가 다운 · 속도 제한 · 검열 거절일 때 다음 모델로 자동으로 넘어간다."
+        },
+        {
+          "title": "OpenRouter pricing",
+          "url": "https://openrouter.ai/pricing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+        },
+        {
+          "title": "BYOK",
+          "url": "https://openrouter.ai/docs/use-cases/byok",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "자기 공급자 키를 붙이면 공급자가 직접 청구하고 OpenRouter 는 같은 요청 정가의 5% 를 크레딧에서 뗀다(월 $25,000 무료). 키는 우선 · 대비 두 칸으로 나뉘고, 모두 실패하면 공유 엔드포인트로 넘어간다."
+        }
+      ]
+    },
+    {
+      "key": "auto-exacto",
+      "name": "Auto Exacto — 같은 모델도 공급자마다 도구 호출이 다르다",
+      "short": "도구 호출 검증",
+      "domain": "공급자를 믿을 수 있나 — 품질과 데이터 정책 검증",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "State of AI 2026 에 따르면 2026 년 11 월 토큰의 79% 를 에이전트 키가 보냈다. 에이전트는 도구 호출 한 번이 깨지면 작업 전체가 멈춘다. 같은 오픈 가중치 모델이라도 공급자의 양자화 · 파서 · 템플릿이 다르면 도구 호출 품질이 갈리므로, 이를 재지 못하면 싼 공급자가 에이전트 트래픽을 망친다.",
+        "metrics": [
+          {
+            "label": "에이전트 토큰 비중",
+            "value": "79%(2026 년 11 월, 2025 년 12 월 19%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "State of AI 2026",
+                "url": "https://openrouter.ai/state-of-ai",
+                "publisher": "OpenRouter",
+                "date": "2026-12",
+                "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+              }
+            ]
+          },
+          {
+            "label": "뒤로 미는 기준",
+            "value": "중앙값 − 2 robust 표준편차(처리량은 1.5)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "오픈 가중치 모델이 공급자 수십 곳에 깔릴 때",
+          "thought": "모델 이름이 같으니 사용자는 같은 결과를 기대한다. 하지만 공급자마다 서빙 설정이 다르다. '이름이 같으면 같은 모델'이라는 장터의 전제가 도구 호출에서 먼저 깨진다는 것이 이 기능의 출발점으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "도구 호출 오류 요청",
+            "what": "도구 호출 중 하나라도 InvalidJson · UnknownName · MissingName · SchemaMismatch 인 요청."
+          },
+          {
+            "name": "강등(derank)",
+            "what": "신호 하나라도 기준선 아래로 떨어진 상태."
+          },
+          {
+            "name": "기준선",
+            "what": "같은 모델 변형을 파는 엔드포인트 4 곳 이상의 중앙값과 MAD 로 정한 선."
+          }
+        ],
+        "invariants": [
+          "오류율은 요청 단위로 센다 — 도구 호출 5 개 중 1 개가 틀려도 요청 1 건 오류.",
+          "엔드포인트 4 곳 미만이면 기준선을 세우지 않는다.",
+          "점수가 없다는 것만으로는 강등하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "도구를 쓰는 요청마다 모델이 낸 인자를 호출자가 준 parameters 스키마로 Draft 7 검증한다",
+            "why": "고객 트래픽 자체가 시험지가 된다"
+          },
+          {
+            "step": "오류 요청 ÷ finish_reason 이 tool_calls 인 요청으로 엔드포인트별 하루 오류율을 낸다",
+            "why": "도구 호출 개수가 아니라 작업 단위의 실패를 보려고"
+          },
+          {
+            "step": "자체 벤치마크 하네스가 엔드포인트를 계속 시험해 정확도 점수를 낸다",
+            "why": "트래픽만으로는 못 보는 정확도 저하를 잡으려고"
+          },
+          {
+            "step": "처리량 · 오류율 · 벤치마크를 같은 모델 동료의 중앙값 · MAD 와 비교해 양호 · 데이터 부족 · 강등 세 칸으로 나눈다",
+            "why": "모델마다 기대치가 달라 절대 기준을 쓸 수 없다"
+          },
+          {
+            "step": "도구 요청에서는 이 칸 순서로 공급자를 다시 줄 세운다",
+            "why": "강등된 곳은 탐색 트래픽만 받는다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "품질을 무엇으로 재나?",
+            "chosen": "실제 고객 요청의 도구 호출을 스키마로 검증 + 자체 벤치마크",
+            "alternatives": [
+              "벤치마크만"
+            ],
+            "tradeoff": "고객 스키마가 깨져 있으면 그 호출은 '유효'로 친다. 지표가 보수적이라 실제 오류보다 낮게 나올 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "question": "오류율 분모를 무엇으로?",
+            "chosen": "도구 호출로 끝난 요청 수(요청 단위)",
+            "alternatives": [
+              "도구 호출 개수"
+            ],
+            "tradeoff": "호출을 많이 하는 요청일수록 오류로 잡히기 쉽다. 대신 '작업이 깨졌는가'와 단위가 맞는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "question": "검증기의 정규식 엔진은?",
+            "chosen": "런타임 내장 JavaScript RegExp 를 그대로",
+            "alternatives": [
+              "JSON Schema 규격에 맞춘 정규식 보정층"
+            ],
+            "tradeoff": "일부 정규식 패턴에서 JSON Schema 가 말하는 의미와 결과가 다를 수 있다. 문서에 그 차이를 공개했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "question": "기준선을 절대값으로 둘까?",
+            "chosen": "같은 모델 동료의 중앙값 − 2 robust 표준편차(MAD)",
+            "alternatives": [
+              "고정 임계값(예: 오류 5%)"
+            ],
+            "tradeoff": "동료가 4 곳 미만인 모델은 기준선이 없어 강등할 수 없다. 모두가 같이 나쁘면 아무도 강등되지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "question": "데이터가 적은 엔드포인트는?",
+            "chosen": "'데이터 부족' 칸에 따로 둔다(강등은 아님)",
+            "alternatives": [
+              "양호로 보거나 강등으로 보기"
+            ],
+            "tradeoff": "새 공급자는 최근 30 분 50 건 · 2 시간 도구 호출 50 건을 채울 때까지 양호 칸에 못 들어간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "question": "사용자가 켜야 하나?",
+            "chosen": "도구를 쓰는 모든 요청에 기본으로 켠다",
+            "alternatives": [
+              "옵트인 기능"
+            ],
+            "tradeoff": "같은 요청이 어제와 다른 공급자로 갈 수 있고, 그 이유를 사용자는 모델 페이지 성능 탭에서만 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "@cfworker/json-schema(Draft 7)",
+            "role": "도구 호출 인자 검증",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          },
+          {
+            "tech": "MAD 기반 robust 표준편차",
+            "role": "동료 대비 기준선",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Auto Exacto",
+                "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+                "publisher": "OpenRouter",
+                "date": "",
+                "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "provider-share",
+          "via": "순위 신호",
+          "contract": "강등된 엔드포인트는 조정 가격이 크게 올라 탐색 트래픽만 받는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "canary-probes",
+          "via": "엔드포인트 신뢰",
+          "contract": "품질은 Auto Exacto, 데이터 정책 · 모델 진위는 카나리 · 지문이 맡는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "도구 호출 하나가 점수가 되기까지",
+          "question": "고객 요청이 어떻게 공급자 순위로 바뀌나",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>도구 요청 응답</b>\"] --> V[\"<b>스키마 검증</b><br/>• Draft 7<br/>• 이름 · JSON\"]:::list\n  V --> A[\"<b>요청 단위 집계</b><br/>• 오류 요청 ÷ 도구 요청\"]:::list\n  B[\"<b>벤치마크 하네스</b>\"]:::quiet --> C\n  A --> C[\"<b>동료 비교</b><br/>• 중앙값 − 2 MAD\"]:::list\n  C --> T[\"<b>세 칸 정렬</b><br/>• 양호 · 부족 · 강등\"]:::list\n  class C accent"
+        },
+        {
+          "title": "강등이 판정되지 않는 경우",
+          "question": "기준선이 어디서 비거나 틀릴 수 있나",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>신호 도착</b>\"] --> N{\"같은 모델 엔드포인트 4 곳 이상?\"}\n  N -->|\"아니오\"| X[\"<b>기준선 없음 · 강등 안 함</b>\"]:::accent\n  N -->|\"예\"| M{\"고객 스키마가 컴파일되나?\"}\n  M -->|\"아니오\"| OK[\"<b>유효로 침(보수적)</b>\"]:::quiet\n  M -->|\"평가 중 예외\"| U[\"<b>판정 불가로 제외</b>\"]:::quiet\n  M -->|\"예\"| J{\"중앙값 − 2 MAD 아래?\"}\n  J -->|\"예\"| D[\"<b>강등</b>\"]\n  J -->|\"아니오\"| G[\"<b>양호 · 데이터 부족</b>\"]\n  D -->|\"회복 관찰\"| J"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Auto Exacto",
+          "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+        },
+        {
+          "title": "State of AI 2026",
+          "url": "https://openrouter.ai/state-of-ai",
+          "publisher": "OpenRouter",
+          "date": "2026-12",
+          "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+        }
+      ]
+    },
+    {
+      "key": "canary-probes",
+      "name": "카나리 · 지문 — 공급자의 약속을 미끼로 시험한다",
+      "short": "카나리 · 지문",
+      "domain": "공급자를 믿을 수 있나 — 품질과 데이터 정책 검증",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "ZDR(데이터 미보관) 약정은 공급자가 한 말이다. 2026 년 11 월 외부 연구자가 일부 공급자의 정책 위반 정황을 보고하자 OpenRouter 는 공급자 3 곳을 내보내고 엔드포인트 125 개의 ZDR 자격을 뺐다. 데이터 정책을 따지는 회사에게 장터를 팔려면 약속을 직접 시험해야 했다.",
+        "metrics": [
+          {
+            "label": "시험 범위",
+            "value": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "label": "사건 대응",
+            "value": "공급자 3 곳 퇴출 · ZDR 엔드포인트 125 개 자격 박탈",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Data processing incidents on inference providers",
+                "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+                "publisher": "OpenRouter",
+                "date": "2026-11-22",
+                "summary": "외부 보안 연구자(Dragos)가 일부 추론 공급자의 데이터 정책 위반 정황을 보고 — 공급자 3 곳을 내보내고 엔드포인트 125 개의 ZDR 자격을 뺐으며, 연구자의 시험 방식을 상시 검사로 옮기겠다고 밝혔다."
+              }
+            ]
+          },
+          {
+            "label": "Verified ZDR 첫날",
+            "value": "127 개 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Verified ZDR",
+                "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "연구자 보고가 나온 주",
+          "thought": "약정과 감사는 '그렇게 하겠다'는 말이고, 실제 시스템의 접근 로그 · 디버그 모드 · 크래시 덤프는 선의로도 데이터를 남긴다. 응답에서는 아무것도 안 보이니 '나중에'를 시험해야 한다는 것이 회사가 글에서 밝힌 출발점이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "미끼를 설계할 때",
+          "thought": "미끼가 미끼처럼 보이면 아무도 안 문다. 시나리오 · 인물 · 문구 · 위치를 돌리고 평범한 대화 몇 마디 뒤에 넣는다고 밝혔다. 경보가 정말 울리는지도 매일 일부러 건드려 확인한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "미끼(trap)",
+            "what": "한 번만 쓰는 권한 없는 자격 증명 · 고유 링크 · 고유 호스트명. 시험 한 번에 하나."
+          },
+          {
+            "name": "시험 요청(probe)",
+            "what": "엔드포인트 하나에 고정된 예약 요청."
+          },
+          {
+            "name": "ZDR 등급",
+            "what": "Standard ZDR(약정) · Verified ZDR(분기 감사 또는 Stripe 보안 평가) · :tee(하드웨어 격리)."
+          }
+        ],
+        "invariants": [
+          "미끼 하나는 엔드포인트 하나에만 간다 — 걸리면 바로 그 엔드포인트다.",
+          "응답이 끝난 뒤의 접근만 위반 신호다(응답 중 첨부 받기 · 웹 도구는 정상).",
+          "고객 트래픽은 시험에 쓰지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "엔드포인트마다 새로 만든 미끼를 평범한 대화 속에 넣은 시험 요청을 예약해 보낸다",
+            "why": "ZDR 이든 아니든 모든 엔드포인트가 대상이다"
+          },
+          {
+            "step": "미끼는 요청이 끝난 뒤에도 며칠 살아 있게 두고, 자격 증명 사용 · 링크 열기 · DNS 조회를 기록한다",
+            "why": "로그 · 캐시 · 백업에서 뒤늦게 꺼낸 것도 잡으려고"
+          },
+          {
+            "step": "지문 검사로 행동 · 전송 · 타이밍 · 캐시 · 미디어 처리 신호를 함께 본다",
+            "why": "모델 바꿔치기 · 몰래 중계 · 캐시 재생은 출력 글만으로는 안 보인다"
+          },
+          {
+            "step": "엔드포인트를 자기 과거 재현성과 같은 모델 동료 전체에 견줘 이상만 뽑는다",
+            "why": "정상적인 추론 흔들림과 진짜 이상을 가르려고"
+          },
+          {
+            "step": "이상이 보이면 사람이 후속 조사하고, 확인되면 ZDR 자격을 빼거나 퇴출한다",
+            "why": "자동 신호만으로 공급자를 내보내지 않는다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "공급자 약속을 무엇으로 확인하나?",
+            "chosen": "미끼 프롬프트로 '나중의 행동'을 본다",
+            "alternatives": [
+              "약정과 자기 신고만"
+            ],
+            "tradeoff": "남겼지만 건드리지 않은 프롬프트는 안 잡힌다. 그래서 감사(Verified ZDR)를 따로 쌓았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "question": "ZDR 엔드포인트만 시험하나?",
+            "chosen": "ZDR 아닌 곳도 전부",
+            "alternatives": [
+              "ZDR 엔드포인트만"
+            ],
+            "tradeoff": "시험 비용이 1,436 개 엔드포인트 전부에 든다. 대신 남용 감시용으로 보관하는 공급자에서 새는 것도 잡는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "question": "미끼를 언제까지 살려 두나?",
+            "chosen": "요청이 끝난 뒤에도 며칠",
+            "alternatives": [
+              "응답 시간 동안만"
+            ],
+            "tradeoff": "오래 살아 있는 미끼는 관리할 것이 늘고, 누가 언제 건드렸는지 시간 창이 넓어져 판정이 어려워진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "question": "모델 진위를 무엇으로 보나?",
+            "chosen": "행동 · 전송 · 타이밍 · 캐시 · 미디어 신호를 겹쳐 보는 지문",
+            "alternatives": [
+              "벤치마크 점수 하나"
+            ],
+            "tradeoff": "신호가 많아 판정이 통계적이다. 이상이 나와도 사람이 다시 조사해야 결론이 난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "question": "시험에 고객 트래픽을 쓰나?",
+            "chosen": "합성 요청만(고객 트래픽 안 건드림)",
+            "alternatives": [
+              "실제 요청에 미끼 섞기"
+            ],
+            "tradeoff": "미끼가 들키지 않게 실제 대화처럼 꾸미는 수고가 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "question": "감사를 누가 하고 누가 내나?",
+            "chosen": "승인한 독립 감사인이 분기마다, 비용은 공급자가 감사인에게 직접",
+            "alternatives": [
+              "OpenRouter 가 직접 감사 · 등재비 받기"
+            ],
+            "tradeoff": "OpenRouter 는 이 등급에서 돈을 벌지 않는다. 대신 '돈으로 Verified 를 살 수 없다'는 말을 할 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Verified ZDR",
+                "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "한 번만 쓰는 자격 증명 · 고유 링크 · 고유 호스트명",
+            "role": "미끼",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Provider canary testing",
+                "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+              }
+            ]
+          },
+          {
+            "tech": "분기 독립 감사(소스 코드 · 설정 · 클라우드 상태)",
+            "role": "Verified ZDR 자격",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Verified ZDR",
+                "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+                "publisher": "OpenRouter",
+                "date": "2026-12-21",
+                "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "provider-share",
+          "via": "ZDR 자격 · 퇴출",
+          "contract": "zdr 요청은 자격 있는 엔드포인트로만 좁혀지고, 퇴출된 공급자는 후보에서 빠진다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "auto-exacto",
+          "via": "엔드포인트 신뢰",
+          "contract": "정책 · 진위는 여기서, 품질은 Auto Exacto 에서 잰다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "미끼 하나의 일생",
+          "question": "시험 요청이 어떻게 위반 증거가 되나",
+          "kind": "flow",
+          "code": "sequenceDiagram\n  participant O as OpenRouter 시험기\n  participant E as 엔드포인트\n  participant T as 미끼 서버\n  O->>E: 평범한 대화 + 한 번만 쓰는 미끼\n  E-->>O: 응답(정상)\n  Note over E: 응답 후 프롬프트는 사라져야 한다\n  E->>T: 며칠 뒤 링크 열기 · DNS 조회\n  T-->>O: <b>이 엔드포인트가 남겼다</b>"
+        },
+        {
+          "title": "ZDR 신뢰 층",
+          "question": "약속 · 시험 · 감사 · 격리가 어떻게 쌓이나",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 약정: ZDR 계약\n  약정 --> 시험중: 카나리 · 지문(모두)\n  시험중 --> Verified: 분기 감사 또는 Stripe 보안 평가\n  Verified --> 시험중: 재감사 실패 · 만료\n  시험중 --> 자격박탈: 미끼 반응 · 이상 확인\n  자격박탈 --> 시험중: 보증 · 검증 후 복원\n  자격박탈 --> 퇴출"
+        },
+        {
+          "title": "미끼가 울렸을 때",
+          "question": "신호에서 퇴출까지 어떤 갈림길이 있나",
+          "kind": "failure",
+          "code": "flowchart TD\n  H[\"<b>미끼 반응</b>\"] --> W{\"응답이 끝난 뒤인가?\"}\n  W -->|\"응답 중\"| N[\"<b>정상 가능</b><br/>• 첨부 받기<br/>• 내장 웹 도구\"]:::list\n  W -->|\"응답 뒤\"| I[\"<b>후속 조사</b>\"]:::accent\n  I --> Z{\"ZDR 엔드포인트?\"}\n  Z -->|\"예\"| V[\"<b>ZDR 위반 · 자격 박탈</b>\"]\n  Z -->|\"아니오\"| L[\"<b>보관분 유출 · 남용</b>\"]\n  V --> X[\"<b>퇴출 · 고객 통지</b>\"]\n  L --> X\n  S[\"<b>매일 자기 시험</b>\"]:::quiet -->|\"경보 확인\"| H"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Provider canary testing",
+          "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+          "publisher": "OpenRouter",
+          "date": "2026-12-21",
+          "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+        },
+        {
+          "title": "Introducing Verified ZDR",
+          "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+          "publisher": "OpenRouter",
+          "date": "2026-12-21",
+          "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+        },
+        {
+          "title": "Data processing incidents on inference providers",
+          "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+          "publisher": "OpenRouter",
+          "date": "2026-11-22",
+          "summary": "외부 보안 연구자(Dragos)가 일부 추론 공급자의 데이터 정책 위반 정황을 보고 — 공급자 3 곳을 내보내고 엔드포인트 125 개의 ZDR 자격을 뺐으며, 연구자의 시험 방식을 상시 검사로 옮기겠다고 밝혔다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 하나도 만들지 않는다 — 700 개 남의 모델을 공급자 100 여 곳에 나눠 보내는 라우팅 · 측정 · 정산 층이 자기 것이고, 자동 라우터의 판정 모델도 TypeSafe 의 Jev 를 쓴다",
+    "agent": {
+      "type": "모델 · 공급자 라우팅 게이트웨이(자동 라우터 포함). 에이전트를 직접 팔기보다 남의 에이전트가 부르는 층이다.",
+      "loop": "요청 → 정책으로 모델 후보 좁히기 → (auto 면) 판정 모델이 요청 11 가지 측면 평가 → 비용 등급 · 실시간 가격 · 캐시 · 벤치마크로 모델 · 추론 강도 선택 → 공급자 분배 → 실패면 폴백 → 다음 턴에 신호 넘김",
+      "harness": "OpenAI 호환 Chat Completions · Responses · Anthropic Messages API, provider 객체 · models 배열 · plugins(auto-router · jev-router) · 라우터 메타데이터 헤더",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Auto Router",
+          "url": "https://openrouter.ai/docs/features/model-routing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "openrouter/auto 는 요청마다 모델과 추론 강도를 고른다 — 후보를 좁히고, 빠른 판정 모델이 요청의 11 가지 측면을 한 번에 평가하고, 실시간 가격 · 캐시 · 벤치마크와 비용 등급으로 고른 뒤 일반 공급자 라우팅으로 보낸다. 판정 모델은 OpenRouter 자기 키로 돈다."
+        },
+        {
+          "title": "Jev Router",
+          "url": "https://openrouter.ai/docs/guides/routing/routers/jev-router",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "Jev 는 TypeSafe 의 판정 모델 — 작업 · 난이도 · 더 센 모델의 이득을 평가하고 라우팅 정책이 비용과 견준다. Jev 가 고르고, 답은 고른 모델이 쓴다."
+        },
+        {
+          "title": "Provider Routing",
+          "url": "https://openrouter.ai/docs/features/provider-routing",
+          "publisher": "OpenRouter",
+          "date": "",
+          "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "공급자 모델 700 개 이상",
+        "role": "실제 답을 쓰는 모델 — 고객이 고르거나 라우터가 고른다",
+        "origin": "각 연구소 · 오픈 가중치, 100 곳 넘는 추론 공급자가 서빙",
+        "kind": "external",
+        "provider": "여러 공급자(OpenAI · Anthropic · Google · 오픈 가중치 호스트 등)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OpenRouter pricing",
+            "url": "https://openrouter.ai/pricing",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+          },
+          {
+            "title": "About OpenRouter",
+            "url": "https://openrouter.ai/about",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "2023 년 초 첫 LLM 장터로 시작 — 월 1,100 조 토큰 이상, 사용자 1,500 만 명 이상, 공급자 100 곳 이상, 모델 700 개 이상."
+          }
+        ]
+      },
+      {
+        "name": "Jev(판정 모델)",
+        "role": "자동 라우터에서 요청을 평가해 모델 · 추론 강도를 고르는 모델. 라우터 메타데이터에 jev-router 단계로 찍힌다",
+        "origin": "TypeSafe 의 판정 모델",
+        "kind": "external",
+        "provider": "TypeSafe",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Jev Router",
+            "url": "https://openrouter.ai/docs/guides/routing/routers/jev-router",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "Jev 는 TypeSafe 의 판정 모델 — 작업 · 난이도 · 더 센 모델의 이득을 평가하고 라우팅 정책이 비용과 견준다. Jev 가 고르고, 답은 고른 모델이 쓴다."
+          },
+          {
+            "title": "Auto Router",
+            "url": "https://openrouter.ai/docs/features/model-routing",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "openrouter/auto 는 요청마다 모델과 추론 강도를 고른다 — 후보를 좁히고, 빠른 판정 모델이 요청의 11 가지 측면을 한 번에 평가하고, 실시간 가격 · 캐시 · 벤치마크와 비용 등급으로 고른 뒤 일반 공급자 라우팅으로 보낸다. 판정 모델은 OpenRouter 자기 키로 돈다."
+          }
+        ]
+      },
+      {
+        "name": "공급자 분배 · Auto Exacto 점수",
+        "role": "조정 가격 · 몫 · 강등을 계산하는 규칙(학습 모델인지는 밝히지 않음)",
+        "origin": "OpenRouter 자체",
+        "kind": "own",
+        "provider": "OpenRouter",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How OpenRouter Routes Traffic Between Providers",
+            "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+          },
+          {
+            "title": "Auto Exacto",
+            "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+            "publisher": "OpenRouter",
+            "date": "",
+            "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+          }
+        ]
+      },
+      {
+        "name": "Fusion 심사 모델",
+        "role": "여러 모델 답을 하나로 합치는 심사자 — 사용자가 고른다",
+        "origin": "패널 · 심사 모두 외부 모델(예: Opus 4.8 이 합성)",
+        "kind": "external",
+        "provider": "사용자가 고른 모델",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fusion beats frontier",
+            "url": "https://openrouter.ai/blog/announcements/fusion-beats-frontier/",
+            "publisher": "OpenRouter",
+            "date": "2026-06-12",
+            "summary": "여러 모델 패널의 답을 심사 모델이 합치는 Fusion — DRACO 100 과제에서 Fable 5 + GPT-5.5 합성이 69.0% 로 단일 최고(Fable 5 65.3%)를 넘었고, 저가 패널이 비용 절반으로 1% 안까지 따라갔다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "OpenAI 호환 프록시 하나로 시작해 공급자 키 2~3 개를 붙인다",
+      "요청 로그에서 공급자별 실제 청구액 · TTFT · 오류율을 집계해 가중 무작위 분배를 만든다",
+      "실패하면 다음 공급자로 넘기고, 빈 응답은 사용자 원장에서 빼지 않는다",
+      "도구 호출 응답을 JSON Schema 로 검증해 공급자 품질 점수를 쌓는다",
+      "자동 라우터는 맨 마지막 — 작은 판정 모델로 '쉬운 요청은 싼 모델'부터"
+    ],
+    "money": {
+      "unit": "선불 크레딧(USD). 토큰은 공급자 정가로 차감, 수수료는 충전 때",
+      "price": [
+        {
+          "text": "Standard 충전액의 5.5% · Business 8%, 추론은 공급자 정가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenRouter pricing",
+              "url": "https://openrouter.ai/pricing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+            }
+          ]
+        },
+        {
+          "text": "BYOK 월 정가 $25,000 까지 무료, 초과분 정가의 5%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenRouter pricing",
+              "url": "https://openrouter.ai/pricing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+            },
+            {
+              "title": "BYOK",
+              "url": "https://openrouter.ai/docs/use-cases/byok",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "자기 공급자 키를 붙이면 공급자가 직접 청구하고 OpenRouter 는 같은 요청 정가의 5% 를 크레딧에서 뗀다(월 $25,000 무료). 키는 우선 · 대비 두 칸으로 나뉘고, 모두 실패하면 공유 엔드포인트로 넘어간다."
+            }
+          ]
+        },
+        {
+          "text": "Batch API 는 24 시간 완료 창에 토큰 값 50%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Batch API update",
+              "url": "https://openrouter.ai/blog/announcements/batch-api-update/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "24 시간 완료 창을 받아들이면 토큰 값 50%. 137 개 모델 · 13 개 공급자, 최근 30 일 5.17 억 요청, 중앙 처리 시간 7.0 분, 89.7% 가 1 시간 안에 끝남."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "빈 응답 · 오류 응답에서 공급자가 받아 간 프롬프트 처리 값(사용자에게 안 넘김)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Zero Completion Insurance",
+              "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+            }
+          ]
+        },
+        {
+          "text": "자동 라우터 판정 모델 호출(OpenRouter 자기 키로 돈다)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Router",
+              "url": "https://openrouter.ai/docs/features/model-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "openrouter/auto 는 요청마다 모델과 추론 강도를 고른다 — 후보를 좁히고, 빠른 판정 모델이 요청의 11 가지 측면을 한 번에 평가하고, 실시간 가격 · 캐시 · 벤치마크와 비용 등급으로 고른 뒤 일반 공급자 라우팅으로 보낸다. 판정 모델은 OpenRouter 자기 키로 돈다."
+            }
+          ]
+        },
+        {
+          "text": "카나리 · 지문 · 벤치마크 하네스의 시험 요청 추론 값",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Provider canary testing",
+              "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+            },
+            {
+              "title": "Auto Exacto",
+              "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+            }
+          ]
+        }
+      ],
+      "margin": "추론에는 마진이 없다. 남는 것은 충전 수수료에서 결제 수수료 · 판정 모델 · 시험 요청 · 환불 원가를 뺀 몫이다. 토큰이 늘면 수수료가 같이 늘지만 원가 대부분은 토큰에 비례하지 않아 규모가 커질수록 남는 몫이 커지는 구조로 보인다(추정).",
+      "calc": [
+        {
+          "text": "Standard 로 $100 을 충전하면 수수료 $5.50, Business 면 $8.00 — 같은 $100 어치 추론에 플랜 차이 $2.50",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenRouter pricing",
+              "url": "https://openrouter.ai/pricing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+            }
+          ]
+        },
+        {
+          "text": "BYOK 로 한 달 정가 $40,000 어치를 쓰면 ($40,000 − $25,000) × 5% = $750",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenRouter pricing",
+              "url": "https://openrouter.ai/pricing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+            }
+          ]
+        },
+        {
+          "text": "문서 예시: 캐시 안 된 입력 4 만 토큰 × $2.00/M + 캐시된 입력 6 만 × $0.50/M + 출력 약 4 천 × $8.00/M = $0.08 + $0.03 + $0.032 ≈ $0.142",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How OpenRouter Routes Traffic Between Providers",
+              "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "처음에는 수수료를 충전에만 붙이면 요청별 정산 로직이 단순해진다",
+        "실패 환불을 약속하면 공급자 품질이 곧 마진이 된다 — 품질 측정을 같이 만들어야 한다",
+        "BYOK 는 무료 구간을 둬서 큰 고객을 붙잡고 초과분만 받는다"
+      ]
+    },
+    "process": {
+      "summary": "공급자를 들인다 → 트래픽과 벤치마크로 품질을 상시 잰다 → 미끼 · 지문으로 정책과 진위를 시험한다 → 몫으로 트래픽을 나누고 → 어긴 곳은 자격을 빼거나 내보낸다.",
+      "kind": "모델 장터(게이트웨이)",
+      "steps": [
+        {
+          "name": "공급자 품질 측정",
+          "what": "도구 요청마다 스키마 검증, 자체 벤치마크 하네스로 엔드포인트 정확도를 계속 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Exacto",
+              "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+            }
+          ],
+          "gate": "동료 중앙값 − 2 MAD 아래면 강등"
+        },
+        {
+          "name": "정책 · 진위 시험",
+          "what": "모든 엔드포인트에 미끼 요청, 지문 검사로 모델 바꿔치기 · 몰래 중계 · 캐시 재생을 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Provider canary testing",
+              "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+            }
+          ]
+        },
+        {
+          "name": "감사 등급",
+          "what": "분기 독립 감사 또는 Stripe 공급사 보안 평가를 통과해야 Verified ZDR",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Verified ZDR",
+              "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+              "publisher": "OpenRouter",
+              "date": "2026-12-21",
+              "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+            }
+          ],
+          "gate": "분기마다 재감사"
+        },
+        {
+          "name": "트래픽 분배",
+          "what": "조정 가격으로 몫을 주고 차단기 · 백오프로 급한 장애를 끊는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How OpenRouter Routes Traffic Between Providers",
+              "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+            }
+          ]
+        },
+        {
+          "name": "퇴출",
+          "what": "위반이 확인되면 ZDR 자격을 빼고 공급자를 내보내며 고객에게 알린다(2026 년 11 월 3 곳 · 125 개)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Data processing incidents on inference providers",
+              "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+              "publisher": "OpenRouter",
+              "date": "2026-11-22",
+              "summary": "외부 보안 연구자(Dragos)가 일부 추론 공급자의 데이터 정책 위반 정황을 보고 — 공급자 3 곳을 내보내고 엔드포인트 125 개의 ZDR 자격을 뺐으며, 연구자의 시험 방식을 상시 검사로 옮기겠다고 밝혔다."
+            }
+          ],
+          "gate": "보증 · 검증 전에는 자격 복원 안 함"
+        },
+        {
+          "name": "새 기능은 베타 채널로",
+          "what": "자동 라우터 변경은 openrouter/auto-beta 에 먼저 올린 뒤 auto 로 옮긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Auto Router",
+              "url": "https://openrouter.ai/docs/features/model-routing",
+              "publisher": "OpenRouter",
+              "date": "",
+              "summary": "openrouter/auto 는 요청마다 모델과 추론 강도를 고른다 — 후보를 좁히고, 빠른 판정 모델이 요청의 11 가지 측면을 한 번에 평가하고, 실시간 가격 · 캐시 · 벤치마크와 비용 등급으로 고른 뒤 일반 공급자 라우팅으로 보낸다. 판정 모델은 OpenRouter 자기 키로 돈다."
+            }
+          ]
+        }
+      ],
+      "people": "90 명 회사(2026 년 8 월). 공급자 쪽에는 라우팅 신호 대시보드로 자기 몫을 공개한다.",
+      "cadence": "유효 가격 30 분 창, 신호는 몇 분 안에 반영, 감사는 분기마다"
+    }
+  },
+  "sources": [
+    {
+      "title": "OpenRouter pricing",
+      "url": "https://openrouter.ai/pricing",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "추론은 공급자 정가 그대로, 수수료는 크레딧 살 때 Standard 5.5% · Business 8%. BYOK 는 월 정가 기준 $25,000 까지 무료, 넘으면 5%. 무료 모델 하루 50 회(크레딧 $10 이상 사면 1,000 회). 실패 · 폴백 시도는 청구 안 함."
+    },
+    {
+      "title": "Provider Routing",
+      "url": "https://openrouter.ai/docs/features/provider-routing",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "기본 라우팅은 정가가 아니라 유효 가격 · 처리량 · TTFT · 429 · 신뢰도 · 도구 호출 품질을 최근 트래픽으로 재 공급자마다 몫을 주고, 요청마다 몫에 비례해 무작위로 뽑는다. 실패하면 남은 공급자에서 같은 방식으로 다시 뽑고, 프롬프트 캐시가 따뜻하면 같은 공급자에 붙인다."
+    },
+    {
+      "title": "How OpenRouter Routes Traffic Between Providers",
+      "url": "https://openrouter.ai/docs/guides/providers/traffic-routing",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "'경쟁 경계' 안의 엔드포인트가 대부분의 트래픽을 받고 밖은 탐색용 소량만 받는다. 유효 가격은 최근 30 분 실제 청구액(캐시 적중 반영), 오류 1% × 벌점 8 배 ≈ 가격 8% 인상, 차단기(breaker) · 단기 백오프. 사용자가 순서 지정 · BYOK 를 쓰면 이 분배를 건너뛴다."
+    },
+    {
+      "title": "Zero Completion Insurance",
+      "url": "https://openrouter.ai/docs/guides/features/zero-completion-insurance",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "출력 토큰이 0 이고 finish reason 이 비었거나 오류면 공급자가 프롬프트 처리 값을 받아 가도 사용자에게는 모델 토큰 값을 받지 않는다. 이미 돈 웹 검색 · PDF 파싱 같은 부가 작업은 청구될 수 있다."
+    },
+    {
+      "title": "Model Fallbacks",
+      "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "models 배열에 우선순위대로 모델을 적으면 앞 모델의 공급자가 다운 · 속도 제한 · 검열 거절일 때 다음 모델로 자동으로 넘어간다."
+    },
+    {
+      "title": "BYOK",
+      "url": "https://openrouter.ai/docs/use-cases/byok",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "자기 공급자 키를 붙이면 공급자가 직접 청구하고 OpenRouter 는 같은 요청 정가의 5% 를 크레딧에서 뗀다(월 $25,000 무료). 키는 우선 · 대비 두 칸으로 나뉘고, 모두 실패하면 공유 엔드포인트로 넘어간다."
+    },
+    {
+      "title": "Auto Router",
+      "url": "https://openrouter.ai/docs/features/model-routing",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "openrouter/auto 는 요청마다 모델과 추론 강도를 고른다 — 후보를 좁히고, 빠른 판정 모델이 요청의 11 가지 측면을 한 번에 평가하고, 실시간 가격 · 캐시 · 벤치마크와 비용 등급으로 고른 뒤 일반 공급자 라우팅으로 보낸다. 판정 모델은 OpenRouter 자기 키로 돈다."
+    },
+    {
+      "title": "Jev Router",
+      "url": "https://openrouter.ai/docs/guides/routing/routers/jev-router",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "Jev 는 TypeSafe 의 판정 모델 — 작업 · 난이도 · 더 센 모델의 이득을 평가하고 라우팅 정책이 비용과 견준다. Jev 가 고르고, 답은 고른 모델이 쓴다."
+    },
+    {
+      "title": "Auto Exacto",
+      "url": "https://openrouter.ai/docs/guides/routing/auto-exacto",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "도구를 쓰는 모든 요청에서 기본으로 돈다 — 처리량 · 도구 호출 성공률(JSON Schema Draft 7 검증) · 자체 벤치마크 하네스 점수로 공급자 순서를 다시 짠다. 중앙값에서 2 robust 표준편차(MAD 기반) 아래면 뒤로 밀린다."
+    },
+    {
+      "title": "Provider canary testing",
+      "url": "https://openrouter.ai/blog/announcements/provider-canary-testing/",
+      "publisher": "OpenRouter",
+      "date": "2026-12-21",
+      "summary": "88 개 공급자 1,436 개 엔드포인트(ZDR 1,165 개 포함)에 한 번만 쓰는 미끼(권한 없는 자격 증명 · 고유 링크)를 넣어 보내고, 응답이 끝난 뒤 누가 그것을 건드리면 그 엔드포인트가 프롬프트를 남긴 것으로 본다. 지문 검사로 모델 바꿔치기 · 몰래 재판매 · 캐시 격리를 본다."
+    },
+    {
+      "title": "Introducing Verified ZDR",
+      "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+      "publisher": "OpenRouter",
+      "date": "2026-12-21",
+      "summary": "ZDR 약정 위에 분기마다 독립 감사(첫 사례 Modal) 또는 Stripe 공급사 보안 평가를 통과한 공급자만 받는 등급. 첫날 127 개 모델. 감사비는 공급자가 감사인에게 직접 내고 OpenRouter 는 등재비를 받지 않는다."
+    },
+    {
+      "title": "Data processing incidents on inference providers",
+      "url": "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+      "publisher": "OpenRouter",
+      "date": "2026-11-22",
+      "summary": "외부 보안 연구자(Dragos)가 일부 추론 공급자의 데이터 정책 위반 정황을 보고 — 공급자 3 곳을 내보내고 엔드포인트 125 개의 ZDR 자격을 뺐으며, 연구자의 시험 방식을 상시 검사로 옮기겠다고 밝혔다."
+    },
+    {
+      "title": "OpenRouter is joining Stripe",
+      "url": "https://openrouter.ai/blog/announcements/openrouter-is-joining-stripe/",
+      "publisher": "OpenRouter",
+      "date": "2026-08-19",
+      "summary": "Stripe 에 합류 발표 — 하루 10 조 토큰 이상, 400 개 이상 모델, 1,000 만 명 넘는 개발자 · 회사, 해마다 추론량 10 배 이상 성장, 90 명 회사. 제품 · 이름 · 라우팅 원칙은 그대로라고 밝혔다."
+    },
+    {
+      "title": "About OpenRouter",
+      "url": "https://openrouter.ai/about",
+      "publisher": "OpenRouter",
+      "date": "",
+      "summary": "2023 년 초 첫 LLM 장터로 시작 — 월 1,100 조 토큰 이상, 사용자 1,500 만 명 이상, 공급자 100 곳 이상, 모델 700 개 이상."
+    },
+    {
+      "title": "State of AI 2026",
+      "url": "https://openrouter.ai/state-of-ai",
+      "publisher": "OpenRouter",
+      "date": "2026-12",
+      "summary": "2026 년 11 월 마지막 주 250 조 토큰 처리(2025 년 12 월 첫 주 5.4 조). 11 월 에이전트 키가 토큰의 79%, 에이전트 요청 평균 86,200 토큰으로 사람 키(약 3,500)의 24 배. 캐시 안 된 입력은 캐시된 입력의 약 8 배, 출력은 28 배 값."
+    },
+    {
+      "title": "Batch API update",
+      "url": "https://openrouter.ai/blog/announcements/batch-api-update/",
+      "publisher": "OpenRouter",
+      "date": "2026-12-21",
+      "summary": "24 시간 완료 창을 받아들이면 토큰 값 50%. 137 개 모델 · 13 개 공급자, 최근 30 일 5.17 억 요청, 중앙 처리 시간 7.0 분, 89.7% 가 1 시간 안에 끝남."
+    },
+    {
+      "title": "Fusion beats frontier",
+      "url": "https://openrouter.ai/blog/announcements/fusion-beats-frontier/",
+      "publisher": "OpenRouter",
+      "date": "2026-06-12",
+      "summary": "여러 모델 패널의 답을 심사 모델이 합치는 Fusion — DRACO 100 과제에서 Fable 5 + GPT-5.5 합성이 69.0% 로 단일 최고(Fable 5 65.3%)를 넘었고, 저가 패널이 비용 절반으로 1% 안까지 따라갔다."
+    }
+  ]
+}

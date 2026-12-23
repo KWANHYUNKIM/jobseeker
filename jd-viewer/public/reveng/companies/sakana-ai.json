@@ -1,0 +1,2698 @@
+{
+  "slug": "sakana-ai",
+  "name": "사카나 AI",
+  "name_en": "Sakana AI",
+  "country": "JP",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "sakana.ai",
+  "one_liner": "남의 모델을 지휘하고 다시 가르쳐 판다 — 작은 지휘자 모델 Fugu 가 프런티어 모델 팀을 꾸리고, 오픈 모델은 Namazu 로 일본 사양에 맞추고, Marlin 은 몇 시간짜리 조사를 크레딧으로 판다",
+  "business_model": "도쿄의 AI 연구소가 연구 결과를 제품 넷으로 판다. Fugu 는 여러 프런티어 모델을 지휘하는 작은 모델을 한 API 로, Namazu 는 오픈 가중치 모델을 일본어 · 일본 업무에 맞춰 후학습한 API 로, Marlin 은 몇 시간 동안 혼자 조사해 보고서를 내는 리서치 에이전트로, Sakana Code 는 Fugu 를 기본 모델로 쓰는 오픈소스 코딩 에이전트로 낸다. 블로그에는 은행 · 증권 · 제조 · 방위 쪽 제휴 소식도 이어지지만 계약 금액은 공개하지 않았다.\n\n앞서 본 Mistral 이 모델을 처음부터 학습해 가중치를 여는 길을 갔다면, 사카나는 사전학습을 하지 않는다. **남이 만든 최고 모델을 지휘하거나 다시 가르치는 층을 만들어 판다.** 앞서 본 Twelve Labs 가 영상 모델을 바닥부터 만드는 것과도 반대 방향이다. 이 층이 버는 돈은 풀 안 모델들의 요금 위에 서므로, Fugu Max 처럼 싼 오픈 모델로 보내는 기술이 마진을 정한다.\n\n**요금** — Fugu 는 지금 관여한 최상위 모델의 표준 단가 하나만 받고(2027 년 1 월 5 일부터 입력 1M $5 · 출력 $25 고정, 272K 이상 $7 · $35), Fugu Ultra v2 는 입력 $5 · 출력 $30, Fugu Max v2 는 입력 $1 · 출력 $4.50 · 캐시 $0.10 이다. 구독은 Standard 월 $20 · Pro $100 · Max $200. Namazu 는 입력 1M $1.90 · 출력 $6.00, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. Marlin 은 크레딧당 $0.75(한 번 $75~$225), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도다.",
+  "products": [
+    "Sakana Fugu(Fugu · Ultra · Max · Cyber)",
+    "Sakana Namazu(일본어 LLM API)",
+    "Sakana Marlin(리서치 에이전트)",
+    "Sakana Code(오픈소스 코딩 에이전트)",
+    "Sakana Chat · Sakana AI 앱"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Fugu API 토큰 요금",
+      "how": "현재는 관여한 최상위 모델 표준 단가 하나(겹쳐 받지 않음), 2027-01-05 부터 fugu 입력 1M $5 · 출력 $25. Ultra v2 $5/$30, Max v2 $1/$4.50.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sakana Fugu",
+          "url": "https://sakana.ai/fugu/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+        },
+        {
+          "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+          "url": "https://sakana.ai/sakana-code-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-12-15",
+          "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+        }
+      ],
+      "amount": "Max v2 출력 1M $4.50"
+    },
+    {
+      "name": "Fugu 구독",
+      "how": "Standard 월 $20 · Pro $100(10 배 사용량) · Max $200(20 배). 모든 플랜에 Fugu · Ultra · Max 포함.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sakana Fugu",
+          "url": "https://sakana.ai/fugu/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+        }
+      ],
+      "amount": "월 $20 ~ $200"
+    },
+    {
+      "name": "Marlin 크레딧",
+      "how": "종량 크레딧당 $0.75 — Sunlight 100 크레딧($75), Twilight · Midnight 300 크레딧($225). Team 월 $3,125 에 6,000 크레딧, 추가 크레딧 $0.625, 연 $33,750.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sakana Marlin",
+          "url": "https://sakana.ai/marlin/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+        }
+      ],
+      "amount": "조사 1 회 $75 ~ $225"
+    },
+    {
+      "name": "Namazu API 토큰 요금",
+      "how": "입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음, 미국 달러 청구.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sakana Namazu",
+          "url": "https://sakana.ai/namazu/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+        }
+      ],
+      "amount": "출력 1M $6.00"
+    }
+  ],
+  "domain_map": {
+    "title": "남의 모델이 사카나의 제품이 되기까지",
+    "question": "지휘 · 후학습 · 리서치는 어떻게 맞물리나?",
+    "code": "flowchart LR\n  EXT[\"<b>외부 모델</b><br/>• 프런티어 API<br/>• 오픈 가중치\"]:::list --> NZ[\"<b>Namazu</b><br/>• 일본 사양 후학습\"]:::list\n  EXT --> POOL[\"<b>모델 풀</b>\"]\n  NZ --> POOL\n  POOL --> FG[\"<b>Fugu 지휘자</b>\"]:::accent\n  FG --> CODE[\"<b>Sakana Code</b>\"]\n  CODE -->|\"실행 신호\"| FG\n  EXT --> ML[\"<b>Marlin</b><br/>• AB-MCTS\"]:::list"
+  },
+  "signature": {
+    "name": "작은 지휘자 모델 — 프런티어 모델 팀을 한 API 뒤에서 꾸리고, 막히면 우회한다",
+    "what": "협조하는 법만 학습한 작은 모델이 문제마다 혼자 풀지 팀을 꾸릴지 정하고, 누구에게 어떤 하위 과제와 문맥을 줄지 자연어로 지시한다. 자기 자신을 다시 불러 첫 시도를 고친다. 풀을 바꿔 끼울 수 있어 공급사 하나가 막혀도 서비스가 이어지고, 같은 구조를 비용 쪽으로 다시 학습하면 Fugu Max 가 된다. 회사는 이것을 수출 규제 시대의 주권 문제로 판다.",
+    "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션",
+    "proof": [
+      {
+        "text": "7B Conductor 가 풀의 모든 단일 모델을 넘음 — LiveCodeBench 83.9%, GPQA-Diamond 87.5%(발표 당시)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+            "url": "https://sakana.ai/learning-to-orchestrate/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-27",
+            "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+          }
+        ]
+      },
+      {
+        "text": "Sakana Code + Fugu Max v2 평균 해결률 75.4%, 과제당 $0.57",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+            "url": "https://sakana.ai/sakana-code-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-12-15",
+            "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+          }
+        ]
+      },
+      {
+        "text": "Fugu 매출 · 유료 고객 수는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "강화학습 지휘자(Conductor)",
+        "detail": "자연어 작업 흐름 출력",
+        "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션"
+      },
+      {
+        "name": "진화 최적화 라우팅(TRINITY)",
+        "detail": "학습 파라미터 2 만 개 미만",
+        "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션"
+      },
+      {
+        "name": "자기 호출 재귀",
+        "detail": "재학습 없는 추론 시간 확장",
+        "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션"
+      },
+      {
+        "name": "Namazu 를 풀에",
+        "detail": "일본어 일꾼",
+        "domain": "일본 업무에 맞춘다 — Namazu 후학습과 Marlin 장기 리서치"
+      },
+      {
+        "name": "Sakana Code 하네스",
+        "detail": "실행 신호로 모델을 다시 학습",
+        "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션"
+      }
+    ],
+    "point": "= 큰 모델을 만들지 않고, 큰 모델들을 부리는 작은 모델을 만든다."
+  },
+  "money_chain": [
+    {
+      "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션",
+      "problem": "모델마다 강점이 문제 단위로 갈리고, 공급사 하나에 기대면 접근이 하룻밤에 막힌다",
+      "solution": "작은 지휘자가 풀을 동적으로 꾸리고 막히면 우회, Max 는 가장 싼 적합 모델로",
+      "change": "한 엔드포인트로 프런티어급 성능, 같은 과제를 몇 분의 1 비용으로",
+      "revenue": "지휘 층 토큰 요금 + 구독",
+      "stream": "Fugu API 토큰 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Sakana Fugu: One Model to Command Them All",
+          "url": "https://sakana.ai/fugu-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-06-22",
+          "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+        },
+        {
+          "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+          "url": "https://sakana.ai/fugu-max-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-09-11",
+          "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+        },
+        {
+          "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+          "url": "https://sakana.ai/sakana-code-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-12-15",
+          "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+        }
+      ]
+    },
+    {
+      "domain": "일본 업무에 맞춘다 — Namazu 후학습과 Marlin 장기 리서치",
+      "problem": "전략 조사는 사람 팀이 몇 주 걸리고, 기존 LLM 리서치는 결과가 들쭉날쭉하다",
+      "solution": "AB-MCTS 로 몇 시간 동안 가설을 세우고 버리는 Marlin",
+      "change": "주제 하나로 일정 수준의 수십 쪽 보고서와 슬라이드",
+      "revenue": "조사 1 회 $75~$225 크레딧",
+      "stream": "Marlin 크레딧",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+          "url": "https://sakana.ai/marlin-beta/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-02",
+          "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+        },
+        {
+          "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+          "url": "https://sakana.ai/marlin-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-06-15",
+          "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+        },
+        {
+          "title": "Sakana Marlin",
+          "url": "https://sakana.ai/marlin/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "모델을 지휘하는 모델 — Fugu 오케스트레이션",
+      "why": "Fugu 지휘자와 Fugu Max · Sakana Code 는 같은 아키텍처의 두 목표(최고 성능 · 최저 비용)와 그 실행 하네스다. Sakana Code 를 개발 도구 도메인으로 떼려 했으나 회사가 하네스를 모델 학습 고리의 한쪽으로 설명하고 있어 같은 경계로 둔다. 앞서 본 Intercom 이 답변 생성을 Claude 한 모델에 맡겼다면, 여기서는 어떤 모델에 맡길지를 정하는 것 자체가 제품이다.",
+      "tech": [
+        {
+          "tech": "학습한 지휘자(Conductor · TRINITY)",
+          "solves": "문제마다 팀 구성 · 역할 · 문맥을 정하는 일을 사람 대신",
+          "limits": "지휘자는 작아서 스스로 깊이 추론하지 못한다 — 풀이 약하면 지휘도 약하다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+              "url": "https://sakana.ai/learning-to-orchestrate/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-27",
+              "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+            },
+            {
+              "title": "Trinity: An Evolved LLM Coordinator",
+              "url": "https://sakana.ai/trinity/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-26",
+              "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+            },
+            {
+              "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+              "url": "https://sakana.ai/fugu-gemma4/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-08-10",
+              "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+            }
+          ]
+        },
+        {
+          "tech": "바꿔 끼우는 풀 + 응답 중 재라우팅",
+          "solves": "공급사 장애 · 수출 규제에도 서비스 유지",
+          "limits": "부르는 공급사가 많을수록 그중 하나가 멈출 일도 많고, 중간 교체는 응답 일관성을 흔든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu: One Model to Command Them All",
+              "url": "https://sakana.ai/fugu-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-06-22",
+              "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+            },
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        },
+        {
+          "tech": "오픈소스 하네스(Sakana Code)",
+          "solves": "실행 신호를 모델 학습으로 돌려받기",
+          "limits": "사용자가 고친 하네스에서는 성능을 보장하기 어렵다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "fugu-conductor",
+        "fugu-max-code"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sakana-ai/recursive-fugu.webp",
+          "caption": "**Fugu 의 학습 두 단계** — 먼저 닫힌 · 오픈 모델 풀을 부르는 법을 배우고, 이어서 자기 자신을 부르는 재귀 호출까지 배운다",
+          "source": {
+            "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+            "url": "https://sakana.ai/fugu-beta/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-24",
+            "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+          }
+        },
+        {
+          "src": "/reveng/img/sakana-ai/pareto-schematic.webp",
+          "caption": "**비용-성능 경계** — 단일 모델들이 만든 경계 바깥에 Fugu Max(낮은 비용)와 Fugu Ultra(높은 성능)가 선다는 개념도",
+          "source": {
+            "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+            "url": "https://sakana.ai/fugu-max-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-09-11",
+            "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+          }
+        },
+        {
+          "src": "/reveng/img/sakana-ai/fugu-max-model-pool.webp",
+          "caption": "**Fugu Max 의 더 큰 풀** — 닫힌 · 오픈 모델에 Sakana Namazu 와 Fugu Max 자신까지 일꾼으로 넣는다",
+          "source": {
+            "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+            "url": "https://sakana.ai/fugu-max-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-09-11",
+            "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+          }
+        },
+        {
+          "src": "/reveng/img/sakana-ai/harness-models-loop.webp",
+          "caption": "**하네스와 모델의 고리** — Sakana Code 와 Fugu · Namazu 등 모델이 서로를 고치며 함께 진화한다는 구조",
+          "source": {
+            "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+            "url": "https://sakana.ai/sakana-code-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-12-15",
+            "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAI 호환 엔드포인트 하나 뒤에 외부 모델 API 3~4 개를 붙인다",
+          "작은 오픈 모델(7B 이하)에 '어느 모델에 · 어떤 지시로' 를 JSON 으로 내게 하고, 처음엔 규칙 라우터와 비교한다",
+          "정답을 자동 채점할 수 있는 과제(코딩 테스트 · 수학)로 지휘자 출력을 보상 삼아 강화학습한다",
+          "모델 호출 실패 시 다음 후보로 넘기는 재시도와 고객별 풀 제외 목록을 넣는다",
+          "자기 호출(재귀)과 비용 보상은 최소 버전에서 뺀다"
+        ],
+        "needs": [
+          "외부 LLM API 키 여러 개",
+          "작은 오픈 모델 + RL 학습 도구(TRL 등)",
+          "자동 채점 가능한 과제 셋",
+          "OpenAI 호환 프록시(LiteLLM 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "KT가 'AI가 최적의 AI를 고르는' 모델 라우팅 기술을 내놨고, 코난테크놀로지 'Agent-X'는 멀티 오케스트레이션 기반 기업 AI 플랫폼이다. 학습된 작은 모델이 지휘자 역할을 하는지는 확인하지 못했다.",
+          "examples": [
+            "KT",
+            "코난테크놀로지 Agent-X"
+          ]
+        },
+        "decide": [
+          "지휘자 출력 형식(자연어 지시 · 역할 배정)",
+          "팀을 꾸릴 난이도 기준",
+          "풀 모델 요금을 어떻게 고객 요금으로 바꿀지(최상위 단가 · 고정 단가)",
+          "재귀 깊이 상한"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "일본 업무에 맞춘다 — Namazu 후학습과 Marlin 장기 리서치",
+      "why": "Namazu 와 Marlin 은 기술이 다르지만 둘 다 일본 기업 업무를 겨냥한 제품이고, 회사도 두 제품을 일본 산업 현장에 가져가는 축으로 소개한다. Marlin 을 Fugu 도메인에 넣으려 했으나 Marlin 이 Fugu 를 부르는지는 공개되지 않아 업무 쪽 경계에 둔다. 앞서 본 OpenAI 의 Codex 가 1~30 분짜리 코딩 작업을 맡는다면, Marlin 은 몇 시간짜리 조사를 사람 확인 없이 끝내는 쪽이다.",
+      "tech": [
+        {
+          "tech": "오픈 가중치 후학습",
+          "solves": "사전학습 없이 프런티어 능력 + 일본 사양(편향 · 거절 교정)",
+          "limits": "기반 모델의 출처 · 라이선스에 묶이고, 교정 기준을 회사가 정한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+              "url": "https://sakana.ai/namazu-alpha/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-03-24",
+              "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+            },
+            {
+              "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+              "url": "https://sakana.ai/namazu-api/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-08-03",
+              "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+            }
+          ]
+        },
+        {
+          "tech": "AB-MCTS 장기 탐색",
+          "solves": "몇 시간의 계산을 가설 비교로 바꾸기",
+          "limits": "평가 모델이 틀리면 좋은 가지를 일찍 버리고, 방향이 틀리면 크레딧을 통째로 쓴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+              "url": "https://sakana.ai/marlin-beta/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-02",
+              "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "namazu-post-training",
+        "marlin-research"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/sakana-ai/namazu-politicalqa.webp",
+          "caption": "**중립성 · 사실 정확성 비교** — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 각각의 원본과 Namazu 점수를 나란히 놓았다",
+          "source": {
+            "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+            "url": "https://sakana.ai/namazu-alpha/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-03-24",
+            "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+          }
+        },
+        {
+          "src": "/reveng/img/sakana-ai/abmcts2.webp",
+          "caption": "**AB-MCTS** — 넓이 × 깊이를 모두 시도하는 대신 점수가 높은 가지를 골라 파서 시도 횟수를 줄이고, 다른 종류의 LLM 을 부른다",
+          "source": {
+            "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+            "url": "https://sakana.ai/marlin-beta/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-02",
+            "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/sakana-ai/marlin-report.webp",
+          "caption": "**Marlin 이 낸 보고서 예시** — 2026 년 AI 동향과 금융업 영향을 다룬 수십 쪽 보고서의 표지 · 요약 · 시나리오 · 결론 쪽",
+          "source": {
+            "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+            "url": "https://sakana.ai/marlin-beta/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-02",
+            "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "조사 주제를 받아 목적 · 범위를 되묻는 짧은 대화 단계",
+          "가설 목록을 만들고 LLM 판정으로 점수를 매겨 상위 가설만 더 검색 · 다듬는 간단한 나무 탐색(넓이 · 깊이 상한 고정)",
+          "웹 검색 결과에 출처 번호를 달아 보고서 Markdown → PDF 로",
+          "조사 1 회의 토큰 · 검색 비용을 재서 고정 크레딧으로 묶는다",
+          "오픈 모델 후학습(Namazu 쪽)은 최소 버전에서 빼고 기존 API 로 시작"
+        ],
+        "needs": [
+          "LLM API",
+          "웹 검색 API",
+          "작업 큐(몇 시간짜리 실행)",
+          "PDF · PPTX 생성 라이브러리"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "엘리스그룹 'AI헬피챗'이 보고서를 만드는 에이전트를 내놨고, 스위트케이(플랜트 특화 LLM)와 네이버-한국은행 전용 AI처럼 업무 특화 후학습 사례도 있다. 가설 나무 탐색으로 오래 조사하는 국산 리서치 에이전트는 못 봤다.",
+          "examples": [
+            "엘리스그룹 AI헬피챗",
+            "스위트케이",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "탐색 넓이 · 깊이 상한과 총 시간",
+          "가설 평가 기준",
+          "조사 1 회 크레딧 값",
+          "중간 실패 시 크레딧 환불 정책"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "fugu-conductor",
+      "name": "Fugu 지휘자 — 작은 모델이 프런티어 모델 팀을 꾸린다",
+      "short": "Fugu 지휘자",
+      "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델마다 잘하는 일이 다르고 그 차이는 분야보다 문제 단위로 갈린다. 사용자가 API 키 여러 개를 들고 문제마다 모델을 고르는 것은 비효율이다. 공급사 하나에 기대면 수출 규제 · 접근 제한 한 번에 서비스가 멈춘다 — Fugu 는 한 엔드포인트 뒤에서 팀을 꾸리고, 막힌 공급사를 우회하는 것을 판다.",
+        "metrics": [
+          {
+            "label": "Conductor(7B) 성과",
+            "value": "LiveCodeBench 83.9% · GPQA-Diamond 87.5% — 풀의 어떤 단일 모델보다 높음(발표 당시)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              }
+            ]
+          },
+          {
+            "label": "TRINITY 지휘자 크기",
+            "value": "학습 파라미터 2 만 개 미만, LiveCodeBench pass@1 86.2%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Trinity: An Evolved LLM Coordinator",
+                "url": "https://sakana.ai/trinity/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-26",
+                "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+              }
+            ]
+          },
+          {
+            "label": "베타 사용자",
+            "value": "약 500 명",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: One Model to Command Them All",
+                "url": "https://sakana.ai/fugu-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-22",
+                "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+              }
+            ]
+          },
+          {
+            "label": "베타 벤치(fugu-ultra)",
+            "value": "GPQA-D 95.1 · LCBv6 93.2 · SWE-Pro 54.2",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+                "url": "https://sakana.ai/fugu-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-24",
+                "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "창업 때부터",
+          "thought": "가장 강한 AI 는 혼자 커진 거대 모델이 아니라 특화된 에이전트의 모임일 것이라는 확신이 있었다. 모델 병합 · AI Scientist · AB-MCTS 가 모두 그 줄기이고 Fugu 는 그 제품판이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "지휘자를 학습시키려 할 때",
+          "thought": "정답이 맞았나 틀렸나만 아는 보상으로는 REINFORCE 의 기울기가 잡음에 묻혔다. 다중 턴 정답 라벨을 사람이 만들기엔 너무 비쌌다. 그래서 TRINITY 는 미분 없는 진화로 갔고, Conductor 는 7B 모델 전체를 강화학습으로 밀었다 — 두 길을 다 시험한 셈이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "수출 규제 소식 뒤",
+          "thought": "특정 공급사의 모델이 하룻밤에 막힐 수 있다는 것이 현실이 됐다. 풀을 바꿔 끼울 수 있게 설계한 것이 기술 선택에서 판매 논리로 바뀐 지점으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "지휘자 모델",
+            "what": "협조하는 법만 학습한 작은 언어 모델(지금까지 Qwen 기반, Gemma 4 판 검증)"
+          },
+          {
+            "name": "모델 풀",
+            "what": "실제 일을 하는 모델들. 수백 B 급 프런티어 모델을 포함하고 바꿔 끼울 수 있다"
+          },
+          {
+            "name": "작업 흐름",
+            "what": "지휘자가 자연어로 낸 계획 — 누구에게 · 무슨 하위 과제를 · 어떤 이전 메시지를 보이게"
+          },
+          {
+            "name": "역할",
+            "what": "Thinker · Worker · Verifier(TRINITY)"
+          }
+        ],
+        "invariants": [
+          "사용자 코드는 모델 하나를 부르는 것처럼 보인다 — 다중 에이전트의 복잡도는 엔드포인트 밖으로 나가지 않는다.",
+          "풀의 어떤 모델도 빠질 수 있다 — 빠지면 지휘자가 나머지로 우회한다.",
+          "지휘자는 지식을 자기 가중치에 담지 않고 맡기는 판단만 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 OpenAI 호환 엔드포인트 하나로 요청을 보낸다",
+            "why": "기존 GPT · Gemini · Claude 클라이언트를 거의 그대로"
+          },
+          {
+            "step": "지휘자가 혼자 풀지, 팀을 꾸릴지 정한다",
+            "why": "쉬운 질문에 팀을 부르면 돈과 시간만 든다"
+          },
+          {
+            "step": "팀이면 에이전트 · 하위 과제 · 보일 문맥을 자연어로 정해 풀의 모델에 보낸다",
+            "why": "지휘자가 프롬프트 엔지니어 노릇을 한다"
+          },
+          {
+            "step": "필요하면 지휘자가 자기 자신을 일꾼으로 불러 앞선 결과를 읽고 고친다",
+            "why": "재귀 깊이가 재학습 없는 추론 시간 확장 축이 된다"
+          },
+          {
+            "step": "결과를 검증 · 종합해 답 하나로 돌려준다",
+            "why": "사용자는 한 모델의 답처럼 받는다"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 합칠 것인가, 지휘할 것인가",
+            "chosen": "가중치를 건드리지 않고 추론 시점에 조합한다",
+            "alternatives": [
+              "진화적 모델 병합(회사의 이전 연구)",
+              "거대 단일 모델 학습"
+            ],
+            "tradeoff": "구조가 다르거나 가중치가 닫힌 모델은 병합할 수 없어 조합을 골랐다. 대신 호출할 때마다 남의 API 요금과 지연이 붙는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Trinity: An Evolved LLM Coordinator",
+                "url": "https://sakana.ai/trinity/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-26",
+                "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+              },
+              {
+                "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+                "url": "https://sakana.ai/fugu-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-24",
+                "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+              }
+            ]
+          },
+          {
+            "question": "누가 협업 구조를 정하나",
+            "chosen": "학습한 지휘자가 문제마다 동적으로 꾸린다",
+            "alternatives": [
+              "사람이 역할 · 작업 흐름을 고정 설계",
+              "모델 하나만 고르는 라우터"
+            ],
+            "tradeoff": "왜 그렇게 꾸렸는지 사람이 예측하기 어렵다(회사도 '자명하지 않은 협업 패턴' 이라고 적었다).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+                "url": "https://sakana.ai/fugu-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-24",
+                "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+              },
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              }
+            ]
+          },
+          {
+            "question": "지휘자를 무엇으로 학습할 것인가",
+            "chosen": "Conductor 는 강화학습, TRINITY 는 미분 없는 진화 알고리즘",
+            "alternatives": [
+              "REINFORCE(신호 대 잡음비가 낮아 실패)",
+              "다중 턴 라벨 지도학습(비용 때문에 제외)"
+            ],
+            "tradeoff": "진화 탐색은 평가 횟수가 많이 든다. 강화학습은 보상 하나로 전체 흐름을 밀어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Trinity: An Evolved LLM Coordinator",
+                "url": "https://sakana.ai/trinity/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-26",
+                "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+              },
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              }
+            ]
+          },
+          {
+            "question": "지휘자 크기를 얼마로 할 것인가",
+            "chosen": "작은 모델(7B Conductor, TRINITY 는 2 만 파라미터 미만 헤드)",
+            "alternatives": [
+              "큰 모델을 지휘자로"
+            ],
+            "tradeoff": "지휘자 스스로 깊은 추론을 못 한다 — 무거운 일은 풀에 넘겨야 하고, 풀이 약하면 지휘도 약하다. 대신 학습을 싸게 자주 돌리고 기반 모델을 바꿀 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Trinity: An Evolved LLM Coordinator",
+                "url": "https://sakana.ai/trinity/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-26",
+                "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+              },
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              },
+              {
+                "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+                "url": "https://sakana.ai/fugu-gemma4/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-10",
+                "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+              }
+            ]
+          },
+          {
+            "question": "지휘자의 기반 모델을 무엇으로 할 것인가",
+            "chosen": "Qwen 기반으로 시작하고, Gemma 4 판을 같은 방법으로 학습해 동등함을 확인",
+            "alternatives": [
+              "한 기반 모델에 고정"
+            ],
+            "tradeoff": "기반마다 다시 학습 · 평가해야 한다. 국산 모델 기반 지휘자로 바꾸는 길을 열었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+                "url": "https://sakana.ai/fugu-gemma4/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-10",
+                "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+              }
+            ]
+          },
+          {
+            "question": "자기 자신을 부르게 할 것인가",
+            "chosen": "지휘자가 자기를 일꾼으로 골라 앞선 팀의 결과를 읽고 바로잡게 한다",
+            "alternatives": [
+              "한 번에 끝내기"
+            ],
+            "tradeoff": "재귀가 깊어질수록 호출 · 토큰이 늘어 비용과 지연이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+                "url": "https://sakana.ai/fugu-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-24",
+                "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+              },
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              }
+            ]
+          },
+          {
+            "question": "고객이 풀을 통제하게 할 것인가",
+            "chosen": "특정 에이전트를 풀에서 빼는 옵트아웃",
+            "alternatives": [
+              "풀 전체를 회사가 결정"
+            ],
+            "tradeoff": "빠진 모델만큼 성능이 낮아질 수 있다. 데이터 · 규제 요구가 있는 고객을 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: One Model to Command Them All",
+                "url": "https://sakana.ai/fugu-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-22",
+                "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Conductor(7B, RL)",
+            "role": "자연어 작업 흐름을 내는 지휘자",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+                "url": "https://sakana.ai/learning-to-orchestrate/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-27",
+                "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+              }
+            ]
+          },
+          {
+            "tech": "TRINITY(진화 최적화 라우팅 헤드)",
+            "role": "역할 배정 지휘자",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Trinity: An Evolved LLM Coordinator",
+                "url": "https://sakana.ai/trinity/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-26",
+                "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+              }
+            ]
+          },
+          {
+            "tech": "Qwen · Gemma 4 E2B",
+            "role": "지휘자 기반 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+                "url": "https://sakana.ai/fugu-gemma4/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-10",
+                "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI 호환 API",
+            "role": "한 엔드포인트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+                "url": "https://sakana.ai/fugu-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-24",
+                "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+              },
+              {
+                "title": "Sakana Fugu: One Model to Command Them All",
+                "url": "https://sakana.ai/fugu-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-22",
+                "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fugu-max-code",
+          "via": "같은 지휘 구조",
+          "contract": "Fugu Max 는 같은 구조를 비용 최소 쪽으로 다시 학습한 판",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "namazu-post-training",
+          "via": "모델 풀",
+          "contract": "Namazu 가 Fugu Max 풀의 일꾼으로 들어간다",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "marlin-research",
+          "via": "다중 모델 협조 연구(AB-MCTS)",
+          "contract": "Marlin 도 여러 모델을 협력시키는 같은 연구 줄기",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "요청 하나를 지휘하는 길",
+          "question": "지휘자는 언제 혼자 풀고 언제 팀을 꾸리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>요청</b>\"] --> C[\"<b>지휘자</b>\"]:::accent\n  C -->|\"쉬움\"| ONE[\"<b>모델 하나</b>\"]\n  C -->|\"어려움\"| TEAM[\"<b>팀 구성</b><br/>• 누구에게<br/>• 하위 과제<br/>• 보일 문맥\"]:::list\n  TEAM --> W[\"<b>풀의 모델들</b>\"]\n  W --> C\n  C -->|\"자기 호출\"| C\n  ONE --> A[\"<b>답 하나</b>\"]\n  C --> A"
+        },
+        {
+          "title": "TRINITY 의 역할 배정",
+          "question": "한 턴마다 무엇이 정해지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> Thinker: 전략 세우기\n  Thinker --> Worker: 단계 실행\n  Worker --> Verifier: 완결 · 정확?\n  Verifier --> Thinker: 아님\n  Verifier --> [*]: 맞음"
+        },
+        {
+          "title": "공급사가 막히면",
+          "question": "풀의 모델이 사라지거나 첫 시도가 틀리면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  C[\"<b>지휘자</b>\"] --> P{\"부를 모델 사용 가능?\"}\n  P -->|\"아니오 · 접근 제한\"| ALT[\"<b>다른 풀 모델로 우회</b>\"]:::accent\n  P -->|\"예\"| W[\"<b>일꾼 실행</b>\"]\n  ALT --> W\n  W --> V{\"검증 통과?\"}\n  V -->|\"아니오\"| SELF[\"<b>자기 호출로 교정 흐름</b>\"]\n  SELF --> C\n  V -->|\"예\"| A[\"<b>답</b>\"]\n  OPT[\"<b>고객 옵트아웃</b>\"]:::quiet -.-> P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+          "url": "https://sakana.ai/fugu-beta/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-24",
+          "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+        },
+        {
+          "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+          "url": "https://sakana.ai/learning-to-orchestrate/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-27",
+          "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+        },
+        {
+          "title": "Trinity: An Evolved LLM Coordinator",
+          "url": "https://sakana.ai/trinity/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-26",
+          "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+        },
+        {
+          "title": "Sakana Fugu: One Model to Command Them All",
+          "url": "https://sakana.ai/fugu-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-06-22",
+          "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+        },
+        {
+          "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+          "url": "https://sakana.ai/fugu-gemma4/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-08-10",
+          "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+        }
+      ]
+    },
+    {
+      "key": "fugu-max-code",
+      "name": "Fugu Max 와 Sakana Code — 싼 모델로 보내고 하네스와 함께 진화한다",
+      "short": "Fugu Max · Sakana Code",
+      "domain": "모델을 지휘하는 모델 — Fugu 오케스트레이션",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "단순 조회에 수조 파라미터 모델을 쓰는 것은 낭비다. 성능 축 하나로만 겨루면 지휘 모델은 프런티어 모델 요금 위에 얹힌 비싼 층이 된다. Fugu Max 는 일을 감당할 가장 싼 모델로 보내 비용 축에서 이기고, Sakana Code 는 그 모델이 실제로 일하는 하네스를 열어 학습 신호를 모은다.",
+        "metrics": [
+          {
+            "label": "Fugu Max v2 요금",
+            "value": "입력 1M $1.0 · 출력 $4.5 · 캐시 $0.1(v1 은 $2 · $6)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              },
+              {
+                "title": "Sakana Fugu",
+                "url": "https://sakana.ai/fugu/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+              }
+            ]
+          },
+          {
+            "label": "Sakana Code + Fugu Max v2",
+            "value": "xhigh 평균 해결률 75.4%, 과제당 $0.57 · high 는 $0.33",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "label": "DeepSWE",
+            "value": "Fugu Max v2 85.0 · 과제당 $0.56 — Gemini 4 Carbon 79.6 · $6.15",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "label": "Fugu Max v1 출력 단가",
+            "value": "Sonnet 5 · GPT 5.6 Terra · Kimi K3 보다 40~60% 낮음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+                "url": "https://sakana.ai/fugu-max-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-09-11",
+                "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Ultra 를 낸 뒤",
+          "thought": "성능만 올리면 지휘 층은 프런티어 요금 위에 얹힌 비용이 된다. 회사는 경쟁이 실제로는 능력과 비용 두 축이라고 다시 정의했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "사용자들이 Codex · Claude Code 에 Fugu 를 꽂을 때",
+          "thought": "모델의 실력은 하네스가 문맥을 어떻게 다루고 도구를 어떻게 부르는지에 달려 있다. 남의 하네스에서만 쓰이면 그 실행 신호를 학습에 돌려받지 못한다는 판단이 Sakana Code 공개로 이어졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "공급사 장애가 날 때",
+          "thought": "지휘 모델이 여러 공급사를 부를수록 그중 하나가 멈출 확률도 커진다. 응답 도중 재라우팅은 이 구조가 스스로 만든 위험을 막는 장치로 읽힌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Fugu Max 풀",
+            "what": "오픈 · 특화 모델을 최대로 넣은 풀(NVIDIA Nemotron · Sakana Namazu · Fugu Max 자신 포함)"
+          },
+          {
+            "name": "하네스(Sakana Code)",
+            "what": "제어 루프 · 도구 · 미들웨어 · UI. 플러그인으로 바꿔 끼운다"
+          },
+          {
+            "name": "시스템 프롬프트 템플릿",
+            "what": "번들 미들웨어 안의 템플릿 — 설정 화면에서 읽고 고친다"
+          },
+          {
+            "name": "노력 단계(effort)",
+            "what": "high · xhigh — 같은 과제의 비용 · 성능 지점"
+          }
+        ],
+        "invariants": [
+          "일은 그것을 감당할 수 있는 가장 싼 모델로 간다.",
+          "응답 도중 공급사가 멈춰도 요청은 다른 모델로 이어진다 — 한 공급사에 기대지 않는다.",
+          "하네스가 남긴 실행 신호가 다음 모델 학습으로 돌아간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Sakana Code(데스크톱 · CLI)가 기본 모델 Fugu Max v2 로 작업을 받는다",
+            "why": "회사가 사내에서 쓰는 그 도구"
+          },
+          {
+            "step": "에이전트가 코드 · 참고 파일을 읽고 바꿀 내용을 미리 보여 준다",
+            "why": "사람이 허락한 뒤에만 명령을 실행"
+          },
+          {
+            "step": "Fugu Max v2 가 하위 작업마다 가장 알맞은 모델로 보낸다",
+            "why": "비용 · 성능 파레토 위에 서려고"
+          },
+          {
+            "step": "공급사 장애 · 치명 오류가 나면 응답 중에 다른 모델로 재라우팅한다",
+            "why": "단일 공급사 의존을 없앤다"
+          },
+          {
+            "step": "하네스의 실행 신호를 모아 모델을 다시 학습하고, 모델은 하네스를 고친다",
+            "why": "재귀적 자기 개선의 고리"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "성능과 비용 중 무엇을 기준으로 학습할 것인가",
+            "chosen": "다단계 — 처음엔 성능만 최대화, 점점 비용 효율 높은 지휘 전략에 보상",
+            "alternatives": [
+              "처음부터 비용 · 성능 합산 보상",
+              "성능만(Ultra)"
+            ],
+            "tradeoff": "학습 단계와 보상 설계가 늘어 파이프라인이 복잡해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "question": "풀을 어떻게 채울 것인가",
+            "chosen": "오픈 가중치 · 특화 모델을 최대로(NVIDIA 와 제휴해 Nemotron 포함)",
+            "alternatives": [
+              "프런티어 닫힌 모델 위주"
+            ],
+            "tradeoff": "최고점은 Ultra 보다 낮다. 오픈 모델마다 서빙 · 품질 관리를 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+                "url": "https://sakana.ai/fugu-max-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-09-11",
+                "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+              }
+            ]
+          },
+          {
+            "question": "하네스를 직접 만들 것인가",
+            "chosen": "Sakana Code 를 만들어 Apache 2.0 으로 공개",
+            "alternatives": [
+              "Codex · Claude Code 연결만 지원(7 월에 이미 Claude Code 인터페이스를 냈다)"
+            ],
+            "tradeoff": "하네스 유지보수와 남의 하네스와의 경쟁을 떠안는다. 공개해서 경쟁사도 그대로 가져다 쓸 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "question": "하네스를 얼마나 열 것인가",
+            "chosen": "제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, 시스템 프롬프트를 템플릿으로 노출, WebAssembly 미들웨어 허용",
+            "alternatives": [
+              "프롬프트 · 루프 비공개"
+            ],
+            "tradeoff": "사용자가 바꾼 하네스에서는 회사가 성능을 보장하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "question": "공급사 장애를 어떻게 다룰 것인가",
+            "chosen": "응답 도중 재라우팅",
+            "alternatives": [
+              "실패를 사용자에게 돌려주고 재시도"
+            ],
+            "tradeoff": "중간에 모델이 바뀌면 같은 응답 안에서 스타일 · 판단이 달라질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 성능을 증명할 것인가",
+            "chosen": "하네스와 무관한 프로토콜(Artificial Analysis · OpenRouterBench, mini-swe-agent)로 과제마다 세 번 돌려 평균, 과제당 비용과 함께",
+            "alternatives": [
+              "자사 하네스에서만 측정"
+            ],
+            "tradeoff": "비교 모델 점수는 제3자 결과를 가져와 설정이 다르다. 사내 벤치 SWE-Fish 는 비교군이 다르다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Fugu Max v2",
+            "role": "기본 모델(지휘)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "tech": "Sakana Code",
+            "role": "오픈소스 코딩 에이전트(데스크톱 · CLI)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "tech": "WebAssembly 미들웨어",
+            "role": "하네스 안 확장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+                "url": "https://sakana.ai/sakana-code-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-12-15",
+                "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA Nemotron",
+            "role": "풀의 오픈 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+                "url": "https://sakana.ai/fugu-max-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-09-11",
+                "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fugu-conductor",
+          "via": "지휘 구조",
+          "contract": "같은 아키텍처를 비용 쪽으로 다시 학습",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "namazu-post-training",
+          "via": "풀",
+          "contract": "Namazu 가 Fugu Max 풀의 일꾼",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "하네스와 모델의 고리",
+          "question": "Sakana Code 는 Fugu 를 어떻게 키우나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  H[\"<b>Sakana Code</b><br/>• 제어 루프<br/>• 도구 · 미들웨어\"]:::list -->|\"실행 신호\"| T[\"<b>모델 학습</b><br/>• 다단계 보상<br/>• 실사용 데이터\"]:::list\n  T --> F[\"<b>Fugu Max v2</b>\"]:::accent\n  F --> POOL[\"<b>풀</b><br/>• 오픈 · 닫힌 모델<br/>• Namazu\"]:::list\n  F -->|\"하네스 개선\"| H"
+        },
+        {
+          "title": "학습 보상이 바뀌는 순서",
+          "question": "다단계 학습은 어떻게 진행되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 성능최대화\n  성능최대화 --> 비용효율보상: 다음 단계\n  비용효율보상 --> 복잡한지휘전략: 다음 단계\n  복잡한지휘전략 --> [*]"
+        },
+        {
+          "title": "응답 도중 공급사가 멈추면",
+          "question": "치명 오류는 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>하위 작업 배정</b>\"] --> M[\"<b>가장 싼 적합 모델</b>\"]\n  M --> E{\"장애 · 치명 오류?\"}\n  E -->|\"예\"| RR[\"<b>응답 중 재라우팅</b>\"]:::accent\n  RR --> M2[\"<b>다른 모델</b>\"]\n  M2 --> OUT[\"<b>응답 계속</b>\"]\n  E -->|\"아니오\"| OUT\n  P[\"<b>사용자 미승인 명령</b>\"]:::quiet --> STOP[\"<b>실행 안 함</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+          "url": "https://sakana.ai/fugu-max-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-09-11",
+          "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+        },
+        {
+          "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+          "url": "https://sakana.ai/sakana-code-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-12-15",
+          "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+        },
+        {
+          "title": "Sakana Fugu",
+          "url": "https://sakana.ai/fugu/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+        }
+      ]
+    },
+    {
+      "key": "namazu-post-training",
+      "name": "Namazu — 남의 최대급 오픈 모델을 일본 사양으로 다시 가르친다",
+      "short": "Namazu 후학습",
+      "domain": "일본 업무에 맞춘다 — Namazu 후학습과 Marlin 장기 리서치",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사전학습은 비용이 커져 미국 · 중국의 소수만 따라간다. 동시에 강한 오픈 가중치 모델이 풀리고 있다. 그 모델을 그대로 쓰면 만든 나라의 편향 · 검열이 따라오고, 프런티어 API 는 비싸다 — Namazu 는 그 사이를 후학습으로 메워 일본어 업무용 API 로 판다.",
+        "metrics": [
+          {
+            "label": "민감 주제 거절률(DeepSeek-V3.1-Terminus)",
+            "value": "원본 72% → Namazu 거의 0%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              }
+            ]
+          },
+          {
+            "label": "FairPoliticsQA",
+            "value": "Kimi K2.6 원본 34.10% → Namazu 56.30%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          },
+          {
+            "label": "Sakana Chat 베타",
+            "value": "약 1,000 명",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              }
+            ]
+          },
+          {
+            "label": "API 요금",
+            "value": "입력 1M $1.90 · 출력 $6.00",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Namazu",
+                "url": "https://sakana.ai/namazu/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "사전학습 경쟁을 볼 때",
+          "thought": "일본 회사가 사전학습으로 미국 · 중국을 따라잡기는 어렵다고 보고, 대신 공개된 최고 성능 모델을 골라 후학습으로 자국 요구에 맞추는 쪽에 걸었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "기반 모델을 고를 때",
+          "thought": "기반이 특정 모델에 묶이면 더 좋은 오픈 모델이 나올 때마다 처음부터 다시 해야 한다. 그래서 처음부터 DeepSeek · Llama · gpt-oss 셋에 같은 방법을 써서 기반에 기대지 않음을 먼저 보였고, API 판은 Kimi K2.6 으로 옮겼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "편향을 줄일 때",
+          "thought": "거절을 없애면서 기본 능력이 떨어지면 의미가 없다. 그래서 기본 벤치 유지 · 중립성 · 일본어 셋을 나눠 잰 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "기반 모델",
+            "what": "공개 시점 최고 성능 오픈 가중치(α 는 DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B, API 는 Kimi K2.6)"
+          },
+          {
+            "name": "자체 데이터셋",
+            "what": "일본 문화 · 사회 맥락의 편향 교정용"
+          },
+          {
+            "name": "평가 축",
+            "what": "기본 능력 · 중립성과 사실 정확성 · 일본어"
+          }
+        ],
+        "invariants": [
+          "후학습 뒤에도 기본 추론 · 지식 · 코딩 점수는 기반과 거의 같아야 한다.",
+          "기반 모델 라이선스가 이름 규칙까지 정한다(Llama-3.1-Namazu-405B)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "공개 시점 최고 성능 오픈 가중치 모델을 고른다",
+            "why": "사전학습 비용 없이 프런티어 능력을 얻는다"
+          },
+          {
+            "step": "일본 맥락의 편향 교정 데이터를 자체 구축한다",
+            "why": "원본의 이념 · 검열 영향을 걷어낸다"
+          },
+          {
+            "step": "후학습한다(GMO GPU 클라우드 자원 지원, 2025 년 10~11 월)",
+            "why": "일본어 · 일본 업무에 맞춘다"
+          },
+          {
+            "step": "기본 능력(AIME · MMLU · GPQA · LiveCodeBench · IFEval) · 중립성 · 일본어 벤치로 잰다",
+            "why": "잃은 것이 없는지 확인"
+          },
+          {
+            "step": "웹 검색 · 코드 실행을 붙여 Sakana Chat 과 OpenAI 호환 API 로 낸다",
+            "why": "base_url 만 바꾸면 쓰게"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "사전학습을 할 것인가",
+            "chosen": "하지 않고 최고급 오픈 가중치를 후학습한다",
+            "alternatives": [
+              "자체 사전학습(국산 모델)"
+            ],
+            "tradeoff": "기반 모델의 출처와 라이선스에 묶인다. 회사도 장기적으로 국내에서 사전학습한 모델 기반으로 바꿀 길을 따로 연다고 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              },
+              {
+                "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+                "url": "https://sakana.ai/fugu-gemma4/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-10",
+                "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+              }
+            ]
+          },
+          {
+            "question": "기반 모델 하나에 맞출 것인가",
+            "chosen": "같은 후학습 방법을 여러 기반에 쓴다",
+            "alternatives": [
+              "한 기반 모델 최적화"
+            ],
+            "tradeoff": "모델마다 따로 평가 · 서빙해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 고칠 것인가",
+            "chosen": "정치 · 역사 · 외교 주제의 중립성 · 사실 정확성과 불필요한 거절",
+            "alternatives": [
+              "원본 그대로 쓰고 시스템 프롬프트로만 조정"
+            ],
+            "tradeoff": "교정 데이터의 기준을 회사가 정해야 하고, 그 기준 자체가 논쟁거리가 될 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              },
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 평가할 것인가",
+            "chosen": "기본 벤치는 자체 환경에서 통일 측정, 중립성 · 번역 · FairPoliticsQA 는 자체 벤치",
+            "alternatives": [
+              "공개 리더보드 점수만"
+            ],
+            "tradeoff": "자체 벤치는 밖에서 재현하기 어렵다. 세부 방법은 기술 보고서로 미뤘다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              },
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 내놓을 것인가",
+            "chosen": "먼저 Sakana Chat 으로 공개해 피드백을 받고, 요청이 쌓이자 API 로",
+            "alternatives": [
+              "처음부터 API"
+            ],
+            "tradeoff": "초기 개선이 소비자 대화 패턴에 쏠린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              },
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          },
+          {
+            "question": "도구를 모델에 붙일 것인가",
+            "chosen": "웹 검색 · 코드 실행을 기본 도구로 내장하고 따로 과금",
+            "alternatives": [
+              "순수 텍스트 모델"
+            ],
+            "tradeoff": "검색 1,000 회 $7 · 코드 실행 시간당 $0.12 처럼 요금이 여러 갈래가 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Namazu",
+                "url": "https://sakana.ai/namazu/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Kimi K2.6(Moonshot AI)",
+            "role": "API 판 기반",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          },
+          {
+            "tech": "DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B",
+            "role": "α 판 기반",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              }
+            ]
+          },
+          {
+            "tech": "GMO GPU 클라우드",
+            "role": "후학습 연산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+                "url": "https://sakana.ai/namazu-alpha/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-03-24",
+                "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI 호환 API",
+            "role": "배포",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+                "url": "https://sakana.ai/namazu-api/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-08-03",
+                "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fugu-max-code",
+          "via": "Fugu Max 풀",
+          "contract": "Namazu 가 일꾼 모델로 들어간다",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "marlin-research",
+          "via": "같은 '일본 업무' 경계",
+          "contract": "둘 다 일본 기업 업무를 겨냥한 제품. Marlin 이 어떤 모델을 쓰는지는 공개하지 않았다",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "오픈 모델이 Namazu 가 되기까지",
+          "question": "후학습은 어떤 순서로 도나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>오픈 가중치</b><br/>• Kimi K2.6<br/>• DeepSeek · Llama · gpt-oss\"]:::list --> D[\"<b>자체 교정 데이터</b>\"]\n  D --> PT[\"<b>후학습</b>\"]:::accent\n  PT --> EV[\"<b>평가</b><br/>• 기본 능력<br/>• 중립성 · 정확성<br/>• 일본어\"]:::list\n  EV -->|\"기본 능력 하락\"| PT\n  EV --> OUT[\"<b>Sakana Chat · API</b>\"]"
+        },
+        {
+          "title": "민감 질문의 운명",
+          "question": "원본과 Namazu 는 어떻게 다르게 답하나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 질문\n  질문 --> 거절: 원본(72%)\n  질문 --> 다각적답변: Namazu\n  다각적답변 --> 검색근거: 필요할 때\n  거절 --> [*]\n  검색근거 --> [*]\n  다각적답변 --> [*]"
+        },
+        {
+          "title": "후학습이 망가뜨리는 것",
+          "question": "교정이 지나치면 어디서 걸리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  PT[\"<b>후학습 결과</b>\"] --> BASE{\"기본 벤치 유지?\"}\n  BASE -->|\"아니오\"| BACK[\"<b>데이터 · 설정 재조정</b>\"]:::accent\n  BASE -->|\"예\"| NEU{\"중립성 · 정확성 개선?\"}\n  NEU -->|\"아니오\"| BACK\n  NEU -->|\"예\"| SHIP[\"<b>배포</b>\"]\n  BACK --> PT\n  LIC[\"<b>기반 라이선스 조건</b>\"]:::quiet -.-> SHIP"
+        }
+      ],
+      "sources": [
+        {
+          "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+          "url": "https://sakana.ai/namazu-alpha/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-03-24",
+          "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+        },
+        {
+          "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+          "url": "https://sakana.ai/namazu-api/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-08-03",
+          "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+        },
+        {
+          "title": "Sakana Namazu",
+          "url": "https://sakana.ai/namazu/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+        }
+      ]
+    },
+    {
+      "key": "marlin-research",
+      "name": "Marlin — 8 시간 동안 가설을 세우고 버리는 리서치 에이전트",
+      "short": "Marlin 리서치",
+      "domain": "일본 업무에 맞춘다 — Namazu 후학습과 Marlin 장기 리서치",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "전략 담당 임원과 팀이 몇 주를 쓰는 조사는 컨설팅 비용으로 수백만 엔이 든다. 기존 LLM 리서치는 쓰는 사람의 실력에 따라 결과가 들쭉날쭉하다. Marlin 은 주제 하나로 몇 시간 동안 혼자 조사해 일정한 수준의 보고서와 슬라이드를 내고, 크레딧으로 판다.",
+        "metrics": [
+          {
+            "label": "한 번의 조사",
+            "value": "최대 약 8 시간, 최대 100 쪽 보고서 + 요약 슬라이드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              }
+            ]
+          },
+          {
+            "label": "LLM 호출",
+            "value": "한 조사에 수백~수천 번",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              }
+            ]
+          },
+          {
+            "label": "클로즈드 베타",
+            "value": "약 300 명",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              }
+            ]
+          },
+          {
+            "label": "요금",
+            "value": "Sunlight $75 · Twilight · Midnight $225(크레딧당 $0.75)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana Marlin",
+                "url": "https://sakana.ai/marlin/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "추론 확장을 제품으로 바꿀 때",
+          "thought": "효율이 오르면 오히려 더 많은 계산을 쏟는 쪽으로 간다(제번스의 역설). 다만 계산을 무작정 늘리면 비용 대비 효과가 떨어진다 — 몇 시간의 생각을 질 높은 통찰로 바꾸는 탐색 방식이 열쇠라고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "사람 개입을 어디까지 둘지 정할 때",
+          "thought": "처음 짧은 대화로 조사 방향만 다듬고 그 뒤로는 사람 손을 빼기로 했다. 몇 시간짜리 작업에 사람 확인을 끼우면 사람이 기다리게 된다는 계산으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "요금을 정할 때",
+          "thought": "모드마다 걸리는 시간과 크레딧을 화면에 미리 보여 준다. 한 고객사는 비용이 이해하기 쉽다는 점을 꼽았다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "조사 주제",
+            "what": "사용자가 주는 출발점. 짧은 대화로 방향을 다듬는다"
+          },
+          {
+            "name": "가설 노드",
+            "what": "AB-MCTS 탐색 나무의 한 마디 — 평가 모델의 점수를 단다"
+          },
+          {
+            "name": "모드",
+            "what": "Sunlight(100 크레딧, 약 3 시간) · Twilight(300, 약 2 시간) · Midnight(300, 약 4.5 시간)"
+          },
+          {
+            "name": "산출물",
+            "what": "출처가 달린 상세 보고서 PDF · 요약 슬라이드 PPTX"
+          }
+        ],
+        "invariants": [
+          "방향이 정해진 뒤에는 사람 개입 없이 끝까지 간다.",
+          "결론은 여러 가설을 비교한 뒤에 낸다 — 단순 정보 모으기가 아니다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 주제를 넣고 Marlin 이 짧은 대화로 조사 목적을 다듬는다",
+            "why": "몇 시간짜리 작업의 방향을 먼저 고정"
+          },
+          {
+            "step": "모드를 고른다(깊이 · 시간 · 크레딧)",
+            "why": "비용을 미리 알게"
+          },
+          {
+            "step": "AB-MCTS 로 가설을 만들고 고치며, 평가 모델이 유망한 길을 골라 더 깊게 팔지 새 각도로 넓힐지 정한다",
+            "why": "나무 전체를 다 시도하지 않고 시도 횟수를 줄인다"
+          },
+          {
+            "step": "여러 LLM 을 불러 과제에 맞는 쪽을 쓴다",
+            "why": "모델마다 잘하는 일이 다르다"
+          },
+          {
+            "step": "AI Scientist 의 흐름처럼 근거 찾기 · 모순 해소 · 구조화까지 끝내고 보고서와 슬라이드를 낸다",
+            "why": "완결된 결과물"
+          }
+        ],
+        "decisions": [
+          {
+            "question": "빨리 답할 것인가, 오래 생각할 것인가",
+            "chosen": "몇 시간짜리 추론 확장(최대 약 8 시간)",
+            "alternatives": [
+              "채팅형 딥리서치(몇 분)"
+            ],
+            "tradeoff": "사용자가 몇 시간을 기다려야 하고 한 번에 $75~$225 가 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              },
+              {
+                "title": "Sakana Marlin",
+                "url": "https://sakana.ai/marlin/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+              }
+            ]
+          },
+          {
+            "question": "계산을 어떻게 쓸 것인가",
+            "chosen": "AB-MCTS — 넓이(새 시도)와 깊이(다듬기)를 그때그때 고른다",
+            "alternatives": [
+              "무작정 반복 샘플링",
+              "고정 깊이 탐색"
+            ],
+            "tradeoff": "평가 모델 판단에 탐색이 기댄다. 평가가 틀리면 유망한 가지를 일찍 버린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "모델 하나로 할 것인가",
+            "chosen": "여러 모델을 협력시키고 과제에 맞는 모델을 고른다",
+            "alternatives": [
+              "단일 모델"
+            ],
+            "tradeoff": "공급사 여러 곳의 요금 · 장애를 떠안는다. 어떤 모델을 쓰는지는 공개하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "사람 확인을 끼울 것인가",
+            "chosen": "처음 대화 뒤에는 개입 없음",
+            "alternatives": [
+              "단계마다 사람 승인"
+            ],
+            "tradeoff": "방향이 틀리면 몇 시간 · 크레딧을 통째로 쓴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              },
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 내줄 것인가",
+            "chosen": "수십~100 쪽 보고서 + PPTX 슬라이드(이후 보고서와 대화하는 기능 · 내 자료 첨부 추가)",
+            "alternatives": [
+              "채팅 답변"
+            ],
+            "tradeoff": "긴 문서는 사람이 다 읽고 검증하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              },
+              {
+                "title": "Sakana Marlin",
+                "url": "https://sakana.ai/marlin/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 과금할 것인가",
+            "chosen": "크레딧 — 모드마다 고정 크레딧(100 · 300), 종량 $0.75 · Team 은 묶음",
+            "alternatives": [
+              "토큰 종량",
+              "좌석 구독"
+            ],
+            "tradeoff": "실제 계산량과 상관없이 모드 값만 받으므로 길어진 조사의 원가를 회사가 진다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Sakana Marlin",
+                "url": "https://sakana.ai/marlin/",
+                "publisher": "Sakana AI",
+                "date": "2026-12-23",
+                "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "AB-MCTS",
+            "role": "가설 탐색(NeurIPS 2025 스포트라이트)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              }
+            ]
+          },
+          {
+            "tech": "AI Scientist 작업 흐름",
+            "role": "자율 완결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+                "url": "https://sakana.ai/marlin-beta/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-04-02",
+                "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+              },
+              {
+                "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+                "url": "https://sakana.ai/marlin-release/",
+                "publisher": "Sakana AI Blog",
+                "date": "2026-06-15",
+                "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+              }
+            ]
+          },
+          {
+            "tech": "여러 LLM",
+            "role": "조사 · 평가 — 어떤 모델인지 공개하지 않았다",
+            "confidence": "unknown",
+            "sources": []
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fugu-conductor",
+          "via": "다중 모델 협조",
+          "contract": "Marlin 의 다중 모델 협력과 Fugu 는 같은 연구 줄기(AB-MCTS · Trinity). Marlin 이 Fugu 를 부르는지는 공개하지 않았다",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "주제에서 보고서까지",
+          "question": "Marlin 은 몇 시간 동안 무엇을 반복하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>주제</b>\"] --> DLG[\"<b>짧은 대화</b><br/>• 목적 다듬기\"]:::list\n  DLG --> MODE[\"<b>모드 선택</b>\"]\n  MODE --> AB[\"<b>AB-MCTS</b><br/>• 가설 생성 · 수정<br/>• 평가 모델\"]:::accent\n  AB -->|\"더 깊게 · 더 넓게\"| AB\n  AB --> LLM[\"<b>여러 LLM</b>\"]:::quiet\n  LLM --> AB\n  AB --> OUT[\"<b>보고서 PDF · 슬라이드 PPTX</b>\"]"
+        },
+        {
+          "title": "가설 노드의 상태",
+          "question": "가설 하나는 어떻게 남거나 버려지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 생성\n  생성 --> 평가\n  평가 --> 깊게파기: 유망\n  평가 --> 새각도: 정체\n  평가 --> 기각: 낮음\n  깊게파기 --> 평가\n  새각도 --> 생성\n  기각 --> [*]\n  깊게파기 --> 채택: 근거 충분\n  채택 --> [*]"
+        },
+        {
+          "title": "몇 시간짜리 조사가 어긋날 때",
+          "question": "방향 · 평가 · 장시간 실행이 틀리면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>조사 실행</b>\"] --> DIR{\"방향이 맞나?\"}\n  DIR -->|\"아니오\"| WASTE[\"<b>시간 · 크레딧 통째 소모</b>\"]:::accent\n  DIR -->|\"예\"| EVAL{\"평가 모델 판단 정확?\"}\n  EVAL -->|\"아니오\"| PRUNE[\"<b>유망 가지 조기 기각</b>\"]\n  PRUNE -->|\"새 각도로 넓히기\"| S\n  EVAL -->|\"예\"| LONG{\"장시간 안정?\"}\n  LONG -->|\"아니오\"| FIX[\"<b>정식판에서 안정성 강화</b>\"]:::quiet\n  LONG -->|\"예\"| OUT[\"<b>보고서</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+          "url": "https://sakana.ai/marlin-beta/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-02",
+          "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+        },
+        {
+          "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+          "url": "https://sakana.ai/marlin-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-06-15",
+          "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+        },
+        {
+          "title": "Sakana Marlin",
+          "url": "https://sakana.ai/marlin/",
+          "publisher": "Sakana AI",
+          "date": "2026-12-23",
+          "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Marlin 이 탐색에 쓰는 LLM 과 평가 모델이 무엇인지 공개 자료에서 찾지 못했다.",
+    "Fugu 현재 판 지휘자의 크기 · Qwen 세부 판은 공개하지 않았다(논문의 Conductor 는 7B).",
+    "Fugu 풀의 정확한 모델 목록은 공개하지 않았다 — 벤치 글에 비교 모델만 나온다.",
+    "은행 · 방위 · 제조 쪽 기업 계약의 금액과 비중은 공개하지 않았다.",
+    "Namazu 후학습 방법(SFT · RL 여부)은 기술 보고서로 미뤘고 그 보고서는 열어 보지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+      "url": "https://sakana.ai/fugu-beta/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-04-24",
+      "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+    },
+    {
+      "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+      "url": "https://sakana.ai/learning-to-orchestrate/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-04-27",
+      "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+    },
+    {
+      "title": "Trinity: An Evolved LLM Coordinator",
+      "url": "https://sakana.ai/trinity/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-04-26",
+      "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+    },
+    {
+      "title": "Sakana Fugu: One Model to Command Them All",
+      "url": "https://sakana.ai/fugu-release/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-06-22",
+      "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+    },
+    {
+      "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+      "url": "https://sakana.ai/fugu-max-release/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-09-11",
+      "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+    },
+    {
+      "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+      "url": "https://sakana.ai/sakana-code-release/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-12-15",
+      "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+    },
+    {
+      "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+      "url": "https://sakana.ai/fugu-gemma4/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-08-10",
+      "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+    },
+    {
+      "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+      "url": "https://sakana.ai/namazu-alpha/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-03-24",
+      "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+    },
+    {
+      "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+      "url": "https://sakana.ai/namazu-api/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-08-03",
+      "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+    },
+    {
+      "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+      "url": "https://sakana.ai/marlin-beta/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-04-02",
+      "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+    },
+    {
+      "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+      "url": "https://sakana.ai/marlin-release/",
+      "publisher": "Sakana AI Blog",
+      "date": "2026-06-15",
+      "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+    },
+    {
+      "title": "Sakana Fugu",
+      "url": "https://sakana.ai/fugu/",
+      "publisher": "Sakana AI",
+      "date": "2026-12-23",
+      "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+    },
+    {
+      "title": "Sakana Namazu",
+      "url": "https://sakana.ai/namazu/",
+      "publisher": "Sakana AI",
+      "date": "2026-12-23",
+      "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+    },
+    {
+      "title": "Sakana Marlin",
+      "url": "https://sakana.ai/marlin/",
+      "publisher": "Sakana AI",
+      "date": "2026-12-23",
+      "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+    },
+    {
+      "title": "Announcing Our Series B",
+      "url": "https://sakana.ai/series-b/",
+      "publisher": "Sakana AI Blog",
+      "date": "2025-11-17",
+      "summary": "시리즈 B 약 320 억 엔(2 억 달러), 기업 가치 약 4,320 억 엔(27 억 달러). MUFG 등 참여."
+    }
+  ],
+  "ai_build": {
+    "summary": "사전학습은 하지 않는다. 남의 오픈 모델(Qwen · Gemma 4)을 강화학습해 여러 프런티어 모델을 지휘하는 작은 모델 Fugu 를 만들고, Kimi K2.6 같은 오픈 가중치를 후학습해 Namazu 를 만든다. 실제 일은 GPT · Gemini · Claude 같은 외부 모델과 Nemotron 같은 오픈 모델이 한다.",
+    "agent": {
+      "type": "다중 에이전트 지휘 모델(Fugu) + 오픈소스 코딩 에이전트(Sakana Code) + 장기 리서치 에이전트(Marlin)",
+      "loop": "요청 → 지휘자가 혼자 풀지 팀을 꾸릴지 결정 → 에이전트 · 하위 과제 · 보일 문맥을 자연어로 지시 → 풀의 모델 실행 → 필요하면 자기 호출로 교정 → 종합한 답 하나",
+      "harness": "자체 — Sakana Code(Apache 2.0, 루프 · 도구 · 미들웨어 · UI 플러그인). Fugu 는 Codex · Claude Code 에도 붙는다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+          "url": "https://sakana.ai/fugu-beta/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-24",
+          "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+        },
+        {
+          "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+          "url": "https://sakana.ai/learning-to-orchestrate/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-04-27",
+          "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+        },
+        {
+          "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+          "url": "https://sakana.ai/sakana-code-release/",
+          "publisher": "Sakana AI Blog",
+          "date": "2026-12-15",
+          "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Fugu 지휘자(Fugu · Ultra · Max)",
+        "role": "모델 풀 지휘",
+        "origin": "자체 후학습(Qwen 기반, 강화학습)",
+        "kind": "tuned",
+        "provider": "Sakana AI(Qwen 기반)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+            "url": "https://sakana.ai/fugu-gemma4/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-08-10",
+            "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+          },
+          {
+            "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+            "url": "https://sakana.ai/learning-to-orchestrate/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-27",
+            "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+          }
+        ]
+      },
+      {
+        "name": "Gemma 4 E2B 판 지휘자",
+        "role": "기반 모델을 바꿔도 되는지 검증",
+        "origin": "자체 후학습(Gemma 4 기반)",
+        "kind": "tuned",
+        "provider": "Sakana AI(Google Gemma 4 기반)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+            "url": "https://sakana.ai/fugu-gemma4/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-08-10",
+            "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+          }
+        ]
+      },
+      {
+        "name": "TRINITY 지휘자",
+        "role": "Thinker · Worker · Verifier 역할 배정(연구)",
+        "origin": "자체 — 작은 언어 모델 은닉 상태 위 라우팅 헤드를 진화 알고리즘으로",
+        "kind": "own",
+        "provider": "Sakana AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Trinity: An Evolved LLM Coordinator",
+            "url": "https://sakana.ai/trinity/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-26",
+            "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+          }
+        ]
+      },
+      {
+        "name": "GPT · Gemini · Claude 계열",
+        "role": "풀의 일꾼(논문 실험 당시 GPT-5 · Gemini 2.5 Pro · Claude 4 Sonnet 등)",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "OpenAI · Google · Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Learning to Orchestrate Agents in Natural Language with the Conductor",
+            "url": "https://sakana.ai/learning-to-orchestrate/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-27",
+            "summary": "7B Conductor 를 강화학습으로 훈련 — 어느 에이전트를 부를지, 어떤 하위 과제를 줄지, 이전 메시지 중 무엇을 보게 할지를 자연어 작업 흐름으로 낸다. 쉬운 질문은 한 모델, 어려운 코딩은 planner-coder-verifier 를 스스로 꾸린다. LiveCodeBench 83.9%."
+          },
+          {
+            "title": "Trinity: An Evolved LLM Coordinator",
+            "url": "https://sakana.ai/trinity/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-04-26",
+            "summary": "작은 언어 모델의 은닉 상태 + 작은 라우팅 헤드(학습 파라미터 2 만 개 미만)가 매 턴 Thinker · Worker · Verifier 역할을 풀의 LLM 에 배정. REINFORCE 는 신호 대 잡음비가 낮아 실패, 다중 턴 라벨은 비싸 SFT 도 제외 — 미분 없는 진화 알고리즘으로 최적화."
+          }
+        ]
+      },
+      {
+        "name": "NVIDIA Nemotron",
+        "role": "Fugu Max 풀의 오픈 모델",
+        "origin": "외부 오픈 모델",
+        "kind": "external",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+            "url": "https://sakana.ai/fugu-max-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-09-11",
+            "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+          }
+        ]
+      },
+      {
+        "name": "Sakana Namazu",
+        "role": "일본어 업무 LLM · Fugu Max 풀 일꾼",
+        "origin": "Kimi K2.6 을 자체 데이터로 후학습",
+        "kind": "tuned",
+        "provider": "Sakana AI(Moonshot AI Kimi K2.6 기반)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Sakana AI、日本語特化のLLM API「Sakana Namazu」を提供開始",
+            "url": "https://sakana.ai/namazu-api/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-08-03",
+            "summary": "Sakana Namazu API — Moonshot AI 의 Kimi K2.6 을 자체 데이터로 일본어 · 일본 업무에 맞춰 조정. 웹 검색 · 코드 실행 내장, OpenAI 호환. FairPoliticsQA 34.10% → 56.30%."
+          },
+          {
+            "title": "Introducing Fugu Max and Fugu Ultra v2: Orchestrating the Pareto Frontier",
+            "url": "https://sakana.ai/fugu-max-release/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-09-11",
+            "summary": "Fugu Max 는 오픈 · 특화 모델(NVIDIA Nemotron 포함) 풀을 키워 가장 싼 모델로 보낸다 — 입력 1M $2 · 출력 $6. Ultra v2 는 최고 성능. 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code → 8 월 Chat · NVIDIA → 9 월."
+          }
+        ]
+      },
+      {
+        "name": "Namazu α 판",
+        "role": "후학습 기술 시연",
+        "origin": "DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 후학습",
+        "kind": "tuned",
+        "provider": "Sakana AI(DeepSeek · Meta · OpenAI 오픈 모델 기반)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+            "url": "https://sakana.ai/namazu-alpha/",
+            "publisher": "Sakana AI Blog",
+            "date": "2026-03-24",
+            "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+          }
+        ]
+      },
+      {
+        "name": "Marlin 탐색 · 평가 모델",
+        "role": "AB-MCTS 가설 생성 · 평가",
+        "origin": "공개하지 않음(여러 모델을 협력시킨다고만 밝힘)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "외부 LLM 몇 개를 OpenAI 호환 프록시 뒤에 묶고 규칙 라우터부터",
+      "작은 오픈 모델을 지휘자로 — 자동 채점 과제로 강화학습",
+      "실패 시 다른 모델로 넘기는 재라우팅과 고객별 풀 제외",
+      "비용을 보상에 넣는 2 단계 학습",
+      "자기 하네스를 열어 실행 기록을 학습 데이터로"
+    ],
+    "money": {
+      "unit": "지휘 층 토큰(Fugu) · 구독 · 조사 크레딧(Marlin) · 토큰 + 도구 호출(Namazu)",
+      "price": [
+        {
+          "text": "Fugu Max v2 입력 1M $1 · 출력 $4.50 · 캐시 $0.10",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            },
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        },
+        {
+          "text": "Fugu Ultra v2 입력 $5 · 출력 $30",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            }
+          ]
+        },
+        {
+          "text": "fugu 현재는 최상위 관여 모델 표준 단가 하나, 2027-01-05 부터 $5/$25 고정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            }
+          ]
+        },
+        {
+          "text": "구독 Standard $20 · Pro $100 · Max $200",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            }
+          ]
+        },
+        {
+          "text": "Marlin 크레딧당 $0.75, Team 월 $3,125",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Marlin",
+              "url": "https://sakana.ai/marlin/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "Namazu 입력 $1.90 · 출력 $6.00, 검색 1,000 회 $7",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Namazu",
+              "url": "https://sakana.ai/namazu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "sakana-namazu 입력 1M $1.90 · 출력 $6.00 · 캐시 $0.30, 웹 검색 1,000 회 $7, 코드 실행 시간당 $0.12. 월 고정비 없음. Kimi K2.6 기반."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "풀 안 외부 모델의 API 요금 — 지휘 층 요금은 그 위에 선다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sakana Fugu: One Model to Command Them All",
+              "url": "https://sakana.ai/fugu-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-06-22",
+              "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+            },
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            }
+          ]
+        },
+        {
+          "text": "후학습 GPU(Namazu 는 GMO GPU 클라우드 지원)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+              "url": "https://sakana.ai/namazu-alpha/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-03-24",
+              "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+            }
+          ]
+        },
+        {
+          "text": "Marlin 한 번에 수백~수천 번 LLM 호출",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "新しいBusiness Intelligenceへ：Ultra Deep Researchアシスタント「Sakana Marlin」βテスト開始",
+              "url": "https://sakana.ai/marlin-beta/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-02",
+              "summary": "Marlin 은 AB-MCTS 로 수백~수천 번 LLM 을 부르며 어느 가설을 파고 어느 것을 버릴지 정하고, 여러 모델이 협력한다. AI Scientist 의 작업 흐름 자동화를 비즈니스 리서치에 옮겼다."
+            }
+          ]
+        },
+        {
+          "text": "지휘자 재학습 — 기반 모델 · 풀이 바뀔 때마다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+              "url": "https://sakana.ai/fugu-gemma4/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-08-10",
+              "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+            }
+          ]
+        }
+      ],
+      "margin": "Fugu 는 지금 관여한 최상위 모델의 표준 단가 하나만 받고 겹쳐 받지 않는다. 팀을 꾸릴수록 원가는 늘고 매출은 그대로이니, 싼 모델로 보낼수록 남는 구조다. 2027 년 1 월부터 고정 단가로 바꾸는 것도 이 마진을 예측 가능하게 하려는 것으로 추정된다. Marlin 은 모드마다 크레딧이 고정이라 조사가 길어진 만큼의 원가를 회사가 진다.",
+      "calc": [
+        {
+          "text": "Marlin Team 은 $3,125 ÷ 6,000 크레딧 ≈ 크레딧당 $0.52 — 종량 $0.75 보다 약 31% 싸고, Sunlight 한 번이 약 $52 가 된다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sakana Marlin",
+              "url": "https://sakana.ai/marlin/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "Team 연 $33,750 ÷ 12 = 월 $2,812.50 — 월 $3,125 의 90%(회사가 적은 약 10% 할인).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sakana Marlin",
+              "url": "https://sakana.ai/marlin/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "종량 크레딧당 $0.75(Sunlight 100 · Twilight 300 · Midnight 300 크레딧), Team 월 $3,125(6,000 크레딧) · 연 $33,750, Enterprise 별도. 모드별 약 3 · 2 · 4.5 시간. 한 고객사는 약 70 명이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "Fugu Max v1 → v2 로 입력 $2 → $1(50% ↓), 출력 $6 → $4.50(25% ↓).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sakana Fugu",
+              "url": "https://sakana.ai/fugu/",
+              "publisher": "Sakana AI",
+              "date": "2026-12-23",
+              "summary": "요금 — 현재는 관여한 최상위 모델의 표준 단가 하나(2027-01-05 부터 fugu 고정 $5/$25), Ultra v2 $5/$30, Max v2 $1/$4.50, 구독 Standard $20 · Pro $100 · Max $200."
+            }
+          ]
+        },
+        {
+          "text": "Sakana Code + Fugu Max v2 로 과제 100 개를 xhigh 로 돌리면 약 $57($0.57 × 100).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "지휘 층은 풀 원가 + 고정 마진의 고정 단가로 — 최상위 모델 단가 연동은 팀이 커질수록 손해",
+        "몇 시간짜리 에이전트는 모드별 고정 크레딧으로 팔되 실제 호출 수 상한을 둔다",
+        "무료 사용은 구독 최저가(월 $20 급)로 대신한다"
+      ]
+    },
+    "process": {
+      "summary": "연구로 방법을 증명해 논문으로 내고 → 사내 도구로 먼저 쓰고 → 수백~천 명 베타로 다듬어 → 다단계 강화학습과 학습에 안 쓴 평가셋으로 검증한 뒤 → API · 구독으로 내고 풀은 새 모델로 계속 바꾼다.",
+      "kind": "모델 연구소(지휘 · 후학습)",
+      "steps": [
+        {
+          "name": "연구와 논문",
+          "what": "TRINITY · Conductor 를 ICLR 2026 에 내고, 그 방법을 제품용으로 더 다듬는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+              "url": "https://sakana.ai/fugu-beta/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-24",
+              "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+            }
+          ]
+        },
+        {
+          "name": "사내 도구로 먼저",
+          "what": "Fugu 는 사내 연구자 · 엔지니어의 주 도구였고, Sakana Code 는 회사 전체가 코딩 · 문서 · 조사에 쓰는 바로 그 도구다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu: A Multi-Agent Orchestration System as a Foundation Model",
+              "url": "https://sakana.ai/fugu-beta/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-04-24",
+              "summary": "Fugu 베타 — 그 자체가 작은 언어 모델로, LLM 풀을 부르는 법을 배우고 자기 자신도 부른다(재귀 → 추론 시간 확장). OpenAI 호환 API, Mini(지연) · Ultra(성능) 두 가지. 사내 연구자 도구로 먼저 썼다."
+            },
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        },
+        {
+          "name": "베타",
+          "what": "Fugu 약 500 명, Marlin 약 300 명, Sakana Chat 약 1,000 명 — 피드백으로 품질 · 형식 · 장시간 안정성을 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu: One Model to Command Them All",
+              "url": "https://sakana.ai/fugu-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-06-22",
+              "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+            },
+            {
+              "title": "Sakana AI、初の商用プロダクト「Sakana Marlin」を提供開始",
+              "url": "https://sakana.ai/marlin-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-06-15",
+              "summary": "첫 상용 제품 Marlin — 주제를 주면 최대 약 8 시간 혼자 조사해 최대 100 쪽 보고서와 요약 슬라이드를 낸다. 약 300 명 클로즈드 베타 후 출시."
+            },
+            {
+              "title": "最大規模のオープン基盤モデルを各国仕様へ適応させる事後学習技術を開発",
+              "url": "https://sakana.ai/namazu-alpha/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-03-24",
+              "summary": "Namazu α — DeepSeek-V3.1-Terminus · Llama-3.1-405B · gpt-oss-120B 를 일본 사양으로 후학습. 기본 성능은 유지, 중립성 · 사실 정확성 개선, DeepSeek 원본의 민감 주제 거절 72% → 거의 0%. Sakana Chat 공개 전 약 1,000 명 베타."
+            }
+          ]
+        },
+        {
+          "name": "다단계 학습",
+          "what": "성능 최대화로 시작해 점점 비용 효율 높은 지휘 전략에 보상, 실사용 기반 데이터 · 저정밀 대규모 학습",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "학습 · 후보 선정에 쓰지 않은 자체 문항으로 한 번만 테스트, 공개 비교는 하네스 무관 프로토콜로 과제마다 3 번 평균",
+          "gate": "테스트 문항은 학습에 쓰지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+              "url": "https://sakana.ai/fugu-gemma4/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-08-10",
+              "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+            },
+            {
+              "title": "Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents",
+              "url": "https://sakana.ai/sakana-code-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-12-15",
+              "summary": "오픈소스 코딩 에이전트 Sakana Code(Apache 2.0, 제어 루프 · 도구 · 미들웨어 · UI 를 플러그인으로, WebAssembly 미들웨어)와 Fugu Max v2($1/$4.5/$0.1). 다단계 학습 · 실사용 데이터 · 응답 중 재라우팅. Sakana Code + Fugu Max v2 xhigh 평균 해결률 75.4%, 과제당 $0.57."
+            }
+          ]
+        },
+        {
+          "name": "출시 후 풀 교체",
+          "what": "새 프런티어 · 오픈 모델을 풀에 넣어 성능을 올리고, 지휘자의 기반 모델도 바꿀 수 있게 한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sakana Fugu: One Model to Command Them All",
+              "url": "https://sakana.ai/fugu-release/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-06-22",
+              "summary": "Fugu · Fugu Ultra 정식 출시. 한 엔드포인트가 혼자 풀지 팀을 꾸릴지 정하고, 공급사 하나가 접근을 막으면 우회한다. 풀에서 특정 에이전트를 빼는 옵트아웃, 베타 사용자 약 500 명, 구독 · 종량 요금."
+            },
+            {
+              "title": "ベースモデルに依存しないオーケストレーションに向けて：Gemma 4版 Sakana Fuguの検証",
+              "url": "https://sakana.ai/fugu-gemma4/",
+              "publisher": "Sakana AI Blog",
+              "date": "2026-08-10",
+              "summary": "Fugu 는 지휘자 모델 + 모델 풀 두 층. 지금까지 지휘자는 Qwen 기반이었고, 같은 방법으로 Gemma 4 E2B 기반 지휘자를 학습해 같은 성능 · 비용 절감을 확인. 평가 문항은 학습 · 후보 선정에 쓰지 않았다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 연구 방법 · 평가셋 · 베타 피드백 정리를 맡고, 문제마다 누가 무엇을 할지는 학습한 지휘자가 정한다. 사용자는 풀에서 뺄 모델과 하네스 설정을 정한다.",
+      "cadence": "Fugu 2026 년 4 월 베타 → 6 월 정식 → 7 월 Cyber · Claude Code 연결 → 9 월 Max · Ultra v2 → 12 월 Max v2 · Sakana Code"
+    }
+  }
+}

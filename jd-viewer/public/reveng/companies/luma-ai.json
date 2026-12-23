@@ -1,0 +1,2380 @@
+{
+  "slug": "luma-ai",
+  "name": "루마 AI",
+  "name_en": "Luma AI",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "lumalabs.ai",
+  "one_liner": "영상 · 이미지 생성 모델 연구소 — 그리기 전에 생각하는 Ray3 · Uni-1 을 직접 학습하고, 캔버스 위 에이전트가 보드를 정리하고 얼굴을 지키게 해 크레딧 구독과 API 로 판다",
+  "business_model": "영상 모델 Ray 와 이미지 모델 Uni 를 직접 학습해 두 길로 판다. 하나는 창작자와 기업 팀이 쓰는 Luma 앱(옛 Dream Machine)의 월 구독 크레딧이고, 다른 하나는 Freepik · Fal · Krea 같은 플랫폼이 쓰는 모델 API 다. 2026 년부터는 앱이 생성 화면에서 '창작 에이전트'로 바뀌어, 주 에이전트 Orca 가 계획을 세우고 하위 에이전트가 보드 정리 같은 일을 맡는다. 앞서 본 Runway 와 마찬가지로 자기 모델과 남의 모델(Veo 3.1 등)을 같은 크레딧으로 올리지만, Luma 는 그 위에 보드를 읽고 고치는 에이전트를 얹어 '모델 몇 번 돌렸나'보다 '캠페인 하나를 끝냈나'를 팔려 한다.\n\n돈을 대는 쪽도 특이하다. 2025 년 11 월 9 억 달러 시리즈 C 를 HUMAIN 이 주도했고, 함께 2GW 규모 학습 · 추론 클러스터(Project Halo)를 짓는다고 밝혔다. 매출은 공개하지 않았다.\n\n**요금** — 개인: Plus $30(월 1 만 크레딧) · Pro $90(4 만, 에이전트 사용량 4 배) · Ultra $300(15 만, 15 배), 연간 결제 시 최대 20% 할인. Team · Enterprise 는 문의(Enterprise 는 맞춤 파인튜닝 포함). Ray3.2 영상은 5 초 720p 100 크레딧 · 1080p 400 크레딧, HDR 은 2 배. Uni-1 API 는 출력 이미지 100 만 토큰당 $45.45(2K 한 장 약 $0.09).",
+  "products": [
+    "Luma 앱 · Luma Agents(옛 Dream Machine)",
+    "Ray3 · Ray3.14 · Ray3.2(영상 모델)",
+    "Uni-1 · Uni-1.1(이미지 모델)",
+    "Luma API(platform.lumalabs.ai)",
+    "Luma Build(창작 도구 앱스토어)"
+  ],
+  "revenue_streams": [
+    {
+      "name": "구독 크레딧(Luma 앱)",
+      "how": "Plus $30(1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 최대 20% 할인. Team 은 공유 크레딧 · SSO, Enterprise 는 맞춤 파인튜닝. 생성 · 에이전트 · Luma Build 앱 실행이 모두 크레딧을 쓴다.",
+      "amount": "월 $30~$300 + 문의",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Plans & Pricing",
+          "url": "https://lumalabs.ai/pricing",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+        },
+        {
+          "title": "Introducing Luma Build: the app store for creatives",
+          "url": "https://lumalabs.ai/news/introducing-luma-build",
+          "publisher": "Luma AI",
+          "date": "2026-12-21",
+          "summary": "캔버스 안에서 여는 창작 도구 앱스토어 — 찾기 · 리믹스 · 말로 만들기 · 공유. 첫 앱은 사내 스튜디오 Dream Lab 이 만들었고, 실행에 Luma 크레딧을 쓴다. 조기 접근을 몇 주에 걸쳐 단계적으로 연다."
+        }
+      ]
+    },
+    {
+      "name": "모델 API(Ray · Uni)",
+      "how": "Ray3.2 는 5 초 블록 단위 크레딧(720p 5 초 100 · 1080p 400, HDR 2 배 · HDR+EXR 3 배). Uni-1 은 토큰 과금(출력 이미지 100 만 토큰당 $45.45, 2K 한 장 약 $0.09). 전용 용량 Scale 은 최소 단위 약정 · SLA · 학습 미사용 보장.",
+      "amount": "사용량제 + 전용 용량",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Build with Luma APIs",
+          "url": "https://lumalabs.ai/api",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+        },
+        {
+          "title": "UNI-1 | Less Artificial. More Intelligent.",
+          "url": "https://lumalabs.ai/uni-1",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+        }
+      ]
+    },
+    {
+      "name": "기업 · 파트너 배포",
+      "how": "광고 · 미디어 기업과의 Enterprise 계약과, Adobe Firefly 처럼 남의 제품 안에 Ray 를 넣는 파트너 배포. 계약 조건은 공개하지 않았다.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Luma AI launches Ray3",
+          "url": "https://lumalabs.ai/news/ray3",
+          "publisher": "Luma AI",
+          "date": "2025-09-18",
+          "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+        },
+        {
+          "title": "Plans & Pricing",
+          "url": "https://lumalabs.ai/pricing",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델과 에이전트, 두 층",
+    "question": "창작자의 한 마디가 어떤 층을 지나 이미지 · 영상이 되나?",
+    "code": "flowchart LR\n  U[\"<b>창작자 지시</b>\"] --> O[\"<b>주 에이전트 Orca</b><br/>• 계획<br/>• 위임\"]:::list\n  O --> L[\"<b>Laya</b><br/>• 보드 정리\"]:::list\n  O --> ID[\"<b>얼굴 고정 규칙</b><br/>• 원본 하나<br/>• 검토\"]:::list\n  ID --> M[\"<b>생성 모델</b><br/>• Ray3.2 영상<br/>• Uni-1 이미지\"]:::list\n  class M accent\n  M --> B[\"<b>보드 · 결과물</b>\"]\n  L --> B\n  R[\"<b>사전학습 연구</b><br/>• IMM\"]:::list --> M\n  A[\"<b>API 고객</b>\"]:::quiet --> M"
+  },
+  "signature": {
+    "name": "그리기 전에 생각하는 생성 모델",
+    "what": "Ray3 와 Uni-1 은 그림을 바로 뽑지 않고 텍스트와 시각 토큰으로 장면을 먼저 계획하고, 결과를 스스로 평가해 고친다. 첫 시도에 맞는 결과가 나오면 다시 돌리는 횟수가 줄어 고객의 크레딧과 Luma 의 GPU 가 덜 든다. Luma 는 이것을 API 에서 '첫 시도 성공 · 절반 가격'으로 판다.",
+    "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법",
+    "proof": [
+      {
+        "text": "Ray3 를 첫 추론형 영상 모델로 내놓고 Adobe Firefly 가 첫 외부 파트너로 붙였다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Luma AI launches Ray3",
+            "url": "https://lumalabs.ai/news/ray3",
+            "publisher": "Luma AI",
+            "date": "2025-09-18",
+            "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+          }
+        ]
+      },
+      {
+        "text": "Uni-1.1 API 를 '절반 가격 · 절반 지연 · 첫 시도 성공'으로 내놓았다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Build with Luma APIs",
+            "url": "https://lumalabs.ai/api",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+          }
+        ]
+      },
+      {
+        "text": "추론 기능이 매출이나 재생성 횟수에 준 효과는 숫자로 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "텍스트 · 시각 토큰을 섞은 계획",
+        "detail": "그리기 전에 장면을 글과 그림 토큰으로 스케치(Ray3 · Uni-1)",
+        "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법"
+      },
+      {
+        "name": "Draft Mode 후 마스터링",
+        "detail": "빠른 초안 여러 개 → 고른 것만 고해상도 HDR",
+        "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법"
+      },
+      {
+        "name": "몇 걸음 생성 사전학습(IMM)",
+        "detail": "도착 시점을 입력으로 받아 단계 수를 줄이는 학습법",
+        "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법"
+      },
+      {
+        "name": "에이전트의 자기 검토",
+        "detail": "원본 크기로 결과를 다시 보고 한 번에 하나씩 고친다",
+        "domain": "보드 위의 에이전트 — 정리하고 얼굴을 지킨다"
+      }
+    ],
+    "point": "= 생성 비용은 한 번의 값보다 다시 돌리는 횟수에서 갈린다."
+  },
+  "money_chain": [
+    {
+      "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법",
+      "problem": "생성 모델이 운에 맡기는 슬롯머신처럼 돌아 여러 번 다시 돌려야 한다",
+      "solution": "추론형 생성(Ray3 · Uni-1), 초안 모드, 몇 걸음 학습법",
+      "change": "첫 시도에 쓸 만한 결과가 늘고 초안은 싸게 뽑는다",
+      "revenue": "API 사용량 · 파트너 배포",
+      "stream": "모델 API(Ray · Uni)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Luma AI launches Ray3",
+          "url": "https://lumalabs.ai/news/ray3",
+          "publisher": "Luma AI",
+          "date": "2025-09-18",
+          "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+        },
+        {
+          "title": "Build with Luma APIs",
+          "url": "https://lumalabs.ai/api",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+        },
+        {
+          "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+          "url": "https://lumalabs.ai/news/inductive-moment-matching",
+          "publisher": "Luma AI",
+          "date": "2025-03-11",
+          "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+        }
+      ]
+    },
+    {
+      "domain": "보드 위의 에이전트 — 정리하고 얼굴을 지킨다",
+      "problem": "생성물이 보드에 쌓여 정리가 안 되고, 컷마다 얼굴이 조금씩 바뀐다",
+      "solution": "보드 정리 하위 에이전트 Laya, 얼굴 프로파일과 원본 하나 규칙",
+      "change": "캠페인 한 벌을 한 프로젝트 안에서 끝낸다",
+      "revenue": "상위 요금제 · 팀 · 기업 구독",
+      "stream": "구독 크레딧(Luma 앱)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Building canvas-native agents: lessons from Laya",
+          "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+          "publisher": "Luma AI",
+          "date": "2026-11-16",
+          "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+        },
+        {
+          "title": "How Luma Agents keep a character consistent across a full creative project",
+          "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+          "publisher": "Luma AI",
+          "date": "2026-12-17",
+          "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+        },
+        {
+          "title": "Plans & Pricing",
+          "url": "https://lumalabs.ai/pricing",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법",
+      "why": "Ray(영상)와 Uni(이미지)는 다른 모델이지만, 회사는 둘 다 '생각하고 그리는' 같은 연구 줄기로 설명하고 학습법 연구(IMM)도 같은 목표에 둔다. 모델 자체와 그 학습법을 한 경계로 묶고, 그 모델을 부리는 에이전트는 따로 떼었다.",
+      "tech": [
+        {
+          "tech": "텍스트 · 시각 토큰을 섞은 추론형 생성",
+          "solves": "지시를 쪼개 계획하고 결과를 스스로 평가",
+          "limits": "생각하는 만큼 토큰과 시간이 든다 — Uni-1 은 생각 토큰을 출력 텍스트 값($3.00/100 만)으로 따로 받아 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Luma AI launches Ray3",
+              "url": "https://lumalabs.ai/news/ray3",
+              "publisher": "Luma AI",
+              "date": "2025-09-18",
+              "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+            },
+            {
+              "title": "Uni-1 technical details",
+              "url": "https://lumalabs.ai/uni-1/tech-specs",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "디코더 전용 자기회귀 트랜스포머에 텍스트와 이미지를 한 줄로 섞어 넣고 내보낸다. 그리기 전 · 중에 지시를 쪼개 계획하고, 생성 학습이 세밀한 시각 이해(ODinW)를 끌어올린다. RISEBench 로 추론형 편집을 잰다."
+            },
+            {
+              "title": "UNI-1 | Less Artificial. More Intelligent.",
+              "url": "https://lumalabs.ai/uni-1",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+            }
+          ]
+        },
+        {
+          "tech": "Draft Mode 와 마스터링",
+          "solves": "초안을 빨리 여러 개",
+          "limits": "초안과 최종본이 달라질 수 있다 — 초안의 정체성 · 움직임 · 구도를 유지한 채 올린다고 밝혔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Luma AI launches Ray3",
+              "url": "https://lumalabs.ai/news/ray3",
+              "publisher": "Luma AI",
+              "date": "2025-09-18",
+              "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+            }
+          ]
+        },
+        {
+          "tech": "Inductive Moment Matching",
+          "solves": "적은 단계로 디퓨전 수준 품질",
+          "limits": "공개 결과는 ImageNet · CIFAR 이미지 수준이다 — Ray · Uni 에 들어갔는지는 밝히지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+              "url": "https://lumalabs.ai/news/inductive-moment-matching",
+              "publisher": "Luma AI",
+              "date": "2025-03-11",
+              "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "ray3-reasoning-video",
+        "imm-pretraining"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/luma-ai/imm-frontier.webp",
+          "caption": "**품질과 샘플링 계산량** — IMM(초록)이 적은 계산으로 낮은 FID 쪽 경계를 차지하고, 일관성 모델 · 디퓨전 계열이 그 위에 흩어져 있다",
+          "source": {
+            "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+            "url": "https://lumalabs.ai/news/inductive-moment-matching",
+            "publisher": "Luma AI",
+            "date": "2025-03-11",
+            "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/imm-stability.webp",
+          "caption": "**학습 안정성** — 계산을 늘릴수록 IMM 은 FID 가 꾸준히 내려가고, 일관성 모델은 중간에 무너진다",
+          "source": {
+            "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+            "url": "https://lumalabs.ai/news/inductive-moment-matching",
+            "publisher": "Luma AI",
+            "date": "2025-03-11",
+            "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/uni1-rise.jpg",
+          "caption": "**RISEBench** — 추론이 필요한 편집(인과 · 공간 · 시간 · 논리)에서 Uni-1 과 다른 이미지 모델을 견준 막대",
+          "source": {
+            "title": "Uni-1 technical details",
+            "url": "https://lumalabs.ai/uni-1/tech-specs",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "디코더 전용 자기회귀 트랜스포머에 텍스트와 이미지를 한 줄로 섞어 넣고 내보낸다. 그리기 전 · 중에 지시를 쪼개 계획하고, 생성 학습이 세밀한 시각 이해(ODinW)를 끌어올린다. RISEBench 로 추론형 편집을 잰다."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/uni1-odinw.jpg",
+          "caption": "**생성이 이해를 돕는다** — 이해만 학습한 Uni 43.9 와 생성까지 학습한 Uni 46.2 의 검출 정확도 비교",
+          "source": {
+            "title": "Uni-1 technical details",
+            "url": "https://lumalabs.ai/uni-1/tech-specs",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "디코더 전용 자기회귀 트랜스포머에 텍스트와 이미지를 한 줄로 섞어 넣고 내보낸다. 그리기 전 · 중에 지시를 쪼개 계획하고, 생성 학습이 세밀한 시각 이해(ODinW)를 끌어올린다. RISEBench 로 추론형 편집을 잰다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 이미지 모델(FLUX · SD 계열)을 API 뒤에 두고 '요청 → id → 상태 조회' 비동기 생성 서버를 만든다",
+          "LLM 이 프롬프트를 장면 · 카메라 · 조명 항목으로 쪼개 계획한 뒤 생성 모델에 넘긴다",
+          "저해상도 · 적은 단계 초안 4 장 → 고른 것만 고해상도로 다시 생성",
+          "생성 결과를 VLM 이 지시와 대조해 점수를 매기고, 기준 미달이면 한 번 더"
+        ],
+        "needs": [
+          "오픈 가중치 이미지 · 영상 모델",
+          "GPU 서버 또는 Fal · Replicate",
+          "작업 큐(Redis · SQS)",
+          "VLM API"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "카카오브레인 Karlo 같은 국산 이미지 생성 모델은 있었지만, 영상 생성 모델을 직접 학습해 크레딧 · API 로 파는 국내 회사는 찾지 못했다.",
+          "examples": [
+            "카카오브레인 Karlo"
+          ]
+        },
+        "decide": [
+          "초안과 최종본의 해상도 · 단계 수",
+          "계획 단계를 따로 과금할지",
+          "재생성 기준 점수"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "보드 위의 에이전트 — 정리하고 얼굴을 지킨다",
+      "why": "보드 정리(Laya)와 캐릭터 일관성은 둘 다 '모델 하나가 아니라 여러 번의 생성과 편집을 한 프로젝트로 묶는 일'이다. 모델을 고치지 않고 에이전트의 읽기 · 쓰기 · 검토 규칙으로 푼 문제라 앞의 모델 경계와 나눴다.",
+      "tech": [
+        {
+          "tech": "주 에이전트 · 하위 에이전트 구조",
+          "solves": "정리 작업의 맥락을 주 대화에서 떼어 냄",
+          "limits": "넘겨줄 때 빠진 제약은 하위 에이전트가 모른다 — Orca 가 범위 · 제약 · 확정된 이름을 명시해 넘긴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building canvas-native agents: lessons from Laya",
+              "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+              "publisher": "Luma AI",
+              "date": "2026-11-16",
+              "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+            }
+          ]
+        },
+        {
+          "tech": "검사한 묶음 단위 커밋과 복구 스냅샷",
+          "solves": "여러 사람이 같이 쓰는 보드에서 안전한 쓰기",
+          "limits": "쓰기 결과를 확인 못 하면 더 못 쓴다 — 그 실행을 막고 되돌리기로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building canvas-native agents: lessons from Laya",
+              "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+              "publisher": "Luma AI",
+              "date": "2026-11-16",
+              "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+            }
+          ]
+        },
+        {
+          "tech": "얼굴 프로파일(170 개 값)과 원본 하나 규칙",
+          "solves": "여러 컷에서 같은 얼굴 유지",
+          "limits": "검토가 다른 사람을 놓치거나 잘못 잡는다 — 51 건 중 5 건은 오탐으로 남았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Luma Agents keep a character consistent across a full creative project",
+              "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+              "publisher": "Luma AI",
+              "date": "2026-12-17",
+              "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "laya-canvas-agent",
+        "identity-consistency"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/luma-ai/laya-loop.webp",
+          "caption": "**Orca 와 Laya 의 보드 정리** — 준비 · 묶음별 계획과 배치 · 확인과 보고 세 단계, 흰 상자는 모델 · 검은 상자는 코드",
+          "source": {
+            "title": "Building canvas-native agents: lessons from Laya",
+            "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+            "publisher": "Luma AI",
+            "date": "2026-11-16",
+            "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/laya-run.webp",
+          "caption": "**실제 실행 한 번** — 서버가 겹침을 찾아 배치를 거절하자 Laya 가 계획을 고쳐 한 묶음으로 반영하고, 확인하지 못한 것까지 결과에 적는다",
+          "source": {
+            "title": "Building canvas-native agents: lessons from Laya",
+            "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+            "publisher": "Luma AI",
+            "date": "2026-11-16",
+            "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/identity-pipeline.webp",
+          "caption": "**얼굴 고정 파이프라인** — 참조 사진 역할 나누기부터 프로파일 · 여러 인물 분리 · 생성 · 인물별 채점까지, 85% 미만이면 최대 5 번 다시",
+          "source": {
+            "title": "How Luma Agents keep a character consistent across a full creative project",
+            "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+            "publisher": "Luma AI",
+            "date": "2026-12-17",
+            "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/identity-facematch.webp",
+          "caption": "**얼굴 대조 점수의 함정** — 기준선 80 에서 같은 사람 쌍은 거의 다 통과하지만 다른 사람 60 쌍 중 상당수도 통과한다",
+          "source": {
+            "title": "How Luma Agents keep a character consistent across a full creative project",
+            "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+            "publisher": "Luma AI",
+            "date": "2026-12-17",
+            "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+          }
+        },
+        {
+          "src": "/reveng/img/luma-ai/identity-refs.webp",
+          "caption": "**참조를 넘기는 세 방식** — 뿌리 둘 · 사슬 · 원본 하나, 마지막만 모든 결과가 같은 얼굴을 지킨다",
+          "source": {
+            "title": "How Luma Agents keep a character consistent across a full creative project",
+            "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+            "publisher": "Luma AI",
+            "date": "2026-12-17",
+            "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "캔버스 객체(프레임 · 이미지 · 메모)를 id 와 부모-자식 관계가 있는 JSON 으로 에이전트에게 읽힌다",
+          "LLM 은 '어느 묶음에 무엇을 어떤 순서로'만 내고, 좌표는 레이아웃 코드가 계산한다",
+          "쓰기 전에 범위를 고정하고 스냅샷을 저장, 묶음 단위로 커밋 · 되돌리기",
+          "캐릭터는 승인된 원본 이미지 하나를 모든 생성의 참조로 넣고, 결과를 VLM 이 원본과 대조"
+        ],
+        "needs": [
+          "tldraw 같은 캔버스 라이브러리",
+          "LLM · VLM API",
+          "이미지 생성 API",
+          "낙관적 잠금(버전 번호)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "미리캔버스 · 망고보드 같은 디자인 캔버스에 AI 생성 기능은 붙어 있지만, 보드를 읽고 정리하는 에이전트나 캐릭터 얼굴 고정 규칙을 공개한 곳은 찾지 못했다.",
+          "examples": [
+            "미리캔버스",
+            "망고보드"
+          ]
+        },
+        "decide": [
+          "에이전트가 건드려도 되는 범위의 기본값",
+          "얼굴 일치 합격 기준",
+          "재생성 최대 횟수"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "ray3-reasoning-video",
+      "name": "Ray3 — 그리기 전에 생각하고, 초안으로 먼저 보여 준다",
+      "short": "Ray3",
+      "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "광고 · 영화 제작자가 생성 영상을 쓰려면 지시대로 나와야 하고 색 보정 파이프라인에 들어가야 한다. 지시를 못 따르면 여러 번 다시 돌려야 하고, 8 비트 SDR 이면 후반 작업에 못 쓴다. Ray3 는 이 두 벽을 넘기려고 만든 모델이다.",
+        "metrics": [
+          {
+            "label": "모델 크기",
+            "value": "Ray2 의 두 배 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "label": "초안 속도",
+            "value": "Draft Mode 최대 10~20 배 빠름",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "label": "사용자",
+            "value": "Dream Machine 3 천만 명 이상(2025-09)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "label": "Ray3.2 키프레임",
+            "value": "한 클립에 최대 16 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Ray3.2 — Direct any frame. Finish every cut.",
+                "url": "https://lumalabs.ai/ray",
+                "publisher": "Luma AI",
+                "date": "",
+                "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "모델 방향 정하기",
+          "thought": "대표는 기존 생성 모델을 슬롯머신에 빗댔다. 힘은 세지만 무엇이 나올지 모른다. 언어 모델이 코딩에서 보여 준 '계획하고 검토하는' 능력을 영상에 들이지 않으면 창작 도구가 될 수 없다는 판단이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "초안 모드 설계",
+          "thought": "빠른 초안이 최종본과 딴판이면 초안을 고르는 의미가 없다. 그래서 초안에서 정해진 얼굴 · 움직임 · 구도를 최종본까지 들고 가는 것이 속도보다 먼저 걸렸을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "생성 요청",
+            "what": "텍스트 · 이미지 · 키프레임 · 주석이 붙은 지시. 요청 id 로 상태를 조회한다."
+          },
+          {
+            "name": "초안",
+            "what": "Draft Mode 의 빠른 저해상도 결과."
+          },
+          {
+            "name": "마스터본",
+            "what": "고른 초안을 1080p · HDR · EXR 로 다시 만든 결과."
+          }
+        ],
+        "invariants": [
+          "초안에서 고른 정체성 · 움직임 · 구도는 마스터본에서도 유지된다.",
+          "HDR 은 SDR 크레딧의 2 배, HDR+EXR 은 3 배다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 글 · 이미지 · 이미지 위 주석으로 지시",
+            "why": "말로 다 못 하는 위치 · 동작을 그림에 직접 적게 한다."
+          },
+          {
+            "step": "모델이 텍스트 · 시각 토큰으로 장면을 먼저 계획",
+            "why": "감독이 콘티를 그리듯 그리기 전에 순서와 구성을 정한다."
+          },
+          {
+            "step": "생성 결과를 스스로 평가하고 고친다",
+            "why": "지시와 어긋난 결과를 사용자에게 내기 전에 걸러낸다."
+          },
+          {
+            "step": "Draft Mode 로 초안 여러 개를 빨리 낸다",
+            "why": "아이디어 탐색 단계에서 시간과 크레딧을 아낀다."
+          },
+          {
+            "step": "고른 초안을 1080p · HDR EXR 로 마스터링, 필요하면 4K 업스케일",
+            "why": "후반 작업(색 보정 · 합성)에 바로 넣는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "생성 전에 계획 단계를 둘까?",
+            "chosen": "텍스트 · 시각 토큰을 함께 내며 계획 · 자기 평가하는 추론 구조",
+            "alternatives": [
+              "프롬프트를 받자마자 바로 생성하는 기존 방식"
+            ],
+            "tradeoff": "생각하는 데 계산과 시간이 더 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "question": "출력 색 형식은?",
+            "chosen": "ACES2065-1 EXR 10 · 12 · 16 비트 HDR",
+            "alternatives": [
+              "8 비트 SDR mp4 만"
+            ],
+            "tradeoff": "파일이 크고 HDR 출력은 크레딧이 2~3 배다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              },
+              {
+                "title": "Ray3.2 — Direct any frame. Finish every cut.",
+                "url": "https://lumalabs.ai/ray",
+                "publisher": "Luma AI",
+                "date": "",
+                "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+              }
+            ]
+          },
+          {
+            "question": "탐색과 완성을 한 번에 할까?",
+            "chosen": "빠른 Draft Mode 와 마스터링을 나눔",
+            "alternatives": [
+              "매번 최종 품질로 생성"
+            ],
+            "tradeoff": "초안과 최종본 사이 차이를 막는 장치가 따로 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "question": "고해상도는 어떻게?",
+            "chosen": "네이티브 1080p + 4K 신경망 업스케일러",
+            "alternatives": [
+              "네이티브 4K 생성"
+            ],
+            "tradeoff": "4K 는 생성이 아니라 업스케일이라 세부를 새로 만들지는 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "question": "새 해상도를 언제 다 풀까?",
+            "chosen": "네이티브 1080p 를 일부 파트너 조기 접근부터",
+            "alternatives": [
+              "출시일에 전원 공개"
+            ],
+            "tradeoff": "초기 일반 사용자는 기능을 늦게 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "question": "움직임을 어디까지 사용자가 정하나?",
+            "chosen": "Ray3.2 에서 한 클립에 키프레임 최대 16 개",
+            "alternatives": [
+              "시작 · 끝 프레임만"
+            ],
+            "tradeoff": "사용자가 정할 것이 많아지고 요청이 복잡해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Ray3.2 — Direct any frame. Finish every cut.",
+                "url": "https://lumalabs.ai/ray",
+                "publisher": "Luma AI",
+                "date": "",
+                "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+              }
+            ]
+          },
+          {
+            "question": "어디서 먼저 팔까?",
+            "chosen": "자기 앱과 함께 Adobe Firefly 에 출시일부터",
+            "alternatives": [
+              "자기 앱 독점"
+            ],
+            "tradeoff": "사용자 접점 일부가 파트너 제품 안에 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Ray3 · Ray3.14 · Ray3.2",
+            "role": "텍스트 · 이미지 · 영상 → 영상 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              },
+              {
+                "title": "Ray3.2 — Direct any frame. Finish every cut.",
+                "url": "https://lumalabs.ai/ray",
+                "publisher": "Luma AI",
+                "date": "",
+                "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+              }
+            ]
+          },
+          {
+            "tech": "ACES2065-1 EXR",
+            "role": "HDR 출력 형식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "tech": "신경망 업스케일러",
+            "role": "1080p → 4K",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Luma AI launches Ray3",
+                "url": "https://lumalabs.ai/news/ray3",
+                "publisher": "Luma AI",
+                "date": "2025-09-18",
+                "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+              }
+            ]
+          },
+          {
+            "tech": "Luma API(type: video · video_edit · video_reframe)",
+            "role": "외부 개발자 진입점",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Build with Luma APIs",
+                "url": "https://lumalabs.ai/api",
+                "publisher": "Luma AI",
+                "date": "",
+                "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "imm-pretraining",
+          "via": "사전학습 연구",
+          "contract": "적은 단계로 생성하는 학습법이 모델의 비용 · 속도를 정한다(적용 여부는 비공개).",
+          "confidence": "inferred"
+        },
+        {
+          "to": "identity-consistency",
+          "via": "에이전트 생성 호출",
+          "contract": "에이전트가 참조 이미지 · 지시를 넣어 Ray · Uni 를 부르고 결과를 받는다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "생각하고 그리는 한 번",
+          "question": "Ray3 는 어디서 기존 모델과 다르게 도나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>지시</b><br/>• 글<br/>• 이미지 주석\"]:::list --> T[\"<b>계획</b><br/>• 텍스트 토큰<br/>• 시각 토큰\"]:::list\n  T --> G[\"<b>생성</b>\"]\n  G --> E[\"<b>자기 평가</b>\"]:::accent\n  E -->|\"어긋남\"| T\n  E --> D[\"<b>초안</b>\"]\n  D -->|\"고름\"| M[\"<b>마스터링</b><br/>• 1080p<br/>• HDR EXR\"]:::list"
+        },
+        {
+          "title": "초안과 마스터본",
+          "question": "한 영상은 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 초안생성\n  초안생성 --> 선택: 여러 개 중 고름\n  초안생성 --> 초안생성: 버리고 다시\n  선택 --> 마스터링: 구도 · 움직임 유지\n  마스터링 --> 완료\n  완료 --> [*]"
+        },
+        {
+          "title": "원하는 결과가 아닐 때",
+          "question": "지시와 다른 결과는 어디서 걸러지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>생성 결과</b>\"] --> B{\"자기 평가 통과?\"}\n  B -->|\"아니오\"| C[\"<b>계획 수정 후 다시</b>\"]:::accent\n  C --> A\n  B -->|\"예\"| D[\"<b>초안 제시</b>\"]\n  D --> E{\"사용자가 고르나?\"}\n  E -->|\"아니오\"| F[\"<b>지시 · 키프레임 보강</b>\"]:::quiet\n  F --> A\n  E -->|\"예\"| G[\"<b>마스터링</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Luma AI launches Ray3",
+          "url": "https://lumalabs.ai/news/ray3",
+          "publisher": "Luma AI",
+          "date": "2025-09-18",
+          "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+        },
+        {
+          "title": "Ray3.2 — Direct any frame. Finish every cut.",
+          "url": "https://lumalabs.ai/ray",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+        },
+        {
+          "title": "Build with Luma APIs",
+          "url": "https://lumalabs.ai/api",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+        }
+      ]
+    },
+    {
+      "key": "imm-pretraining",
+      "name": "IMM — 디퓨전 대신 몇 걸음에 끝나는 사전학습",
+      "short": "IMM",
+      "domain": "생각하는 생성 모델 — 영상 · 이미지 모델과 그 학습법",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "생성 모델의 추론 비용은 대부분 '몇 단계를 돌리나'에서 나온다. 디퓨전은 단계를 줄이면 품질이 떨어지고, 모델을 키워도 단계 수 한계는 그대로다. 같은 품질을 적은 단계로 내면 한 장 · 한 클립당 GPU 시간이 줄고 초안 모드 같은 기능이 싸진다.",
+        "metrics": [
+          {
+            "label": "ImageNet 256 FID",
+            "value": "1.99(디퓨전 2.27 · Flow Matching 2.15), 30 배 적은 단계",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "label": "CIFAR-10 2 단계 FID",
+            "value": "1.98",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "label": "샘플링 효율",
+            "value": "10 배 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "연구 출발점",
+          "thought": "생성 사전학습이 한계에 왔다는 말이 돌았지만, Luma 는 데이터가 아니라 알고리즘이 2020 년 이후 자기회귀 · 디퓨전 둘에 멈춰 있는 것이 문제라고 봤다. 추론 단계에서 거꾸로 생각해 학습법을 짰다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "일관성 모델과 견줄 때",
+          "thought": "몇 걸음 생성은 일관성 모델이 이미 했지만, 하이퍼파라미터를 조금만 바꿔도 학습이 무너졌다. 대규모 사전학습에 쓰려면 안정성이 품질보다 먼저였다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "현재 시점 t",
+            "what": "노이즈가 섞인 지금 상태의 시각."
+          },
+          {
+            "name": "도착 시점 s",
+            "what": "한 번에 건너뛸 목표 시각. IMM 은 이것을 함께 입력받는다."
+          }
+        ],
+        "invariants": [
+          "한 번의 반복이 다음 시점에 대해 선형으로 묶이지 않는다.",
+          "학습 목표는 하나다(특수 하이퍼파라미터에 기대지 않는다)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "DDIM 샘플러가 한 단계마다 다음 시점으로 선형 보간만 한다는 한계를 짚는다",
+            "why": "단계 수가 모델 크기와 상관없이 품질을 묶는 원인."
+          },
+          {
+            "step": "네트워크에 현재 시점과 함께 도착 시점을 넣는다",
+            "why": "한 번에 멀리 건너뛰는 유연성."
+          },
+          {
+            "step": "최대 평균 불일치(MMD)로 분포의 모멘트를 맞춘다",
+            "why": "점 하나가 아니라 분포를 맞춰 학습을 안정시킨다."
+          },
+          {
+            "step": "하이퍼파라미터 · 구조를 바꿔 가며 안정성을 확인",
+            "why": "사전학습 규모로 키울 수 있는지."
+          },
+          {
+            "step": "코드 · 체크포인트 · 논문 두 편을 공개",
+            "why": "다른 연구자가 재현 · 확장."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "생성 패러다임을 그대로 쓸까?",
+            "chosen": "디퓨전 · 자기회귀 대신 새 학습법",
+            "alternatives": [
+              "디퓨전 위에 증류(distillation)"
+            ],
+            "tradeoff": "검증된 생태계 · 도구를 떠나 처음부터 다시 쌓아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "question": "몇 걸음 생성을 어떻게 얻나?",
+            "chosen": "사전학습 자체를 몇 걸음용으로",
+            "alternatives": [
+              "다 학습한 디퓨전을 나중에 증류"
+            ],
+            "tradeoff": "기존 디퓨전 체크포인트를 재사용하지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "question": "일관성 모델을 쓸까?",
+            "chosen": "단일 목표의 IMM",
+            "alternatives": [
+              "일관성 모델(CM)"
+            ],
+            "tradeoff": "CM 이 쌓은 연구 성과 · 기법을 그대로 못 가져온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "question": "무엇으로 분포를 맞추나?",
+            "chosen": "15 년 넘은 MMD 모멘트 맞춤",
+            "alternatives": [
+              "점수 매칭 · SDE 기반 목표"
+            ],
+            "tradeoff": "디퓨전 이론의 보장을 그대로 기대지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "question": "공개할까?",
+            "chosen": "코드 · 체크포인트 · 기술 논문 · 입장 논문 공개",
+            "alternatives": [
+              "사내에만"
+            ],
+            "tradeoff": "경쟁사도 같은 방법을 쓸 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "question": "어디서 먼저 증명하나?",
+            "chosen": "ImageNet · CIFAR 표준 이미지 벤치마크",
+            "alternatives": [
+              "자사 영상 모델에서 바로"
+            ],
+            "tradeoff": "제품 영상 모델에서의 효과는 공개 자료로 확인되지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Inductive Moment Matching",
+            "role": "몇 걸음 생성 사전학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "tech": "Maximum Mean Discrepancy",
+            "role": "분포 모멘트 맞춤",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          },
+          {
+            "tech": "github.com/lumalabs/imm",
+            "role": "공개 코드 · 체크포인트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "ray3-reasoning-video",
+          "via": "연구 → 제품 모델",
+          "contract": "학습법 연구가 생성 단계 수와 비용에 영향을 준다(Ray · Uni 적용 여부 비공개).",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Inductive Moment Matching",
+            "authors": "Linqi Zhou, Stefano Ermon, Jiaming Song",
+            "year": "2025",
+            "venue": "arXiv:2503.07565",
+            "url": "https://arxiv.org/abs/2503.07565",
+            "takeaway": "Luma 의 학습법 논문 자체다. 도착 시점을 입력으로 받는 한 가지 변경이 단계 수를 줄인다.",
+            "confidence": "confirmed"
+          },
+          {
+            "title": "A Kernel Method for the Two-Sample Problem",
+            "authors": "Gretton et al.",
+            "year": "2006",
+            "venue": "NeurIPS 2006",
+            "url": "https://papers.nips.cc/paper/2006/hash/e9fb2eda3d9c55a0d89c98d6c54b5b3e-Abstract.html",
+            "takeaway": "IMM 이 분포를 맞추는 데 가져다 쓴 MMD 의 원전이다. 회사 글이 참고문헌으로 든다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "적은 단계로 생성하면서 품질과 학습 안정성을 함께 지키기",
+            "why_hard": "단계를 줄이면 한 번에 건너뛸 거리가 길어져 오차가 커지고, 그것을 학습으로 메우려 하면 학습이 불안정해진다. 비용 구조와 최적화 안정성이 서로 당긴다.",
+            "current_best": "디퓨전을 다 학습한 뒤 증류로 단계를 줄인다. 그 대가로 학습을 두 번 하고, 증류한 모델은 원본보다 다양성이 줄기 쉽다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+                "url": "https://lumalabs.ai/news/inductive-moment-matching",
+                "publisher": "Luma AI",
+                "date": "2025-03-11",
+                "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "한 단계의 차이",
+          "question": "IMM 은 디퓨전 샘플러와 어디가 다른가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  subgraph DF[\"디퓨전(DDIM)\"]\n    X1[\"<b>현재 t</b>\"] --> P1[\"<b>예측</b>\"] --> L1[\"<b>다음 시점으로 선형 보간</b>\"]\n  end\n  subgraph IM[\"IMM\"]\n    X2[\"<b>현재 t + 도착 s</b>\"] --> P2[\"<b>s 로 바로 건너뜀</b>\"]:::accent\n  end"
+        },
+        {
+          "title": "학습이 무너질 때",
+          "question": "몇 걸음 생성 학습은 어디서 실패하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>몇 걸음 생성 학습</b>\"] --> B{\"학습법\"}\n  B -->|\"일관성 모델\"| C[\"<b>하이퍼파라미터에 민감</b><br/>• 중간에 붕괴\"]:::list\n  C --> D[\"<b>특수 설정 · 재시작</b>\"]:::quiet\n  D -->|\"반복\"| A\n  B -->|\"IMM\"| E[\"<b>단일 목표 · MMD</b><br/>• 계산 늘수록 FID 하락\"]:::list\n  class E accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+          "url": "https://lumalabs.ai/news/inductive-moment-matching",
+          "publisher": "Luma AI",
+          "date": "2025-03-11",
+          "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+        }
+      ]
+    },
+    {
+      "key": "laya-canvas-agent",
+      "name": "Laya — 모델은 순서를 정하고 좌표는 코드가 정한다",
+      "short": "Laya 보드 정리",
+      "domain": "보드 위의 에이전트 — 정리하고 얼굴을 지킨다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트가 캠페인 한 벌(제품 사진 · 룩북 · 영상)을 만들면 보드에 결과물이 수십 개 쌓인다. 정리가 안 되면 팀이 검토할 수 없고, 사람이 손으로 옮기다 에이전트 작업과 부딪친다. 보드를 읽고 안전하게 고치는 능력이 있어야 '생성 도구'가 아니라 '같이 일하는 동료'로 팔 수 있다.",
+        "metrics": [
+          {
+            "label": "좌표 수정 뒤 실행 시간",
+            "value": "195 초 → 22 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "label": "커밋한 쓰기 묶음",
+            "value": "12 번 → 1 번",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "label": "되돌리기 확인",
+            "value": "프레임 2 개 · 이미지 7 장 원위치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "읽기 층을 만들 때",
+          "thought": "사용자에게 보이는 프레임 이름이 에이전트 읽기에서 빠진 버그가 있었다. 모델이 받지 못한 이름은 쓸 수 없다. 화면 캡처만으로는 정확한 편집에 필요한 id 와 관계가 안 나온다는 판단이 구조화된 읽기로 이어졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "평가를 설계할 때",
+          "thought": "실행이 COMPLETE 로 끝났는데 스토리보드 순서가 틀린 경우가 있었다. 완료는 실행 신호이지 품질 점수가 아니라는 것을 알고, 순서를 따로 재야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "범위(scope)",
+            "what": "Orca 가 허락한 편집 대상. 시작 때 서버가 고정한다."
+          },
+          {
+            "name": "섹션 계획",
+            "what": "어느 묶음에 어떤 항목을 어떤 순서로 둘지 — 모델의 출력."
+          },
+          {
+            "name": "쓰기 묶음",
+            "what": "서버가 검사해 한 단위로 커밋하는 변경."
+          },
+          {
+            "name": "복구 스냅샷",
+            "what": "작업 시작 전 레이아웃."
+          }
+        ],
+        "invariants": [
+          "항목을 이해했다고 고칠 권한이 생기지 않는다(범위 밖은 건드리지 않는다).",
+          "결과를 확인 못 한 쓰기 뒤에는 그 실행의 쓰기를 더 하지 않는다.",
+          "되돌리기는 사용자의 더 새로운 편집을 덮지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Orca 가 의도 · 허용 범위 · 제약을 정해 Laya 에 넘긴다",
+            "why": "정리 작업을 주 대화에서 떼어 낸다."
+          },
+          {
+            "step": "서버가 범위를 고정하고 복구 스냅샷을 저장",
+            "why": "실패 · 되돌리기 대비."
+          },
+          {
+            "step": "Laya 가 요약 행 → 상세 카드 → 참조 순으로 보드를 읽는다",
+            "why": "보드 전체를 다 읽지 않고 필요한 것만."
+          },
+          {
+            "step": "Laya 가 섹션 계획(묶음 · 순서 · 제목)을 내면 배치 엔진이 크기를 재 좌표를 계산",
+            "why": "모델은 의미, 코드는 기하."
+          },
+          {
+            "step": "서버가 겹침 · 버전을 검사하고 한 묶음씩 커밋, 거절되면 Laya 가 계획을 고친다",
+            "why": "공유 보드에서 사용자 배치를 지킨다."
+          },
+          {
+            "step": "끝나면 새 보드 상태와 기록된 쓰기로 소속 · 보존을 확인하고 완료 · 부분 · 미확인 · 실패로 보고",
+            "why": "확인 못 한 것을 완료로 말하지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "정리를 누가 하나?",
+            "chosen": "전용 하위 에이전트 Laya",
+            "alternatives": [
+              "주 에이전트 Orca 가 직접"
+            ],
+            "tradeoff": "넘겨줄 때 빠진 제약 · 이름을 Laya 가 모른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "보드를 어떻게 보여 주나?",
+            "chosen": "객체 · 관계를 담은 여러 수준의 JSON 보기",
+            "alternatives": [
+              "화면 캡처"
+            ],
+            "tradeoff": "읽기 도구를 따로 만들고 모양 종류마다 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "좌표를 누가 정하나?",
+            "chosen": "모델은 섹션 계획, 배치 엔진이 좌표",
+            "alternatives": [
+              "모델이 좌표까지"
+            ],
+            "tradeoff": "계획 형식에 없는 배치는 표현하기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "어떤 단위로 쓰나?",
+            "chosen": "검사한 묶음 단위 커밋, 한 실행에 여러 묶음",
+            "alternatives": [
+              "전체를 한 트랜잭션으로"
+            ],
+            "tradeoff": "중간에 끊기면 일부만 반영된 보드가 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "쓰기 결과를 모르면?",
+            "chosen": "그 실행의 쓰기를 막는다",
+            "alternatives": [
+              "재시도"
+            ],
+            "tradeoff": "사용자는 작업이 멈춘 것을 보게 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "잘못된 요청은?",
+            "chosen": "의도가 분명하면 입력을 정규화하고 거절 메시지를 자세히",
+            "alternatives": [
+              "엄격히 거절만"
+            ],
+            "tradeoff": "정규화 규칙이 늘어 계약이 느슨해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "question": "품질은 무엇으로 재나?",
+            "chosen": "사람의 블라인드 비교 + 실행 보고와 별개로 순서 검사",
+            "alternatives": [
+              "실행 완료 여부만"
+            ],
+            "tradeoff": "사람 평가는 표본이 작고 느리다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Orca(주 에이전트) · Laya(하위 에이전트)",
+            "role": "위임 구조",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "tech": "공유 캔버스 배치 엔진",
+            "role": "상대 배치 · 자동 정렬 · 충돌 회피",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          },
+          {
+            "tech": "버전 검사 · 잠금",
+            "role": "보드 상태가 섞이지 않게",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building canvas-native agents: lessons from Laya",
+                "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+                "publisher": "Luma AI",
+                "date": "2026-11-16",
+                "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "identity-consistency",
+          "via": "같은 에이전트 런타임",
+          "contract": "Orca 가 생성은 생성 스킬에, 정리는 Laya 에 나눠 맡긴다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "ray3-reasoning-video",
+          "via": "보드 위 생성물",
+          "contract": "Ray · Uni 가 만든 결과물이 정리 대상이 된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "보드 정리 한 번",
+          "question": "모델과 코드는 어디서 일을 나누나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant O as <b>Orca</b>\n  participant S as <b>서버</b>\n  participant L as <b>Laya</b>\n  participant E as <b>배치 엔진</b>\n  O->>S: 의도 · 범위\n  S->>S: 범위 고정 · 스냅샷\n  S->>L: 작업 시작\n  L->>S: 보드 읽기\n  L->>E: 섹션 계획\n  E->>S: 좌표 묶음\n  S-->>L: 커밋 또는 거절\n  S->>O: 완료 · 부분 · 미확인"
+        },
+        {
+          "title": "쓰기가 확인되지 않을 때",
+          "question": "보드를 두 번 고치지 않으려면 어디서 멈추나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>쓰기 묶음 제출</b>\"] --> B{\"서버 검사\"}\n  B -->|\"겹침 · 버전 불일치\"| C[\"<b>거절</b>\"]\n  C -->|\"계획 수정\"| A\n  B -->|\"통과\"| D{\"결과 확인됨?\"}\n  D -->|\"아니오\"| E[\"<b>이 실행의 쓰기 중단</b>\"]:::accent\n  E --> F[\"<b>미확인으로 보고</b>\"]\n  D -->|\"예\"| G[\"<b>다음 묶음</b>\"]\n  G --> A\n  F --> U[\"<b>되돌리기</b><br/>• 새 편집은 보존\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building canvas-native agents: lessons from Laya",
+          "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+          "publisher": "Luma AI",
+          "date": "2026-11-16",
+          "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+        }
+      ]
+    },
+    {
+      "key": "identity-consistency",
+      "name": "캐릭터 일관성 — 얼굴을 170 개 값으로 적고 원본 하나에서만 뽑는다",
+      "short": "캐릭터 일관성",
+      "domain": "보드 위의 에이전트 — 정리하고 얼굴을 지킨다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "브랜드에게 캐릭터는 자산이다. 한 번 승인한 얼굴은 이후 모든 이미지에서 같아야 한다. 초상과 전신 컷의 얼굴이 다르다는 기업 고객 신고가 이 기능을 다시 손보게 했다.",
+        "metrics": [
+          {
+            "label": "얼굴 프로파일",
+            "value": "5 범주 170 개 값",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "label": "얼굴 대조 기준 80 의 오통과",
+            "value": "다른 사람 60 쌍 중 50 쌍",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "label": "에이전트 검토",
+            "value": "33 건 중 26 건 적발(이전 판정기 6 건), 오탐 51 건 중 5 건",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "label": "수정 루프 비용",
+            "value": "시간 +6% · 비용 +10%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "출시 전 테스트",
+          "thought": "모델도 판정기도 얼굴의 작은 차이를 못 봤다. 판정기는 98.9% 점수를 근거로 다른 두 사람을 같다고 했다. 생성 뒤에 잡을 수 없다면 생성 전에 명시해야 한다는 결론이 프로파일로 이어졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "고객 신고 다음",
+          "thought": "판정 모델을 따로 둘 필요가 있나를 다시 물었다. 에이전트가 이제 픽셀을 직접 보고, 지시와 참조를 함께 아는 대화 안에서 보면 더 잘 볼 수도 있었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "참조 사진 역할",
+            "what": "정면 무표정(구조) · 정면 웃음(표정 · 치아) · 3/4 측면(입체)."
+          },
+          {
+            "name": "얼굴 프로파일",
+            "what": "170 개 값, 자주 틀어지는 값은 잠금."
+          },
+          {
+            "name": "원본 이미지",
+            "what": "검사를 통과한 뒤 모든 결과가 참조하는 한 장."
+          }
+        ],
+        "invariants": [
+          "일치해야 하는 속성마다 원본은 하나다.",
+          "교정은 한 번에 하나, 쌓지 않는다.",
+          "원본은 다른 결과에 쓰기 전에 먼저 검사한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "인물마다 참조 사진에 역할을 붙인다",
+            "why": "어떤 특징을 어느 사진에서 믿을지 정한다."
+          },
+          {
+            "step": "프로파일 170 개 값을 만들고 자주 틀어지는 값을 잠근다",
+            "why": "생성 모델이 평균 얼굴로 끌려가지 않게."
+          },
+          {
+            "step": "두 사람 이상이면 위치 · 격리 조건을 주고, 가까우면 한 명씩 생성 후 합성",
+            "why": "특징이 섞이지 않게."
+          },
+          {
+            "step": "모델 종류에 맞춰 서술형 또는 명령형 프롬프트로 바꿔 생성",
+            "why": "같은 값이 두 부류의 모델에 다 통하게."
+          },
+          {
+            "step": "에이전트가 결과를 원본 크기로 직접 보고, 작으면 얼굴을 잘라 다시 본다",
+            "why": "작은 차이를 놓치지 않게."
+          },
+          {
+            "step": "틀어지면 원래 지시 + 교정 하나로 다시(최대 5 번), 모든 출력은 원본 하나에서",
+            "why": "오류 누적 방지."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "얼굴을 어떻게 전하나?",
+            "chosen": "측정 값 프로파일 + 역할별 참조 사진 짝",
+            "alternatives": [
+              "참조 사진만",
+              "글 설명만"
+            ],
+            "tradeoff": "사용자가 사진 세 장을 준비해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "참조 사진은 몇 장?",
+            "chosen": "세 장(정면 무표정 · 웃음 · 3/4)",
+            "alternatives": [
+              "표정별 여러 장"
+            ],
+            "tradeoff": "세 장에 없는 표정은 모델이 짐작한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "판정을 누가 하나?",
+            "chosen": "에이전트가 직접 픽셀을 보는 검토",
+            "alternatives": [
+              "별도 VLM 판정기 + 얼굴 대조 점수"
+            ],
+            "tradeoff": "오탐이 남는다(51 건 중 5 건).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "교정은 어떻게?",
+            "chosen": "원래 지시에 교정 하나만 더해 재생성",
+            "alternatives": [
+              "교정을 누적"
+            ],
+            "tradeoff": "여러 군데가 틀어지면 여러 번 돌아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "참조를 어떻게 잇나?",
+            "chosen": "검사한 원본 하나를 모든 출력에 넣고 최신 이미지는 스타일 · 포즈용으로만",
+            "alternatives": [
+              "직전 이미지를 다음 참조로 잇는 사슬"
+            ],
+            "tradeoff": "원본이 틀리면 모든 출력이 틀린다 — 그래서 원본부터 검사한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "얼굴을 고치는 편집 루프를 켤까?",
+            "chosen": "지금은 시험 단계, 흔한 장면에서 다시 검증",
+            "alternatives": [
+              "모든 이미지에 적용"
+            ],
+            "tradeoff": "효과가 뚜렷하지 않은데 비용이 10% 늘었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "question": "여러 이미지 모델에 어떻게 맞추나?",
+            "chosen": "같은 프로파일을 서술형 · 명령형 두 판으로",
+            "alternatives": [
+              "모델마다 따로 작성"
+            ],
+            "tradeoff": "모델 부류가 늘면 판이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "FACS 기반 얼굴 프로파일",
+            "role": "얼굴 특징 어휘",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "tech": "Amazon Rekognition 얼굴 대조 점수",
+            "role": "이전 판정기의 보조 신호(그림 10 의 축 이름)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          },
+          {
+            "tech": "Uni-1 · Nano Banana Pro",
+            "role": "인물 이미지 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Luma Agents keep a character consistent across a full creative project",
+                "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+                "publisher": "Luma AI",
+                "date": "2026-12-17",
+                "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "laya-canvas-agent",
+          "via": "같은 에이전트 런타임",
+          "contract": "생성된 캐릭터 시트가 보드에 놓이고 정리된다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "ray3-reasoning-video",
+          "via": "생성 모델 호출",
+          "contract": "승인된 원본 얼굴을 참조로 넣어 이미지 · 영상을 만든다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Facial Action Coding System",
+            "authors": "Paul Ekman, Wallace Friesen",
+            "year": "1978",
+            "venue": "Consulting Psychologists Press",
+            "url": "https://psycnet.apa.org/doiLanding?doi=10.1037%2Ft27734-000",
+            "takeaway": "무표정 얼굴과 표정을 나눠 적는 틀을 가져와, 판정기가 표정 차이를 다른 사람으로 착각하던 문제를 줄였다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": []
+      },
+      "diagrams": [
+        {
+          "title": "얼굴을 지키는 한 장",
+          "question": "한 인물 이미지는 어떤 검사를 지나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>참조 사진</b><br/>• 구조<br/>• 표정<br/>• 입체\"]:::list --> P[\"<b>프로파일 170</b>\"]\n  P --> G[\"<b>생성</b>\"]\n  G --> V[\"<b>에이전트 검토</b><br/>• 원본 크기<br/>• 얼굴 확대\"]:::list\n  class V accent\n  V -->|\"틀어짐\"| G\n  V --> OK[\"<b>전달</b>\"]"
+        },
+        {
+          "title": "두 얼굴이 생길 때",
+          "question": "캐릭터 시트에서 얼굴이 갈라진 원인은 어디였나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>글 설명</b>\"] --> A[\"<b>초상 뿌리</b>\"]\n  T --> B[\"<b>전신 뿌리</b>\"]\n  A --> A2[\"<b>초상들</b>\"]\n  B --> B2[\"<b>전신들</b>\"]\n  A2 --> X[\"<b>두 사람으로 보임</b>\"]:::accent\n  B2 --> X\n  X -->|\"고침\"| S[\"<b>원본 하나</b><br/>• 먼저 검사<br/>• 모든 출력이 참조\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How Luma Agents keep a character consistent across a full creative project",
+          "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+          "publisher": "Luma AI",
+          "date": "2026-12-17",
+          "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "영상(Ray) · 이미지(Uni) 생성 모델은 직접 학습하고, 앱에는 Veo · Nano Banana 같은 남의 모델도 함께 올린다. 에이전트 Orca · Laya 가 어떤 LLM 위에서 도는지는 공개하지 않았다 — 생성은 자체, 두뇌는 비공개.",
+    "agent": {
+      "type": "창작 에이전트(Luma Agents) — 주 에이전트 Orca 가 계획하고, 보드 정리는 하위 에이전트 Laya 에, 생성은 Ray · Uni · 외부 모델에 맡긴다",
+      "loop": "지시 → Orca 계획 · 위임 → 하위 에이전트가 보드 읽기 · 계획 · 검사된 쓰기 → 생성 모델 호출 → 에이전트가 결과를 직접 검토 · 교정 → 보고",
+      "harness": "자체(Orca · Laya, 보드 읽기 도구, 배치 엔진, 서버 검증)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Building canvas-native agents: lessons from Laya",
+          "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+          "publisher": "Luma AI",
+          "date": "2026-11-16",
+          "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+        },
+        {
+          "title": "How Luma Agents keep a character consistent across a full creative project",
+          "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+          "publisher": "Luma AI",
+          "date": "2026-12-17",
+          "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+        },
+        {
+          "title": "Creative agents for creative professionals",
+          "url": "https://lumalabs.ai/app",
+          "publisher": "Luma AI",
+          "date": "",
+          "summary": "Luma 에이전트 — 여러 전문 멀티모달 모델을 한 작업 흐름으로 묶고, 팀과 에이전트가 같은 맥락을 나눠 병렬로 일한다. Luma Skills · 팀 워크스페이스 · EXR 내보내기."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Ray3 · Ray3.14 · Ray3.2",
+        "role": "영상 생성 · 편집 · 리프레임",
+        "origin": "자체 학습(Ray2 의 두 배 이상 크기)",
+        "kind": "own",
+        "provider": "Luma AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Luma AI launches Ray3",
+            "url": "https://lumalabs.ai/news/ray3",
+            "publisher": "Luma AI",
+            "date": "2025-09-18",
+            "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+          },
+          {
+            "title": "Ray3.2 — Direct any frame. Finish every cut.",
+            "url": "https://lumalabs.ai/ray",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+          }
+        ]
+      },
+      {
+        "name": "Uni-1 · Uni-1.1(uni-1-max)",
+        "role": "이미지 생성 · 편집 · 이해",
+        "origin": "자체 학습 — 디코더 전용 자기회귀 트랜스포머",
+        "kind": "own",
+        "provider": "Luma AI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "UNI-1 | Less Artificial. More Intelligent.",
+            "url": "https://lumalabs.ai/uni-1",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+          },
+          {
+            "title": "Uni-1 technical details",
+            "url": "https://lumalabs.ai/uni-1/tech-specs",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "디코더 전용 자기회귀 트랜스포머에 텍스트와 이미지를 한 줄로 섞어 넣고 내보낸다. 그리기 전 · 중에 지시를 쪼개 계획하고, 생성 학습이 세밀한 시각 이해(ODinW)를 끌어올린다. RISEBench 로 추론형 편집을 잰다."
+          }
+        ]
+      },
+      {
+        "name": "Veo 3.1",
+        "role": "앱에서 고를 수 있는 외부 영상 모델(오디오 포함)",
+        "origin": "외부 모델, 크레딧으로 재판매",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Plans & Pricing",
+            "url": "https://lumalabs.ai/pricing",
+            "publisher": "Luma AI",
+            "date": "",
+            "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+          }
+        ]
+      },
+      {
+        "name": "Nano Banana Pro",
+        "role": "에이전트가 부르는 외부 이미지 모델",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Luma Agents keep a character consistent across a full creative project",
+            "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+            "publisher": "Luma AI",
+            "date": "2026-12-17",
+            "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+          }
+        ]
+      },
+      {
+        "name": "Orca · Laya 의 LLM",
+        "role": "계획 · 위임 · 보드 정리 · 이미지 검토",
+        "origin": "공개하지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Amazon Rekognition",
+        "role": "이전 판정기의 얼굴 대조 점수",
+        "origin": "외부 API",
+        "kind": "external",
+        "provider": "AWS",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Luma Agents keep a character consistent across a full creative project",
+            "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+            "publisher": "Luma AI",
+            "date": "2026-12-17",
+            "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "오픈 이미지 · 영상 모델을 비동기 생성 API(요청 id → 상태 조회) 뒤에 둔다",
+      "LLM 주 에이전트 하나와 '정리' 하위 에이전트 하나로 시작하고, 넘겨줄 범위 · 제약을 형식으로 정한다",
+      "보드 객체를 JSON 으로 읽히고, 좌표는 코드가 계산하게 한다",
+      "인물 생성은 승인한 원본 한 장을 모든 요청의 참조로, 검토는 원본 크기로"
+    ],
+    "process": {
+      "summary": "사전학습 알고리즘을 연구해 공개하고 → 모든 모달리티를 함께 학습한 모델을 키우고 → 벤치마크 · 사람 선호로 재고 → 파트너 · 조기 접근부터 단계적으로 풀고 → 사내 스튜디오와 고객 신고로 에이전트를 고친다.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "학습법 연구",
+          "what": "디퓨전의 단계 수 한계를 넘는 IMM 을 만들고 코드 · 체크포인트 · 논문을 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+              "url": "https://lumalabs.ai/news/inductive-moment-matching",
+              "publisher": "Luma AI",
+              "date": "2025-03-11",
+              "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+            }
+          ]
+        },
+        {
+          "name": "모델 학습",
+          "what": "텍스트 · 영상 · 오디오 · 이미지를 함께 학습한다는 방향, Ray3 는 Ray2 의 두 배 이상. 학습 · 추론용 2GW 클러스터 Project Halo 를 2026 년부터 짓는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AGI is multimodal and reality is the dataset of AGI",
+              "url": "https://lumalabs.ai/news/series-c",
+              "publisher": "Luma AI",
+              "date": "2025-11-19",
+              "summary": "9 억 달러 시리즈 C(HUMAIN 주도, AMD 참여)와 2GW 컴퓨팅 클러스터 Project Halo(2026 년 1 분기부터 2028-29 년까지, 학습 · 추론용). 직원 130 명 이상, 모든 모달리티를 함께 학습한다는 방향."
+            },
+            {
+              "title": "Luma AI launches Ray3",
+              "url": "https://lumalabs.ai/news/ray3",
+              "publisher": "Luma AI",
+              "date": "2025-09-18",
+              "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "Uni-1 은 사람 선호 Elo 와 RISEBench · ODinW, IMM 은 FID 로 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "UNI-1 | Less Artificial. More Intelligent.",
+              "url": "https://lumalabs.ai/uni-1",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+            },
+            {
+              "title": "Uni-1 technical details",
+              "url": "https://lumalabs.ai/uni-1/tech-specs",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "디코더 전용 자기회귀 트랜스포머에 텍스트와 이미지를 한 줄로 섞어 넣고 내보낸다. 그리기 전 · 중에 지시를 쪼개 계획하고, 생성 학습이 세밀한 시각 이해(ODinW)를 끌어올린다. RISEBench 로 추론형 편집을 잰다."
+            },
+            {
+              "title": "Breaking the Algorithmic Ceiling in Pre-Training with Inductive Moment Matching",
+              "url": "https://lumalabs.ai/news/inductive-moment-matching",
+              "publisher": "Luma AI",
+              "date": "2025-03-11",
+              "summary": "새 사전학습법 IMM — 현재 시점과 함께 도착 시점을 입력으로 받아 몇 걸음에 생성, MMD 로 모멘트 맞춤. ImageNet 256 에서 FID 1.99(디퓨전 2.27 · Flow Matching 2.15)를 30 배 적은 단계로, 일관성 모델보다 학습이 안정적. 코드 · 체크포인트 공개."
+            }
+          ]
+        },
+        {
+          "name": "단계적 출시",
+          "what": "Ray3 네이티브 1080p 는 일부 파트너 조기 접근부터, Luma Build 는 몇 주에 걸쳐 단계적으로, 기업은 관리자가 베타를 켠다",
+          "gate": "안정적으로 도는지 확인하며 범위를 넓힌다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Luma AI launches Ray3",
+              "url": "https://lumalabs.ai/news/ray3",
+              "publisher": "Luma AI",
+              "date": "2025-09-18",
+              "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+            },
+            {
+              "title": "Introducing Luma Build: the app store for creatives",
+              "url": "https://lumalabs.ai/news/introducing-luma-build",
+              "publisher": "Luma AI",
+              "date": "2026-12-21",
+              "summary": "캔버스 안에서 여는 창작 도구 앱스토어 — 찾기 · 리믹스 · 말로 만들기 · 공유. 첫 앱은 사내 스튜디오 Dream Lab 이 만들었고, 실행에 Luma 크레딧을 쓴다. 조기 접근을 몇 주에 걸쳐 단계적으로 연다."
+            }
+          ]
+        },
+        {
+          "name": "사내 사용과 고객 신고로 고침",
+          "what": "Dream Lab 스튜디오가 실제 프로젝트로 도구를 만들고, 고객 신고(2026-07 캐릭터 시트)를 받아 에이전트 스킬 · 검토 방식을 바꾼다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Luma Build: the app store for creatives",
+              "url": "https://lumalabs.ai/news/introducing-luma-build",
+              "publisher": "Luma AI",
+              "date": "2026-12-21",
+              "summary": "캔버스 안에서 여는 창작 도구 앱스토어 — 찾기 · 리믹스 · 말로 만들기 · 공유. 첫 앱은 사내 스튜디오 Dream Lab 이 만들었고, 실행에 Luma 크레딧을 쓴다. 조기 접근을 몇 주에 걸쳐 단계적으로 연다."
+            },
+            {
+              "title": "How Luma Agents keep a character consistent across a full creative project",
+              "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+              "publisher": "Luma AI",
+              "date": "2026-12-17",
+              "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+            }
+          ]
+        },
+        {
+          "name": "에이전트 평가",
+          "what": "블라인드 사람 비교와 보드 전후 상태 검사, 앞으로 매일 밤 반복 시험으로 옮긴다",
+          "gate": "완료 보고와 품질(순서)을 따로 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building canvas-native agents: lessons from Laya",
+              "url": "https://lumalabs.ai/news/building-canvas-native-agents",
+              "publisher": "Luma AI",
+              "date": "2026-11-16",
+              "summary": "주 에이전트 Orca 가 보드 정리를 하위 에이전트 Laya 에 맡긴다. 모델은 묶음과 순서를, 배치 엔진 코드는 좌표를 정하고, 서버가 검사한 묶음 단위로 커밋 · 확인 못 한 쓰기 뒤에는 멈춤 · 되돌리기. 좌표 수정 뒤 195 초 → 22 초, 쓰기 12 번 → 1 번."
+            }
+          ]
+        }
+      ],
+      "people": "연구자가 모델과 학습법을, 사내 창작 스튜디오(Dream Lab)와 Forward Deployed Creatives 가 실제 작업으로 시험하고, 질적 평가 엔지니어가 사람 판단으로 에이전트를 잰다.",
+      "cadence": "Ray2(2025) → Ray3(2025-09) → Ray3.14 · Ray3.2, 이미지는 Uni-1 → Uni-1.1"
+    },
+    "money": {
+      "unit": "크레딧(앱 구독) · 5 초 블록(영상 API) · 토큰(이미지 API)",
+      "price": [
+        {
+          "text": "Plus $30(1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Plans & Pricing",
+              "url": "https://lumalabs.ai/pricing",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+            }
+          ]
+        },
+        {
+          "text": "Ray3.2 5 초: 720p 100 · 1080p 400 크레딧, HDR 2 배 · HDR+EXR 3 배",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Plans & Pricing",
+              "url": "https://lumalabs.ai/pricing",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+            },
+            {
+              "title": "Ray3.2 — Direct any frame. Finish every cut.",
+              "url": "https://lumalabs.ai/ray",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Ray3.2 — 한 클립에 키프레임 16 개, Modify Video V2(최대 20 초 · 1080p), Reframe, 16 비트 HDR · EXR. SDR 기준 크레딧, HDR 2 배 · HDR+EXR 3 배."
+            }
+          ]
+        },
+        {
+          "text": "Uni-1 출력 이미지 100 만 토큰당 $45.45, uni-1-max 는 약 2.5 배",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "UNI-1 | Less Artificial. More Intelligent.",
+              "url": "https://lumalabs.ai/uni-1",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+            },
+            {
+              "title": "Build with Luma APIs",
+              "url": "https://lumalabs.ai/api",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 학습 · 추론 GPU — 2GW 클러스터를 HUMAIN 과 짓는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AGI is multimodal and reality is the dataset of AGI",
+              "url": "https://lumalabs.ai/news/series-c",
+              "publisher": "Luma AI",
+              "date": "2025-11-19",
+              "summary": "9 억 달러 시리즈 C(HUMAIN 주도, AMD 참여)와 2GW 컴퓨팅 클러스터 Project Halo(2026 년 1 분기부터 2028-29 년까지, 학습 · 추론용). 직원 130 명 이상, 모든 모달리티를 함께 학습한다는 방향."
+            }
+          ]
+        },
+        {
+          "text": "Veo 같은 외부 모델은 제공사에 사용료를 낼 것으로 추정된다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Plans & Pricing",
+              "url": "https://lumalabs.ai/pricing",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+            }
+          ]
+        },
+        {
+          "text": "에이전트의 검토 · 교정 루프가 시간 6% · 비용 10% 를 더한다(시험 결과)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Luma Agents keep a character consistent across a full creative project",
+              "url": "https://lumalabs.ai/news/how-luma-agents-keep-a-character-consistent",
+              "publisher": "Luma AI",
+              "date": "2026-12-17",
+              "summary": "얼굴을 170 개 값으로 적는 프로파일과 역할별 참조 사진 셋(Identity Triangle), 한 번에 하나씩 고치는 재생성. 얼굴 대조 점수 80 기준은 다른 사람 60 쌍 중 50 쌍을 통과시켰고, 에이전트가 직접 원본 크기로 보는 검토가 33 건 중 26 건을 잡았다(이전 판정기 6 건). 모든 이미지를 검사한 원본 하나에서 뽑는다."
+            }
+          ]
+        }
+      ],
+      "margin": "자기 모델을 쓰는 생성은 GPU 원가만 들고, 재생성이 줄수록 크레딧 대비 남는 몫이 커진다. 외부 모델 생성과 LLM 에이전트 호출은 남에게 내는 원가가 붙어 같은 크레딧이라도 덜 남는 것으로 추정된다.",
+      "calc": [
+        {
+          "text": "Plus $30 ÷ 1 만 크레딧 = 크레딧당 $0.003 → Ray3.2 720p 5 초(100) 약 $0.30, 1080p 5 초(400) 약 $1.20",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Plans & Pricing",
+              "url": "https://lumalabs.ai/pricing",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+            }
+          ]
+        },
+        {
+          "text": "Ultra $300 ÷ 15 만 = 크레딧당 $0.002 — Plus 보다 약 33% 싸다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Plans & Pricing",
+              "url": "https://lumalabs.ai/pricing",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+            }
+          ]
+        },
+        {
+          "text": "Uni-1 이미지 한 장 2,000 토큰 × $45.45/100 만 = 약 $0.0909",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "UNI-1 | Less Artificial. More Intelligent.",
+              "url": "https://lumalabs.ai/uni-1",
+              "publisher": "Luma AI",
+              "date": "",
+              "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만들면 해상도 · 길이별 크레딧 표를 먼저 정하고, 초안 해상도를 아주 싸게 둔다",
+        "외부 모델을 같이 올리면 모델별 원가에 맞춰 크레딧 배수를 따로 매긴다",
+        "에이전트의 자기 검토는 비용이 드니 켤 장면을 정한다"
+      ]
+    }
+  },
+  "open_questions": [
+    "Orca · Laya 와 이미지 검토가 어떤 LLM · VLM 위에서 도는지 공개하지 않았다.",
+    "IMM 이 Ray3 · Uni-1 학습에 실제로 쓰였는지 공개 자료에서 확인하지 못했다.",
+    "Ray3 의 출시 전 안전 평가 · 콘텐츠 검수 절차는 API Scale 요금제에 '검수 포함'이라는 말 외에는 찾지 못했다.",
+    "매출 · 유료 사용자 수는 공개하지 않았다.",
+    "Veo 등 외부 모델의 원가와 Luma 가 붙이는 마진은 알 수 없다."
+  ],
+  "sources": [
+    {
+      "title": "Plans & Pricing",
+      "url": "https://lumalabs.ai/pricing",
+      "publisher": "Luma AI",
+      "date": "",
+      "summary": "Plus $30(월 1 만 크레딧) · Pro $90(4 만) · Ultra $300(15 만), 연간 결제 최대 20% 할인, Team · Enterprise 는 문의. Luma 와 외부 이미지 · 영상 모델, 영상 한 편당 크레딧 표(Ray3.2 · Ray3.14 · Veo 3.1)."
+    },
+    {
+      "title": "Luma AI launches Ray3",
+      "url": "https://lumalabs.ai/news/ray3",
+      "publisher": "Luma AI",
+      "date": "2025-09-18",
+      "summary": "첫 추론형 영상 모델 Ray3 — 텍스트 · 시각 토큰으로 계획하고 스스로 결과를 평가 · 수정, ACES2065-1 EXR 10 · 12 · 16 비트 HDR, 최대 20 배 빠른 Draft Mode 후 마스터링, Ray2 의 두 배 이상 크기, Adobe Firefly 가 첫 외부 파트너. Dream Machine 사용자 3 천만 명 이상."
+    },
+    {
+      "title": "AGI is multimodal and reality is the dataset of AGI",
+      "url": "https://lumalabs.ai/news/series-c",
+      "publisher": "Luma AI",
+      "date": "2025-11-19",
+      "summary": "9 억 달러 시리즈 C(HUMAIN 주도, AMD 참여)와 2GW 컴퓨팅 클러스터 Project Halo(2026 년 1 분기부터 2028-29 년까지, 학습 · 추론용). 직원 130 명 이상, 모든 모달리티를 함께 학습한다는 방향."
+    },
+    {
+      "title": "Build with Luma APIs",
+      "url": "https://lumalabs.ai/api",
+      "publisher": "Luma AI",
+      "date": "",
+      "summary": "Ray3.2 · Uni-1.1 API — 사용량제 Build(약정 없음 · 지연 SLA 없음)와 전용 용량 Scale(최소 단위 · SLA · 검수 · 학습 미사용 보장). 영상은 5 초 블록 단위 과금, uni-1-max 는 약 2.5 배. Freepik · Fal · Krea 등이 쓴다."
+    },
+    {
+      "title": "UNI-1 | Less Artificial. More Intelligent.",
+      "url": "https://lumalabs.ai/uni-1",
+      "publisher": "Luma AI",
+      "date": "",
+      "summary": "이해와 생성을 한 모델에서 하는 Uni-1 — 참조 이미지 최대 9 장, 사람 선호 Elo 1 위(종합 · 스타일 · 참조). 입력 텍스트 $0.50 · 이미지 $1.20 · 출력 텍스트 $3.00 · 출력 이미지 $45.45(100 만 토큰당), 이미지 한 장 = 2,000 과금 토큰."
+    },
+    {
+      "title": "Creative agents for creative professionals",
+      "url": "https://lumalabs.ai/app",
+      "publisher": "Luma AI",
+      "date": "",
+      "summary": "Luma 에이전트 — 여러 전문 멀티모달 모델을 한 작업 흐름으로 묶고, 팀과 에이전트가 같은 맥락을 나눠 병렬로 일한다. Luma Skills · 팀 워크스페이스 · EXR 내보내기."
+    },
+    {
+      "title": "Introducing Luma Build: the app store for creatives",
+      "url": "https://lumalabs.ai/news/introducing-luma-build",
+      "publisher": "Luma AI",
+      "date": "2026-12-21",
+      "summary": "캔버스 안에서 여는 창작 도구 앱스토어 — 찾기 · 리믹스 · 말로 만들기 · 공유. 첫 앱은 사내 스튜디오 Dream Lab 이 만들었고, 실행에 Luma 크레딧을 쓴다. 조기 접근을 몇 주에 걸쳐 단계적으로 연다."
+    }
+  ]
+}

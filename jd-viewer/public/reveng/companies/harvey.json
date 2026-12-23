@@ -1,0 +1,1128 @@
+{
+  "slug": "harvey",
+  "name": "하비",
+  "name_en": "Harvey",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "one_liner": "계약서가 더 오면 새 행만 읽고, 질문이 바뀌면 그 열만 다시 푼다. 법률 AI가 만든 검토표에서 답과 근거를 따로 확인하는 법.",
+  "business_model": "로펌과 기업 법무팀이 사건 자료를 보관하고, 여러 계약서에서 같은 조항을 찾아 비교하고, 검토한 결과로 의견서 초안을 만드는 플랫폼이다. 이용료와 지급 조건은 고객별 주문서에서 정한다. 실사 도중 계약서가 더 들어와도 어제 팀이 확인한 내용까지 다시 읽지 않아도 된다면 다음 거래에서도 같은 도구를 쓸 이유가 생긴다.\n\n**요금** — 공개 요금표가 없고 고객별 주문서로 정한다. OpenAI 고객 사례에 따르면 2023 년 매출이 10 배 넘게 늘었다.",
+  "products": [
+    "Vault",
+    "Review Tables",
+    "Harvey Agent",
+    "Knowledge"
+  ],
+  "revenue_streams": [
+    {
+      "name": "기업용 플랫폼 이용료",
+      "how": "로펌 · 기업 법무팀과 주문서로 계약. 공개 단가 없음. 2023 년 매출 10 배 이상 성장(OpenAI 사례).",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Harvey (OpenAI customer story)",
+          "url": "https://openai.com/index/harvey/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+        }
+      ],
+      "amount": "비공개(계약별)"
+    }
+  ],
+  "signature": {
+    "name": "한 번 확인한 답을 남겨 두는 계약 검토표",
+    "domain": "사건 문서 검토",
+    "what": "인수 대상 회사가 계약서를 더 보내면 검토표에 행을 늘린다. 파트너가 사전 동의와 사후 통지를 구별해 달라고 하면 질문이 달린 열을 고친다. 두 경우 모두 이미 사람이 대조해 잠근 셀을 그대로 둘 수 있어, 팀이 다음 검토를 처음부터 시작할 필요가 없다.",
+    "proof": [
+      {
+        "text": "Harvey는 Bridgewater가 거래 계약서 묶음을 검토하는 데 걸린 시간을 95% 줄였다고 소개한다. 한 고객의 사례로, 셀 잠금만의 효과를 잰 값은 아니다.",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "검토표 기능과 고객 사례",
+            "url": "https://www.harvey.ai/platform/review-tables",
+            "publisher": "Harvey",
+            "date": "",
+            "summary": "새 행만 실행하는 동기화, 검증 표시와 잠금, Bridgewater의 검토 시간 변화를 소개한다."
+          }
+        ]
+      }
+    ],
+    "recipe": [
+      {
+        "name": "권한이 있는 원본만 연결",
+        "detail": "Vault가 관리하는 파일에서 출발한다. 에이전트도 요청자의 사건 접근 제한을 따른다.",
+        "domain": "사건 문서 검토"
+      },
+      {
+        "name": "문서와 질문을 두 축으로 분리",
+        "detail": "Review Tables에서 파일이 늘면 새 행을, 분류 기준이 달라지면 해당 열을 실행한다.",
+        "domain": "사건 문서 검토"
+      },
+      {
+        "name": "검토 결과 고정",
+        "detail": "팀원이 출처를 대조하고 검증 표시를 남긴다. 다시 계산하면 안 되는 셀에는 별도로 잠금을 건다.",
+        "domain": "사건 문서 검토"
+      },
+      {
+        "name": "후속 작업에 표 전달",
+        "detail": "Harvey Agent가 같은 대화에서 표를 바탕으로 메모를 만든다. 사용자가 표를 다시 설명할 필요가 없다.",
+        "domain": "사건 문서 검토"
+      }
+    ],
+    "point": "문서가 바뀐 자리와 질문이 바뀐 자리를 구별해야 사람이 끝낸 일을 다시 시키지 않을 수 있다."
+  },
+  "money_chain": [
+    {
+      "domain": "사건 문서 검토",
+      "problem": "실사 자료가 나눠 들어올 때마다 팀이 새 파일을 골라 기존 검토표와 합친다.",
+      "solution": "Vault와 표를 연결하고 새 행에서만 같은 질문을 실행한다.",
+      "change": "검토자는 기존 결론을 보존하고 추가분부터 살핀다.",
+      "revenue": "여러 차례 자료를 받는 실사팀이 플랫폼 계약을 유지할 이유가 된다.",
+      "stream": "기업용 플랫폼 이용료",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "법률 답변 평가",
+      "problem": "결론이 맞아도 인용한 조항이 엉뚱하면 변호사가 원문을 다시 뒤져야 한다.",
+      "solution": "업무별 필수 내용과 그 내용을 입증하는 출처를 따로 채점한다.",
+      "change": "초안을 길게 쓰지만 근거를 잘못 대는 모델을 배포 전에 가려낼 수 있다.",
+      "revenue": "원문 확인에 드는 시간이 줄어든다면 법무팀이 유료 도입을 검토할 근거가 된다.",
+      "stream": "기업용 플랫폼 이용료",
+      "confidence": "inferred"
+    }
+  ],
+  "domain_map": {
+    "title": "검토하는 사람과 모델을 고르는 사람",
+    "question": "사건 자료는 어디까지 가고, 모델 비교에는 어떤 자료를 쓰나?",
+    "code": "flowchart TB\nsubgraph A[사건 문서 검토]\n V[Vault] --> T[Review Tables]:::accent --> R[담당자 검증] --> M[메모]\n H[Harvey Agent] --> T\nend\nsubgraph B[법률 답변 평가]\n P[공개 문서와 업무 지시] --> E[BigLaw Bench]\n E --> S[답변 점수와 출처 점수]\nend\nS -.->|모델 선택 기준으로 활용 가능| H"
+  },
+  "domains": [
+    {
+      "name": "사건 문서 검토",
+      "why": "업로드와 표 편집은 다른 화면이지만 같은 파일의 권한과 처리 상태를 따라야 한다. 전달에 실패한 계약서가 검토표에서 동의 조항이 없는 계약서로 보이면 안 된다. 그래서 문서를 받는 일부터 검토자가 확인하는 일까지 한 경계로 묶었다.",
+      "features": [
+        "vault-upload",
+        "review-actions"
+      ],
+      "tech": [
+        {
+          "tech": "웹 워커와 병렬 묶음 전송",
+          "solves": "화면을 다루는 작업과 파일 전송을 분리하고 부하에 맞춰 동시 전송 수를 바꾼다.",
+          "limits": "전송 순서만으로 완료를 알 수 없다. 파일마다 상태를 추적하고 서버 기록과 대조한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Vault 파일 업로드와 관리 구조 개편",
+              "publisher": "Harvey",
+              "date": "2025-10-09",
+              "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+              "summary": "전송을 병렬화하면서 오류 상태와 파일 대조 절차를 분리했다."
+            }
+          ]
+        },
+        {
+          "tech": "역할별 접근 제어와 사건별 정보 차단벽",
+          "solves": "고객 작업 공간은 논리적으로 분리한다. 같은 로펌 안에서도 이해관계가 충돌하는 사건의 자료를 보거나 공유하지 못하게 한다.",
+          "limits": "역할만으로는 개별 사건의 제한을 알 수 없다. 로펌이 쓰는 외부 시스템에서 차단 정책을 동기화한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "고객 자료 보호와 접근 통제",
+              "publisher": "Harvey",
+              "date": "",
+              "url": "https://www.harvey.ai/security",
+              "summary": "고객별 논리적 격리와 외부 차단 정책 적용 범위를 설명한다."
+            }
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/harvey/columns.webp",
+          "caption": "외부 자료로 열 추가 — 왼쪽 대화에서 전달한 파일의 항목이 오른쪽 문서 목록과 나란히 놓인다.",
+          "source": {
+            "title": "에이전트로 검토표를 만들고 고치는 법",
+            "url": "https://www.harvey.ai/blog/review-table-agent-actions",
+            "publisher": "Harvey",
+            "date": "2026-09-17",
+            "summary": "첨부 자료에서 열을 추가하는 공식 시연의 한 장면이다."
+          }
+        },
+        {
+          "src": "/reveng/img/harvey/groups.webp",
+          "caption": "관련 문서를 묶은 뒤 — 왼쪽에 묶은 이유가 남고 오른쪽에는 계약별 지배권 변경 조항과 동의 요건이 보인다.",
+          "source": {
+            "title": "에이전트로 검토표를 만들고 고치는 법",
+            "url": "https://www.harvey.ai/blog/review-table-agent-actions",
+            "publisher": "Harvey",
+            "date": "2026-09-17",
+            "summary": "문서 묶음별로 조항을 비교하는 시연의 마지막 화면이다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "가상 사건 두 개와 각 사건에만 접근할 수 있는 계정을 만든다. 텍스트가 들어 있는 모의 계약서만 받는다.",
+          "파일을 사건별 경로에 저장한다. SQLite에 사건 번호와 파일 지문을 묶어 같은 사건의 중복 업로드만 막는다.",
+          "페이지별로 본문을 뽑고 문단에 번호를 매긴다. 읽지 못한 파일은 검토 대기열과 분리한다.",
+          "동의 필요 여부와 통지 기한을 두 열로 둔다. 모델에는 문단 번호와 함께 답하게 하고 번호를 누르면 해당 원문을 연다.",
+          "문서 번호와 질문 버전으로 결과를 저장한다. 파일을 추가한 뒤 새 행만 실행하고, 질문 수정 때는 잠기지 않은 해당 열만 실행한다.",
+          "다른 계정으로 원문 링크를 열어 차단되는지, 재실행 뒤 잠근 답이 남는지 시험한다. 스캔 인식과 외부 저장소 연동은 뺀다."
+        ],
+        "needs": [
+          "FastAPI",
+          "SQLite",
+          "PyMuPDF",
+          "브라우저 Web Worker",
+          "구조화 출력을 지원하는 언어 모델"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "앨리비의 AI 법률 에이전트는 계약서 검토·수정본 비교를, 로폼 AI 는 조항을 법적 요건으로 검토하며, 엘박스는 판결문 534만 건 기반 법률 업무 도구를 낸다. 사건별 접근 분리까지 같은지는 확인하지 못했다.",
+          "examples": [
+            "앨리비",
+            "로폼",
+            "엘박스"
+          ]
+        },
+        "decide": [
+          "같은 이름으로 수정본을 올릴 때 별도 행으로 둘지 이전 판에 연결할지",
+          "원본이 바뀌면 잠근 답을 보존하면서 재검토를 어떻게 표시할지",
+          "권한을 잃은 사용자의 진행 중 작업과 결과 다운로드를 언제 차단할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "법률 답변 평가",
+      "why": "사건 담당자는 지금 앞에 놓인 계약서 한 건을 확인한다. 모델을 바꾸는 사람은 같은 공개 과제를 여러 모델에 풀려 비교해야 한다. 자료도 점수의 쓰임도 달라 별도로 뒀다.",
+      "features": [
+        "biglaw-bench"
+      ],
+      "tech": [
+        {
+          "tech": "과제별 채점표와 출처 대조",
+          "solves": "필수 쟁점을 다뤘는지와 맞게 쓴 문장에 입증 자료가 붙었는지를 따로 잰다.",
+          "limits": "초기 핵심 과제는 여러 단계에 걸쳐 도구를 쓰는 에이전트의 완주 능력을 측정하지 않는다. 별도의 작업 단위 평가가 필요하다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "BigLaw Bench의 과제와 채점법",
+              "publisher": "Harvey",
+              "date": "2024-08-29",
+              "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+              "summary": "초기 핵심 과제의 범위와 답변·출처 점수를 정의한다."
+            }
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/harvey/answers.webp",
+          "caption": "답변 점수 — 2024년 공개 평가에서 Harvey의 전체 점수는 74%다. 질문 100개 중 74개를 맞혔다는 뜻은 아니다.",
+          "source": {
+            "title": "BigLaw Bench 최초 결과",
+            "publisher": "Harvey",
+            "date": "2024-08-29",
+            "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+            "summary": "전체와 거래·소송 과제별 답변 완성도를 비교한다."
+          }
+        },
+        {
+          "src": "/reveng/img/harvey/sources.webp",
+          "caption": "출처 점수 — 같은 발표에서 Harvey는 전체 68%다. 맞게 답한 내용이라도 근거를 정확히 짚었는지 다시 본다.",
+          "source": {
+            "title": "BigLaw Bench 최초 결과",
+            "publisher": "Harvey",
+            "date": "2024-08-29",
+            "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+            "summary": "출처가 필요한 주장에 정확한 근거를 제시했는지 비교한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "앞서 만든 모의 계약서에서 금액과 해지 조건을 바꾼 짝을 만든다. 원문에 정답이 없는 사례도 섞는다.",
+          "과제마다 필수 주장, 배점, 허위 주장 감점, 허용할 근거 문단 번호를 JSON으로 적는다.",
+          "같은 과제를 문단 검색 유무만 바꿔 두 번 실행한다. 입력 문서 판본과 모델 이름을 결과와 함께 남긴다.",
+          "답과 인용 문단을 나란히 보여 주고 사람이 각각 채점한다. 문단 번호가 유효해도 내용이 다르면 출처 오답으로 남긴다.",
+          "답변 점수와 출처 점수를 따로 집계한다. 틀린 계약서에서 같은 금액을 가져온 사례를 회귀 시험에 넣는다. 모델 자체 훈련은 생략한다."
+        ],
+        "needs": [
+          "Python",
+          "JSON",
+          "SQLite FTS5",
+          "Streamlit",
+          "pytest"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "로폼은 일반 LLM 과 달리 법적 요건을 검증한다고 내세우고 네이버 D2 'OmniEvaluator'는 AI 모델·에이전트 통합 평가 프레임워크를 공개했지만, 필수 주장·허위 주장 감점·근거 문단으로 법률 답변을 채점하는 평가 세트는 확인하지 못했다.",
+          "examples": [
+            "로폼",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "출처가 필요한 정답이 하나도 없을 때 점수를 미산출로 남길지",
+          "같은 사실을 뒷받침하는 복수 조항을 어디까지 인정할지",
+          "얼마나 큰 감점이면 다른 항목의 가점과 무관하게 검토 대상으로 돌릴지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "vault-upload",
+      "name": "Vault 업로드 — 전송이 끝난 파일과 읽을 수 있는 파일은 다르다",
+      "domain": "사건 문서 검토",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "마감 직전에 실사 자료가 한꺼번에 도착하면 첫 질문을 하기까지 걸리는 시간부터 문제가 된다. 파일이 빠졌는지도 알아야 검토 범위를 설명할 수 있다.",
+        "metrics": [
+          {
+            "label": "파일 1만 건 업로드 시간",
+            "value": "20분에서 2분 남짓으로 단축",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vault 파일 업로드와 관리 구조 개편",
+                "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+                "publisher": "Harvey",
+                "date": "2025-10-09",
+                "summary": "업로드 시간 개선 수치로, 전체 계약 분석 시간은 아니다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "순차 전송을 없애기 전",
+          "thought": "앞 파일의 검증이 끝나야 다음 파일을 받으면 어디까지 처리했는지 알기 쉽다. 병렬로 바꾸려면 마지막으로 보낸 파일 대신 누락된 파일을 알아낼 방법이 먼저 필요했을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "파일별 진행 기록",
+            "what": "전송 상태와 본문 처리 결과를 구분하는 기록"
+          },
+          {
+            "name": "폴더 선택 범위",
+            "what": "포함한 상위 폴더와 그 안에서 제외한 개별 파일"
+          }
+        ],
+        "invariants": [
+          "일시적인 전송 중단이 본문 처리 실패로 집계돼서는 안 된다.",
+          "화면에 보이지 않는 하위 파일에도 상위 폴더 선택과 개별 제외가 적용돼야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "브라우저가 파일 정보와 부하를 보고 한꺼번에 보낼 양을 정한다.",
+            "why": "작은 문서 묶음과 무거운 파일 묶음이 같은 자원을 쓰지 않는다."
+          },
+          {
+            "step": "웹 워커가 전송하고 서버는 조회를 묶어 처리한다.",
+            "why": "화면을 멈추지 않으면서 서버의 파일별 왕복도 줄인다."
+          },
+          {
+            "step": "파일별 진행 상태를 맞춰 보고 전송 오류와 처리 오류를 나눈다.",
+            "why": "이미 받은 문서를 다시 보내도 본문 추출 오류가 해결되지는 않는다."
+          },
+          {
+            "step": "서버에서 정렬하고 필터를 적용한다. 선택 범위는 상위 폴더를 거슬러 계산한다.",
+            "why": "브라우저에 모든 파일을 올리지 않고도 여러 페이지의 자료를 검토 대상으로 삼는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "다음 파일을 언제 보낼까?",
+            "chosen": "한 건씩 검증을 기다리던 흐름에서 병렬 묶음 전송으로 바꿨다.",
+            "alternatives": [
+              "한 건 검증 후 다음 건 시작"
+            ],
+            "tradeoff": "완료 순서가 뒤섞여 중복 탐지와 파일별 대조가 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vault 병렬 업로드 개편",
+                "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+                "date": "2025-10-09",
+                "publisher": "Harvey",
+                "summary": "순차 처리 제약을 제거하면서 대조 절차를 도입했다."
+              }
+            ]
+          },
+          {
+            "question": "한 묶음의 크기를 고정할까?",
+            "chosen": "파일 정보와 부하에 맞춰 동시 전송 수를 조절한다.",
+            "alternatives": [
+              "모든 묶음에 같은 동시 전송 수 적용"
+            ],
+            "tradeoff": "같은 파일 수라도 완료 시각을 예측하기 어렵다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "실패 상태를 하나로 둘까?",
+            "chosen": "일시적인 전송 실패와 처리 오류를 분리한다.",
+            "alternatives": [
+              "모든 실패에 다시 올리기 버튼 제공"
+            ],
+            "tradeoff": "단계별 상태와 복구 안내를 따로 관리해야 한다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "목록 정렬은 어디서 할까?",
+            "chosen": "브라우저에서 하던 정렬과 필터링을 서버로 옮겼다.",
+            "alternatives": [
+              "전체 목록을 내려받아 브라우저에서 정렬"
+            ],
+            "tradeoff": "화면 이동이 서버 응답에 의존해 미리 읽기와 캐시가 필요해졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vault 목록 처리의 서버 이전",
+                "publisher": "Harvey",
+                "date": "2025-10-09",
+                "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+                "summary": "서버 중심 목록과 예측 기반 미리 읽기를 설명한다."
+              }
+            ]
+          },
+          {
+            "question": "폴더를 선택할 때 자식 파일을 모두 펼칠까?",
+            "chosen": "목록을 이동하며 부모 관계를 기록하고 조회할 때 조상을 따라간다.",
+            "alternatives": [
+              "클릭할 때 하위 파일 번호 전부 저장"
+            ],
+            "tradeoff": "중간 폴더를 제외했다가 다시 포함하는 경우의 우선순위를 계산해야 한다.",
+            "confidence": "inferred"
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Web Workers",
+            "role": "업로드 작업을 화면 처리에서 분리한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vault 전송 구조",
+                "publisher": "Harvey",
+                "date": "2025-10-09",
+                "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+                "summary": "전용 워커에서 파일 전송을 맡는다."
+              }
+            ]
+          },
+          {
+            "tech": "Microsoft Azure",
+            "role": "Harvey의 클라우드 환경을 호스팅한다. 개별 저장소 제품까지는 확인하지 못했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "고객 데이터 호스팅",
+                "url": "https://www.harvey.ai/security",
+                "date": "",
+                "publisher": "Harvey",
+                "summary": "Azure 호스팅과 고객별 논리적 분리를 설명한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "review-actions",
+          "via": "Vault 파일 선택",
+          "contract": "선택한 문서와 사용자가 접근할 수 있는 범위를 기준으로 검토표의 행을 정한다. 내부 호출 형식은 공개되지 않았다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flow",
+          "title": "병렬 전송",
+          "question": "화면이 모든 문서를 들고 있지 않아도 되는 이유는?",
+          "code": "flowchart LR\n A[파일 선택] --> B[웹 워커] --> C[Vault]:::accent --> D[서버 정렬] --> E[목록 일부]"
+        },
+        {
+          "kind": "state",
+          "title": "파일 한 건의 상태를 재구성하면",
+          "question": "전송 완료가 왜 마지막 상태가 아닌가?",
+          "code": "stateDiagram-v2\n [*] --> Sending\n state \"전송 중\" as Sending\n state \"본문 처리 중\" as Parsing\n state \"검토 가능\" as Ready\n Sending --> Parsing : 수신 완료\n Parsing --> Ready : 처리 성공\n Ready --> [*]"
+        },
+        {
+          "kind": "failure",
+          "title": "누락을 찾는 복구 예시",
+          "question": "다시 보낼 파일과 따로 살필 파일은 어떻게 나눌까?",
+          "code": "flowchart TB\n A[파일별 상태 대조] --> B{실패 단계}:::accent\n B -->|전송| C[수신 여부 확인]\n C -->|미수신| D[다시 전송]\n D -->|재대조| A\n B -->|본문 처리| E[원본 형식 확인]\n C -->|이미 수신| F[처리 상태 조회]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Vault 파일 업로드와 관리 구조 개편",
+          "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+          "date": "2025-10-09",
+          "publisher": "Harvey",
+          "summary": "병렬 전송, 오류 분리, 목록 조회와 폴더 선택을 다룬다."
+        },
+        {
+          "title": "보안과 격리",
+          "url": "https://www.harvey.ai/security",
+          "publisher": "Harvey",
+          "date": "",
+          "summary": "역할별 접근과 클라우드 환경을 설명한다."
+        }
+      ]
+    },
+    {
+      "key": "review-actions",
+      "name": "검토표 편집 — 새 문서와 새 질문이 다시 읽어야 할 범위를 가른다",
+      "domain": "사건 문서 검토",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "실사에서 지배권 변경 조항이 있는지만 묻다가 상대방의 서면 동의가 필요한지로 질문이 좁혀질 수 있다. 표 전체를 다시 만들면 이미 확인한 다른 조항까지 대조해야 한다.",
+        "metrics": [
+          {
+            "label": "Vault 한 곳에 보관하는 문서와 검토표 한 번의 분석량",
+            "value": "각각 최대 10만 건과 한 번에 1만 건",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "검토표와 Vault의 처리 단위",
+                "publisher": "Harvey",
+                "date": "",
+                "url": "https://www.harvey.ai/platform/review-tables",
+                "summary": "보관 규모와 한 번의 분석 규모를 구별한다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "추출 결과를 사람이 고친 다음",
+          "thought": "기계가 만든 셀과 변호사가 원문까지 확인한 셀은 겉으로 같은 한 줄이다. 다시 계산할 때 어느 쪽을 지키느냐가 표를 오래 쓸 수 있는지 결정할 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "행",
+            "what": "한 문서 또는 함께 봐야 하는 관련 문서 묶음"
+          },
+          {
+            "name": "열",
+            "what": "반복할 질문과 답의 형식, 실행할 모델"
+          },
+          {
+            "name": "셀",
+            "what": "해당 자료에 대한 답과 근거, 검증 표시와 잠금 여부"
+          }
+        ],
+        "invariants": [
+          "에이전트가 요청자보다 넓은 범위의 문서를 읽어서는 안 된다.",
+          "새 문서를 동기화할 때 기존 행을 다시 계산하지 않는다.",
+          "검증했다는 표시와 변경을 막는 잠금은 서로 다른 조작이다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자가 검토하던 표를 말로 설명하면 에이전트가 대화에 연결한다.",
+            "why": "사건이 여러 개면 먼저 작업할 표를 확정해야 한다."
+          },
+          {
+            "step": "새 파일이면 동기화하고 질문 수정이면 해당 열의 지시문이나 출력 형식을 바꾼다.",
+            "why": "앞의 경우 새 행만 필요하고 뒤의 경우 기존 문서도 새 기준으로 봐야 한다."
+          },
+          {
+            "step": "관련 문서를 묶고 결과를 분류한다. 검토가 필요한 행에는 담당자를 지정한다.",
+            "why": "이메일 본문만 보면 첨부 계약서에 적힌 예외를 놓칠 수 있다."
+          },
+          {
+            "step": "담당자가 근거를 확인하고 검증 표시나 잠금을 남긴 뒤 같은 대화에서 메모를 요청한다.",
+            "why": "결론을 재사용할 때 어느 표를 토대로 작성했는지 유지한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "자료가 추가되면 언제 돌릴까?",
+            "chosen": "표가 최신이 아님을 알리고 사용자가 동기화하면 새 행만 실행한다.",
+            "alternatives": [
+              "파일이 도착하는 즉시 표 전체 재실행"
+            ],
+            "tradeoff": "사용자가 동기화하기 전에는 새 자료가 빠진 표를 보고 있을 수 있다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "서술형 답을 분류값으로 바꾸려면?",
+            "chosen": "해당 열의 출력 형식을 바꾸고 다시 실행한다.",
+            "alternatives": [
+              "표 전체를 새로 생성",
+              "기존 자유 서술을 사람이 일괄 수정"
+            ],
+            "tradeoff": "기존에 검증한 답과 새 분류 체계가 맞지 않을 수 있다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "첨부 파일을 독립된 행으로 볼까?",
+            "chosen": "요청에 따라 원본과 추출 내용을 함께 보고 연관 문서를 묶는다.",
+            "alternatives": [
+              "파일마다 무조건 한 행 유지"
+            ],
+            "tradeoff": "잘못 묶인 첨부 하나가 묶음 전체의 판단을 바꿀 수 있다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "검증 표시만으로 덮어쓰기를 막을까?",
+            "chosen": "확인 표시와 잠금을 별도로 제공한다.",
+            "alternatives": [
+              "검증 즉시 영구 고정"
+            ],
+            "tradeoff": "검토자가 보호해야 할 셀에 잠금까지 걸었는지 따로 살펴야 한다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "여러 사건을 찾는 에이전트에 별도 권한을 줄까?",
+            "chosen": "요청자의 Vault 권한과 사건별 차단 정책을 그대로 적용한다.",
+            "alternatives": [
+              "전체 자료를 읽은 뒤 출력에서만 가리기"
+            ],
+            "tradeoff": "공동 작업자가 만든 표라도 요청자가 볼 수 없는 자료까지 대신 조사할 수 없다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "검토표에서 메모로 갈 때 대화를 끊을까?",
+            "chosen": "표를 만든 대화에서 바로 메모를 요청할 수 있게 했다.",
+            "alternatives": [
+              "별도 대화를 열고 표를 다시 연결하던 방식"
+            ],
+            "tradeoff": "한 대화에서 표를 여러 번 고쳤다면 메모가 어느 시점의 결과를 썼는지 확인해야 한다.",
+            "confidence": "inferred"
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Harvey Agent",
+            "role": "자연어로 열을 수정하고 특정 행을 검토자에게 배정한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "검토표 작업 위임",
+                "url": "https://www.harvey.ai/blog/review-table-agent-actions",
+                "publisher": "Harvey",
+                "date": "2026-09-17",
+                "summary": "열 재실행과 담당자 배정 사례를 설명한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "vault-upload",
+          "via": "검토표 동기화",
+          "contract": "연결한 자료에 파일이 추가되면 표가 오래됐음을 알리고 동기화 시 새 행에 기존 열을 실행한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "검토표 동기화",
+              "publisher": "Harvey",
+              "date": "",
+              "url": "https://www.harvey.ai/platform/review-tables",
+              "summary": "새 행만 처리하는 동기화를 설명한다."
+            }
+          ]
+        },
+        {
+          "to": "biglaw-bench",
+          "via": "평가 과제 설계 예시",
+          "contract": "표의 질문과 닮은 공개 계약서 과제를 만들어 정답과 근거를 채점할 수 있다. 고객 표가 평가용으로 전송된다는 뜻은 아니다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flow",
+          "title": "재실행 범위",
+          "question": "무엇이 바뀌었나?",
+          "code": "flowchart TB\n A{변경 대상} -->|자료 추가| B[새 행 동기화]\n A -->|질문 변경| C[열 재실행]\n B --> D[검토표]:::accent\n C --> D\n D --> E[담당자 대조] --> F[메모]"
+        },
+        {
+          "kind": "state",
+          "title": "표의 최신 여부",
+          "question": "언제 기존 표와 원본 목록이 달라지나?",
+          "code": "stateDiagram-v2\n state \"최신 표\" as Current\n state \"추가 자료 있음\" as Stale\n state \"새 행 실행\" as Running\n [*] --> Current\n Current --> Stale : 문서 추가\n Stale --> Running : 동기화 요청\n Running --> Current : 반영 완료"
+        },
+        {
+          "kind": "failure",
+          "title": "대조가 필요한 셀의 처리 예시",
+          "question": "동의가 필요하다는 답에 통지 조항만 붙었다면?",
+          "code": "flowchart LR\n A[원문 대조] --> B{답을 뒷받침하나}:::accent\n B -->|아니요| C[검토자 배정]\n C --> D[답과 근거 수정]\n D -->|재확인| A\n B -->|예| E[검증 표시]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "에이전트로 검토표를 만들고 고치는 법",
+          "url": "https://www.harvey.ai/blog/review-table-agent-actions",
+          "date": "2026-09-17",
+          "publisher": "Harvey",
+          "summary": "문서 묶기, 열 재실행, 접근 권한과 후속 메모를 다룬다."
+        },
+        {
+          "title": "검토표 제품 설명",
+          "url": "https://www.harvey.ai/platform/review-tables",
+          "date": "",
+          "publisher": "Harvey",
+          "summary": "근거가 달린 표에 검증 표시를 하고 셀을 보호할 수 있다."
+        }
+      ]
+    },
+    {
+      "key": "biglaw-bench",
+      "name": "BigLaw Bench — 해지 수수료는 맞혔는데 엉뚱한 조항을 인용했다면",
+      "domain": "법률 답변 평가",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Cursor는 사용자가 다음에 한 행동에서 평가 신호를 얻는다. 법률 초안은 사용자가 그대로 가져갔어도 원문을 잘못 인용했을 수 있다. Anthropic 사례에서 평가 환경 자체를 점검했다면 여기서는 점수가 무엇을 놓치는지부터 나눠 본다.",
+        "metrics": [
+          {
+            "label": "2024년 초기 핵심 과제에서 Harvey의 답변 점수와 출처 점수",
+            "value": "각각 74%와 68%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BigLaw Bench 최초 결과",
+                "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+                "date": "2024-08-29",
+                "publisher": "Harvey",
+                "summary": "두 지표의 분모와 목적이 다르다. 둘의 차이는 환각률이 아니다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "인용을 더 많이 달도록 지시할 때",
+          "thought": "출처가 없는 답은 검증하기 어렵다. 하지만 없는 페이지를 그럴듯하게 붙인 답은 검증이 끝난 것처럼 보인다. 인용 개수만 늘리는 실험에는 이 실패를 잡는 기준이 필요했을 것이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "업무 과제",
+            "what": "변호사의 시간 기록에 적히는 일 하나를 지시문과 공개 문서로 구성한 시험"
+          },
+          {
+            "name": "필수 주장",
+            "what": "업무를 완수하려면 답에 있어야 할 사실이나 판단"
+          },
+          {
+            "name": "근거 항목",
+            "what": "주장 하나를 실제로 입증하는 문서나 문서 안의 위치"
+          }
+        ],
+        "invariants": [
+          "답변 점수의 분모는 그 과제에서 받을 수 있는 양의 배점 총합이다.",
+          "인용이 필요하고 내용이 맞는 주장도 출처가 틀리면 근거를 맞힌 것으로 세지 않는다.",
+          "출처 점수를 뒤집은 값은 환각률이 아니다. 인용을 아예 빠뜨린 경우도 있기 때문이다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "변호사가 청구 시간 내역에 적는 업무를 공개 문서와 지시문으로 바꾼다.",
+            "why": "시험 문제가 실제 초안 작성이나 검토 업무를 닮아야 한다."
+          },
+          {
+            "step": "필수 항목에는 중요도에 따른 가점을, 지어낸 사실이나 무관한 내용에는 감점을 정한다.",
+            "why": "틀린 대목을 찾아 고치는 시간도 업무량에 들어간다."
+          },
+          {
+            "step": "받은 가점에서 감점을 빼고 가능한 가점 총합으로 나눈다.",
+            "why": "예를 들어 만점이 10점이고 가점 8점에 감점 2점이면 답변 점수는 60%다."
+          },
+          {
+            "step": "맞게 쓴 내용 중 출처가 필요한 주장마다 인용 자료가 그 내용을 입증하는지 본다.",
+            "why": "예컨대 네 주장 중 세 개만 정확한 조항을 가리키면 출처 점수는 75%다. 앞 단계와 분모가 다르다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "객관식으로 법률 지식을 물을까?",
+            "chosen": "실무 시간 기록을 바탕으로 공개 문서에 관한 업무를 맡긴다.",
+            "alternatives": [
+              "모든 문제에 같은 선택형 기준 적용"
+            ],
+            "tradeoff": "문서와 업무마다 별도의 채점 기준을 작성해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BigLaw Bench 과제 설계",
+                "publisher": "Harvey",
+                "date": "2024-08-29",
+                "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+                "summary": "객관식 대신 업무별 과제와 전용 기준을 택한 배경을 설명한다."
+              }
+            ]
+          },
+          {
+            "question": "필수 내용만 있으면 만점을 줄까?",
+            "chosen": "쓸데없는 내용이나 지어낸 사실을 감점한다.",
+            "alternatives": [
+              "필수 항목 충족 수만 집계"
+            ],
+            "tradeoff": "얼마나 고치기 어려운 실수인지에 따라 감점 크기를 합의해야 한다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "서로 다른 길이의 과제를 어떻게 비교할까?",
+            "chosen": "과제의 양의 배점 총합을 기준으로 환산한다.",
+            "alternatives": [
+              "가감점 원점수 비교"
+            ],
+            "tradeoff": "같은 비율을 얻어도 절약한 작업 시간이 같다고 볼 수 없다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "인용 링크가 있으면 충분할까?",
+            "chosen": "맞는 주장에 연결한 자료가 바로 그 주장을 입증하는지 별도로 확인한다.",
+            "alternatives": [
+              "링크 수나 실제 페이지 존재 여부만 검사"
+            ],
+            "tradeoff": "존재하는 조항이라도 문장과 의미가 맞는지 대조해야 한다.",
+            "confidence": "inferred"
+          },
+          {
+            "question": "기본 모델에 인용을 강제하면 해결될까?",
+            "chosen": "인용을 요구하는 지시문도 시험하고 답변과 근거 양쪽에 미친 영향을 살폈다.",
+            "alternatives": [
+              "출처 요청 없이 얻은 답변만 비교"
+            ],
+            "tradeoff": "당시 실험에서 기본 모델이 본문과 페이지를 지어내면서 오히려 답변 점수까지 떨어졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "인용 지시 실험",
+                "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+                "publisher": "Harvey",
+                "date": "2024-08-29",
+                "summary": "인용 요구를 명시했을 때 관찰한 허위 원문과 페이지 문제를 설명한다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "BigLaw Bench",
+            "role": "거래와 소송 과제에서 답의 완성도와 근거를 따로 측정한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "BigLaw Bench 소개",
+                "publisher": "Harvey",
+                "date": "2024-08-29",
+                "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+                "summary": "과제별 채점 방식과 초기 결과를 공개했다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "review-actions",
+          "via": "모델 비교에 적용할 수 있는 기준",
+          "contract": "검토표에서 쓸 후보 모델을 비교할 때 조항 추출과 출처 확인을 모두 요구할 수 있다. 실제 배포 기준은 확인하지 못했다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "OpenAI 판례 특화 모델",
+          "via": "별도의 모델 비교 실험",
+          "contract": "Harvey는 공개 API 미세 조정과 검색 증강 생성(RAG)을 시도한 뒤 OpenAI와 델라웨어주에서 미국 전역으로 판례 범위를 넓혀 맞춤 훈련했다. 같은 질문에 대한 GPT-4와의 답변을 변호사가 비교했다. 이 선호도 실험은 BigLaw Bench와 다르다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harvey 판례 모델 맞춤 훈련",
+              "publisher": "OpenAI",
+              "date": "",
+              "url": "https://openai.com/index/harvey/",
+              "summary": "검색만으로 논거를 찾기 어려웠던 이유와 별도 비교 실험을 설명한다."
+            }
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "kind": "flow",
+          "title": "두 가지 분모",
+          "question": "왜 답변과 근거를 한 점수로 읽으면 안 되나?",
+          "code": "flowchart TB\n A[모델 답변] --> B[가점과 감점 합산]\n B --> C[가능한 가점 총합으로 나눔]\n A --> D[출처가 필요한 올바른 주장]:::accent\n D --> E[정확한 근거가 붙은 비율]"
+        },
+        {
+          "kind": "state",
+          "title": "주장 한 건의 채점 순서 예시",
+          "question": "어떤 주장이 근거 대조 대상인가?",
+          "code": "stateDiagram-v2\n state \"내용 대조\" as Check\n state \"근거 대조\" as Cite\n state \"내용 오류\" as Wrong\n [*] --> Check\n Check --> Wrong : 틀림\n Check --> Cite : 맞고 근거 필요\n Check --> [*] : 맞고 근거 불필요\n Cite --> [*]\n Wrong --> [*]"
+        },
+        {
+          "kind": "failure",
+          "title": "실제로 있는 페이지를 잘못 인용한 경우",
+          "question": "페이지가 열리면 검증을 마쳐도 될까?",
+          "code": "flowchart TB\n A[수수료 금액 정답] --> B{인용 위치 존재}\n B -->|아니요| C[출처 미충족]\n B -->|예| D{해당 금액의 근거인가}:::accent\n D -->|다른 계약의 금액| C\n D -->|해당 계약의 해지 수수료| E[출처 충족]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "BigLaw Bench 과제와 결과",
+          "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+          "publisher": "Harvey",
+          "date": "2024-08-29",
+          "summary": "초기 핵심 과제와 점수 계산, 인용 강제 실험을 소개한다."
+        },
+        {
+          "title": "법률 전문가를 위한 모델 맞춤 훈련",
+          "url": "https://openai.com/index/harvey/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "미국 판례 모델과 GPT-4를 비교한 별도 실험이다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "잠근 셀의 원본 계약이 새 판본으로 바뀌면 어떤 경고를 띄우며 이전 근거는 얼마나 보존하는가?",
+    "에이전트가 표를 편집하는 도중 사건 접근 권한이 바뀌면 어느 단계에서 다시 확인하는가?",
+    "현재 검토표의 열별 모델 선택에 BigLaw Bench를 직접 쓰는지, 쓴다면 어떤 점수를 통과 기준으로 삼는가?",
+    "OpenAI와 훈련한 미국 판례 모델이 지금 어느 제품 경로에 쓰이는가?",
+    "고객별 계약에서 좌석과 처리량이 각각 이용료에 얼마나 반영되는가?"
+  ],
+  "sources": [
+    {
+      "title": "플랫폼 이용 계약",
+      "url": "https://www.harvey.ai/legal/platform-agreement",
+      "publisher": "Harvey",
+      "date": "2026-01-09",
+      "summary": "개별 주문서에서 이용료와 지급 조건을 정한다."
+    },
+    {
+      "title": "검토표 제품 설명",
+      "url": "https://www.harvey.ai/platform/review-tables",
+      "publisher": "Harvey",
+      "date": "",
+      "summary": "검토표 동기화와 셀 검증, 고객 사례를 소개한다."
+    },
+    {
+      "title": "Vault 파일 처리 구조 개편",
+      "url": "https://www.harvey.ai/blog/scaling-harveys-document-systems-vault-file-upload-and-management",
+      "publisher": "Harvey",
+      "date": "2025-10-09",
+      "summary": "대량 전송과 목록 조회의 병목을 다룬다."
+    },
+    {
+      "title": "에이전트의 검토표 편집",
+      "url": "https://www.harvey.ai/blog/review-table-agent-actions",
+      "publisher": "Harvey",
+      "date": "2026-09-17",
+      "summary": "검토표 열과 행을 고치고 메모까지 이어 가는 절차를 소개한다."
+    },
+    {
+      "title": "자료 격리와 훈련 정책",
+      "url": "https://www.harvey.ai/security",
+      "publisher": "Harvey",
+      "date": "",
+      "summary": "Azure에서 고객별 공간을 논리적으로 분리한다. 기본적으로 고객 자료를 훈련에 쓰지 않으며 명시적으로 요청하면 해당 고객만 쓰는 전용 모델을 만든다."
+    },
+    {
+      "title": "BigLaw Bench 최초 공개",
+      "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+      "publisher": "Harvey",
+      "date": "2024-08-29",
+      "summary": "공개 문서를 쓴 과제와 두 채점 기준을 설명한다."
+    },
+    {
+      "title": "미국 판례에 맞춘 모델",
+      "url": "https://openai.com/index/harvey/",
+      "publisher": "OpenAI",
+      "date": "",
+      "summary": "판례 검색과 미세 조정에서 출발해 맞춤 훈련으로 옮긴 배경을 설명한다."
+    }
+  ],
+  "domain": "harvey.ai",
+  "ai_build": {
+    "summary": "OpenAI 모델을 바탕으로 OpenAI 와 함께 판례 전용 모델을 맞춤 학습했다 — 남의 모델 + 공동 학습.",
+    "agent": {
+      "type": "법률 업무 에이전트(Harvey Agent) — 검토표의 열을 자연어로 고치고 행을 검토자에게 배정",
+      "loop": "문서 업로드 → 검토표 열(질문)마다 답 · 근거 추출 → 새 문서는 새 행만, 바뀐 질문은 그 열만 다시",
+      "harness": "자체",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Harvey (OpenAI customer story)",
+          "url": "https://openai.com/index/harvey/",
+          "publisher": "OpenAI",
+          "date": "",
+          "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "판례 전용 맞춤 모델",
+        "role": "판례 조사 · 인용",
+        "origin": "외부 기반 + 공동 맞춤 학습(미국 판례 약 100 억 토큰 추가)",
+        "provider": "OpenAI 와 공동",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Harvey (OpenAI customer story)",
+            "url": "https://openai.com/index/harvey/",
+            "publisher": "OpenAI",
+            "date": "",
+            "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+          }
+        ],
+        "kind": "tuned"
+      },
+      {
+        "name": "그 밖의 업무 모델",
+        "role": "검토표 · 초안",
+        "origin": "확인 못 함",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": [],
+        "kind": "unknown"
+      }
+    ],
+    "dev": [
+      "판례 · 계약서처럼 지식이 부족한 영역은 미세조정보다 먼저 RAG + 인용 강제로 시작",
+      "검토표를 '행 = 문서, 열 = 질문'으로 두고 바뀐 칸만 다시 계산",
+      "답 점수와 근거 점수를 따로 매기는 평가표(BigLaw Bench 방식)"
+    ],
+    "money": {
+      "unit": "기업 계약(주문서)",
+      "price": [
+        {
+          "text": "공개 요금표 없음 — 고객별 주문서",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "플랫폼 이용 계약",
+              "url": "https://www.harvey.ai/legal/platform-agreement",
+              "publisher": "Harvey",
+              "date": "2026-01-09",
+              "summary": "개별 주문서에서 이용료와 지급 조건을 정한다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "OpenAI 와 공동 맞춤 학습한 판례 모델(미국 판례 약 100 억 토큰 추가)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harvey (OpenAI customer story)",
+              "url": "https://openai.com/index/harvey/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+            }
+          ]
+        },
+        {
+          "text": "대량 문서 저장 · 처리(Azure)",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "맞춤 모델에 먼저 크게 투자하고, 그 품질(변호사 97% 선호 · 인용 근거)로 로펌과 큰 연간 계약을 맺는 구조로 보인다. 2023 년 매출이 10 배 넘게 늘었다.",
+      "calc": [],
+      "build": [
+        "작은 팀이면 맞춤 학습 대신 RAG + 인용 강제로 시작",
+        "가격은 좌석 · 문서량 기준 연간 계약",
+        "정확도를 보여 줄 평가표(BigLaw Bench 같은)가 곧 영업 자료"
+      ]
+    },
+    "process": {
+      "summary": "변호사가 일하는 방식을 연구원에게 설명하고 → OpenAI 와 함께 판례 모델을 학습해 → 변호사가 결과를 비교 평가하고 → 답과 근거를 따로 매기는 벤치마크로 잰다.",
+      "kind": "앱 + 공동 학습 모델",
+      "steps": [
+        {
+          "name": "업무 설명",
+          "what": "변호사가 판례 조사가 어떻게 이뤄지는지 연구원에게 설명",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harvey (OpenAI customer story)",
+              "url": "https://openai.com/index/harvey/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+            }
+          ]
+        },
+        {
+          "name": "공동 학습",
+          "what": "OpenAI 와 판례 모델 학습 — 델라웨어부터 미국 전체 판례, 약 100 억 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harvey (OpenAI customer story)",
+              "url": "https://openai.com/index/harvey/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+            }
+          ]
+        },
+        {
+          "name": "변호사 비교 평가",
+          "what": "변호사 97% 가 판례 모델 결과를 선호",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Harvey (OpenAI customer story)",
+              "url": "https://openai.com/index/harvey/",
+              "publisher": "OpenAI",
+              "date": "",
+              "summary": "Harvey 는 OpenAI 와 판례 전용 맞춤 학습 모델을 함께 만들었다(미국 판례 약 100 억 토큰 추가, 변호사 97% 가 선호). 2023 년 매출 10 배 이상 성장."
+            }
+          ],
+          "gate": "변호사 선호"
+        },
+        {
+          "name": "벤치마크",
+          "what": "BigLaw Bench — 답 점수와 근거 점수를 따로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "BigLaw Bench 최초 공개",
+              "url": "https://www.harvey.ai/blog/introducing-biglaw-bench",
+              "publisher": "Harvey",
+              "date": "2024-08-29",
+              "summary": "공개 문서를 쓴 과제와 두 채점 기준을 설명한다."
+            }
+          ],
+          "gate": "답 · 근거 점수"
+        }
+      ],
+      "people": "법률가와 연구원이 한 팀으로 기준을 만든다.",
+      "cadence": ""
+    }
+  }
+}

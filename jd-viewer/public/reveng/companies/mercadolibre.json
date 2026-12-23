@@ -5,7 +5,7 @@
   "country": "기타",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "mercadolibre.com",
   "one_liner": "1999년 모놀리스에서 시작해 라틴아메리카의 상거래·금융·물류를 한 플랫폼 위에 올린 회사",
   "business_model": "한 플랫폼 위에 사업부를 여럿 얹는다. 회사가 스스로 적는 구성이 마켓플레이스·핀테크·온라인 상점과 ERP·물류·광고이고, **그 전부가 하나의 내부 개발자 플랫폼(Fury) 위에서 돈다.** 이 회사에서 기술 조직은 지원 부서가 아니라 사업의 바닥이다 — 엔지니어 15,000명 이상이 그 플랫폼을 매일 쓴다. 매출 구성과 사업부별 비중은 확인하지 못했다(상장사이지만 IR 을 읽지 않았다).\n\n도메인 셋을 사업부로 자르지 않고 **3만 개 마이크로서비스가 이미 돌고 있다는 사실이 만드는 제약**으로 잘랐다. 플랫폼이 인프라를 감추는 이야기, 재고를 셀로 나누는 이야기, 컴퓨팅 모델을 고르며 여섯 달을 거절한 이야기 — 셋 다 같은 질문에 걸린다. **남의 코드를 다시 쓰게 하는가.** 사업부로 가르면 그 공통 관문이 안 보인다(재구성).",
@@ -120,7 +120,63 @@
       ],
       "features": [
         "three-clicks-to-production"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercadolibre/k8s-options-timeline.webp",
+          "caption": "**검토한 선택지** — Jobs(Batch) · FaaS(Lambda · Cloud Functions) · CaaS(ECS · Cloud Run) · 오케스트레이터(쿠버네티스 · Nomad)를 차례로 떨어뜨리고 관리형 쿠버네티스를 골랐다",
+          "source": {
+            "title": "How Kubernetes became the right fit for Mercado Libre's internal developer platform",
+            "url": "https://medium.com/mercadolibre-tech/how-kubernetes-became-the-right-fit-for-mercado-libres-internal-developer-platform-fb02df289def",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2025-03-08",
+            "summary": "약 6개월간 AWS Batch·Lambda·ECS·Cloud Run·Anthos·Nomad 를 차례로 떨어뜨리고 관리형 쿠버네티스를 고른 과정. 버린 이유를 하나씩 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/mercadolibre/fury-evolution.webp",
+          "caption": "**변천** — 옛 세계(모놀리스) → 새 세계(MeliCloud) → Fury",
+          "source": {
+            "title": "The technological evolution at Mercado Libre: from the monolith to the multicloud platform",
+            "url": "https://medium.com/mercadolibre-tech/the-technological-evolution-at-mercado-libre-fb269776a4e8",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2024-02-23",
+            "summary": "1999년 모놀리스에서 MeliCloud(2010), Fury(2015), Release Process(2018)까지의 변천을 연도와 함께 적은 글. 마이크로서비스 전환 뒤의 운영 부담도 함께 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "서비스 템플릿 저장소 하나(Dockerfile · CI · 헬스체크 포함)",
+          "\"앱 만들기\" 명령 — GitHub 저장소 생성 · 권한 · CI/CD 를 자동으로",
+          "관리형 쿠버네티스에 네임스페이스 · 배포를 템플릿으로 띄운다",
+          "PR 마다 의존성 · 커버리지 · 하드코딩 자격증명 검사, 하나라도 실패하면 멈춤",
+          "작은 변경은 롤링, 운영 핵심은 blue-green 을 골라 쓰게"
+        ],
+        "needs": [
+          "GitHub Actions",
+          "Kubernetes (EKS · GKE)",
+          "Helm",
+          "Backstage (선택)",
+          "gitleaks"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이증권이 플랫폼 엔지니어링으로 얻은 성과를 공개했고(지디넷코리아), '내부 개발자 플랫폼' 구축이 국내 IT 업계로 퍼지고 있다는 보도도 있다(디지털투데이). 카카오뱅크도 개발자가 매일 쓰는 기술 표준을 설계하는 조직을 소개했다.",
+          "examples": [
+            "카카오페이증권",
+            "카카오뱅크"
+          ]
+        },
+        "decide": [
+          "플랫폼이 감출 것과 드러낼 것의 경계",
+          "배포 전략을 누가 고를지",
+          "팀 수가 몇일 때 플랫폼이 값어치를 하는지",
+          "품질 검증 항목"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "셀로 나눠 장애 반경을 줄인다",
@@ -174,7 +230,69 @@
       ],
       "features": [
         "stock-cells"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/mercadolibre/cell-architecture.webp",
+          "caption": "**배의 격벽** — 트래픽 층 아래 셀 A · B · C 가 각자 쓰기 · 읽기 DB 를 갖고, 셀 B 가 잠겨도 나머지는 뜬다",
+          "source": {
+            "title": "From a single point of failure to a cell-based architecture: How we scaled Mercado Envíos' stock system",
+            "url": "https://medium.com/mercadolibre-tech/from-a-single-point-of-failure-to-a-cell-based-architecture-how-we-scaled-mercado-env%C3%ADos-stock-528f581fb71b",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2025-12-30",
+            "summary": "라틴아메리카 재고를 떠받치던 단일 MySQL 을 셀 셋으로 나눈 기록. 라우팅 키가 없는 API 를 브로드캐스트로 우회한 이유와 그 부담을 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/mercadolibre/cell-response-time.webp",
+          "caption": "**전환 뒤 응답 시간** — 한 달 동안의 평균 · P95 · P99 응답 시간이 중간 시점 이후 크게 낮아진다",
+          "source": {
+            "title": "From a single point of failure to a cell-based architecture: How we scaled Mercado Envíos' stock system",
+            "url": "https://medium.com/mercadolibre-tech/from-a-single-point-of-failure-to-a-cell-based-architecture-how-we-scaled-mercado-env%C3%ADos-stock-528f581fb71b",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2025-12-30",
+            "summary": "라틴아메리카 재고를 떠받치던 단일 MySQL 을 셀 셋으로 나눈 기록. 라우팅 키가 없는 API 를 브로드캐스트로 우회한 이유와 그 부담을 함께 적었다."
+          }
+        },
+        {
+          "src": "/reveng/img/mercadolibre/cell-write-p99.webp",
+          "caption": "**쓰기 P99 응답 시간** — 두 계열의 쓰기 P99 를 겹쳐 본 그래프",
+          "source": {
+            "title": "From a single point of failure to a cell-based architecture: How we scaled Mercado Envíos' stock system",
+            "url": "https://medium.com/mercadolibre-tech/from-a-single-point-of-failure-to-a-cell-based-architecture-how-we-scaled-mercado-env%C3%ADos-stock-528f581fb71b",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2025-12-30",
+            "summary": "라틴아메리카 재고를 떠받치던 단일 MySQL 을 셀 셋으로 나눈 기록. 라우팅 키가 없는 API 를 브로드캐스트로 우회한 이유와 그 부담을 함께 적었다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "재고 테이블을 가진 서비스 하나를 두 셀(DB 두 개)로 띄운다",
+          "나라 → 셀 매핑 표를 게이트웨이에 둔다",
+          "키 없는 요청은 두 셀에 동시에 묻고 답한 셀을 쓴다(전부 404 면 없음)",
+          "셀마다 배타적 ID 범위를 줘 새 데이터는 ID 로 라우팅",
+          "한 셀을 내려 다른 셀이 계속 도는지 장애 훈련"
+        ],
+        "needs": [
+          "MySQL 또는 PostgreSQL",
+          "Envoy 또는 직접 만든 게이트웨이",
+          "Go 또는 Java",
+          "k6 (부하 시험)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "'셀 기반 아키텍처 장애 격리', '셀 아키텍처 도입 국내', '멀티 리전 장애 격리 이커머스'로 찾아봤지만, 국내에서 데이터를 셀로 나눠 장애 반경을 줄였다는 공개 사례는 나오지 않았다."
+        },
+        "decide": [
+          "나라 · 지역을 어떻게 묶을지 — 트래픽 · 중요도 · 장애 내성",
+          "브로드캐스트의 부담을 언제 없앨지",
+          "셀 사이로 옮겨야 하는 데이터 처리",
+          "ID 범위 크기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "이미 있는 것을 고치지 않고 새 구조로 간다",
@@ -228,7 +346,36 @@
       ],
       "features": [
         "six-months-of-saying-no"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "바꿀 구조의 공개 API 계약(경로 · ID 모양)을 먼저 목록으로 적는다",
+          "계약을 그대로 두는 게이트웨이를 앞에 세운다",
+          "옛 · 새 백엔드에 같은 요청을 보내 결과를 대조(섀도 트래픽)",
+          "새 데이터부터 새 구조로, 옛 데이터는 브로드캐스트로 찾는다",
+          "옛 경로 호출이 0 이 되면 걷어 낸다"
+        ],
+        "needs": [
+          "API 게이트웨이",
+          "섀도 트래픽 도구 (GoReplay 등)",
+          "계약 테스트 (Pact)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 금융권이 API 게이트웨이로 채널을 통합하는 흐름은 있다(디지털데일리 기고). 우아한형제들은 월 천만 명이 방문하는 페이지를 AI 와 함께 마이그레이션한 경험을 공개했다. 그러나 섀도 트래픽으로 옛 · 새 백엔드 결과를 대조하며 계약을 유지한 이관 글은 찾지 못했다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "어떤 변경이 계약을 깨는지의 기준",
+          "섀도 비교에서 허용할 차이",
+          "브로드캐스트 비용 한도",
+          "옛 경로를 걷어 낼 시점"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [
@@ -1831,6 +1978,164 @@
       ]
     }
   ],
+  "ai_build": {
+    "summary": "접근성 · 성능 분석 · 데이터 분석에 LLM 어시스턴트와 에이전트를 사내 Fury 자동화 위에 붙였지만, 모델 이름과 제공사는 밝히지 않았다",
+    "agent": {
+      "type": "사내 업무 보조 — 접근성 A11Y 어시스턴트(LLM + RAG), 해결 티켓 검토 에이전트, Grafana 성능 분석 어시스턴트, 추적 데이터 분석 어시스턴트 3개",
+      "loop": "지원 채널에서 호출 → 메시지 · 화면 이미지 수신 → 사내 문서 · 지난 문의 · 티켓 · 디자인 시스템 검색(RAG) → LLM 답변. 매일 해결된 티켓 → 댓글 · 연결 PR 검토 → 신호등 분류",
+      "harness": "자체 — 사내 개발 생태계 Fury 의 자동화 도구",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "How we are using AI in Mercado Libre’s accessibility team",
+          "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+          "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+          "date": "2025-10-08",
+          "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+        },
+        {
+          "title": "Continuous profiling at Mercado Libre: Turning flamegraphs into fixes",
+          "url": "https://medium.com/mercadolibre-tech/continuous-profiling-at-mercado-libre-turning-flamegraphs-into-fixes-2ee371c32bfd",
+          "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+          "date": "2026-03-11",
+          "summary": "Grafana 대시보드에 AI 어시스턴트를 넣어 플레임그래프를 읽고 병목을 찾아 우회 방법을 제안하게 했다. 고칠 수 없는 문제(대부분의 네트워크 문제 등)는 무시하라고 지시해 두었다. 모델 이름은 없다."
+        },
+        {
+          "title": "Mastering Entropy: How Mercado Libre captures Millions of Users’ Experiences",
+          "url": "https://medium.com/mercadolibre-tech/mastering-entropy-how-mercado-libre-captures-millions-of-users-experiences-78048152f47f",
+          "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+          "date": "2025-08-14",
+          "summary": "사용자 행동 추적 데이터 분석을 돕는 AI 어시스턴트 3개를 일상 업무에 넣었다고 적는다. 모델 이름은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 LLM",
+        "role": "A11Y 어시스턴트 답변 · 티켓 설명 · 해결 티켓 검토",
+        "origin": "모델 이름이 글에 없다. 화면 설명에 'GPT assistant' 라고 적혀 OpenAI 계열로 보이지만 확인되지 않았다",
+        "kind": "unknown",
+        "provider": "확인 못 함",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "How we are using AI in Mercado Libre’s accessibility team",
+            "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+            "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+            "date": "2025-10-08",
+            "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+          }
+        ]
+      },
+      {
+        "name": "이름 비공개 AI 어시스턴트",
+        "role": "Grafana 플레임그래프 해석 · 병목 찾기 · 우회 제안",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "확인 못 함",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "답의 근거는 사내 문서 · 지난 문의 · 티켓 · 디자인 시스템으로 묶고 RAG 로만 답하게 해 지어낸 답을 줄인다",
+      "이미지 주석보다 글 답이 정확해서 지금은 글로만 답한다",
+      "고칠 수 없는 문제는 무시하라고 미리 지시해 제안이 쓸모 있는 것만 남게 한다"
+    ],
+    "money": {
+      "unit": "사업부 다섯(마켓플레이스·핀테크·상점·물류·광고)의 수익",
+      "price": [
+        {
+          "text": "마켓플레이스·핀테크·상점/ERP·물류·광고가 같은 플랫폼 위에서 각자 번다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "The technological evolution at Mercado Libre: from the monolith to the multicloud platform",
+              "url": "https://medium.com/mercadolibre-tech/the-technological-evolution-at-mercado-libre-fb269776a4e8",
+              "publisher": "Tecnología de Mercado Libre",
+              "date": "2024-02-23",
+              "summary": "1999년 모놀리스에서 MeliCloud(2010), Fury(2015), Release Process(2018)까지의 변천을 연도와 함께 적은 글. 마이크로서비스 전환 뒤의 운영 부담도 함께 밝힌다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 관련 원가는 확인 못 함",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 가 수익 구조에서 어디에 있는지는 확인하지 못했다.",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "그날 해결된 접근성 티켓을 모은다 → 핵심 정보로 쪼갠다 → AI 에이전트가 댓글 · 증거 · 연결 PR 을 검토 → 신호등으로 분류 → 팀이 주간 검토",
+      "kind": "플랫폼(사내 접근성 팀)",
+      "steps": [
+        {
+          "name": "수집",
+          "what": "그날 해결된 접근성 티켓을 Jira 에서 모은다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we are using AI in Mercado Libre’s accessibility team",
+              "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+              "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+              "date": "2025-10-08",
+              "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+            }
+          ]
+        },
+        {
+          "name": "AI 검토",
+          "what": "AI 에이전트가 댓글과 해결 증거, 연결된 GitHub PR 을 읽고 해결의 명확성 · 문서화를 평가한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we are using AI in Mercado Libre’s accessibility team",
+              "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+              "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+              "date": "2025-10-08",
+              "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+            }
+          ]
+        },
+        {
+          "name": "분류",
+          "what": "신호등 이모지로 분류한다",
+          "gate": "신호등 색",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we are using AI in Mercado Libre’s accessibility team",
+              "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+              "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+              "date": "2025-10-08",
+              "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+            }
+          ]
+        },
+        {
+          "name": "주간 검토",
+          "what": "팀이 매주 해결 티켓을 검토해 수정이 맞는지 확인하고 배운다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we are using AI in Mercado Libre’s accessibility team",
+              "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+              "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+              "date": "2025-10-08",
+              "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 티켓을 먼저 읽고 분류하며, 접근성 팀이 주간 검토에서 판단한다",
+      "cadence": "매일 수집 · 주간 검토"
+    }
+  },
   "sources": [
     {
       "title": "The technological evolution at Mercado Libre: from the monolith to the multicloud platform",
@@ -1852,6 +2157,103 @@
       "publisher": "Tecnología de Mercado Libre",
       "date": "2025-03-08",
       "summary": "약 6개월간 AWS Batch·Lambda·ECS·Cloud Run·Anthos·Nomad 를 차례로 떨어뜨리고 관리형 쿠버네티스를 고른 과정. 버린 이유를 하나씩 적는다."
+    },
+    {
+      "title": "How we are using AI in Mercado Libre’s accessibility team",
+      "url": "https://medium.com/mercadolibre-tech/how-we-are-using-ai-in-mercado-libres-accessibility-team-e960b83283a9",
+      "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+      "date": "2025-10-08",
+      "summary": "접근성 팀이 지원 채널에서 부르면 메시지와 화면 이미지를 받아 사내 문서 · 교육 자료 · 지난 문의 · 티켓 · 디자인 시스템을 찾아 LLM + RAG 로 답하는 A11Y 어시스턴트를 만들었다. 티켓마다 AI 가 사용자 관점 설명을 붙이고, 매일 해결된 티켓을 Jira · GitHub 와 AI 에이전트가 검토해 신호등으로 분류한다. 사내 개발 생태계 Fury 의 자동화 도구 위에서 돈다. 모델 이름은 없고 화면 설명에 'GPT assistant' 라고만 적혔다."
+    },
+    {
+      "title": "Continuous profiling at Mercado Libre: Turning flamegraphs into fixes",
+      "url": "https://medium.com/mercadolibre-tech/continuous-profiling-at-mercado-libre-turning-flamegraphs-into-fixes-2ee371c32bfd",
+      "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+      "date": "2026-03-11",
+      "summary": "Grafana 대시보드에 AI 어시스턴트를 넣어 플레임그래프를 읽고 병목을 찾아 우회 방법을 제안하게 했다. 고칠 수 없는 문제(대부분의 네트워크 문제 등)는 무시하라고 지시해 두었다. 모델 이름은 없다."
+    },
+    {
+      "title": "Mastering Entropy: How Mercado Libre captures Millions of Users’ Experiences",
+      "url": "https://medium.com/mercadolibre-tech/mastering-entropy-how-mercado-libre-captures-millions-of-users-experiences-78048152f47f",
+      "publisher": "Mercado Libre Tech (Medium, RSS 로 읽음)",
+      "date": "2025-08-14",
+      "summary": "사용자 행동 추적 데이터 분석을 돕는 AI 어시스턴트 3개를 일상 업무에 넣었다고 적는다. 모델 이름은 없다."
+    }
+  ],
+  "signature": {
+    "name": "재고 DB 하나를 셀 셋으로 — 클라이언트를 안 고치는 셀 아키텍처",
+    "what": "라틴아메리카 풀필먼트의 입고 · 출고 · 예약을 떠받치던 단일 MySQL 을 나라 묶음 셋의 셀로 나눴다. 재고가 멈추면 여러 나라의 판매와 배송이 함께 멈추므로, 장애 반경을 줄이는 이 기술이 돈에 가장 가까이 닿아 있다. 라우팅 키가 없는 옛 API 는 브로드캐스트로 받아 클라이언트를 한 줄도 안 고쳤다.",
+    "domain": "셀로 나눠 장애 반경을 줄인다",
+    "proof": [
+      {
+        "text": "단일 MySQL 클러스터의 CPU · I/O 가 늘 최대였고 **한 번의 장애가 여러 나라의 운영을 멈출 수 있었으며 더 큰 인스턴스 사양도 없었다** — 그래서 셀 셋으로 나눴다고 회사가 밝혔다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "From a single point of failure to a cell-based architecture: How we scaled Mercado Envíos' stock system",
+            "url": "https://medium.com/mercadolibre-tech/from-a-single-point-of-failure-to-a-cell-based-architecture-how-we-scaled-mercado-env%C3%ADos-stock-528f581fb71b",
+            "publisher": "Tecnología de Mercado Libre",
+            "date": "2025-12-30",
+            "summary": "라틴아메리카 재고를 떠받치던 단일 MySQL 을 셀 셋으로 나눈 기록. 라우팅 키가 없는 API 를 브로드캐스트로 우회한 이유와 그 부담을 함께 적었다."
+          }
+        ]
+      },
+      {
+        "text": "셀 전환 뒤 응답 시간이 떨어진 그래프를 냈지만 매출 · 주문에 준 효과는 **숫자로 공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "나라 묶음 셋의 셀",
+        "detail": "셀마다 자기 컴퓨트 · DB · 트래픽 — 트래픽 · 사업 중요도 · 장애 내성으로 묶었다",
+        "domain": "셀로 나눠 장애 반경을 줄인다"
+      },
+      {
+        "name": "의도적 모놀리스",
+        "detail": "재고 핵심 도메인은 쪼개지 않는다 — 낮은 지연 · 강한 일관성",
+        "domain": "셀로 나눠 장애 반경을 줄인다"
+      },
+      {
+        "name": "읽기/쓰기 분리 + 관리형 SQL 복제",
+        "detail": "쓰기는 엄격히, 읽기는 복제본 · 캐시로 (100ms 미만 복제)",
+        "domain": "셀로 나눠 장애 반경을 줄인다"
+      },
+      {
+        "name": "브로드캐스트 게이트웨이 + 셀별 ID 범위",
+        "detail": "옛 API 는 모든 셀에 묻고, 새 데이터는 ID 가 곧 라우팅 키",
+        "domain": "이미 있는 것을 고치지 않고 새 구조로 간다"
+      }
+    ],
+    "point": "구조는 바꾸되 **남의 코드는 안 건드린다**. 3만 개 서비스가 이미 돌고 있는 회사의 셀 전환법이다."
+  },
+  "money_chain": [
+    {
+      "domain": "개발자가 인프라를 몰라도 되게 만든다",
+      "problem": "마이크로서비스 뒤 혼돈의 자유 — 팀이 제품 대신 운영 문제에 시간을 쓴다",
+      "solution": "Fury 사내 개발자 플랫폼 · Scopes · Release Process · 관리형 쿠버네티스",
+      "change": "엔지니어 15,000명 이상이 한 플랫폼에서 만들고 배포한다",
+      "revenue": "제품 출시 속도 ↑ · 운영 인력 ↓",
+      "stream": "사업부 다섯이 한 플랫폼 위에서 번다",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "셀로 나눠 장애 반경을 줄인다",
+      "problem": "대륙 하나의 재고가 MySQL 하나에 걸려 한 번의 장애가 여러 나라를 멈춘다",
+      "solution": "나라 묶음 셋의 셀 + 읽기/쓰기 분리",
+      "change": "장애 반경이 셀 하나로 줄고 응답 시간이 내려갔다",
+      "revenue": "판매 · 배송 중단 손실 ↓",
+      "stream": "사업부 다섯이 한 플랫폼 위에서 번다",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "이미 있는 것을 고치지 않고 새 구조로 간다",
+      "problem": "새 구조로 갈 때마다 3만 개 서비스와 공개 API 계약을 고쳐야 한다",
+      "solution": "브로드캐스트 게이트웨이 · 셀별 ID 범위 · 컨테이너 전제 선택",
+      "change": "클라이언트 수정 없이 구조 전환",
+      "revenue": "이행 비용 · 기간 ↓",
+      "stream": "사업부 다섯이 한 플랫폼 위에서 번다",
+      "confidence": "inferred"
     }
   ]
 }

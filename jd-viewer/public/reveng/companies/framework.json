@@ -5,7 +5,7 @@
   "country": "US",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "frame.work",
   "one_liner": "납땜을 거절해서 파는 회사 — 업그레이드를 지키려고 속도와 용량을 얼마나 내주는지까지 적는다",
   "business_model": "모듈로 짜인 랩톱과 데스크톱을 직접 팔고, **마켓플레이스에서 메인보드·확장 카드·메모리·키보드·부품·공구를 따로 판다**(할인 재고 아울렛도 있다).\n\n내거는 말이 사업 모델과 같다 — 소비자 전자제품이 망가져 있고 자기들이 고치러 왔다며, **고치기 쉽고 업그레이드하기 쉬운 제품을 만들어 원하는 만큼 오래 쓰게 한다**고 적는다. 즉 **한 번 팔고 끝나는 대신 부품을 계속 파는 쪽**에 걸었다(재구성).\n\n그런데 그 약속에는 값이 따른다. 요즘 저전력 메모리는 **프로세서 옆에 납땜돼야** 성능이 나오는데, 그것을 거절하면 속도와 용량을 얼마간 내줘야 한다. 이 회사의 기술 글은 그 값을 수치로 적는 자리다.\n\n가격과 지원 세대 수는 홈에 없다.",
@@ -128,7 +128,35 @@
       ],
       "features": [
         "refuse-to-solder"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "교체 가능한 부품(메모리 · SSD · 포트 모듈) 목록과 호환표 만들기",
+          "기기 모델별 호환 부품만 보여 주는 부품 상점 페이지",
+          "부품 교체 가이드(사진 · 단계) 페이지",
+          "주문 시 기기 일련번호로 호환 확인"
+        ],
+        "needs": [
+          "Next.js",
+          "PostgreSQL",
+          "결제 PG SDK",
+          "iFixit 형식 가이드 템플릿"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "삼성전자가 국내에서 자가수리 서비스와 부품 판매를 한다(연합뉴스·그리니엄). 하지만 스마트폰 중심의 수리 지원이고, 포트·메모리를 모듈로 바꿔 끼우게 설계한 국내 노트북은 찾지 못했다.",
+          "examples": [
+            "삼성전자"
+          ]
+        },
+        "decide": [
+          "하드웨어 자체 설계는 작은 팀 범위 밖 — 기존 기기 부품 · 수리 상점부터",
+          "호환표 데이터 출처",
+          "반품 · 보증 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다",
@@ -152,7 +180,33 @@
       ],
       "features": [
         "price-at-cost-in-a-shortage"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "입고 기록(수량 · 단가) 테이블",
+          "가중평균원가 계산 → 판매가 = 원가 × 마진",
+          "기존 주문은 주문 시 가격 고정",
+          "원가가 내리면 최근 N일 주문에 환불 대상 표시",
+          "가격 변경 이력을 공개 페이지에 자동 게시"
+        ],
+        "needs": [
+          "Python 또는 Node",
+          "PostgreSQL",
+          "쇼핑몰 플랫폼 API(예: Shopify)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "메모리값 상승으로 국내 전자·PC 가격이 오른다는 기사(아시아투데이·시사저널e)는 많다. 원가에서 판매가를 정하는 규칙을 공개하거나 원가가 내리면 소급 환불하는 국내 업체는 없었다. 검색에 나온 소급 환불 기사는 Framework 자신의 것이다.",
+          "examples": []
+        },
+        "decide": [
+          "마진 · 흡수 한도",
+          "환불 소급 기간",
+          "사양 조정 배정 순서"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1057,6 +1111,195 @@
       "publisher": "Framework",
       "date": "2026-09-08",
       "summary": "2025년 12월에 시작해 **거의 매달 위에 덧붙여 온** 가격 공지다(마지막 갱신 2026-09-08). 원인은 AI 데이터센터가 메모리를 빨아들이며 생긴 DRAM·NAND 수급 불균형이다. 첫 글에서 **세 원칙**을 건다 — 가격을 바꿀 때마다 이유와 함께 알린다, 이를 핑계로 **더 뽑아내지 않고 원가 상승분만** 올리며 가능하면 흡수한다, 원가가 내려가면 **값도 내린다.** 방식은 **가중평균원가(WAC)** — 싸게 들여온 옛 재고와 비싼 새 재고를 평균해 값을 매기므로, 옛 재고가 남아 있는 동안은 시장보다 싸고 다 팔리면 계단처럼 오른다(DDR5 가 $10/GB → $12~16 → $13~18/GB). 기존 **예약 주문은 주문 때 가격을 지킨다.** 시장에서 더 싸게 구할 수 있으면 **DIY 판에 자기 메모리를 가져오라**고 권하고 구성기에 PCPartPicker 링크를 붙였다. 공급처도 넓혔다 — 완제품 SSD 를 SanDisk·ADATA·Phison 으로 나눠 들이고 새 모듈마다 검증 시험을 돈다. 원가가 몇 배로 뛴 250GB 저장 확장 카드는 **새로 만들지 않고 생산을 멈췄다.** 가장 큰 결정은 **2026-07-22** 에 나온다 — LPCAMM2 공급가가 **예측한 두 자릿수 초중반 %가 아니라 이전 재고의 두 배 넘게** 올라 '운영 능력을 실제 재무 위험에 빠뜨리지 않고는' 흡수할 수 없게 됐다. 모듈 수는 모든 예약을 덮지만 **64·32·16GB 배합이 맞지 않았다.** 그래서 64GB 는 노트북 4차·메인보드 7차 배치까지 주고, 그 뒤의 64GB 주문은 **32GB 로 바꿔 원래 32GB 값**에, 32GB 는 같은 배치까지 주고 그 뒤 DIY·메인보드의 32GB 주문은 **16GB 로 바꿔 원래 16GB 값**에 맞췄다(16GB 완제품 구성이 없어 완제품은 손대지 않았다). 새 예약 가격은 **새 원가보다 낮게** 잡아 신규 고객 충격을 줄였다. **2026-09-08** 에는 반대 방향 — 마이크론 32·64GB LPCAMM2 를 더 싸게 일부 구해 **이미 배송된 주문에는 차액을 자동 환불**, 10차 배치까지의 대기 예약은 **자동으로 값을 내리고**, 사양을 다시 올릴 수 있게 했다(원래 출시 기준보다는 여전히 비싸다). 물량이 한정돼 **먼저 예약한 순서(10차 배치까지)** 로 연다. Core Ultra X9 추가 물량은 **더 비싸게** 들어와 값을 올렸고 11월 배치로 간다. 이익률·흡수한 금액·환불 총액은 밝히지 않는다."
+    },
+    {
+      "title": "Framework Desktop",
+      "url": "https://frame.work/desktop",
+      "publisher": "Framework",
+      "date": "2026-12",
+      "summary": "최대 192GB LPDDR5X 로 300B 급 공개 모델을 4비트 양자화로 한 대에서 돌린다고 내건다. 2026년 9월 기준 추천 모델 표 — Ryzen AI Max 385 32GB 에 Qwen3.8-27B, Max+ 395 64GB 에 Qwen3.5-122B-A10B, 128GB 에 DeepSeek V4 Flash, PRO 495 192GB 에 DeepSeek V4.1 Flash Q2. OpenClaw · Hermes Agent 같은 에이전트를 돌릴 CPU 를 강조한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "원가만큼만 올리는 부품 가격 규칙 (가중평균원가 공개)",
+    "what": "메모리 · SSD 를 따로 파는 회사라 부품값이 가격표에 그대로 드러난다. 들일 때마다 다른 원가를 평균해 상승분만 반영하고, 흡수할 수 없으면 사양을 조정하며, 값이 내리면 이미 판 주문까지 돌려준다는 규칙을 먼저 공개했다. 부품 마켓플레이스 매출과 신뢰에 바로 닿는다.",
+    "domain": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다",
+    "proof": [
+      {
+        "text": "규칙을 공개하고 **원가 상승분만** 가격에 반영한다는 회사 공지",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Navigating the volatile silicon market: updates on memory and storage pricing",
+            "url": "https://frame.work/blog/updates-on-memory-pricing-and-navigating-the-volatile-memory-market",
+            "publisher": "Framework",
+            "date": "2026-09-08",
+            "summary": "메모리 · SSD 가격 공지 — 원가 상승분만 반영하는 가중평균원가 규칙과, 달마다 덧붙인 인상 · 사양 조정 · 환불 기록."
+          }
+        ]
+      },
+      {
+        "text": "싼 물량을 구한 뒤 **이미 배송한 주문까지 환불**했다는 회사 기록",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Navigating the volatile silicon market: updates on memory and storage pricing",
+            "url": "https://frame.work/blog/updates-on-memory-pricing-and-navigating-the-volatile-memory-market",
+            "publisher": "Framework",
+            "date": "2026-09-08",
+            "summary": "메모리 · SSD 가격 공지 — 원가 상승분만 반영하는 가중평균원가 규칙과, 달마다 덧붙인 인상 · 사양 조정 · 환불 기록."
+          }
+        ]
+      },
+      {
+        "text": "이 규칙이 판매량 · 이익률에 준 영향은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "가중평균원가(WAC)로 판매가 계산",
+        "detail": "옛 재고가 남는 동안 시장보다 싸게 판다",
+        "domain": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다"
+      },
+      {
+        "name": "기존 예약은 주문 때 가격 고정",
+        "detail": "흡수 못 할 인상은 앞 배치부터 배정, 뒤 배치는 사양 한 단계 낮춤",
+        "domain": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다"
+      },
+      {
+        "name": "원가가 내리면 판매가를 내리고 이미 판 주문까지 환불",
+        "detail": "한 글에 달마다 덧붙여 기록을 남긴다",
+        "domain": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다"
+      },
+      {
+        "name": "메모리를 교체 가능한 LPCAMM2 로",
+        "detail": "부품을 따로 팔 수 있게 만드는 바탕",
+        "domain": "납땜을 거절하고 그 값을 적는다"
+      }
+    ],
+    "point": "가격 규칙 자체를 **공개 약속**으로 만들었다. 기술보다 운영 규칙이 돈에 가깝다."
+  },
+  "money_chain": [
+    {
+      "domain": "납땜을 거절하고 그 값을 적는다",
+      "problem": "저전력 메모리는 납땜돼야 해서 업그레이드가 막힌다",
+      "solution": "LPCAMM2 모듈 + 압축 인터포저로 교체 가능하게",
+      "change": "메모리를 나중에 바꿔 끼울 수 있음",
+      "revenue": "부품 추가 판매 · 완성품 선택 이유",
+      "stream": "부품 마켓플레이스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "부품값이 뛸 때 가격을 매기는 규칙을 공개한다",
+      "problem": "DRAM · NAND 원가 급등으로 가격 신뢰가 흔들린다",
+      "solution": "가중평균원가 규칙 공개 · 사양 조정 · 인하 시 환불",
+      "change": "예측 가능한 가격 약속 유지",
+      "revenue": "부품 판매 지킴",
+      "stream": "부품 마켓플레이스",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 를 직접 만들지 않고, 남의 공개 모델을 고객이 집에서 돌리게 하는 하드웨어를 판다 — AI 는 제품의 쓰임새일 뿐 자체 모델은 없는 형",
+    "agent": {
+      "type": "회사가 운영하는 AI 에이전트는 없다 — 고객이 로컬에서 에이전트(OpenClaw · Hermes Agent 등)를 돌릴 기계를 판다",
+      "loop": "고객이 공개 가중치 모델을 내려받아 양자화 → 통합 메모리에 올려 로컬 추론 → 로컬 에이전트가 도구 호출",
+      "harness": "고객 몫(회사는 하드웨어와 측정값 · 추천 모델 표만 낸다)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Framework Desktop",
+          "url": "https://frame.work/desktop",
+          "publisher": "Framework",
+          "date": "2026-12",
+          "summary": "최대 192GB LPDDR5X 로 300B 급 공개 모델을 4비트 양자화로 한 대에서 돌린다고 내건다. 2026년 9월 기준 추천 모델 표 — Ryzen AI Max 385 32GB 에 Qwen3.8-27B, Max+ 395 64GB 에 Qwen3.5-122B-A10B, 128GB 에 DeepSeek V4 Flash, PRO 495 192GB 에 DeepSeek V4.1 Flash Q2. OpenClaw · Hermes Agent 같은 에이전트를 돌릴 CPU 를 강조한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Qwen3.8-27B · Qwen3.5-122B-A10B",
+        "role": "32GB · 64GB 구성의 추천 로컬 모델",
+        "origin": "공개 가중치 모델 — 회사는 측정만 한다",
+        "kind": "external",
+        "provider": "Alibaba(Qwen)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Framework Desktop",
+            "url": "https://frame.work/desktop",
+            "publisher": "Framework",
+            "date": "2026-12",
+            "summary": "최대 192GB LPDDR5X 로 300B 급 공개 모델을 4비트 양자화로 한 대에서 돌린다고 내건다. 2026년 9월 기준 추천 모델 표 — Ryzen AI Max 385 32GB 에 Qwen3.8-27B, Max+ 395 64GB 에 Qwen3.5-122B-A10B, 128GB 에 DeepSeek V4 Flash, PRO 495 192GB 에 DeepSeek V4.1 Flash Q2. OpenClaw · Hermes Agent 같은 에이전트를 돌릴 CPU 를 강조한다."
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek V4 Flash · V4.1 Flash",
+        "role": "128GB · 192GB 구성의 추천 로컬 모델",
+        "origin": "공개 가중치 모델",
+        "kind": "external",
+        "provider": "DeepSeek",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Framework Desktop",
+            "url": "https://frame.work/desktop",
+            "publisher": "Framework",
+            "date": "2026-12",
+            "summary": "최대 192GB LPDDR5X 로 300B 급 공개 모델을 4비트 양자화로 한 대에서 돌린다고 내건다. 2026년 9월 기준 추천 모델 표 — Ryzen AI Max 385 32GB 에 Qwen3.8-27B, Max+ 395 64GB 에 Qwen3.5-122B-A10B, 128GB 에 DeepSeek V4 Flash, PRO 495 192GB 에 DeepSeek V4.1 Flash Q2. OpenClaw · Hermes Agent 같은 에이전트를 돌릴 CPU 를 강조한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "메모리 용량별로 돌릴 수 있는 공개 모델과 양자화 수준 · 사용 메모리를 실측해 표로 낸다",
+      "큰 모델은 통합 메모리 용량이 관건이라 메모리를 상위 구성의 차별점으로 둔다"
+    ],
+    "money": {
+      "unit": "완성품 · 부품 직판(AI 는 하드웨어의 쓰임새)",
+      "price": [
+        {
+          "text": "데스크톱 · 랩톱 완성품과 메인보드 · 메모리 등 부품을 직판한다. 이번에 읽은 페이지에서 Framework Desktop 가격은 확인하지 못했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Framework — 무엇을 파나",
+              "url": "https://frame.work/",
+              "publisher": "Framework",
+              "summary": "모듈로 짜여 고치고 바꿔 끼울 수 있는 랩톱과 데스크톱을 판다. 제품은 Framework Laptop 13·13 Pro·12·16 과 4.5리터짜리 Framework Desktop 이고, 마켓플레이스에서 **메인보드·확장 카드·메모리·저장 장치·키보드·부품·공구·소프트웨어**를 따로 판다(할인 재고를 파는 아울렛도 있다). 돈은 완성품 직판과 마켓플레이스 부품 판매에서 나온다. 내거는 말이 분명하다 — 소비자 전자제품이 망가져 있고 자기들이 고치러 왔다고 적으며, **고치기 쉽고 업그레이드하기 쉽고 맞춤하기 쉬운 고성능 제품을 만들어 원하는 만큼 오래 쓰게 한다**고 말한다. 수치로는 Laptop 13 Pro 의 배터리 20시간, 데스크톱 4.5리터, Laptop 13 의 CPU 코어 최대 12개(AMD 라이젠 AI 300 시리즈), Laptop 12 의 12.2인치 컨버터블 화면을 든다. 가격과 지원 세대 수는 이 페이지에 없다."
+            },
+            {
+              "title": "Framework Desktop",
+              "url": "https://frame.work/desktop",
+              "publisher": "Framework",
+              "date": "2026-12",
+              "summary": "최대 192GB LPDDR5X 로 300B 급 공개 모델을 4비트 양자화로 한 대에서 돌린다고 내건다. 2026년 9월 기준 추천 모델 표 — Ryzen AI Max 385 32GB 에 Qwen3.8-27B, Max+ 395 64GB 에 Qwen3.5-122B-A10B, 128GB 에 DeepSeek V4 Flash, PRO 495 192GB 에 DeepSeek V4.1 Flash Q2. OpenClaw · Hermes Agent 같은 에이전트를 돌릴 CPU 를 강조한다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 데이터센터가 DRAM · NAND 를 빨아들여 메모리 원가가 올랐고, 원가 상승분만 가격에 반영한다고 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Navigating the volatile silicon market: updates on memory and storage pricing",
+              "url": "https://frame.work/blog/updates-on-memory-pricing-and-navigating-the-volatile-memory-market",
+              "publisher": "Framework",
+              "date": "2026-09-08",
+              "summary": "2025년 12월에 시작해 **거의 매달 위에 덧붙여 온** 가격 공지다(마지막 갱신 2026-09-08). 원인은 AI 데이터센터가 메모리를 빨아들이며 생긴 DRAM·NAND 수급 불균형이다. 첫 글에서 **세 원칙**을 건다 — 가격을 바꿀 때마다 이유와 함께 알린다, 이를 핑계로 **더 뽑아내지 않고 원가 상승분만** 올리며 가능하면 흡수한다, 원가가 내려가면 **값도 내린다.** 방식은 **가중평균원가(WAC)** — 싸게 들여온 옛 재고와 비싼 새 재고를 평균해 값을 매기므로, 옛 재고가 남아 있는 동안은 시장보다 싸고 다 팔리면 계단처럼 오른다(DDR5 가 $10/GB → $12~16 → $13~18/GB). 기존 **예약 주문은 주문 때 가격을 지킨다.** 시장에서 더 싸게 구할 수 있으면 **DIY 판에 자기 메모리를 가져오라**고 권하고 구성기에 PCPartPicker 링크를 붙였다. 공급처도 넓혔다 — 완제품 SSD 를 SanDisk·ADATA·Phison 으로 나눠 들이고 새 모듈마다 검증 시험을 돈다. 원가가 몇 배로 뛴 250GB 저장 확장 카드는 **새로 만들지 않고 생산을 멈췄다.** 가장 큰 결정은 **2026-07-22** 에 나온다 — LPCAMM2 공급가가 **예측한 두 자릿수 초중반 %가 아니라 이전 재고의 두 배 넘게** 올라 '운영 능력을 실제 재무 위험에 빠뜨리지 않고는' 흡수할 수 없게 됐다. 모듈 수는 모든 예약을 덮지만 **64·32·16GB 배합이 맞지 않았다.** 그래서 64GB 는 노트북 4차·메인보드 7차 배치까지 주고, 그 뒤의 64GB 주문은 **32GB 로 바꿔 원래 32GB 값**에, 32GB 는 같은 배치까지 주고 그 뒤 DIY·메인보드의 32GB 주문은 **16GB 로 바꿔 원래 16GB 값**에 맞췄다(16GB 완제품 구성이 없어 완제품은 손대지 않았다). 새 예약 가격은 **새 원가보다 낮게** 잡아 신규 고객 충격을 줄였다. **2026-09-08** 에는 반대 방향 — 마이크론 32·64GB LPCAMM2 를 더 싸게 일부 구해 **이미 배송된 주문에는 차액을 자동 환불**, 10차 배치까지의 대기 예약은 **자동으로 값을 내리고**, 사양을 다시 올릴 수 있게 했다(원래 출시 기준보다는 여전히 비싸다). 물량이 한정돼 **먼저 예약한 순서(10차 배치까지)** 로 연다. Core Ultra X9 추가 물량은 **더 비싸게** 들어와 값을 올렸고 11월 배치로 간다. 이익률·흡수한 금액·환불 총액은 밝히지 않는다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 추론 원가가 회사에 없다 — 원가는 부품이고, AI 수요가 오히려 메모리 원가를 올려 마진을 누른다.",
+      "calc": [],
+      "build": [
+        "큰 메모리 구성을 로컬 AI 용 상위 모델로 값을 더 받는다 — 회사가 메모리 용량별 추천 모델 표로 실제로 그렇게 판다"
+      ]
+    }
+  }
 }

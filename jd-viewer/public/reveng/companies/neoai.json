@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "neoai.jp",
   "one_liner": "도쿄대 마쓰오 연구실 발 법인용 생성 AI 플랫폼 'neoAI Chat' 의 회사 — 멀티테넌트 · 싱글테넌트 · 고객 환경에 모두 배포하므로 LLM 채팅만 떼고 나머지는 모듈러 모놀리스에 두고, 테넌트 경계는 RLS 에 맡기고, 외부 데이터 동기화는 큐와 DB 만으로 단단하게 만든다",
   "business_model": "주력은 **neoAI Chat** — 기업이 ChatGPT · Gemini · Claude 의 최신 모델을 보안이 확보된 환경에서 업무에 쓰는 **법인용 생성 AI 플랫폼**이다. 금융 · 교통 · 전력 · 부동산 등 중요 인프라 산업 중심으로 250 사 이상이 도입했다. 멀티테넌트 SaaS 로 팔되, 보안 요건이 엄한 고객에게는 **싱글테넌트**, 나아가 **온프레미스(고객 인프라)** 로도 배포한다 — 금융기관용 메뉴가 따로 있다.\n\n또 하나는 **neoAI Enterprise** — 업계별 과제에 맞춘 생성 AI 솔루션을 만든다(은행의 규정 검색 · 결산서 분석 · 품의서 작성, 엔터의 만화 자동 생성, 어패럴의 상품 지시서). 요금은 공개되지 않았다(자료 청구 · 무료 트라이얼).",
@@ -124,7 +124,39 @@
       ],
       "features": [
         "llm-split-modular-monolith"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "FastAPI 앱 하나 안에 모듈별 폴더 · api/ 공개 인터페이스를 둔다",
+          "모듈 사이 내부 import 를 막는 린트(import-linter 등)",
+          "LLM 호출만 같은 Pod 의 사이드카 프로세스로 뗀다(localhost)",
+          "가벼운 API 와 LLM 사이드카의 메모리 · CPU 를 따로 잰다",
+          "같은 이미지로 멀티테넌트 · 단독 배포를 Helm 값만 바꿔 낸다"
+        ],
+        "needs": [
+          "Python",
+          "FastAPI",
+          "Go",
+          "Kubernetes",
+          "Helm",
+          "import-linter"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "토스뱅크가 개발자 블로그로 마이크로서비스 전환기를 공개했지만 반대 방향이다. 모듈러 모놀리스 + LLM 사이드카를 쓰는 국내 회사 사례는 못 찾았다(개인 블로그의 Spring Modulith 글만).",
+          "examples": [
+            "토스뱅크"
+          ]
+        },
+        "decide": [
+          "모듈 경계 — 무엇을 한 모듈로 묶을지",
+          "공유 DB 테이블 JOIN 을 어디까지 허용할지",
+          "사이드카와 본체 사이 프로토콜(HTTP · gRPC)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다",
@@ -148,7 +180,35 @@
       ],
       "features": [
         "rls-tenant-boundary-seam"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "모든 테넌트 테이블에 tenant_id 컬럼 + ENABLE · FORCE ROW LEVEL SECURITY",
+          "USING / WITH CHECK 정책을 current_setting('app.current_tenant') 로",
+          "미들웨어 → ContextVar → 세션 시작 시 SET",
+          "앱 DB 롤에서 BYPASSRLS 제거, 관리용 롤 따로",
+          "다른 테넌트 행이 안 보이는지 확인하는 테스트"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "SQLAlchemy",
+          "Alembic",
+          "FastAPI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'PostgreSQL RLS 멀티테넌트'로 찾았지만 회사 기술블로그 사례는 없고 개인 티스토리 구현 글만 나왔다.",
+          "examples": []
+        },
+        "decide": [
+          "테넌트를 가로지르는 관리 기능의 플래그 설계",
+          "커넥션 풀에서 세션 변수 초기화 방법",
+          "성능 — 정책 조건에 맞는 인덱스"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "외부에서 끌어오는 데이터가 커져도 동기화가 무너지지 않게 한다",
@@ -172,7 +232,36 @@
       ],
       "features": [
         "queue-hardened-data-sync"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "외부 API 를 페이지 단위로 읽어 ID 를 PENDING 으로 DB 에 적는 열거 잡",
+          "ID 묶음을 큐에 넣고 워커가 받는다",
+          "조건부 갱신(PENDING → PROCESSING)으로 한 항목은 한 워커만",
+          "실패를 재시도 · 건너뜀 · 사람 확인으로 나누고 단체 큐",
+          "오래 PROCESSING 인 항목을 되돌리는 스위프"
+        ],
+        "needs": [
+          "Python",
+          "PostgreSQL",
+          "Azure Storage Queue 또는 SQS"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "컬리 기술블로그 '입고 시스템이 외부 인입 데이터를 안전하게 동기화하는 방법'이 외부 데이터 동기화를 아웃박스 · 재시도 토픽으로 무너지지 않게 만든 같은 문제다.",
+          "examples": [
+            "컬리"
+          ]
+        },
+        "decide": [
+          "持ち時間 · 페이지 크기",
+          "실패 분류 기준",
+          "멱등성 키"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "RAG 에 넣을 생성 모델을 현장의 실패 방식으로 고른다",
@@ -196,7 +285,84 @@
       ],
       "features": [
         "jragbench-generator-selection"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/neoai/jragbench-categories.webp",
+          "caption": "**평가 카테고리** — 정보 통합 · 추론 · 논리 조건 · 표 형식 네 가지와 예외인 답변 거부",
+          "source": {
+            "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+            "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+            "publisher": "neoAI",
+            "date": "2025-10-04",
+            "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/neoai/jragbench-integration-example.webp",
+          "caption": "**예: 여러 문서 합치기** — 두 회사의 채용 요강에서 각각 초봉을 찾아 함께 답해야 한다",
+          "source": {
+            "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+            "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+            "publisher": "neoAI",
+            "date": "2025-10-04",
+            "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/neoai/jragbench-eval-flow.webp",
+          "caption": "**평가 흐름** — 질문과 관련 · 비관련 문서를 생성 모델에 주고, 평가 LLM 이 정답과 비교해 2값으로 채점",
+          "source": {
+            "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+            "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+            "publisher": "neoAI",
+            "date": "2025-10-04",
+            "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/neoai/jragbench-model-scores.webp",
+          "caption": "**모델별 점수** — 같은 114 문으로 상용 · 공개 모델을 나란히 비교",
+          "source": {
+            "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+            "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+            "publisher": "neoAI",
+            "date": "2025-10-04",
+            "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자기 업무 문서로 가공 시나리오 문제 30~50 개(정답 · 근거 문서 포함)",
+          "카테고리(합치기 · 추론 · 조건 · 표 · 거부)를 붙인다",
+          "질문 + 관련 · 비관련 문서를 각 모델에 넣어 답을 모은다",
+          "평가 LLM 이 정답과 비교해 맞음 · 틀림 채점",
+          "카테고리별 점수표로 모델 고르기"
+        ],
+        "needs": [
+          "Python",
+          "LLM API 여러 개",
+          "LLM-as-a-Judge 프롬프트",
+          "pandas"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "셀렉트스타 · 신한은행이 금융 특화 LLM 벤치마크 'K-뱅크이밸'을 만들었고, LG CNS 가 금융 산업 특화 LLM 평가 도구를 냈다. 자기 업무 문서로 RAG 생성 모델을 고르는 같은 목적이다.",
+          "examples": [
+            "셀렉트스타",
+            "신한은행",
+            "LG CNS"
+          ]
+        },
+        "decide": [
+          "문제 수와 카테고리 비중",
+          "채점 LLM 의 편향 확인 방법(사람 표본 검수)",
+          "검색기까지 함께 잴지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1861,6 +2027,266 @@
       "publisher": "neoAI",
       "date": "2025-10-04",
       "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+    }
+  ],
+  "ai_build": {
+    "summary": "고객이 ChatGPT · Gemini · Claude 최신 모델을 안전하게 쓰게 하는 플랫폼 — 모델은 빌리고, API 10 종 + 오픈 웨이트 5 종을 직접 평가해 용도별로 고른다.",
+    "agent": {
+      "type": "법인용 생성 AI 플랫폼(neoAI Chat) — RAG · 동적 모델 라우팅",
+      "loop": "질문 → 사내 문서 검색 → 용도에 맞는 모델로 답",
+      "harness": "자체(모듈러 모놀리스 + LLM 채팅 서비스)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "neoAI Chat - 法人向け生成AIプラットフォーム",
+          "url": "https://neoai.jp/neoaichat",
+          "publisher": "neoAI",
+          "summary": "**법인용 생성 AI 플랫폼** — ChatGPT · Gemini · Claude 최신 모델을 쓸 수 있다. 금융 · 교통 · 전력 · 부동산 등 **중요 인프라 산업 중심 250 사 이상** 도입. '보안이 걱정 · 출력 품질이 나빠 업무에 못 씀 · 현장에 정착 안 함'을 푼다고 내건다. 자료 청구 · 무료 트라이얼."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "ChatGPT · Gemini · Claude 최신 모델",
+        "role": "답 생성",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI · Google · Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "neoAI Chat - 法人向け生成AIプラットフォーム",
+            "url": "https://neoai.jp/neoaichat",
+            "publisher": "neoAI",
+            "summary": "**법인용 생성 AI 플랫폼** — ChatGPT · Gemini · Claude 최신 모델을 쓸 수 있다. 금융 · 교통 · 전력 · 부동산 등 **중요 인프라 산업 중심 250 사 이상** 도입. '보안이 걱정 · 출력 품질이 나빠 업무에 못 씀 · 현장에 정착 안 함'을 푼다고 내건다. 자료 청구 · 무료 트라이얼."
+          }
+        ]
+      },
+      {
+        "name": "오픈 웨이트(Qwen3 235B 등)",
+        "role": "평가 후보",
+        "origin": "외부 오픈 모델",
+        "kind": "external",
+        "provider": "Alibaba 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+            "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+            "publisher": "neoAI",
+            "date": "2025-10-04",
+            "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "여러 공급사 모델을 같은 질문 셋으로 채점(GPT-4.1 채점)",
+      "균형형 · 날조형 · 고신뢰형으로 나눠 용도별 배정"
+    ],
+    "money": {
+      "unit": "SaaS · 싱글테넌트 · 온프레미스",
+      "price": [
+        {
+          "text": "neoAI Chat(SaaS · 싱글테넌트 · 온프레미스) — 기업이 법인용 생성 AI 플랫폼을 쓴다. 보안 요건에 따라 멀티테넌트 · 싱글테넌트 · 고객 환경으로 배포한다. 요금은 공개 안 됨(자료 청구 · 무료 트라이얼).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "neoAI Chat - 法人向け生成AIプラットフォーム",
+              "url": "https://neoai.jp/neoaichat",
+              "publisher": "neoAI",
+              "summary": "**법인용 생성 AI 플랫폼** — ChatGPT · Gemini · Claude 최신 모델을 쓸 수 있다. 금융 · 교통 · 전력 · 부동산 등 **중요 인프라 산업 중심 250 사 이상** 도입. '보안이 걱정 · 출력 품질이 나빠 업무에 못 씀 · 현장에 정착 안 함'을 푼다고 내건다. 자료 청구 · 무료 트라이얼."
+            },
+            {
+              "title": "モジュラモノリスで急成長SaaSをスケール - マイクロサービス移行の判断基準",
+              "url": "https://zenn.dev/neoai/articles/2b8ee68d99e545",
+              "publisher": "neoAI",
+              "date": "2026-02-20",
+              "summary": "Python 모놀리스 SaaS 에 채팅(GPT · Claude · Gemini 스트리밍) · 프롬프트 관리 · 데이터 연계 · 기반(테넌트 · 사용자 · 권한)이 한 프로세스. **LLM 용 프롬프트 · 모델 설정이 메모리에 상주**해 가벼운 CRUD 인스턴스도 그 메모리를 들고 뜬다(메모리 비대칭 — 'LLM 시대의 새 판단 축'). 고객 공부회 · 이벤트 때 CPU · **DB 커넥션 스파이크**, 스케일아웃하면 인스턴스마다 풀이 늘고 마이크로서비스면 서비스 수에 비례. 스케일업은 비용 한계. 마이크로서비스를 곧장 안 한 이유: 인프라 비용(3.75~6배라는 자료 · Amazon 이 모놀리스로 돌려 90% 절감), 가장 큰 이유는 **배포 환경의 다양성** — 멀티테넌트 SaaS 에 더해 **싱글테넌트 · 고객 환경 배포** → '마이크로서비스 수 × 배포 환경 수'(5 × 6 = 30 vs 6), 팀 10 명 남짓(서비스당 3~5 명 지침에 못 미침). 그래서 **모듈러 모놀리스**(모듈별 api/ 공개 인터페이스 · 내부 직접 import 금지 · 프레임워크 독립) + 역 콘웨이로 모듈 경계를 먼저. **LLM 채팅만 마이크로서비스**(메모리 편중 · 독립 스케일 · 장애 격리 → 동적 모델 라우팅으로 비용 최적화). Go 새 모듈은 같은 Pod 의 **사이드카**(localhost, 배포 단위는 하나). 인프라는 **Azure Container Apps**(AKS 보다 조직 규모에 맞음). 모듈러 모놀리스를 '최종 형태'로 둘 수도 있다 — 계획이지 예정이 아니다. 과제: 모듈 내 언어 통일 · 경계 재검토 · **DB 공유**(테이블 JOIN 이 나중 분리를 막는다)."
+            },
+            {
+              "title": "書き忘れたらDBが止める: PostgreSQL RLS × SQLAlchemyマルチテナント実装",
+              "url": "https://zenn.dev/neoai/articles/z-20260521-d29db3392b5b50",
+              "publisher": "neoAI",
+              "date": "2026-06-01",
+              "summary": "'한 건이라도 다른 테넌트로 새면 끝'인 SaaS 에서 앱 층 `WHERE tenant_id = ?` 만으론 무섭다 — 쓰기 누락, JOIN 한쪽 누락, 운용 SQL · 배치. **PostgreSQL RLS 를 DB 쪽 최후의 방어선**으로 두고 Python/FastAPI/SQLAlchemy 와 잇는다: ContextVar 의 테넌트를 세션 변수 `app.current_tenant` 로 SET → RLS 가 행을 거른다. **DB 층 = 테넌트 경계, 앱 층 = 업무 규칙** 의 두 단 — RLS 에는 '월경'만 쓰고 역할 · 소속 · 담당 범위 같은 세밀 규칙은 쓰지 않는다(SQL 로는 테스트 · 리뷰가 어렵고 규칙이 자주 바뀌어 마이그레이션마다 정책을 갈 수 없다). `FORCE ROW LEVEL SECURITY` 필수(없으면 테이블 소유자가 통과 — '로컬에선 되는데 본번만 샌다'), 슈퍼유저 · BYPASSRLS 롤은 FORCE 로도 못 막으니 앱 접속 롤은 비슈퍼유저 · NOBYPASSRLS. 조작별 USING/WITH CHECK. 정책 4개를 **Alembic 독자 조작**으로 한 줄에(신설 · 폐기 · 후붙임)."
+            },
+            {
+              "title": "3 行の同期バッチが、壊れるたびに堅牢になっていく話",
+              "url": "https://zenn.dev/neoai/articles/878ed0b400f45d",
+              "publisher": "neoAI",
+              "date": "2026-07-31",
+              "summary": "사용자 허락을 얻어 외부 서비스(캘린더 · 회계 명세 같은) 데이터를 API 로 가져오는 **데이터 연계 동기화**. '전부 가져와 → 가공 → 저장' 3 줄이 데이터가 늘며 정해진 순서로 깨진다 — 메모리 · 실행 시간 · 무거운 항목의 편중 · 깨진 데이터의 길동무 · 이중 처리. 5 단계: ① **페이지 단위**(메모리가 총 건수와 무관) ② **열거와 실행 분리** — ID 를 페이지 단위로 큐에(PENDING), 워커가 병렬 소화(COMPLETED), 페이지 커서는 만료되니 재개점은 상태로 ③ **持ち時間**(워커 상한의 8 할) — 끊기기 전에 남은 일을 큐에 되돌리고 정상 종료 ④ **실패 3 분류** — 영구는 즉시 FAILED, 일과성 · 시간 초과는 **단체 큐**(1 메시지 1 항목, 풀 시간)로, 모르는 예외는 일과성 쪽, 재시도는 **배달 횟수 상한**(dequeue count) ⑤ **멱등** — at-least-once 재배달이 COMPLETED 를 FAILED 로 되돌리는 사고 → `UPDATE … SET PROCESSING WHERE status='PENDING'` 조건부 갱신으로 확보, 오래된 PENDING/PROCESSING 을 FAILED 로 넘기는 **스위프**. Temporal · Durable Functions 대신 **큐(Azure Storage Queue 등)와 DB 만** — 기존 도구로 빠르고 싸게, 운용이 쉽다는 사업 판단."
+            }
+          ]
+        },
+        {
+          "text": "neoAI Enterprise(업계별 솔루션) — 금융 · 엔터 · 어패럴 등 고객 과제에 맞춘 생성 AI 시스템을 만든다 — 금융의 규정 검색 · 사내 조회 같은 RAG 시스템을 여러 업계에 도입하며 겪은 과제를 연구 조직이 벤치마크로 정리했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "私たちの事業 | 株式会社neoAI",
+              "url": "https://neoai.jp/business",
+              "publisher": "neoAI",
+              "summary": "**도쿄대 마쓰오 연구실 발** — 도구 제공에 그치지 않고 업무와 과제에 맞춘 생성 AI 해법을 제안한다. **neoAI Enterprise** — 업계별 과제에 생성 AI 솔루션: 금융(규정 검색 — 의미 검색 + 단어 검색, 결산서 읽기 분석, 사내 조회 대응, 품의서 작성), 엔터(소설 · 매뉴얼에서 만화 · webtoon 자동 생성, 사진에서 아이콘 생성), 어패럴(상품 지시서 자동 생성) 등."
+            },
+            {
+              "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+              "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+              "publisher": "neoAI",
+              "date": "2025-10-04",
+              "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "보안 요건이 높을수록(싱글테넌트 · 온프레미스) 더 받는 구조로 보인다.",
+      "calc": [],
+      "build": [
+        "보안 수준별 배포 형태로 값을 나눈다"
+      ]
+    },
+    "process": {
+      "summary": "API 10 종 + 오픈 웨이트 5 종을 같은 셋으로 채점하고 → 날조 빈도까지 재서 → 모델 성격별로 용도를 배정한다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "후보 채점",
+          "what": "API 10 + 오픈 5 종을 같은 질문 셋으로(GPT-4.1 심판)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+              "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+              "publisher": "neoAI",
+              "date": "2025-10-04",
+              "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+            }
+          ],
+          "gate": "정답 일치"
+        },
+        {
+          "name": "날조 측정",
+          "what": "모델별 날조 건수(Claude Sonnet 4 는 0 건)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+              "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+              "publisher": "neoAI",
+              "date": "2025-10-04",
+              "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+            }
+          ]
+        },
+        {
+          "name": "용도 배정",
+          "what": "균형형 · 추론형 · 고신뢰형",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "J-RAGBench：日本企業でRAGするときの落とし穴とは",
+              "url": "https://zenn.dev/neoai/articles/0998f81c39a583",
+              "publisher": "neoAI",
+              "date": "2025-10-04",
+              "summary": "neoAI Research 가 만든 일본어 **RAG 생성기(Generator) 벤치마크**. RAG 실용화로 **생성 모델 선정**의 필요가 크다 — 현장에선 근거 추출만이 아니라 여러 문서 통합 · 다단계 추론 · 표 해석 · 근거가 없을 때 **답변 거부**까지 요구된다. 기존 벤치(FRAMES · RGB · Ragas 등)는 평가할 수 있는 능력이 한정되고 여러 능력이 동시에 필요한 문제가 모자라다. 그래서 **금융 · 제조업 등 여러 업계에 RAG 시스템을 도입하며 겪은 과제**를 반영해 평가 카테고리 다섯(정보 통합 · 추론 · 논리 조건 해석 · 표 형식 해석 · 답변 거부)과 세부 관점을 정의하고, 주요 카테고리 관점의 **두 개까지 모든 조합**을 망라한 **114 문**을 만들었다(사람 + LLM 합성, 마지막은 사람이 필터). 사전 지식으로 답하지 못하게 **가공의 시나리오**. 채점은 **LLM-as-a-Judge(GPT-4.1, 0/1)**, temperature 0 · 사고 토큰 최장으로 조건 통일. 결과: 총합 정답률 GPT-5 **0.872**, Qwen3 235B Instruct 0.859 — API 모델이 높고 중소형 오픈 웨이트는 낮다. o3 · o4 mini 는 추론형이지만 **지식 날조(할루시네이션)** 경향, **Claude Sonnet 4 는 근거 부족 문제에서 날조 0 건**(고신뢰형, 다른 능력은 낮은 편), GPT-5 는 균형형 → '균형이면 GPT-5, 신뢰 최우선이면 Claude Sonnet 4' 같은 **실운용 모델 선정의 힌트**. 정성 분석: 입도가 섞인 문서 · 셀 결합 표 · 여러 청크로 쪼개진 표에서 틀린다 → 문서 구조화 · 정규화, **표 재구성 같은 전처리**가 중요. NL 연구회 발표 기반, 데이터셋은 Hugging Face 공개."
+            }
+          ]
+        }
+      ],
+      "people": "고객 업종(금융 등)의 보안 요건이 배포 형태를 정한다.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "PostgreSQL RLS 로 테넌트 경계를 DB 가 막게 하기 — 앱은 업무 규칙만",
+    "what": "요청마다 JWT 에서 읽은 테넌트를 ContextVar 에 담고, SQLAlchemy 세션 시작 때 `SET app.current_tenant` 로 넘겨 PostgreSQL RLS(FORCE · 조작별 USING/WITH CHECK)가 다른 테넌트 행을 거른다. 금융 · 전력 같은 중요 인프라 기업에 파는 법인용 생성 AI 는 한 건이라도 새면 계약이 끝나므로, 이 경계가 곧 팔 수 있는 조건이다.",
+    "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다",
+    "proof": [
+      {
+        "text": "금융 · 교통 · 전력 · 부동산 등 중요 인프라 산업 중심 **250 사 이상** 도입",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "neoAI Chat - 法人向け生成AIプラットフォーム",
+            "url": "https://neoai.jp/neoaichat",
+            "publisher": "neoAI",
+            "summary": "**법인용 생성 AI 플랫폼** — ChatGPT · Gemini · Claude 최신 모델을 쓸 수 있다. 금융 · 교통 · 전력 · 부동산 등 **중요 인프라 산업 중심 250 사 이상** 도입. '보안이 걱정 · 출력 품질이 나빠 업무에 못 씀 · 현장에 정착 안 함'을 푼다고 내건다. 자료 청구 · 무료 트라이얼."
+          }
+        ]
+      },
+      {
+        "text": "RLS 도입이 계약 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "인증 미들웨어가 RequestContext 를 ContextVar 에 담는다",
+        "detail": "asyncio Task 사이에서도 '누구로 움직이는지'가 섞이지 않는다",
+        "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다"
+      },
+      {
+        "name": "세션 begin 이벤트에서 int 캐스트 후 SET app.current_tenant",
+        "detail": "SET 은 바인드 파라미터를 못 받아 캐스트가 인젝션을 막는다",
+        "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다"
+      },
+      {
+        "name": "FORCE RLS + 조작별 USING/WITH CHECK 정책을 Alembic 마이그레이션 한 줄로",
+        "detail": "새 테이블도 정책을 빠뜨리지 않는다",
+        "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다"
+      },
+      {
+        "name": "RLS 에는 '월경 금지'만, 역할 · 상태 전이는 코드에",
+        "detail": "정책 조건이 폭발하지 않게 선을 지킨다",
+        "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다"
+      }
+    ],
+    "point": "`WHERE tenant_id = ?` 는 언젠가 빠진다. **빠뜨렸을 때 DB 가 거부하는 구조**로 바꾸면 사고가 조용히 새지 않고 반드시 드러난다."
+  },
+  "money_chain": [
+    {
+      "domain": "가벼운 요청과 무거운 LLM 을 한 프로세스에 두지 않되, 배포 벌 수는 늘리지 않는다",
+      "problem": "가벼운 API 인스턴스도 LLM 프롬프트 메모리를 들고 뜨고, 공부회 때 CPU · DB 커넥션이 튄다",
+      "solution": "무거운 LLM 만 Go 사이드카로 떼고 나머지는 모듈러 모놀리스로 경계만 긋는다",
+      "change": "배포 단위를 하나로 유지해 멀티 · 싱글테넌트 · 온프레미스 세 배포가 곱해지지 않는다",
+      "revenue": "싱글테넌트 · 온프레미스 판매를 운영비 폭증 없이 받는다",
+      "stream": "neoAI Chat(SaaS · 싱글테넌트 · 온프레미스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "테넌트 경계는 DB 가 지키고, 업무 규칙은 코드가 지킨다",
+      "problem": "앱 층 WHERE tenant_id 는 JOIN · 운용 SQL · 배치에서 언젠가 빠진다",
+      "solution": "PostgreSQL RLS + ContextVar → 세션 변수",
+      "change": "빠뜨리면 DB 가 거부해 누출이 조용히 일어나지 않는다",
+      "revenue": "보안 요건이 엄한 중요 인프라 기업에 판다",
+      "stream": "neoAI Chat(SaaS · 싱글테넌트 · 온프레미스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "외부에서 끌어오는 데이터가 커져도 동기화가 무너지지 않게 한다",
+      "problem": "외부 데이터가 늘자 동기화가 메모리 · 실행 시간 · 깨진 데이터 · 이중 처리로 무너진다",
+      "solution": "큐와 DB 만으로 페이지 단위 열거 · 持ち時間 · 실패 분류 · 조건부 claim",
+      "change": "강제 종료가 장애가 아니라 전제가 되고, 재배달이 완료를 되돌리지 않는다",
+      "revenue": "데이터 연계가 안정돼 사내 데이터로 답하는 쓰임이 늘어난다",
+      "stream": "neoAI Chat(SaaS · 싱글테넌트 · 온프레미스)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "RAG 에 넣을 생성 모델을 현장의 실패 방식으로 고른다",
+      "problem": "현장 RAG 는 여러 문서 합치기 · 표 · 단위 · 근거 없을 때 거부에서 무너지는데 기존 벤치마크가 못 잰다",
+      "solution": "J-RAGBench 5 카테고리 114 문 + LLM-as-a-Judge 로 생성 모델 비교",
+      "change": "고객 과제에 맞는 생성 모델을 근거 있게 고른다",
+      "revenue": "업계별 솔루션 수주 · 품질 설득",
+      "stream": "neoAI Enterprise(업계별 솔루션)",
+      "confidence": "inferred"
     }
   ]
 }

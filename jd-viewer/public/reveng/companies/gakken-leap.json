@@ -6,7 +6,7 @@
   "category": "기타",
   "status": "in_progress",
   "hold_reason": "수익원 둘을 두 번 찾아 두 번 다 확인하지 못했다(2026-09-27). ① '그룹 · 그룹 밖 IT 사업 개발 · 운용 지원' 은 Strangler Fig 글에 inferred 로만 이어져 있다 — 그 글의 프로덕트가 그룹사 서비스라는 1차 자료를 찾지 못했다 ② '벤처 투자 · 육성' 은 도메인이 없다. 검색 1: Zenn Publication RSS 20편 + 공개 글 목록 2쪽 — 그룹사 서비스명(마나미루 · kimini · hugmo 등) · 투자를 다루는 글 없음, 대부분 ShikakuPass · 인프라 · 도구 글. 검색 2: Zenn 검색 'Gakken LEAP FreeMarker'·'Gakken LEAP Vue'·'学研 DX 開発'·'Gakken LEAP 投資' — 이 회사 글 0 건. 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 그룹사 서비스를 이름으로 다루는 개발 글이나 투자 사업 자료가 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "gakken-leap.co.jp",
   "one_liner": "학연 그룹의 에드테크 · DX 회사 — 온라인 자격 강좌 ShikakuPass 의 학습 행동 로그를 Kinesis 와 BigQuery 로 모아 B2B 관리자 화면으로 되돌리고, 여러 세대의 프런트 기술이 겹친 화면은 일괄 대신 Strangler Fig 로 React 에 옮긴다",
   "business_model": "자사 서비스는 **ShikakuPass** — 보육사 · 개호복지사 · FP · 宅建 · IT 자격 등을 '1 회 5 분, 스마트폰으로' 배우는 온라인 자격 강좌다. 개인(B2C)은 무료 체험 뒤 강좌를 사고, **법인(B2B)** 은 조직의 학습자를 관리하는 화면과 함께 쓴다.\n\n동시에 Gakken LEAP 은 **학연 그룹 각사와 그룹 밖 기업의 IT 사업 · 서비스를 기획 · 개발 · 도입 지원 · 운용**하는 회사이기도 하다 — 서비스 페이지에 그룹 각사가 운영하는 학습 서비스들이 함께 실려 있다. 벤처 투자 · 육성도 한다. 요금 · 매출은 공개 자료에서 찾지 못했다.",
@@ -125,7 +125,85 @@
       ],
       "features": [
         "learning-log-loop"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/gakken-leap/log-collect-pipeline.png",
+          "caption": "**행동 로그 수집** — 서비스 계정에서 Kinesis · Firehose 로 로그 계정의 Raw S3 에 보내고 Lambda 가 검증해 Clean S3 로",
+          "source": {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        },
+        {
+          "src": "/reveng/img/gakken-leap/log-lms-feedback.png",
+          "caption": "**LMS 로 되돌리기** — 이벤트 속성으로 경로를 나누고 S3 이벤트 + 크로스 계정 SQS 로 학습 이력에 반영",
+          "source": {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        },
+        {
+          "src": "/reveng/img/gakken-leap/bigquery-dataform.png",
+          "caption": "**분석 기반** — Dataform 이 SQL 변환을, Terraform 이 BigQuery 리소스를 맡고 GitHub 과 동기화",
+          "source": {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        },
+        {
+          "src": "/reveng/img/gakken-leap/b2b-progress-export.webp",
+          "caption": "**법인 진척 되돌리기** — BigQuery 집계를 날마다 GCS → S3 → LMS 로 넘겨 관리자 화면에 싣는다",
+          "source": {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "학습 이벤트(시청 · 열람 · 풀이) 스키마 정하기",
+          "앱에서 이벤트를 큐(Kinesis · Pub/Sub)로 보내 S3/GCS 에 적재",
+          "검증 함수로 잘못된 이벤트 걸러 Clean 저장소로",
+          "BigQuery 로 적재해 조직별 진척 집계 SQL",
+          "집계 결과를 날마다 앱 DB 로 넣어 관리자 화면에 표시"
+        ],
+        "needs": [
+          "AWS Kinesis 또는 GCP Pub/Sub",
+          "Lambda/Cloud Functions",
+          "BigQuery",
+          "Dataform 또는 dbt",
+          "Redash/Metabase"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "프리윌린이 풀리캠퍼스 LXP로 학습 데이터를 수업에 되돌리고(헬로티), 위키드스톰 LearnHubble AI와 인튜브 AI 교육데이터 플랫폼도 학습자 데이터를 다룬다.",
+          "examples": [
+            "프리윌린",
+            "위키드스톰",
+            "인튜브"
+          ]
+        },
+        "decide": [
+          "이벤트 스키마 · 버전 관리",
+          "진척 정의(완료율 기준)",
+          "감사 로그 보관 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "여러 세대의 프런트 기술이 겹친 화면을 사업을 멈추지 않고 React 로 옮긴다",
@@ -149,7 +227,35 @@
       ],
       "features": [
         "strangler-fig-react-savings"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "기존 서버 렌더 페이지에 Vite 빌드 React 번들 하나 붙이기",
+          "폼 하나를 React 컴포넌트로 교체(실시간 검증)",
+          "jQuery 전역 유틸을 순수 TS 함수 · Hooks 로",
+          "페이지 단위로 교체하고 옛 코드 지우기"
+        ],
+        "needs": [
+          "React",
+          "Vite",
+          "TypeScript",
+          "기존 서버 템플릿(Java · FreeMarker)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "숨고가 Vue+express에서 Next.js로 옮긴 기록(요즘IT)은 있다. jQuery 서버 렌더 화면을 사업을 멈추지 않고 React로 바꾼 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "숨고"
+          ]
+        },
+        "decide": [
+          "옮길 순서(자주 고치는 화면부터)",
+          "옛 · 새 상태 공유 방법",
+          "다 옮긴 뒤 Vue 제거 시점"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -914,6 +1020,333 @@
       "publisher": "Gakken LEAP",
       "date": "2026-06-11",
       "summary": "PM 으로 전향 중인 프런트엔드 엔지니어가 쓴 결정의 무대 뒤. 프로덕트(이름은 밝히지 않음)는 **FreeMarker**(빈 셸 HTML) · **Vue 2**(API JSON 으로 화면을 그리는 실질 엔진) · **jQuery**(전역 $ 유틸)가 겹친 구조 — 화면 하나를 고치려면 여러 스택과 전역 의존을 풀어야 해 인지 부하가 컸다. 비교: 안 A **Next.js 로 완전 SPA 화(일괄)** vs 안 B **Strangler Fig 로 단계적 리팩터링** → **B**: ① 효과 큰 컴포넌트부터 React 화해 첫날부터 개선(검증 등)을 낸다 ② 빅뱅의 '옛 사양 재발견'에 의한 공수 팽창을 피하고 문제 시 영향이 작고 빠르게 롤백 ③ 기존 **Java 기반**을 살려 인프라 · 대규모 데이터 이행 공수를 줄이고 프런트 개선에 집중. A 는 이상형이지만 새 시스템 완성까지 개선이 멈추고 신구 이중 개발로 자원이 흩어진다. Next.js 이행을 위한 **'저금'** — jQuery 전역 의존을 순수 TS/Hooks 로, FreeMarker · Vue 문맥에서 떨어진 **포터블한 React 컴포넌트**. 기존 Java 기반 위에서 **Vite** 로 React 를 돌려 Java 엔지니어도 기여 · 자동 테스트 · 리드타임 단축(실시간 검증). 목표는 '특정인만 만지는 코드' 졸업."
+    },
+    {
+      "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+      "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+      "publisher": "Gakken LEAP (Zenn)",
+      "date": "2026-08-10",
+      "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+    },
+    {
+      "title": "ShikakuPassの運用保守作業でClaude Codeを活用した話",
+      "url": "https://zenn.dev/gakken_leap/articles/380ccf256f66f9",
+      "publisher": "Gakken LEAP (Zenn)",
+      "date": "2026-11-02",
+      "summary": "Rails 버전업·ElastiCache 폐지·Aurora 메이저 버전업 같은 운영 보수 작업에서 Claude Code 에 릴리스 노트 조사와 영향 범위 정리를 맡기고 사람은 결과를 검토해 판단했다. 범용 절차는 SKILL.md 로 저장소에 남겼다."
+    },
+    {
+      "title": "Google CloudのText-To-Speech AIで予期しないInvalidArgumentErrorが発生した時の対処法",
+      "url": "https://zenn.dev/gakken_leap/articles/115b9feaddb180",
+      "publisher": "Gakken LEAP (Zenn)",
+      "date": "2026-07-27",
+      "summary": "ShikakuPass 학습 콘텐츠의 내레이션을 만들려고 사내 CMS 에 음성 생성 기능을 넣었다. Google Cloud Text-to-Speech 의 Chirp3-HD 모델을 쓰고, 한 문장이 길면 생성이 실패해 구점으로 문장을 짧게 끊어 해결했다."
+    }
+  ],
+  "signature": {
+    "name": "5 분 학습의 기록을 법인 관리자의 진척 화면으로 (행동 로그 → LMS · BigQuery)",
+    "what": "학습자가 보고 · 읽고 · 푼 기록을 공통 로그 기반으로 모아 학습 이력으로 되돌리고, BigQuery 에서 집계한 조직별 진척을 날마다 법인 관리자 화면에 넣는다. 법인(B2B) 판매가 관리 화면과 함께 팔리므로 돈에 가장 가깝다.",
+    "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다",
+    "proof": [
+      {
+        "text": "법인 고객의 관리자에게 **조직 학습자별 진척 일람**을 준다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        ]
+      },
+      {
+        "text": "B2C 상품별 매출 · 기능 이용 현황을 대시보드로 본다는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ShikakuPassのログ基盤・データ分析基盤の紹介",
+            "url": "https://zenn.dev/gakken_leap/articles/010b927ba62ce7",
+            "publisher": "Gakken LEAP",
+            "date": "2026-07-06",
+            "summary": "ShikakuPass 로그 · 분석 기반 — Kinesis · Firehose · Lambda 로 행동 로그를 모아 LMS 로 되돌리고 BigQuery 로 분석, 법인 관리자에게 학습 진척을 준다."
+          }
+        ]
+      },
+      {
+        "text": "진척 화면이 법인 계약 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "서비스 계정 → 로그 계정으로 Kinesis · Firehose",
+        "detail": "계정을 나눈 채 Raw 로그를 S3 에 모은다",
+        "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다"
+      },
+      {
+        "name": "Lambda 로 검증 · 경로 분배 → Clean S3",
+        "detail": "S3 이벤트 + 크로스 계정 SQS 로 LMS 에 집계 · 환류",
+        "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다"
+      },
+      {
+        "name": "BigQuery + Dataform · Fivetran · Redash",
+        "detail": "로그 · RDB · GA4 를 한곳에서 분석",
+        "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다"
+      },
+      {
+        "name": "B2B 진척을 일차 GCS → S3 → LMS",
+        "detail": "분석 결과를 다시 제품 화면으로",
+        "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다"
+      }
+    ],
+    "point": "로그를 분석에만 쓰지 않고 **제품 화면으로 되돌렸다**. 같은 기록이 학습 이력 · 관리자 화면 · 경영 지표가 된다."
+  },
+  "ai_build": {
+    "summary": "학습 콘텐츠 내레이션은 Google Cloud 의 Chirp3-HD 음성 모델을, 오류 분류와 운영 보수는 Claude(Sonnet · Claude Code)를 빌려 쓴다 — 직접 만든 모델은 공개된 것이 없다.",
+    "agent": {
+      "type": "사내 운영 보조 에이전트(Sentry 오류 1차 분류 · 운영 보수 조사)",
+      "loop": "bash 가 sentry-cli 로 미해결 이슈를 뽑음 → Markdown 색인과 grep 으로 이미 본 것인지 표시 → 판단과 문장화만 claude(Sonnet)에 넘김 → 매일 아침 1차 판정 보고서",
+      "harness": "자체 스크립트 + Claude Code 의 skill(SKILL.md) · 가벼운 Markdown 위키 색인",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+          "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+          "publisher": "Gakken LEAP (Zenn)",
+          "date": "2026-08-10",
+          "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+        },
+        {
+          "title": "ShikakuPassの運用保守作業でClaude Codeを活用した話",
+          "url": "https://zenn.dev/gakken_leap/articles/380ccf256f66f9",
+          "publisher": "Gakken LEAP (Zenn)",
+          "date": "2026-11-02",
+          "summary": "Rails 버전업·ElastiCache 폐지·Aurora 메이저 버전업 같은 운영 보수 작업에서 Claude Code 에 릴리스 노트 조사와 영향 범위 정리를 맡기고 사람은 결과를 검토해 판단했다. 범용 절차는 SKILL.md 로 저장소에 남겼다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Chirp3-HD",
+        "role": "ShikakuPass 학습 콘텐츠 내레이션 음성 생성(사내 CMS)",
+        "origin": "외부 음성 생성 모델(Google Cloud Text-to-Speech)",
+        "kind": "external",
+        "provider": "Google Cloud",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Google CloudのText-To-Speech AIで予期しないInvalidArgumentErrorが発生した時の対処法",
+            "url": "https://zenn.dev/gakken_leap/articles/115b9feaddb180",
+            "publisher": "Gakken LEAP (Zenn)",
+            "date": "2026-07-27",
+            "summary": "ShikakuPass 학습 콘텐츠의 내레이션을 만들려고 사내 CMS 에 음성 생성 기능을 넣었다. Google Cloud Text-to-Speech 의 Chirp3-HD 모델을 쓰고, 한 문장이 길면 생성이 실패해 구점으로 문장을 짧게 끊어 해결했다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Sonnet",
+        "role": "Sentry 미해결 이슈 분류 · 아침 보고서 작성",
+        "origin": "외부 모델(claude --model sonnet 로 호출)",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+            "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+            "publisher": "Gakken LEAP (Zenn)",
+            "date": "2026-08-10",
+            "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "운영 보수 작업의 릴리스 노트 조사 · 영향 범위 정리 · 평소 개발",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ShikakuPassの運用保守作業でClaude Codeを活用した話",
+            "url": "https://zenn.dev/gakken_leap/articles/380ccf256f66f9",
+            "publisher": "Gakken LEAP (Zenn)",
+            "date": "2026-11-02",
+            "summary": "Rails 버전업·ElastiCache 폐지·Aurora 메이저 버전업 같은 운영 보수 작업에서 Claude Code 에 릴리스 노트 조사와 영향 범위 정리를 맡기고 사람은 결과를 검토해 판단했다. 범용 절차는 SKILL.md 로 저장소에 남겼다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "조회와 대조는 bash 와 grep 으로 하고, 판단과 문장만 싼 모델에 넘겨 하루 여러 번 돌려도 싸게 만든다",
+      "이미 본 오류는 Markdown 색인으로 캐시해 같은 조사를 반복하지 않는다",
+      "사람은 AI 의 조사 결과를 검토하고 판단에 집중하며, 반복 절차는 skill 로 저장소에 남긴다"
+    ],
+    "process": {
+      "summary": "도구로 데이터 수집 → 색인과 대조 → AI 가 1차 판단 · 정리 → 사람이 검토해 결정 → 절차를 skill · 색인으로 남김",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "수집",
+          "what": "sentry-cli 로 미해결 이슈를 빈도순으로 뽑는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+              "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-08-10",
+              "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+            }
+          ]
+        },
+        {
+          "name": "대조",
+          "what": "로컬 Markdown 색인과 grep 으로 이미 아는 오류인지 표시한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+              "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-08-10",
+              "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+            }
+          ]
+        },
+        {
+          "name": "AI 1차 판단",
+          "what": "판단과 문장화만 Claude Sonnet 에 넘겨 아침 보고서를 만든다. 수정 PR 까지는 맡기지 않는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+              "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-08-10",
+              "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+            }
+          ]
+        },
+        {
+          "name": "사람 검토",
+          "what": "Claude Code 가 정리한 변경점과 영향을 사람이 보고 판단한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ShikakuPassの運用保守作業でClaude Codeを活用した話",
+              "url": "https://zenn.dev/gakken_leap/articles/380ccf256f66f9",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-11-02",
+              "summary": "Rails 버전업·ElastiCache 폐지·Aurora 메이저 버전업 같은 운영 보수 작업에서 Claude Code 에 릴리스 노트 조사와 영향 범위 정리를 맡기고 사람은 결과를 검토해 판단했다. 범용 절차는 SKILL.md 로 저장소에 남겼다."
+            }
+          ],
+          "gate": "사람의 판단"
+        },
+        {
+          "name": "절차 남기기",
+          "what": "범용 절차를 SKILL.md 로 저장소에 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ShikakuPassの運用保守作業でClaude Codeを活用した話",
+              "url": "https://zenn.dev/gakken_leap/articles/380ccf256f66f9",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-11-02",
+              "summary": "Rails 버전업·ElastiCache 폐지·Aurora 메이저 버전업 같은 운영 보수 작업에서 Claude Code 에 릴리스 노트 조사와 영향 범위 정리를 맡기고 사람은 결과를 검토해 판단했다. 범용 절차는 SKILL.md 로 저장소에 남겼다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 조사와 분류를 먼저 하고 엔지니어는 결과를 검토해 결정한다",
+      "cadence": "오류 분류는 매일 아침"
+    },
+    "money": {
+      "unit": "AI 기능을 따로 받지 않는다 — ShikakuPass 강좌 판매(개인 · 법인)",
+      "price": [
+        {
+          "text": "ShikakuPass 온라인 자격 강좌 — 무료 체험 뒤 구입, 법인은 학습 관리 화면과 함께. 가격은 공개 페이지에서 확인하지 못했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ShikakuPass｜オンライン資格講座",
+              "url": "https://shikakupass.com/",
+              "publisher": "Gakken LEAP",
+              "summary": "온라인 자격 강좌 — 보육사 · 개호복지사 · 등록판매자 · FP · 宅建 · 社労士 · 기본정보 · IT 패스포트 · AWS · 프로그래밍 · 英検 등. 짧은 동영상으로 요점을 좁혀 가르친다. **무료 체험**(무료 등록으로 자동 과금은 없다), 강좌 선택 후 구입. **법인용 서비스**(biz.shikakupass.com)가 따로 있다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Google Cloud Text-to-Speech 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Google CloudのText-To-Speech AIで予期しないInvalidArgumentErrorが発生した時の対処法",
+              "url": "https://zenn.dev/gakken_leap/articles/115b9feaddb180",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-07-27",
+              "summary": "ShikakuPass 학습 콘텐츠의 내레이션을 만들려고 사내 CMS 에 음성 생성 기능을 넣었다. Google Cloud Text-to-Speech 의 Chirp3-HD 모델을 쓰고, 한 문장이 길면 생성이 실패해 구점으로 문장을 짧게 끊어 해결했다."
+            }
+          ]
+        },
+        {
+          "text": "Claude API · Claude Code 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+              "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-08-10",
+              "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 콘텐츠 제작비(내레이션)와 운영 인건비를 줄이는 쪽에 쓰여 비용 절감으로 남는다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "오류 분류에 매일 아침 세 명이 합쳐 약 1.5시간을 쓰던 것을 거의 사람 손 없이 돌리게 됐다 — 영업일 20일이면 한 달 약 30시간(이 사이트의 계산)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Sentryの月間エラーを87%削減した話：sentry-cliの低コストAIトリアージ",
+              "url": "https://zenn.dev/gakken_leap/articles/f09457e3c5fc9a",
+              "publisher": "Gakken LEAP (Zenn)",
+              "date": "2026-08-10",
+              "summary": "매일 아침 세 명이 30분씩 하던 Sentry 오류 분류를 AI 에 먼저 맡겼다. bash 로 sentry-cli 에서 미해결 이슈를 뽑고 Markdown 색인과 grep 으로 대조한 뒤 판단과 문장화만 claude --model sonnet 에 넘겨 아침 1차 판정 보고서를 만든다. 유료 Seer 는 쓰지 않았고 수정 PR 까지는 가지 않는다. 한 달 남짓에 월 600건 넘던 오류가 80건 안팎으로(약 87%) 줄었다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "AI 는 원가 절감 도구로 두고 강좌 값에 따로 얹지 않는다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "학습자의 행동 로그를 모아 분석하고 다시 서비스로 되돌린다",
+      "problem": "학습 기록이 흩어져 학습 이력 · 법인 진척 · 매출 분석을 못 한다",
+      "solution": "Kinesis · Lambda 로그 기반 → LMS 환류 + BigQuery 분석",
+      "change": "법인 관리자 진척 화면 · 상품별 매출 대시보드",
+      "revenue": "법인 판매 · 강좌 판매 지원",
+      "stream": "ShikakuPass(B2C · 법인)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "여러 세대의 프런트 기술이 겹친 화면을 사업을 멈추지 않고 React 로 옮긴다",
+      "problem": "세 세대 프런트 기술이 겹쳐 화면 하나 고치기도 어렵다",
+      "solution": "Strangler Fig — 컴포넌트 하나씩 React 로",
+      "change": "첫날부터 개선(실시간 검증 등) 출시",
+      "revenue": "제품 개선 속도 → 강좌 판매 지킴",
+      "stream": "ShikakuPass(B2C · 법인)",
+      "confidence": "inferred"
     }
   ]
 }

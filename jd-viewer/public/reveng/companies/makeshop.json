@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "makeshop.jp",
   "one_liner": "월정액 · 판매 수수료 0 엔의 EC 사이트 구축 SaaS makeshop — 오래된 결제를 새 결제 화면(SmartCheckout)으로 옮기며 신 · 구 DB 를 실데이터로 대조하고, 관리 화면을 Vue · Go 로 다시 짓고, 무거운 CSV 출력을 AWS Batch 로 뺀다",
   "business_model": "GMOメイクショップ 은 GMO 인터넷 그룹의 **EC 사이트 구축 SaaS 'makeshop'** 을 운영한다. 숍(판매자)이 월정액을 내고 자기 온라인 쇼핑몰을 만든다 — BtoC · BtoB(거래처별 상품 · 가격) · BtoE(사내 판매), 600 개 이상 기능, 식품(4 온도대 · 기프트) · 의류 · 화장품(정기 구매) 같은 업종별 기능. **판매 수수료는 0 엔**이고, 요금은 **월정액**(프리미엄 13,750 엔 · 엔터프라이즈 55,000 엔, 세금 포함)과 **makeshop 결제의 카드 수수료**(3.19%~ · 3.14%~)다. 그 위에 앱 스토어(makeshop apps) · 발송 대행 · 제작 · 운영 대행 · 컨설팅, 그리고 주문 · 회원 · 상품 데이터를 AI 에이전트가 다루게 하는 **MCP 연결**을 얹었다. '유통액 No.1' 을 내건다.\n\n기술 블로그가 보여 주는 것은 **오래된 EC 를 '차세대 EC' 로 옮기는 일**이다. 쌓인 개발로 기능 추가가 느려져 관리 화면을 Vue · Go · GraphQL 로 다시 짓고(주문 상세는 처음부터 재구현), 구매자가 지나는 **결제 화면을 SmartCheckout 으로 새로 만들면서** 결제 방식 × 주문 종별마다 신 · 구 시스템이 DB 에 쓰는 내용을 **실데이터로 대조**하고, 온라인으로 돌던 무거운 CSV 출력을 **AWS Batch** 로 뺐다.",
@@ -104,7 +104,98 @@
       ],
       "features": [
         "payment-db-parity-audit"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/makeshop/sc-press2.webp",
+          "caption": "**한 화면 결제** — 주문자 · 배송지 · 배송 방법 · 결제를 한 장에 모았다. 휴대폰과 PC 가 같은 구성",
+          "source": {
+            "title": "1クリックで注文完了!新決済画面「Smart Checkout」のフェーズ1をリリースしました",
+            "url": "https://www.magazine.makeshop.jp/smartcheckout-0418/",
+            "publisher": "makeshopマガジン",
+            "date": "2024-04-18",
+            "summary": "Smart Checkout 1차 출시 — 회원은 지난 주문값으로 미리 채워 한 번에 주문, 고칠 항목만 창으로 연다."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/sc-03.webp",
+          "caption": "**지난 주문값 유지 · 칸별 오류** — 배송 방법과 결제 수단은 지난번 값으로 미리 골라 둔다",
+          "source": {
+            "title": "1クリックで注文完了!新決済画面「Smart Checkout」のフェーズ1をリリースしました",
+            "url": "https://www.magazine.makeshop.jp/smartcheckout-0418/",
+            "publisher": "makeshopマガジン",
+            "date": "2024-04-18",
+            "summary": "Smart Checkout 1차 출시 — 회원은 지난 주문값으로 미리 채워 한 번에 주문, 고칠 항목만 창으로 연다."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/sc-04.webp",
+          "caption": "**고칠 때만 창을 연다** — 배송지는 주소록에서 고르고 필요하면 그 자리에서 수정",
+          "source": {
+            "title": "1クリックで注文完了!新決済画面「Smart Checkout」のフェーズ1をリリースしました",
+            "url": "https://www.magazine.makeshop.jp/smartcheckout-0418/",
+            "publisher": "makeshopマガジン",
+            "date": "2024-04-18",
+            "summary": "Smart Checkout 1차 출시 — 회원은 지난 주문값으로 미리 채워 한 번에 주문, 고칠 항목만 창으로 연다."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/sc-02.webp",
+          "caption": "**배송 방법 창** — 평소엔 확인만, 바꿀 때만 연다",
+          "source": {
+            "title": "1クリックで注文完了!新決済画面「Smart Checkout」のフェーズ1をリリースしました",
+            "url": "https://www.magazine.makeshop.jp/smartcheckout-0418/",
+            "publisher": "makeshopマガジン",
+            "date": "2024-04-18",
+            "summary": "Smart Checkout 1차 출시 — 회원은 지난 주문값으로 미리 채워 한 번에 주문, 고칠 항목만 창으로 연다."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/openapi-1.webp",
+          "caption": "**Swagger UI** — 다른 팀은 GitHub Pages 의 이 문서만 보고 붙는다",
+          "source": {
+            "title": "makeshopの新決済画面 SmartCheckoutでのOpenAPI(3.0)活用事例",
+            "url": "https://tech.makeshop.co.jp/entry/2024/05/31/180019",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-05-31",
+            "summary": "결제 화면 BFF 를 OpenAPI 3.0 스키마에서 생성하고 Swagger UI 를 GitHub Pages 에 공유."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PG 한 곳(테스트 키)으로 카드 결제만 되는 한 화면 주문 페이지",
+          "로그인 회원의 지난 배송지 · 결제 수단을 불러와 미리 채우기",
+          "항목별 '변경' 창 — 배송지 주소록, 결제 수단",
+          "OpenAPI 명세 → oapi-codegen 으로 서버 생성, 칸별 오류 응답",
+          "옛 주문서와 함께 돌리며 Claude Code 스킬 + 읽기 전용 MCP 로 DB 기록 대조"
+        ],
+        "needs": [
+          "Go",
+          "Echo",
+          "OpenAPI 3.0",
+          "oapi-codegen",
+          "PG SDK (토스페이먼츠 등)",
+          "PostgreSQL",
+          "Claude Code",
+          "MCP"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "한 화면 주문서는 카페24 '원터치 주문서' 등으로 이미 있다. 결제를 옮길 때 AI 로 옛 · 새 DB 기록을 대조하는 절차는 찾지 못했다 — 만들 만한 쪽은 이쪽이다.",
+          "examples": [
+            "카페24 원터치 주문서"
+          ]
+        },
+        "decide": [
+          "실제 결제는 PG 계약 · 사업자가 필요하다 — 처음엔 테스트 키로",
+          "허용 문자 집합과 charset 검사 코드",
+          "옛 주문과 새 주문을 짝짓는 방법, 조회 LIMIT 값",
+          "스킬 파일(SKILL.md) 본문 · MCP 서버 설정 — 글에 공개되지 않음"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "숍 운영자의 관리 화면을 다시 짓는다 — 차세대 EC 와 주문 상세",
@@ -143,7 +234,89 @@
       ],
       "features": [
         "admin-order-detail-rebuild"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/makeshop/order-1.webp",
+          "caption": "**전: 옛 주문 상세의 의존 관계** — Vue DevTools 로 본 모습. 한 곳에 모든 것이 엉켜 있다",
+          "source": {
+            "title": "アーキテクチャから刷新！柔軟なデザイン変更を可能にした新注文詳細",
+            "url": "https://tech.makeshop.co.jp/entry/2024/12/11/170554",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-12-11",
+            "summary": "관리 화면 주문 상세를 Container/Presentational · Repository · Mapper · Service 로 다시 구현."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/order-6.webp",
+          "caption": "**후: Container 의 의존 관계** — 화면 부품이 Container 하나에 모인다",
+          "source": {
+            "title": "アーキテクチャから刷新！柔軟なデザイン変更を可能にした新注文詳細",
+            "url": "https://tech.makeshop.co.jp/entry/2024/12/11/170554",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-12-11",
+            "summary": "관리 화면 주문 상세를 Container/Presentational · Repository · Mapper · Service 로 다시 구현."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/order-7.webp",
+          "caption": "**디자인 바꿔 끼우기** — 같은 Container 에 디자인 1 · 2 를 골라 연결 (A/B)",
+          "source": {
+            "title": "アーキテクチャから刷新！柔軟なデザイン変更を可能にした新注文詳細",
+            "url": "https://tech.makeshop.co.jp/entry/2024/12/11/170554",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-12-11",
+            "summary": "관리 화면 주문 상세를 Container/Presentational · Repository · Mapper · Service 로 다시 구현."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/order-3.webp",
+          "caption": "**Pages 가 API 를 맡는다** — Storybook 엔 Pages 아래 Container 를 올린다",
+          "source": {
+            "title": "アーキテクチャから刷新！柔軟なデザイン変更を可能にした新注文詳細",
+            "url": "https://tech.makeshop.co.jp/entry/2024/12/11/170554",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-12-11",
+            "summary": "관리 화면 주문 상세를 Container/Presentational · Repository · Mapper · Service 로 다시 구현."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/order-4.webp",
+          "caption": "**Service · Repository · Mapper** — 주문 · 취소 · 수정마다 따로",
+          "source": {
+            "title": "アーキテクチャから刷新！柔軟なデザイン変更を可能にした新注文詳細",
+            "url": "https://tech.makeshop.co.jp/entry/2024/12/11/170554",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-12-11",
+            "summary": "관리 화면 주문 상세를 Container/Presentational · Repository · Mapper · Service 로 다시 구현."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 상세 한 화면을 Pages / Container / Presentational 로 나눠 만들기",
+          "Repository 에 API 호출, Mapper 에 날짜 · 금액 변환 모으기",
+          "Storybook 에 Container 를 가짜 API 없이 올려 확인",
+          "같은 Container 에 디자인 두 벌을 꽂아 A/B"
+        ],
+        "needs": [
+          "Vue 3",
+          "Vuetify",
+          "TypeScript",
+          "Storybook",
+          "Vue DevTools"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "제품이 아니라 화면 설계 방식이라 국내 프런트엔드에서도 널리 쓰인다. 쇼핑몰 관리 화면에 적용한 사례로 참고할 가치가 있다."
+        },
+        "decide": [
+          "폴더 구조와 Service 구현",
+          "의존이 얼마나 줄었는지 재는 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "관리 화면의 무거운 일을 뒤로 뺀다 — CSV · 이미지 배치를 AWS Batch 로",
@@ -174,7 +347,59 @@
       ],
       "features": [
         "csv-batch-aws-batch-sidecar"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/makeshop/csv-1.jpg",
+          "caption": "**처음 구조: SQS → ECS(machinery)** — 비동기는 됐지만 배포 때 120 초 뒤 강제 종료 (버린 구조)",
+          "source": {
+            "title": "GMOメイクショップのCSV機能改善",
+            "url": "https://tech.makeshop.co.jp/entry/2024/09/30/151827",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-09-30",
+            "summary": "CSV 출력을 배치로 빼고 배포 중 중단 문제를 AWS Batch 로 해결."
+          }
+        },
+        {
+          "src": "/reveng/img/makeshop/csv-2.webp",
+          "caption": "**검토 후 버린 안: CodeDeploy 블루/그린** — 옛 태스크를 몇 시간 살려 두면 다음 배포가 막힌다",
+          "source": {
+            "title": "GMOメイクショップのCSV機能改善",
+            "url": "https://tech.makeshop.co.jp/entry/2024/09/30/151827",
+            "publisher": "GMOメイクショップ 기술 블로그",
+            "date": "2024-09-30",
+            "summary": "CSV 출력을 배치로 빼고 배포 중 중단 문제를 AWS Batch 로 해결."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "건수 · 기간 기준으로 바로 처리 / 배치 나누기",
+          "AWS Batch 잡 정의 + 잡을 낼 때 리비전 생략",
+          "Fargate 잡 하나에 main · 로그 · 이미지 변환 컨테이너",
+          "완료되면 내려받기 링크 알림",
+          "로컬은 ElasticMQ + Go 로 흉내"
+        ],
+        "needs": [
+          "AWS Batch",
+          "Fargate",
+          "Fluent Bit (FireLens)",
+          "ElasticMQ",
+          "Go",
+          "AWS SDK for Go v2"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'쇼핑몰 관리자 대량 엑셀 다운로드 배치', '대용량 주문 엑셀 비동기', 'AWS Batch 국내 고객 사례'로 찾아봤지만 나오지 않았다. 국내 쇼핑몰 솔루션(카페24 · 고도몰)이 관리 화면의 무거운 CSV · 이미지 작업을 어떻게 뒤로 빼는지 공개한 글은 없었다."
+        },
+        "decide": [
+          "바로 처리 / 배치를 가르는 기준 값",
+          "CSV 저장 · 알림 · 재시도 방식",
+          "사이드카 준비 완료 확인 방법 (START 만으로는 모름)"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1349,6 +1574,153 @@
     "SmartCheckout 이 구매자 전환율에 준 효과는 글에 없다.",
     "차세대 EC 로 옮긴 범위(관리 화면 중 어디까지)와 구 시스템의 언어는 글에 없다."
   ],
+  "ai_build": {
+    "summary": "숍 데이터를 AI 가 다루는 MCP 연결을 내놓았고, 사내에서는 Claude Code 의 Skill·서브에이전트로 결제 DB 를 감사한다 — 모델은 빌려 쓴다.",
+    "agent": {
+      "type": "결제 DB 신·구 대조 감사 에이전트",
+      "loop": "병렬 서브에이전트가 신·구 소스에서 CRUD 대비표를 뽑는다 → 그 표를 가설로 MCP 를 통해 dev DB 를 SELECT 한정(숍 ID·LIMIT 필수)으로 조회한다 → 실데이터로 차이를 확인한다 → 보고",
+      "harness": "Claude Code(Skill + 서브에이전트) + MCP",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "レガシーECの決済DBを、AIエージェントに“実データ照合”で監査させる ＜Claude Code Skill × MCP＞",
+          "url": "https://tech.makeshop.co.jp/entry/2026/06/26/145915",
+          "publisher": "GMOメイクショップ",
+          "date": "2026-06-26",
+          "summary": "구 → 신 시스템으로 결제 처리 이행 중, 결제 방식마다 DB 에 쓰는 내용이 미묘하게 다르다(후불은 신 시스템에서 여분 레코드 1 행, 정기 구매는 사이클 칼럼이 한쪽에만). 결제 방식 × 주문 종별(일반 · 복수 배송 · 정기 · 예약) 조합만큼 차이. 코드를 읽어 만든 사양은 오독을 물려받는다 → ① 신 · 구 소스에서 CRUD 대비표 추출 ② MCP 로 dev DB 에 SELECT 한정 · 숍 ID/LIMIT 필수 · 쿼리 사전 승인 · 접속 정보는 에이전트 문맥에 안 싣고 실데이터 대조. 무거운 처리 전에 DB 연결 전제를 먼저 확인. 차이 보고서는 티켓 서브 과제 형식, 해소 항목은 취소선 + 상태로 남김. 약 18 종 결제 방식을 망라."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "결제 이행 감사(소스 해석·실데이터 대조)",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "レガシーECの決済DBを、AIエージェントに“実データ照合”で監査させる ＜Claude Code Skill × MCP＞",
+            "url": "https://tech.makeshop.co.jp/entry/2026/06/26/145915",
+            "publisher": "GMOメイクショップ",
+            "date": "2026-06-26",
+            "summary": "구 → 신 시스템으로 결제 처리 이행 중, 결제 방식마다 DB 에 쓰는 내용이 미묘하게 다르다(후불은 신 시스템에서 여분 레코드 1 행, 정기 구매는 사이클 칼럼이 한쪽에만). 결제 방식 × 주문 종별(일반 · 복수 배송 · 정기 · 예약) 조합만큼 차이. 코드를 읽어 만든 사양은 오독을 물려받는다 → ① 신 · 구 소스에서 CRUD 대비표 추출 ② MCP 로 dev DB 에 SELECT 한정 · 숍 ID/LIMIT 필수 · 쿼리 사전 승인 · 접속 정보는 에이전트 문맥에 안 싣고 실데이터 대조. 무거운 처리 전에 DB 연결 전제를 먼저 확인. 차이 보고서는 티켓 서브 과제 형식, 해소 항목은 취소선 + 상태로 남김. 약 18 종 결제 방식을 망라."
+          }
+        ]
+      },
+      {
+        "name": "비공개(고객이 쓰는 AI)",
+        "role": "숍 운영자가 주문·회원·상품 데이터를 AI 로 다룬다",
+        "origin": "makeshop 은 MCP 연결만 주고 모델은 고객 쪽 AI 다",
+        "kind": "unknown",
+        "provider": "고객 선택",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "makeshop byGMO（公式）｜流通額No.1のECサイト構築システム",
+            "url": "https://www.makeshop.jp/",
+            "publisher": "GMOメイクショップ",
+            "summary": "GMO 인터넷 그룹의 EC 사이트 구축 SaaS. BtoC · BtoB · BtoE, 600 개 이상 기능, 판매 수수료 0 엔. 요금: 프리미엄 플랜 월 13,750 엔(카드 결제 수수료 3.19%~), 엔터프라이즈 플랜 월 55,000 엔(3.14%~), 모두 세금 포함. makeshop 결제 · makeshop apps(앱 스토어) · 발송 대행 · 컨설팅, 주문 · 회원 · 상품 데이터를 AI 가 다루는 MCP 연결 제공."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "코드를 읽어 만든 사양은 오독을 물려받으니, 그 사양을 가설로 두고 실데이터로 확인한다",
+      "AI 의 DB 접근은 SELECT 한정·숍 ID·LIMIT 필수로 묶는다"
+    ],
+    "process": {
+      "summary": "신·구 소스에서 CRUD 대비표 추출 → 대비표를 가설로 dev DB 실데이터 대조 → 차이 보고",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "대비표 추출",
+          "what": "병렬 서브에이전트가 신·구 소스에서 결제 방식별 CRUD 대비표를 뽑는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "レガシーECの決済DBを、AIエージェントに“実データ照合”で監査させる ＜Claude Code Skill × MCP＞",
+              "url": "https://tech.makeshop.co.jp/entry/2026/06/26/145915",
+              "publisher": "GMOメイクショップ",
+              "date": "2026-06-26",
+              "summary": "구 → 신 시스템으로 결제 처리 이행 중, 결제 방식마다 DB 에 쓰는 내용이 미묘하게 다르다(후불은 신 시스템에서 여분 레코드 1 행, 정기 구매는 사이클 칼럼이 한쪽에만). 결제 방식 × 주문 종별(일반 · 복수 배송 · 정기 · 예약) 조합만큼 차이. 코드를 읽어 만든 사양은 오독을 물려받는다 → ① 신 · 구 소스에서 CRUD 대비표 추출 ② MCP 로 dev DB 에 SELECT 한정 · 숍 ID/LIMIT 필수 · 쿼리 사전 승인 · 접속 정보는 에이전트 문맥에 안 싣고 실데이터 대조. 무거운 처리 전에 DB 연결 전제를 먼저 확인. 차이 보고서는 티켓 서브 과제 형식, 해소 항목은 취소선 + 상태로 남김. 약 18 종 결제 방식을 망라."
+            }
+          ]
+        },
+        {
+          "name": "실데이터 대조",
+          "what": "MCP 로 dev DB 를 SELECT 한정으로 조회해 대비표를 확인한다",
+          "gate": "SELECT 한정 · 숍 ID · LIMIT 필수",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "レガシーECの決済DBを、AIエージェントに“実データ照合”で監査させる ＜Claude Code Skill × MCP＞",
+              "url": "https://tech.makeshop.co.jp/entry/2026/06/26/145915",
+              "publisher": "GMOメイクショップ",
+              "date": "2026-06-26",
+              "summary": "구 → 신 시스템으로 결제 처리 이행 중, 결제 방식마다 DB 에 쓰는 내용이 미묘하게 다르다(후불은 신 시스템에서 여분 레코드 1 행, 정기 구매는 사이클 칼럼이 한쪽에만). 결제 방식 × 주문 종별(일반 · 복수 배송 · 정기 · 예약) 조합만큼 차이. 코드를 읽어 만든 사양은 오독을 물려받는다 → ① 신 · 구 소스에서 CRUD 대비표 추출 ② MCP 로 dev DB 에 SELECT 한정 · 숍 ID/LIMIT 필수 · 쿼리 사전 승인 · 접속 정보는 에이전트 문맥에 안 싣고 실데이터 대조. 무거운 처리 전에 DB 연결 전제를 먼저 확인. 차이 보고서는 티켓 서브 과제 형식, 해소 항목은 취소선 + 상태로 남김. 약 18 종 결제 방식을 망라."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 소스 해석과 조회를 돌리고 사람이 결과를 보고 이행을 판단한다(반자동)."
+    },
+    "money": {
+      "unit": "월정액 + 결제 수수료",
+      "price": [
+        {
+          "text": "프리미엄 플랜 월 13,750엔(카드 결제 수수료 3.19%~), 엔터프라이즈 플랜 월 55,000엔(3.14%~), 모두 세금 포함. 판매 수수료 0엔.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "makeshop byGMO（公式）｜流通額No.1のECサイト構築システム",
+              "url": "https://www.makeshop.jp/",
+              "publisher": "GMOメイクショップ",
+              "summary": "GMO 인터넷 그룹의 EC 사이트 구축 SaaS. BtoC · BtoB · BtoE, 600 개 이상 기능, 판매 수수료 0 엔. 요금: 프리미엄 플랜 월 13,750 엔(카드 결제 수수료 3.19%~), 엔터프라이즈 플랜 월 55,000 엔(3.14%~), 모두 세금 포함. makeshop 결제 · makeshop apps(앱 스토어) · 발송 대행 · 컨설팅, 주문 · 회원 · 상품 데이터를 AI 가 다루는 MCP 연결 제공."
+            }
+          ]
+        },
+        {
+          "text": "주문·회원·상품 데이터를 AI 가 다루는 MCP 연결을 제공한다(별도 요금은 확인 못 함).",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "makeshop byGMO（公式）｜流通額No.1のECサイト構築システム",
+              "url": "https://www.makeshop.jp/",
+              "publisher": "GMOメイクショップ",
+              "summary": "GMO 인터넷 그룹의 EC 사이트 구축 SaaS. BtoC · BtoB · BtoE, 600 개 이상 기능, 판매 수수료 0 엔. 요금: 프리미엄 플랜 월 13,750 엔(카드 결제 수수료 3.19%~), 엔터프라이즈 플랜 월 55,000 엔(3.14%~), 모두 세금 포함. makeshop 결제 · makeshop apps(앱 스토어) · 발송 대행 · 컨설팅, 주문 · 회원 · 상품 데이터를 AI 가 다루는 MCP 연결 제공."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 코딩 에이전트 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 숍 데이터를 꺼내 주는 연결 기능과 사내 개발 도구로 쓰이고, 수익은 월정액과 결제 수수료에서 난다.",
+      "calc": [
+        {
+          "text": "프리미엄 숍의 월 카드 결제액이 100만 엔이면 결제 수수료 3.19% 로 31,900엔 — 월정액 13,750엔의 약 2.3배다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "makeshop byGMO（公式）｜流通額No.1のECサイト構築システム",
+              "url": "https://www.makeshop.jp/",
+              "publisher": "GMOメイクショップ",
+              "summary": "GMO 인터넷 그룹의 EC 사이트 구축 SaaS. BtoC · BtoB · BtoE, 600 개 이상 기능, 판매 수수료 0 엔. 요금: 프리미엄 플랜 월 13,750 엔(카드 결제 수수료 3.19%~), 엔터프라이즈 플랜 월 55,000 엔(3.14%~), 모두 세금 포함. makeshop 결제 · makeshop apps(앱 스토어) · 발송 대행 · 컨설팅, 주문 · 회원 · 상품 데이터를 AI 가 다루는 MCP 연결 제공."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "MCP 연결은 무료로 열어 두고 결제 수수료로 번다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "makeshop byGMO（公式）｜流通額No.1のECサイト構築システム",
@@ -1411,6 +1783,124 @@
       "publisher": "GMOメイクショップ",
       "date": "2025-01-17",
       "summary": "EC 서비스라 피크와 평시 접속 차가 커 피크 기준 스펙이 평시엔 과잉 + 인프라 보수 비용 → 결제 서비스 일부를 EC2 에서 Fargate 로. Dockerfile 은 생성형 AI 로 초안, Fluent Bit 사이드카로 오류 로그 · 표준 출력을 CloudWatch 와 S3 에 나눠 저장. 함정 ① 기존 결제 서버는 타깃 그룹 100 개인데 ECS 서비스는 5 개까지 → 접속원을 모으는 NLB 하나를 끼워 회피. 함정 ② 수십 분 뒤 헬스체크 실패로 태스크 재시작이 멈추지 않음 — 부정 경로 차단 · 스펙 증강 · 헬스체크 간격은 효과 없고 원인은 httpd KeepAliveTimeout 이 너무 긴 것."
+    },
+    {
+      "title": "【リリース完了】【重要】ショップ様の決済画面を「Smart Checkout」に変更いたします（第二弾）",
+      "url": "https://www.magazine.makeshop.jp/smartcheckout-20250924-02/",
+      "publisher": "makeshopマガジン",
+      "date": "2025-09-24",
+      "summary": "Smart Checkout 은 한 화면 주문으로 장바구니 이탈 방지와 구매율 향상에 기여했다며 결제 화면을 Smart Checkout 하나로 합치는 중이라고 밝혔다."
+    },
+    {
+      "title": "Smart Checkout(スマートチェックアウト)で注文完了まで1クリック!",
+      "url": "https://www.makeshop.jp/main/function/smartcheckout/",
+      "publisher": "makeshop byGMO",
+      "date": "",
+      "summary": "Smart Checkout 기능 안내 — 한 화면 · 한 번 누르기 주문, 지원 결제 수단, 도입 숍 1,300 곳 이상."
+    },
+    {
+      "title": "1クリックで注文完了!新決済画面「Smart Checkout」のフェーズ1をリリースしました",
+      "url": "https://www.magazine.makeshop.jp/smartcheckout-0418/",
+      "publisher": "makeshopマガジン",
+      "date": "2024-04-18",
+      "summary": "Smart Checkout 1차 출시 — 회원은 지난 주문값으로 미리 채워 한 번에 주문, 고칠 항목만 창으로 연다."
+    }
+  ],
+  "signature": {
+    "name": "한 화면 · 한 번 누르면 끝나는 결제 (Smart Checkout)",
+    "what": "주문자 · 배송지 · 결제 수단을 한 장에 모으고, 회원은 지난 주문값으로 미리 채워 한 번 눌러 주문을 끝낸다. 결제가 끝까지 가야 결제 수수료가 들어오므로 makeshop 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "20 년 된 결제를 새 시스템으로 옮긴다 — SmartCheckout 과 신 · 구 결제 DB 대조",
+    "proof": [
+      {
+        "text": "**장바구니 이탈을 막고 구매율을 올렸다**는 회사 발표 — 그래서 결제 화면을 Smart Checkout 하나로 합치는 중",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "【リリース完了】【重要】ショップ様の決済画面を「Smart Checkout」に変更いたします（第二弾）",
+            "url": "https://www.magazine.makeshop.jp/smartcheckout-20250924-02/",
+            "publisher": "makeshopマガジン",
+            "date": "2025-09-24",
+            "summary": "Smart Checkout 은 한 화면 주문으로 장바구니 이탈 방지와 구매율 향상에 기여했다며 결제 화면을 Smart Checkout 하나로 합치는 중이라고 밝혔다."
+          }
+        ]
+      },
+      {
+        "text": "도입 숍 **1,300 곳 이상**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Smart Checkout(スマートチェックアウト)で注文完了まで1クリック!",
+            "url": "https://www.makeshop.jp/main/function/smartcheckout/",
+            "publisher": "makeshop byGMO",
+            "date": "",
+            "summary": "Smart Checkout 기능 안내 — 한 화면 · 한 번 누르기 주문, 지원 결제 수단, 도입 숍 1,300 곳 이상."
+          }
+        ]
+      },
+      {
+        "text": "구매율이 **얼마나** 올랐는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "OpenAPI 명세 하나로 서버 코드 · 문서 자동 생성",
+        "detail": "처음 함께 일하는 팀과 말 없이 API 를 맞춘다 (oapi-codegen · Echo · Swagger UI)",
+        "domain": "20 년 된 결제를 새 시스템으로 옮긴다 — SmartCheckout 과 신 · 구 결제 DB 대조"
+      },
+      {
+        "name": "생성된 코드를 AST 로 고쳐 칸별 문자 검사",
+        "detail": "입력이 틀리면 어느 칸인지 바로 알려 준다 (go/ast · validator)",
+        "domain": "20 년 된 결제를 새 시스템으로 옮긴다 — SmartCheckout 과 신 · 구 결제 DB 대조"
+      },
+      {
+        "name": "AI 에이전트로 옛 · 새 결제를 실데이터 대조",
+        "detail": "결제를 바꿔도 DB 에 같은 것을 쓰는지 확인 (Claude Code 스킬 · MCP)",
+        "domain": "20 년 된 결제를 새 시스템으로 옮긴다 — SmartCheckout 과 신 · 구 결제 DB 대조"
+      },
+      {
+        "name": "결제 수단을 줄여 먼저 내고, 옛 화면 복귀 허용",
+        "detail": "위험을 나눠 내는 단계별 출시"
+      }
+    ],
+    "point": "화면은 빨리 바꾸되 돈은 틀리지 않게. **화면 기술 + 검증 기술**을 같이 썼다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "20 년 된 결제를 새 시스템으로 옮긴다 — SmartCheckout 과 신 · 구 결제 DB 대조",
+      "problem": "결제 단계가 길어 구매자가 중간에 나가고, 옛 결제를 새로 옮기다 틀릴 위험이 크다",
+      "solution": "한 화면 · 한 번 누르기 결제 + AI 실데이터 대조로 이행 검증",
+      "change": "장바구니 이탈 감소 · 구매율 상승 (회사 발표, 수치 없음)",
+      "revenue": "결제 수수료 ↑",
+      "stream": "makeshop 결제 수수료",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "【リリース完了】【重要】ショップ様の決済画面を「Smart Checkout」に変更いたします（第二弾）",
+          "url": "https://www.magazine.makeshop.jp/smartcheckout-20250924-02/",
+          "publisher": "makeshopマガジン",
+          "date": "2025-09-24",
+          "summary": "Smart Checkout 은 한 화면 주문으로 장바구니 이탈 방지와 구매율 향상에 기여했다며 결제 화면을 Smart Checkout 하나로 합치는 중이라고 밝혔다."
+        }
+      ]
+    },
+    {
+      "domain": "숍 운영자의 관리 화면을 다시 짓는다 — 차세대 EC 와 주문 상세",
+      "problem": "숍의 디자인 요청을 느리게 반영한다",
+      "solution": "화면 부품만 갈아 끼우는 구조 (Container / Presentational)",
+      "change": "요청 반영이 빨라짐 · A/B 테스트",
+      "revenue": "월정액 지킴",
+      "stream": "월정액(프리미엄 · 엔터프라이즈 플랜)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "관리 화면의 무거운 일을 뒤로 뺀다 — CSV · 이미지 배치를 AWS Batch 로",
+      "problem": "큰 CSV 가 느리고 배포 때 끊긴다",
+      "solution": "배치 분리 + AWS Batch · 사이드카",
+      "change": "큰 CSV 도 끝까지 · 더 긴 기간",
+      "revenue": "월정액 지킴",
+      "stream": "월정액(프리미엄 · 엔터프라이즈 플랜)",
+      "confidence": "inferred"
     }
   ]
 }

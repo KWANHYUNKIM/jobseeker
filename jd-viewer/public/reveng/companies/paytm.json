@@ -5,7 +5,7 @@
   "country": "IN",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "paytm.com/blog/engineering",
   "one_liner": "가맹점 결제 기기를 구독으로 팔고 그 위에서 대출을 중개하는 인도 핀테크",
   "business_model": "**두 수익원이 서로를 떠받친다** — 가맹점에게 결제 수단을 깔고, 그 가맹점의 거래 기록으로 대출을 중개한다. 회사는 스스로를 인도 가맹점 결제의 선두라고 적는다.\n\n2025년 6월 분기 숫자가 그 구조를 보인다 — 영업 매출 1,918 크로르(+28%) 중 순결제 매출이 529 크로르(+38%), 금융 서비스가 561 크로르(+100%)다. 기여 이익 1,151 크로르(+52%), 기여 마진 60%로 흑자 전환했다. **성장의 무게중심이 결제에서 금융으로 옮겨 갔다** — 결제가 38% 느는 동안 금융이 두 배가 됐다. 결제는 관계를 만들고 금융이 마진을 낸다(재구성).\n\n**그런데 이 회사의 기술 글은 그 사업 구조를 거의 안 다룬다.** 공개된 글은 저장·전달·거래 저장소·기기 보안·관측에 몰려 있고 대출 심사나 가맹점 정산 이야기는 한 편도 없다. 그래서 이 문서의 도메인은 **회사가 파는 것이 아니라 회사가 글로 쓴 것을 따라간다** — 그 사실을 먼저 밝혀 둔다(재구성).\n\n도메인 넷을 그렇게 잡고 나면 공통점이 하나 보인다. 옮길지 남길지, 얼마나 맞출지, 어디서 끝낼지, 재는 일을 살지 만들지 — **넷 다 무엇을 안 할지 정하는 자리다**(재구성).",
@@ -96,7 +96,58 @@
       ],
       "features": [
         "leave-what-costs-more"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/paytm/s3-engg1.jpg",
+          "caption": "**지우고 나니 줄었다** — 정리 작업 뒤 버킷 크기(약 545TB)와 객체 수(약 45억)가 계단식으로 내려간 CloudWatch 그래프",
+          "source": {
+            "title": "Achieving Seamless Data Migration: Petabytes of Legacy S3 Data and Billions of Objects Migration to a New Region",
+            "url": "https://paytm.com/blog/engineering/achieving-seamless-data-migration/",
+            "publisher": "Paytm Engineering",
+            "date": "2023-04-12",
+            "summary": "S3 뭄바이 리전에서 신설 하이데라바드 리전으로 450TB · 객체 50억을 옮긴 기록이다. 버린 대안에 이유가 명시된다 — S3 Transfer Acceleration, while a viable option, was too cost-prohibitive for our large-scale Petabyte data transfer. 고른 것은 S3 Cross-Region Replication 과 S3 Batch Operations 로, they offered the ability to replicate both data and metadata 가 이유다.\n\n한계를 셋 적는다. ① 객체 단위 페일오버 — While achieving bucket-level failover is relatively straightforward, the same cannot be said for objects-level failover. ② CDN 을 우회하는 하드코딩된 S3 URL 이 레거시 앱에 남아 있어 접근 로그를 파이썬으로 훑어 찾아야 했다. ③ S3 Batch Operations 에 재시도가 없다 — No retry mechanism: As of today there is no retry mechanism to process only failed objects without creating a manifest again. 권한 문제로 실패한 객체가 수백만인데 재처리하려면 50억 객체를 다시 훑어 비용이 2배(추가 6만 달러) 가 되므로 실패한 것을 원래 리전에 남기거나 지우기로 했다.\n\n이관 전에 15억 개를 지웠다 — 삭제 표시됐거나 낡은 것들이라 clean up such objects in order to streamline the migration process and reduce costs."
+          }
+        },
+        {
+          "src": "/reveng/img/paytm/s3-engg2.jpg",
+          "caption": "**두 갈래 복제** — 옛 데이터는 S3 Batch 로, 새로 생기는 객체는 실시간 복제로 하이데라바드에 보내고, CDN 은 새 리전을 먼저 읽고 없으면 뭄바이로 넘어간다",
+          "source": {
+            "title": "Achieving Seamless Data Migration: Petabytes of Legacy S3 Data and Billions of Objects Migration to a New Region",
+            "url": "https://paytm.com/blog/engineering/achieving-seamless-data-migration/",
+            "publisher": "Paytm Engineering",
+            "date": "2023-04-12",
+            "summary": "S3 뭄바이 리전에서 신설 하이데라바드 리전으로 450TB · 객체 50억을 옮긴 기록이다. 버린 대안에 이유가 명시된다 — S3 Transfer Acceleration, while a viable option, was too cost-prohibitive for our large-scale Petabyte data transfer. 고른 것은 S3 Cross-Region Replication 과 S3 Batch Operations 로, they offered the ability to replicate both data and metadata 가 이유다.\n\n한계를 셋 적는다. ① 객체 단위 페일오버 — While achieving bucket-level failover is relatively straightforward, the same cannot be said for objects-level failover. ② CDN 을 우회하는 하드코딩된 S3 URL 이 레거시 앱에 남아 있어 접근 로그를 파이썬으로 훑어 찾아야 했다. ③ S3 Batch Operations 에 재시도가 없다 — No retry mechanism: As of today there is no retry mechanism to process only failed objects without creating a manifest again. 권한 문제로 실패한 객체가 수백만인데 재처리하려면 50억 객체를 다시 훑어 비용이 2배(추가 6만 달러) 가 되므로 실패한 것을 원래 리전에 남기거나 지우기로 했다.\n\n이관 전에 15억 개를 지웠다 — 삭제 표시됐거나 낡은 것들이라 clean up such objects in order to streamline the migration process and reduce costs."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 Inventory 로 버킷 목록 · 크기 뽑기",
+          "삭제 표시 · 비현행 버전부터 Lifecycle 로 정리",
+          "새 객체는 S3 Replication 으로 실시간 복제",
+          "옛 객체는 매니페스트를 작게 쪼개 S3 Batch Replication",
+          "실패 보고서를 보고 남길지 지울지 규칙 정하기"
+        ],
+        "needs": [
+          "AWS S3",
+          "S3 Batch Operations",
+          "S3 Inventory",
+          "AWS CLI"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "S3 Inventory · Batch Replication 으로 버킷을 정리 · 이전한 국내 기업 공개 사례는 찾지 못했다(AWS 한국 블로그의 기능 소개만 보였다).",
+          "examples": []
+        },
+        "decide": [
+          "실패 객체를 다시 옮길 기준",
+          "배치 크기 · 동시 실행 수",
+          "새 리전에 없을 때 읽기 폴백 경로"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "거래 기록을 어디까지 맞출 것인가",
@@ -148,7 +199,32 @@
           ]
         }
       ],
-      "features": []
+      "features": [],
+      "rebuild": {
+        "mvp": [
+          "etcd 또는 rqlite 3노드로 단일 리더 클러스터",
+          "거래 기록 읽기에 강 · 약 일관성 옵션 두기",
+          "리더를 죽이는 장애 주입 시험",
+          "이중 기록을 막는 멱등 키"
+        ],
+        "needs": [
+          "Go",
+          "etcd 또는 rqlite (Raft)",
+          "장애 주입 스크립트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Raft 로 거래 기록 일관성을 맞춘 국내 핀테크 공개 사례는 찾지 못했다. etcd · Raft 해설 글만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "읽기 기본 일관성 수준",
+          "노드 수 · 배치 위치",
+          "지연 목표 — 글은 Paxos 를 썼지만 작은 팀은 검증된 Raft 라이브러리가 현실적"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "앞단에서 끝낸다",
@@ -170,7 +246,35 @@
           ]
         }
       ],
-      "features": []
+      "features": [],
+      "rebuild": {
+        "mvp": [
+          "API 앞에 Cloudflare 또는 CloudFront 두기",
+          "공용 GET 응답에 짧은 TTL(초 단위) Cache-Control",
+          "HTTP/2 · Brotli 켜기",
+          "캐시 적중률 · 원본 호출 수 대시보드"
+        ],
+        "needs": [
+          "Cloudflare 또는 CloudFront",
+          "Nginx",
+          "Brotli"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "씨디네트웍스 · 스피디 같은 국내 CDN 이 캐시 · TTL 로 원본 부하를 줄이는 같은 일을 서비스로 한다. 결제 API 응답을 짧은 TTL 로 캐시한 공개 사례는 확인하지 못했다.",
+          "examples": [
+            "씨디네트웍스",
+            "스피디"
+          ]
+        },
+        "decide": [
+          "캐시 키 — 사용자별 응답은 빼기",
+          "TTL 값",
+          "배포 때 무효화 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "재는 일을 사지 않고 만든다",
@@ -239,7 +343,38 @@
       ],
       "features": [
         "own-the-measuring"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Prometheus 하나 + node_exporter",
+          "EC2 · 쿠버네티스 서비스 디스커버리",
+          "metric_relabel_configs 로 민감 · 불필요 레이블 제거",
+          "잡마다 sample_limit",
+          "Grafana 대시보드 · Alertmanager 알림"
+        ],
+        "needs": [
+          "Prometheus",
+          "Grafana",
+          "Alertmanager",
+          "Kubernetes"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "오픈소스컨설팅 · 이노그리드 기술블로그가 Prometheus 기반 모니터링 구축을, SK 데보션이 Thanos 멀티클러스터 모니터링을 공개했다.",
+          "examples": [
+            "오픈소스컨설팅",
+            "이노그리드",
+            "SK텔레콤"
+          ]
+        },
+        "decide": [
+          "보존 기간",
+          "카디널리티 한도 값",
+          "장기 저장(Thanos 등)이 필요한지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -291,6 +426,19 @@
       "publisher": "Paytm Engineering",
       "date": "2022-08-31",
       "summary": "유료 모니터링 도구를 버리고 프로메테우스로 갈아탄 기록이다. 이유를 규모와 다양성으로 적는다 — we were using paid monitoring tools that were challenging due to our system's size and different application needs.\n\n구성 — 대상은 EC2 Service Discovery 와 쿠버네티스로 찾고, 여러 프로메테우스를 Thanos 전역 질의자로 묶으며, 장기 보관은 S3 와 Thanos store 로 한다. 알림은 Alertmanager 가 Slack·Teams·PagerDuty·이메일·웹훅으로 보내고, 엔드포인트 점검은 blackbox exporter 가 한다.\n\n인정한 대가가 분명하다 — Cardinality was a bigger challenge for us to manage the availability of Prometheus on such a large scale. 그래서 자체 파이썬 코드로 카디널리티를 감시하고 잡·타깃마다 스크랩 지표 한도를 걸었다.\n\n수치 — 분당 수백만 이벤트, 일 수십억 이벤트, 최근 40개월 100% 가용성, 비용은 유료 도구의 2% 미만, 그리고 한 사람이 운영한다."
+    },
+    {
+      "title": "Paytm 26th AGM: shareholders proud of a profitable year, excited about AI growth",
+      "url": "https://paytm.com/blog/investor-relations/paytm-26th-agm-shareholders-proud-profitable-year-ai-growth/",
+      "publisher": "Paytm",
+      "summary": "제26회 주주총회 기록. 주주들이 AI 역량과 Paytm Intelligence(Pi)를 기대 요소로 꼽았다. 회장은 AI 를 내부 효율화뿐 아니라 새 사업·수익원에 쓰겠다며, 그 역량을 회사 안에서 직접 만들고 있고 내부 시험과 기업 고객 시범을 하고 있다고 말했다. 모델·가격은 없다."
+    },
+    {
+      "title": "Paytm Q2 FY27 Results: PAT at ₹225 crore, EBITDA rises 90% to ₹270 crore",
+      "url": "https://paytm.com/blog/investor-relations/paytm-q2-fy27-results-pat-225-crore-ebitda-rises-90-to-270-crore/",
+      "publisher": "Paytm",
+      "date": "2026-10-26",
+      "summary": "2026년 9월 분기 실적. PAT 225 크로르, EBITDA 270 크로르(+90%). 스스로를 \"결제가 이끄는 금융 서비스 유통과 AI 확산 모델\" 로 적고, AI 채택이 성장과 원가 효율을 높인다고 한다. 금융 서비스 유통 매출 912 크로르(+49%), 가맹점 GMV 7.1 락 크로르(+26%)."
     }
   ],
   "features": [
@@ -1326,5 +1474,184 @@
         }
       ]
     }
-  ]
+  ],
+  "signature": {
+    "name": "앞단에서 끝낸다 — 엣지 동적 캐싱 · HTTP/2 · Brotli",
+    "what": "연 수조 회의 CDN 요청을 백엔드로 보내지 않고 엣지에서 끝낸다. 안드로이드 비중이 높고 망이 늘 넉넉하지 않은 인도에서 화면이 빨리 떠야 결제가 끝까지 가고, 뒤로 안 보낸 만큼 인프라 비용이 빠진다.",
+    "domain": "앞단에서 끝낸다",
+    "proof": [
+      {
+        "text": "백엔드 호출 **99% 이상** 감소 · 지연 **500ms → 100ms** · 백엔드 인프라 비용 **95%** 절감",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Paytm is Optimizing Trillion CDN Hits Annually to Provide Better Customer Experience",
+            "url": "https://paytm.com/blog/engineering/how-paytm-is-optimizing-trillion-cdn-hits-annually/",
+            "publisher": "Paytm Engineering",
+            "date": "2022-11-01",
+            "summary": "연 수조 회의 CDN 요청을 앞단에서 끝내는 이야기다. HTTP/2 로 reduce fully loaded page load time (TTLB) by more than 45%, Brotli 를 Gzip 대신 골라 텍스트 자산에서 20-26% increase in compression ratio, 엣지의 동적 캐싱으로 백엔드 호출을 by more than 99% 줄였다. 지연은 500ms 에서 100ms, 백엔드 인프라 비용은 95% 줄었고 연간 절감이 수 크로르 다.\n\n인도 시장의 사정이 선택의 근거로 적힌다 — 안드로이드 사용자 비중이 높고 limited network availability 라서 압축률이 중요했다.\n\n버린 설계 대안도 인정한 대가도 하나도 없다 — 그래서 이 사이트는 이 글을 기능으로 쓰지 않고 도메인의 기술 재료로만 썼다(이 판단은 이 사이트의 것이다)."
+          }
+        ]
+      },
+      {
+        "text": "빨라진 화면이 결제 전환 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "엣지 동적 캐싱",
+        "detail": "거래가 많은 서비스의 응답을 엣지에서 돌려준다",
+        "domain": "앞단에서 끝낸다"
+      },
+      {
+        "name": "HTTP/2 로 완전 적재 시간 45% 이상 단축",
+        "domain": "앞단에서 끝낸다"
+      },
+      {
+        "name": "Gzip 대신 Brotli",
+        "detail": "텍스트 자산 압축률 20~26% 개선 — 느린 망을 위한 선택",
+        "domain": "앞단에서 끝낸다"
+      },
+      {
+        "name": "모니터링은 Prometheus 직접 운영",
+        "detail": "유료 도구 값의 2% 미만, 한 사람이 운영",
+        "domain": "재는 일을 사지 않고 만든다"
+      }
+    ],
+    "point": "**뒤로 안 보내는 것이 가장 싼 성능이다.** 느린 망에서 빠른 화면이 곧 결제다."
+  },
+  "money_chain": [
+    {
+      "domain": "옮기는 값과 남기는 값을 견준다",
+      "problem": "450TB · 객체 50억 개를 새 리전으로 옮기는 비용이 크고, 실패분을 다시 처리하면 비용이 2배가 된다",
+      "solution": "먼저 약 15억 개를 지우고 S3 Batch 로 나눠 옮기며, 실패한 것은 원래 리전에 남긴다",
+      "change": "재처리 추가비 약 6만 달러를 쓰지 않음",
+      "revenue": "인프라 비용 ↓ → 결제 마진",
+      "stream": "결제 서비스 (순액)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Achieving Seamless Data Migration: Petabytes of Legacy S3 Data and Billions of Objects Migration to a New Region",
+          "url": "https://paytm.com/blog/engineering/achieving-seamless-data-migration/",
+          "publisher": "Paytm Engineering",
+          "date": "2023-04-12",
+          "summary": "S3 뭄바이 리전에서 신설 하이데라바드 리전으로 450TB · 객체 50억을 옮긴 기록이다. 버린 대안에 이유가 명시된다 — S3 Transfer Acceleration, while a viable option, was too cost-prohibitive for our large-scale Petabyte data transfer. 고른 것은 S3 Cross-Region Replication 과 S3 Batch Operations 로, they offered the ability to replicate both data and metadata 가 이유다.\n\n한계를 셋 적는다. ① 객체 단위 페일오버 — While achieving bucket-level failover is relatively straightforward, the same cannot be said for objects-level failover. ② CDN 을 우회하는 하드코딩된 S3 URL 이 레거시 앱에 남아 있어 접근 로그를 파이썬으로 훑어 찾아야 했다. ③ S3 Batch Operations 에 재시도가 없다 — No retry mechanism: As of today there is no retry mechanism to process only failed objects without creating a manifest again. 권한 문제로 실패한 객체가 수백만인데 재처리하려면 50억 객체를 다시 훑어 비용이 2배(추가 6만 달러) 가 되므로 실패한 것을 원래 리전에 남기거나 지우기로 했다.\n\n이관 전에 15억 개를 지웠다 — 삭제 표시됐거나 낡은 것들이라 clean up such objects in order to streamline the migration process and reduce costs."
+        }
+      ]
+    },
+    {
+      "domain": "거래 기록을 어디까지 맞출 것인가",
+      "problem": "돈이 오가는 기록에서 성능과 일관성을 동시에 다 가질 수 없다",
+      "solution": "Paxos 단일 리더 + 강 · 중 · 약 일관성을 골라 설정",
+      "change": "거래 기록을 잃지 않으면서 처리량 유지 (수치 없음)",
+      "revenue": "가맹점 신뢰 → 결제 처리 유지",
+      "stream": "결제 서비스 (순액)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "앞단에서 끝낸다",
+      "problem": "연 수조 회의 요청이 백엔드까지 가 느리고 비싸다",
+      "solution": "엣지 동적 캐싱 · HTTP/2 · Brotli",
+      "change": "백엔드 호출 99%↓ · 지연 500 → 100ms · 백엔드 비용 95%↓",
+      "revenue": "빠른 결제 화면 + 원가 ↓",
+      "stream": "결제 서비스 (순액)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How Paytm is Optimizing Trillion CDN Hits Annually to Provide Better Customer Experience",
+          "url": "https://paytm.com/blog/engineering/how-paytm-is-optimizing-trillion-cdn-hits-annually/",
+          "publisher": "Paytm Engineering",
+          "date": "2022-11-01",
+          "summary": "연 수조 회의 CDN 요청을 앞단에서 끝내는 이야기다. HTTP/2 로 reduce fully loaded page load time (TTLB) by more than 45%, Brotli 를 Gzip 대신 골라 텍스트 자산에서 20-26% increase in compression ratio, 엣지의 동적 캐싱으로 백엔드 호출을 by more than 99% 줄였다. 지연은 500ms 에서 100ms, 백엔드 인프라 비용은 95% 줄었고 연간 절감이 수 크로르 다.\n\n인도 시장의 사정이 선택의 근거로 적힌다 — 안드로이드 사용자 비중이 높고 limited network availability 라서 압축률이 중요했다.\n\n버린 설계 대안도 인정한 대가도 하나도 없다 — 그래서 이 사이트는 이 글을 기능으로 쓰지 않고 도메인의 기술 재료로만 썼다(이 판단은 이 사이트의 것이다)."
+        }
+      ]
+    },
+    {
+      "domain": "재는 일을 사지 않고 만든다",
+      "problem": "유료 모니터링 도구가 시스템 규모와 앱마다 다른 요구를 못 따라간다",
+      "solution": "Prometheus 를 직접 굴리고 카디널리티 한도를 스스로 관리",
+      "change": "비용이 유료 도구의 2% 미만 · 한 사람이 운영",
+      "revenue": "운영비 ↓ → 마진",
+      "stream": "결제 서비스 (순액)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Building an Open-source Monitoring System with Prometheus",
+          "url": "https://paytm.com/blog/engineering/building-an-open-source-monitoring-system-with-prometheus/",
+          "publisher": "Paytm Engineering",
+          "date": "2022-08-31",
+          "summary": "유료 모니터링 도구를 버리고 프로메테우스로 갈아탄 기록이다. 이유를 규모와 다양성으로 적는다 — we were using paid monitoring tools that were challenging due to our system's size and different application needs.\n\n구성 — 대상은 EC2 Service Discovery 와 쿠버네티스로 찾고, 여러 프로메테우스를 Thanos 전역 질의자로 묶으며, 장기 보관은 S3 와 Thanos store 로 한다. 알림은 Alertmanager 가 Slack·Teams·PagerDuty·이메일·웹훅으로 보내고, 엔드포인트 점검은 blackbox exporter 가 한다.\n\n인정한 대가가 분명하다 — Cardinality was a bigger challenge for us to manage the availability of Prometheus on such a large scale. 그래서 자체 파이썬 코드로 카디널리티를 감시하고 잡·타깃마다 스크랩 지표 한도를 걸었다.\n\n수치 — 분당 수백만 이벤트, 일 수십억 이벤트, 최근 40개월 100% 가용성, 비용은 유료 도구의 2% 미만, 그리고 한 사람이 운영한다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "Paytm Intelligence(Pi)를 \"안에서 직접 만든다\" 고만 밝히고 모델 이름과 출처는 공개하지 않았다 — 공개된 것이 거의 없는 형.",
+    "agent": {
+      "type": "Paytm Intelligence(Pi) — 내부 효율화와 기업 고객용 AI(세부 공개 안 됨)",
+      "loop": "공개 안 됨",
+      "harness": "회사는 직접 만든다고 말한다 — 구조는 공개 안 됨",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Paytm 26th AGM: shareholders proud of a profitable year, excited about AI growth",
+          "url": "https://paytm.com/blog/investor-relations/paytm-26th-agm-shareholders-proud-profitable-year-ai-growth/",
+          "publisher": "Paytm",
+          "summary": "제26회 주주총회 기록. 주주들이 AI 역량과 Paytm Intelligence(Pi)를 기대 요소로 꼽았다. 회장은 AI 를 내부 효율화뿐 아니라 새 사업·수익원에 쓰겠다며, 그 역량을 회사 안에서 직접 만들고 있고 내부 시험과 기업 고객 시범을 하고 있다고 말했다. 모델·가격은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Paytm Intelligence(Pi)의 모델(공개 안 됨)",
+        "role": "내부 효율화·새 사업",
+        "origin": "회사가 직접 만든다고 말하지만 자체 학습인지 외부 모델 위에 지은 것인지 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Paytm 26th AGM: shareholders proud of a profitable year, excited about AI growth",
+            "url": "https://paytm.com/blog/investor-relations/paytm-26th-agm-shareholders-proud-profitable-year-ai-growth/",
+            "publisher": "Paytm",
+            "summary": "제26회 주주총회 기록. 주주들이 AI 역량과 Paytm Intelligence(Pi)를 기대 요소로 꼽았다. 회장은 AI 를 내부 효율화뿐 아니라 새 사업·수익원에 쓰겠다며, 그 역량을 회사 안에서 직접 만들고 있고 내부 시험과 기업 고객 시범을 하고 있다고 말했다. 모델·가격은 없다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "결제와 대출 중개로 쌓이는 가맹점 거래 기록이 AI 의 재료가 된다(사이트의 해석)",
+      "먼저 내부 업무에 시험하고 기업 고객 시범으로 넓힌다"
+    ],
+    "money": {
+      "unit": "AI 로 따로 받는 값 공개 안 됨",
+      "price": [
+        {
+          "text": "AI 상품의 가격은 공개되지 않았다. 기업 고객 대상 시범 중이라고만 적는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Paytm 26th AGM: shareholders proud of a profitable year, excited about AI growth",
+              "url": "https://paytm.com/blog/investor-relations/paytm-26th-agm-shareholders-proud-profitable-year-ai-growth/",
+              "publisher": "Paytm",
+              "summary": "제26회 주주총회 기록. 주주들이 AI 역량과 Paytm Intelligence(Pi)를 기대 요소로 꼽았다. 회장은 AI 를 내부 효율화뿐 아니라 새 사업·수익원에 쓰겠다며, 그 역량을 회사 안에서 직접 만들고 있고 내부 시험과 기업 고객 시범을 하고 있다고 말했다. 모델·가격은 없다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 개발·운영 원가는 공개되지 않았다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "회사는 AI 채택이 원가 효율을 높인다고 적지만(2026년 9월 분기 실적) 그 몫을 수치로 나눠 보이지 않았다.",
+      "calc": [],
+      "build": [
+        "직접 만든다면 먼저 내부 운영비를 줄이는 데 쓰고, 효과가 확인된 기능을 기업 고객 상품으로 낸다"
+      ]
+    }
+  }
 }

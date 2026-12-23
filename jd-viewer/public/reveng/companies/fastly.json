@@ -5,7 +5,7 @@
   "country": "US",
   "category": "기타",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "fastly.com",
   "one_liner": "남의 콘텐츠를 세계 83곳에 미리 갖다 놓고 파는 회사 — 그런데 파는 것은 놓는 속도가 아니라 지우는 속도다",
   "business_model": "고객의 콘텐츠와 코드를 자기 네트워크 가장자리에 올려놓고 사용량만큼 받는다. 2026년 2분기 매출은 1억 8,330만 달러(+23%)이고 셋으로 갈린다 — 전달이 본체인 Network Services 1억 3,390만 달러(73%·+17%), Security 4,170만 달러(23%·+43%), 컴퓨트와 관측을 묶은 기타 770만 달러(+69%). **본체는 크고 느리게 자라고 곁가지는 작고 빠르게 자란다** — 연 가이던스는 7억 1,000만~7억 2,500만 달러다.\n\n요금 단위가 이 회사의 구조를 그대로 드러낸다. 전달은 GB 를 지역별로(0.08~0.28달러) 받고 요청은 1만 건 단위(0.01달러)로 따로 받는다. 컴퓨트는 요청 100만 건과 vCPU 밀리초 100만을 나눠 받고, 저장은 객체 GB(0.02달러)·KV GB(0.50달러)·시크릿 개당(4~5달러)이 다 다른 단위다. TLS 는 도메인당 월 20달러, 상호 TLS 는 500달러 정액이다. 바이트와 요청과 시간과 개수가 각각 다른 자원을 가리키고, 그래서 어느 하나를 아끼는 설계가 다른 하나를 늘린다.\n\n**이 회사가 무엇을 파는지는 네트워크 지표 한 줄에 압축돼 있다** — 전역 퍼지 평균 150밀리초 미만. 캐시에 넣는 일은 누구나 하고, 넣은 것을 전 세계에서 한꺼번에 지우는 일이 이 회사가 값을 받는 자리다(재구성).\n\n도메인 넷을 매출 갈래(전달·보안·컴퓨트)로 자르지 않고 **한 네트워크 위에서 서로 다른 약속을 파는 자리**로 잘랐다. 지우는 속도를 파는 자리, 몇 달 뒤의 용량을 미리 사는 자리, 안을 안 보겠다고 약속하는 자리, 그리고 안을 보고 걸러 주겠다고 약속하는 자리. 셋째와 넷째가 정면으로 반대라는 것이 이 회사의 특징인데, 매출 갈래로 가르면 그 대비가 사라진다(재구성).",
@@ -136,7 +136,82 @@
       ],
       "features": [
         "purge-must-reach-everywhere"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/fastly/purge-gossip.jpg",
+          "caption": "**브로드캐스트 · 가십 · 복구** — 먼저 뿌리고, 받은 목록을 바꿔 보고, 빠진 것만 다시 보낸다",
+          "source": {
+            "title": "Building a Fast and Reliable Purging System",
+            "url": "https://www.fastly.com/blog/building-fast-and-reliable-purging-system",
+            "publisher": "Fastly Blog",
+            "date": "2026",
+            "summary": "자체 퍼징 시스템 Powderhorn. 중앙집중과 분산을 견주고 분산을 골랐다. Bimodal Multicast — UDP 브로드캐스트 위에 가십으로 유실을 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/fastly/powderhorn-1.webp",
+          "caption": "**지역별 퍼지 지연** — p95 뉴욕 42ms · 런던 74ms · 산호세 83ms · 도쿄 133ms",
+          "source": {
+            "title": "Building a Fast and Reliable Purging System",
+            "url": "https://www.fastly.com/blog/building-fast-and-reliable-purging-system",
+            "publisher": "Fastly Blog",
+            "date": "2026",
+            "summary": "자체 퍼징 시스템 Powderhorn. 중앙집중과 분산을 견주고 분산을 골랐다. Bimodal Multicast — UDP 브로드캐스트 위에 가십으로 유실을 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/fastly/powderhorn-2.webp",
+          "caption": "**네트워크 분할 중** — 끊긴 서버 둘만 지연이 오르고 나머지는 0.1초 아래 그대로",
+          "source": {
+            "title": "Building a Fast and Reliable Purging System",
+            "url": "https://www.fastly.com/blog/building-fast-and-reliable-purging-system",
+            "publisher": "Fastly Blog",
+            "date": "2026",
+            "summary": "자체 퍼징 시스템 Powderhorn. 중앙집중과 분산을 견주고 분산을 골랐다. Bimodal Multicast — UDP 브로드캐스트 위에 가십으로 유실을 메운다."
+          }
+        },
+        {
+          "src": "/reveng/img/fastly/powderhorn-3.webp",
+          "caption": "**DoS 공격 중** — 피해 서버만 흔들리고 영향 없는 서버는 평소대로",
+          "source": {
+            "title": "Building a Fast and Reliable Purging System",
+            "url": "https://www.fastly.com/blog/building-fast-and-reliable-purging-system",
+            "publisher": "Fastly Blog",
+            "date": "2026",
+            "summary": "자체 퍼징 시스템 Powderhorn. 중앙집중과 분산을 견주고 분산을 골랐다. Bimodal Multicast — UDP 브로드캐스트 위에 가십으로 유실을 메운다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Varnish 또는 nginx 캐시 노드 3~5대(로컬 컨테이너)",
+          "퍼지 메시지를 UDP 로 모든 노드에 브로드캐스트",
+          "노드끼리 주기적으로 받은 메시지 id 목록 교환(가십)",
+          "빠진 id 만 다시 요청 · 전송",
+          "노드 하나를 끊고 지연 · 유실 측정"
+        ],
+        "needs": [
+          "Go 또는 Rust",
+          "Varnish",
+          "Docker",
+          "tc / netem(장애 주입)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드 Global Edge 가 국내 CDN 으로 캐시 퍼지를 제공하지만, 가십으로 전 세계 노드에서 한꺼번에 지우는 구조는 공개되지 않았다.",
+          "examples": [
+            "네이버클라우드 Global Edge"
+          ]
+        },
+        "decide": [
+          "가십 주기",
+          "메시지 보존 기간",
+          "순서 보장 필요 여부"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "행사가 오기 전에 어느 POP 이 먼저 무너질지 센다",
@@ -175,7 +250,57 @@
       ],
       "features": [
         "simple-model-wins-on-rare-days"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/fastly/gini-sqrt-scaled.webp",
+          "caption": "**지니 계수 대 캐시 적중률** — 트래픽 쏠림(제곱근 보정)이 캐시 비율을 거의 그대로 따라간다",
+          "source": {
+            "title": "Using the Gini Coefficient to Plan Edge Capacity",
+            "url": "https://www.fastly.com/blog/using-gini-coefficient-plan-edge-capacity",
+            "publisher": "Fastly Blog",
+            "date": "2026-06-24",
+            "summary": "트래픽 집중도(지니 계수)로 캐시 적중률을 예측하고 그것으로 CPU 를 예측한다. 일반 ML 모델을 버린 이유와 한계를 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/fastly/invisible-stadium-1.webp",
+          "caption": "**경기 날 트래픽 구성** — 스페인 대 아르헨티나 경기 중 월드컵 · 소셜 · 게임 트래픽이 자리를 바꾼다",
+          "source": {
+            "title": "The Invisible Stadium",
+            "url": "https://www.fastly.com/blog/the-invisible-stadium",
+            "publisher": "Fastly Blog",
+            "date": "2026-08-13",
+            "summary": "39일 104경기 월드컵 트래픽. 예측 용량 계획, Autopilot·Precision Path 의 자율 라우팅, Adaptive Threat Engine·ContentGuard 의 인라인 차단. 결승 동시 시청 18억."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "POP 별 요청 로그(공개 데이터 · 합성)에서 URL 쏠림 지니 계수 계산",
+          "지니 → 캐시 적중률 강건 회귀",
+          "트래픽 · 요청률 · 적중률 → CPU 회귀",
+          "CPU 한계까지 트래픽을 키우는 이진 탐색",
+          "POP 별 여유 표"
+        ],
+        "needs": [
+          "Python",
+          "pandas · scikit-learn(HuberRegressor)",
+          "로그 데이터"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "행사 전에 POP 별 여유를 회귀로 세는 국내 CDN 공개 사례는 찾지 못했다. KT 클라우드 등은 망·데이터센터 소식만 나온다.",
+          "examples": []
+        },
+        "decide": [
+          "CPU 한계선",
+          "학습 기간(평상시 · 행사일)",
+          "POP 묶음 단위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "남의 트래픽을 대신 받아 주되 안을 들여다보지 않는다",
@@ -214,7 +339,35 @@
       ],
       "features": [
         "structure-hides-content-policy-hides-rest"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "HTTP/2 CONNECT 를 받는 프록시",
+          "목적지 TCP 터널만 열고 평문은 안 보기",
+          "클라이언트 인증 토큰",
+          "접속 로그는 최소만",
+          "브라우저 · curl 로 연결 시험"
+        ],
+        "needs": [
+          "Go (net/http) 또는 Envoy",
+          "TLS 인증서",
+          "HTTP/2"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "핑프라임 같은 국산 VPN 이 있지만 해외 우회용이고, 평문을 보지 않는 HTTP/2 CONNECT 프라이버시 릴레이 서비스는 찾지 못했다.",
+          "examples": [
+            "핑프라임"
+          ]
+        },
+        "decide": [
+          "로그 보존 범위 · 개인정보",
+          "악용 방지(속도 제한)",
+          "MASQUE(QUIC)로 갈지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "트래픽 경로 위에서 공격을 걸러낸다",
@@ -283,7 +436,49 @@
       ],
       "features": [
         "count-fast-or-count-right"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/fastly/invisible-stadium-2.webp",
+          "caption": "**대회 전체 트래픽과 불법 중계 차단** — 16강 뒤 차단을 켠 시점이 표시돼 있다",
+          "source": {
+            "title": "The Invisible Stadium",
+            "url": "https://www.fastly.com/blog/the-invisible-stadium",
+            "publisher": "Fastly Blog",
+            "date": "2026-08-13",
+            "summary": "39일 104경기 월드컵 트래픽. 예측 용량 계획, Autopilot·Precision Path 의 자율 라우팅, Adaptive Threat Engine·ContentGuard 의 인라인 차단. 결승 동시 시청 18억."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "엣지 프록시에서 클라이언트 키별 요청 수 세기(1 · 10 · 60초 창)",
+          "한도 넘으면 penalty box 에 일정 시간 가두기",
+          "정상 · 공격 트래픽 재현 부하 시험",
+          "차단 로그 대시보드"
+        ],
+        "needs": [
+          "Envoy 또는 nginx + Lua",
+          "Redis",
+          "k6",
+          "Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "KT 클린존이 230Gbps 급 DDoS 를 막는 방어 서비스를 운영하고, SK텔레콤은 F5 와 웹 · API · DDoS 방어 보안 파트너십을 맺었다.",
+          "examples": [
+            "KT 클린존",
+            "SK텔레콤"
+          ]
+        },
+        "decide": [
+          "클라이언트 키(IP · 토큰)",
+          "한도와 가두는 시간",
+          "POP 간 카운터 공유 여부"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2230,6 +2425,120 @@
     "연표(eras)를 세울 자료를 못 찾았다 — Varnish 를 고쳐 쓴다는 것은 3자 자료에 나오지만 회사 자료에서 연도와 함께 확인하지 못했다.",
     "Autopilot · Precision Path 의 판단 근거를 모른다 — 초당 수백만 건의 자율 라우팅 결정 이라는 서술만 있고 무엇을 보고 정하는지, 틀렸을 때 어떻게 되는지가 없다."
   ],
+  "ai_build": {
+    "summary": "모델을 만들지 않고 남의 LLM 호출을 엣지에서 캐시하고 통제하는 자리를 판다 — 용량 계획은 일반 ML 모델을 버리고 지니 계수로 한다.",
+    "agent": {
+      "type": "LLM 호출 프록시(AI Accelerator · AI Runtime Control, 에이전트 아님)",
+      "loop": "고객 앱의 LLM 요청 → 엣지에서 의미가 비슷한 응답이 있으면 캐시로 돌려준다, 없으면 모델 제공사로 → 가상 키로 예산 한도·속도 제한·자동 장애 전환을 건다",
+      "harness": "자체 엣지 플랫폼",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Fastly for AI",
+          "url": "https://www.fastly.com/products/ai",
+          "publisher": "Fastly",
+          "date": "2026-12-23",
+          "summary": "AI Runtime Control 이 모든 모델 호출을 가상 키로 지나게 해 예산 한도·속도 제한·자동 장애 전환을 건다. 공개·자체 호스팅 모델 수백 개를 한 엔드포인트로 라우팅하고 키는 고객 것을 쓴다. 의미가 비슷한 응답을 엣지에서 캐시해 챗봇을 빠르게 하고, AI Firewall·AI Bot Management 도 있다."
+        },
+        {
+          "title": "Fastly AI Accelerator",
+          "url": "https://www.fastly.com/products/ai-accelerator",
+          "publisher": "Fastly",
+          "date": "2026-12-23",
+          "summary": "생성 AI 앱이 쓰는 LLM API 를 위한 의미 기반 캐시. 모델을 대체하지 않는 성능 프록시라 프레임워크·배포·모델 선택을 바꾸지 않고 붙인다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고른 외부 LLM",
+        "role": "고객 앱의 생성",
+        "origin": "공개·자체 호스팅 모델 수백 개를 한 엔드포인트로 라우팅하고 키는 고객 것을 쓴다",
+        "kind": "external",
+        "provider": "여러 제공사(고객 선택)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fastly for AI",
+            "url": "https://www.fastly.com/products/ai",
+            "publisher": "Fastly",
+            "date": "2026-12-23",
+            "summary": "AI Runtime Control 이 모든 모델 호출을 가상 키로 지나게 해 예산 한도·속도 제한·자동 장애 전환을 건다. 공개·자체 호스팅 모델 수백 개를 한 엔드포인트로 라우팅하고 키는 고객 것을 쓴다. 의미가 비슷한 응답을 엣지에서 캐시해 챗봇을 빠르게 하고, AI Firewall·AI Bot Management 도 있다."
+          }
+        ]
+      },
+      {
+        "name": "지니 계수 용량 모델",
+        "role": "POP 별 캐시 적중률과 CPU 예측",
+        "origin": "일반 ML 모델을 버리고 트래픽 집중도로 예측하는 단순 모델을 직접 만들었다",
+        "kind": "own",
+        "provider": "Fastly",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Using the Gini Coefficient to Plan Edge Capacity",
+            "url": "https://www.fastly.com/blog/using-gini-coefficient-plan-edge-capacity",
+            "publisher": "Fastly Blog",
+            "date": "2026-06-24",
+            "summary": "트래픽 집중도(지니 계수)로 캐시 적중률을 예측하고 그것으로 CPU 를 예측한다. 일반 ML 모델을 버린 이유와 한계를 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델 자체가 아니라 모델 호출 경로(캐시·예산·장애 전환)에 자리를 잡는다",
+      "평상시를 잘 맞히는 복잡한 모델보다 드문 날에 맞는 단순한 모델을 고른다"
+    ],
+    "money": {
+      "unit": "트래픽·요청 종량(AI 제품 요금은 비공개)",
+      "price": [
+        {
+          "text": "콘텐츠 전달을 GB·요청 단위로 받는다. Compute 는 요청 100만 건과 vCPU 밀리초로 따로 받는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Fastly Pricing",
+              "url": "https://www.fastly.com/pricing",
+              "publisher": "Fastly",
+              "date": "2026",
+              "summary": "사용량 기반 요금. 전달은 GB·지역·월, 요청은 1만 건, 컴퓨트는 요청 100만 건과 vCPU 밀리초 100만, 저장은 GB, 시크릿은 개당."
+            }
+          ]
+        },
+        {
+          "text": "AI Accelerator 와 AI Runtime Control 의 요금은 공개 페이지에서 확인하지 못했다.",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "엣지 연산·저장 비용",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "캐시가 맞을수록 고객은 LLM 호출 값을 아끼고 Fastly 는 엣지 요청으로 받는다 — 모델 원가를 지지 않는 구조로 읽힌다.",
+      "calc": [
+        {
+          "text": "2026년 2분기 Network Services 1억 3,390만 + Security 4,170만 + 기타 770만 = 약 1억 8,330만 달러.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Fastly Announces Second Quarter 2026 Financial Results",
+              "url": "https://investors.fastly.com/news-releases/news-release-details/fastly-announces-second-quarter-2026-financial-results",
+              "publisher": "Fastly IR",
+              "date": "2026-08-05",
+              "summary": "2026년 2분기 매출 1억 8,330만 달러(+23%). Network Services 1억 3,390만(73%·+17%), Security 4,170만(23%·+43%), 기타(컴퓨트·관측) 770만(+69%)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "LLM 캐시를 기존 전달 요금 위의 추가 제품으로 판다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "Building a Fast and Reliable Purging System",
@@ -2300,6 +2609,118 @@
       "publisher": "Fastly Blog",
       "date": "2026-08-13",
       "summary": "39일 104경기 월드컵 트래픽. 예측 용량 계획, Autopilot·Precision Path 의 자율 라우팅, Adaptive Threat Engine·ContentGuard 의 인라인 차단. 결승 동시 시청 18억."
+    },
+    {
+      "title": "Fastly for AI",
+      "url": "https://www.fastly.com/products/ai",
+      "publisher": "Fastly",
+      "date": "2026-12-23",
+      "summary": "AI Runtime Control 이 모든 모델 호출을 가상 키로 지나게 해 예산 한도·속도 제한·자동 장애 전환을 건다. 공개·자체 호스팅 모델 수백 개를 한 엔드포인트로 라우팅하고 키는 고객 것을 쓴다. 의미가 비슷한 응답을 엣지에서 캐시해 챗봇을 빠르게 하고, AI Firewall·AI Bot Management 도 있다."
+    },
+    {
+      "title": "Fastly AI Accelerator",
+      "url": "https://www.fastly.com/products/ai-accelerator",
+      "publisher": "Fastly",
+      "date": "2026-12-23",
+      "summary": "생성 AI 앱이 쓰는 LLM API 를 위한 의미 기반 캐시. 모델을 대체하지 않는 성능 프록시라 프레임워크·배포·모델 선택을 바꾸지 않고 붙인다."
+    }
+  ],
+  "signature": {
+    "name": "전 세계 캐시를 한꺼번에 지우는 Powderhorn (Bimodal Multicast)",
+    "what": "고객이 콘텐츠를 바꾸면 무효화를 UDP 로 모든 캐시 서버에 곧장 뿌리고, 서버끼리 가십으로 빠진 것을 메운다. 바뀐 것을 즉시 지울 수 있어야 동적인 콘텐츠까지 캐시에 맡길 수 있으므로, 매출 73% 인 전달(Network Services)에 가장 가까이 닿은 기술이다.",
+    "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다",
+    "proof": [
+      {
+        "text": "Network Services 가 2026년 2분기 매출 **1억 3,390만 달러(73%)**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Fastly Announces Second Quarter 2026 Financial Results",
+            "url": "https://investors.fastly.com/news-releases/news-release-details/fastly-announces-second-quarter-2026-financial-results",
+            "publisher": "Fastly IR",
+            "date": "2026-08-05",
+            "summary": "2026년 2분기 매출 1억 8,330만 달러(+23%). Network Services 1억 3,390만(73%·+17%), Security 4,170만(23%·+43%), 기타(컴퓨트·관측) 770만(+69%)."
+          }
+        ]
+      },
+      {
+        "text": "회사 그래프 — 퍼지 p95 지연이 뉴욕 **42ms** · 런던 74ms · 산호세 83ms · 도쿄 133ms, 네트워크 분할 · DoS 중에도 피해 서버 밖은 그대로",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Building a Fast and Reliable Purging System",
+            "url": "https://www.fastly.com/blog/building-fast-and-reliable-purging-system",
+            "publisher": "Fastly Blog",
+            "date": "2026",
+            "summary": "자체 퍼징 시스템 Powderhorn. 중앙집중과 분산을 견주고 분산을 골랐다. Bimodal Multicast — UDP 브로드캐스트 위에 가십으로 유실을 메운다."
+          }
+        ]
+      },
+      {
+        "text": "빠른 퍼지가 매출에 얼마나 기여하는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "중앙 대신 분산",
+        "detail": "지우는 일을 한 곳에 맡기지 않는다 — 중앙이 끊겨도 퍼지가 돈다",
+        "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다"
+      },
+      {
+        "name": "UDP 직접 브로드캐스트",
+        "detail": "먼저 빠르게 닿게 한다",
+        "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다"
+      },
+      {
+        "name": "가십으로 받은 목록 교환",
+        "detail": "서버끼리 주기적으로 '나는 이것을 받았다' 를 바꿔 유실을 메운다",
+        "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다"
+      },
+      {
+        "name": "빠진 것만 다시 보내는 복구",
+        "detail": "요청받은 메시지만 전송",
+        "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다"
+      }
+    ],
+    "point": "**빠름은 브로드캐스트가, 확실함은 가십이 맡는다.** 두 길을 겹친 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "캐시에 넣은 것을 전 세계에서 한꺼번에 지운다",
+      "problem": "캐시에 넣은 콘텐츠가 바뀌면 전 세계 서버에서 바로 지워야 한다",
+      "solution": "Powderhorn — UDP 브로드캐스트 + 가십 복구",
+      "change": "퍼지 p95 42~133ms · 분할 · DoS 에도 버팀 (회사 그래프)",
+      "revenue": "동적 콘텐츠까지 캐시에 맡김 → 전달 GB · 요청 요금",
+      "stream": "Network Services (전달)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "행사가 오기 전에 어느 POP 이 먼저 무너질지 센다",
+      "problem": "큰 행사 때 어느 POP 이 먼저 CPU 한계에 닿을지 모른다",
+      "solution": "지니 계수로 캐시 적중률 → CPU 예측 → 이진 탐색으로 여유 계산",
+      "change": "월드컵 39일 104경기 · 결승 동시 시청 18억을 계획해 받았다 (회사 발표)",
+      "revenue": "행사 트래픽을 놓치지 않음 → 전달 매출",
+      "stream": "Network Services (전달)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "남의 트래픽을 대신 받아 주되 안을 들여다보지 않는다",
+      "problem": "남의 트래픽을 대신 실어 나르되 안을 보면 안 된다",
+      "solution": "HTTP CONNECT over HTTP/2 터널, 다음은 MASQUE / QUIC",
+      "change": "Firefox 내장 VPN 의 프록시를 맡았다",
+      "revenue": "프록시 트래픽 전달 요금",
+      "stream": "Network Services (전달)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "트래픽 경로 위에서 공격을 걸러낸다",
+      "problem": "공격이 정상 트래픽과 같은 길로 들어온다",
+      "solution": "Edge Rate Limiting · Adaptive Threat Engine · 622 Tbps 네트워크에서 그 자리에서 받기",
+      "change": "Security 매출 +43% (회사 발표 — 이 기술만의 효과는 아님)",
+      "revenue": "보안 상품 요금",
+      "stream": "Security (DDoS·WAF·Bot)",
+      "confidence": "inferred"
     }
   ]
 }

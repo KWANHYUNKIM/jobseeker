@@ -131,7 +131,7 @@ export function RevengView({ seg = [] }: { seg?: string[] }) {
           />
         ) : (
           <>
-            <div className="mt-[27px] grid grid-cols-2 lg:grid-cols-4 gap-[14px]">
+            <div className="mt-[27px] grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-[14px]">
               <Stat label="분석한 회사" value={`${companies.length}곳`} accent />
               <Stat label="분석 완료" value={`${done}곳`} />
               <Stat label="나라" value={`${countries.length}개`} />
@@ -501,9 +501,9 @@ function StatusPill({ done }: { done: boolean }) {
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className={'h-[108px] rounded-[20px] border px-[25px] pt-[21px] ' + (accent ? 'bg-(--color-accent-weak) border-[#ffd5d5]' : 'border-[#e2e8ec]')}>
+    <div className={'h-[108px] rounded-[20px] border px-[25px] pt-[21px] max-sm:h-auto max-sm:rounded-[14px] max-sm:px-[14px] max-sm:py-3 ' + (accent ? 'bg-(--color-accent-weak) border-[#ffd5d5]' : 'border-[#e2e8ec]')}>
       <div className="text-sm text-[#777]">{label}</div>
-      <div className={'mt-1 text-[28px] font-bold leading-10 tracking-[-0.16px] tabular-nums ' + (accent ? 'text-(--color-accent)' : 'text-[#272727]')}>{value}</div>
+      <div className={'mt-1 text-[28px] font-bold leading-10 tracking-[-0.16px] tabular-nums max-sm:text-[22px] max-sm:leading-[30px] max-sm:whitespace-nowrap ' + (accent ? 'text-(--color-accent)' : 'text-[#272727]')}>{value}</div>
     </div>
   )
 }

@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "counterworks.jp",
   "one_liner": "팝업 스토어 공간 플랫폼 ショップカウンター 와 상업 시설 리싱 SaaS SCE 의 카운터워크스 — 도입 기업마다 따로 서던 Rails 앱을 10개월에 걸쳐 PostgreSQL 공유 DB·RLS·이중 방어의 멀티테넌트 한 환경으로 합치고, 60개 넘는 잡은 유료판 대신 Rails 8 의 SolidQueue 로 Phase 를 나눠 옮겨 Redis 를 걷어 냈다 — 공간 마켓 SHOPCOUNTER 쪽에서는 매칭 뒤 멈춘 대화를 RAG 로 골라 사람이 거든다",
   "business_model": "상업 공간을 둘로 판다. **ショップカウンター** 는 팝업 스토어·이벤트용 상업 공간(상업 시설·노면점·역 안·오피스 빌딩·전시장)을 찾고 예약·지불하는 온라인 플랫폼으로, 빌려주는 쪽은 빈 구획을 게재해 수익화한다. **ショップカウンター エンタープライズ(SCE)** 는 상업 시설이 새 테넌트와 연결되고 리싱 흐름을 효율화하는 클라우드 관리 시스템(SaaS)이다. 수수료·요금 구조와 비중은 공개 자료에서 확인하지 못했다.",
@@ -103,7 +103,37 @@
       ],
       "features": [
         "tenant-double-defense"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "모든 테이블에 tenant_id 열 추가(먼저 핵심 테이블 몇 개)",
+          "앱 층: 요청마다 현재 테넌트를 정하고 쿼리에 WHERE 자동 부여(acts_as_tenant 등)",
+          "DB 층: PostgreSQL RLS 정책 + 세션 변수(SET app.tenant_id)",
+          "백그라운드 잡 · 콘솔에서도 테넌트를 반드시 설정",
+          "정책이 빠진 테이블을 CI 가 잡아내는 검사"
+        ],
+        "needs": [
+          "Rails",
+          "PostgreSQL(RLS)",
+          "acts_as_tenant 또는 activerecord-multi-tenant",
+          "CI"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내 팝업스토어 공간 플랫폼으로는 스위트스팟이 있다(팝업 8200건, IPO 준비). PostgreSQL RLS 멀티테넌트 전환은 개인 기술블로그 글로만 보였다.",
+          "examples": [
+            "스위트스팟"
+          ]
+        },
+        "decide": [
+          "주키를 UUIDv7 로 바꿀지 기존 정수 키를 둘지",
+          "마이그레이션용 DB 롤(RLS 우회) 분리",
+          "기존 기업별 DB 를 합치는 순서"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "60개 넘는 백그라운드 잡을 멈추지 않고 새 큐로 옮긴다",
@@ -127,7 +157,36 @@
       ],
       "features": [
         "sidekiq-to-solidqueue"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "직접 Sidekiq 을 부르는 잡을 ActiveJob 경유로 먼저 통일",
+          "SolidQueue 워커 세우고 영향 적은 잡 묶음부터 queue_adapter 교체",
+          "Unique Jobs 는 limits_concurrency, 정기 잡은 recurring.yml 로",
+          "Mission Control 로 잡 상태 보기",
+          "다 옮기면 Sidekiq 워커 정지 → 코드 제거 → Redis 삭제"
+        ],
+        "needs": [
+          "Rails 8",
+          "SolidQueue",
+          "PostgreSQL",
+          "Mission Control Jobs",
+          "Sentry"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "Sidekiq 잡을 SolidQueue 로 옮긴 국내 사례는 찾지 못했다(Rails 뉴스레터·GeekNews 번역 글뿐).",
+          "examples": []
+        },
+        "decide": [
+          "잡을 어떤 단위(도메인 · 위험도)로 Phase 를 나눌지",
+          "DB 부하 — 큐를 메인 DB 에 둘지 따로 둘지",
+          "실패 재시도 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다",
@@ -151,7 +210,48 @@
       ],
       "features": [
         "stalled-deal-rag"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/counterworks/rag-flow.webp",
+          "caption": "**AI 로 거를 대화를 줄인다** — 분석 대상 채팅 약 2,500 건 → AI 가 지원 권장으로 고른 약 60 건(약 2.4%) → 지원으로 촉진할 거래 상정액",
+          "source": {
+            "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+            "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+            "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+            "date": "2025-12-20",
+            "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "과거 채팅을 '순조' · '지원 필요' 로 수십 건 손으로 라벨링",
+          "대화를 임베딩해 벡터 DB(FAISS)에 넣기",
+          "새 대화마다 비슷한 사례를 양쪽에서 몇 개씩 꺼내 few-shot 프롬프트",
+          "LLM 이 점수 · 이유를 내고 문턱 넘으면 목록에 올리기",
+          "담당자가 목록을 보고 연락, 결과를 다시 라벨로"
+        ],
+        "needs": [
+          "Python",
+          "multilingual-e5 계열 임베딩",
+          "FAISS",
+          "LLM API(Batch)",
+          "LangChain(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "AICC·콜 녹음 LLM 요약 같은 상담 대화 분석 글은 있지만, 매칭 뒤 멈춘 거래 대화를 few-shot 으로 골라 사람이 거드는 국내 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "'지원 필요' 의 정의와 점수 관점",
+          "놓침 대 오탐 중 어느 쪽에 문턱을 기울일지",
+          "돌리는 주기(월 · 주)와 사람이 볼 수 있는 건수"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1247,6 +1347,167 @@
     "연재 제2회(PostgreSQL 이행 `0eb98271af2991`)는 아직 안 읽었다.",
     "SHOPCOUNTER 의 RAG 는 인턴 작이고 월차 실행은 '상정' — 운영에 올랐는지 확인 못 함."
   ],
+  "ai_build": {
+    "summary": "멈춘 거래 찾기 RAG 는 오픈 임베딩 multilingual-e5-large 와 OpenAI o4-mini 를 조합했다 — 모델은 빌리고 플래그는 사람이 최종 확인한다.",
+    "agent": {
+      "type": "멈춘 거래 발견 RAG 시스템",
+      "loop": "채팅 로그 → e5 임베딩·FAISS 로 과거 순조/지원 필요 사례를 검색(ParentDocumentRetriever + 코사인 재점수) → few-shot 으로 o4-mini 가 세 관점을 0~100 점으로 매긴다 → 하나라도 20 이상이면 플래그 → 사람이 최종 확인",
+      "harness": "LangChain",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+          "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+          "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+          "date": "2025-12-20",
+          "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "o4-mini",
+        "role": "세 관점 점수 매기기(reasoning_effort high)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+            "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+            "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+            "date": "2025-12-20",
+            "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+          }
+        ]
+      },
+      {
+        "name": "intfloat/multilingual-e5-large",
+        "role": "채팅 로그 임베딩",
+        "origin": "JMTEB 순위로 고른 공개 다국어 모델",
+        "kind": "external",
+        "provider": "intfloat",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+            "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+            "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+            "date": "2025-12-20",
+            "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "과거 순조·지원 필요 사례를 RAG 로 꺼내 few-shot 으로 준다",
+      "놓치지 않는 쪽으로 문턱을 낮추고 최종 판단은 사람이 한다",
+      "실시간이 필요 없는 대량 처리는 Batch API 로 돌린다"
+    ],
+    "process": {
+      "summary": "사례 검색 → 점수 매기기 → 플래그 → 사람 확인 → 지원",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "사례 검색",
+          "what": "비슷한 과거 사례를 임베딩 검색으로 꺼낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+              "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+              "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+              "date": "2025-12-20",
+              "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+            }
+          ]
+        },
+        {
+          "name": "점수",
+          "what": "o4-mini 가 세 관점을 0~100 점으로 매긴다",
+          "gate": "하나라도 20 이상이면 지원 권장",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+              "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+              "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+              "date": "2025-12-20",
+              "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+            }
+          ]
+        },
+        {
+          "name": "사람 확인",
+          "what": "정밀도가 다소 낮아도 사람이 최종 확인하므로 허용한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+              "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+              "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+              "date": "2025-12-20",
+              "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+            }
+          ]
+        }
+      ],
+      "people": "모델이 후보를 넓게 고르고 사람이 거래를 거든다."
+    },
+    "money": {
+      "unit": "공간 중개 수수료·리싱 SaaS(구조 비공개)",
+      "price": [
+        {
+          "text": "상업 공간의 검색·예약·지불을 중개한다. 수수료 구조는 확인 못 함.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "トップページ | 株式会社カウンターワークス（COUNTERWORKS）",
+              "url": "https://www.counterworks.jp/",
+              "publisher": "株式会社カウンターワークス",
+              "date": "2026-09-26",
+              "summary": "서비스 둘 — **ショップカウンター**: 팝업 스토어·이벤트 같은 상업 공간을 쉽게 찾고 쓰는 일본 최대급 온라인 플랫폼(상업 시설·노면점·역 안·오피스 빌딩·전시장의 검색·예약·지불을 원스톱, 전문 컨시어지). 공간을 빌려주는 쪽은 빈 구획·유휴 공간을 게재해 수익화. **商業施設向けリーシングDXシステム**: 영업으로 못 만나던 새 테넌트와의 연결과 효율적인 리싱 흐름. ISO/IEC 27001 취득(2026-09)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 비용 — Batch API 로 50% 줄였다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+              "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+              "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+              "date": "2025-12-20",
+              "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 멈춘 거래를 되살려 중개 거래액을 늘리는 쪽에 쓰인다 — 촉진 가능한 거래 상정액이 연 약 200만 엔이다.",
+      "calc": [
+        {
+          "text": "채팅 약 2,500건에서 지원 권장 약 60건 — 약 2.4% 만 사람이 보면 된다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+              "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+              "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+              "date": "2025-12-20",
+              "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "멈춘 거래를 찾는 비용이 되살린 거래의 수수료보다 작게 배치·저가 모델로 돌린다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "トップページ | 株式会社カウンターワークス（COUNTERWORKS）",
@@ -1289,6 +1550,91 @@
       "publisher": "COUNTERWORKS Tech Blog (Zenn)",
       "date": "2025-12-20",
       "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+    }
+  ],
+  "signature": {
+    "name": "매칭 뒤 멈춘 거래를 채팅에서 찾아내는 RAG 플래그",
+    "what": "SHOPCOUNTER 에서 공간 주인과 출점자가 매칭된 뒤 대화가 멈추면 거래가 성사되지 않는다. 과거 '순조' · '지원 필요' 대화를 RAG 로 꺼내 few-shot 으로 주고 LLM 이 세 관점으로 점수를 매겨, 사람이 거들 대화만 골라 넘긴다. 성사되지 않을 뻔한 거래를 살리는 일이라 마켓플레이스 매출에 가장 직접 닿는다.",
+    "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다",
+    "proof": [
+      {
+        "text": "채팅 약 **2,500 건 → 지원 권장 약 60 건**, 촉진할 수 있는 거래 **상정액 연 약 200 만 엔**(회사 글의 추정)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+            "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+            "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+            "date": "2025-12-20",
+            "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+          }
+        ]
+      },
+      {
+        "text": "실제로 운영해 성사시킨 거래액은 공개하지 않았다(인턴 프로젝트, 월차 실행은 '상정')",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "multilingual-e5-large 임베딩 + FAISS",
+        "detail": "구어체 일본어에 강한 OSS 다국어 모델(JMTEB 기준)",
+        "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다"
+      },
+      {
+        "name": "ParentDocumentRetriever 로 대화 전체 가져오기",
+        "detail": "작은 청크로 찾고 부모 문서를 돌려준다 — 순조 · 지원 필요 사례 각 k=6",
+        "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다"
+      },
+      {
+        "name": "코사인 재점수 후 few-shot",
+        "detail": "가까운 사례만 남겨 프롬프트에 넣는다",
+        "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다"
+      },
+      {
+        "name": "o4-mini 세 관점 점수 + Batch API",
+        "detail": "놓치지 않는 쪽으로 문턱을 기울이고 사람이 최종 확인",
+        "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다"
+      }
+    ],
+    "point": "LLM 이 판단을 끝내지 않고 **사람이 볼 대화를 2.4% 로 줄이는 데** 쓴 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "도입 기업마다 따로 서던 앱을 한 환경의 멀티테넌트로 합친다",
+      "problem": "도입 기업마다 Rails 앱이 따로 서 있어 한 곳 더 늘면 못 돌린다",
+      "solution": "공유 PostgreSQL + RLS + 앱 층 WHERE 자동 부여 이중 방어",
+      "change": "도입 기업이 늘어도 한 환경에서 운영(약 10 개월 이관)",
+      "revenue": "SCE 도입 기업을 늘려도 운영비가 같이 늘지 않음",
+      "stream": "SCE(상업 시설 리싱 DX SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "60개 넘는 백그라운드 잡을 멈추지 않고 새 큐로 옮긴다",
+      "problem": "Sidekiq OSS 의 기능 제한 · 잡 상태 블랙박스",
+      "solution": "SolidQueue(PostgreSQL)로 Phase 별 단계 이행 · Redis 철수",
+      "change": "유료판 없이 제한을 풀고 Redis 인프라를 걷어 냄",
+      "revenue": "인프라 · 라이선스 비용 절감",
+      "stream": "SCE(상업 시설 리싱 DX SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "매칭 뒤 멈춘 대화를 찾아 사람이 거든다",
+      "problem": "매칭 뒤 대화가 멈춰 거래가 성사되지 않는다",
+      "solution": "RAG few-shot + LLM 점수로 지원이 필요한 대화만 골라 사람이 거든다",
+      "change": "약 2,500 건 중 약 60 건 선별, 거래 상정액 연 약 200 만 엔",
+      "revenue": "성사 거래 ↑",
+      "stream": "ショップカウンター(공간 마켓플레이스)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "年間200万円の取引を発見する：インターンが作ったRAGの取引発見システム",
+          "url": "https://zenn.dev/counterworks/articles/e952d3532bc108",
+          "publisher": "COUNTERWORKS Tech Blog (Zenn)",
+          "date": "2025-12-20",
+          "summary": "공간 매칭 서비스 **SHOPCOUNTER** 에서 매칭 뒤 대화가 멈추는 거래를 찾는 RAG 시스템(인턴 작). 채팅 약 2,500건 → 지원 권장 약 60건 → 촉진 가능 거래 상정액 연 약 200만 엔. multilingual-e5-large(JMTEB) · FAISS · LangChain ParentDocumentRetriever · 코사인 재점수 · 순조/지원 필요 사례를 나눈 few-shot · o4-mini 로 3관점 0~100 점수(하나라도 20 이상이면 플래그) · Precision 73.33% / Recall 84.62%(재현율 우선, 사람이 최종 확인) · Batch API 로 비용 50% 절감(1건 약 1.3엔, 월차 정기 실행 상정)."
+        }
+      ]
     }
   ]
 }

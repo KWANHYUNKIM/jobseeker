@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 '산업의 소개 · 전문직 지원 · 검진 업무 지원 · 컨설팅' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — Zenn Publication RSS 20편 + 공개 글 목록 2쪽: 제목에 검진 · 산업의 · 보건 · 면담 · 스트레스 체크 · 결과 취입을 다루는 글이 없다 / Zenn 검색 API 'iCARE 産業医'·'Carely 健診'·'iCARE 保健師'·'Carely 健康診断' — 이 회사 글 0 건). 사람이 하는 지원(산업의 · 보건 전문직 · 검진 업무 대행)이라 시스템 글이 없는 구조적 이유로 보인다(이 사이트의 해석). 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 검진 업무 지원 쪽 시스템 글(검진 결과 취입 · 산업의 면담 기록 등)이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "carely.jp",
   "one_liner": "기업이 사원의 건강을 주체적으로 관리하게 하는 'Carely' 의 회사 — 수만 건을 들여오는 CSV 잡은 트랜잭션 · 배치 · 감시 도구의 메모리까지 재어 12 시간을 3 시간 반으로 줄이고, 감시 데이터는 국내 리전으로 옮기며 환경마다 조직을 가르고, GraphQL 에 흩어진 업무 규칙은 도메인 객체로 모은다",
   "business_model": "iCARE 는 법인용 **컴퍼니 케어 솔루션 'Carely'** 를 판다 — 사원의 검진 결과 같은 건강 데이터를 기업이 안전하게 한곳에 모으고(법령 준수 · 안전 배려 의무), 전문 인력이 그 데이터를 분석해 직장의 건강 저해 요인을 찾아 개선 시책을 실행한다. 시책과 건강 아웃컴, 경영 임팩트를 잇는 것이 내건 가치다.\n\n형태는 둘로 갈린다 — 시스템인 **건강 관리 클라우드**와, 사람이 하는 **산업의 소개 · 전문직 지원 · 검진 업무 지원 · 컨설팅**. 요금은 과제에 맞춰 견적을 낸다.",
@@ -129,7 +129,61 @@
       ],
       "features": [
         "long-csv-import-memory"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/icare/csv-memory-before.jpeg",
+          "caption": "**전: 톱니 모양으로 차오르는 메모리** — 긴 임포트 동안 메모리가 쌓였다 풀리기를 반복한다",
+          "source": {
+            "title": "RailsでCSVインポート処理のパフォーマンス改善：12時間から3時間半への道のり",
+            "url": "https://zenn.dev/icare/articles/181c10f20dba04",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "약 **30,000 건**을 한 번에 들여오는 CSV 임포트 — 행마다 여러 판정 로직을 돌리고 결과로 관련 레코드를 만든다. 한 프로젝트의 릴리스 전 검증에서 **12 시간 이상**(프로젝트 변경이 없는 브랜치의 기준선은 약 3 시간 반). 1 단계 최적화: ① 전체 트랜잭션 안의 **행별 중첩 트랜잭션 제거**(PostgreSQL 에선 SAVEPOINT — 29,999 회 생성 · 해제) ② 플래그별 UPDATE 를 한 번으로(89,997 → 29,999) ③ 행마다 만들던 처리 클래스를 재사용 ④ 신규 레코드면 옛 데이터 삭제 생략 ⑤ 즉시 저장 대신 모아서 **Bulk Insert** ⑥ 기능 유효 여부 exists? 를 처음 한 번만 → 약 8 시간. Datadog 로 메모리가 5000 건마다 톱니파 → GC 가 못 따라감 → **배치 5000 → 500** 으로 기준선 수준. 그런데 이후 최신 코드로 다시 재자 **약 8 시간으로 재열화** — N+1 최적화로도 약 6 시간, 배치마다 처리 시간이 늘어나는 메모리 누수 증상 → ObjectSpace 로 배치마다 클래스 상위 10 을 로그 → **Datadog 트레이싱 스팬이 트레이스 완료까지 메모리에 쌓임**(그 사이 누군가 pg 에 Database Monitoring comment_propagation: full 을 켜 모든 쿼리에 스팬). **Partial Flush** 한 줄로 **3 시간 45 분**, 다른 배치도 1 시간 넘던 게 약 20 분, 본번 장시간 잡의 메모리 부족 자동 전화 알림도 줄 것. 교훈: 병목은 예상 밖에 있다 · 짧은 처리에선 안 보이는 게 장시간 잡에선 쌓인다 · 남이 바꾼 감시 설정이 성능에 닿는다."
+          }
+        },
+        {
+          "src": "/reveng/img/icare/csv-memory-after.jpeg",
+          "caption": "**후: 평평한 메모리** — 개선 뒤 같은 잡의 메모리 사용률이 일정하게 유지된다",
+          "source": {
+            "title": "RailsでCSVインポート処理のパフォーマンス改善：12時間から3時間半への道のり",
+            "url": "https://zenn.dev/icare/articles/181c10f20dba04",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "약 **30,000 건**을 한 번에 들여오는 CSV 임포트 — 행마다 여러 판정 로직을 돌리고 결과로 관련 레코드를 만든다. 한 프로젝트의 릴리스 전 검증에서 **12 시간 이상**(프로젝트 변경이 없는 브랜치의 기준선은 약 3 시간 반). 1 단계 최적화: ① 전체 트랜잭션 안의 **행별 중첩 트랜잭션 제거**(PostgreSQL 에선 SAVEPOINT — 29,999 회 생성 · 해제) ② 플래그별 UPDATE 를 한 번으로(89,997 → 29,999) ③ 행마다 만들던 처리 클래스를 재사용 ④ 신규 레코드면 옛 데이터 삭제 생략 ⑤ 즉시 저장 대신 모아서 **Bulk Insert** ⑥ 기능 유효 여부 exists? 를 처음 한 번만 → 약 8 시간. Datadog 로 메모리가 5000 건마다 톱니파 → GC 가 못 따라감 → **배치 5000 → 500** 으로 기준선 수준. 그런데 이후 최신 코드로 다시 재자 **약 8 시간으로 재열화** — N+1 최적화로도 약 6 시간, 배치마다 처리 시간이 늘어나는 메모리 누수 증상 → ObjectSpace 로 배치마다 클래스 상위 10 을 로그 → **Datadog 트레이싱 스팬이 트레이스 완료까지 메모리에 쌓임**(그 사이 누군가 pg 에 Database Monitoring comment_propagation: full 을 켜 모든 쿼리에 스팬). **Partial Flush** 한 줄로 **3 시간 45 분**, 다른 배치도 1 시간 넘던 게 약 20 분, 본번 장시간 잡의 메모리 부족 자동 전화 알림도 줄 것. 교훈: 병목은 예상 밖에 있다 · 짧은 처리에선 안 보이는 게 장시간 잡에선 쌓인다 · 남이 바꾼 감시 설정이 성능에 닿는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "샘플 CSV 3만 행으로 기준선 처리 시간 · 쿼리 수 재기",
+          "행마다 열던 트랜잭션을 잡 전체 하나로",
+          "판정 결과를 모아 activerecord-import 로 500 건씩 Bulk Insert",
+          "반복 조회를 잡 시작 때 한 번만 읽어 캐시",
+          "긴 잡에서는 APM 스팬을 끊거나 샘플링"
+        ],
+        "needs": [
+          "Ruby on Rails",
+          "Sidekiq",
+          "PostgreSQL 또는 MySQL",
+          "activerecord-import",
+          "Datadog APM 또는 rack-mini-profiler"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이 기술블로그가 Spring Batch 파티셔닝 · Querydsl Batch Insert 로 수억 건 대량 처리를 다뤘다. 트랜잭션 묶기 · 일괄 삽입 · 조회 캐시라는 해법은 같고, 스택이 Rails 가 아니라 Spring 이라는 점만 다르다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "Bulk Insert 묶음 크기",
+          "실패 행 처리(전체 롤백인가 건너뛰기인가)",
+          "진행률 표시 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "텔레메트리를 국내에 두고 환경마다 갈라 쥔다",
@@ -153,7 +207,72 @@
       ],
       "features": [
         "datadog-domestic-site-migration"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/icare/datadog-multi-org.webp",
+          "caption": "**환경별 Organization** — Root 아래 Production · Staging 조직을 따로 두고 커스텀 서브도메인을 붙였다. 권한이 있으면 스위치 롤로 오간다",
+          "source": {
+            "title": "Datadog のサイト(リージョン)移行を行った話",
+            "url": "https://zenn.dev/icare/articles/27491180a1d9ba",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "SRE 팀이 Datadog 사이트를 **US1 → AP1(도쿄 데이터센터)** 로 옮겼다 — **텔레메트리 데이터의 물리적 보관 장소를 국내로 모으려고**. AP1 에 새 Organization, 이참에 **Multiple-Organization**(Root 는 청구 · 전체 관리, 본번 · 검증을 나눔 — 이전엔 한 Organization 에 섞여 역할 제어 · 로그 보존 기간 비용 · 환경별 비용 산출이 어려웠다) + 조직별 **커스텀 서브도메인**(Slack 알림 링크가 다른 환경을 여는 스트레스 해소). 설정은 **datadog-sync-cli** 로 필요한 것만 복사(Monitor · Synthetic 은 뮤트 상태로). 전환에서 가장 중시한 건 **데이터 누락 최소화** — 일시 중복은 허용: Agent 는 **Dual Shipping** 으로 두 사이트에, S3 로그용 Forwarder 는 중복 트리거가 안 돼 **EventBridge** 를 끼워 양쪽으로. RUM 은 SDK 가 송신처를 고정해 검증 환경에서 미리 확인 후 전환. 당일: 배포 → AP1 뮤트 해제 · 확인 → US1 뮤트, 되돌림 절차 준비. 며칠 뒤 US1 전송 중지 — 그때까지 **이중 청구**를 미리 공유. 단가는 Infrastructure Pro 기준 US1 $18.0 vs AP1 $22.5 — 계약 형태 최적화 · 대상 재검토 · 로그 보존 기간 · RUM 샘플링으로 조정. 앱 팀 없이 SRE 만으로 끝냈다. 남은 것: Terraform IaC · 추가 비용 절감."
+          }
+        },
+        {
+          "src": "/reveng/img/icare/datadog-forwarder-before.webp",
+          "caption": "**전: S3 → Forwarder → US1** — 로그가 미국 사이트 하나로만 간다",
+          "source": {
+            "title": "Datadog のサイト(リージョン)移行を行った話",
+            "url": "https://zenn.dev/icare/articles/27491180a1d9ba",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "SRE 팀이 Datadog 사이트를 **US1 → AP1(도쿄 데이터센터)** 로 옮겼다 — **텔레메트리 데이터의 물리적 보관 장소를 국내로 모으려고**. AP1 에 새 Organization, 이참에 **Multiple-Organization**(Root 는 청구 · 전체 관리, 본번 · 검증을 나눔 — 이전엔 한 Organization 에 섞여 역할 제어 · 로그 보존 기간 비용 · 환경별 비용 산출이 어려웠다) + 조직별 **커스텀 서브도메인**(Slack 알림 링크가 다른 환경을 여는 스트레스 해소). 설정은 **datadog-sync-cli** 로 필요한 것만 복사(Monitor · Synthetic 은 뮤트 상태로). 전환에서 가장 중시한 건 **데이터 누락 최소화** — 일시 중복은 허용: Agent 는 **Dual Shipping** 으로 두 사이트에, S3 로그용 Forwarder 는 중복 트리거가 안 돼 **EventBridge** 를 끼워 양쪽으로. RUM 은 SDK 가 송신처를 고정해 검증 환경에서 미리 확인 후 전환. 당일: 배포 → AP1 뮤트 해제 · 확인 → US1 뮤트, 되돌림 절차 준비. 며칠 뒤 US1 전송 중지 — 그때까지 **이중 청구**를 미리 공유. 단가는 Infrastructure Pro 기준 US1 $18.0 vs AP1 $22.5 — 계약 형태 최적화 · 대상 재검토 · 로그 보존 기간 · RUM 샘플링으로 조정. 앱 팀 없이 SRE 만으로 끝냈다. 남은 것: Terraform IaC · 추가 비용 절감."
+          }
+        },
+        {
+          "src": "/reveng/img/icare/datadog-forwarder-dual.webp",
+          "caption": "**후: EventBridge 로 두 갈래** — 같은 로그를 US1 · AP1 Forwarder 에 동시에 보내 이전 중 누락을 막는다",
+          "source": {
+            "title": "Datadog のサイト(リージョン)移行を行った話",
+            "url": "https://zenn.dev/icare/articles/27491180a1d9ba",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "SRE 팀이 Datadog 사이트를 **US1 → AP1(도쿄 데이터센터)** 로 옮겼다 — **텔레메트리 데이터의 물리적 보관 장소를 국내로 모으려고**. AP1 에 새 Organization, 이참에 **Multiple-Organization**(Root 는 청구 · 전체 관리, 본번 · 검증을 나눔 — 이전엔 한 Organization 에 섞여 역할 제어 · 로그 보존 기간 비용 · 환경별 비용 산출이 어려웠다) + 조직별 **커스텀 서브도메인**(Slack 알림 링크가 다른 환경을 여는 스트레스 해소). 설정은 **datadog-sync-cli** 로 필요한 것만 복사(Monitor · Synthetic 은 뮤트 상태로). 전환에서 가장 중시한 건 **데이터 누락 최소화** — 일시 중복은 허용: Agent 는 **Dual Shipping** 으로 두 사이트에, S3 로그용 Forwarder 는 중복 트리거가 안 돼 **EventBridge** 를 끼워 양쪽으로. RUM 은 SDK 가 송신처를 고정해 검증 환경에서 미리 확인 후 전환. 당일: 배포 → AP1 뮤트 해제 · 확인 → US1 뮤트, 되돌림 절차 준비. 며칠 뒤 US1 전송 중지 — 그때까지 **이중 청구**를 미리 공유. 단가는 Infrastructure Pro 기준 US1 $18.0 vs AP1 $22.5 — 계약 형태 최적화 · 대상 재검토 · 로그 보존 기간 · RUM 샘플링으로 조정. 앱 팀 없이 SRE 만으로 끝냈다. 남은 것: Terraform IaC · 추가 비용 절감."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "새 리전에 Organization 을 만들고 환경별 하위 조직 분리",
+          "datadog-sync-cli 로 대시보드 · 모니터만 복사",
+          "Agent Dual Shipping 으로 두 사이트에 동시 전송",
+          "S3 로그는 EventBridge 로 Forwarder 두 개에 분기",
+          "검증 뒤 옛 사이트 전송 끊기"
+        ],
+        "needs": [
+          "Datadog",
+          "datadog-sync-cli",
+          "AWS EventBridge · Lambda",
+          "Terraform"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "Datadog 은 서울 지사를 두고 국내 영업 중이고(보안뉴스 · 데이터넷 보도), 국내 SaaS 와탭은 국내 보관이 가능하다. 다만 기존 Datadog 조직을 국내 사이트로 옮기며 Dual Shipping 으로 환경별 조직을 나눈 공개 사례는 찾지 못했다.",
+          "examples": [
+            "와탭랩스",
+            "메가존클라우드"
+          ]
+        },
+        "decide": [
+          "이중 전송 기간 · 그동안의 비용",
+          "옮길 설정의 범위",
+          "환경별 로그 보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "흩어진 업무 규칙을 도메인 객체로 모은다",
@@ -177,7 +296,36 @@
       ],
       "features": [
         "submission-rule-domain-entity"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "업무 규칙이 흩어진 곳(concern · 서비스) 목록 만들기",
+          "제출 이력을 나타내는 순수 Ruby 엔티티 하나 만들기",
+          "mutation 은 엔티티에 묻기만 하게 바꾸기",
+          "엔티티 단위 테스트로 규칙 고정",
+          "\"업무 규칙은 domain/entity 아래\" 팀 규칙 문서화"
+        ],
+        "needs": [
+          "Ruby on Rails",
+          "graphql-ruby",
+          "RSpec"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "뱅크샐러드가 'AI 코딩 시대, DDD가 더 필요해진 이유' 에서 업무 규칙을 도메인 모델에 모으는 방향을 공개했고, 카카오페이도 레거시 로직을 AOP 로 안전하게 옮긴 글을 냈다. Rails 가 아닌 점만 다르다.",
+          "examples": [
+            "뱅크샐러드",
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "엔티티를 어느 층에서 부를지",
+          "ActiveRecord 모델과의 경계",
+          "옮길 규칙의 순서"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1308,5 +1456,145 @@
       "date": "2026-08-14",
       "summary": "'우리 SaaS, SSO 대응해 달라'는 요청을 받았을 때 — SSO · IdP · SAML 의 관계를 설명하고 Rails 로 SP 쪽을 구현해 본다(해설 글)."
     }
-  ]
+  ],
+  "signature": {
+    "name": "검진 결과 3만 건을 한 번에 들여오는 CSV 임포트",
+    "what": "Carely 의 가치는 사원의 검진 결과 같은 건강 데이터를 기업이 한곳에 모으는 데서 시작한다. 행마다 판정을 돌려 관련 레코드를 만드는 약 3만 건 임포트를 12시간에서 3시간 반으로 되돌린 작업이 iCARE 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다",
+    "proof": [
+      {
+        "text": "건강 데이터를 한곳에 모아 분석하는 클라우드를 판다는 회사 소개 — 데이터가 들어와야 제품이 돈다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Carely",
+            "url": "https://www.carely.jp/",
+            "publisher": "iCARE",
+            "summary": "'**컴퍼니 케어 = 기업이 주체인 건강 만들기**'를 구조로 푼다 — 셀프 케어 · 메디컬 케어 같은 자기 책임 · 사후 대응이 아니라 기업이 사원의 건강에 주체적으로. 시스템에 모은 **기업의 건강 데이터를 전문 인력이 분석**해 직장의 건강 저해 요인을 특정하고 개선 시책을 실행, 시책 · 건강 아웃컴 · 경영 임팩트를 잇는다. 해결 과제 예: 법령 준수 · 건강 정보의 안전한 일원 관리(검진 수진 · 사후 조치가 100% 가 아니면 안전 배려 의무가 불안). 도입 사례를 **건강 관리 클라우드 · 산업의 소개 · 전문직 지원 · 검진 업무 지원 서비스**로 나눠 싣는다. 요금은 과제에 맞춰 담당자가 제안(견적 의뢰)."
+          }
+        ]
+      },
+      {
+        "text": "변경 뒤 **12시간 이상**이던 임포트를 기준선 **약 3시간 반**으로 되돌렸다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "RailsでCSVインポート処理のパフォーマンス改善：12時間から3時間半への道のり",
+            "url": "https://zenn.dev/icare/articles/181c10f20dba04",
+            "publisher": "iCARE",
+            "date": "2025-12-22",
+            "summary": "약 **30,000 건**을 한 번에 들여오는 CSV 임포트 — 행마다 여러 판정 로직을 돌리고 결과로 관련 레코드를 만든다. 한 프로젝트의 릴리스 전 검증에서 **12 시간 이상**(프로젝트 변경이 없는 브랜치의 기준선은 약 3 시간 반). 1 단계 최적화: ① 전체 트랜잭션 안의 **행별 중첩 트랜잭션 제거**(PostgreSQL 에선 SAVEPOINT — 29,999 회 생성 · 해제) ② 플래그별 UPDATE 를 한 번으로(89,997 → 29,999) ③ 행마다 만들던 처리 클래스를 재사용 ④ 신규 레코드면 옛 데이터 삭제 생략 ⑤ 즉시 저장 대신 모아서 **Bulk Insert** ⑥ 기능 유효 여부 exists? 를 처음 한 번만 → 약 8 시간. Datadog 로 메모리가 5000 건마다 톱니파 → GC 가 못 따라감 → **배치 5000 → 500** 으로 기준선 수준. 그런데 이후 최신 코드로 다시 재자 **약 8 시간으로 재열화** — N+1 최적화로도 약 6 시간, 배치마다 처리 시간이 늘어나는 메모리 누수 증상 → ObjectSpace 로 배치마다 클래스 상위 10 을 로그 → **Datadog 트레이싱 스팬이 트레이스 완료까지 메모리에 쌓임**(그 사이 누군가 pg 에 Database Monitoring comment_propagation: full 을 켜 모든 쿼리에 스팬). **Partial Flush** 한 줄로 **3 시간 45 분**, 다른 배치도 1 시간 넘던 게 약 20 분, 본번 장시간 잡의 메모리 부족 자동 전화 알림도 줄 것. 교훈: 병목은 예상 밖에 있다 · 짧은 처리에선 안 보이는 게 장시간 잡에선 쌓인다 · 남이 바꾼 감시 설정이 성능에 닿는다."
+          }
+        ]
+      },
+      {
+        "text": "이 개선이 계약 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "중첩 트랜잭션 제거 · 한 트랜잭션으로",
+        "detail": "SAVEPOINT 29,999 회 같은 행 단위 낭비를 걷는다",
+        "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다"
+      },
+      {
+        "name": "플래그 UPDATE 통합 · 처리 객체 재사용 · 조회 캐시",
+        "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다"
+      },
+      {
+        "name": "결과를 모아 500 건씩 Bulk Insert",
+        "detail": "배치를 너무 크게 잡으면 객체가 쌓인다",
+        "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다"
+      },
+      {
+        "name": "긴 잡에서는 Datadog 트레이싱이 스팬을 들고 있는지 확인",
+        "detail": "병목이 코드가 아니라 감시 도구의 메모리에 있었다",
+        "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다"
+      }
+    ],
+    "point": "긴 잡은 **짧은 요청에서 안 보이던 낭비가 곱해진다**. 행 단위 비용을 숫자로 재고 감시 도구까지 의심한 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "수만 건을 들여오는 긴 잡을 끝까지 버티게 한다",
+      "problem": "3만 건 검진 데이터 임포트가 12시간 이상 걸려 하루 안에 끝나지 않는다",
+      "solution": "트랜잭션 · UPDATE 통합 · Bulk Insert · 트레이싱 메모리 조정",
+      "change": "약 3시간 반으로 회복 (회사 발표)",
+      "revenue": "고객 기업이 데이터를 제때 올려 클라우드를 계속 쓴다",
+      "stream": "Carely 건강 관리 클라우드",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "텔레메트리를 국내에 두고 환경마다 갈라 쥔다",
+      "problem": "텔레메트리가 미국에 있고 본번 · 검증이 한 조직에 섞여 권한 · 비용을 못 가른다",
+      "solution": "Datadog AP1 이전 + 환경별 Organization · Dual Shipping",
+      "change": "국내 보관 · 환경별 권한 · 보존 · 비용 분리",
+      "revenue": "건강 데이터를 다루는 기업 고객의 보안 요구 충족",
+      "stream": "Carely 건강 관리 클라우드",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "흩어진 업무 규칙을 도메인 객체로 모은다",
+      "problem": "서류 제출 규칙이 GraphQL concern 에 흩어져 호출이 빠지면 중복 제출이 생긴다",
+      "solution": "app/domain/entity 의 순수 Ruby 엔티티로 규칙을 모은다",
+      "change": "규칙이 한 곳에서 이름으로 찾아짐 · 수정 사고 감소",
+      "revenue": "제출 업무 지원의 신뢰 유지",
+      "stream": "산업의 소개 · 전문직 지원 · 검진 업무 지원 · 컨설팅",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "Carely 에 AI 기능이나 모델을 쓴다는 공개 자료를 찾지 못했다 — AI 사용 여부 비공개",
+    "agent": {
+      "type": "AI 에이전트 · AI 기능이 공개 자료에서 확인되지 않음",
+      "loop": "확인 못 함 — 기술 블로그는 CSV 가져오기 · 감시 리전 이전 · SSO · 도메인 분리를 다루고 AI 기능은 나오지 않는다",
+      "harness": "확인 못 함",
+      "confidence": "unknown",
+      "sources": []
+    },
+    "models": [
+      {
+        "name": "공개된 AI 모델 없음",
+        "role": "확인 못 함",
+        "origin": "제품 페이지 · 기술 블로그에서 AI 모델 사용을 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "업무 규칙을 이름으로 찾아지는 도메인 객체 한곳에 모아 두면 AI 가 코드를 쓸 때도 규칙을 빠뜨리기 어렵다고 회사가 적는다 — AI 를 쓰더라도 먼저 할 일은 규칙의 자리를 정하는 것이다"
+    ],
+    "money": {
+      "unit": "법인 대상 건강 관리 클라우드와 전문직 서비스(견적)",
+      "price": [
+        {
+          "text": "Carely 건강 관리 클라우드와 산업의 소개 · 전문직 지원 · 검진 업무 지원 · 컨설팅을 과제에 맞춘 견적으로 판다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Carely",
+              "url": "https://www.carely.jp/",
+              "publisher": "iCARE",
+              "summary": "'**컴퍼니 케어 = 기업이 주체인 건강 만들기**'를 구조로 푼다 — 셀프 케어 · 메디컬 케어 같은 자기 책임 · 사후 대응이 아니라 기업이 사원의 건강에 주체적으로. 시스템에 모은 **기업의 건강 데이터를 전문 인력이 분석**해 직장의 건강 저해 요인을 특정하고 개선 시책을 실행, 시책 · 건강 아웃컴 · 경영 임팩트를 잇는다. 해결 과제 예: 법령 준수 · 건강 정보의 안전한 일원 관리(검진 수진 · 사후 조치가 100% 가 아니면 안전 배려 의무가 불안). 도입 사례를 **건강 관리 클라우드 · 산업의 소개 · 전문직 지원 · 검진 업무 지원 서비스**로 나눠 싣는다. 요금은 과제에 맞춰 담당자가 제안(견적 의뢰)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "AI 원가는 공개 자료로 확인되지 않는다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "AI 와 관련된 과금 · 원가 구조는 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "AI 를 넣는다면 검진 결과 요약 같은 기능을 견적 안의 옵션으로 묶는다(사이트의 해석)"
+      ]
+    }
+  }
 }

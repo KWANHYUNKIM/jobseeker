@@ -1,0 +1,2514 @@
+{
+  "slug": "warp",
+  "name": "워프",
+  "name_en": "Warp",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "warp.dev",
+  "one_liner": "Rust 로 다시 쓴 무료 터미널로 사람을 모으고, 지금은 공장을 코드로 정의해 채점 · 자기개선까지 돌리는 Factories 를 에이전트 시간당 3 달러로 판다",
+  "business_model": "Warp 는 Rust 로 밑바닥부터 다시 쓴 터미널로 시작했다. 명령과 출력을 블록으로 묶고 입력창을 편집기처럼 만든 터미널은 지금도 무료이며 클라이언트 코드는 AGPL v3 로 공개돼 있다. 그 위에 Warp Agent(앱 · CLI · 클라우드 에이전트)를 얹어 월정액에 포함 사용량을 주는 구독으로 팔고, 2026 년 12 월 현재 홈페이지의 첫 문장은 '소프트웨어 공장 인프라 플랫폼'이다.\n\nWarp Factories 는 에이전트 체계를 저장소 안 factory.yaml 로 정의하고, Warp 클라우드나 고객 VPC 에서 돌리며, 실행마다 채점해 설정을 스스로 고치게 한다. 앞서 본 Augment Code 가 토큰 정가에 40% 수수료를 얹는다면, Warp 는 추론을 공급사 정가 그대로 · 컴퓨트를 원가 그대로 넘기고 '에이전트 시간'에 따로 요금을 매긴다. 모델을 싼 것으로 바꿔도 Warp 몫이 바로 줄지 않는 구조이고, 남의 하네스(Claude Code · Codex · Pi)를 허용할 수 있는 이유이기도 하다. 공장 명세(Open Factory Spec)를 MIT 로 공개한 것도 같은 방향이다 — 정의는 열어 두고 그 정의를 돌리는 시간으로 번다.\n\n**요금** — Warp Agent 는 Free 0 달러, Build 월 18 달러(사용량 20 달러 포함), Max 월 180 달러(200 달러 포함), Business 좌석당 월 45 달러부터(좌석당 20 달러 포함, 25 좌석)이고 비교표에는 각각 20 · 200 · 50 달러로 적혀 있다. Factories 는 Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(월 150 달러 포함, 좌석 50, 시간당 3.00 달러), Enterprise 는 맞춤 계약이다. 추론은 공급사 API 정가, Warp 호스팅 컴퓨트는 원가 통과로 따로 붙는다.",
+  "products": [
+    "Warp Terminal",
+    "Warp Agent · Warp Agent CLI",
+    "Warp Factories",
+    "Oz 클라우드 에이전트 · Warp Platform API",
+    "Warp Drive",
+    "Open Factory Spec"
+  ],
+  "revenue_streams": [
+    {
+      "name": "Warp Agent 구독(Build · Max · Business)",
+      "how": "Build 월 18 달러(비교표 20 달러, 에이전트 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석까지). Free 는 터미널 무료 + 종량 또는 자기 키.",
+      "amount": "월 18~180 달러 · 좌석당 45 달러",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Warp Agent pricing",
+          "url": "https://www.warp.dev/pricing?product=warp",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+        },
+        {
+          "title": "Plans and funding",
+          "url": "https://docs.warp.dev/support-and-community/plans-and-billing/plans-and-funding/",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "Warp Agent 요금제(Free · Build · Max · Business · Enterprise)와 Factories 요금제는 잔액이 따로다. 포함 사용량은 매달 초기화, 산 사용량은 12 개월간 이월."
+        }
+      ]
+    },
+    {
+      "name": "Factories 에이전트 시간(플랫폼 요금)",
+      "how": "공장 실행의 과금되는 에이전트 시간에 Start 시간당 3.50 달러, Scale 3.00 달러, Enterprise 물량 가격. 추론은 공급사 API 정가, Warp 호스팅 컴퓨트는 원가 통과(Linux 4 vCPU · 8 GB 분당 0.006 달러 예시).",
+      "amount": "에이전트 시간당 3.00~3.50 달러",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Warp Factories pricing",
+          "url": "https://www.warp.dev/pricing",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+        },
+        {
+          "title": "Usage and billing",
+          "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+        }
+      ]
+    },
+    {
+      "name": "Factories 팀 구독 · Enterprise",
+      "how": "Scale 팀당 월 250 달러(월 150 달러 사용량 포함, 좌석 50, SSO · BYO 키 · 남의 하네스 · 자체 정의 저장소). Enterprise 는 맞춤 계약 — 자체 호스팅 워커 · Bedrock · Vertex · 분석 API.",
+      "amount": "팀당 월 250 달러 · 맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Warp Factories pricing",
+          "url": "https://www.warp.dev/pricing",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "터미널에서 공장까지",
+    "question": "무료 터미널과 유료 공장은 어떻게 이어지고 어디서 돈이 나나?",
+    "code": "flowchart LR\n  subgraph T[터미널]\n    B[\"<b>블록</b>\"]\n    G[\"<b>GPU 화면</b>\"]:::quiet\n    A[\"<b>Warp Agent</b>\"]\n  end\n  subgraph F[Factories]\n    Y[\"<b>factory.yaml · 청사진</b>\"]\n    RUN[\"<b>실행 · 샌드박스</b>\"]\n    SC[\"<b>채점 · 자기개선</b>\"]\n  end\n  G --> B --> A\n  A -->|\"구독\"| SUB[\"<b>Build · Max · Business</b>\"]\n  A -.->|\"네이티브 MCP\"| Y\n  Y --> RUN --> SC\n  SC -->|\"설정 PR\"| Y\n  RUN --> AH[\"<b>에이전트 시간당 3 달러</b>\"]:::accent"
+  },
+  "signature": {
+    "name": "재고 고치는 공장 — 실행을 채점해 설정 PR 을 여는 자기개선 고리",
+    "what": "Factories 는 에이전트를 돌리는 시간에 돈을 받으니, 고객이 공장을 더 많이 · 더 믿고 돌리게 하는 것이 매출이다. 모든 실행을 저장해 LLM 판정자로 채점하고, 실패를 모아 자기개선 에이전트가 설정 · 스킬 · 러너를 고치는 PR 을 열면, 고객은 '감'이 아니라 비용 대 정확도 수치로 공장을 키울 근거를 얻는다.",
+    "domain": "재고 고치는 공장 — Warp Factories",
+    "proof": [
+      {
+        "text": "코드 리뷰 구조를 벤치마크로 바꿔 과제당 비용 약 12 달러 → 약 4.8 달러(정확도 0.71 → 0.66)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How to eval your coding agents",
+            "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-17",
+            "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+          }
+        ]
+      },
+      {
+        "text": "채점 비용은 사내 공장 전체 토큰 비용의 약 3%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Using LLM-as-a-judge to score and improve your software factory",
+            "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-08",
+            "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+          }
+        ]
+      },
+      {
+        "text": "익명 고객 발언: 에이전트 PR 당 비용 30% 감소",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Warp Factories",
+            "url": "https://www.warp.dev/factories",
+            "publisher": "Warp",
+            "date": "",
+            "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+          }
+        ]
+      },
+      {
+        "text": "Factories 매출 · 유료 고객 수는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "공장을 코드로 정의",
+        "detail": "factory.yaml · Open Factory Spec(MIT)",
+        "domain": "재고 고치는 공장 — Warp Factories"
+      },
+      {
+        "name": "의미 규칙으로 갈리는 청사진",
+        "detail": "stage · transition · gate + foreman",
+        "domain": "재고 고치는 공장 — Warp Factories"
+      },
+      {
+        "name": "기준별 LLM 판정 채점기",
+        "detail": "분류 · 통과 기준 · 표본 비율",
+        "domain": "재고 고치는 공장 — Warp Factories"
+      },
+      {
+        "name": "고정 커밋 위의 벤치마크",
+        "detail": "과거 과제를 샌드박스에서 다시 돌려 비용 대 정확도",
+        "domain": "재고 고치는 공장 — Warp Factories"
+      },
+      {
+        "name": "터미널의 공장 통합",
+        "detail": "네이티브 MCP 로 로컬에서 이어받기",
+        "domain": "명령 하나를 블록 하나로 — Rust 로 다시 쓴 터미널"
+      }
+    ],
+    "point": "= 에이전트를 지켜보는 대신 재고, 잰 결과로 에이전트가 제 설정을 고치게 한다."
+  },
+  "money_chain": [
+    {
+      "domain": "명령 하나를 블록 하나로 — Rust 로 다시 쓴 터미널",
+      "problem": "기존 터미널은 명령 경계를 모르고 UI 를 얹으면 느려진다",
+      "solution": "셸 훅 기반 블록 + 원시 도형 GPU 렌더러",
+      "change": "무료로도 쓸 만한 터미널 → 80 만 명 이상 사용",
+      "revenue": "무료 사용자가 Warp Agent 유료 요금제로 넘어오는 입구",
+      "stream": "Warp Agent 구독(Build · Max · Business)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How Warp Works",
+          "url": "https://www.warp.dev/blog/how-warp-works",
+          "publisher": "Warp 블로그",
+          "date": "2021-07-12",
+          "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+        },
+        {
+          "title": "Warp Agent pricing",
+          "url": "https://www.warp.dev/pricing?product=warp",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+        }
+      ]
+    },
+    {
+      "domain": "재고 고치는 공장 — Warp Factories",
+      "problem": "사람이 세션마다 지켜보지 않으면 에이전트가 잘하는지 모르고, 설정이 사람마다 다르다",
+      "solution": "공장을 코드로 정의하고 모든 실행을 채점 · 벤치마크 · 자기개선",
+      "change": "설정을 수치로 고르고 고쳐 더 많은 일을 공장에 맡긴다",
+      "revenue": "공장 실행이 늘수록 에이전트 시간 요금 ↑",
+      "stream": "Factories 에이전트 시간(플랫폼 요금)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How to build a software factory that self-improves",
+          "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-09",
+          "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+        },
+        {
+          "title": "Warp Factories pricing",
+          "url": "https://www.warp.dev/pricing",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "명령 하나를 블록 하나로 — Rust 로 다시 쓴 터미널",
+      "why": "블록과 화면 그리기는 같은 글에서 한 기반으로 설명되고, 블록이 곧 원소 트리 위의 UI 원소라 서로 떼어 설명할 수 없다. 입력 편집기도 같은 프레임워크의 편집기 뷰라 이 경계에 넣었다. 지금 Warp 의 주력은 공장이지만, 터미널은 여전히 무료로 사용자를 모으는 입구라 따로 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "셸 훅 + DCS 신호",
+          "solves": "문자만 오가는 PTY 에서 명령의 시작 · 끝을 안다.",
+          "limits": "셸마다 통합이 필요하고 bash 는 외부 스크립트에 기댄다. 통합이 안 된 원격 셸에서는 경계를 모른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Warp Works",
+              "url": "https://www.warp.dev/blog/how-warp-works",
+              "publisher": "Warp 블로그",
+              "date": "2021-07-12",
+              "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+            }
+          ]
+        },
+        {
+          "tech": "명령별 그리드(Alacritty 모델 포크)",
+          "solves": "한 명령의 출력이 앞 블록을 덮어쓰지 못하게 한다.",
+          "limits": "VT100 이 허용하는 화면 전체 커서 이동을 블록 안으로 가둔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Warp Works",
+              "url": "https://www.warp.dev/blog/how-warp-works",
+              "publisher": "Warp 블로그",
+              "date": "2021-07-12",
+              "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+            }
+          ]
+        },
+        {
+          "tech": "원시 도형 셋만 그리는 GPU 렌더러(Rust + Metal)",
+          "solves": "4K 에서도 144 fps 이상, 평균 다시 그리기 1.9 ms.",
+          "limits": "고수준 그리기 API 가 없어 UI 프레임워크를 직접 지었고, 플랫폼마다 셰이더를 다시 써야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Warp Works",
+              "url": "https://www.warp.dev/blog/how-warp-works",
+              "publisher": "Warp 블로그",
+              "date": "2021-07-12",
+              "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "blocks",
+        "gpu-ui"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/warp/blocks-annotated.webp",
+          "caption": "**블록 하나의 구성** — 프롬프트 · 입력한 명령 · 출력이 한 테두리로 묶이고, 오른쪽 메뉴에서 명령만 · 출력만 · 둘 다 복사하거나 공유 · 다시 입력한다",
+          "source": {
+            "title": "Blocks",
+            "url": "https://docs.warp.dev/terminal/blocks/",
+            "publisher": "Warp 문서",
+            "date": "",
+            "summary": "명령과 그 출력을 하나의 블록으로 묶어 복사 · 공유 · 다시 입력을 블록 단위로 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/warp/input-editor-wrap.webp",
+          "caption": "**편집기처럼 쓰는 입력창** — 화면 아래 입력칸에서 긴 명령이 자동 줄바꿈되고, 명령 팔레트 · 명령 검색 단축키가 함께 보인다",
+          "source": {
+            "title": "Modern text editing",
+            "url": "https://docs.warp.dev/terminal/editor/",
+            "publisher": "Warp 문서",
+            "date": "",
+            "summary": "터미널 입력창을 일반 텍스트 편집기처럼 쓴다 — 선택 · 커서 이동 · 줄바꿈 등."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "portable-pty 같은 라이브러리로 사용자의 zsh 를 띄운다",
+          "zsh precmd · preexec 훅에서 OSC/DCS 로 JSON 신호를 보내게 한다",
+          "신호마다 새 그리드를 만들고 alacritty_terminal 크레이트로 그 안의 VT100 을 해석한다",
+          "wgpu 로 사각형 · 글리프(아틀라스)만 그리는 렌더러를 만든다",
+          "블록 단위 복사 · 검색 메뉴를 붙인다 — 실시간 협업 · CRDT 는 뺀다"
+        ],
+        "needs": [
+          "Rust",
+          "portable-pty",
+          "alacritty_terminal",
+          "wgpu",
+          "zsh 훅 스크립트"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'AI 터미널' · 'Warp 터미널'로 찾았지만 국내 터미널 에뮬레이터 제품은 없었다. 패티 '미르코드'처럼 한국어 AI 코딩 에이전트는 있으나 터미널을 새로 만든 것은 아니다.",
+          "examples": []
+        },
+        "decide": [
+          "신호 형식(OSC 133 같은 기존 관례를 따를지 자체 DCS 로 갈지)",
+          "지원할 셸 범위와 SSH 원격 통합 방식",
+          "블록 스크롤백 한도",
+          "다른 플랫폼 렌더링 백엔드"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "재고 고치는 공장 — Warp Factories",
+      "why": "공장 정의(청사진)와 채점 · 자기개선은 같은 실행 기록을 앞뒤로 쓰는 한 고리다 — 정의가 실행을 만들고, 실행 기록을 채점해, 그 결과가 다시 정의를 고친다. 회사도 두 주제를 같은 주에 연작으로 냈다. 요금(에이전트 시간)도 이 고리 위에서 매겨져 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "공장을 코드로 — factory.yaml · Open Factory Spec",
+          "solves": "사람마다 다른 에이전트 설정을 저장소 안 정의 하나로 모아 버전 관리 · 리뷰 · 되돌리기를 한다.",
+          "limits": "YAML 을 사람이 관리해야 하고, 의미 규칙이라 같은 일이 같은 길로 간다는 보장이 약하다. 사람 관문으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing the Open Factory Spec",
+              "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-10",
+              "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+            },
+            {
+              "title": "Factory Blueprints: A new format for defining software factories as code",
+              "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-02",
+              "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+            }
+          ]
+        },
+        {
+          "tech": "LLM 판정 채점기 + 벤치마크",
+          "solves": "감 대신 비용 대 정확도로 설정을 고른다 — 리뷰 구조를 바꿔 과제당 비용을 절반 아래로.",
+          "limits": "판정자도 틀리고 평가 세트가 작다. 정적 검사와 사람이 고른 과제로 보완한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to eval your coding agents",
+              "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-17",
+              "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+            },
+            {
+              "title": "Using LLM-as-a-judge to score and improve your software factory",
+              "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-08",
+              "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+            }
+          ]
+        },
+        {
+          "tech": "자기개선 에이전트(실패 → PR)",
+          "solves": "수천 건 실행 속에 숨은 비효율을 찾아 설정 · 러너를 고치는 PR 로 낸다.",
+          "limits": "사람 리뷰가 병목이 되고 드문 실패에는 늦다. CODEOWNERS 로 리뷰어를 정해 묻히지 않게 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to build a software factory that self-improves",
+              "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-09",
+              "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "factory-blueprint",
+        "scoring-loop"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/warp/blueprint-yaml.webp",
+          "caption": "**청사진 YAML 과 그림** — 왼쪽 factory.yaml 의 blueprint 구간(foreman · delivery · triage 단계와 when 규칙)이 오른쪽에서 Triage → Plan → Implement → Review → End 흐름도로 그려진다",
+          "source": {
+            "title": "Factory Blueprints: A new format for defining software factories as code",
+            "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-02",
+            "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+          }
+        },
+        {
+          "src": "/reveng/img/warp/blueprint-live.webp",
+          "caption": "**단계별로 쌓인 일** — Delivery 안 각 단계에 몇 건이 있는지 보이고, Triage 를 누르면 실행 중 · 막힘 · 실패 작업 목록이 뜬다",
+          "source": {
+            "title": "Factory Blueprints: A new format for defining software factories as code",
+            "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-02",
+            "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+          }
+        },
+        {
+          "src": "/reveng/img/warp/eval-review-cost.webp",
+          "caption": "**코드 리뷰 구조 벤치마크** — 같은 작업자 자기 리뷰(정확도 0.66, 약 4.8 달러)와 독립 Opus 5.5 리뷰(0.71, 약 12 달러)를 비용 대 정확도로 비교",
+          "source": {
+            "title": "How to eval your coding agents",
+            "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-17",
+            "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/warp/scorer-config.webp",
+          "caption": "**채점기 설정 화면** — '군더더기 테스트' 채점기의 분류 넷(1 · 0.5 · 0.4 · 0.2 점), 통과 기준 0.50, 표본 비율 100%",
+          "source": {
+            "title": "Using LLM-as-a-judge to score and improve your software factory",
+            "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-08",
+            "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+          }
+        },
+        {
+          "src": "/reveng/img/warp/self-improve-inbox.webp",
+          "caption": "**자기개선 받은편지함** — 실패한 builder 실행 11 건에서 뽑은 문제와 해결(검색 실패 시 grep 으로 물러서기, 빌드 → 검사 → 테스트 순서, 러너에 xvfb 미리 설치)이 리뷰 대기로 올라와 있다",
+          "source": {
+            "title": "How to build a software factory that self-improves",
+            "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-09",
+            "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "저장소에 factory.yaml 하나 — triage · implement · review 세 단계와 자연어 전이 규칙",
+          "GitHub · Slack 웹훅으로 일을 받아 컨테이너 샌드박스에서 에이전트 CLI(Claude Code 등)를 돌린다",
+          "모든 대화 · 도구 호출 · PR 을 DB 에 저장",
+          "판정 프롬프트 하나(효율)로 실행의 20% 를 채점",
+          "실패 10 건이 쌓이면 개선 PR 을 여는 cron 에이전트 — 머지는 사람만"
+        ],
+        "needs": [
+          "GitHub App · Slack 앱",
+          "Docker 또는 Firecracker",
+          "에이전트 CLI(Claude Code · Codex) 또는 LLM API",
+          "PostgreSQL",
+          "cron 스케줄러"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "패티 '미르코드', 시선AI 폐쇄망 코딩 에이전트, 베이직인터내셔널 'AI SyncOps'가 AI 코딩 자동화를 다룬다. 하지만 이슈를 받아 분류 → 구현 → 리뷰 단계를 돌려 PR을 내는 공장형 운영은 국내에서 못 찾았다.",
+          "examples": [
+            "패티 미르코드",
+            "시선AI",
+            "베이직인터내셔널 AI SyncOps"
+          ]
+        },
+        "decide": [
+          "전이 규칙을 자연어로 둘지 조건식으로 둘지",
+          "채점 표본 비율과 판정 모델",
+          "개선 PR 을 열 실패 건수 기준",
+          "에이전트 시간을 어떻게 셀지(명령 실행 시간 포함 여부)"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "blocks",
+      "name": "블록 — 문자만 오가는 터미널에 명령의 경계를 심는다",
+      "short": "블록",
+      "domain": "명령 하나를 블록 하나로 — Rust 로 다시 쓴 터미널",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Warp 의 무료 터미널은 지금도 유료 에이전트 요금제로 들어오는 입구다. 그 터미널이 다른 터미널과 달라 보이는 첫 지점이 블록이다. 명령과 그 출력이 한 덩어리로 묶여야 복사 · 공유 · 검색을 명령 단위로 할 수 있고, 나중에 에이전트가 '방금 그 명령의 출력'을 문맥으로 받는 것도 이 경계 위에서 된다.",
+        "metrics": [
+          {
+            "label": "개발자 수",
+            "value": "80 만 명 이상이 쓴다고 밝힘",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories pricing",
+                "url": "https://www.warp.dev/pricing",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+              }
+            ]
+          },
+          {
+            "label": "지원 셸",
+            "value": "Bash · Zsh · Fish(기존 셸 그대로)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "블록을 처음 구상할 때",
+          "thought": "다른 터미널에 블록이 없는 이유는 단순했다. 터미널은 의사 터미널(PTY)에서 바이트를 읽고 쓸 뿐이고, 셸은 아직도 30 년 전 텔레타이프와 이야기한다고 믿는다. 문자 흐름만으로는 명령이 언제 시작하고 끝나는지 알 길이 거의 없었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "그리드 하나로 버티려다",
+          "thought": "printf 처럼 줄바꿈 없이 끝나는 출력, 커서를 위로 올려 이전 내용을 덮어쓰는 이스케이프 코드가 VT100 에서는 다 합법이다. 그리드 하나에 모든 명령을 담으면 한 줄에 두 블록이 섞이는 것을 막을 수 없다는 것이 분명해졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "셸을 새로 만들지 고민했다면",
+          "thought": "자체 셸을 만들면 경계는 쉽게 얻지만 사용자의 dotfile · 습관 · 단축키를 버리게 한다. 기존 셸 호환을 요구 사항 첫 줄에 둔 것을 보면, 셸은 그대로 두고 셸의 훅을 빌리는 쪽을 처음부터 골랐던 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "PTY(의사 터미널)",
+            "what": "셸과 터미널 사이에서 바이트가 오가는 통로."
+          },
+          {
+            "name": "precmd · preexec 훅",
+            "what": "프롬프트를 그리기 직전 · 명령을 실행하기 직전에 셸이 부르는 함수. zsh · fish 는 내장, bash 는 bash-preexec 로 흉내 낸다."
+          },
+          {
+            "name": "DCS 메시지",
+            "what": "훅이 보내는 장치 제어 문자열. 안에 인코딩된 JSON 메타데이터가 들어 있다."
+          },
+          {
+            "name": "블록",
+            "what": "명령 하나와 그 출력. 각자 독립된 그리드를 가진다."
+          }
+        ],
+        "invariants": [
+          "한 블록의 출력은 다른 블록의 내용을 덮어쓸 수 없다.",
+          "블록 경계는 문자 흐름을 추측해서가 아니라 셸 훅이 보낸 신호로만 정해진다.",
+          "블록 안에서는 VT100 규칙을 그대로 따른다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사용자의 기존 셸(Bash · Zsh · Fish)을 PTY 로 띄운다",
+            "why": "셸을 바꾸지 않아야 사용자가 옮겨 온다."
+          },
+          {
+            "step": "셸에 훅을 심어 프롬프트 전 · 명령 실행 전에 DCS 를 보낸다",
+            "why": "문자 흐름만으로는 명령의 경계를 알 수 없다."
+          },
+          {
+            "step": "Warp 가 DCS 의 JSON 을 풀어 새 명령의 시작 · 끝을 안다",
+            "why": "이 신호가 블록을 자르는 유일한 근거다."
+          },
+          {
+            "step": "명령마다 새 그리드를 만들고 그 안에서 VT100 을 해석한다",
+            "why": "한 명령의 커서 이동이 앞 블록을 망가뜨리지 못하게."
+          },
+          {
+            "step": "블록 단위로 복사 · 검색 · 공유 · 다시 입력 메뉴를 붙인다",
+            "why": "그리드가 나뉘어 있으니 블록별 기능은 거의 공짜다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "명령의 시작과 끝을 어떻게 알까?",
+            "chosen": "셸 훅(precmd · preexec)이 DCS 로 보내는 메타데이터",
+            "alternatives": [
+              "PTY 문자 흐름에서 프롬프트 모양을 추측"
+            ],
+            "tradeoff": "셸마다 통합 스크립트가 필요하고, bash 는 내장 훅이 없어 bash-preexec 같은 외부 스크립트에 기댄다. SSH 너머 원격 셸에도 같은 통합을 심어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "화면 데이터를 어떤 모양으로 둘까?",
+            "chosen": "명령 · 출력마다 별도 그리드",
+            "alternatives": [
+              "전통적인 그리드 하나(VT100 이 상정하는 모양)"
+            ],
+            "tradeoff": "커서를 위로 올려 이전 출력을 고치는 프로그램은 자기 블록 밖을 건드리지 못한다. 스펙을 그대로 따르는 것과 블록을 지키는 것 사이에서 블록 쪽으로 조금 기울었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "그리드 코드를 직접 쓸까?",
+            "chosen": "Alacritty 의 모델 코드를 포크",
+            "alternatives": [
+              "처음부터 직접 작성"
+            ],
+            "tradeoff": "남이 쓴 성능 위주 코드 위에 블록 구조를 얹어야 했고, 원 저자들에게 설계 검토를 받았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "셸을 새로 만들까 기존 셸을 쓸까?",
+            "chosen": "기존 셸 호환(Bash · Zsh · Fish · 기존 단축키)",
+            "alternatives": [
+              "블록 개념을 품은 자체 셸"
+            ],
+            "tradeoff": "셸 안쪽은 못 바꾸니 모든 기능이 훅이 주는 정보 범위에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "명령을 입력하는 칸을 무엇으로 할까?",
+            "chosen": "자체 전체 텍스트 편집기(다중 커서 · 선택)",
+            "alternatives": [
+              "셸의 라인 편집기(readline · zle)를 그대로"
+            ],
+            "tradeoff": "위 화살표 · ctrl-r · 탭 완성 같은 익숙한 단축키를 전부 다시 구현해야 했다. 키 바인딩으로 동작을 보내는 디스패치 체계를 프레임워크에 넣어 그 비용을 줄였다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              },
+              {
+                "title": "Modern text editing",
+                "url": "https://docs.warp.dev/terminal/editor/",
+                "publisher": "Warp 문서",
+                "date": "",
+                "summary": "터미널 입력창을 일반 텍스트 편집기처럼 쓴다 — 선택 · 커서 이동 · 줄바꿈 등."
+              }
+            ]
+          },
+          {
+            "question": "남의 에이전트 CLI 는 어떻게 다룰까?",
+            "chosen": "Claude Code · Codex 등도 Warp 안에서 돌리며 알림 · 입력 지원을 준다",
+            "alternatives": [
+              "자사 Warp Agent 만 1 급으로 대우"
+            ],
+            "tradeoff": "터미널 사용자를 잡아 두는 대신, 그 안에서 경쟁 에이전트가 쓰는 추론 값은 Warp 매출이 되지 않는다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Agents in Warp (docs index)",
+                "url": "https://docs.warp.dev/_llms-txt/agents.txt",
+                "publisher": "Warp 문서",
+                "date": "",
+                "summary": "Warp Agent 외에 Claude Code · Codex · OpenCode 같은 남의 CLI 에이전트도 Warp 안에서 돌리며 알림 · 입력 지원을 준다. 클라이언트는 AGPL v3 오픈소스."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Rust",
+            "role": "터미널 전체",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "Alacritty 그리드 모델(포크)",
+            "role": "VT100 해석과 화면 격자",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "셸 훅 + DCS(Device Control String)",
+            "role": "블록 경계 신호",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "bash-preexec",
+            "role": "bash 에서 훅 흉내",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "gpu-ui",
+          "via": "블록 원소(element)",
+          "contract": "블록은 사각형 · 글리프 원소로 조립돼 GPU 렌더러로 그려진다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "factory-blueprint",
+          "via": "터미널의 Factories 통합(네이티브 MCP)",
+          "contract": "터미널에서 공장 작업을 내려받아 로컬에서 고쳐 볼 수 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "명령 하나가 블록이 되기까지",
+          "question": "Warp 는 문자만 오가는 PTY 에서 명령의 경계를 어떻게 아나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant U as 사용자\n  participant W as <b>Warp</b>\n  participant S as 셸(zsh · bash · fish)\n  S->>W: precmd 훅 → DCS(JSON)\n  W->>W: 새 블록 그리드 준비\n  U->>W: cat README.md\n  W->>S: PTY 로 입력 전달\n  S->>W: preexec 훅 → DCS(JSON)\n  S->>W: 출력 바이트\n  W->>W: 이 블록 그리드에만 VT100 해석\n  S->>W: precmd 훅 → 블록 닫기"
+        },
+        {
+          "title": "블록의 일생",
+          "question": "블록은 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 입력중: precmd 신호\n  입력중 --> 실행중: preexec 신호\n  실행중 --> 실행중: 출력 바이트\n  실행중 --> 완료: 다음 precmd 신호\n  완료 --> [*]\n  완료 --> 입력중: 다시 입력"
+        },
+        {
+          "title": "출력이 경계를 넘으려 할 때",
+          "question": "줄바꿈 없는 출력이나 커서를 올리는 코드는 어떻게 막히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  O[\"<b>명령 출력</b>\"] --> Q{\"무엇이 오나?\"}\n  Q -->|\"줄바꿈 없이 끝남\"| N[\"<b>다음 프롬프트가 같은 줄?</b>\"]\n  Q -->|\"커서 위로 n 줄\"| C[\"<b>앞 출력 덮어쓰기 시도</b>\"]\n  N --> G[\"<b>블록별 그리드</b><br/>• 다음 명령은 새 그리드\"]:::list\n  C --> G\n  G --> OK[\"<b>앞 블록 보존</b>\"]:::accent\n  Q -->|\"훅 신호 없음<br/>(통합 안 된 원격 셸)\"| X[\"<b>블록 경계 모름</b>\"]\n  X -.->|\"셸 통합 설치\"| Q"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How Warp Works",
+          "url": "https://www.warp.dev/blog/how-warp-works",
+          "publisher": "Warp 블로그",
+          "date": "2021-07-12",
+          "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+        },
+        {
+          "title": "Blocks",
+          "url": "https://docs.warp.dev/terminal/blocks/",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "명령과 그 출력을 하나의 블록으로 묶어 복사 · 공유 · 다시 입력을 블록 단위로 한다."
+        },
+        {
+          "title": "Modern text editing",
+          "url": "https://docs.warp.dev/terminal/editor/",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "터미널 입력창을 일반 텍스트 편집기처럼 쓴다 — 선택 · 커서 이동 · 줄바꿈 등."
+        },
+        {
+          "title": "Agents in Warp (docs index)",
+          "url": "https://docs.warp.dev/_llms-txt/agents.txt",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "Warp Agent 외에 Claude Code · Codex · OpenCode 같은 남의 CLI 에이전트도 Warp 안에서 돌리며 알림 · 입력 지원을 준다. 클라이언트는 AGPL v3 오픈소스."
+        }
+      ]
+    },
+    {
+      "key": "gpu-ui",
+      "name": "화면 — 사각형 · 그림 · 글자 셋만 GPU 로 그린다",
+      "short": "GPU 화면",
+      "domain": "명령 하나를 블록 하나로 — Rust 로 다시 쓴 터미널",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "터미널은 출력을 쏟아내는 cat 한 번에도 버벅이면 바로 버려진다. Warp 는 일반 터미널에 없는 메뉴 · 알림 · 블록 장식까지 얹으려 했기 때문에, 화면 그리기가 느리면 그 기능들이 전부 짐이 된다. 4K · 8K 모니터에서도 늘 60 fps 를 내는 것을 첫 요구 사항으로 둔 이유다.",
+        "metrics": [
+          {
+            "label": "목표",
+            "value": "4K · 8K 모니터에서 항상 60 fps",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "label": "실측",
+            "value": "UI 와 출력이 많아도 144 fps 이상, 한 주간 평균 다시 그리기 1.9 ms",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "label": "셰이더 분량",
+            "value": "원시 도형 셋의 셰이더 약 200 줄(다른 GPU API 로 옮길 때 250 줄 미만)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Electron 을 잠깐 써 보고",
+          "thought": "Electron 터미널들도 쓸 만하지만 특정 상황에서 쉽게 느려진다. 그 위에 UI 층을 더 얹을 계획이었으니 처음부터 가장 빠른 축에 들어야 했고, 짧은 실험 뒤 Rust 와 GPU 로 방향을 틀었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "GPU 로 UI 를 그리려니",
+          "thought": "Metal 은 삼각형과 텍스처 말고는 아무것도 그려 주지 않는다. 메뉴 · 스낵바를 다 셰이더로 짜야 하나 싶었지만, 필요한 것이 사각형 · 이미지 · 글리프 셋뿐이라는 것을 깨닫자 문제가 작아졌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "UI 프레임워크를 고를 때",
+          "thought": "Rust 에는 안정된 GUI 프레임워크가 없었고, 후보(Azul · Druid)는 실험 단계에 Metal 을 지원하지 않았다. 브라우저 구조를 통째로 새로 짜는 것과 다름없는 일이라 Atom 공동 창업자와 손을 잡았다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "원시 도형(rect · image · glyph)",
+            "what": "GPU 에 실제로 그리는 세 가지. 글리프는 텍스처 아틀라스에서 꺼낸다."
+          },
+          {
+            "name": "원소 트리(element tree)",
+            "what": "원시 도형을 조합한 스낵바 · 메뉴 · 블록 같은 상위 UI."
+          },
+          {
+            "name": "SumTree",
+            "what": "여러 차원으로 색인할 수 있는 로프(rope). 입력창의 내용 · 접힘 · 편집 기록을 담는다."
+          },
+          {
+            "name": "연산 기반 CRDT",
+            "what": "입력창 편집을 처음부터 실시간 협업이 가능한 연산 단위로 기록하는 구조."
+          }
+        ],
+        "invariants": [
+          "새 UI 원소를 더해도 셰이더는 고치지 않는다 — 원소는 원시 도형 셋의 조합이다.",
+          "렌더링 백엔드가 바뀌어도 원소 층 위는 그대로다.",
+          "글리프는 한 번만 래스터화해 아틀라스에 두고 다시 쓴다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "PTY 를 읽고 ANSI 이스케이프를 해석한다",
+            "why": "출력이 많을 때 첫 병목이 여기다."
+          },
+          {
+            "step": "UI 를 원소 트리로 조립한다(Flutter 에서 영감 받은 자체 프레임워크)",
+            "why": "터미널 문자 위에 임의의 UI 를 얹기 위해."
+          },
+          {
+            "step": "원소를 사각형 · 이미지 · 글리프로 풀어 Metal 로 그린다",
+            "why": "상태 변경 · 그리기 호출을 줄여 144 fps 이상을 낸다."
+          },
+          {
+            "step": "입력창은 SumTree 위의 편집기 뷰로, 편집은 CRDT 연산으로 쌓는다",
+            "why": "다중 커서 · 선택과 나중의 실시간 협업을 같은 구조로."
+          },
+          {
+            "step": "다른 플랫폼은 원시 도형 셰이더만 다시 쓴다(OpenGL · WebGL, 웹은 WASM)",
+            "why": "원소 이상은 손대지 않고 옮긴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇으로 만들까?",
+            "chosen": "Rust",
+            "alternatives": [
+              "Electron(짧게 실험 후 포기)"
+            ],
+            "tradeoff": "팀원 누구도 Rust 를 써 본 적이 없어 배우면서 만들었다. 나중에 웹으로 옮길 때 WASM 으로 컴파일되지 않는 크레이트를 일찍 따지지 않은 것을 실수로 꼽았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "CPU 로 그릴까 GPU 로 그릴까?",
+            "chosen": "GPU 직접 렌더링",
+            "alternatives": [
+              "OS 의 CPU 그리기 API(Core Graphics)"
+            ],
+            "tradeoff": "도형 · 글자를 그려 주는 고수준 API 가 없어 모든 것을 낮은 층에서 다시 만들어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "첫 GPU API 는?",
+            "chosen": "Metal(macOS 먼저)",
+            "alternatives": [
+              "OpenGL"
+            ],
+            "tradeoff": "macOS 밖으로 나가려면 같은 셰이더를 다른 API 로 다시 써야 한다. 대신 Xcode 의 Metal 디버깅 도구로 프레임률 · GPU 메모리를 쉽게 쟀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "GPU 에 무엇을 그리게 할까?",
+            "chosen": "사각형 · 이미지 · 글리프 세 원시 도형만",
+            "alternatives": [
+              "UI 원소마다 전용 셰이더"
+            ],
+            "tradeoff": "복잡한 모양(곡선 · 그림자)은 세 도형의 조합으로만 표현해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "UI 프레임워크는?",
+            "chosen": "자체 Rust UI 프레임워크(Nathan Sobo 와 함께, Flutter 에서 영감)",
+            "alternatives": [
+              "Azul · Druid — 당시 실험 단계에 Metal 미지원"
+            ],
+            "tradeoff": "사실상 브라우저 구조를 직접 짓는 일이라 엔지니어링 비용이 컸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "question": "입력창 편집 기록을 어떻게 둘까?",
+            "chosen": "처음부터 연산 기반 CRDT",
+            "alternatives": [
+              "단순 문자열 버퍼"
+            ],
+            "tradeoff": "혼자 쓸 때는 필요 없는 복잡도를 미리 진다. 실시간 협업을 나중에 얹으려는 선택이었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Metal",
+            "role": "macOS GPU 렌더링",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "자체 Rust UI 프레임워크",
+            "role": "원소 트리 · 액션 디스패치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "SumTree(로프) + CRDT",
+            "role": "입력 편집기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          },
+          {
+            "tech": "WASM · WebGL(계획)",
+            "role": "웹 렌더링",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How Warp Works",
+                "url": "https://www.warp.dev/blog/how-warp-works",
+                "publisher": "Warp 블로그",
+                "date": "2021-07-12",
+                "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "blocks",
+          "via": "원소 트리",
+          "contract": "블록 · 메뉴가 원시 도형으로 조립돼 그려진다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "A comprehensive study of Convergent and Commutative Replicated Data Types",
+            "authors": "Marc Shapiro et al.",
+            "year": "2011",
+            "venue": "INRIA RR-7506",
+            "url": "https://inria.hal.science/inria-00555588",
+            "takeaway": "Warp 는 입력창 편집을 처음부터 연산 기반 CRDT 로 설계했다고 밝혔다. 이 보고서가 정리한 연산 기반(CmRDT) 방식이 그 바탕이며, 대가로 혼자 쓸 때도 편집 연산 기록을 유지한다.",
+            "confidence": "inferred"
+          }
+        ],
+        "hard_problems": []
+      },
+      "diagrams": [
+        {
+          "title": "출력 바이트가 화면 픽셀이 되기까지",
+          "question": "Warp 화면은 어떤 층을 지나 그려지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>PTY 바이트</b>\"] --> A[\"<b>ANSI 해석</b>\"]\n  A --> E[\"<b>원소 트리</b><br/>• 블록 · 메뉴 · 입력창\"]:::list\n  E --> PR[\"<b>원시 도형</b><br/>• 사각형 · 이미지 · 글리프\"]:::list\n  PR --> M[\"<b>Metal 셰이더</b>\"]:::accent\n  AT[\"<b>글리프 아틀라스</b>\"]:::quiet -.-> M\n  M --> S[\"<b>화면 144 fps+</b>\"]\n  PR -.->|\"다른 플랫폼\"| GL[\"OpenGL · WebGL\"]:::quiet"
+        },
+        {
+          "title": "한 프레임의 상태",
+          "question": "다시 그릴 일이 생기면 무엇이 일어나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 대기\n  대기 --> 무효화: 새 출력 · 입력 · 스크롤\n  무효화 --> 배치: 원소 트리 다시 배치\n  배치 --> 그리기: 원시 도형 묶어 GPU 호출\n  그리기 --> 대기: 평균 1.9 ms"
+        },
+        {
+          "title": "출력이 폭주할 때",
+          "question": "큰 파일을 cat 하면 어디가 먼저 막히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  B[\"<b>대량 출력</b>\"] --> R{\"병목은?\"}\n  R -->|\"PTY 읽기 · ANSI 해석\"| P[\"<b>CPU 파싱 부담</b>\"]\n  R -->|\"매 프레임 다시 그리기\"| G[\"<b>그리기 호출 폭증</b>\"]\n  R -->|\"화면이 꽉 참\"| S[\"<b>스크롤 비용</b><br/>• 보이는 줄 수에 비례\"]:::list\n  G --> FIX[\"<b>상태 변경 최소화</b><br/>• 글리프 한 번만 래스터<br/>• 호출 묶기\"]:::list\n  FIX --> OK[\"<b>60 fps 유지</b>\"]:::accent\n  P -.->|\"Rust 로 해석\"| OK\n  S -.-> FIX"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How Warp Works",
+          "url": "https://www.warp.dev/blog/how-warp-works",
+          "publisher": "Warp 블로그",
+          "date": "2021-07-12",
+          "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+        }
+      ]
+    },
+    {
+      "key": "factory-blueprint",
+      "name": "공장을 코드로 — factory.yaml 과 의미로 갈리는 청사진",
+      "short": "공장 정의",
+      "domain": "재고 고치는 공장 — Warp Factories",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사람마다 자기 기계에서 다른 에이전트 설정을 쓰면 무엇이 잘 되는지 배울 수도, 나눌 수도 없다. Warp 는 CI · 린트 규칙 · Terraform 을 공유 설정으로 두듯 에이전트 체계도 저장소 안의 정의 하나로 모으자고 한다. 정의가 한곳에 있어야 실행 기록이 한곳에 쌓이고, 그래야 다음 기능(채점 · 자기개선)이 돌며, Warp 는 그 실행 시간에 요금을 매긴다.",
+        "metrics": [
+          {
+            "label": "처음 자동화 비율",
+            "value": "대부분 조직이 PR 의 20~30% 를 완전 자동화로 시작한다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          },
+          {
+            "label": "명세가 다듬어진 규모",
+            "value": "사내 · 고객 공장에서 수만 개 PR 을 머지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the Open Factory Spec",
+                "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-10",
+                "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+              }
+            ]
+          },
+          {
+            "label": "고객 발언(익명)",
+            "value": "에이전트 PR 당 비용 30% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "흐름을 프롬프트에만 두었을 때",
+          "thought": "흐름이 프롬프트와 스킬 파일에만 흩어져 있으면 단계끼리 어떻게 맞물리는지 보이지 않고, 흐름 하나를 바꾸려면 여러 파일을 함께 고쳐야 했다. 그래서 형식이 있는 구조를 따로 세웠다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "규칙을 얼마나 딱딱하게 할지",
+          "thought": "기존 워크플로 자동화처럼 조건을 기계적으로 적으면 '여러 서비스에 걸친 변경' 같은 판단을 표현할 수 없다. 반대로 전부 에이전트 재량에 맡기면 흐름이 보이지 않는다. 전이 규칙을 자연어로 적되 단계 · 관문은 형식으로 둔 것이 그 절충이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "명세를 공개할지",
+          "thought": "공장 정의가 특정 인프라에 묶이면 고객은 투자를 꺼린다. 명세를 MIT 로 풀면 경쟁 구현이 생기지만, 정의가 표준이 될수록 그 정의를 가장 잘 돌리는 곳이 이긴다는 계산으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "factory.yaml",
+            "what": "공장의 입구 파일. 저장소 · 비밀 · MCP 서버 · 자기개선 설정 · 청사진을 담는다."
+          },
+          {
+            "name": "foreman",
+            "what": "어디서 들어온 일이든 청사진을 따라 옮기는 감독 에이전트. Slack · Linear 에서 @별칭으로 부른다."
+          },
+          {
+            "name": "단계(stage) · 작업자(worker)",
+            "what": "일이 이뤄지는 자리와 그 자리를 맡은 에이전트(모델 · 하네스 · 도구 · 환경)."
+          },
+          {
+            "name": "전이(transition)",
+            "what": "'변경이 여러 서비스에 닿으면 plan 으로' 같은 의미 규칙."
+          },
+          {
+            "name": "관문(gate)",
+            "what": "사람의 입력 · 승인을 기다리며 일이 멈추는 자리(스펙 승인 · 코드 리뷰 · QA)."
+          }
+        ],
+        "invariants": [
+          "머지는 언제나 사람이 한다.",
+          "흐름 정의는 어느 모델 · 어디서 도는지와 분리된다 — 같은 흐름에 작업자만 바꿔 끼울 수 있다.",
+          "비밀 값은 저장 시 암호화되고 실행 중에만 환경 변수로 주입된다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Slack · Teams · Linear · Jira · GitHub · GitLab · MCP 로 일이 들어온다",
+            "why": "팀이 이미 쓰는 도구에서 일을 받아야 따로 배울 것이 없다."
+          },
+          {
+            "step": "foreman 이 청사진의 시작 규칙으로 첫 단계를 고른다(새 일은 triage, 리뷰 수정 요청은 implement)",
+            "why": "같은 입구라도 일의 종류에 따라 길이 갈린다."
+          },
+          {
+            "step": "각 단계의 작업자가 클라우드 샌드박스(또는 자체 호스팅)에서 저장소를 체크아웃해 일한다",
+            "why": "사람 기계마다 다른 설정을 없앤다."
+          },
+          {
+            "step": "전이 규칙을 에이전트가 읽고 다음 단계를 고른다(plan · implement · end)",
+            "why": "판단이 필요한 분기를 자연어로 적는다."
+          },
+          {
+            "step": "관문에서 멈춰 사람의 스펙 승인 · 코드 리뷰 · QA 를 기다린다",
+            "why": "돌이킬 수 없는 결정은 사람이 진다."
+          },
+          {
+            "step": "머지 가능한 PR · 답 · 막힌 이유 중 하나로 끝나고, 실행 기록이 저장된다",
+            "why": "이 기록이 채점 · 벤치마크의 재료다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "단계 사이 전이를 어떻게 적을까?",
+            "chosen": "의미 규칙(when: 자연어) — 에이전트가 판단",
+            "alternatives": [
+              "기계적 조건(CI/CD 식 if · 라벨 매칭)"
+            ],
+            "tradeoff": "같은 일이 매번 같은 길로 간다는 보장이 약하다. 에이전트가 잘못 고르면 단계를 건너뛸 수 있어 사람 관문을 따로 두었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Factory Blueprints: A new format for defining software factories as code",
+                "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-02",
+                "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+              }
+            ]
+          },
+          {
+            "question": "공장을 어디에 정의할까?",
+            "chosen": "저장소 안의 factory.yaml + 보조 파일(버전 관리 · PR 리뷰 · 되돌리기)",
+            "alternatives": [
+              "프롬프트 · 스킬 파일에만, 또는 웹 화면 설정"
+            ],
+            "tradeoff": "YAML 을 사람이 관리해야 하고, 형식(schemaVersion)이 바뀌면 따라가야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the Open Factory Spec",
+                "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-10",
+                "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+              },
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "흐름과 실행을 묶을까?",
+            "chosen": "흐름을 작업자 · 모델 · 실행 장소와 분리, 여러 단계를 한 문맥에 두거나 작업자를 나눌 수 있게",
+            "alternatives": [
+              "단계마다 모델 · 하네스를 고정"
+            ],
+            "tradeoff": "조합이 늘어 무엇이 나은지 직접 재야 한다 — 그래서 벤치마크가 같은 제품 안에 들어 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Factory Blueprints: A new format for defining software factories as code",
+                "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-02",
+                "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 하네스를 허용할까?",
+            "chosen": "Warp Agent 와 함께 Claude Code · Codex · Pi(Scale 이상)",
+            "alternatives": [
+              "자사 Warp Agent 만"
+            ],
+            "tradeoff": "남의 하네스는 속을 최적화할 수 없고, 요금도 명령 실행 시간까지 플랫폼 시간으로 센다(Warp Agent 는 응답 생성 시간만).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories pricing",
+                "url": "https://www.warp.dev/pricing",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+              },
+              {
+                "title": "Usage and billing",
+                "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+                "publisher": "Warp 문서",
+                "date": "",
+                "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+              }
+            ]
+          },
+          {
+            "question": "공장 명세를 공개할까?",
+            "chosen": "Open Factory Spec 을 MIT 로 공개, Warp Factories 는 구현 중 하나",
+            "alternatives": [
+              "자사 전용 형식"
+            ],
+            "tradeoff": "경쟁사가 같은 정의를 돌리는 런타임을 만들 수 있다. 대신 고객은 인프라에 묶일 걱정 없이 공장에 투자한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the Open Factory Spec",
+                "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-10",
+                "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+              }
+            ]
+          },
+          {
+            "question": "어디서 돌릴까?",
+            "chosen": "Warp 클라우드(Linux · Mac · Windows 샌드박스) 또는 고객 VPC 자체 호스팅",
+            "alternatives": [
+              "Warp 클라우드만"
+            ],
+            "tradeoff": "자체 호스팅이면 Warp 컴퓨트 요금이 없어지고 보안 경계도 고객이 진다. 플랫폼 요금은 그대로 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories pricing",
+                "url": "https://www.warp.dev/pricing",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+              },
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              },
+              {
+                "title": "Usage and billing",
+                "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+                "publisher": "Warp 문서",
+                "date": "",
+                "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+              }
+            ]
+          },
+          {
+            "question": "사람은 어디서 끼어들까?",
+            "chosen": "청사진에 명시한 관문(스펙 승인 · 코드 리뷰 · QA) + 머지는 늘 사람",
+            "alternatives": [
+              "에이전트가 막힐 때만 사람을 부름"
+            ],
+            "tradeoff": "관문마다 일이 멈춰 처리량이 사람 속도에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Factory Blueprints: A new format for defining software factories as code",
+                "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-02",
+                "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+              },
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "factory.yaml(Open Factory Spec)",
+            "role": "공장 정의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the Open Factory Spec",
+                "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-10",
+                "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+              }
+            ]
+          },
+          {
+            "tech": "Blueprints(stage · transition · gate)",
+            "role": "일의 흐름",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Factory Blueprints: A new format for defining software factories as code",
+                "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-02",
+                "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+              }
+            ]
+          },
+          {
+            "tech": "클라우드 샌드박스 · 자체 호스팅 워커",
+            "role": "실행 환경",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories pricing",
+                "url": "https://www.warp.dev/pricing",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+              }
+            ]
+          },
+          {
+            "tech": "MCP",
+            "role": "Sentry · Linear 같은 공유 도구 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          },
+          {
+            "tech": "Warp Platform API · SDK",
+            "role": "공장에 일을 보내고 실행을 관리",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "scoring-loop",
+          "via": "실행 기록(대화 · 도구 호출 · 산출물) API",
+          "contract": "모든 실행이 저장되어 채점 에이전트의 입력이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "blocks",
+          "via": "터미널의 공장 통합",
+          "contract": "터미널에서 공장 작업을 로컬로 이어받아 고친다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "일 하나가 공장을 지나는 길",
+          "question": "foreman 은 이슈를 어디로 보내고 사람은 어디서 멈추게 하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  IN[\"<b>입구</b><br/>• Slack · Linear<br/>• GitHub · MCP\"]:::list --> F[\"<b>foreman</b>\"]:::accent\n  F --> T[\"<b>triage</b>\"]\n  T -->|\"여러 서비스\"| P[\"<b>plan</b>\"]\n  T -->|\"작고 분명함\"| I[\"<b>implement</b>\"]\n  T -->|\"답이면 끝\"| E[\"<b>end</b>\"]\n  P -->|\"스펙 승인\"| I\n  I --> R[\"<b>review · verify</b>\"]\n  R -->|\"수정 요청\"| I\n  R --> H[\"<b>사람이 머지</b>\"]"
+        },
+        {
+          "title": "작업 하나의 상태",
+          "question": "공장 작업은 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 접수\n  접수 --> 진행: foreman 이 단계 배정\n  진행 --> 관문대기: 스펙 · 코드 · QA 승인 필요\n  관문대기 --> 진행: 사람 승인\n  관문대기 --> 막힘: 거절 · 정보 부족\n  진행 --> 막힘: 오류 · 권한 없음\n  막힘 --> 진행: 사람이 풀어 줌\n  진행 --> 완료: 머지 가능한 PR · 답\n  완료 --> [*]"
+        },
+        {
+          "title": "에이전트가 길을 잘못 고를 때",
+          "question": "의미 규칙이 틀린 단계를 고르면 어디서 잡히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>triage 판단</b>\"] --> W{\"실제로는<br/>여러 서비스 변경?\"}\n  W -->|\"맞게 판단\"| P[\"<b>plan → 스펙 승인</b>\"]\n  W -->|\"작은 수정으로 오판\"| I[\"<b>바로 implement</b>\"]\n  I --> R[\"<b>review 관문</b>\"]:::accent\n  R -->|\"설계 필요\"| BACK[\"<b>수정 요청</b>\"]\n  BACK -.->|\"implement 로 되돌림\"| I\n  R --> S[\"<b>채점기가 실패로 표시</b><br/>• 자기개선 재료\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Factory Blueprints: A new format for defining software factories as code",
+          "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-02",
+          "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+        },
+        {
+          "title": "Introducing the Open Factory Spec",
+          "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-10",
+          "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+        },
+        {
+          "title": "Warp Factories",
+          "url": "https://www.warp.dev/factories",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+        },
+        {
+          "title": "Warp Factories pricing",
+          "url": "https://www.warp.dev/pricing",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+        },
+        {
+          "title": "Usage and billing",
+          "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+          "publisher": "Warp 문서",
+          "date": "",
+          "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+        }
+      ]
+    },
+    {
+      "key": "scoring-loop",
+      "name": "채점과 자기개선 — 공장이 제 실패로 설정 PR 을 연다",
+      "short": "채점 · 자기개선",
+      "domain": "재고 고치는 공장 — Warp Factories",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사람이 매 세션을 지켜보지 않게 되면 에이전트가 잘하고 있는지 감으로는 알 수 없다. Warp 는 '측정이 감보다 낫다'를 Factories 의 첫 문장으로 내걸고, 채점 · 벤치마크 · 자기개선을 플랫폼 기능으로 판다. 앞서 본 Augment Code 가 사내 수치(머지 시간 · 되돌림)로 공장을 증명했다면, Warp 는 고객이 자기 공장에서 그 수치를 직접 재는 도구 자체를 상품으로 만들었다.",
+        "metrics": [
+          {
+            "label": "채점 비용",
+            "value": "사내 공장 전체 토큰 비용의 약 3%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              }
+            ]
+          },
+          {
+            "label": "코드 리뷰 구조 실험(어려운 과제 7 개 × 2 회)",
+            "value": "같은 작업자 자기 리뷰 정확도 0.66 · 약 4.82 달러 대 독립 Opus 5.5 리뷰 0.71 · 약 12 달러",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          },
+          {
+            "label": "조사 하위 에이전트(GPT-5.6 Luna) 실험",
+            "value": "정확도 0.73 → 0.79, 비용 약 0.79 → 0.69 달러, 응답 시간은 약 2 분 반 → 6 분 가까이",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          },
+          {
+            "label": "예시 대시보드",
+            "value": "병합 PR 당 17.93 달러, 1,000 달러당 PR 55.8 개(데모 공장 수치)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "PR 만으로 평가 세트를 만들려다",
+          "thought": "머지된 PR 은 팀의 품질 기준을 통과한 결과지만 저장소 하나에 묶이고, 처음 프롬프트와 중간에 사람이 방향을 튼 기록이 빠진다. 그래서 PR 로 이어진 에이전트 대화 기록까지 함께 모으기로 했고, 팀 대부분의 에이전트 작업을 공유 클라우드 러너로 옮겼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "자기개선이 과적합하지 않을까",
+          "thought": "피드백 한두 건으로 설정을 바꾸면 그 한 건에만 맞는 규칙이 쌓인다. 그래서 실패 사례를 최소 10 건 모아야 개선 PR 을 열게 권한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "자동 기억과 비교하면",
+          "thought": "에이전트가 스스로 기억을 고치는 방식은 그게 시스템을 정말 낫게 했는지 알기 어렵다. 개선을 PR 로 내고 채점 통과율로 다시 재면 바뀐 것과 결과를 이을 수 있다는 것이 Warp 의 설명이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "실행 기록(trace)",
+            "what": "프롬프트 · 도구 호출 · MCP 결과 · 이미지 같은 입력과 PR · 스펙 · 스크린샷 같은 산출물 전부. API 로 읽힌다."
+          },
+          {
+            "name": "채점 에이전트(scorer)",
+            "what": "판정 프롬프트 · 분류(등급별 점수) · 판정 모델 · 통과 기준 · 표본 비율로 정의되는 에이전트. 한 가지 차원만 본다."
+          },
+          {
+            "name": "자기개선 에이전트",
+            "what": "정해진 주기로 실패 채점을 모아 공장 설정 · 스킬 · 코드 · 러너 설정을 고치는 PR 을 연다."
+          },
+          {
+            "name": "평가 과제(eval)",
+            "what": "시작 프롬프트 + 고정된 커밋 + 정확성 기준(정적 검사 + LLM 판정)."
+          },
+          {
+            "name": "벤치마크",
+            "what": "과거 작업을 격리 샌드박스에서 다시 돌려 설정끼리 비용 대 정확도를 견준다."
+          }
+        ],
+        "invariants": [
+          "채점 기준마다 별도의 문맥 창에서 돈다.",
+          "자기개선은 직접 바꾸지 않고 PR 로 내며, 사람이 리뷰해 머지한다.",
+          "평가 과제는 원래 작업 직전 커밋에 고정하고 이후 상태를 가져오지 못하게 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "모든 실행 기록을 클라우드에 저장하고 API 로 연다",
+            "why": "한 사람 기계의 기록만으로는 패턴이 안 보인다."
+          },
+          {
+            "step": "표본 비율만큼 실행을 골라 채점 에이전트를 돌린다(효율 · 테스트 품질 등 기준마다 하나)",
+            "why": "채점도 돈이 들어 전부 채점하지 않는다."
+          },
+          {
+            "step": "점수와 함께 사람이 읽을 보고서를 남긴다",
+            "why": "점수로 실패를 거르고 보고서로 원인을 읽는다."
+          },
+          {
+            "step": "자기개선 에이전트가 주기적으로 실패를 모아 설정 · 스킬 · 러너 PR 을 연다",
+            "why": "수천 건을 사람이 다 볼 수 없다."
+          },
+          {
+            "step": "CODEOWNERS 로 맞는 관리자에게 PR 을 보내고 사람이 머지한다",
+            "why": "개선이 묻히지 않고 리뷰받게."
+          },
+          {
+            "step": "병합 PR 당 비용 · 채점 통과율 추이로 개선이 먹혔는지 확인한다",
+            "why": "고리가 닫혀야 다음 개선을 고를 수 있다."
+          },
+          {
+            "step": "구조를 바꿀 때는 과거 과제를 고정 커밋에서 다시 돌려 비용 대 정확도를 벤치마크한다",
+            "why": "리뷰 구조 · 모델 선택을 데이터로 정한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트 품질을 무엇으로 잴까?",
+            "chosen": "DORA 식 지표(병합 PR 당 비용 등) + LLM 판정 채점",
+            "alternatives": [
+              "DORA 지표만"
+            ],
+            "tradeoff": "판정자도 LLM 이라 틀릴 수 있고, 채점 자체에 토큰이 든다(사내 약 3%).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              },
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 채점할까?",
+            "chosen": "표본 비율 · 분류기(예: 프런트엔드 작업만)로 골라서",
+            "alternatives": [
+              "모든 실행"
+            ],
+            "tradeoff": "놓치는 실패가 생긴다. 통과 기준과 표본 비율을 채점기마다 정해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              }
+            ]
+          },
+          {
+            "question": "채점기를 어떻게 나눌까?",
+            "chosen": "기준 하나에 채점기 하나, 각자 별도 문맥에서 가벼운 Luna 급 모델로",
+            "alternatives": [
+              "한 판정자가 여러 기준을 한 번에"
+            ],
+            "tradeoff": "실행 하나에 채점 실행이 여러 개 붙는다(표본 100% 면 기준 수만큼).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              },
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              }
+            ]
+          },
+          {
+            "question": "개선을 어떻게 반영할까?",
+            "chosen": "자기개선 에이전트가 PR 을 열고 사람이 머지",
+            "alternatives": [
+              "에이전트가 기억 · 설정을 스스로 고침(자동 기억)"
+            ],
+            "tradeoff": "사람 리뷰를 기다려 반영이 느리다. 대신 무엇이 바뀌었고 효과가 있었는지 채점으로 잴 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              }
+            ]
+          },
+          {
+            "question": "언제 개선 PR 을 열까?",
+            "chosen": "실패 사례가 충분히 쌓였을 때(블로그 권장 10 건 이상, 설정의 failedRunThreshold)",
+            "alternatives": [
+              "실패 하나마다 바로"
+            ],
+            "tradeoff": "드문 실패에는 늦게 반응한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              },
+              {
+                "title": "Warp Factories",
+                "url": "https://www.warp.dev/factories",
+                "publisher": "Warp",
+                "date": "",
+                "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "코드 리뷰를 어떤 구조로 돌릴까?",
+            "chosen": "같은 작업자의 자기 리뷰(사소한 변경은 리뷰 생략)",
+            "alternatives": [
+              "독립 리뷰 에이전트와 여러 번 주고받기(대조군), 별도 수정 에이전트"
+            ],
+            "tradeoff": "정확도가 0.71 에서 0.66 으로 조금 낮다. 비용이 절반 아래라 그 차이를 감수했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          },
+          {
+            "question": "평가 과제를 어디서 가져올까?",
+            "chosen": "머지된 PR + 그 PR 로 이어진 에이전트 대화, 에이전트가 30 개 후보를 뽑고 사람이 10~20 개로",
+            "alternatives": [
+              "PR 만, 또는 공개 벤치마크"
+            ],
+            "tradeoff": "과제 수가 적어 통계적 힘이 약하다. 대신 팀의 실제 일과 닮는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LLM-as-a-judge 채점기",
+            "role": "실행 품질 등급",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              }
+            ]
+          },
+          {
+            "tech": "클라우드 러너 · 샌드박스",
+            "role": "평가 · 벤치마크를 가지별로 격리해 재시도",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          },
+          {
+            "tech": "CODEOWNERS",
+            "role": "개선 PR 리뷰어 지정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to build a software factory that self-improves",
+                "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-09",
+                "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+              }
+            ]
+          },
+          {
+            "tech": "GPT-5.6 Luna · Claude Opus 5.5",
+            "role": "실험한 조사 하위 에이전트 · 독립 리뷰어 모델",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "factory-blueprint",
+          "via": "factory.yaml 을 고치는 PR",
+          "contract": "채점 결과로 스킬 · 프롬프트 · 러너 설정 · 단계 구성을 바꾼다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+            "authors": "Lianmin Zheng et al.",
+            "year": "2023",
+            "venue": "NeurIPS 2023 Datasets and Benchmarks",
+            "url": "https://arxiv.org/abs/2306.05685",
+            "takeaway": "Warp 의 채점기는 LLM 판정을 그대로 쓰되 기준을 하나씩 쪼개고 분류 등급을 미리 정해 판정의 흔들림을 줄인다. 판정자 편향 문제는 남는다.",
+            "confidence": "inferred"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "사람 없이 에이전트 산출물의 품질을 믿을 만하게 매기는 일",
+            "why_hard": "판정자도 같은 계열의 모델이라 같은 맹점을 공유한다. 정답이 정적 검사로 정해지지 않는 일(설계 · 조사 품질)일수록 판정 말고는 잴 방법이 없고, 사람 라벨은 비싸다.",
+            "current_best": "기준을 하나씩 나눈 LLM 판정 + 빌드 · 테스트 같은 정적 검사 + 사람이 고른 작은 평가 세트. 그 대가로 평가 세트가 작아 차이가 작으면 우연인지 가리기 어렵다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "How to eval your coding agents",
+                "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-17",
+                "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+              },
+              {
+                "title": "Using LLM-as-a-judge to score and improve your software factory",
+                "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+                "publisher": "Warp 블로그",
+                "date": "2026-12-08",
+                "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "채점에서 개선 PR 까지",
+          "question": "공장은 어떻게 제 실패를 고치나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  RUN[\"<b>공장 실행</b>\"] --> TR[\"<b>실행 기록 저장</b>\"]\n  TR -->|\"표본\"| SC[\"<b>채점 에이전트</b><br/>• 효율<br/>• 테스트 품질\"]:::list\n  SC --> RP[\"<b>점수 + 보고서</b>\"]\n  RP --> SI[\"<b>자기개선 에이전트</b><br/>• 실패 모아 분석\"]:::list\n  SI --> PR[\"<b>설정 · 스킬 PR</b>\"]:::accent\n  PR --> H[\"<b>CODEOWNER 머지</b>\"]\n  H -.->|\"다음 실행\"| RUN\n  RP --> DB[\"<b>통과율 · PR 당 비용</b>\"]:::quiet"
+        },
+        {
+          "title": "채점 결과의 상태",
+          "question": "채점된 실행은 어디로 흘러가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 미채점\n  미채점 --> 제외: 표본에 안 뽑힘\n  미채점 --> 채점중: 표본 선택\n  채점중 --> 통과: 기준 이상\n  채점중 --> 실패: 기준 미만\n  실패 --> 묶음대기: 실패 수 < 기준\n  묶음대기 --> 개선분석: 실패 누적\n  개선분석 --> PR열림\n  PR열림 --> 반영: 사람 머지\n  PR열림 --> 기각: 사람 거절\n  반영 --> [*]"
+        },
+        {
+          "title": "에이전트가 문제를 말없이 우회할 때",
+          "question": "샌드박스에 의존성이 빠졌는데 에이전트가 알아서 우회하면 어떻게 잡히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>실행</b>\"] --> M[\"<b>Linux 라이브러리 없음</b>\"]\n  M --> W[\"<b>에이전트가 설치 시도 반복</b><br/>• 도구 호출 낭비<br/>• 사람에게 안 알림\"]:::list\n  W --> OUT[\"<b>결과는 성공</b>\"]\n  OUT --> SC{\"효율 채점기\"}\n  SC -->|\"실패\"| SI[\"<b>자기개선 PR</b><br/>• 러너 Docker 에 설치 추가\"]:::list\n  SI --> OK[\"<b>다음 실행부터 우회 없음</b>\"]:::accent\n  SC -->|\"표본에 안 뽑힘\"| MISS[\"<b>낭비가 숨은 채 남음</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How to eval your coding agents",
+          "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-17",
+          "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+        },
+        {
+          "title": "How to build a software factory that self-improves",
+          "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-09",
+          "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+        },
+        {
+          "title": "Using LLM-as-a-judge to score and improve your software factory",
+          "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-08",
+          "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+        },
+        {
+          "title": "Warp Factories",
+          "url": "https://www.warp.dev/factories",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 직접 만들지 않는다 — OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 가 호스팅하는 오픈 모델을 쓰고, 하네스(Warp Agent) · 라우팅 · 공장 · 채점 체계를 직접 만든다.",
+    "agent": {
+      "type": "터미널 · CLI 코딩 에이전트(Warp Agent) + 이벤트로 깨어나 청사진을 따라 도는 공장 에이전트(foreman · 단계별 작업자)",
+      "loop": "이슈 · 메시지 → foreman 이 단계 선택 → 작업자가 샌드박스에서 모델 · 도구로 작업 → 전이 규칙 판단 → 관문에서 사람 → PR, 실행 기록은 채점기로",
+      "harness": "자체(Warp Agent). Factories 는 Claude Code · Codex · Pi 같은 남의 하네스도 작업자로 쓴다(Scale 이상).",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Warp Factories",
+          "url": "https://www.warp.dev/factories",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+        },
+        {
+          "title": "Warp Factories pricing",
+          "url": "https://www.warp.dev/pricing",
+          "publisher": "Warp",
+          "date": "",
+          "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+        },
+        {
+          "title": "Factory Blueprints: A new format for defining software factories as code",
+          "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+          "publisher": "Warp 블로그",
+          "date": "2026-12-02",
+          "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GPT(Astra · Sol · Terra · Luna)",
+        "role": "에이전트 모델. 사내 실험에서 조사 하위 에이전트에 GPT-5.6 Luna",
+        "origin": "외부 모델 API",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agent model choice",
+            "url": "https://docs.warp.dev/agents/inference/model-choice/",
+            "publisher": "Warp 문서",
+            "date": "",
+            "summary": "OpenAI · Anthropic · Google · 오픈소스 모델을 고르거나 Auto(Responsive · Cost-efficient · Genius · Open-weights) 라우팅에 맡긴다. 사용자 정의 라우터도 된다."
+          },
+          {
+            "title": "How to eval your coding agents",
+            "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-17",
+            "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+          }
+        ]
+      },
+      {
+        "name": "Claude(Opus · Sonnet · Haiku · Fable)",
+        "role": "에이전트 모델. 사내 실험의 독립 리뷰어에 Opus 5.5",
+        "origin": "외부 모델 API",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agent model choice",
+            "url": "https://docs.warp.dev/agents/inference/model-choice/",
+            "publisher": "Warp 문서",
+            "date": "",
+            "summary": "OpenAI · Anthropic · Google · 오픈소스 모델을 고르거나 Auto(Responsive · Cost-efficient · Genius · Open-weights) 라우팅에 맡긴다. 사용자 정의 라우터도 된다."
+          },
+          {
+            "title": "How to eval your coding agents",
+            "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-17",
+            "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+          }
+        ]
+      },
+      {
+        "name": "Gemini · Grok",
+        "role": "고를 수 있는 프런티어 모델",
+        "origin": "외부 모델 API",
+        "kind": "external",
+        "provider": "Google · xAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Warp Agent pricing",
+            "url": "https://www.warp.dev/pricing?product=warp",
+            "publisher": "Warp",
+            "date": "",
+            "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+          },
+          {
+            "title": "Agent model choice",
+            "url": "https://docs.warp.dev/agents/inference/model-choice/",
+            "publisher": "Warp 문서",
+            "date": "",
+            "summary": "OpenAI · Anthropic · Google · 오픈소스 모델을 고르거나 Auto(Responsive · Cost-efficient · Genius · Open-weights) 라우팅에 맡긴다. 사용자 정의 라우터도 된다."
+          }
+        ]
+      },
+      {
+        "name": "GLM · Kimi · DeepSeek",
+        "role": "오픈 가중치 모델, Auto(Open-weights) 라우팅 대상",
+        "origin": "Fireworks AI 가 미국에서 호스팅하는 오픈 모델",
+        "kind": "external",
+        "provider": "Z.ai · Moonshot AI · DeepSeek(호스팅 Fireworks AI)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Warp Agent pricing",
+            "url": "https://www.warp.dev/pricing?product=warp",
+            "publisher": "Warp",
+            "date": "",
+            "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+          }
+        ]
+      },
+      {
+        "name": "Auto 라우터(Responsive · Cost-efficient · Genius · Open-weights)",
+        "role": "작업마다 모델을 고른다",
+        "origin": "라우팅 로직이 어떤 모델 · 규칙으로 도는지 공개되지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "채점기 판정 모델",
+        "role": "실행 기록 채점",
+        "origin": "채점기마다 고르며, 블로그는 'Luna 급 가벼운 모델'이라고만 적었다",
+        "kind": "external",
+        "provider": "OpenAI(Luna 급으로 언급)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "How to build a software factory that self-improves",
+            "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+            "publisher": "Warp 블로그",
+            "date": "2026-12-09",
+            "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+          }
+        ]
+      }
+    ],
+    "process": {
+      "summary": "실제 작업으로 평가 세트를 만들고 → 설정을 바꿔 같은 과제에서 비용 대 정확도를 벤치마크하고 → 나은 쪽을 공장 정의에 반영하고 → 운영 실행을 채점해 → 실패가 쌓이면 자기개선 PR 을 열어 사람이 머지한다.",
+      "kind": "앱 회사(모델은 빌려 쓴다)",
+      "steps": [
+        {
+          "name": "평가 세트 만들기",
+          "what": "머지된 PR 과 그 PR 로 이어진 에이전트 대화에서 에이전트가 후보 30 개를 영역 · 난이도별로 뽑고, 엔지니어가 10~20 개로 줄인다",
+          "gate": "사람이 고름",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to eval your coding agents",
+              "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-17",
+              "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+            }
+          ]
+        },
+        {
+          "name": "벤치마크",
+          "what": "원래 작업 직전 커밋에 고정한 샌드박스에서 설정 A · B 를 돌리고 정적 검사 + LLM 판정으로 채점해 비용 대 정확도로 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to eval your coding agents",
+              "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-17",
+              "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+            }
+          ]
+        },
+        {
+          "name": "설정 반영",
+          "what": "예: 독립 리뷰 대신 자기 리뷰를 기본값으로, 사소한 변경은 리뷰 생략",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to eval your coding agents",
+              "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-17",
+              "summary": "과거 에이전트 대화와 머지된 PR 에서 후보 30 개를 뽑아 사람이 10~20 개로 줄이고, 시작 커밋을 고정해 LLM 판정자로 채점한다. 같은 작업자 자기 리뷰(정확도 0.66, 약 4.82 달러)가 독립 Opus 5.5 리뷰(0.71, 약 12 달러)보다 싸서 기본값으로 골랐다."
+            }
+          ]
+        },
+        {
+          "name": "운영 채점",
+          "what": "표본 비율만큼 실행을 기준별 채점기로 채점(사내 토큰 비용의 약 3%)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Using LLM-as-a-judge to score and improve your software factory",
+              "url": "https://www.warp.dev/blog/using-llm-as-a-judge-scoring-to-measure-your-software-factory",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-08",
+              "summary": "에이전트 기록 전부(입력 · 도구 호출 · 산출물)를 클라우드에 두고 채점 에이전트(판정 프롬프트 · 분류 · 판정 모델 · 표본 비율)가 등급을 매긴다. 사내 공장에서 채점은 전체 토큰 비용의 약 3%."
+            }
+          ]
+        },
+        {
+          "name": "자기개선",
+          "what": "실패가 쌓이면 자기개선 에이전트가 스킬 · 코드 · 러너 설정 PR 을 열고 CODEOWNERS 가 리뷰",
+          "gate": "사람 머지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How to build a software factory that self-improves",
+              "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-09",
+              "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 평가 과제 고르기 · 관문 승인 · 개선 PR 머지 · 최종 머지, 에이전트는 후보 추리기 · 구현 · 채점 · 개선안 작성.",
+      "cadence": "팀의 에이전트 작업 대부분을 공유 클라우드 러너로 옮겨 모든 대화를 한곳에 쌓는다"
+    },
+    "dev": [
+      "처음에는 남의 하네스(Claude Code 등)를 컨테이너에서 돌리고 모든 대화를 저장한다",
+      "과거 PR 과 대화에서 평가 과제 10 개를 만들어 설정 바꿀 때마다 비용 대 정확도를 잰다",
+      "운영 실행 일부를 LLM 판정으로 채점하고 실패가 쌓이면 설정 PR 을 연다",
+      "추론 · 컴퓨트는 원가로 넘기고 에이전트가 일한 시간에 요금을 매긴다"
+    ],
+    "money": {
+      "unit": "Warp Agent 는 월정액(포함 사용량), Factories 는 에이전트 시간 + 추론 정가 + 컴퓨트 원가",
+      "price": [
+        {
+          "text": "Warp Agent Build 월 18 달러(비교표 20 달러) · Max 180 달러(비교표 200 달러) · Business 좌석당 45 달러부터(비교표 50 달러)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Warp Agent pricing",
+              "url": "https://www.warp.dev/pricing?product=warp",
+              "publisher": "Warp",
+              "date": "",
+              "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+            }
+          ]
+        },
+        {
+          "text": "Factories Start 에이전트 시간당 3.50 달러, Scale 팀당 월 250 달러(150 달러 포함) + 시간당 3.00 달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Warp Factories pricing",
+              "url": "https://www.warp.dev/pricing",
+              "publisher": "Warp",
+              "date": "",
+              "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+            }
+          ]
+        },
+        {
+          "text": "추론은 공급사 공개 API 정가, Warp 호스팅 컴퓨트는 Linux 4 vCPU · 8 GB 분당 0.006 달러 · macOS 4 vCPU · 7 GB 시간당 4.50 달러 예시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Usage and billing",
+              "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+              "publisher": "Warp 문서",
+              "date": "",
+              "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "추론 — 공급사에 정가를 내고 고객에게 같은 정가로 받는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Usage and billing",
+              "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+              "publisher": "Warp 문서",
+              "date": "",
+              "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+            }
+          ]
+        },
+        {
+          "text": "샌드박스 컴퓨트 — 원가 통과(Passthrough)로 받는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Warp Factories pricing",
+              "url": "https://www.warp.dev/pricing",
+              "publisher": "Warp",
+              "date": "",
+              "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+            }
+          ]
+        },
+        {
+          "text": "오케스트레이션 · 통합 · 실행 기록 저장 — 플랫폼(에이전트 시간) 요금이 덮는 몫",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Usage and billing",
+              "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+              "publisher": "Warp 문서",
+              "date": "",
+              "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+            }
+          ]
+        }
+      ],
+      "margin": "추론과 컴퓨트를 원가로 넘기므로 Warp 의 몫은 에이전트 시간 요금과 구독료다. 모델 값에 비율로 붙는 Augment 식 수수료와 달리 고객이 싼 모델로 바꿔도 몫이 그대로인 편이지만, Warp Agent 는 응답 생성 시간만 세므로 빠른 모델 · 효율 개선은 과금 시간도 줄인다. 남의 하네스는 명령 실행 시간까지 세어 같은 작업에서 더 많이 받는다.",
+      "calc": [
+        {
+          "text": "문서의 예시 실행: 추론 0.40 + 컴퓨트 0.06(10 분 × 0.006) + 플랫폼 0.30(6 분 × 3 ÷ 60) = 0.76 달러 — 플랫폼 몫이 약 39%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Usage and billing",
+              "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+              "publisher": "Warp 문서",
+              "date": "",
+              "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+            }
+          ]
+        },
+        {
+          "text": "Scale 의 월 250 달러 중 포함분 150 달러를 빼면 순수 구독료는 100 달러. 시간당 요금 차(3.50 − 3.00 = 0.50 달러)로만 따지면 월 약 200 에이전트 시간에서 Start 와 같아진다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Warp Factories pricing",
+              "url": "https://www.warp.dev/pricing",
+              "publisher": "Warp",
+              "date": "",
+              "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+            }
+          ]
+        },
+        {
+          "text": "Linux 4 vCPU · 8 GB 컴퓨트(시간당 0.36 달러)는 Scale 에이전트 시간 요금(3.00 달러)의 약 8 분의 1 — 같은 시간을 돌리면 Warp 몫이 컴퓨트 원가보다 훨씬 크다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Usage and billing",
+              "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+              "publisher": "Warp 문서",
+              "date": "",
+              "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+            },
+            {
+              "title": "Warp Factories pricing",
+              "url": "https://www.warp.dev/pricing",
+              "publisher": "Warp",
+              "date": "",
+              "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+            }
+          ]
+        },
+        {
+          "text": "데모 대시보드: 1,000 ÷ 17.93 ≈ 55.8 — 병합 PR 당 비용과 1,000 달러당 PR 수가 같은 숫자의 양면이다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How to build a software factory that self-improves",
+              "url": "https://www.warp.dev/blog/build-self-improving-software-factory",
+              "publisher": "Warp 블로그",
+              "date": "2026-12-09",
+              "summary": "병합 PR 당 비용 같은 기준 지표 + 채점 에이전트 + 실패 사례를 모아 설정 PR 을 여는 자기개선 에이전트. 과적합을 막으려 실패 10 건 이상을 요구하고 CODEOWNERS 로 리뷰어를 정한다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "직접 만든다면 추론 · 컴퓨트를 원가로 넘기고 '에이전트가 일한 시간'에 요금을 붙이는 편이 모델 선택과 매출을 떼어 놓는다",
+        "과금 시간을 어떻게 셀지(명령 실행 · 사람 대기 제외 여부)를 처음부터 문서로 못박는다",
+        "채점 · 벤치마크를 같은 요금 위에서 돌리게 하면 측정 자체가 사용량이 된다"
+      ]
+    }
+  },
+  "open_questions": [
+    "Warp Agent 가격 카드(18 · 180 · 45 달러)와 비교표(20 · 200 · 50 달러)가 다른 이유는 페이지에 설명이 없다 — 연간 결제 할인으로 보이나 확인하지 못했다.",
+    "Auto 라우터가 어떤 규칙 · 모델로 고르는지는 공개되지 않았다.",
+    "Warp 가 자체 모델을 학습하거나 미세조정하는지에 대한 언급은 이번에 연 자료에 없다.",
+    "매출 · 유료 고객 수 · Factories 도입 기업 수는 공개 자료에서 찾지 못했다.",
+    "'How Warp Works'(2021) 이후 렌더링 백엔드가 Windows · Linux · 웹에서 실제로 무엇이 됐는지는 이번에 확인하지 않았다.",
+    "예시 대시보드의 병합 PR 당 17.93 달러는 데모 공장 수치라 실제 고객 평균이 아니다."
+  ],
+  "sources": [
+    {
+      "title": "Warp Factories pricing",
+      "url": "https://www.warp.dev/pricing",
+      "publisher": "Warp",
+      "date": "",
+      "summary": "Start 월 0 달러 + 사용량(좌석 10, 에이전트 시간당 3.50 달러), Scale 팀당 월 250 달러 + 사용량(좌석 50, 월 150 달러 포함, 시간당 3.00 달러, BYO 키 · 남의 하네스), Enterprise 맞춤. 추론은 API 정가, 컴퓨트는 원가 통과."
+    },
+    {
+      "title": "Warp Agent pricing",
+      "url": "https://www.warp.dev/pricing?product=warp",
+      "publisher": "Warp",
+      "date": "",
+      "summary": "Free 0 달러, Build 월 18 달러(비교표 20 달러, 사용량 20 달러 포함), Max 월 180 달러(비교표 200 달러, 200 달러 포함), Business 좌석당 월 45 달러부터(비교표 50 달러, 좌석당 20 달러 포함, 25 좌석), Enterprise 맞춤. OpenAI · Anthropic · Google · xAI 모델과 Fireworks AI 에서 호스팅하는 오픈 모델."
+    },
+    {
+      "title": "Usage and billing",
+      "url": "https://docs.warp.dev/support-and-community/plans-and-billing/usage-and-billing/",
+      "publisher": "Warp 문서",
+      "date": "",
+      "summary": "사용량은 추론(공급사 공개 정가) · 컴퓨트(샌드박스 수명 × 요율) · 플랫폼(과금되는 에이전트 시간 × 시간당 요율) 셋. Warp Agent 는 응답 생성 시간만, 남의 하네스는 명령 실행 포함 활동 시간 전체를 센다. 예시 실행 0.76 달러."
+    },
+    {
+      "title": "Plans and funding",
+      "url": "https://docs.warp.dev/support-and-community/plans-and-billing/plans-and-funding/",
+      "publisher": "Warp 문서",
+      "date": "",
+      "summary": "Warp Agent 요금제(Free · Build · Max · Business · Enterprise)와 Factories 요금제는 잔액이 따로다. 포함 사용량은 매달 초기화, 산 사용량은 12 개월간 이월."
+    },
+    {
+      "title": "Agent model choice",
+      "url": "https://docs.warp.dev/agents/inference/model-choice/",
+      "publisher": "Warp 문서",
+      "date": "",
+      "summary": "OpenAI · Anthropic · Google · 오픈소스 모델을 고르거나 Auto(Responsive · Cost-efficient · Genius · Open-weights) 라우팅에 맡긴다. 사용자 정의 라우터도 된다."
+    },
+    {
+      "title": "Warp Factories",
+      "url": "https://www.warp.dev/factories",
+      "publisher": "Warp",
+      "date": "",
+      "summary": "factory.yaml 로 공장을 코드로 정의하고, 어떤 에이전트 · 모델 · 컴퓨트든 쓴다. 이슈는 foreman 이 triage → spec → implement → verify → ship → monitor 로 옮기고 머지는 언제나 사람. 처음에는 PR 의 20~30% 를 완전 자동화로 시작한다."
+    },
+    {
+      "title": "Introducing the Open Factory Spec",
+      "url": "https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories",
+      "publisher": "Warp 블로그",
+      "date": "2026-12-10",
+      "summary": "factory.yaml 을 입구로 하는 공장 정의 명세를 MIT 로 공개. 정의와 실행 인프라를 떼어 Warp Factories 는 구현 중 하나일 뿐이라는 입장. 사내 · 고객 공장에서 수만 개 PR 을 머지하며 다듬었다."
+    },
+    {
+      "title": "Factory Blueprints: A new format for defining software factories as code",
+      "url": "https://www.warp.dev/blog/factory-blueprints-a-new-format-for-defining-software-factories-as-code",
+      "publisher": "Warp 블로그",
+      "date": "2026-12-02",
+      "summary": "공장 흐름을 YAML 의 단계(stage) · 전이(transition) · 관문(gate)으로 선언한다. 전이 규칙은 기계적이 아니라 의미적이라 에이전트가 판단해 길을 고르고, 흐름은 어느 모델 · 어디서 도는지와 분리된다."
+    },
+    {
+      "title": "How Warp Works",
+      "url": "https://www.warp.dev/blog/how-warp-works",
+      "publisher": "Warp 블로그",
+      "date": "2021-07-12",
+      "summary": "Rust 로 짜고 Metal 로 GPU 에 직접 그린다. 사각형 · 이미지 · 글리프 셋만 셰이더로 그리고 그 위에 자체 UI 프레임워크를 얹었다. 셸의 precmd/preexec 훅이 DCS 로 메타데이터를 보내 명령마다 별도 그리드(블록)를 만들고, 입력창은 SumTree 기반 CRDT 편집기다. 평균 다시 그리기 1.9 ms."
+    }
+  ]
+}

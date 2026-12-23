@@ -5,7 +5,7 @@
   "country": "IN",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "meesho.com",
   "one_liner": "인도에서 판매 수수료를 받지 않는 커머스 — 대신 물류와 광고로 벌고, 주소도 신용도 갖춰지지 않은 시장을 시스템으로 메운다",
   "business_model": "**판매자에게 커미션을 받지 않는다.** 인도 커머스 중 처음으로 그렇게 했고 대신 물류 이행 수수료와 광고로 번다. 광고가 가장 빨리 크는 매출원이다. 자체 물류 플랫폼을 세우고 리셀러 네트워크를 만들어 2025년 12월에 인도 최초의 수평 이커머스 상장사가 됐다.\n\n2025년 9월까지 12개월 기준 연간 거래 판매자가 70만 6,471명이고 연간 거래 사용자가 2억 3,420만 명이며, FY25 인도 이커머스 배송 물량의 29~31%를 차지한다.\n\n**커미션을 안 받는다는 결정이 기술 문제를 바꿔 놓는다.** 거래마다 떼는 몫이 없으니 정산이 얼마를 뗐는지가 아니라 왜 이만큼인지를 설명해야 하고, 물류를 직접 하니 주소를 읽는 일까지 이 회사의 문제가 된다(재구성).",
@@ -150,7 +150,38 @@
       ],
       "features": [
         "fast-but-wrong-is-still-wrong"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "판매자 원장 테이블 — 주문 매출과 공제(물류 · 광고 · 대출)를 이벤트로 쌓는다",
+          "정산 화면에 예정 · 미예정을 나누고 공제 항목을 줄마다 보여 준다",
+          "반품 창(7일)이 닫힌 다음 날 지급하는 배치",
+          "PG 두 곳 연동 — 하나가 실패하면 다른 쪽으로 다시 보낸다",
+          "처음에 맞게 준 비율(FTRP)을 매일 계산"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Kafka 또는 큐",
+          "PG 지급대행 API 2곳",
+          "배치 스케줄러"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 오픈마켓도 정산 주기를 줄이는 쪽으로 움직이고 있다(네이버 '빠른정산', 쿠팡 '빠른정산' 현금 인출). 다만 기사들은 주기와 수수료 이야기가 중심이고, 공제 항목을 원장 이벤트로 쌓아 판매자에게 줄마다 설명하는 설계는 공개된 것을 찾지 못했다.",
+          "examples": [
+            "네이버 빠른정산",
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "공제 이벤트 스키마와 출처 시스템",
+          "지급일 규칙(D+N)",
+          "게이트웨이 전환 조건과 이중 지급 방지",
+          "정정 · 환수 발생 시 판매자 알림"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "주소를 못 쓰는 나라에서 배달지를 찾는다",
@@ -241,7 +272,74 @@
       ],
       "features": [
         "address-text-is-not-enough"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/meesho/geoindia-s2-vs-h3.jpg",
+          "caption": "**S2 사각 vs H3 육각** — 주소를 좌표 대신 격자 칸으로 옮기려고 둘을 비교했고, 이웃 거리가 고른 H3 육각을 골랐다",
+          "source": {
+            "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+            "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+            "publisher": "Meesho Blog",
+            "date": "2026-05-07",
+            "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/geoindia-pipeline.webp",
+          "caption": "**주소 → 격자 파이프라인** — 앱에서 받은 주소를 전처리해 주별 모델로 보내고 예측 격자를 배달 쪽으로 돌려준다",
+          "source": {
+            "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+            "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+            "publisher": "Meesho Blog",
+            "date": "2026-05-07",
+            "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/geoindia-model-size.webp",
+          "caption": "**모델 크기별 오차** — Flan-T5 Small · Base · Large · 3B · 11B 중 Base 가 평균 · P90 · P99 오차가 가장 작다(더 큰 모델이 오히려 나쁘다)",
+          "source": {
+            "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+            "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+            "publisher": "Meesho Blog",
+            "date": "2026-05-07",
+            "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한 도시의 배달 완료 주소 + 실제 좌표 데이터를 모은다",
+          "좌표를 H3 해상도 9 칸으로 바꿔 라벨로 쓴다",
+          "주소 텍스트로 SentencePiece 토크나이저를 학습",
+          "작은 seq2seq(T5-small)로 주소 → H3 칸 예측",
+          "예측 칸 중심과 실제 좌표의 거리(km)로 평가"
+        ],
+        "needs": [
+          "Python",
+          "h3-py",
+          "SentencePiece",
+          "Hugging Face Transformers (T5)",
+          "PyTorch"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "한국은 도로명주소 체계가 잘 갖춰져 있어 문제가 덜하다. 주소 정제에 AI 를 결합한 수지원넷소프트가 있고, 쿠팡은 공간 색인 기반 배송 영역 관리 시스템을 공개했다. 그러나 주소 텍스트에서 H3 칸을 바로 예측하는 모델은 찾지 못했다.",
+          "examples": [
+            "수지원넷소프트",
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "한국은 도로명 주소가 정형이라 문제가 다르다 — 상세주소 · 건물 입구 단위로 좁힐지",
+          "격자 해상도",
+          "학습 데이터(배달 좌표) 확보 방법",
+          "모델 크기 — Base 가 나았다는 결과를 다시 볼지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "사기 네트워크를 실시간으로 끊는다",
@@ -325,7 +423,74 @@
       ],
       "features": [
         "clean-history-is-not-innocence"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/meesho/trustmesh-serving.jpg",
+          "caption": "**실시간 서빙 구조** — 그래프 임베딩 · 주문 이력 · 수치 특징을 피처 스토어에 두고, 모델 프록시가 Triton 으로 RTO 를 예측해 착불 차단 · 임계값을 정한다",
+          "source": {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/trustmesh-graph.jpg",
+          "caption": "**그래프 구성 → 임베딩** — 사용자 · 공급자 이종 그래프를 만들고 GCN 층을 거쳐 최종 사용자 임베딩을 낸다",
+          "source": {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/trustmesh-launch-rto.jpg",
+          "caption": "**출시 전후** — TRUST 출시 주(0) 이후 RTO 델타와 Precision 이 XGBoost 시절보다 위로 올라선다",
+          "source": {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "주문 · 사용자 · 기기 · 전화 · 계좌를 노드로 둔 그래프를 Neo4j 나 PyG 로 만든다",
+          "반송 라벨로 XGBoost 기준선부터 학습",
+          "공유 기기 · 전화로 이어진 이웃의 반송률을 특징으로 추가",
+          "최근 N건 주문 시퀀스 특징 추가",
+          "임베딩은 밤 배치로 굽고 주문 API 는 조회 + 작은 모델만 돌린다",
+          "점수 구간별로 착불 막기 · 선결제 유도"
+        ],
+        "needs": [
+          "Python",
+          "PyTorch Geometric",
+          "XGBoost",
+          "Redis (피처 저장)",
+          "FastAPI"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "번개장터 같은 국내 중고거래 플랫폼이 AI · 빅데이터로 사기범을 차단해 사기를 90% 줄였다고 밝혔다(한국경제). 하지만 기기 · 전화 · 계좌를 잇는 그래프 특징으로 실시간 판정한다는 설계는 공개되지 않았다.",
+          "examples": [
+            "번개장터"
+          ]
+        },
+        "decide": [
+          "한국은 착불이 드물다 — 반품 남용 · 쿠폰 어뷰징으로 대상을 바꿀지",
+          "차단 임계값과 오탐 허용선",
+          "기기 · 전화 같은 개인정보를 어디까지 쓸지",
+          "임베딩 갱신 주기"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "10억 대 기기의 인터넷에 물건을 보여 준다",
@@ -409,7 +574,69 @@
       ],
       "features": [
         "deterministic-paths-need-no-database"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/meesho/pixius-architecture.webp",
+          "caption": "**Pixius 전체 구조** — CDN 뒤에 프록시 · 변환기 · 업로더 세 역할의 같은 Go 바이너리, 원본과 변형본 버킷을 나눴다",
+          "source": {
+            "title": "The Pixel Gap: Building an Image Service for India's Billion-Device Internet",
+            "url": "https://www.meesho.io/blog/the-pixel-gap-building-an-image-service-for-indias-billion-device-internet",
+            "publisher": "Meesho Blog",
+            "date": "2026-06-24",
+            "summary": "이미지 서비스 Pixius. 변형본의 경로를 계산으로 정해 데이터베이스 조회를 없앴고, 하나의 Go 바이너리를 프록시·변환기·업로더 세 역할로 띄운다. CDN 캐시 히트율 약 99%로 초당 약 60만 요청이 서버에 닿지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/pixius-format-share.webp",
+          "caption": "**이미지 포맷 분포** — 요청의 65% 가 webp, 그다음 jpg 19% · avif 8%",
+          "source": {
+            "title": "The Pixel Gap: Building an Image Service for India's Billion-Device Internet",
+            "url": "https://www.meesho.io/blog/the-pixel-gap-building-an-image-service-for-indias-billion-device-internet",
+            "publisher": "Meesho Blog",
+            "date": "2026-06-24",
+            "summary": "이미지 서비스 Pixius. 변형본의 경로를 계산으로 정해 데이터베이스 조회를 없앴고, 하나의 Go 바이너리를 프록시·변환기·업로더 세 역할로 띄운다. CDN 캐시 히트율 약 99%로 초당 약 60만 요청이 서버에 닿지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/pixius-p99.webp",
+          "caption": "**P99 지연** — 변환기와 프록시의 P99 지연을 하루 동안 그린 그래프",
+          "source": {
+            "title": "The Pixel Gap: Building an Image Service for India's Billion-Device Internet",
+            "url": "https://www.meesho.io/blog/the-pixel-gap-building-an-image-service-for-indias-billion-device-internet",
+            "publisher": "Meesho Blog",
+            "date": "2026-06-24",
+            "summary": "이미지 서비스 Pixius. 변형본의 경로를 계산으로 정해 데이터베이스 조회를 없앴고, 하나의 Go 바이너리를 프록시·변환기·업로더 세 역할로 띄운다. CDN 캐시 히트율 약 99%로 초당 약 60만 요청이 서버에 닿지 않는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "원본 버킷 + 변형본 버킷을 나눈 S3 호환 저장소",
+          "경로에 너비 · 포맷 · 품질을 넣는 결정론적 URL 규칙(DB 조회 없음)",
+          "요청 너비를 정해 둔 몇 단계로 스냅",
+          "libvips(imgproxy 등)로 변환 후 변형본 버킷에 저장",
+          "앞단에 CDN 을 두고 히트율을 잰다"
+        ],
+        "needs": [
+          "Go",
+          "libvips 또는 imgproxy",
+          "S3 호환 저장소",
+          "CDN (CloudFront 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'이미지 리사이징 CDN 국내 서비스', '이미지 최적화 CDN 이커머스', '네이버클라우드 Image Optimizer'로 찾아봤지만, 국내 서비스나 결정론적 URL 변형 규칙을 쓴 공개 사례는 검색에 나오지 않았다."
+        },
+        "decide": [
+          "정규 너비 단계 수",
+          "webp · avif 중 기본 포맷",
+          "변형본 수명주기(며칠 뒤 지울지)",
+          "변환기 동시 처리 한도(세마포어 크기)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "배송 구역을 밀도에 맞춰 긋는다",
@@ -448,7 +675,62 @@
       ],
       "features": [
         "peel-density-one-scale-at-a-time"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/meesho/zone-three-stages.webp",
+          "caption": "**세 단계** — ① 주소마다 k번째 이웃 거리 ② 그 분포에 GMM 을 맞춰 밀도 척도 후보 ③ 촘촘한 척도부터 DBSCAN 으로 구역을 벗겨 낸다",
+          "source": {
+            "title": "Cracking the Density Problem: Smarter Delivery Zone Clustering at Meesho",
+            "url": "https://www.meesho.io/blog/cracking-the-density-problem-smarter-delivery-zone-clustering-at-meesho",
+            "publisher": "Meesho Tech Blog",
+            "date": "2026-09",
+            "summary": "한 배송원이 같은 날 아파트 세 동에 100건이 몰린 곳과 15km 에 10건이 흩어진 곳을 함께 돈다. DBSCAN 의 반경(epsilon)과 최소 점 수(MinPts)가 전역이라 도시에 맞추면 시골 주소가 잡음이 되고 시골에 맞추면 도시 동네가 한 덩어리로 합쳐진다. ADBSCAN·AMD-DBSCAN·HDBSCAN 도 적응성·확장성·통계적 엄밀성 사이에서 맞바꾼다. 세 단계: ①주소마다 k번째 이웃까지 거리(k-distance)를 구한다 — MinPts 는 주문 수 구간(0~1000→10, 1000~2000→20 …)으로 정하는 휴리스틱 ②k-distance 분포에 GMM 을 맞춰 밀도 척도를 찾는다 — K 는 모든 성분 가중치가 0.01 이상인 가장 큰 값, 후보 epsilon 은 성분 평균 + 0~3 표준편차 ③가장 촘촘한 척도부터 DBSCAN 을 돌려 벗겨 내고, 데이터에서 나온 보정 수용 임계값까지만 큰 클러스터부터 받는다. 하리아나 110곳(약 600만 주문)·마하라슈트라 95곳(약 400만) 200개 배송 센터에서 12개 기준선 대비 실루엣 0.72, DBI 0.72, 미클러스터 비율 4.2%(DBSCAN 12.5%, AMD-DBSCAN 6.9%, 딥러닝 DEC 14.3%). Spark 로 단계별 병렬화(드라이버 1 + 워커 20). 셀프 픽업 지점 500m 커버리지 20%→95%, 밀도 인식 요율표로 배송 비용 3.2%·RTO 0.1% 감소(오프라인), 센터 21% 가 약 19% 인력 부족, 79% 가 약 55% 과잉. 약 5,000곳 전국 단계 배포 준비 중. 남은 문제 — MinPts 휴리스틱, 시간·계절 수요, 도로망·SLA 제약."
+          }
+        },
+        {
+          "src": "/reveng/img/meesho/zone-method-compare.webp",
+          "caption": "**방법 비교** — HDBSCAN 은 동네를 한 덩어리로 합치고 AMD-DBSCAN 은 경계가 들쭉날쭉한데, 이 방법은 도로 · 동네에 맞는 구역을 낸다",
+          "source": {
+            "title": "Cracking the Density Problem: Smarter Delivery Zone Clustering at Meesho",
+            "url": "https://www.meesho.io/blog/cracking-the-density-problem-smarter-delivery-zone-clustering-at-meesho",
+            "publisher": "Meesho Tech Blog",
+            "date": "2026-09",
+            "summary": "한 배송원이 같은 날 아파트 세 동에 100건이 몰린 곳과 15km 에 10건이 흩어진 곳을 함께 돈다. DBSCAN 의 반경(epsilon)과 최소 점 수(MinPts)가 전역이라 도시에 맞추면 시골 주소가 잡음이 되고 시골에 맞추면 도시 동네가 한 덩어리로 합쳐진다. ADBSCAN·AMD-DBSCAN·HDBSCAN 도 적응성·확장성·통계적 엄밀성 사이에서 맞바꾼다. 세 단계: ①주소마다 k번째 이웃까지 거리(k-distance)를 구한다 — MinPts 는 주문 수 구간(0~1000→10, 1000~2000→20 …)으로 정하는 휴리스틱 ②k-distance 분포에 GMM 을 맞춰 밀도 척도를 찾는다 — K 는 모든 성분 가중치가 0.01 이상인 가장 큰 값, 후보 epsilon 은 성분 평균 + 0~3 표준편차 ③가장 촘촘한 척도부터 DBSCAN 을 돌려 벗겨 내고, 데이터에서 나온 보정 수용 임계값까지만 큰 클러스터부터 받는다. 하리아나 110곳(약 600만 주문)·마하라슈트라 95곳(약 400만) 200개 배송 센터에서 12개 기준선 대비 실루엣 0.72, DBI 0.72, 미클러스터 비율 4.2%(DBSCAN 12.5%, AMD-DBSCAN 6.9%, 딥러닝 DEC 14.3%). Spark 로 단계별 병렬화(드라이버 1 + 워커 20). 셀프 픽업 지점 500m 커버리지 20%→95%, 밀도 인식 요율표로 배송 비용 3.2%·RTO 0.1% 감소(오프라인), 센터 21% 가 약 19% 인력 부족, 79% 가 약 55% 과잉. 약 5,000곳 전국 단계 배포 준비 중. 남은 문제 — MinPts 휴리스틱, 시간·계절 수요, 도로망·SLA 제약."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "한 센터의 하루 배송 좌표를 모은다",
+          "scikit-learn 으로 k-distance 를 구한다",
+          "k-distance 분포에 GMM 을 맞춰 후보 반경을 고른다",
+          "작은 반경부터 DBSCAN 을 돌려 묶인 점을 빼고 다음 반경으로",
+          "지도 위에 구역을 그려 배송원 수와 비교"
+        ],
+        "needs": [
+          "Python",
+          "scikit-learn",
+          "pandas",
+          "folium 또는 kepler.gl"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "쿠팡 기술블로그 '로켓배송: 공간 색인 기반의 새로운 배송 영역 관리 시스템'이 배송 구역 관리를 다룬다. 딜리버스는 AI 로 당일 배송을 보장한다고 밝혔다. 하지만 k-distance + GMM + DBSCAN 으로 밀도에 맞춰 구역을 긋는 방식은 확인하지 못했다.",
+          "examples": [
+            "쿠팡",
+            "딜리버스"
+          ]
+        },
+        "decide": [
+          "MinPts 를 주문 수 구간으로 정하는 규칙",
+          "GMM 성분 수 K 선택 기준",
+          "구역 하나의 최대 주문 수 · 이동 거리",
+          "여러 센터로 넓힐 때 Spark 가 필요한지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2933,6 +3215,340 @@
       "publisher": "Meesho Tech Blog",
       "date": "2026-09",
       "summary": "한 배송원이 같은 날 아파트 세 동에 100건이 몰린 곳과 15km 에 10건이 흩어진 곳을 함께 돈다. DBSCAN 의 반경(epsilon)과 최소 점 수(MinPts)가 전역이라 도시에 맞추면 시골 주소가 잡음이 되고 시골에 맞추면 도시 동네가 한 덩어리로 합쳐진다. ADBSCAN·AMD-DBSCAN·HDBSCAN 도 적응성·확장성·통계적 엄밀성 사이에서 맞바꾼다. 세 단계: ①주소마다 k번째 이웃까지 거리(k-distance)를 구한다 — MinPts 는 주문 수 구간(0~1000→10, 1000~2000→20 …)으로 정하는 휴리스틱 ②k-distance 분포에 GMM 을 맞춰 밀도 척도를 찾는다 — K 는 모든 성분 가중치가 0.01 이상인 가장 큰 값, 후보 epsilon 은 성분 평균 + 0~3 표준편차 ③가장 촘촘한 척도부터 DBSCAN 을 돌려 벗겨 내고, 데이터에서 나온 보정 수용 임계값까지만 큰 클러스터부터 받는다. 하리아나 110곳(약 600만 주문)·마하라슈트라 95곳(약 400만) 200개 배송 센터에서 12개 기준선 대비 실루엣 0.72, DBI 0.72, 미클러스터 비율 4.2%(DBSCAN 12.5%, AMD-DBSCAN 6.9%, 딥러닝 DEC 14.3%). Spark 로 단계별 병렬화(드라이버 1 + 워커 20). 셀프 픽업 지점 500m 커버리지 20%→95%, 밀도 인식 요율표로 배송 비용 3.2%·RTO 0.1% 감소(오프라인), 센터 21% 가 약 19% 인력 부족, 79% 가 약 55% 과잉. 약 5,000곳 전국 단계 배포 준비 중. 남은 문제 — MinPts 휴리스틱, 시간·계절 수요, 도로망·SLA 제약."
+    }
+  ],
+  "ai_build": {
+    "summary": "주소 해석은 Google 의 Flan-T5-base 를 주마다 하나씩 29개로 직접 학습했고, 반송 사기 탐지는 GNN 과 트랜스포머를 합친 모델을 직접 만들었다 — 남의 모델 위에 학습하고 자체 모델도 짓는 쪽이다.",
+    "agent": {
+      "type": "에이전트가 아니라 실시간 예측 모델(주소 해석 · 사기 탐지)",
+      "loop": "주소: 경량 게이팅이 주를 고름 → 그 주의 seq2seq 모델이 H3 격자 ID 생성 → 가드레일 · 캐시 → 배달 좌표가 학습으로 되돌아감. 사기: 피처 스토어 · 하루 단위 그래프 임베딩 + 최근 50건 주문 → Triton(TensorRT) 추론 → p99 50ms 안에 판정",
+      "harness": "자체(NVIDIA Triton Inference Server 위)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+          "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+          "publisher": "Meesho Blog",
+          "date": "2026-05-07",
+          "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+        },
+        {
+          "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+          "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+          "publisher": "Meesho Blog",
+          "date": "2026-07-15",
+          "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "GeoIndia (Flan-T5-base 220M, 주별 29개)",
+        "role": "자유 형식 주소 → H3 육각 격자 ID",
+        "origin": "Google Flan-T5-base 를 6,700만 주소로 직접 학습한 SentencePiece 토크나이저와 함께 주마다 학습(다른 주 모델 가중치로 초기화)",
+        "kind": "tuned",
+        "provider": "Meesho (기반 Google Flan-T5)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+            "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+            "publisher": "Meesho Blog",
+            "date": "2026-05-07",
+            "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+          }
+        ]
+      },
+      {
+        "name": "TrustMesh",
+        "role": "착불 주문 반송(RTO) 사기 실시간 판정",
+        "origin": "자체 설계 — 사용자 · 공급자 이종 그래프 GNN + 주문 이력 트랜스포머(AAAI 2026 논문 바탕)",
+        "kind": "own",
+        "provider": "Meesho",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "좌표를 회귀하지 말고 격자 ID 를 문자열로 생성하게 문제를 바꾼다",
+      "나라 하나에 모델 하나 대신 데이터가 갈리는 단위(주)마다 모델을 둔다",
+      "큰 모델 LoRA 보다 알맞은 크기의 모델을 끝까지 학습하는 편이 낫다(220M 이 3B · 11B 를 이겼다)",
+      "그래프(누구와 이어졌나)와 순서(어떻게 행동했나)를 한 모델에 합친다",
+      "A/B 를 5% 에서 95% 까지 단계적으로 넓힌다"
+    ],
+    "money": {
+      "unit": "판매 수수료 없음 — 물류 이행 수수료 + 판매자 광고",
+      "price": [
+        {
+          "text": "판매자에게 커미션을 받지 않고, 자체 물류(Valmo) 이행 수수료와 광고로 번다. AI 모델은 고객에게 따로 팔지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How Meesho Built Its IPO Muscle In 2025",
+              "url": "https://inc42.com/features/how-meesho-built-its-ipo-muscle-in-2025/",
+              "publisher": "Inc42",
+              "date": "2025",
+              "summary": "판매자에게 커미션을 받지 않은 최초의 인도 커머스로, 자체 물류(Valmo)를 세우고 리셀러 네트워크를 만들어 인도 최초의 수평 이커머스 상장사가 됐다. 2025년 9월까지 12개월간 연간 거래 판매자 70만 6,471명·연간 거래 사용자 2억 3,420만 명."
+            },
+            {
+              "title": "The System Behind Every Seller Payout: How Meesho Rebuilt Trust at Scale",
+              "url": "https://www.meesho.io/blog/the-system-behind-every-seller-payout-how-meesho-rebuilt-trust-at-scale",
+              "publisher": "Meesho Blog",
+              "date": "2026-05-26",
+              "summary": "판매자가 자기 정산액을 이해하지 못하던 문제를 다룬다. 결제 게이트웨이를 이중화해 실패율을 3%에서 1% 미만으로 낮췄고, 공제를 정산 전에 모두 반영하는 FTRP 를 95% 이상으로 올렸으며, 내부 팀이 스스로 회수 로직을 정의하는 자동화 플랫폼을 만들었다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "GPU 추론 — 기본 700ms 를 GPU 최적화로 약 80ms 로 줄였다(주소)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Teaching a Machine to Read Indian Addresses: How We Built GeoIndia",
+              "url": "https://www.meesho.io/blog/teaching-a-machine-to-read-indian-addresses-how-we-built-geoindia-2",
+              "publisher": "Meesho Blog",
+              "date": "2026-05-07",
+              "summary": "인도 주소에는 통일된 형식이 없다. 자유 형식 주소를 좌표가 아니라 H3 육각 격자(해상도 9, 약 200m)로 옮기는 seq2seq 모델을 주(州)마다 하나씩 29개 만들었다. 6,700만 주소로 토크나이저를 직접 학습했고, 더 큰 모델이 오히려 나빴다."
+            }
+          ]
+        },
+        {
+          "text": "사기 모델 재학습 — 6~8개월마다, 한 번에 약 150~200달러",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        }
+      ],
+      "margin": "수수료를 안 받으니 반송 · 오배송으로 새는 물류비를 막는 것이 곧 남는 몫이다 — 모델은 원가 쪽에서 돈을 번다.",
+      "calc": [
+        {
+          "text": "재학습 6~8개월마다 150~200달러면 1년에 약 225~400달러다(12 ÷ 8 × 150, 12 ÷ 6 × 200).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "모델 값은 받지 않고, 반송 한 건이 드는 물류비와 견줘 효과를 잰다"
+      ]
+    },
+    "process": {
+      "summary": "벽을 먼저 적고(불균형 · 이질성 · 깨끗한 이력 · 짧은 이력) → 모델을 설계하고 → 실패 유형별 집단으로 평가하고 → 본번 트래픽에서 단계적으로 A/B 하고 → 추세가 바뀔 때만 재학습한다.",
+      "kind": "커머스(사내 ML)",
+      "steps": [
+        {
+          "name": "문제 정의",
+          "what": "반송 사기의 벽 다섯을 먼저 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        },
+        {
+          "name": "설계",
+          "what": "GNN 그래프 + 트랜스포머 순서를 합친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        },
+        {
+          "name": "유형별 평가",
+          "what": "깨끗한 이력 · 짧은 이력 등 실패 유형마다 5,000명 집단으로 잰다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        },
+        {
+          "name": "단계적 A/B",
+          "what": "기존 XGBoost 와 5% → 20% → 50% → 95%, 24주",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ],
+          "gate": "기존 모델을 계속 이기는가"
+        },
+        {
+          "name": "재학습",
+          "what": "통계적으로 유의한 추세 변화가 있을 때만",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+              "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+              "publisher": "Meesho Blog",
+              "date": "2026-07-15",
+              "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+            }
+          ]
+        }
+      ],
+      "people": "연구자와 엔지니어가 모델을 만들고, 배달 결과가 학습 데이터로 돌아온다."
+    }
+  },
+  "signature": {
+    "name": "착불 반송 사기를 50ms 안에 끊는다 — TrustMesh",
+    "what": "사용자 · 공급자를 잇는 그래프와 최근 50건 주문 시퀀스를 함께 읽어 착불(COD) 주문의 반송(RTO) 위험을 주문 순간에 판정한다. 커미션 없이 물류 이행 수수료로 버는 회사라 반송 한 건이 고스란히 왕복 물류 원가가 되고, 그래서 이 기술이 돈에 가장 가까이 닿아 있다.",
+    "domain": "사기 네트워크를 실시간으로 끊는다",
+    "proof": [
+      {
+        "text": "비교 실험에서 **AUCPR 0.47 · Precision 68.3%** — XGBoost(0.34 · 58.7%) · 그래프 단독(0.31 · 56.3%)보다 높다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        ]
+      },
+      {
+        "text": "그래프 임베딩을 일별 배치로 떼어 내 **p99 50ms 미만**으로 답한다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "TrustMesh: How We Built a Real-Time Fraud Brain That Thinks in Graphs and Sequences",
+            "url": "https://www.meesho.io/blog/trustmesh-how-we-built-a-real-time-fraud-brain-that-thinks-in-graphs-and-sequences",
+            "publisher": "Meesho Blog",
+            "date": "2026-07-15",
+            "summary": "착불(COD) 주문의 반송(RTO) 사기를 실시간으로 막는 시스템. 사용자·공급자 이종 그래프를 GNN 으로 읽고 최근 50건의 주문 이력을 트랜스포머로 읽어 합친다. 그래프 임베딩은 일별 배치로 미리 만들어 실시간 지연에서 떼어 냈고, p99 50ms 미만으로 답한다. AAAI 2026 채택 논문이 바탕이다."
+          }
+        ]
+      },
+      {
+        "text": "출시 뒤 반송이 **몇 건 · 얼마어치** 줄었는지 금액은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "이종 그래프 + 3층 GCN",
+        "detail": "계좌 · 기기 · 전화 · UPI(사용자), 세금번호 · 카탈로그 이미지 유사도(공급자)로 이어 연결 위험을 임베딩한다",
+        "domain": "사기 네트워크를 실시간으로 끊는다"
+      },
+      {
+        "name": "RTO 비율 가중 이웃 샘플링",
+        "detail": "반송이 10% 미만이라 위험한 이웃을 일부러 더 뽑는다 — 소수 클래스 재현율의 가장 큰 향상",
+        "domain": "사기 네트워크를 실시간으로 끊는다"
+      },
+      {
+        "name": "최근 50건 주문 트랜스포머",
+        "detail": "한 주문의 필드에 같은 위치 인코딩을 줘 갑작스러운 폭발을 잡는다",
+        "domain": "사기 네트워크를 실시간으로 끊는다"
+      },
+      {
+        "name": "일별 배치 임베딩 + 피처 스토어 + Triton/TensorRT FP16",
+        "detail": "비싼 그래프 연산을 실시간 경로에서 떼고 추론은 30ms 미만",
+        "domain": "사기 네트워크를 실시간으로 끊는다"
+      }
+    ],
+    "point": "반송은 **물류 원가**다. 비싼 그래프는 밤에 미리 굽고 주문 순간에는 **조회와 작은 모델만** 돌린다는 분리가 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "판매자에게 언제 얼마를 왜 주는지 설명한다",
+      "problem": "공제가 여러 시스템에서 오는데 화면엔 잔액 한 줄뿐이고, 게이트웨이 하나가 죽으면 정산이 멈춘다",
+      "solution": "게이트웨이 이중화 · 회수 셀프서브 플랫폼 · FTRP 지표 · 예정/미예정 분리",
+      "change": "결제 실패율 3% → 1% 미만 · FTRP 95% 이상",
+      "revenue": "판매자가 남는다 → 판매 · 물류 물량 유지",
+      "stream": "커미션은 받지 않는다",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "The System Behind Every Seller Payout: How Meesho Rebuilt Trust at Scale",
+          "url": "https://www.meesho.io/blog/the-system-behind-every-seller-payout-how-meesho-rebuilt-trust-at-scale",
+          "publisher": "Meesho Blog",
+          "date": "2026-05-26",
+          "summary": "판매자가 자기 정산액을 이해하지 못하던 문제를 다룬다. 결제 게이트웨이를 이중화해 실패율을 3%에서 1% 미만으로 낮췄고, 공제를 정산 전에 모두 반영하는 FTRP 를 95% 이상으로 올렸으며, 내부 팀이 스스로 회수 로직을 정의하는 자동화 플랫폼을 만들었다."
+        }
+      ]
+    },
+    {
+      "domain": "주소를 못 쓰는 나라에서 배달지를 찾는다",
+      "problem": "인도 주소는 형식이 없어 배달지를 못 찾고 기사가 헤맨다",
+      "solution": "주별 seq2seq 모델이 주소를 H3 격자로 + 배달 기사 동선 그래프(Graphormer)",
+      "change": "1km 이내 정확도 80.45% → 89.52%",
+      "revenue": "배달 실패 · 재배달 원가 ↓",
+      "stream": "물류 (이행 수수료)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "사기 네트워크를 실시간으로 끊는다",
+      "problem": "착불 주문의 반송 사기가 물류 · 재고 · 정산을 연쇄로 깎는다",
+      "solution": "TrustMesh — 그래프 + 시퀀스 실시간 판정",
+      "change": "Precision 68.3%(XGBoost 58.7%) · p99 50ms 미만",
+      "revenue": "반송 왕복 물류비 ↓",
+      "stream": "물류 (이행 수수료)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "10억 대 기기의 인터넷에 물건을 보여 준다",
+      "problem": "기기 · 망이 제각각이라 큰 사진이 느리고 데이터 요금을 먹는다",
+      "solution": "Pixius — 결정론적 경로 · 정규 너비 스냅 · CDN 캐시",
+      "change": "CDN 히트율 약 99% · 6MB 사진이 750KB",
+      "revenue": "상품이 빨리 보여 노출 · 광고 클릭 유지",
+      "stream": "광고 (판매자 대상)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "배송 구역을 밀도에 맞춰 긋는다",
+      "problem": "한 센터 안에 도시 밀집 · 시골 분산이 섞여 전역 반경 하나로 구역을 못 긋는다",
+      "solution": "k-distance + GMM 으로 밀도 척도를 찾아 반복 DBSCAN",
+      "change": "200개 센터에서 미클러스터 4.2% · 실루엣 0.72",
+      "revenue": "라스트마일 인건비 ↓",
+      "stream": "물류 (이행 수수료)",
+      "confidence": "inferred"
     }
   ]
 }

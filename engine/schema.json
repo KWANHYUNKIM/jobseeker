@@ -73,6 +73,79 @@
         ]
       }
     ],
+    "signature": {
+      "_note": "대표 기술 — 맛집의 대표 메뉴처럼 '이 회사에 오면 꼭 봐야 할 기술' 하나와, 그걸 내리려고 함께 얹은 기술들. 화면 맨 위(비즈니스 모델 바로 다음)에 큰 상자로 뜬다. 고르는 기준은 '가장 어려운 기술'이 아니라 **돈에 가장 가까이 닿은 기술**이다 — 회사가 그 기술의 사업 효과를 직접 말했으면 1순위. 근거가 없으면 이 칸을 비운다(지어낸 대표 기술은 화면 전체를 못 믿게 만든다).",
+      "name": "string — 대표 기술의 이름. 사용자가 알아듣는 말로 (예: 한 화면 · 한 번 누르면 끝나는 결제)",
+      "what": "string — 무엇이고 왜 돈과 닿는가. 2~3문장",
+      "domain": "string — 이 기술이 사는 domains[].name",
+      "proof": [
+        {
+          "text": "string — 대표라고 할 근거 한 줄 (회사 발표 · 도입 수 · 지표). 숫자가 공개되지 않았으면 '공개하지 않았다'고 적고 unknown",
+          "confidence": "confirmed|inferred|unknown",
+          "sources": ["source 객체 (confirmed 면 필수)"]
+        }
+      ],
+      "recipe": [
+        {
+          "name": "string — 함께 얹은 기술 한 줄 (예: OpenAPI 명세 하나로 서버 코드 · 문서 자동 생성)",
+          "detail": "string — 무엇을 해 주나 + 쓴 도구 이름",
+          "domain": "string (선택) — 그 기술이 자세히 나오는 domains[].name. 있으면 화면이 그 문제로 잇는다"
+        }
+      ],
+      "point": "string — '= …' 한 줄 정리. 이 조합의 핵심이 무엇인가"
+    },
+    "ai_build": {
+      "_note": "AI 는 어떻게 만들었나 (선택) — AI 가 제품의 핵심인 회사만. 어떤 에이전트인지, 쓰는 모델을 직접 만들었는지 남의 것을 빌렸는지, 그렇게 만들면 고객에게 얼마를 받고 원가는 어디서 들어 무엇이 남는지. 화면은 '대표 기술' 다음에 뜬다. 모델 이름 · 제공사를 회사가 밝히지 않았으면 지어내지 말고 kind 를 unknown 으로 둔다.",
+      "summary": "string — 한 줄. 예: 답은 Claude 가 쓰고 검색 · 재정렬 모델 5 개는 직접 학습했다 — 혼합형",
+      "agent": {
+        "type": "string — 어떤 에이전트인가 (예: 고객 상담 RAG 에이전트, 자율 코딩 에이전트)",
+        "loop": "string — 한 턴이 도는 방식(입력 → 모델 → 도구 → …)",
+        "harness": "string — 에이전트 뼈대가 자체인지 외부 프레임워크인지",
+        "confidence": "confirmed|inferred|unknown",
+        "sources": ["source 객체 (confirmed 면 필수)"]
+      },
+      "models": [
+        {
+          "name": "string — 모델 이름",
+          "role": "string — 맡은 일",
+          "origin": "string — 사람이 읽는 출처 설명 (예: 자체 후학습(Snowflake Arctic 기반))",
+          "kind": "own|tuned|external|unknown — 직접 만든 것 | 남의 모델을 다듬은 것 | 빌려 쓴 것 | 공개 안 됨. 화면이 이 값으로 세어 보인다",
+          "provider": "string — 누구 모델인가",
+          "confidence": "confirmed|inferred|unknown",
+          "sources": ["source 객체 (confirmed 면 필수)"]
+        }
+      ],
+      "dev": ["string — 이걸 보고 직접 만든다면 순서대로 (사이트의 해석)"],
+      "process": {
+        "_note": "어떻게 일하나 (선택) — 회사가 주로 쓰는 작업 프로세스. 모델 표 아래에 단계 카드로 뜬다.",
+        "summary": "string — 흐름 한 문장(→ 로 잇는다)",
+        "kind": "string — 회사 유형 꼬리표 (예: 모델 연구소, 앱 회사)",
+        "steps": [{"name": "string", "what": "string", "gate": "string (선택) — 통과해야 다음으로 가는 관문", "confidence": "confirmed|inferred|unknown", "sources": ["source 객체 (confirmed 면 필수)"]}],
+        "people": "string — 사람과 AI 의 몫",
+        "cadence": "string (선택) — 속도 · 주기"
+      },
+      "money": {
+        "unit": "string — 과금 단위",
+        "price": [{"text": "string — 고객이 내는 값", "confidence": "…", "sources": ["…"]}],
+        "cost": [{"text": "string — 원가가 드는 곳", "confidence": "…", "sources": ["…"]}],
+        "margin": "string — 남는 구조",
+        "calc": [{"text": "string — 공개 숫자로만 한 계산. 계산은 사이트의 것이라 inferred", "confidence": "inferred", "sources": ["계산에 쓴 숫자의 출처"]}],
+        "build": ["string — 직접 만든다면 가격은 (사이트의 해석)"]
+      }
+    },
+    "money_chain": [
+      {
+        "_note": "무엇을 해결해서 돈이 됐나 — 문제 → 해결 → 바뀐 것 → 돈줄. 도메인마다 한 줄. 회사가 사업 효과를 직접 말하지 않았으면 confidence 는 inferred 다(대부분이 그렇다). 숫자를 지어내지 않는다.",
+        "domain": "string — domains[].name",
+        "problem": "string — 풀기 전 문제 (한 줄)",
+        "solution": "string — 해결 (한 줄)",
+        "change": "string — 사용자 · 운영에서 바뀐 것 (한 줄)",
+        "revenue": "string — 돈줄에 닿는 말 (예: 결제 수수료 ↑, 월정액 지킴)",
+        "stream": "string — revenue_streams[].name 중 하나",
+        "confidence": "confirmed|inferred|unknown",
+        "sources": ["source 객체 (confirmed 면 필수)"]
+      }
+    ],
     "eras": [
       {
         "_note": "STYLE.md 8번 — 시간축. 나머지 필드가 전부 '지금 이렇게 되어 있다'라면 여기는 '언제 그렇게 됐고 그 전에는 무엇이었나'다. 회사가 처음부터 지금 모습이었던 적은 없다. 무엇을 버리고 지금에 왔는지가 빠지면, 읽는 사람은 지금 구조를 '원래 그런 것'으로 오해한다. 시대는 **기술이 바뀐 지점**으로 나눈다 — 사업 연혁(투자 유치·상장)이 아니라, 앞 시기의 무엇이 한계에 닿아 구조를 갈아엎었는가로 자른다.",
@@ -130,7 +203,28 @@
         ],
         "features": [
           "string — 이 도메인에 속한 feature 의 key"
-        ]
+        ],
+        "shots": [
+          {
+            "_note": "실제 화면 · 구조 캡처. **회사가 스스로 공개한 자료(기술 블로그 · 공식 소식지 · 보도자료 · 발표 슬라이드)의 이미지만** 쓴다 — 로그인 뒤 화면을 찍거나 남의 앱을 직접 캡처하지 않는다. 파일은 jd-viewer/public/reveng/img/<slug>/ 에 내려받아 두고(원본 핫링크 금지 — 원본이 지워지면 화면이 깨진다), 캡션은 자기 말로 쓰고, 출처 링크를 반드시 단다. 도메인당 2~5장. 화면이 없는 문제(배치 · 검증 절차)는 구조도로 대신하고, 그것도 없으면 비운다.",
+            "src": "string — /reveng/img/<slug>/<파일> (파일이 실제로 있어야 한다)",
+            "caption": "string — '무엇이 보이는가' 를 자기 말로. 첫 구절은 굵게 뜬다(예: 전: 옛 주문 상세의 의존 관계 — Vue DevTools 로 본 모습)",
+            "source": "source 객체 — 이 이미지가 실린 글"
+          }
+        ],
+        "rebuild": {
+          "_note": "다시 만들기 — 읽는 사람이 이 문제를 **사이드 프로젝트로 직접 만들어 볼 수 있게** 하는 칸. 회사 글에 적힌 구축 순서 · 막힌 곳(implementation.flow · decisions)을 바탕으로, 혼자 · 작은 팀이 처음 만들 최소 버전을 적는다. 회사 규모의 해법을 그대로 옮기지 않는다 — 최소 버전에서 뺄 것은 뺀다고 적는다.",
+          "mvp": ["string — 최소 버전에서 만들 것, 순서대로 3~6개 (한 줄씩)"],
+          "needs": ["string — 필요한 기술 · 서비스 · 라이브러리 이름"],
+          "difficulty": "하|중|상 — 혼자 주말 몇 번이면 하, 한두 달이면 중, 팀 · 인프라 · 계약(결제사 등)이 있어야 하면 상",
+          "korea": {
+            "status": "none|partial|exists|unknown — 한국에 같은 것이 있나. none=찾지 못함, partial=비슷하지만 핵심이 다름, exists=있음",
+            "note": "string — 무엇과 견줬고 무엇이 다른가. 찾아보지 않았으면 unknown 과 함께 그렇게 적는다",
+            "examples": ["string — 견준 한국 서비스 · 회사 이름"]
+          },
+          "decide": ["string — 회사 글에 없어 직접 정해야 할 것 (기준 값 · 구현 · 계약)"],
+          "confidence": "inferred — 다시 만들기는 사이트의 해석이므로 항상 inferred"
+        }
       }
     ],
     "features": [

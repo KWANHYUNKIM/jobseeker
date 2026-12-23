@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "temporal.io",
   "one_liner": "멈췄다 이어지는 실행을 파는 회사 — 코드의 상태를 이력으로 두고 재생해서 되살린다",
   "business_model": "액션 수와 저장량으로 판다. Essentials 는 월 100달러부터 액션 100만 건과 활성 저장 1기가바이트, 보존 저장 40기가바이트를 주고, Business 는 월 500달러부터 250만 건과 2.5기가바이트와 100기가바이트를, Enterprise 는 별도 협의로 1,000만 건과 10기가바이트와 400기가바이트를 준다. 액션은 100만 건 단위로 볼륨 할인이 붙어 50달러에서 2억 건을 넘기면 25달러가 되고, 저장은 기가바이트-시간으로 받는다.\n\n**요금 단위가 아키텍처를 그대로 드러낸다.** 액션은 워크플로가 한 걸음 나아갈 때 세는 단위이고, 저장이 활성과 보존으로 갈린 것은 완료된 워크플로의 이벤트 이력을 객체 저장소로 옮기는 계층 저장과 짝을 이룬다(이 연결은 재구성이다). 등급 차이가 기능이 아니라 지원 응답 시간이기도 하다. 가장 급한 장애에 영업일 하루, 두 시간, 30분으로 갈린다.",
@@ -110,7 +110,68 @@
       ],
       "features": [
         "replay-must-match"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/temporal/subscription-workflow-code.webp",
+          "caption": "**워크플로는 그냥 코드** — 30일 잠들었다 매달 요금을 받는 구독 흐름을 while 문 하나로 쓴다. 잠든 동안 프로세스가 죽어도 이어진다",
+          "source": {
+            "title": "Workflow Engine Design Principles with Temporal",
+            "url": "https://temporal.io/blog/workflow-engine-principles",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "확장의 단위를 워크플로로 잡은 이유와 그로 인한 제약. 큐가 샤드 밖에 있으면 트랜잭션이 없다는 것을 먼저 인정하고 Transfer Queues 로 푼다."
+          }
+        },
+        {
+          "src": "/reveng/img/temporal/engine-commands.webp",
+          "caption": "**엔진이 커맨드를 받아 실행** — 워크플로 정의는 \"Task1 을 실행해 달라\"를 돌려주고, 엔진이 실제 실행을 맡는다",
+          "source": {
+            "title": "Workflow Engine Design Principles with Temporal",
+            "url": "https://temporal.io/blog/workflow-engine-principles",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "확장의 단위를 워크플로로 잡은 이유와 그로 인한 제약. 큐가 샤드 밖에 있으면 트랜잭션이 없다는 것을 먼저 인정하고 Transfer Queues 로 푼다."
+          }
+        },
+        {
+          "src": "/reveng/img/temporal/acid-state-and-queue.webp",
+          "caption": "**상태와 큐를 한 트랜잭션으로** — 워크플로 상태 갱신 · 타이머 · 태스크 큐 쓰기를 ACID 로 묶는다",
+          "source": {
+            "title": "Workflow Engine Design Principles with Temporal",
+            "url": "https://temporal.io/blog/workflow-engine-principles",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "확장의 단위를 워크플로로 잡은 이유와 그로 인한 제약. 큐가 샤드 밖에 있으면 트랜잭션이 없다는 것을 먼저 인정하고 Transfer Queues 로 푼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "워크플로 함수가 '할 일'(커맨드)을 반환하는 작은 런타임",
+          "커맨드 · 결과를 이벤트 테이블에 순서대로 쓴다",
+          "재시작하면 이벤트를 다시 밟아 이미 끝난 단계는 저장된 결과를 돌려준다",
+          "외부 호출은 재시도 · 타임아웃이 있는 액티비티로 분리",
+          "타이머(잠들기)를 DB 의 예약 시각으로 구현"
+        ],
+        "needs": [
+          "Python 또는 TypeScript",
+          "PostgreSQL",
+          "워커 프로세스 1개"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "국내에서 만든 지속 실행(durable execution) 워크플로 엔진은 찾지 못했다. Temporal 을 도입해 쓴 개인·사내 사례 글(tistory 'Temporal Workflow 엔진 도입했어요', Saga 패턴 적용기)만 보인다.",
+          "examples": []
+        },
+        "decide": [
+          "결정성을 어떻게 강제할지(시간 · 난수 함수 막기)",
+          "이벤트 이력 크기 상한",
+          "코드가 바뀌었을 때 버전 관리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "확장의 단위를 워크플로 하나로 잡는다",
@@ -161,7 +222,67 @@
       ],
       "features": [
         "shard-count-is-forever"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/temporal/sharding.webp",
+          "caption": "**샤딩** — 워크플로를 샤드에 나눠 담고, 샤드마다 저장소가 따로 있다",
+          "source": {
+            "title": "Workflow Engine Design Principles with Temporal",
+            "url": "https://temporal.io/blog/workflow-engine-principles",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "확장의 단위를 워크플로로 잡은 이유와 그로 인한 제약. 큐가 샤드 밖에 있으면 트랜잭션이 없다는 것을 먼저 인정하고 Transfer Queues 로 푼다."
+          }
+        },
+        {
+          "src": "/reveng/img/temporal/cross-shard-transfer.webp",
+          "caption": "**샤드 밖으로 나갈 때** — 샤드 안에서 먼저 커밋하고 다른 호스트의 큐로 옮긴다(Transactional transfer)",
+          "source": {
+            "title": "Workflow Engine Design Principles with Temporal",
+            "url": "https://temporal.io/blog/workflow-engine-principles",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "확장의 단위를 워크플로로 잡은 이유와 그로 인한 제약. 큐가 샤드 밖에 있으면 트랜잭션이 없다는 것을 먼저 인정하고 Transfer Queues 로 푼다."
+          }
+        },
+        {
+          "src": "/reveng/img/temporal/shard-lock-latency.webp",
+          "caption": "**샤드가 적으면 락에서 줄을 선다** — 부하 시험 대시보드에 샤드 락 지연이 높게 뜬다",
+          "source": {
+            "title": "Scaling Temporal: The basics",
+            "url": "https://temporal.io/blog/scaling-temporal-the-basics",
+            "publisher": "Temporal Blog",
+            "date": "",
+            "summary": "샤드 수·서비스별 확장·지속성 병목을 실제 수치와 함께 다룬 글. 샤드 수는 클러스터 구축 뒤 바꿀 수 없다는 제약을 밝힌다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "워크플로 ID 해시로 샤드 번호를 정한다(처음부터 샤드 수 고정)",
+          "샤드마다 워커 하나가 상태 · 로컬 큐를 한 트랜잭션으로 쓴다",
+          "로컬 큐에서 전역 작업 큐로 옮기는 전달 루프",
+          "샤드 락 대기 시간을 지표로 본다"
+        ],
+        "needs": [
+          "Go 또는 Python",
+          "PostgreSQL",
+          "Prometheus"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "워크플로 단위 샤딩을 직접 구현한 국내 제품은 찾지 못했다. Temporal 구조를 해설한 국내 블로그 글과 사용 사례만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "샤드 수(나중에 못 바꾼다)",
+          "워크플로 하나의 크기 상한",
+          "전달 루프의 재시도 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "관리형에서는 영속 계층을 직접 만든다",
@@ -218,7 +339,32 @@
       ],
       "features": [
         "write-heavy-multi-tenant-persistence"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "테넌트별 쓰기 큐(WAL 파일 또는 테이블)에 먼저 쌓는다",
+          "주기적으로 묶어 한 번에 DB 에 반영",
+          "테넌트별 쓰기량 상한(쿼터)",
+          "끝난 실행의 이력은 객체 저장소로 옮긴다"
+        ],
+        "needs": [
+          "Go",
+          "PostgreSQL",
+          "S3 호환 저장소"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "Temporal Cloud 처럼 테넌트별 쓰기 큐 · 자체 영속 계층을 둔 관리형 워크플로 서비스를 국내에서 찾지 못했다(검색어 세 가지로 확인).",
+          "examples": []
+        },
+        "decide": [
+          "묶는 주기 · 크기",
+          "테넌트를 어느 DB 에 둘지",
+          "보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "eras": [],
@@ -1596,6 +1742,192 @@
       "url": "https://temporal.io/blog/scaling-temporal-the-basics",
       "publisher": "Temporal Blog",
       "summary": "샤드 수·서비스별 확장·지속성 병목을 실제 수치와 함께 다룬 글. 샤드 수는 클러스터 구축 뒤 바꿀 수 없다는 제약을 밝힌다."
+    },
+    {
+      "title": "Build and Run Capable AI Applications & Agents With Temporal",
+      "url": "https://temporal.io/solutions/ai",
+      "publisher": "Temporal",
+      "summary": "어떤 모델·도구·시스템이든 AI 앱과 에이전트를 내구 실행으로 조율한다고 적는다. 시작 예제는 ai-cookbook 의 LiteLLM 예제이고 기본 모델은 gemini-3.5-flash-lite 다. OpenAI·Lovable·Abridge·Hebbia 등을 고객으로 든다."
+    },
+    {
+      "title": "Production-ready agents with the OpenAI Agents SDK + Temporal",
+      "url": "https://temporal.io/blog/announcing-openai-agents-sdk-integration",
+      "publisher": "Temporal",
+      "date": "2025-07-30",
+      "summary": "OpenAI Agents SDK 로 만든 에이전트에 내구 실행을 더하는 공식 통합. 2025-07-30 공개 미리보기, 2026-03-23 정식. LLM 이 속도 제한에 걸리거나 프로세스가 죽어도 에이전트가 이어서 돌게 한다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "이벤트 이력 재생으로 되살리는 실행 (Durable Execution)",
+    "what": "워크플로 코드는 직접 일하지 않고 커맨드를 내고, 그 커맨드와 결과가 이벤트 이력에 쌓인다. 프로세스가 죽으면 이력을 다시 밟아 상태를 되만든다. 회사가 파는 '멈췄다 이어지는 실행' 그 자체이고, 요금 단위인 액션이 이 한 걸음을 센다 — 그래서 돈에 가장 가까이 닿아 있다.",
+    "domain": "상태를 이력으로 두고 재생해서 되살린다",
+    "proof": [
+      {
+        "text": "요금은 **액션(워크플로가 한 걸음 나아갈 때)** 과 활성 · 보존 저장으로 매긴다 — Essentials 월 100달러부터 액션 100만 건",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Temporal — 요금제",
+            "url": "https://temporal.io/pricing",
+            "publisher": "Temporal",
+            "date": "",
+            "summary": "액션 수와 저장(활성·보존) GB-시간으로 값을 매긴다. Essentials $100~ · Business $500~ · Enterprise 별도."
+          }
+        ]
+      },
+      {
+        "text": "Cloud 고객 수 · 매출 같은 사업 숫자는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "워크플로 코드는 커맨드만 낸다",
+        "detail": "타이머 · 액티비티 스케줄 · 자식 워크플로 · 시그널",
+        "domain": "상태를 이력으로 두고 재생해서 되살린다"
+      },
+      {
+        "name": "바깥과의 일은 액티비티로 — 멱등하게",
+        "detail": "API 호출 · DB 쓰기는 재시도될 수 있다",
+        "domain": "상태를 이력으로 두고 재생해서 되살린다"
+      },
+      {
+        "name": "코드는 결정적이어야 한다",
+        "detail": "재생한 길이 처음 길과 같아야 상태가 같다",
+        "domain": "상태를 이력으로 두고 재생해서 되살린다"
+      },
+      {
+        "name": "워크플로 ID 로 샤드를 정하고 상태 · 큐를 한 트랜잭션에",
+        "detail": "2단계 커밋 없이 Transfer Queue 로 옮긴다",
+        "domain": "확장의 단위를 워크플로 하나로 잡는다"
+      },
+      {
+        "name": "관리형에선 WAL 로 쓰기를 모으는 자체 영속 계층",
+        "detail": "시끄러운 이웃을 바닥에서 막는다",
+        "domain": "관리형에서는 영속 계층을 직접 만든다"
+      }
+    ],
+    "point": "상태를 저장하지 않고 **상태에 이르는 길**을 저장한다. 그 대가(결정성 제약)를 사용자 코드에 지운 것까지가 설계다."
+  },
+  "money_chain": [
+    {
+      "domain": "상태를 이력으로 두고 재생해서 되살린다",
+      "problem": "긴 업무 흐름이 프로세스가 죽으면 중간에서 끊기고, 재시도 · 상태 복구를 앱마다 직접 짠다",
+      "solution": "커맨드 · 결과를 이벤트 이력에 쌓고 재생해 상태를 되살린다",
+      "change": "죽어도 이어지는 실행을 코드 한 벌로",
+      "revenue": "액션 수만큼 과금 ↑",
+      "stream": "Temporal Cloud 구독 (액션 · 저장)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "확장의 단위를 워크플로 하나로 잡는다",
+      "problem": "워크플로가 늘면 한 곳에 몰려 샤드 락에서 줄을 선다",
+      "solution": "워크플로 하나의 크기는 제한하고 개수를 늘린다 — 워크플로 ID 로 샤드, 샤드 안 트랜잭션 + Transfer Queue",
+      "change": "워크플로 수에 따라 수평으로 늘어난다",
+      "revenue": "큰 고객의 액션량을 받아낼 수 있어 과금 상한 ↑",
+      "stream": "Temporal Cloud 구독 (액션 · 저장)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "관리형에서는 영속 계층을 직접 만든다",
+      "problem": "관리형에서 남의 DB 를 그대로 쓰면 큰 테넌트가 다른 테넌트를 느리게 한다",
+      "solution": "WAL 로 쓰기를 모으고 네임스페이스별 동적 샤딩 · 계층 저장을 하는 자체 영속 계층",
+      "change": "처리량 ↑ · 지연 ↓ (회사 발표) · 완료 이력은 보존 저장으로",
+      "revenue": "활성 · 보존 저장을 따로 과금, 다중 테넌트 원가 ↓",
+      "stream": "Temporal Cloud 구독 (액션 · 저장)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Faster Throughput & Lower Latency with Temporal Cloud's Custom Persistence Layer",
+          "url": "https://temporal.io/blog/higher-throughput-and-lower-latency-temporal-clouds-custom-persistence-layer",
+          "publisher": "Temporal Blog",
+          "date": "",
+          "summary": "관리형 서비스에서 영속 계층을 직접 만든 기록. 동적 샤딩·쓰기 선행 로그·계층 저장 세 기둥과 시끄러운 이웃 문제. 수치가 없다."
+        },
+        {
+          "title": "Temporal — 요금제",
+          "url": "https://temporal.io/pricing",
+          "publisher": "Temporal",
+          "date": "",
+          "summary": "액션 수와 저장(활성·보존) GB-시간으로 값을 매긴다. Essentials $100~ · Business $500~ · Enterprise 별도."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "모델을 만들지도 부르지도 않고, 남의 에이전트가 LLM 을 부르는 한 걸음 한 걸음을 내구 실행으로 감싸 판다 — AI 의 실행 바닥.",
+    "agent": {
+      "type": "자체 에이전트 없음 — 고객 AI 에이전트의 실행 엔진(내구 실행)",
+      "loop": "워크플로 → LLM 호출과 도구 호출을 액티비티로 → 실패·속도 제한이면 재시도 → 이벤트 이력에 기록 → 프로세스가 죽어도 재생해서 이어 간다",
+      "harness": "외부 프레임워크와 결합(OpenAI Agents SDK 공식 통합, LiteLLM 예제)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Build and Run Capable AI Applications & Agents With Temporal",
+          "url": "https://temporal.io/solutions/ai",
+          "publisher": "Temporal",
+          "summary": "어떤 모델·도구·시스템이든 AI 앱과 에이전트를 내구 실행으로 조율한다고 적는다. 시작 예제는 ai-cookbook 의 LiteLLM 예제이고 기본 모델은 gemini-3.5-flash-lite 다. OpenAI·Lovable·Abridge·Hebbia 등을 고객으로 든다."
+        },
+        {
+          "title": "Production-ready agents with the OpenAI Agents SDK + Temporal",
+          "url": "https://temporal.io/blog/announcing-openai-agents-sdk-integration",
+          "publisher": "Temporal",
+          "date": "2025-07-30",
+          "summary": "OpenAI Agents SDK 로 만든 에이전트에 내구 실행을 더하는 공식 통합. 2025-07-30 공개 미리보기, 2026-03-23 정식. LLM 이 속도 제한에 걸리거나 프로세스가 죽어도 에이전트가 이어서 돌게 한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "고객이 고른 LLM(예제 기본값 gemini-3.5-flash-lite)",
+        "role": "고객 에이전트의 추론",
+        "origin": "Temporal 은 모델을 정하지 않는다 — 공식 예제가 LiteLLM 으로 아무 제공사나 부른다",
+        "kind": "external",
+        "provider": "고객 선택(예제는 Google)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Build and Run Capable AI Applications & Agents With Temporal",
+            "url": "https://temporal.io/solutions/ai",
+            "publisher": "Temporal",
+            "summary": "어떤 모델·도구·시스템이든 AI 앱과 에이전트를 내구 실행으로 조율한다고 적는다. 시작 예제는 ai-cookbook 의 LiteLLM 예제이고 기본 모델은 gemini-3.5-flash-lite 다. OpenAI·Lovable·Abridge·Hebbia 등을 고객으로 든다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM 호출을 결정적이지 않은 바깥 일로 보고 워크플로 밖 액티비티에 둔다",
+      "에이전트의 매 걸음을 이력으로 남겨 죽어도 재생으로 되살린다",
+      "많이 쓰이는 에이전트 SDK 와 공식 통합으로 들어간다"
+    ],
+    "money": {
+      "unit": "액션·저장 사용량 구독",
+      "price": [
+        {
+          "text": "Temporal Cloud 는 액션 수와 저장 GB-시간으로 받는다 — Essentials 월 100달러부터, Business 월 500달러부터, Enterprise 협의. AI 에이전트의 걸음도 같은 단위로 센다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Temporal — 요금제",
+              "url": "https://temporal.io/pricing",
+              "publisher": "Temporal",
+              "summary": "액션 수와 저장(활성·보존) GB-시간으로 값을 매긴다. Essentials 월 100달러부터 · Business 월 500달러부터 · Enterprise 별도."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 토큰은 고객이 직접 낸다 — Temporal 의 원가는 이력 저장과 영속 계층이다",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "에이전트가 오래, 여러 걸음 돌수록 액션이 늘어 매출이 는다 — 모델 원가는 지지 않는다(재구성).",
+      "calc": [],
+      "build": [
+        "직접 만든다면 모델 값은 고객에게 두고, 에이전트가 밟는 걸음 수를 과금 단위로 삼는다"
+      ]
+    }
+  }
 }

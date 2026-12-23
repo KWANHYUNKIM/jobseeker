@@ -5,7 +5,7 @@
   "country": "기타",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "victoriametrics.com",
   "one_liner": "메트릭을 더 싸게 오래 두는 시계열 DB — 비용을 짓누르는 것이 샘플 양이 아니라 카디널리티라고 말한다",
   "business_model": "세 갈래로 판다. 영원히 무료인 오픈소스(단일 노드와 클러스터), 재해 복구와 멀티테넌시와 이상 탐지를 얹은 상용 엔터프라이즈, 그리고 완전 관리형 SaaS 인 VictoriaMetrics Cloud 다. Prometheus 와 관리형 시계열 DB 의 더 싼 대안을 자처하고 Prometheus·Graphite·OpenTSDB·InfluxDB·CSV 수집 프로토콜을 받는다. **파는 것은 결국 압축이다.** 더 나은 압축으로 같은 디스크와 RAM 에 훨씬 많은 데이터를 담게 하는 것이 곧 비용 절감이고 그게 제품 설명의 첫 줄에 온다(재구성). 이 엔진에서 이 회사는 양쪽으로 이어진다. Airbnb 와 Razorpay 가 둘 다 vmagent 를 골랐다는 이야기가 그 회사들의 관측 비용 절감 글에 나오니 사는 쪽을 이미 봤고, Databricks 는 자기 카디널리티에 깔려 시계열 DB 를 직접 포크했다. **같은 문제를 파는 쪽과 깔린 쪽에서 다 보게 됐다**(재구성).",
@@ -138,7 +138,82 @@
       ],
       "features": [
         "cardinality-not-volume"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/victoriametrics/write-path.webp",
+          "caption": "**쓰기 경로** — 샘플이 rawRows 샤드 → 메모리 파트(약 2초) → 작은 디스크 파트(약 5초) → 배경 병합으로 큰 파트가 된다",
+          "source": {
+            "title": "The Life of a Metric",
+            "url": "https://victoriametrics.com/blog/the-life-of-a-metric/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026",
+            "summary": "메트릭 하나가 프로세스 안에서 태어나 네트워크를 건너고 디스크에 압축되어 앉았다가 질의되고 해상도를 잃고 결국 지워지기까지를 따라간다. TSID 정렬·역색인·LSM 트리·컬럼 압축·다운샘플링을 훑으며, 카디널리티가 원시 샘플 양보다 시계열 DB 를 짓누른다는 점을 짚는다. v1.147.0 기준."
+          }
+        },
+        {
+          "src": "/reveng/img/victoriametrics/tsid-resolution.webp",
+          "caption": "**TSID 찾기** — 직전 행 재사용 → tsidCache → 디스크 색인 순으로 싼 것부터, 새 시리즈만 비싸다",
+          "source": {
+            "title": "The Life of a Metric",
+            "url": "https://victoriametrics.com/blog/the-life-of-a-metric/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026",
+            "summary": "메트릭 하나가 프로세스 안에서 태어나 네트워크를 건너고 디스크에 압축되어 앉았다가 질의되고 해상도를 잃고 결국 지워지기까지를 따라간다. TSID 정렬·역색인·LSM 트리·컬럼 압축·다운샘플링을 훑으며, 카디널리티가 원시 샘플 양보다 시계열 DB 를 짓누른다는 점을 짚는다. v1.147.0 기준."
+          }
+        },
+        {
+          "src": "/reveng/img/victoriametrics/index-fanout.webp",
+          "caption": "**새 시리즈 1개 = 색인 쓰기 14번** — 전역 색인과 오늘 색인에 라벨마다 기록. 시리즈가 비싼 이유",
+          "source": {
+            "title": "The Life of a Metric",
+            "url": "https://victoriametrics.com/blog/the-life-of-a-metric/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026",
+            "summary": "메트릭 하나가 프로세스 안에서 태어나 네트워크를 건너고 디스크에 압축되어 앉았다가 질의되고 해상도를 잃고 결국 지워지기까지를 따라간다. TSID 정렬·역색인·LSM 트리·컬럼 압축·다운샘플링을 훑으며, 카디널리티가 원시 샘플 양보다 시계열 DB 를 짓누른다는 점을 짚는다. v1.147.0 기준."
+          }
+        },
+        {
+          "src": "/reveng/img/victoriametrics/query-read-path.webp",
+          "caption": "**읽기 경로** — 역색인 → TSID → 시간 창에 걸친 파트 → timestamps.bin · values.bin 만 풀어 그래프로",
+          "source": {
+            "title": "The Life of a Metric",
+            "url": "https://victoriametrics.com/blog/the-life-of-a-metric/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026",
+            "summary": "메트릭 하나가 프로세스 안에서 태어나 네트워크를 건너고 디스크에 압축되어 앉았다가 질의되고 해상도를 잃고 결국 지워지기까지를 따라간다. TSID 정렬·역색인·LSM 트리·컬럼 압축·다운샘플링을 훑으며, 카디널리티가 원시 샘플 양보다 시계열 DB 를 짓누른다는 점을 짚는다. v1.147.0 기준."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "(시리즈 ID, 타임스탬프, 값) 을 받아 메모리 버퍼에 모으기",
+          "시리즈 ID · 시간순으로 정렬해 블록(최대 8192 행)으로 잘라 디스크에",
+          "블록 안 타임스탬프는 델타(-of-델타), 값은 정수화 후 델타, 둘 다 zstd",
+          "라벨 → 시리즈 ID 역색인(일별)",
+          "작은 파트를 배경에서 병합하며 보존 기한 지난 블록은 버리기",
+          "Prometheus remote_write 로 받고 PromQL 일부(rate)로 읽기"
+        ],
+        "needs": [
+          "Go",
+          "zstd",
+          "Prometheus remote_write 프로토콜"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "마크베이스는 시계열 DBMS 를 만들어 코스콤 'K-FRONT'와 LS ELECTRIC 에 공급하고 100억원 투자를 받았다. 압축 방식은 다를 수 있지만 메트릭·센서 시계열을 저장·조회하는 일은 같다.",
+          "examples": [
+            "마크베이스"
+          ]
+        },
+        "decide": [
+          "블록 크기와 병합 주기",
+          "부동소수를 정수로 바꿀 때 자릿수 규칙",
+          "일별 색인을 둘지(쓰기 늘고 질의 빨라짐)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "오픈소스를 사업으로 만든다",
@@ -229,7 +304,48 @@
       ],
       "features": [
         "dont-track-just-wait"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/victoriametrics/star-history.webp",
+          "caption": "**GitHub 별 추이** — 광고 없이 2019년부터 꾸준히 올라 1만 7,000개를 넘었다",
+          "source": {
+            "title": "Open Source Is Good Marketing",
+            "url": "https://victoriametrics.com/blog/open-source-is-good-marketing/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026-08-24",
+            "summary": "마케팅 리드가 쓴 글. 유료 광고와 게이트 콘텐츠를 거부하고 커뮤니티와 콘텐츠만으로 유입을 만든다. 누가 내려받아 쓰는지 추적하지 않고, 엔터프라이즈 기능·호스팅·지원이 필요해질 때 사용자가 먼저 연락해 오기를 기다린다. 오픈소스로 간 초기 선택이 최고의 마케팅 결정이었다고 적으면서, 제품이 좋지 않으면 숨길 데가 없다는 것도 함께 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "핵심 기능을 제한 없는 오픈소스로 공개",
+          "설계 · 벤치마크를 자세히 쓴 기술 글 정기 발행",
+          "Discord 커뮤니티",
+          "엔터프라이즈 기능(멀티테넌시 · 백업)만 유료 라이선스",
+          "문의 양식 하나 — 추적 · 리드 수집 없이"
+        ],
+        "needs": [
+          "GitHub",
+          "블로그",
+          "Discord"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에서는 EDB·퍼코나·수세 같은 외국 오픈소스 기업이 사업을 넓히고, 오픈소스컨설팅이 지원·라이선스 관리 사업을 한다. 핵심을 제한 없이 공개하고 엔터프라이즈 기능만 유료로 파는 국내 오픈코어 사례는 확인하지 못했다.",
+          "examples": [
+            "오픈소스컨설팅"
+          ]
+        },
+        "decide": [
+          "무료와 유료를 가르는 기능 선",
+          "라이선스(Apache-2.0 등)",
+          "호스팅판을 언제 낼지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1298,6 +1414,328 @@
       "publisher": "CubeAPM",
       "date": "2026",
       "summary": "세 갈래로 판다 — 영원히 무료인 오픈소스(단일 노드·클러스터), 재해 복구와 멀티테넌시·이상 탐지를 얹은 상용 엔터프라이즈, 그리고 완전 관리형 SaaS 인 VictoriaMetrics Cloud."
+    },
+    {
+      "title": "VictoriaMetrics Anomaly Detection",
+      "url": "https://docs.victoriametrics.com/anomaly-detection/",
+      "publisher": "VictoriaMetrics",
+      "summary": "vmanomaly 는 이미 저장한 이력에서 신호별 정상 패턴을 배우고 새 점마다 얼마나 이상한지 점수를 매기며 계속 고쳐 간다. VictoriaMetrics Enterprise 의 일부이고 고객 환경에서 돈다. 점수가 1을 넘으면 이상이라 anomaly_score > 1 규칙 하나로 서비스·단위와 상관없이 알림을 건다. 탐지는 머신러닝 모델이 한다."
+    },
+    {
+      "title": "Anomaly Detection That Adapts as Your Systems Change",
+      "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+      "publisher": "VictoriaMetrics",
+      "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+    },
+    {
+      "title": "mcp-victoriametrics",
+      "url": "https://github.com/VictoriaMetrics-Community/mcp-victoriametrics",
+      "publisher": "VictoriaMetrics Community",
+      "summary": "VictoriaMetrics 용 MCP 서버. Claude Code·Cursor·Zed·JetBrains AI Assistant 같은 MCP 클라이언트에 붙여 질의·문서 도구를 쓰게 한다. HTTP 모드는 AWS Bedrock AgentCore Runtime 같은 프록시 뒤에서도 돈다."
+    },
+    {
+      "title": "vmanomaly — Models",
+      "url": "https://docs.victoriametrics.com/anomaly-detection/components/models/",
+      "publisher": "VictoriaMetrics",
+      "summary": "vmanomaly 의 모델 구성 문서. zscore_online, Prophet, Temporal Envelope(단변량·다변량), 온라인 계절 분위수 같은 내장 모델이 있고 사용자 정의 모델도 붙일 수 있다."
+    },
+    {
+      "title": "VictoriaMetrics Enterprise",
+      "url": "https://victoriametrics.com/products/enterprise/",
+      "publisher": "VictoriaMetrics",
+      "summary": "오픈소스에 엔터프라이즈 기능·지원을 더한 상용판. 이상 탐지·자동 백업·멀티테넌트 통계 등이 들어 있고, 가격은 문의하거나 체험 라이선스를 신청하라고만 적는다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "닮은 값을 나란히 놓고 압축하는 시계열 저장 (TSID 정렬 · 컬럼 블록 · 델타 + zstd)",
+    "what": "닮은 시리즈를 TSID 순서로 디스크에 나란히 두고, 타임스탬프와 값을 따로 담아 델타 인코딩과 zstd 로 줄인다. 간격이 같은 타임스탬프 수천 개는 첫 값과 간격만 남는다. 회사가 파는 것이 '같은 디스크 · RAM 에 더 많이 담는 것' 이라 이 압축이 엔터프라이즈 · Cloud 판매의 첫 줄이다.",
+    "domain": "메트릭을 저장하고 찾는다",
+    "proof": [
+      {
+        "text": "유료 사용자 대다수가 연락하기 전에 **이미 오픈소스 버전을 돌리고 있었다**는 회사 글 — 저장 엔진을 먼저 무료로 써 보고 사는 구조",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Open Source Is Good Marketing",
+            "url": "https://victoriametrics.com/blog/open-source-is-good-marketing/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026-08-24",
+            "summary": "마케팅 리드가 쓴 글. 유료 광고와 게이트 콘텐츠를 거부하고 커뮤니티와 콘텐츠만으로 유입을 만든다. 누가 내려받아 쓰는지 추적하지 않고, 엔터프라이즈 기능·호스팅·지원이 필요해질 때 사용자가 먼저 연락해 오기를 기다린다. 오픈소스로 간 초기 선택이 최고의 마케팅 결정이었다고 적으면서, 제품이 좋지 않으면 숨길 데가 없다는 것도 함께 적는다."
+          }
+        ]
+      },
+      {
+        "text": "다운로드 **10억 회 이상** · GitHub 별 **1만 7,000개 이상**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Open Source Is Good Marketing",
+            "url": "https://victoriametrics.com/blog/open-source-is-good-marketing/",
+            "publisher": "VictoriaMetrics",
+            "date": "2026-08-24",
+            "summary": "마케팅 리드가 쓴 글. 유료 광고와 게이트 콘텐츠를 거부하고 커뮤니티와 콘텐츠만으로 유입을 만든다. 누가 내려받아 쓰는지 추적하지 않고, 엔터프라이즈 기능·호스팅·지원이 필요해질 때 사용자가 먼저 연락해 오기를 기다린다. 오픈소스로 간 초기 선택이 최고의 마케팅 결정이었다고 적으면서, 제품이 좋지 않으면 숨길 데가 없다는 것도 함께 적는다."
+          }
+        ]
+      },
+      {
+        "text": "압축으로 고객 비용이 **얼마나** 줄었는지, 매출은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "TSID 앞에 메트릭 이름 · job · instance",
+        "detail": "닮은 시리즈가 디스크에 붙어 압축이 잘 먹는다",
+        "domain": "메트릭을 저장하고 찾는다"
+      },
+      {
+        "name": "LSM 트리 + 컬럼 블록(최대 8192)",
+        "detail": "CPU 별 버퍼 → 메모리 파트 → 디스크 파트 → 배경 병합으로 쓰기를 모은다",
+        "domain": "메트릭을 저장하고 찾는다"
+      },
+      {
+        "name": "델타 인코딩 + zstd, 부동소수는 가수 · 지수로",
+        "detail": "같은 간격 타임스탬프는 첫 값 + 간격만 저장",
+        "domain": "메트릭을 저장하고 찾는다"
+      },
+      {
+        "name": "병합 때 기한 지난 블록 건너뛰기",
+        "detail": "지우기 전용 작업 없이 보존 기한을 지킨다",
+        "domain": "메트릭을 저장하고 찾는다"
+      },
+      {
+        "name": "무료판에 제한을 걸지 않는 오픈소스",
+        "detail": "써 본 사람이 필요할 때 엔터프라이즈 · Cloud 로 연락해 온다",
+        "domain": "오픈소스를 사업으로 만든다"
+      }
+    ],
+    "point": "**압축이 곧 가격표**다 — 그리고 그 압축을 공짜로 먼저 겪게 해서 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "메트릭을 저장하고 찾는다",
+      "problem": "메트릭 시리즈가 늘수록 디스크 · RAM 비용이 커진다",
+      "solution": "TSID 정렬 · 일별 색인 · 컬럼 블록 · 델타 + zstd 압축",
+      "change": "같은 자원에 더 많은 데이터",
+      "revenue": "Prometheus · 관리형 TSDB 대비 싼 대안으로 판매",
+      "stream": "엔터프라이즈 · Cloud",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "오픈소스를 사업으로 만든다",
+      "problem": "광고 · 리드 수집 없이 유료 고객을 찾아야 한다",
+      "solution": "제한 없는 오픈소스 + 자세한 기술 글 + 커뮤니티, 연락은 기다린다",
+      "change": "다운로드 10억 회 · 유료 사용자 대다수가 이미 오픈소스 사용자",
+      "revenue": "인바운드 엔터프라이즈 · Cloud 계약",
+      "stream": "엔터프라이즈 · Cloud",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Open Source Is Good Marketing",
+          "url": "https://victoriametrics.com/blog/open-source-is-good-marketing/",
+          "publisher": "VictoriaMetrics",
+          "date": "2026-08-24",
+          "summary": "마케팅 리드가 쓴 글. 유료 광고와 게이트 콘텐츠를 거부하고 커뮤니티와 콘텐츠만으로 유입을 만든다. 누가 내려받아 쓰는지 추적하지 않고, 엔터프라이즈 기능·호스팅·지원이 필요해질 때 사용자가 먼저 연락해 오기를 기다린다. 오픈소스로 간 초기 선택이 최고의 마케팅 결정이었다고 적으면서, 제품이 좋지 않으면 숨길 데가 없다는 것도 함께 적는다."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "이상 탐지 모델은 vmanomaly 안에 직접 넣어 고객 환경에서 돌리고, 설정 초안을 쓰는 Copilot 의 모델은 밝히지 않는다 — 자체 통계 · ML 모델형.",
+    "agent": {
+      "type": "이상 탐지 서비스 + 설정 초안 Copilot + MCP 서버",
+      "loop": "이력에서 신호별 정상 패턴 학습 → 새 점마다 이상 점수 → anomaly_score > 1 한 규칙으로 알림. Copilot 은 목표를 받아 신호 찾기 → 과거 데이터 백테스트 → 사람이 검토할 파일 준비",
+      "harness": "자체(vmanomaly) — 에이전트는 MCP 서버와 agent skills 로 같은 도구를 쓴다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "VictoriaMetrics Anomaly Detection",
+          "url": "https://docs.victoriametrics.com/anomaly-detection/",
+          "publisher": "VictoriaMetrics",
+          "summary": "vmanomaly 는 이미 저장한 이력에서 신호별 정상 패턴을 배우고 새 점마다 얼마나 이상한지 점수를 매기며 계속 고쳐 간다. VictoriaMetrics Enterprise 의 일부이고 고객 환경에서 돈다. 점수가 1을 넘으면 이상이라 anomaly_score > 1 규칙 하나로 서비스·단위와 상관없이 알림을 건다. 탐지는 머신러닝 모델이 한다."
+        },
+        {
+          "title": "Anomaly Detection That Adapts as Your Systems Change",
+          "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+          "publisher": "VictoriaMetrics",
+          "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+        },
+        {
+          "title": "mcp-victoriametrics",
+          "url": "https://github.com/VictoriaMetrics-Community/mcp-victoriametrics",
+          "publisher": "VictoriaMetrics Community",
+          "summary": "VictoriaMetrics 용 MCP 서버. Claude Code·Cursor·Zed·JetBrains AI Assistant 같은 MCP 클라이언트에 붙여 질의·문서 도구를 쓰게 한다. HTTP 모드는 AWS Bedrock AgentCore Runtime 같은 프록시 뒤에서도 돈다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "zscore_online · 온라인 계절 분위수 · Temporal Envelope",
+        "role": "신호별 이상 점수",
+        "origin": "vmanomaly 내장 모델",
+        "kind": "own",
+        "provider": "VictoriaMetrics",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "vmanomaly — Models",
+            "url": "https://docs.victoriametrics.com/anomaly-detection/components/models/",
+            "publisher": "VictoriaMetrics",
+            "summary": "vmanomaly 의 모델 구성 문서. zscore_online, Prophet, Temporal Envelope(단변량·다변량), 온라인 계절 분위수 같은 내장 모델이 있고 사용자 정의 모델도 붙일 수 있다."
+          }
+        ]
+      },
+      {
+        "name": "Prophet",
+        "role": "계절성 · 휴일을 고려한 예측 기반 이상 점수",
+        "origin": "공개 예측 라이브러리를 내장 모델로 감쌌다",
+        "kind": "external",
+        "provider": "Prophet(오픈소스)",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "vmanomaly — Models",
+            "url": "https://docs.victoriametrics.com/anomaly-detection/components/models/",
+            "publisher": "VictoriaMetrics",
+            "summary": "vmanomaly 의 모델 구성 문서. zscore_online, Prophet, Temporal Envelope(단변량·다변량), 온라인 계절 분위수 같은 내장 모델이 있고 사용자 정의 모델도 붙일 수 있다."
+          }
+        ]
+      },
+      {
+        "name": "Copilot 의 모델",
+        "role": "설정 · 알림 · 배포 파일 초안",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Anomaly Detection That Adapts as Your Systems Change",
+            "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+            "publisher": "VictoriaMetrics",
+            "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "고정 임계값 대신 신호마다 기대값을 배우고, 점수를 1 기준으로 맞춰 규칙 하나로 알린다",
+      "모델은 새 점마다 갱신하고 재시작해도 상태를 지킨다",
+      "에이전트용 MCP 서버를 공개해 같은 도구를 쓰게 한다"
+    ],
+    "money": {
+      "unit": "Enterprise 계약(가격 비공개, 문의)",
+      "price": [
+        {
+          "text": "이상 탐지는 VictoriaMetrics Enterprise 에 들어 있고 가격은 문의 · 체험 라이선스로만 안내한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "VictoriaMetrics Enterprise",
+              "url": "https://victoriametrics.com/products/enterprise/",
+              "publisher": "VictoriaMetrics",
+              "summary": "오픈소스에 엔터프라이즈 기능·지원을 더한 상용판. 이상 탐지·자동 백업·멀티테넌트 통계 등이 들어 있고, 가격은 문의하거나 체험 라이선스를 신청하라고만 적는다."
+            },
+            {
+              "title": "VictoriaMetrics Anomaly Detection",
+              "url": "https://docs.victoriametrics.com/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "vmanomaly 는 이미 저장한 이력에서 신호별 정상 패턴을 배우고 새 점마다 얼마나 이상한지 점수를 매기며 계속 고쳐 간다. VictoriaMetrics Enterprise 의 일부이고 고객 환경에서 돈다. 점수가 1을 넘으면 이상이라 anomaly_score > 1 규칙 하나로 서비스·단위와 상관없이 알림을 건다. 탐지는 머신러닝 모델이 한다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "고객 환경에서 돌아 추론 컴퓨트는 고객이 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "VictoriaMetrics Anomaly Detection",
+              "url": "https://docs.victoriametrics.com/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "vmanomaly 는 이미 저장한 이력에서 신호별 정상 패턴을 배우고 새 점마다 얼마나 이상한지 점수를 매기며 계속 고쳐 간다. VictoriaMetrics Enterprise 의 일부이고 고객 환경에서 돈다. 점수가 1을 넘으면 이상이라 anomaly_score > 1 규칙 하나로 서비스·단위와 상관없이 알림을 건다. 탐지는 머신러닝 모델이 한다."
+            }
+          ]
+        },
+        {
+          "text": "핵심 팀의 지원 인력",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "VictoriaMetrics Enterprise",
+              "url": "https://victoriametrics.com/products/enterprise/",
+              "publisher": "VictoriaMetrics",
+              "summary": "오픈소스에 엔터프라이즈 기능·지원을 더한 상용판. 이상 탐지·자동 백업·멀티테넌트 통계 등이 들어 있고, 가격은 문의하거나 체험 라이선스를 신청하라고만 적는다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 실행 원가를 고객 쪽에 두고 라이선스 · 지원으로 받는다(사이트의 해석).",
+      "calc": [],
+      "build": [
+        "오픈소스 저장소는 무료로 두고, 이상 탐지 같은 지능 기능을 상용판의 이유로 쓴다"
+      ]
+    },
+    "process": {
+      "summary": "자주 다시 조정하는 알림을 고르고 → 목표를 말하면 Copilot · MCP · 스킬이 신호를 찾고 → 과거 데이터로 모델을 백테스트하고 → 사람이 검토할 파일을 받는다",
+      "kind": "오픈소스 인프라 회사",
+      "steps": [
+        {
+          "name": "대상 고르기",
+          "what": "시끄럽거나 자주 다시 조정하는 알림을 고른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Anomaly Detection That Adapts as Your Systems Change",
+              "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+            }
+          ]
+        },
+        {
+          "name": "신호 찾기",
+          "what": "Copilot · MCP 서버 · 스킬이 볼 신호를 찾는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Anomaly Detection That Adapts as Your Systems Change",
+              "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+            }
+          ]
+        },
+        {
+          "name": "백테스트",
+          "what": "과거 이력으로 모델을 시험한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Anomaly Detection That Adapts as Your Systems Change",
+              "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+            }
+          ]
+        },
+        {
+          "name": "검토 파일",
+          "what": "설정 · 알림 · 배포 파일을 사람이 검토하도록 준비한다",
+          "gate": "사람 검토",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Anomaly Detection That Adapts as Your Systems Change",
+              "url": "https://victoriametrics.com/products/enterprise/anomaly-detection/",
+              "publisher": "VictoriaMetrics",
+              "summary": "선택 기능인 Copilot 이 목표를 받아 설정·알림·배포 파일 초안을 쓰고, AI 에이전트는 MCP 와 agent skills 로 같은 도구를 쓴다. Copilot·MCP 서버·스킬이 신호를 찾고 과거 데이터로 모델을 백테스트해 사람이 검토할 파일을 준비한다. 모델은 새 점마다 갱신되고 재시작해도 배운 것을 유지한다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 초안과 백테스트, 사람은 검토와 적용."
+    }
+  }
 }

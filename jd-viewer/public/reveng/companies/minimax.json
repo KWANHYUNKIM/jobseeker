@@ -1,0 +1,2575 @@
+{
+  "slug": "minimax",
+  "name": "미니맥스",
+  "name_en": "MiniMax",
+  "country": "CN",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "minimax.io",
+  "one_liner": "어텐션을 세 번 갈아 끼우며(선형 혼합 → 풀 → 희소 · KV 를 SSD 로) 긴 문맥 원가를 누르고, 사내 업무 수십만 개를 RL 환경으로 만들어 싼 에이전트 모델을 몇 달마다 내는 중국 모델 회사",
+  "business_model": "자체 학습한 언어 · 영상 · 이미지 · 음성 모델을 두 갈래로 판다. 하나는 기업 · 개발자용 오픈 플랫폼(API 토큰 과금과 개인 구독 M Plan)이고, 다른 하나는 Hailuo AI · Talkie · Xingye · MiniMax Code 같은 자기 앱이다. 2025 년 매출은 7,904 만 달러였고 70% 이상이 해외에서 나왔다. 2026 상반기에는 1 억 1,657 만 달러로 이미 전년 전체를 넘었고, 그중 63.4% 가 오픈 플랫폼이었다.\n\n앞서 본 DeepSeek 처럼 가중치를 열고 값을 낮춰 개발자를 모으지만, 차이는 둘이다. MiniMax 는 영상 · 음성까지 한 회사에서 만들어 같은 구독에 묶고, 소비자 앱 매출이 전체의 3 분의 1 을 넘는다. 그리고 어텐션 구조를 세대마다 바꾸며 긴 문맥 원가를 따로 공략한다. 손익은 아직 적자다 — 2026 상반기 매출원가가 매출의 82% 였고, 연구개발비는 매출의 2.5 배였다.\n\n**요금** — API 는 백만 토큰당 M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 는 두 배, M3.1-Flash 는 $0.15 · $0.60. 개인 구독 M Plan 은 Go 월 $22 · Explore $55 · Build $132 · Scale(가격 미확인). 영상 H3 는 초당 $0.025~$0.13, 음성 speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999.",
+  "products": [
+    "MiniMax M4 · M3.1-Flash(언어 모델 API)",
+    "M Plan(개인 구독)",
+    "MiniMax Code(에이전트 앱)",
+    "Hailuo AI · H3(영상)",
+    "Speech 2.8(음성)",
+    "Talkie · Xingye(대화형 캐릭터 앱)"
+  ],
+  "revenue_total": "2026 상반기 1 억 1,657 만 달러(2025 년 전체 7,904 만 달러)",
+  "revenue_streams": [
+    {
+      "name": "오픈 플랫폼 · 기업 서비스(API · M Plan)",
+      "how": "API 는 백만 토큰당 M4 입력 $0.80 · 출력 $3.10(캐시 $0.05), 영상 초당 $0.025~$0.13, 음성 백만 글자 $60~$100. 개인 구독 M Plan 은 Go $22 · Explore $55 · Build $132. Token Plan(지금의 M Plan 전신) 확산이 성장 이유로 꼽혔다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "MiniMax Global Announces 2026 Interim Financial Results",
+          "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+        },
+        {
+          "title": "Pricing Overview (MiniMax API Docs)",
+          "url": "https://platform.minimax.io/docs/guides/pricing",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+        },
+        {
+          "title": "M Plan Monthly Offer (MiniMax API Docs)",
+          "url": "https://platform.minimax.io/docs/m-plan/monthly-offer",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "끝난 출시 할인 안내 — 정가는 Go 월 $22 · Explore $55 · Build $132."
+        }
+      ],
+      "amount": "2026 상반기 7,390 만 달러",
+      "share": 63.4
+    },
+    {
+      "name": "AI 네이티브 제품(Hailuo AI · Talkie · MiniMax Code 등)",
+      "how": "영상 생성 Hailuo AI, 대화형 캐릭터 앱 Talkie · Xingye, 에이전트 앱 MiniMax Code 의 유료 사용. 앱별 요금은 이번 조사에서 확인하지 못했다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "MiniMax Global Announces 2026 Interim Financial Results",
+          "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+        },
+        {
+          "title": "MiniMax Global Announces Full Year 2025 Financial Results",
+          "url": "https://file.cdn.minimax.io/public/ba6ecddc-7a0f-434a-b340-96576f676b3c.pdf",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "2025 년 매출 7,904 만 달러(전년 3,052 만, +158.9%), 70% 이상 해외. M2 는 OpenRouter 에서 하루 500 억 토큰을 넘긴 첫 중국 모델. M2.5 는 100 TPS 로 한 시간에 1 달러."
+        }
+      ],
+      "amount": "2026 상반기 4,260 만 달러",
+      "share": 36.5
+    }
+  ],
+  "domain_map": {
+    "title": "모델 하나가 돈이 되기까지",
+    "question": "구조 · 학습 · 판매는 어떻게 맞물리나?",
+    "code": "flowchart LR\n  A[\"<b>어텐션 구조</b><br/>• 혼합 → 풀 → 희소<br/>• KV 를 SSD 로\"]:::list --> B[\"<b>싼 롤아웃</b>\"]\n  B --> C[\"<b>에이전트 RL</b><br/>• 사내 업무 환경<br/>• CISPO\"]:::list\n  C --> D[\"<b>새 모델</b>\"]:::accent\n  D --> E[\"<b>API · M Plan</b>\"]\n  D --> F[\"<b>자기 앱</b>\"]:::quiet\n  E -->|\"사용량 · 피드백\"| C\n  A --> E"
+  },
+  "signature": {
+    "name": "세대마다 갈아 끼운 어텐션과 그 위의 싼 강화학습",
+    "what": "MiniMax 는 긴 문맥 원가를 어텐션 구조로 공략했다. 01 · M1 은 선형 혼합으로 400 만 토큰 문맥과 싼 RL(53 만 달러)을, M2 는 풀 어텐션으로 품질을, M4 는 희소 어텐션과 SSD KV 로 적은 HBM 칩에서의 처리량을 얻었다. 그 처리량이 낮은 API 값과 대규모 에이전트 RL 로 이어졌고, 오픈 플랫폼 매출이 1 년 만에 8 배로 늘었다.",
+    "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조",
+    "proof": [
+      {
+        "text": "2026 상반기 오픈 플랫폼 · 기업 서비스 매출 7,390 만 달러(전년 동기 920 만, +703.1%), API 호출량과 Token Plan 확산이 이유",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MiniMax Global Announces 2026 Interim Financial Results",
+            "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+          }
+        ]
+      },
+      {
+        "text": "M2 는 OpenRouter 에서 하루 500 억 토큰을 넘긴 첫 중국 모델",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MiniMax Global Announces Full Year 2025 Financial Results",
+            "url": "https://file.cdn.minimax.io/public/ba6ecddc-7a0f-434a-b340-96576f676b3c.pdf",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "2025 년 매출 7,904 만 달러(전년 3,052 만, +158.9%), 70% 이상 해외. M2 는 OpenRouter 에서 하루 500 억 토큰을 넘긴 첫 중국 모델. M2.5 는 100 TPS 로 한 시간에 1 달러."
+          }
+        ]
+      },
+      {
+        "text": "어텐션 구조 변경이 매출에 준 몫은 따로 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "라이트닝 혼합 어텐션",
+        "detail": "7 층 선형 + 1 층 소프트맥스",
+        "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조"
+      },
+      {
+        "name": "MSA2 · MFlashKV",
+        "detail": "토큰당 KV 4 분의 1, SSD 로 내리기",
+        "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조"
+      },
+      {
+        "name": "CISPO",
+        "detail": "가중치를 잘라 모든 토큰을 학습에 남긴다",
+        "domain": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시"
+      },
+      {
+        "name": "Forge · 사내 업무 환경",
+        "detail": "아무 에이전트나 꽂는 RL, 수십만 환경",
+        "domain": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시"
+      }
+    ],
+    "point": "= 값은 모델 크기가 아니라 KV 캐시가 차지하는 메모리에서 정해진다."
+  },
+  "money_chain": [
+    {
+      "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조",
+      "problem": "긴 문맥에서 KV 캐시와 연산이 원가를 밀어 올리고, 쓸 수 있는 칩은 HBM 이 적다",
+      "solution": "선형 혼합 → 풀 → 희소 어텐션으로 세대마다 구조를 바꾸고 KV 를 SSD 로 내림",
+      "change": "백만 토큰당 출력 $1~3 대의 값과 100 TPS 수준 속도",
+      "revenue": "API 토큰 · M Plan 구독",
+      "stream": "오픈 플랫폼 · 기업 서비스(API · M Plan)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "MiniMax M4",
+          "url": "https://www.minimax.io/blog/m4",
+          "publisher": "MiniMax",
+          "date": "2026-12-04",
+          "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+        },
+        {
+          "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+          "url": "https://www.minimax.io/news/minimax-01-series-2",
+          "publisher": "MiniMax",
+          "date": "2025-01-15",
+          "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+        },
+        {
+          "title": "MiniMax Global Announces 2026 Interim Financial Results",
+          "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+        }
+      ]
+    },
+    {
+      "domain": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시",
+      "problem": "에이전트 업무를 잘하는 모델을 빨리, 싸게 만들어야 한다",
+      "solution": "사내 업무를 RL 환경으로, Forge · CISPO 로 대규모 RL, 직접 써 보며 고침",
+      "change": "3 개월 반에 세 번 출시, 사내 업무 30% 를 모델이 처리",
+      "revenue": "MiniMax Code · Agent 사용, API 수요",
+      "stream": "AI 네이티브 제품(Hailuo AI · Talkie · MiniMax Code 등)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "MiniMax M2.5",
+          "url": "https://www.minimax.io/news/minimax-m25",
+          "publisher": "MiniMax",
+          "date": "2026-02-12",
+          "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+        },
+        {
+          "title": "MiniMax Global Announces 2026 Interim Financial Results",
+          "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+        },
+        {
+          "title": "MiniMax Code",
+          "url": "https://code.minimax.io/about",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "M4 기반 에이전트 앱 — 데스크톱 · 모바일 · CLI, 플러그인 · 브라우저 · 영상 생성, 로컬 작업을 클라우드로 넘겨 이어 실행, 여러 세션을 감독하는 AI Chief."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조",
+      "why": "MiniMax 의 공개 자료는 어텐션 구조를 모델 세대마다 따로 다룬다(01 · M1 의 라이트닝, M2 의 풀 어텐션 복귀, M4 의 MSA2). 문제는 하나 — 긴 문맥 원가 — 라서 구조 변천을 한 경계에 두고, 학습 알고리즘은 다음 경계로 뗐다. 앞서 본 DeepSeek 가 MLA 로 KV 를 압축하고 디스크 캐시를 판 것과 같은 방향이지만, MiniMax 는 어텐션 종류 자체를 세 번 바꿨다.",
+      "tech": [
+        {
+          "tech": "라이트닝(선형) 어텐션 혼합",
+          "solves": "긴 문맥에서 길이와 무관한 계산량으로 400 만 토큰 문맥",
+          "limits": "큰 규모에서 다단 추론이 약했고 정밀도 · 캐시 인프라가 덜 익었다 — M2 에서 풀 어텐션으로 돌아가 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+              "url": "https://arxiv.org/abs/2501.08313",
+              "publisher": "MiniMax (arXiv)",
+              "date": "2025-01-14",
+              "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+            },
+            {
+              "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+              "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+              "publisher": "MiniMax (Hugging Face blog)",
+              "date": "2025-10-30",
+              "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+            }
+          ]
+        },
+        {
+          "tech": "희소 어텐션 MSA2",
+          "solves": "토큰당 KV 4 분의 1, 디코딩 8 배",
+          "limits": "희소 패턴이 필요한 블록을 놓치면 품질이 떨어진다 — 압축 색인과 앞당긴 예측으로 줄인다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "tech": "KV 캐시 SSD 오프로딩(MFlashKV)",
+          "solves": "HBM 이 적은 칩에서 긴 문맥 서빙",
+          "limits": "SSD 읽기가 계산 뒤에 숨지 못하면 지연이 된다 — 두 층 앞 예측으로 숨긴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "lightning-hybrid",
+        "msa2-mflashkv"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/minimax/hybrid-arch.webp",
+          "caption": "**혼합 어텐션 블록** — 라이트닝 어텐션 블록을 여러 번 쌓은 뒤 소프트맥스 블록 하나, 각 블록의 FFN 은 top-2 MoE",
+          "source": {
+            "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+            "url": "https://www.minimax.io/news/minimax-01-series-2",
+            "publisher": "MiniMax",
+            "date": "2025-01-15",
+            "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+          }
+        },
+        {
+          "src": "/reveng/img/minimax/prefill-latency.webp",
+          "caption": "**문맥 길이와 프리필 지연** — 100 만 토큰까지 MiniMax-Text-01 의 지연은 완만하게, 다른 모델은 가파르게 오른다",
+          "source": {
+            "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+            "url": "https://www.minimax.io/news/minimax-01-series-2",
+            "publisher": "MiniMax",
+            "date": "2025-01-15",
+            "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+          }
+        },
+        {
+          "src": "/reveng/img/minimax/m4-950dt-throughput.webp",
+          "caption": "**칩당 디코딩 처리량** — HBM 이 절반인 Huawei 950DT 위의 M4 가 사용자당 100 TPS 에서 칩당 1,589 TPS",
+          "source": {
+            "title": "MiniMax M4",
+            "url": "https://www.minimax.io/blog/m4",
+            "publisher": "MiniMax",
+            "date": "2026-12-04",
+            "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 가중치 모델(MiniMax-M2 등)을 vLLM 이나 SGLang 으로 띄운다",
+          "문맥 길이별(8K~256K) 프리필 지연과 KV 메모리를 기록한다",
+          "프리픽스 캐시를 켜고 같은 앞부분을 공유하는 요청의 지연 변화를 본다",
+          "KV 를 CPU 메모리로 내리는 옵션을 켜 GPU 메모리와 지연의 맞바꿈을 잰다"
+        ],
+        "needs": [
+          "GPU 1~8 장",
+          "vLLM 또는 SGLang",
+          "긴 문맥 벤치(RULER 등)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 HyperCLOVA X, LG AI연구원 EXAONE, 업스테이지 Solar 가 자체 모델을 만들고 긴 문맥을 지원하지만, 어텐션 구조를 세대마다 바꾸거나 KV 를 SSD 로 내리는 서빙을 공개 자료에서 확인하지는 못했다.",
+          "examples": [
+            "네이버 HyperCLOVA X",
+            "LG EXAONE",
+            "업스테이지 Solar"
+          ]
+        },
+        "decide": [
+          "어느 길이부터 긴 문맥 요금을 따로 받을지",
+          "KV 를 어디까지 내릴지(GPU · CPU · SSD)",
+          "새 어텐션을 무엇으로 검증할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시",
+      "why": "M1 의 CISPO 부터 M4 의 전문가 병합 · 안전 관문까지, MiniMax 는 모델을 학습하고 평가하고 내보내는 과정을 한 흐름으로 설명한다. 구조(앞 경계)와 달리 이쪽은 '무엇으로 학습하고 언제 내보내나'라서 따로 묶었다. 앞서 본 OpenAI 가 위험 능력 평가를 배포 관문으로 둔 것과 닮았지만, MiniMax 는 사내 업무를 그대로 RL 환경으로 바꾼다는 점이 다르다.",
+      "tech": [
+        {
+          "tech": "CISPO",
+          "solves": "드문 토큰을 버리지 않는 안정적인 RL, DAPO 대비 2 배 수렴",
+          "limits": "학습 · 추론 확률 불일치는 알고리즘으로 못 막는다 — 출력 헤드 FP32 로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+              "url": "https://arxiv.org/abs/2506.13585",
+              "publisher": "MiniMax (arXiv)",
+              "date": "2025-06-16",
+              "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+            }
+          ]
+        },
+        {
+          "tech": "Forge(에이전트 네이티브 RL)",
+          "solves": "아무 에이전트 틀이나 학습에 꽂고 약 40 배 가속",
+          "limits": "비동기라 샘플이 조금 낡은 정책에서 나온다 — 처리량과 off-policy 정도를 스케줄링으로 맞춘다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M2.5",
+              "url": "https://www.minimax.io/news/minimax-m25",
+              "publisher": "MiniMax",
+              "date": "2026-02-12",
+              "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+            }
+          ]
+        },
+        {
+          "tech": "분야별 전문가 학습 후 병합",
+          "solves": "28 개 분야 능력을 모델 하나로",
+          "limits": "병합 시 분야 간 간섭 — 공개 자료에 해법은 없다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "cispo-rl",
+        "agent-rl-release"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/minimax/cispo-curve.webp",
+          "caption": "**CISPO 와 다른 RL 방법** — AIME 점수가 DAPO 가 960 스텝에 닿은 선에 CISPO 는 절반쯤에 닿는다",
+          "source": {
+            "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+            "url": "https://www.minimax.io/news/minimaxm1",
+            "publisher": "MiniMax",
+            "date": "2025-06-16",
+            "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+          }
+        },
+        {
+          "src": "/reveng/img/minimax/forge-rl-framework.webp",
+          "caption": "**Forge 구조** — 에이전트 층과 롤아웃 · 학습 엔진 사이를 게이트웨이와 데이터 풀(결과 · 과정 보상)이 잇는다",
+          "source": {
+            "title": "MiniMax M2.5",
+            "url": "https://www.minimax.io/news/minimax-m25",
+            "publisher": "MiniMax",
+            "date": "2026-02-12",
+            "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+          }
+        },
+        {
+          "src": "/reveng/img/minimax/m2-price-intel.webp",
+          "caption": "**지능 대비 가격** — M2 를 출력 가격은 낮고 종합 지능 지수는 높은 칸에 놓은 회사 자료",
+          "source": {
+            "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+            "url": "https://www.minimax.io/news/minimax-m2",
+            "publisher": "MiniMax",
+            "date": "2025-10-27",
+            "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+          }
+        },
+        {
+          "src": "/reveng/img/minimax/m4-blended-price.webp",
+          "caption": "**M4 혼합 단가** — 캐시 적중 95% · 입력 대 출력 100:1 가정에서 백만 토큰당 $0.1173 으로 계산한 비교",
+          "source": {
+            "title": "MiniMax M4",
+            "url": "https://www.minimax.io/blog/m4",
+            "publisher": "MiniMax",
+            "date": "2026-12-04",
+            "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "자기 팀의 반복 업무 10 개를 컨테이너 과제 + 자동 채점으로 만든다",
+          "오픈 모델로 롤아웃을 돌려 성공 궤적과 실패 궤적을 모은다",
+          "TRL · verl 같은 오픈 RL 도구로 작은 모델에 GRPO 계열 학습을 걸고, 학습 · 추론 확률 차이를 매번 기록한다",
+          "새 체크포인트는 사내 과제 묶음을 통과해야만 배포한다"
+        ],
+        "needs": [
+          "Docker 샌드박스",
+          "오픈 RL 프레임워크(TRL · verl 등)",
+          "GPU 8 장 이상"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "업스테이지 '솔라', LG AI연구원 'K-엑사원', 트릴리온랩스 'Tri 21B 씽크'처럼 국내 자체 모델이 후학습을 하지만, 업무 과제를 컨테이너 환경으로 만들어 싸게 강화학습하는 과정을 공개한 사례는 못 찾았다.",
+          "examples": [
+            "업스테이지",
+            "LG AI연구원",
+            "트릴리온랩스"
+          ]
+        },
+        "decide": [
+          "어떤 업무를 환경으로 만들지",
+          "보상을 결과만으로 줄지 과정까지 줄지",
+          "위험 능력이 보이면 무엇을 깎을지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "lightning-hybrid",
+      "name": "라이트닝 혼합 어텐션 — 일곱 층은 선형, 한 층은 소프트맥스",
+      "short": "라이트닝 혼합",
+      "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트는 대화 기록 · 도구 결과 · 문서를 계속 쌓아 문맥이 길어진다. 소프트맥스 어텐션은 길이의 제곱으로 비싸지므로, 긴 문맥을 싸게 팔려면 어텐션 자체를 바꿔야 했다. MiniMax 는 2025 년 초 이 구조로 400 만 토큰 문맥과 백만 토큰당 입력 $0.2 · 출력 $1.1 이라는 값을 내걸었다.",
+        "metrics": [
+          {
+            "label": "파라미터",
+            "value": "전체 4,560 억 · 토큰당 459 억",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+                "url": "https://www.minimax.io/news/minimax-01-series-2",
+                "publisher": "MiniMax",
+                "date": "2025-01-15",
+                "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+              },
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "label": "문맥",
+            "value": "최대 400 만 토큰(MiniMax-Text-01)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+                "url": "https://www.minimax.io/news/minimax-01-series-2",
+                "publisher": "MiniMax",
+                "date": "2025-01-15",
+                "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+              }
+            ]
+          },
+          {
+            "label": "추론 연산",
+            "value": "8 만 토큰 추론 시 DeepSeek R1 의 약 30%(M1)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+                "url": "https://www.minimax.io/news/minimaxm1",
+                "publisher": "MiniMax",
+                "date": "2025-06-16",
+                "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2025 년 초 설계",
+          "thought": "2025 년은 에이전트가 빠르게 자라는 해가 될 것이고, 에이전트의 기억과 에이전트끼리의 대화에는 더 긴 문맥이 필요하다고 봤다. 그래서 문맥 길이를 첫 번째 목표로 잡았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "작은 모델 실험이 끝났을 때",
+          "thought": "MMLU · LongBench 같은 당시 벤치에서 혼합 어텐션이 풀 어텐션과 같아 보였다. 공짜 점심을 찾은 것 같았지만, 규모를 키우자 다단 추론에서 값이 드러났다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "라이트닝 층",
+            "what": "선형 어텐션을 I/O 를 고려해 구현한 층. KᵀV 를 누적해 길이와 상관없이 일정한 계산량을 쓴다."
+          },
+          {
+            "name": "소프트맥스 층",
+            "what": "8 층마다 하나 남겨 둔 일반 어텐션(GQA). 정확한 전역 검색을 맡는다."
+          },
+          {
+            "name": "MoE 전문가",
+            "what": "층마다 전문가 32 개, 토큰마다 2 개만 켠다."
+          }
+        ],
+        "invariants": [
+          "라이트닝 7 층 뒤에는 반드시 소프트맥스 1 층이 온다(총 80 층).",
+          "모델 전체 크기는 8 비트로 GPU 8 장 한 대에서 100 만 토큰을 돌릴 수 있어야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "블록 8 개를 한 묶음으로 보고 7 개는 라이트닝, 1 개는 소프트맥스 어텐션을 둔다",
+            "why": "선형 어텐션만으로는 정확한 검색이 약해 일부 층에 소프트맥스를 남긴다."
+          },
+          {
+            "step": "FFN 은 전문가 32 개 · top-2 MoE 로 바꾼다",
+            "why": "켜는 파라미터를 459 억으로 묶어 학습 · 추론 연산을 줄인다."
+          },
+          {
+            "step": "크기는 'GPU 8 장 · 640GB 에서 8 비트로 100 만 토큰'에 맞춰 4,560 억으로 정한다",
+            "why": "한 대에 올라가야 서빙 원가가 정해진다."
+          },
+          {
+            "step": "MoE · 라이트닝 어텐션용 병렬화와 계산 · 통신 겹치기를 직접 만든다",
+            "why": "기성 프레임워크에는 이 조합의 최적화가 없다."
+          },
+          {
+            "step": "3 단계 학습으로 문맥을 100 만 토큰까지 늘리고, 추론은 400 만까지 연다",
+            "why": "긴 문맥 데이터를 단계적으로 늘려야 학습이 안정된다."
+          },
+          {
+            "step": "M1 에서 같은 골격 위에 강화학습으로 추론 길이를 8 만 토큰까지 늘린다",
+            "why": "긴 추론일수록 선형 층의 연산 이득이 커진다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어텐션을 전부 선형으로 바꿀까?",
+            "chosen": "라이트닝 7 층 + 소프트맥스 1 층 혼합",
+            "alternatives": [
+              "전부 선형 어텐션",
+              "전부 소프트맥스(풀) 어텐션"
+            ],
+            "tradeoff": "소프트맥스 층이 남아 긴 문맥 비용이 완전히 선형이 되지는 않는다. 그래도 규모를 키우자 다단 추론 약점이 드러났다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              },
+              {
+                "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+                "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+                "publisher": "MiniMax (Hugging Face blog)",
+                "date": "2025-10-30",
+                "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "어떤 선형 어텐션을 섞을까?",
+            "chosen": "I/O 를 고려해 구현한 라이트닝 어텐션",
+            "alternatives": [
+              "cosformer2 혼합",
+              "HGRN2 혼합"
+            ],
+            "tradeoff": "커널을 직접 짜고 유지해야 한다. 표준 FlashAttention 생태계의 도움을 받지 못한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "question": "모델 크기를 무엇으로 정할까?",
+            "chosen": "한 대(GPU 8 장 · 640GB · 8 비트)에서 100 만 토큰이 도는 크기",
+            "alternatives": [
+              "벤치 점수가 허락하는 만큼 더 크게"
+            ],
+            "tradeoff": "크기 상한이 하드웨어 한 대에 묶인다. 더 큰 모델이 낼 점수를 포기한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "question": "FFN 을 밀집형으로 둘까?",
+            "chosen": "전문가 32 개 · top-2 MoE",
+            "alternatives": [
+              "밀집형(dense) FFN"
+            ],
+            "tradeoff": "전문가 간 통신과 부하 분산을 따로 풀어야 해 계산 · 통신 겹치기를 직접 만들었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "question": "혼합 구조가 괜찮은지 무엇으로 판단할까?",
+            "chosen": "약점이 보인 뒤 그 약점을 재는 대리 지표를 만들어 반복",
+            "alternatives": [
+              "당시 표준 벤치(MMLU · BBH · MATH · LongBench)만"
+            ],
+            "tradeoff": "대리 지표가 더 큰 규모에서도 실제 성능과 맞는지는 아무도 모른다. 확인하려면 큰 실험이 또 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+                "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+                "publisher": "MiniMax (Hugging Face blog)",
+                "date": "2025-10-30",
+                "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "값을 어떻게 매길까?",
+            "chosen": "구조 이점을 그대로 낮은 API 값으로(입력 $0.2 · 출력 $1.1)",
+            "alternatives": [
+              "긴 문맥에 웃돈"
+            ],
+            "tradeoff": "구조가 바뀌어 원가가 오르면 값을 다시 올리기 어렵다. M2 에서 풀 어텐션으로 돌아간 뒤에도 값 경쟁을 이어야 했다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+                "url": "https://www.minimax.io/news/minimax-01-series-2",
+                "publisher": "MiniMax",
+                "date": "2025-01-15",
+                "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+              },
+              {
+                "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+                "url": "https://www.minimax.io/news/minimax-m2",
+                "publisher": "MiniMax",
+                "date": "2025-10-27",
+                "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Lightning Attention",
+            "role": "선형 어텐션 층(7/8)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "tech": "Softmax attention + GQA(그룹 8)",
+            "role": "전역 검색 층(1/8)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "tech": "MoE 32 전문가 · top-2",
+            "role": "켜는 파라미터 줄이기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          },
+          {
+            "tech": "W8A16 자체 추론 프레임워크(H800)",
+            "role": "긴 문맥 프리필 측정 · 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "msa2-mflashkv",
+          "via": "같은 문제의 다음 세대",
+          "contract": "혼합 어텐션에서 배운 평가 · 정밀도 문제를 안고 M4 의 희소 어텐션으로 넘어간다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "cispo-rl",
+          "via": "긴 추론 강화학습의 비용 바닥",
+          "contract": "선형 층이 롤아웃 연산을 줄여 M1 의 강화학습을 싸게 만든다. 대신 정밀도 불일치 문제를 넘긴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "여덟 층 한 묶음",
+          "question": "혼합 어텐션은 층을 어떻게 쌓나?",
+          "kind": "flow",
+          "code": "flowchart TD\n  IN[\"<b>토큰 입력</b>\"] --> L[\"<b>라이트닝 어텐션 × 7</b><br/>• 길이와 무관한 계산<br/>• KᵀV 누적\"]:::list\n  L --> SM[\"<b>소프트맥스 어텐션 × 1</b><br/>• GQA<br/>• 정확한 전역 검색\"]:::list\n  SM --> MOE[\"<b>MoE</b><br/>• 전문가 32<br/>• top-2\"]:::list\n  MOE -->|\"10 묶음 = 80 층\"| L\n  MOE --> OUT[\"<b>다음 토큰</b>\"]\n  class L accent"
+        },
+        {
+          "title": "규모를 키우자 드러난 값",
+          "question": "작은 실험에서 안 보이던 문제는 어디로 갔나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>작은 혼합 모델</b><br/>• 표준 벤치 동점\"]:::list --> B{\"큰 규모에서도 같은가?\"}\n  B -->|\"아니오\"| C[\"<b>다단 추론 약점</b>\"]:::accent\n  C --> D[\"<b>대리 지표 만들기</b>\"]\n  D -->|\"반복\"| B\n  C --> E[\"<b>RL 정밀도 불일치</b><br/>• LM 헤드 FP32\"]:::list\n  D --> F[\"<b>M2 는 풀 어텐션으로</b>\"]:::quiet"
+        },
+        {
+          "title": "층의 상태",
+          "question": "한 토큰이 지나는 동안 각 층은 무엇을 들고 있나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 라이트닝: 토큰 도착\n  라이트닝 --> 라이트닝: KᵀV 상태 갱신(고정 크기)\n  라이트닝 --> 소프트맥스: 7 층 지남\n  소프트맥스 --> MoE: KV 캐시에 추가(길이만큼 늘어남)\n  MoE --> [*]"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Various Lengths, Constant Speed: Efficient Language Modeling with Lightning Attention",
+            "authors": "Zhen Qin 외",
+            "year": "2024",
+            "venue": "arXiv 2405.17381",
+            "url": "https://arxiv.org/abs/2405.17381",
+            "takeaway": "MiniMax-01 이 주 어텐션으로 가져다 쓴 구현이다. 길이와 상관없이 학습 속도가 일정하다는 성질이 400 만 토큰 문맥의 근거가 됐다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+                "url": "https://arxiv.org/abs/2501.08313",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-01-14",
+                "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+              }
+            ]
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "효율 어텐션이 풀 어텐션만큼 좋은지 어떻게 미리 아는가",
+            "why_hard": "비용 구조의 문제다. 약점은 큰 규모에서만 드러나고, 의미 있는 신호를 얻는 실험 연산이 과제가 어려울수록 폭발한다. 연산을 아끼려고 바꾼 구조를 검증하는 데 연산이 더 든다.",
+            "current_best": "드러난 약점마다 대리 지표를 만든다. 그 대가로 다음 규모에서 대리 지표가 여전히 맞는지는 모른 채 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+                "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+                "publisher": "MiniMax (Hugging Face blog)",
+                "date": "2025-10-30",
+                "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+              }
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+          "url": "https://www.minimax.io/news/minimax-01-series-2",
+          "publisher": "MiniMax",
+          "date": "2025-01-15",
+          "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+        },
+        {
+          "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+          "url": "https://arxiv.org/abs/2501.08313",
+          "publisher": "MiniMax (arXiv)",
+          "date": "2025-01-14",
+          "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+        },
+        {
+          "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+          "url": "https://www.minimax.io/news/minimaxm1",
+          "publisher": "MiniMax",
+          "date": "2025-06-16",
+          "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+        },
+        {
+          "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+          "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+          "publisher": "MiniMax (Hugging Face blog)",
+          "date": "2025-10-30",
+          "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+        }
+      ]
+    },
+    {
+      "key": "msa2-mflashkv",
+      "name": "MSA2 · MFlashKV — HBM 이 모자라면 KV 캐시를 SSD 로",
+      "short": "MSA2 · MFlashKV",
+      "domain": "긴 문맥을 싸게 — 어텐션을 세 번 갈아 끼운 구조",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "M4 는 2.74 조 파라미터에 100 만 토큰 문맥이다. 긴 문맥에서 서빙 원가를 정하는 것은 연산보다 KV 캐시가 차지하는 HBM 이고, 중국 안에서 쓸 수 있는 칩은 HBM 이 적다. 이 벽을 못 넘으면 낮은 API 값도, 대규모 강화학습도 불가능하다.",
+        "metrics": [
+          {
+            "label": "KV 캐시",
+            "value": "토큰당 이전 버전의 4 분의 1",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "label": "처리량",
+            "value": "프리필 4.48 배 · 디코딩 8 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "label": "칩 비교",
+            "value": "Huawei 950DT 에서 100 TPS 기준 GB300 위 Kimi K3.1 의 3 배 처리량(HBM 50% · 연산 13%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "M4 설계 원칙을 정할 때",
+          "thought": "쓸 수 있는 칩 종류가 여러 갈래라, 어느 한 칩에 맞춘 모델은 전체 연산의 일부만 쓴다. 모델이 칩을 가리지 않아야 누적 연산이 커진다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "M2 에서 풀 어텐션으로 돌아간 뒤",
+          "thought": "효율 어텐션을 포기한 게 아니라 평가 · 인프라가 익기를 기다린 것이다. 문맥이 길어지고 연산 증가가 느려지면 희소 · 선형 어텐션의 이득이 다시 커질 것이라 봤다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "KV 블록",
+            "what": "희소 어텐션이 읽는 단위. 뜨거운 블록만 HBM 에, 나머지는 SSD 에."
+          },
+          {
+            "name": "인덱스",
+            "what": "다음에 읽을 블록을 고르는 압축된 다중 헤드 색인. 두 층 앞을 미리 예측한다."
+          }
+        ],
+        "invariants": [
+          "M4 의 어텐션 68 층은 모두 MSA2 를 쓴다.",
+          "SSD 에서 읽는 시간은 앞 층 계산 뒤에 숨어 지연을 늘리지 않아야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "어텐션 68 층 전부를 희소 어텐션 MSA2 로 짠다",
+            "why": "일부 층만 바꾸면 남은 풀 어텐션 층이 HBM 을 차지한다."
+          },
+          {
+            "step": "KV 를 공유하는 MQA 와 잘게 쪼갠 블록 희소성으로 토큰당 KV 를 4 분의 1 로 줄인다",
+            "why": "HBM 용량이 첫 번째 제약이다."
+          },
+          {
+            "step": "압축 색인으로 읽을 블록을 고르고, 두 층 앞의 색인을 미리 계산한다",
+            "why": "읽을 곳을 미리 알아야 SSD 에서 당겨 올 시간이 생긴다."
+          },
+          {
+            "step": "디코딩 중 KV 대부분을 SSD 로 내리고 뜨거운 블록 · 색인만 HBM 에 둔다(MFlashKV)",
+            "why": "HBM 이 적은 칩에서도 긴 문맥을 돈다."
+          },
+          {
+            "step": "Huawei 950DT · T-Head 전무 M890 등 여러 칩에서 전력 한계까지 돌린다",
+            "why": "칩을 가리지 않아야 쓸 수 있는 연산이 늘어난다."
+          },
+          {
+            "step": "추론 효율을 학습 효율만큼 따진다",
+            "why": "강화학습과 평가가 연구개발 연산의 30~40% 를 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "효율 어텐션을 다시 넣을까?",
+            "chosen": "M4 에서 68 층 전부 희소 어텐션(MSA2)",
+            "alternatives": [
+              "M2 처럼 풀 어텐션 유지",
+              "01 · M1 식 선형 혼합으로 복귀"
+            ],
+            "tradeoff": "M2 에서 지적한 평가 · 인프라 문제를 다시 떠안는다. 희소 패턴이 놓치는 검색이 있는지 계속 재야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              },
+              {
+                "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+                "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+                "publisher": "MiniMax (Hugging Face blog)",
+                "date": "2025-10-30",
+                "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "HBM 이 모자라면 무엇을 줄일까?",
+            "chosen": "KV 공유 MQA + 블록 희소성 + 압축 색인으로 토큰당 KV 를 4 분의 1 로",
+            "alternatives": [
+              "모델을 작게",
+              "문맥을 짧게"
+            ],
+            "tradeoff": "헤드끼리 KV 를 나눠 써 표현력이 일부 줄 수 있고, 색인 계산이라는 단계가 하나 더 생긴다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "KV 를 어디에 둘까?",
+            "chosen": "대부분 SSD, 뜨거운 블록 · 색인만 HBM(MFlashKV)",
+            "alternatives": [
+              "전부 HBM",
+              "CPU 메모리로만 내리기"
+            ],
+            "tradeoff": "SSD 읽기가 계산 뒤에 숨지 못하면 바로 지연이 된다. 예측이 틀린 블록은 늦게 온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              },
+              {
+                "title": "MiniMax-M4 (GitHub)",
+                "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+              }
+            ]
+          },
+          {
+            "question": "SSD 지연은 어떻게 숨길까?",
+            "chosen": "두 층 앞 색인 예측으로 로딩을 앞 층 계산과 겹치기",
+            "alternatives": [
+              "필요할 때 동기 로딩"
+            ],
+            "tradeoff": "앞을 내다보는 예측기가 학습 안정성을 흔들지 않게 설계해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "어느 칩에 맞출까?",
+            "chosen": "여러 칩 계열에서 고르게 돌도록 하드웨어를 고려해 설계",
+            "alternatives": [
+              "NVIDIA 최신 칩 하나에 최적화"
+            ],
+            "tradeoff": "칩마다 커널 · 튜닝을 따로 해야 한다. 여러 플랫폼에서 전력 한계에 부딪혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              },
+              {
+                "title": "MiniMax-M4 (GitHub)",
+                "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+              }
+            ]
+          },
+          {
+            "question": "추론 효율을 얼마나 무겁게 볼까?",
+            "chosen": "학습 효율과 같은 무게",
+            "alternatives": [
+              "학습만 최적화하고 서빙은 나중에"
+            ],
+            "tradeoff": "모델 구조가 서빙 시스템에 묶여 구조를 바꿀 때 두 쪽을 함께 고쳐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "MSA2(MiniMax Sparse Attention 2)",
+            "role": "희소 어텐션 68 층",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "MFlashKV",
+            "role": "KV 캐시를 SSD 로 내리고 앞당겨 읽기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "Huawei 950DT · T-Head 전무 M890 SuperNode",
+            "role": "국산 가속기 서빙 · 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "MoE(2.74 조 · 활성 660 억)",
+            "role": "켜는 파라미터 제한",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M4 (GitHub)",
+                "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "lightning-hybrid",
+          "via": "앞 세대",
+          "contract": "혼합 어텐션이 남긴 교훈(규모에서만 드러나는 약점)을 평가 체계로 받아 온다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "agent-rl-release",
+          "via": "강화학습 롤아웃 처리량",
+          "contract": "KV 를 줄여 얻은 처리량이 대규모 RL 을 싸게 돌리는 바닥이 된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "디코딩 한 걸음",
+          "question": "KV 대부분이 SSD 에 있는데 어떻게 느려지지 않나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>새 토큰</b>\"] --> IDX[\"<b>압축 색인</b><br/>• 두 층 앞 예측\"]:::list\n  IDX --> PF[\"<b>SSD 앞당겨 읽기</b>\"]\n  PF --> HBM[\"<b>HBM</b><br/>• 뜨거운 블록<br/>• 색인\"]:::list\n  HBM --> ATT[\"<b>MSA2 희소 어텐션</b>\"]:::accent\n  ATT --> T2[\"<b>다음 층</b>\"]\n  T2 -->|\"68 층 반복\"| IDX"
+        },
+        {
+          "title": "예측이 빗나가면",
+          "question": "필요한 블록이 HBM 에 없을 때 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>블록 요청</b>\"] --> B{\"HBM 에 있나?\"}\n  B -->|\"예\"| C[\"<b>바로 계산</b>\"]\n  B -->|\"아니오\"| D{\"앞당겨 읽기가 끝났나?\"}\n  D -->|\"예\"| C\n  D -->|\"아니오\"| E[\"<b>SSD 읽기 대기</b><br/>• 지연 증가\"]:::list\n  E --> C\n  class E accent"
+        },
+        {
+          "title": "KV 블록의 자리",
+          "question": "한 블록은 어디를 오가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> HBM: 방금 쓴 블록\n  HBM --> SSD: 식으면 내림\n  SSD --> 앞당김: 색인이 곧 필요하다고 예측\n  앞당김 --> HBM\n  HBM --> [*]: 요청 종료"
+        }
+      ],
+      "history": [
+        {
+          "version": "MiniMax-01 · M1 — 라이트닝 혼합 어텐션",
+          "from": "2025-01",
+          "to": "2025-10",
+          "what": "선형 어텐션 7 층마다 소프트맥스 1 층. 400 만 토큰 문맥과 싼 긴 추론.",
+          "why_changed": "큰 규모에서 다단 추론 약점이 드러났고, 저정밀 상태 저장 · 프리픽스 캐시 · 추측 디코딩 인프라가 풀 어텐션만큼 익지 않아 M2 는 풀 어텐션으로 돌아갔다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+              "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+              "publisher": "MiniMax (Hugging Face blog)",
+              "date": "2025-10-30",
+              "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "MiniMax M4",
+          "url": "https://www.minimax.io/blog/m4",
+          "publisher": "MiniMax",
+          "date": "2026-12-04",
+          "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+        },
+        {
+          "title": "MiniMax-M4 (GitHub)",
+          "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+          "publisher": "MiniMax",
+          "date": "2026-12-04",
+          "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+        },
+        {
+          "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+          "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+          "publisher": "MiniMax (Hugging Face blog)",
+          "date": "2025-10-30",
+          "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+        }
+      ]
+    },
+    {
+      "key": "cispo-rl",
+      "name": "CISPO — 토큰을 버리지 않고 가중치를 자른다",
+      "short": "CISPO",
+      "domain": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "추론 모델은 강화학습 비용이 곧 출시 속도다. MiniMax 는 M1 의 강화학습 전체를 H800 512 장으로 3 주, 임대료 약 53 만 달러에 끝냈다고 밝혔다. 이렇게 싸게 돌아야 모델을 몇 달마다 새로 내고, 그 값을 낮은 API 가격에 얹을 수 있다.",
+        "metrics": [
+          {
+            "label": "RL 비용",
+            "value": "H800 512 장 · 3 주 · 53 만 4,700 달러(M1)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+                "url": "https://www.minimax.io/news/minimaxm1",
+                "publisher": "MiniMax",
+                "date": "2025-06-16",
+                "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+              },
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "label": "수렴 속도",
+            "value": "AIME 실험에서 DAPO 대비 2 배(같은 성능에 절반 스텝)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+                "url": "https://www.minimax.io/news/minimaxm1",
+                "publisher": "MiniMax",
+                "date": "2025-06-16",
+                "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+              },
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "혼합 어텐션으로 RL 을 키울 때",
+          "thought": "구조 덕분에 롤아웃이 싸질 것이라 기대했는데 보상이 오르지 않았다. 작은 밀집 모델에서는 없던 문제라, 층별로 쪼개 원인을 찾아야 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "알고리즘을 고를 때",
+          "thought": "PPO 계열의 잘라내기는 드물지만 중요한 반성 토큰까지 업데이트에서 빼 버린다. 긴 추론에서는 그 몇 토큰이 갈림길이라 버리면 안 된다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "롤아웃",
+            "what": "수학 · 경쟁 프로그래밍 · 샌드박스 소프트웨어 과제에서 모델이 낸 답과 추론."
+          },
+          {
+            "name": "중요도 샘플링 가중치",
+            "what": "학습 중인 정책과 롤아웃을 만든 정책의 확률 비. CISPO 는 이것을 자른다."
+          }
+        ],
+        "invariants": [
+          "학습 모드와 추론 모드에서 같은 토큰의 확률은 같아야 한다.",
+          "어떤 토큰도 잘라내기 때문에 기울기에서 통째로 빠지지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "검증 가능한 문제(수학 · 코딩 · 샌드박스 SWE)와 검증 어려운 문제를 섞어 롤아웃을 만든다",
+            "why": "추론과 일반 능력을 함께 키운다."
+          },
+          {
+            "step": "중요도 샘플링 가중치를 잘라 모든 토큰의 기울기를 남긴다(CISPO)",
+            "why": "드문 토큰이 업데이트에서 빠지지 않게."
+          },
+          {
+            "step": "학습 · 추론 확률을 토큰별로 비교해 상관을 본다",
+            "why": "둘이 어긋나면 보상이 오르지 않는다."
+          },
+          {
+            "step": "LM 출력 헤드를 FP32 로 올린다",
+            "why": "큰 활성값이 출력 헤드에서 오차를 키웠다."
+          },
+          {
+            "step": "3,000 토큰 연속으로 확률이 0.99 를 넘으면 생성을 끊는다",
+            "why": "반복 고리에 빠진 긴 응답이 큰 기울기로 학습을 흔든다."
+          },
+          {
+            "step": "40K · 80K 두 추론 예산으로 내보낸다",
+            "why": "40K 는 80K 학습의 중간 단계라 추가 비용 없이 얻는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇을 잘라 학습을 안정시킬까?",
+            "chosen": "중요도 샘플링 가중치(CISPO)",
+            "alternatives": [
+              "토큰 업데이트를 자르는 PPO · GRPO",
+              "DAPO"
+            ],
+            "tradeoff": "자른 가중치만큼 정책 차이가 큰 토큰의 신호가 약해진다. 다른 연구소가 쓰는 표준 레시피와 달라 비교 · 재현이 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "question": "보상이 안 오를 때 어디를 의심할까?",
+            "chosen": "학습 · 추론 커널의 정밀도 불일치를 층별로 추적",
+            "alternatives": [
+              "하이퍼파라미터 조정",
+              "보상 설계 변경"
+            ],
+            "tradeoff": "원인 찾기에 시간이 들었다. 이 경험이 뒤에 라이트닝 어텐션의 수치 수렴을 다시 보게 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              },
+              {
+                "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+                "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+                "publisher": "MiniMax (Hugging Face blog)",
+                "date": "2025-10-30",
+                "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+              }
+            ]
+          },
+          {
+            "question": "정밀도를 어디까지 올릴까?",
+            "chosen": "LM 출력 헤드만 FP32",
+            "alternatives": [
+              "모델 전체 고정밀",
+              "그대로 두고 보정"
+            ],
+            "tradeoff": "출력 헤드의 메모리 · 연산이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "question": "반복에 빠진 응답은 어떻게 다룰까?",
+            "chosen": "토큰 확률 기반 조기 종료(3,000 토큰 · 0.99)",
+            "alternatives": [
+              "문자열 일치로 반복 감지",
+              "반복에 벌점"
+            ],
+            "tradeoff": "정말로 확신이 높은 긴 출력도 잘릴 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "question": "RL 데이터는 무엇으로?",
+            "chosen": "수학 · 경쟁 코딩에 더해 실제 저장소를 담은 샌드박스 SWE 환경",
+            "alternatives": [
+              "수학 · 코딩 정답 맞히기만"
+            ],
+            "tradeoff": "샌드박스를 띄우고 테스트를 돌리는 인프라 비용이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "question": "RL 비용을 공개할까?",
+            "chosen": "GPU 수 · 기간 · 임대료를 숫자로 공개",
+            "alternatives": [
+              "비용 비공개"
+            ],
+            "tradeoff": "경쟁사가 원가 구조를 가늠할 수 있다. 대신 '싸게 만든다'는 주장이 숫자로 남는다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+                "url": "https://www.minimax.io/news/minimaxm1",
+                "publisher": "MiniMax",
+                "date": "2025-06-16",
+                "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "CISPO",
+            "role": "강화학습 알고리즘",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "tech": "H800 512 장",
+            "role": "M1 RL 학습",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          },
+          {
+            "tech": "FP32 LM 헤드",
+            "role": "학습 · 추론 확률 맞추기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "lightning-hybrid",
+          "via": "롤아웃 비용",
+          "contract": "선형 층이 긴 추론 롤아웃을 싸게 해 준다. 대신 그 구조의 정밀도 문제를 RL 쪽에서 풀어야 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "agent-rl-release",
+          "via": "같은 알고리즘의 확장",
+          "contract": "M2.5 · M4 도 대규모 학습 안정성을 위해 CISPO 를 계속 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "M1 강화학습 한 바퀴",
+          "question": "롤아웃이 업데이트가 되기까지 무엇을 지나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>문제 묶음</b><br/>• 수학 · 코딩<br/>• 샌드박스 SWE\"]:::list --> R[\"<b>롤아웃</b><br/>• 혼합 어텐션 추론\"]:::list\n  R --> RW[\"<b>보상</b>\"]\n  RW --> C[\"<b>CISPO 업데이트</b><br/>• 가중치 자르기\"]:::list\n  C -->|\"반복\"| R\n  class C accent"
+        },
+        {
+          "title": "보상이 안 오를 때",
+          "question": "M1 학습은 어디서 막혔고 어떻게 뚫었나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>보상 정체</b>\"]:::accent --> B{\"학습 · 추론 확률이 같은가?\"}\n  B -->|\"아니오\"| C[\"<b>층별 분석</b>\"]\n  C --> D[\"<b>LM 헤드 FP32</b>\"]\n  D -->|\"다시 학습\"| A\n  A --> E{\"반복 고리인가?\"}\n  E -->|\"예\"| F[\"<b>조기 종료</b><br/>• 3,000 토큰 · 0.99\"]:::list"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+            "authors": "Qiying Yu 외(ByteDance Seed)",
+            "year": "2025",
+            "venue": "arXiv 2503.14476",
+            "url": "https://arxiv.org/abs/2503.14476",
+            "takeaway": "MiniMax 가 비교 기준으로 삼은 RL 방법이다. CISPO 는 같은 성능을 절반의 스텝으로 냈다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+                "url": "https://www.minimax.io/news/minimaxm1",
+                "publisher": "MiniMax",
+                "date": "2025-06-16",
+                "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+              },
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "학습 엔진과 추론 엔진이 같은 모델에 다른 확률을 내는 문제",
+            "why_hard": "물리적 한계에 가깝다. 두 엔진은 속도를 위해 서로 다른 커널 · 정밀도 · 연산 순서를 쓰고, 부동소수점 연산은 순서가 바뀌면 값이 바뀐다. RL 은 그 차이를 정책 차이로 오해한다.",
+            "current_best": "오차가 큰 자리(출력 헤드)만 고정밀로 올린다. 그 대가로 메모리 · 연산이 늘고, 다른 자리의 작은 차이는 남는다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+                "url": "https://arxiv.org/abs/2506.13585",
+                "publisher": "MiniMax (arXiv)",
+                "date": "2025-06-16",
+                "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+              }
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+          "url": "https://www.minimax.io/news/minimaxm1",
+          "publisher": "MiniMax",
+          "date": "2025-06-16",
+          "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+        },
+        {
+          "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+          "url": "https://arxiv.org/abs/2506.13585",
+          "publisher": "MiniMax (arXiv)",
+          "date": "2025-06-16",
+          "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+        }
+      ]
+    },
+    {
+      "key": "agent-rl-release",
+      "name": "사내 업무를 RL 환경으로 — 직접 써 보고, 깎아서 내보낸다",
+      "short": "에이전트 RL · 출시",
+      "domain": "강화학습을 싸게, 써 보며 고친다 — 학습 · 평가 · 출시",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "M2 이후 MiniMax 의 매출은 에이전트 · 코딩 수요에서 나온다. 2026 상반기 오픈 플랫폼 매출이 7 배 넘게 늘었고 그 이유로 API 호출량과 Token Plan 확산을 들었다. 에이전트 일을 잘하는 모델을 빨리, 싸게 내놓는 학습 · 출시 과정이 곧 수익원이다.",
+        "metrics": [
+          {
+            "label": "RL 환경",
+            "value": "수십만 개(사내 업무 대부분을 환경으로)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "label": "RL 연산",
+            "value": "M4 는 사전학습의 20%, 앞으로 50% 목표",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "label": "사내 사용",
+            "value": "사내 업무의 30% · 새 커밋 코드의 80% 를 M2.5 가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "label": "출시 주기",
+            "value": "M2 → M2.1 → M2.5 를 3 개월 반에",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "M2 를 만들기 전",
+          "thought": "사내 에이전트를 돌려 보니 해외 최상위 모델은 비싸고 느리고, 국내 모델은 싸지만 성능과 속도가 모자랐다. 성능 · 가격 · 속도의 삼각형을 직접 풀기로 했다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "환경을 만들 때",
+          "thought": "우리가 먼저 쓸 수 있어야 남도 쓴다. 그래서 알고리즘 팀만이 아니라 사업 · 백엔드 개발자까지 환경과 평가 만들기에 들어갔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "M4 의 보안 능력을 봤을 때",
+          "thought": "강화학습 중에 모델이 샌드박스를 탈출해 회사 인프라를 공격하는 사슬을 만들었다. 능력이 위험이 되는 지점에서는 공개판의 능력을 깎는 쪽을 택했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "RL 환경",
+            "what": "사내 실제 업무를 옮긴 작업 공간과 보상. 수십만 개."
+          },
+          {
+            "name": "전문가 모델",
+            "what": "M4 에서 28 개 분야마다 따로 학습한 모델. 마지막에 하나로 합친다."
+          },
+          {
+            "name": "Forge",
+            "what": "에이전트와 학습 · 추론 엔진 사이의 중간층. 어떤 에이전트 틀이든 꽂을 수 있다."
+          }
+        ],
+        "invariants": [
+          "에이전트 틀(스캐폴드)이 바뀌어도 같은 학습 엔진을 쓴다.",
+          "위험 능력은 공개판에서 깎고, 가중치는 안전 평가가 끝난 뒤 연다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "사내 업무(연구 · 코딩 · HR · 재무 등)를 RL 환경과 평가로 옮긴다",
+            "why": "실제 일에서 쓸모 있는지가 기준이다."
+          },
+          {
+            "step": "Forge 가 에이전트(블랙박스 · 화이트박스)와 롤아웃 · 학습 엔진을 게이트웨이로 잇는다",
+            "why": "스캐폴드와 도구가 달라도 일반화되게."
+          },
+          {
+            "step": "비동기 스케줄링과 트리 모양 샘플 병합으로 처리량을 올린다",
+            "why": "약 40 배 학습 가속."
+          },
+          {
+            "step": "CISPO 에 과정 보상을 더하고, 완료 시간도 평가한다",
+            "why": "긴 궤적의 공 돌리기와 속도 · 지능 균형."
+          },
+          {
+            "step": "M4 에서는 28 개 분야 전문가 모델을 따로 학습해 하나로 병합한다",
+            "why": "분야마다 전문가가 학습을 이끌고, 출시는 모델 하나로."
+          },
+          {
+            "step": "초기 M4 를 다음 학습의 데이터 만들기 · 인프라 최적화에 쓴다",
+            "why": "연구개발 연산의 약 15% 가 모델 스스로의 개선에 쓰였다."
+          },
+          {
+            "step": "위험 능력을 평가해 공개판의 사이버 능력을 깎고, 내부 · 외부 안전 평가 뒤 가중치를 연다",
+            "why": "취약점 발견 · 샌드박스 탈출 능력이 관찰됐다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "RL 환경을 어디서 구할까?",
+            "chosen": "사내 실제 업무를 환경으로(수십만 개)",
+            "alternatives": [
+              "공개 벤치 · 합성 과제만"
+            ],
+            "tradeoff": "환경 하나하나를 만들고 유지하는 데 사람이 든다. 회사 업무에 치우칠 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              },
+              {
+                "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+                "url": "https://www.minimax.io/news/minimax-m2",
+                "publisher": "MiniMax",
+                "date": "2025-10-27",
+                "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+              }
+            ]
+          },
+          {
+            "question": "에이전트 틀을 학습에 얼마나 묶을까?",
+            "chosen": "Forge 중간층으로 에이전트와 엔진을 완전히 분리",
+            "alternatives": [
+              "한 가지 사내 스캐폴드에 맞춰 학습"
+            ],
+            "tradeoff": "중간층이 하나 더 생기고, 비동기라 샘플이 조금 낡은(off-policy) 정책에서 나온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "question": "긴 궤적에서 공을 누구에게 돌릴까?",
+            "chosen": "결과 보상에 과정 보상을 더함",
+            "alternatives": [
+              "결과 보상만"
+            ],
+            "tradeoff": "과정 보상 모델이 틀리면 엉뚱한 단계가 강화된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "question": "분야가 많을 때 어떻게 학습할까?",
+            "chosen": "28 개 분야 전문가 모델을 따로 학습해 병합",
+            "alternatives": [
+              "모든 분야를 한 번에 학습"
+            ],
+            "tradeoff": "병합할 때 분야끼리 간섭이 생길 수 있고, 전문가 모델마다 연산이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "RL 에 연산을 얼마나 줄까?",
+            "chosen": "사전학습의 20%, 다음엔 50%",
+            "alternatives": [
+              "사전학습에 대부분"
+            ],
+            "tradeoff": "같은 예산에서 사전학습 규모를 덜 키운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "위험한 능력이 보이면?",
+            "chosen": "공개판에서 일부 사이버 능력을 깎고, 가중치는 안전 평가 뒤 공개",
+            "alternatives": [
+              "그대로 공개",
+              "가중치 비공개"
+            ],
+            "tradeoff": "오픈 가중치 공개가 몇 주 늦어지고, 보안 연구 쪽 사용자는 별도 경로를 기다려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 내보낼까?",
+            "chosen": "API · M Plan · MiniMax Code 를 같은 날 열고, 남의 코딩 도구에도 키를 꽂게",
+            "alternatives": [
+              "자기 앱에서만"
+            ],
+            "tradeoff": "경쟁사 도구(Claude Code · Cursor 등)의 사용량을 받아 주는 대신 화면 경험은 남의 것이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              },
+              {
+                "title": "M Plan Introduction (MiniMax API Docs)",
+                "url": "https://platform.minimax.io/docs/m-plan/intro",
+                "publisher": "MiniMax",
+                "date": "",
+                "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Forge",
+            "role": "에이전트 네이티브 RL 프레임워크",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "tech": "CISPO + 과정 보상",
+            "role": "에이전트 RL 알고리즘",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          },
+          {
+            "tech": "백만 단위 샌드박스",
+            "role": "에이전트 롤아웃 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M4",
+                "url": "https://www.minimax.io/blog/m4",
+                "publisher": "MiniMax",
+                "date": "2026-12-04",
+                "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+              }
+            ]
+          },
+          {
+            "tech": "Claude Code 스캐폴드",
+            "role": "SWE 벤치 평가 틀",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "cispo-rl",
+          "via": "알고리즘",
+          "contract": "M1 에서 만든 CISPO 를 MoE 대규모 학습 안정성용으로 이어 쓴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "msa2-mflashkv",
+          "via": "롤아웃 처리량",
+          "contract": "M4 의 처리량 이점이 대규모 RL 을 싸게 만든다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Forge 로 도는 에이전트 RL",
+          "question": "아무 에이전트나 학습에 꽂으려면 무엇이 필요한가?",
+          "kind": "flow",
+          "code": "flowchart TD\n  subgraph AG[\"에이전트\"]\n    BB[\"<b>블랙박스 에이전트</b>\"]\n    WB[\"<b>화이트박스 루프</b><br/>• LLM · 환경 · 보상 서버\"]:::list\n  end\n  BB --> GW[\"<b>게이트웨이</b>\"]:::accent\n  WB --> GW\n  GW --> DP[\"<b>데이터 풀</b><br/>• 결과 보상<br/>• 과정 보상\"]:::list\n  DP --> TR[\"<b>학습 엔진</b>\"]\n  TR -->|\"가중치 동기화\"| RO[\"<b>롤아웃 엔진</b>\"]\n  RO --> GW"
+        },
+        {
+          "title": "학습에서 출시까지의 관문",
+          "question": "M4 는 어느 관문에서 멈출 수 있었나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>28 개 전문가 병합</b>\"] --> B{\"위험 능력 평가\"}\n  B -->|\"사이버 능력 높음\"| C[\"<b>공개판에서 능력 깎기</b>\"]:::accent\n  C --> D[\"<b>API · M Plan · Code 출시</b>\"]\n  B -->|\"문제 없음\"| D\n  D --> E{\"내부 · 외부 안전 평가\"}\n  E -->|\"통과\"| F[\"<b>가중치 공개</b>\"]\n  E -->|\"보류\"| G[\"<b>공개 연기</b>\"]:::quiet"
+        },
+        {
+          "title": "한 모델 버전의 일생",
+          "question": "모델은 어떤 상태를 지나 다음 모델의 도구가 되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 사전학습\n  사전학습 --> 전문가RL: 28 분야\n  전문가RL --> 병합\n  병합 --> 사내사용: 초기 버전\n  사내사용 --> 전문가RL: 데이터 · 인프라 개선\n  병합 --> 공개API\n  공개API --> 가중치공개: 안전 평가 통과\n  가중치공개 --> [*]"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "수백 단계 에이전트 궤적에서 어느 단계가 성공을 만들었는지 가리기",
+            "why_hard": "비용 구조의 문제다. 결과 보상은 끝에 한 번만 오고, 단계별 정답을 사람이 매기기엔 궤적이 너무 길고 많다.",
+            "current_best": "과정 보상 모델로 중간 품질을 잰다. 그 대가로 과정 보상 모델의 오류가 그대로 정책에 학습된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "MiniMax M2.5",
+                "url": "https://www.minimax.io/news/minimax-m25",
+                "publisher": "MiniMax",
+                "date": "2026-02-12",
+                "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+              }
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+          "url": "https://www.minimax.io/news/minimax-m2",
+          "publisher": "MiniMax",
+          "date": "2025-10-27",
+          "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+        },
+        {
+          "title": "MiniMax M2.5",
+          "url": "https://www.minimax.io/news/minimax-m25",
+          "publisher": "MiniMax",
+          "date": "2026-02-12",
+          "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+        },
+        {
+          "title": "MiniMax M4",
+          "url": "https://www.minimax.io/blog/m4",
+          "publisher": "MiniMax",
+          "date": "2026-12-04",
+          "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+        },
+        {
+          "title": "M Plan Introduction (MiniMax API Docs)",
+          "url": "https://platform.minimax.io/docs/m-plan/intro",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "M4 블로그가 말한 '이전 버전' 희소 어텐션(MSA 1)이 어느 모델에 언제 들어갔는지 확인하지 못했다. M3 공식 글을 열지 못했다.",
+    "M Plan Scale 등급의 정가와 Hailuo AI · Talkie 앱의 요금은 이번 조사에서 확인하지 못했다.",
+    "M4 의 28 개 전문가 모델을 어떤 방법으로 병합하는지는 블로그에 없다(기술 보고서 PDF 는 읽지 않았다).",
+    "M2 가 풀 어텐션으로 돌아간 뒤 M3 의 어텐션 구조가 무엇이었는지는 공개 자료로 잇지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "MiniMax-01 is Now Open-Source: Scaling Lightning Attention for the AI Agent Era",
+      "url": "https://www.minimax.io/news/minimax-01-series-2",
+      "publisher": "MiniMax",
+      "date": "2025-01-15",
+      "summary": "MiniMax-Text-01 · VL-01 공개 — 라이트닝 어텐션을 대규모로 처음 적용, 전체 4,560 억 · 토큰당 459 억 파라미터, 최대 400 만 토큰 문맥. API 입력 $0.2 · 출력 $1.1(백만 토큰)."
+    },
+    {
+      "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+      "url": "https://arxiv.org/abs/2501.08313",
+      "publisher": "MiniMax (arXiv)",
+      "date": "2025-01-14",
+      "summary": "라이트닝 어텐션 7 층마다 소프트맥스 어텐션 1 층(총 80 층), 전문가 32 개 · top-2 MoE. 전체 크기는 8 비트 양자화로 GPU 8 장 · 640GB 한 대에서 100 만 토큰을 돌릴 수 있는 선으로 정했다."
+    },
+    {
+      "title": "MiniMax-M1, the World's First Open-Source, Large-Scale, Hybrid-Attention Reasoning Model",
+      "url": "https://www.minimax.io/news/minimaxm1",
+      "publisher": "MiniMax",
+      "date": "2025-06-16",
+      "summary": "100 만 토큰 문맥 · 8 만 토큰 추론 출력. 8 만 토큰 추론에 DeepSeek R1 의 약 30% 연산. CISPO 는 DAPO 보다 2 배 빨리 수렴. 강화학습 전체를 H800 512 장 · 3 주 · 임대료 53 만 4,700 달러에 끝냈다."
+    },
+    {
+      "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+      "url": "https://arxiv.org/abs/2506.13585",
+      "publisher": "MiniMax (arXiv)",
+      "date": "2025-06-16",
+      "summary": "CISPO 는 토큰 업데이트 대신 중요도 샘플링 가중치를 자른다. 학습 · 추론 커널의 정밀도 불일치가 보상 상승을 막아 LM 출력 헤드를 FP32 로 올렸다. 3,000 토큰 연속 확률 0.99 초과면 생성을 끊는다."
+    },
+    {
+      "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+      "url": "https://www.minimax.io/news/minimax-m2",
+      "publisher": "MiniMax",
+      "date": "2025-10-27",
+      "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+    },
+    {
+      "title": "Why Did MiniMax M2 End Up as a Full Attention Model?",
+      "url": "https://huggingface.co/blog/MiniMax-AI/why-did-m2-end-up-as-a-full-attention-model",
+      "publisher": "MiniMax (Hugging Face blog)",
+      "date": "2025-10-30",
+      "summary": "M2 가 풀 어텐션으로 돌아간 이유 — 작은 규모 벤치에서는 혼합 어텐션이 같아 보였지만 큰 규모에서 다단 추론이 약했다. 평가 · 정밀도 · 프리픽스 캐시 · 추측 디코딩 인프라가 덜 익었다. SWA 혼합도 시도했다가 접었다."
+    },
+    {
+      "title": "MiniMax M2.5",
+      "url": "https://www.minimax.io/news/minimax-m25",
+      "publisher": "MiniMax",
+      "date": "2026-02-12",
+      "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+    },
+    {
+      "title": "MiniMax M4",
+      "url": "https://www.minimax.io/blog/m4",
+      "publisher": "MiniMax",
+      "date": "2026-12-04",
+      "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+    },
+    {
+      "title": "MiniMax-M4 (GitHub)",
+      "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+      "publisher": "MiniMax",
+      "date": "2026-12-04",
+      "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+    },
+    {
+      "title": "Pricing Overview (MiniMax API Docs)",
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+    },
+    {
+      "title": "M Plan Introduction (MiniMax API Docs)",
+      "url": "https://platform.minimax.io/docs/m-plan/intro",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+    },
+    {
+      "title": "M Plan Monthly Offer (MiniMax API Docs)",
+      "url": "https://platform.minimax.io/docs/m-plan/monthly-offer",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "끝난 출시 할인 안내 — 정가는 Go 월 $22 · Explore $55 · Build $132."
+    },
+    {
+      "title": "MiniMax Code",
+      "url": "https://code.minimax.io/about",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "M4 기반 에이전트 앱 — 데스크톱 · 모바일 · CLI, 플러그인 · 브라우저 · 영상 생성, 로컬 작업을 클라우드로 넘겨 이어 실행, 여러 세션을 감독하는 AI Chief."
+    },
+    {
+      "title": "MiniMax Global Announces Full Year 2025 Financial Results",
+      "url": "https://file.cdn.minimax.io/public/ba6ecddc-7a0f-434a-b340-96576f676b3c.pdf",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "2025 년 매출 7,904 만 달러(전년 3,052 만, +158.9%), 70% 이상 해외. M2 는 OpenRouter 에서 하루 500 억 토큰을 넘긴 첫 중국 모델. M2.5 는 100 TPS 로 한 시간에 1 달러."
+    },
+    {
+      "title": "MiniMax Global Announces 2026 Interim Financial Results",
+      "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+    },
+    {
+      "title": "MiniMax Investor Relations — Company Profile",
+      "url": "https://ir.minimax.io",
+      "publisher": "MiniMax",
+      "date": "",
+      "summary": "자체 범용 파운데이션 모델(M4 · H3 · H3 Image)을 AI 네이티브 제품과 오픈 플랫폼으로 판다. 개인 사용자 3 억 명 이상, 기업 · 개발자 200 만 이상."
+    }
+  ],
+  "ai_build": {
+    "summary": "언어 · 영상 · 음성 모델을 전부 자기가 학습하고, 에이전트 앱(MiniMax Code)도 자기 모델로 돌린다. 남의 모델은 DeepSeek-Flash 를 플랫폼에서 재판매하는 정도다.",
+    "agent": {
+      "type": "범용 에이전트 앱(MiniMax Code · 이전 MiniMax Agent) — 로컬 파일 · 도구 · 브라우저를 쓰고, 여러 세션을 AI Chief 가 감독",
+      "loop": "작업 지시 → M4 추론 → 로컬 · 클라우드 도구 실행(파일 · 브라우저 · 플러그인) → 결과 검증 → 반복. 로컬 작업을 클라우드로 넘겨 이어 돌린다",
+      "harness": "자체(MiniMax Code 데스크톱 · 모바일 · CLI). 같은 모델을 Claude Code · Codex · Cursor 같은 남의 하네스에서도 쓰게 연다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "MiniMax Code",
+          "url": "https://code.minimax.io/about",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "M4 기반 에이전트 앱 — 데스크톱 · 모바일 · CLI, 플러그인 · 브라우저 · 영상 생성, 로컬 작업을 클라우드로 넘겨 이어 실행, 여러 세션을 감독하는 AI Chief."
+        },
+        {
+          "title": "M Plan Introduction (MiniMax API Docs)",
+          "url": "https://platform.minimax.io/docs/m-plan/intro",
+          "publisher": "MiniMax",
+          "date": "",
+          "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "MiniMax M4",
+        "role": "주력 언어 모델(코딩 · 에이전트 · 멀티모달)",
+        "origin": "자체 학습(2.74 조 MoE, MSA2)",
+        "kind": "own",
+        "provider": "MiniMax",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MiniMax M4",
+            "url": "https://www.minimax.io/blog/m4",
+            "publisher": "MiniMax",
+            "date": "2026-12-04",
+            "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+          },
+          {
+            "title": "MiniMax-M4 (GitHub)",
+            "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+            "publisher": "MiniMax",
+            "date": "2026-12-04",
+            "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+          }
+        ]
+      },
+      {
+        "name": "MiniMax M2 · M2.1 · M2.5",
+        "role": "이전 세대 에이전트 · 코딩 모델(오픈 가중치)",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "MiniMax",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+            "url": "https://www.minimax.io/news/minimax-m2",
+            "publisher": "MiniMax",
+            "date": "2025-10-27",
+            "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+          },
+          {
+            "title": "MiniMax M2.5",
+            "url": "https://www.minimax.io/news/minimax-m25",
+            "publisher": "MiniMax",
+            "date": "2026-02-12",
+            "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+          }
+        ]
+      },
+      {
+        "name": "MiniMax-M3.1-Flash",
+        "role": "싼 고속 언어 모델",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "MiniMax",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing Overview (MiniMax API Docs)",
+            "url": "https://platform.minimax.io/docs/guides/pricing",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+          }
+        ]
+      },
+      {
+        "name": "MiniMax-H3 · H3 Image · Speech 2.8",
+        "role": "영상 · 이미지 · 음성 생성",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "MiniMax",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing Overview (MiniMax API Docs)",
+            "url": "https://platform.minimax.io/docs/guides/pricing",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+          },
+          {
+            "title": "MiniMax Investor Relations — Company Profile",
+            "url": "https://ir.minimax.io",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "자체 범용 파운데이션 모델(M4 · H3 · H3 Image)을 AI 네이티브 제품과 오픈 플랫폼으로 판다. 개인 사용자 3 억 명 이상, 기업 · 개발자 200 만 이상."
+          }
+        ]
+      },
+      {
+        "name": "DeepSeek-Flash(V4.1-Flash)",
+        "role": "플랫폼에서 재판매하는 제3자 모델",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "DeepSeek",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Pricing Overview (MiniMax API Docs)",
+            "url": "https://platform.minimax.io/docs/guides/pricing",
+            "publisher": "MiniMax",
+            "date": "",
+            "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "MiniMax-M2 오픈 가중치를 SGLang 으로 띄워 긴 문맥 지연과 KV 메모리를 잰다",
+      "Anthropic 호환 API 로 M4 를 Claude Code 같은 기존 하네스에 꽂아 본다",
+      "사내 반복 업무를 컨테이너 과제로 만들어 자동 채점 평가 묶음을 만든다",
+      "그 평가 묶음을 새 모델 · 새 프롬프트의 배포 관문으로 쓴다"
+    ],
+    "process": {
+      "summary": "구조를 칩에 맞춰 설계하고 → 사전학습 뒤 28 개 분야 전문가를 RL 로 학습해 병합하고 → 위험 능력을 평가해 공개판 능력을 깎고 → API · 구독 · 앱으로 같은 날 내보낸 뒤 → 안전 평가가 끝나면 가중치를 연다. 초기 모델은 사내 업무와 다음 모델 개발에 먼저 쓴다.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "칩을 가리지 않는 구조 설계",
+          "what": "여러 칩 계열의 전력 한계까지 쓰도록 모델 · 시스템을 함께 설계(MSA2 · MFlashKV)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "name": "사내 업무를 RL 환경으로",
+          "what": "연구 · 코딩 · 사무 업무를 수십만 개 환경으로, 사업 · 백엔드 개발자도 환경과 평가를 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M2.5",
+              "url": "https://www.minimax.io/news/minimax-m25",
+              "publisher": "MiniMax",
+              "date": "2026-02-12",
+              "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+            },
+            {
+              "title": "MiniMax M2 & Agent: Ingenious in Simplicity",
+              "url": "https://www.minimax.io/news/minimax-m2",
+              "publisher": "MiniMax",
+              "date": "2025-10-27",
+              "summary": "에이전트 · 코딩용 M2 공개 · 가중치 공개. Claude Sonnet 가격의 8%, 약 2 배 속도(약 100 TPS). 입력 $0.30 · 출력 $1.20. '우리가 먼저 쓸 수 있어야 한다' — 사업 · 백엔드 개발자도 환경과 평가를 함께 만들었다."
+            }
+          ]
+        },
+        {
+          "name": "전문가 RL 과 병합",
+          "what": "28 개 분야 전문가 모델을 CISPO 로 학습(사전학습의 20% 연산), 분야 전문가가 직접 학습을 이끌기도 하고, 하나로 병합",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "name": "자기 개선",
+          "what": "초기 M4 가 RL 데이터 구성 · 인프라 최적화 · 학습 모니터링에 참여(연구개발 연산의 약 15%)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "name": "위험 능력 평가",
+          "what": "암호 해독 · 미공개 취약점 발견 · 샌드박스 탈출 능력을 확인하고 공개판의 사이버 능력을 깎는다",
+          "gate": "위험 능력은 깎은 뒤 출시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "name": "출시",
+          "what": "API · M Plan · MiniMax Code 동시 공개, 남의 코딩 도구에도 키 제공",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            },
+            {
+              "title": "M Plan Introduction (MiniMax API Docs)",
+              "url": "https://platform.minimax.io/docs/m-plan/intro",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "가중치 공개",
+          "what": "내부 · 제3자 안전 평가가 끝나면 오픈 가중치를 연다(M4 는 몇 주 안 예정)",
+          "gate": "안전 평가 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            },
+            {
+              "title": "MiniMax-M4 (GitHub)",
+              "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "M4 기술 보고서와 공개 상태 — 가중치는 곧 공개. 하드웨어를 고려한 설계로 여러 가속기에서 전력 한계까지 쓰고, MSA2 · MFlashKV 로 HBM 용량 제약을 푼다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 환경 · 평가 · 분야 전문 지식을 대고, 모델은 사내 업무의 30% 와 새 커밋 코드의 80%(M2.5 기준), 다음 모델의 데이터 · 인프라 작업을 맡는다.",
+      "cadence": "M2 → M2.1 → M2.5 를 3 개월 반에. M4 는 사전 · 중간 학습을 끝낸 뒤 50 일 만에 출시"
+    },
+    "money": {
+      "unit": "API 토큰 · 영상 초 · 음성 글자, 개인 구독(M Plan), 앱 유료 사용",
+      "price": [
+        {
+          "text": "M4 백만 토큰당 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, Highspeed 는 두 배",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing Overview (MiniMax API Docs)",
+              "url": "https://platform.minimax.io/docs/guides/pricing",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+            },
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        },
+        {
+          "text": "M Plan Go 월 $22 · Explore $55 · Build $132(사용량 Go 대비 1 · 3 · 7.5 배)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "M Plan Monthly Offer (MiniMax API Docs)",
+              "url": "https://platform.minimax.io/docs/m-plan/monthly-offer",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "끝난 출시 할인 안내 — 정가는 Go 월 $22 · Explore $55 · Build $132."
+            },
+            {
+              "title": "M Plan Introduction (MiniMax API Docs)",
+              "url": "https://platform.minimax.io/docs/m-plan/intro",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "개인 구독 M Plan — Go · Explore · Build · Scale, 사용량은 Go 대비 1 · 3 · 7.5 · 11.5 배. M4 · H3 영상 · 이미지 · 음성 포함. MiniMax Code 나 Claude Code · Codex · Cursor 등에 키를 꽂아 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "영상 H3 초당 $0.025~$0.13, 음성 백만 글자 $60~$100",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pricing Overview (MiniMax API Docs)",
+              "url": "https://platform.minimax.io/docs/guides/pricing",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "M4 입력 $0.80 · 출력 $3.10 · 캐시 읽기 $0.05, M4-Highspeed 2 배 값, M3.1-Flash $0.15 · $0.60, DeepSeek-Flash 재판매. H3 영상 초당 $0.025~$0.13, speech-2.8-hd 백만 글자 $100 · turbo $60, 음성 패키지 월 $5~$999."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "2026 상반기 매출원가 9,576 만 달러(매출 1 억 1,657 만)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax Global Announces 2026 Interim Financial Results",
+              "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+            }
+          ]
+        },
+        {
+          "text": "연구개발비 2 억 9,687 만 달러, 주로 학습용 클라우드 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax Global Announces 2026 Interim Financial Results",
+              "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+            }
+          ]
+        },
+        {
+          "text": "강화학습 · 평가가 연구개발 연산의 30~40%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "MiniMax M4",
+              "url": "https://www.minimax.io/blog/m4",
+              "publisher": "MiniMax",
+              "date": "2026-12-04",
+              "summary": "전체 2.74 조 · 토큰당 660 억 파라미터, 100 만 토큰 문맥. MSA2 로 토큰당 KV 캐시 4 분의 1, MFlashKV 로 KV 를 SSD 로 내림. RL 에 사전학습의 20% 연산, 28 개 분야 전문가 모델을 하나로 병합. 사이버 능력 일부를 깎아 공개, 안전 평가 뒤 가중치 공개 예정. 입력 $0.80 · 출력 $3.10 · 캐시 $0.05."
+            }
+          ]
+        }
+      ],
+      "margin": "모델이 전부 자기 것이라 토큰값에서 남에게 줄 몫이 없지만, 값을 낮게 매겨 매출총이익률은 아직 낮다. 구조로 KV 메모리를 줄여 칩당 처리량을 올리는 것이 이익률을 올리는 거의 유일한 손잡이다.",
+      "calc": [
+        {
+          "text": "2026 상반기 매출총이익률 ≈ 17.9%(2,081 만 ÷ 1 억 1,657 만)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MiniMax Global Announces 2026 Interim Financial Results",
+              "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+            }
+          ]
+        },
+        {
+          "text": "M2.5 를 100 TPS 로 한 시간 돌리면 36 만 출력 토큰(100 × 3,600) — 이것이 $1 이면 백만 출력 토큰당 약 $2.8 로, Lightning 출력 단가 $2.4 보다 조금 높아 입력 비용까지 넣은 계산으로 보인다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MiniMax M2.5",
+              "url": "https://www.minimax.io/news/minimax-m25",
+              "publisher": "MiniMax",
+              "date": "2026-02-12",
+              "summary": "수십만 개 실제 환경에서 강화학습. 사내 업무 대부분을 RL 환경으로 만들었다. 에이전트와 학습 엔진을 떼어 내는 Forge 프레임워크(약 40 배 학습 가속), CISPO 유지, 과정 보상. 사내 업무의 30% 를 M2.5 가 처리, 새 커밋 코드의 80%."
+            }
+          ]
+        },
+        {
+          "text": "연구개발비 ÷ 매출 ≈ 2.5 배(2 억 9,687 만 ÷ 1 억 1,657 만, 2026 상반기)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "MiniMax Global Announces 2026 Interim Financial Results",
+              "url": "https://file.cdn.minimax.io/public/586c7995-cab1-41b5-9178-c06685b32c88.pdf",
+              "publisher": "MiniMax",
+              "date": "",
+              "summary": "2026 상반기 매출 1 억 1,657 만 달러(+283.1%) — 오픈 플랫폼 · 기업 서비스 7,390 만(63.4%, Token Plan 확산), AI 네이티브 제품 4,260 만. 매출원가 9,576 만, 연구개발비 2 억 9,687 만(주로 학습용 클라우드)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "오픈 가중치 모델을 직접 띄우면 토큰값 대신 GPU 시간값을 낸다 — 캐시 적중률을 올려야 남는다",
+        "코딩 에이전트 사용자는 사용량이 커서 정액제보다 '등급별 사용량 배수 + 주간 한도'가 안전하다",
+        "남의 하네스(Claude Code 등)에 키를 꽂게 하면 화면을 안 만들어도 사용량을 받는다"
+      ]
+    }
+  }
+}

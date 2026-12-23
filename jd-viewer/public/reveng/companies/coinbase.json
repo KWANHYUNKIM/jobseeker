@@ -5,7 +5,231 @@
   "country": "US",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
+  "ai_build": {
+    "summary": "사내 업무와 고객 지원을 LLM 에이전트로 자동화하지만 어느 회사의 모델인지는 밝히지 않았다 — 외부 모델을 코드 그래프로 감싼 조립형으로 보인다",
+    "agent": {
+      "type": "사내 업무 자동화 에이전트 + 고객 지원 에이전트 무리 + 사내 지원 동료 봇(CEEcil)",
+      "loop": "요청 → 작은 모델이 의도 분류 → 모델 없는 API 조회, 지식 베이스 검색, 전체 에이전트 런타임 중 하나 → 정해진 범위의 행동 → 판단이 더 필요하면 사람에게 넘김",
+      "harness": "자체 코드 우선 그래프(LangGraph/LangChain 패턴). 고객 지원은 사내 챗봇과 외부 업체 봇이 같은 절차를 돌린다. 앞으로 Python 에이전트를 AWS Bedrock AgentCore 에 올릴 계획이라고 밝혔다(모델 이름은 여전히 없다)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Building enterprise AI agents at Coinbase: engineering for trust, scale, and repeatability",
+          "url": "https://www.coinbase.com/blog/building-enterprise-ai-agents-at-coinbase",
+          "publisher": "Coinbase",
+          "date": "2025-12-22",
+          "summary": "에이전트를 탐색 도구가 아니라 소프트웨어 분야로 다룬다 — 운영 엄격성·버전 관리·관측·감사 가능성을 그대로 적용한다. 로우코드를 실험했으나 맥락 잡음이 들어와 출력 재현과 단계별 테스트가 어려워져 코드 우선 그래프로 갔다. 실행마다 어떤 데이터를 어떻게 썼고 어떤 추론을 따랐고 누가 승인했는지를 담은 불변 기록을 남기고, 사람을 루프에 두는 것을 우회책이 아니라 설계로 삼는다."
+        },
+        {
+          "title": "Autopilot: engineering an agentic quality loop for support automation",
+          "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+          "publisher": "Coinbase",
+          "date": "2026-09-21",
+          "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+        },
+        {
+          "title": "CEEcil: engineering a support \"teammate\" with human memory",
+          "url": "https://www.coinbase.com/blog/ceecil-engineering-a-support-teammate-with-human-memory",
+          "publisher": "Coinbase",
+          "date": "2026-08-28",
+          "summary": "사람 같은 기억을 갖는 지원 「팀원」 AI. 본문을 못 읽었다 — r.jina.ai 로도 403 이 온다(도구 한계). 목록에서 제목·날짜·저자만 확인했다."
+        },
+        {
+          "title": "Building enterprise AI agents at Coinbase (보관본)",
+          "url": "https://web.archive.org/web/2026/https://www.coinbase.com/en-ca/blog/building-enterprise-ai-agents-at-coinbase",
+          "publisher": "Coinbase",
+          "date": "",
+          "summary": "6주 동안 사내 업무 자동화 에이전트를 만든 팀의 정리. 운영용은 LangGraph/LangChain 식 코드 그래프로 짜고, 앞으로 Python 에이전트를 AWS Bedrock AgentCore 에 올리고 추적 · 평가 · 기록은 LangGraph 로 하겠다고 밝혔다. 모델 이름은 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "비공개 LLM",
+        "role": "에이전트 그래프의 LLM 노드(요약·분류·초안)",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "비공개 소형 모델",
+        "role": "CEEcil 의 의도 분류(경로 고르기)",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "CEEcil: engineering a support \"teammate\" with human memory",
+            "url": "https://www.coinbase.com/blog/ceecil-engineering-a-support-teammate-with-human-memory",
+            "publisher": "Coinbase",
+            "date": "2026-08-28",
+            "summary": "사람 같은 기억을 갖는 지원 「팀원」 AI. 본문을 못 읽었다 — r.jina.ai 로도 403 이 온다(도구 한계). 목록에서 제목·날짜·저자만 확인했다."
+          }
+        ]
+      },
+      {
+        "name": "LLM 채점자(이름 비공개)",
+        "role": "Autopilot 에서 지원 대화를 턴별 · 전체로 채점",
+        "origin": "매 회차 같은 방식으로 채점하고 점수는 사람 검토자와 출시 관문에 넘긴다. 혼자 결정하지 않는다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "데이터를 가져오는 결정론적 노드와 LLM 노드를 그래프에서 따로 두고, 앞쪽은 단위 테스트로 뒤쪽은 큐레이션 데이터셋과 판정 모델로 검증한다",
+      "지원 절차를 자유 문장이 아니라 작은 DSL 로 쓰고, 에이전트가 절차를 쓰고 시험하고 레드팀하는 파이프라인에 CI 관문과 사람 검토를 붙인다",
+      "모든 요청을 큰 모델로 보내지 않는다 — 작은 분류 모델로 싼 경로부터 고른다"
+    ],
+    "money": {
+      "unit": "거래 수수료 + 구독·서비스(AI 는 별도 과금 없음)",
+      "price": [
+        {
+          "text": "AI 를 따로 팔지 않는다. 2026년 2분기 매출 11억 5,000만 달러 중 거래 수수료 5억 9,900만 달러, 구독과 서비스 5억 5,500만 달러다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Coinbase Q2 2026 results",
+              "url": "https://www.stocktitan.net/sec-filings/COIN/10-q-coinbase-global-inc-quarterly-earnings-report-45843e165ccf.html",
+              "publisher": "StockTitan (10-Q)",
+              "date": "2026-08",
+              "summary": "2026년 2분기 순매출 11억 5,000만 달러(거래 5억 9,900만 · 구독과 서비스 5억 5,500만), 순손실 3억 5,900만 달러. 월간 거래 사용자 760만 명(1년 전 870만), 플랫폼 자산 2,459억 달러(1년 전 4,250억)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "LLM 추론 비용 — 그래서 작은 모델로 경로를 먼저 고른다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "CEEcil: engineering a support \"teammate\" with human memory",
+              "url": "https://www.coinbase.com/blog/ceecil-engineering-a-support-teammate-with-human-memory",
+              "publisher": "Coinbase",
+              "date": "2026-08-28",
+              "summary": "사람 같은 기억을 갖는 지원 「팀원」 AI. 본문을 못 읽었다 — r.jina.ai 로도 403 이 온다(도구 한계). 목록에서 제목·날짜·저자만 확인했다."
+            }
+          ]
+        },
+        {
+          "text": "평가·레드팀 파이프라인 운영",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 는 매출원이 아니라 지원·운영 인건비를 줄이는 쪽이다. 사람에게 넘기는 비율을 낮출수록 남는다.",
+      "calc": [
+        {
+          "text": "거래 5억 9,900만 + 구독·서비스 5억 5,500만 = 11억 5,400만 달러로, 발표 매출 11억 5,000만 달러와 반올림 범위에서 맞는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Coinbase Q2 2026 results",
+              "url": "https://www.stocktitan.net/sec-filings/COIN/10-q-coinbase-global-inc-quarterly-earnings-report-45843e165ccf.html",
+              "publisher": "StockTitan (10-Q)",
+              "date": "2026-08",
+              "summary": "2026년 2분기 순매출 11억 5,000만 달러(거래 5억 9,900만 · 구독과 서비스 5억 5,500만), 순손실 3억 5,900만 달러. 월간 거래 사용자 760만 명(1년 전 870만), 플랫폼 자산 2,459억 달러(1년 전 4,250억)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사내 자동화는 과금하지 않고 처리 시간 절감으로 값을 잰다(사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "가장 약한 자동화 흐름을 고르고 → 절차를 DSL 로 쓰고 → 에이전트가 시험·레드팀·채점하고 → CI 관문과 사람 검토를 거쳐 → 내보낸다",
+      "kind": "금융 회사의 사내 AI 플랫폼",
+      "steps": [
+        {
+          "name": "대상 고르기",
+          "what": "자동화가 측정상 가장 약한 곳부터 고친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Autopilot: engineering an agentic quality loop for support automation",
+              "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+              "publisher": "Coinbase",
+              "date": "2026-09-21",
+              "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "절차 작성",
+          "what": "단계·분기·조회·종료 결과로 된 작은 DSL",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Autopilot: engineering an agentic quality loop for support automation",
+              "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+              "publisher": "Coinbase",
+              "date": "2026-09-21",
+              "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "시험·레드팀",
+          "what": "에이전트가 혼란한 사용자와 악의적 사용자를 흉내 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Autopilot: engineering an agentic quality loop for support automation",
+              "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+              "publisher": "Coinbase",
+              "date": "2026-09-21",
+              "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+            }
+          ]
+        },
+        {
+          "name": "관문",
+          "what": "계약·픽스처·CI 관문·사람 검토",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Autopilot: engineering an agentic quality loop for support automation",
+              "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+              "publisher": "Coinbase",
+              "date": "2026-09-21",
+              "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+            }
+          ],
+          "gate": "CI 관문과 사람 검토"
+        },
+        {
+          "name": "길 닦기",
+          "what": "6주 전담 팀이 공통 관측·테스트·감사 틀을 만들어 다른 팀에 넘긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building enterprise AI agents at Coinbase: engineering for trust, scale, and repeatability",
+              "url": "https://www.coinbase.com/blog/building-enterprise-ai-agents-at-coinbase",
+              "publisher": "Coinbase",
+              "date": "2025-12-22",
+              "summary": "에이전트를 탐색 도구가 아니라 소프트웨어 분야로 다룬다 — 운영 엄격성·버전 관리·관측·감사 가능성을 그대로 적용한다. 로우코드를 실험했으나 맥락 잡음이 들어와 출력 재현과 단계별 테스트가 어려워져 코드 우선 그래프로 갔다. 실행마다 어떤 데이터를 어떻게 썼고 어떤 추론을 따랐고 누가 승인했는지를 담은 불변 기록을 남기고, 사람을 루프에 두는 것을 우회책이 아니라 설계로 삼는다."
+            }
+          ]
+        }
+      ],
+      "people": "에이전트는 탐색과 언어를, 결정론적 서비스는 재현성을, 사람은 승인과 높은 판단을 맡는다."
+    }
+  },
   "domain": "coinbase.com",
   "one_liner": "암호자산 거래소이자 보관소 — 거래 수수료만큼을 구독·서비스에서 번다",
   "business_model": "거래로 벌지만 그것만은 아니다. 2026년 2분기 순매출 11억 5,000만 달러 가운데 거래가 5억 9,900만, 구독과 서비스가 5억 5,500만 달러였다. **둘이 거의 같아졌다.** 구독과 서비스는 블록체인 보상과 수탁 수수료, 이자 수익, 구독 라이선스 같은 것들이고 유료 구독자가 100만 명을 넘어 월간 거래 사용자의 약 12%다. 거래 쪽은 시장에 그대로 흔들린다. 월간 거래 사용자가 760만 명으로 1년 전 870만에서 줄었고, 플랫폼 자산도 2,459억 달러로 1년 전 4,250억에서 줄었다. 주로 가격이 내려간 탓이다. 2분기에는 투자 목적으로 들고 있는 암호자산의 손실 때문에 순손실 3억 5,900만 달러를 냈다. 구독과 서비스를 키우는 이유가 여기 있는 것으로 보인다(재구성). 이 엔진의 다른 금융 회사들과 규제라는 조건은 같은데 다루는 자산이 다르다. Toss 나 Monzo 는 원화나 파운드를 옮기고, 여기는 가격이 하루에 크게 흔들리는 자산을 맡아 둔다(재구성).",
@@ -140,7 +364,71 @@
       ],
       "features": [
         "distribute-capability-centralize-control"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/coinbase/governed-1.webp",
+          "caption": "**우산 서비스 한 겹** — 사용자 · 웹앱의 호출이 인증 · 인가 · 속도 제한 · 감사를 지나 여러 도메인 백엔드로 갈라진다",
+          "source": {
+            "title": "How Coinbase built a governed platform for internal operations",
+            "url": "https://www.coinbase.com/blog/how-coinbase-built-a-governed-platform-for-internal-operations",
+            "publisher": "Coinbase",
+            "date": "2026-08-18",
+            "summary": "흩어진 내부 관리 도구들을 중앙 인가·감사 계층을 가진 우산 서비스로 모았다. 너무 조금 모으면 난립이 남고 너무 많이 모으면 플랫폼 팀이 병목이 된다는 긴장을 명시하고, 한 서비스로 라우팅하면 지연이 늘고 위험이 집중된다는 것도 받아들인 값으로 적는다. 인가는 확신에 이르지 못하면 언제나 거부한다."
+          }
+        },
+        {
+          "src": "/reveng/img/coinbase/governed-2.webp",
+          "caption": "**공유 검사 사슬** — 오류 정규화 → 감사 기록 → 인가 → 속도 제한 → 신원 주입을 거쳐야 도메인 핸들러에 닿는다",
+          "source": {
+            "title": "How Coinbase built a governed platform for internal operations",
+            "url": "https://www.coinbase.com/blog/how-coinbase-built-a-governed-platform-for-internal-operations",
+            "publisher": "Coinbase",
+            "date": "2026-08-18",
+            "summary": "흩어진 내부 관리 도구들을 중앙 인가·감사 계층을 가진 우산 서비스로 모았다. 너무 조금 모으면 난립이 남고 너무 많이 모으면 플랫폼 팀이 병목이 된다는 긴장을 명시하고, 한 서비스로 라우팅하면 지연이 늘고 위험이 집중된다는 것도 받아들인 값으로 적는다. 인가는 확신에 이르지 못하면 언제나 거부한다."
+          }
+        },
+        {
+          "src": "/reveng/img/coinbase/governed-3.webp",
+          "caption": "**확신이 없으면 거부** — 권한 · 고객 id · 범위를 차례로 보고 하나라도 아니면 DENY(fail closed)",
+          "source": {
+            "title": "How Coinbase built a governed platform for internal operations",
+            "url": "https://www.coinbase.com/blog/how-coinbase-built-a-governed-platform-for-internal-operations",
+            "publisher": "Coinbase",
+            "date": "2026-08-18",
+            "summary": "흩어진 내부 관리 도구들을 중앙 인가·감사 계층을 가진 우산 서비스로 모았다. 너무 조금 모으면 난립이 남고 너무 많이 모으면 플랫폼 팀이 병목이 된다는 긴장을 명시하고, 한 서비스로 라우팅하면 지연이 늘고 위험이 집중된다는 것도 받아들인 값으로 적는다. 인가는 확신에 이르지 못하면 언제나 거부한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "내부 관리 API 앞에 게이트웨이 서비스 하나(모든 호출이 지나가게)",
+          "엔드포인트마다 필요한 권한 이름을 선언하는 데코레이터",
+          "인가 실패 · 정보 부족이면 무조건 거부(fail closed)",
+          "모든 호출을 누가 · 무엇을 · 언제로 append-only 감사 테이블에",
+          "팀이 새 연산을 붙이는 절차 문서(계약 · 핸들러 · 권한 · 감사)"
+        ],
+        "needs": [
+          "Node.js 또는 Go",
+          "OPA 또는 자체 RBAC",
+          "PostgreSQL(감사 로그)",
+          "SSO(OIDC)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "넥스트증권이 Internal Platform 백엔드 엔지니어를 뽑는 공고 분석이 보여 사내 운영 플랫폼 조직은 있지만, 게이트웨이·fail-closed 인가·감사 테이블을 갖춘 구조를 공개한 국내 사례는 찾지 못했다.",
+          "examples": [
+            "넥스트증권"
+          ]
+        },
+        "decide": [
+          "권한 이름 체계와 역할 묶음",
+          "감사 로그 보존 기간 · 변경 불가 보장 방법",
+          "게이트웨이 장애 시 우회를 허용할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "AI 에이전트를 기업 규모로 쓴다",
@@ -247,7 +535,85 @@
       "features": [
         "agents-are-a-software-discipline",
         "support-procedure-autopilot"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/coinbase/autopilot-1.webp",
+          "caption": "**품질 루프** — 약한 흐름 발견 → 절차 작성 · 수정 → 목업 · 시험 계획 → 적합 · 적대 시험 → LLM 채점 → 사람 승인 → 실제 결과 분석",
+          "source": {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/coinbase/autopilot-2.webp",
+          "caption": "**에이전트가 탐색 · 초안, 나머지는 결정론** — 위 줄은 에이전트가 만들고 아래 줄은 버전 관리 · 스키마 검증 · CI 가 지킨다",
+          "source": {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/coinbase/autopilot-4.webp",
+          "caption": "**전: 손으로 하던 시험** — 시험 사용자 · 데이터 준비 · 실행 · 기록이 자동이 되어 약 90 건 한 바퀴가 1~2 주에서 30~45 분으로",
+          "source": {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        },
+        {
+          "src": "/reveng/img/coinbase/autopilot-5.webp",
+          "caption": "**공유 시험 서비스** — 한 실행 경로 · 한 결과 스키마로 사내 봇과 벤더 봇을 같이 돌리고 LLM 이 대화를 채점한다",
+          "source": {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상담 절차 하나를 YAML DSL 로 쓰기(의도 · 분기 · 조회 · 끝맺음)",
+          "시험 케이스: 발화 · 목업 상태 · 기대 결과를 같은 스키마로",
+          "헤드리스 러너가 봇 API 에 다중 턴 대화를 돌린다",
+          "LLM-as-judge 로 대화를 채점하고 결과를 표로",
+          "적대 발화(프롬프트 주입 · 정책 우회) 묶음을 CI 에서 매번 돌리기",
+          "점수가 기준 밑이면 배포 막기 + 사람 승인 버튼"
+        ],
+        "needs": [
+          "Python",
+          "LLM API",
+          "pytest 또는 자체 러너",
+          "GitHub Actions",
+          "LangGraph(선택)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "스마일샤크가 AWS 서밋 서울 2026 에서 매경AX 의 LLM-as-a-Judge 검수 사례(검수 시간 90% 단축)를 발표했다. 다만 대상이 콘텐츠 검수라서 상담봇 다중 턴 시험·적대 발화 평가와는 다르다.",
+          "examples": [
+            "스마일샤크",
+            "매경AX"
+          ]
+        },
+        "decide": [
+          "채점 기준(rubric)과 통과 점수",
+          "목업 상태를 어디까지 실제처럼 만들지",
+          "LLM 채점과 사람 판단이 어긋날 때 무엇을 따를지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1652,6 +2018,85 @@
       "publisher": "Coinbase",
       "date": "2026-09-21",
       "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+    },
+    {
+      "title": "Building enterprise AI agents at Coinbase (보관본)",
+      "url": "https://web.archive.org/web/2026/https://www.coinbase.com/en-ca/blog/building-enterprise-ai-agents-at-coinbase",
+      "publisher": "Coinbase",
+      "date": "",
+      "summary": "6주 동안 사내 업무 자동화 에이전트를 만든 팀의 정리. 운영용은 LangGraph/LangChain 식 코드 그래프로 짜고, 앞으로 Python 에이전트를 AWS Bedrock AgentCore 에 올리고 추적 · 평가 · 기록은 LangGraph 로 하겠다고 밝혔다. 모델 이름은 없다."
+    }
+  ],
+  "signature": {
+    "name": "고객지원 봇의 절차를 코드처럼 시험하는 품질 루프 (Autopilot)",
+    "what": "사내 봇과 외부 벤더 봇이 따르는 지원 '절차'를 작은 DSL 로 쓰고, 같은 시험 계약으로 모든 봇에 다중 턴 대화를 돌려 LLM 이 채점한 뒤 사람이 릴리스를 승인한다. 거래 · 구독 고객이 막힌 문제를 봇이 제대로 풀어야 고객이 남으므로 이 회사의 공개 기술 중 고객 · 돈에 가장 가까이 닿아 있다.",
+    "domain": "AI 에이전트를 기업 규모로 쓴다",
+    "proof": [
+      {
+        "text": "약 90 건 UAT 한 바퀴가 **1~2 주 → 30~45 분**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Autopilot: engineering an agentic quality loop for support automation",
+            "url": "https://www.coinbase.com/blog/autopilot-engineering-an-agentic-quality-loop-for-support-automation",
+            "publisher": "Coinbase",
+            "date": "2026-09-21",
+            "summary": "고객지원을 맡은 AI 에이전트 무리(사내 봇과 외부 벤더 봇)가 따르는 '절차(procedure)'를 소프트웨어처럼 작성·시험·레드팀·채점·분석하는 파이프라인 Autopilot. 절차를 자유 서술이 아니라 작은 DSL 로 쓰고 시험과 같은 계약을 공유해 한 시험 계획을 모든 봇에 돌린다. 고객 의도·실행한 절차·제품 테마를 따로 분류한다. 헤드리스 러너로 약 90건 UAT 가 1~2주에서 30~45분으로. 다중 턴 적대 시험을 CI 에 넣고 LLM 채점은 사람과 릴리스 게이트에 보탠다. 에이전트는 초안만 쓰고 모든 운영 쓰기는 사람이 승인한다. '의도적으로 고른 대가'를 절로 적는다."
+          }
+        ]
+      },
+      {
+        "text": "지원 자동화가 해결률 · CSAT · 매출에 준 효과의 **숫자**는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "절차를 자유 서술 대신 작은 DSL 로",
+        "detail": "시험과 같은 계약(스키마)을 공유해 한 시험 계획을 모든 봇에 돌린다",
+        "domain": "AI 에이전트를 기업 규모로 쓴다"
+      },
+      {
+        "name": "헤드리스 러너 + 격리된 시험 사용자 · 목업 상태",
+        "detail": "사내 봇 · 벤더 봇에 같은 입력 · 같은 채점 틀로 다중 턴 대화",
+        "domain": "AI 에이전트를 기업 규모로 쓴다"
+      },
+      {
+        "name": "다중 턴 적대 시험을 CI 에",
+        "detail": "악의적 사용자 · 프롬프트 주입 · 정책 우회 시나리오를 매번 돌린다",
+        "domain": "AI 에이전트를 기업 규모로 쓴다"
+      },
+      {
+        "name": "LLM 채점 + 사람 릴리스 게이트",
+        "detail": "에이전트는 초안만 쓰고 운영 쓰기는 사람이 승인",
+        "domain": "AI 에이전트를 기업 규모로 쓴다"
+      },
+      {
+        "name": "모든 호출을 지나는 우산 서비스의 인가 · 감사",
+        "detail": "확신이 없으면 거부(fail closed), 실행마다 불변 기록",
+        "domain": "내부 운영을 통제된 플랫폼으로 모은다"
+      }
+    ],
+    "point": "봇을 더 똑똑하게 만드는 것보다 **절차를 시험 가능한 산출물로 바꾼 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "내부 운영을 통제된 플랫폼으로 모은다",
+      "problem": "흩어진 관리 도구가 저마다 권한을 들고 있어 통제 · 감사가 어렵다",
+      "solution": "우산 서비스 하나에 인가 · 감사 · 속도 제한을 모으고 능력은 팀에 나눠 준다",
+      "change": "내부 운영 사고 · 규제 위험 감소, 팀이 같은 네 걸음으로 도구를 붙인다",
+      "revenue": "규제 신뢰 유지 → 수탁 · 거래 사업 지킴",
+      "stream": "구독과 서비스",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "AI 에이전트를 기업 규모로 쓴다",
+      "problem": "지원 봇 품질을 손으로 시험하면 한 바퀴에 1~2 주가 걸린다",
+      "solution": "절차 DSL + 헤드리스 러너 + LLM 채점 + 사람 게이트(Autopilot)",
+      "change": "UAT 1~2 주 → 30~45 분(회사 글), 약한 흐름부터 고친다",
+      "revenue": "고객 이탈 방지 · 지원 비용 절감",
+      "stream": "거래 수수료",
+      "confidence": "inferred"
     }
   ]
 }

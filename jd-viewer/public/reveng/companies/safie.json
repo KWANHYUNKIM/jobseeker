@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "safie.co.jp",
   "one_liner": "클라우드 카메라 점유율 1위 Safie — 기동 직후의 썸네일 서버만 카메라 서버에 연결을 못 열던 2년 묵은 장애를 Linux ARP 캐시까지 파 내려가 풀었고, 점포용 녹화기 Trail Station AI 는 8대를 기대했다 4대에 그친 엣지 AI 처리의 병목을 데이터 전달에서 찾았다",
   "business_model": "카메라 영상을 클라우드로 올려 어디서든 보고 분석하게 하는 **영상 플랫폼**을 판다 — Safie 대응 카메라(시판 카메라에 펌웨어를 넣어도 된다)·클라우드 플랫폼·Safie Viewer. 핵심 지표는 **과금 카메라 대수**라, 카메라마다 드는 구독형 요금이 중심으로 보인다(이 사이트의 해석 — 요금표는 확인하지 않았다). Safie 또는 **판매 파트너** 경유로 산 경우에만 쓸 수 있어 카메라·녹화기 같은 기기 판매도 함께 한다. 건설 현장·소매·서비스업에서 시작해 도로(NEXCO) 같은 사회 인프라로 넓히는 중.",
@@ -103,7 +103,51 @@
       ],
       "features": [
         "stale-arp-syn-ack"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/safie/arp-1.jpg",
+          "caption": "**구성** — 사용자 → ALB → 썸네일 서버(Fargate) 가 같은 서브넷의 카메라 서버(EC2) 로 그때그때 TCP 를 연다",
+          "source": {
+            "title": "2年越しの障害「消えたSYN-ACK」をAIとの2日間の調査で解決した話",
+            "url": "https://zenn.dev/safie_inc/articles/97cdd15308a818",
+            "publisher": "Safie Engineers' Blog (Zenn)",
+            "date": "2026-09-09",
+            "summary": "카메라 영상을 늘 받는 **카메라 서버**(EC2, 다수)와 요청 때 지정 카메라가 붙은 카메라 서버 한 대로 TCP 를 여는 **썸네일 서버**(Fargate)가 같은 서브넷. 약 2년 동안 **기동 직후의 썸네일 서버 태스크에서만** SYN → SYN-ACK 가 타임아웃하는 장애가 간헐적으로 — 기각된 가설들 → 실기에서 판명 → 검증 환경 재현 → 원인은 Linux 커널 **ARP 캐시**(11.2초) → 대책 → Amazon Linux 에선 10년 넘게 전부터 대책돼 있었다 → 전개 결과. AI 가 실데이터에 접근할 수 있는 환경이 조사를 가속했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "같은 서브넷에 EC2 한 대와 Fargate 태스크를 두고 TCP 연결을 반복",
+          "태스크를 자주 다시 띄워 IP 재사용 상황을 만든다",
+          "EC2 에서 ip neigh 로 ARP 캐시를 기록하고 tcpdump 로 SYN-ACK 행방을 본다",
+          "gc_stale_time · base_reachable_time 등 sysctl 값을 바꾸며 복구 시간 측정",
+          "클라이언트 재시도(짧은 타임아웃)를 붙인다"
+        ],
+        "needs": [
+          "AWS ECS Fargate · EC2",
+          "Linux sysctl",
+          "tcpdump",
+          "Terraform"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "KT '기가아이즈', 엔클라우드 AI 클라우드 영상관제, ipTIME 클라우드 홈캠이 국내에서 카메라 영상을 클라우드로 받는 같은 서비스를 한다. ARP 캐시 같은 연결 계층 문제를 공개한 사례는 찾지 못했다.",
+          "examples": [
+            "KT 기가아이즈",
+            "엔클라우드",
+            "ipTIME"
+          ]
+        },
+        "decide": [
+          "sysctl 값 — 짧게 하면 ARP 요청이 늘어난다",
+          "75초 안 IP 재사용이라는 남은 경우를 재시도로만 덮을지",
+          "AI 에게 어느 데이터까지 읽게 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다",
@@ -127,7 +171,74 @@
       ],
       "features": [
         "trail-station-ai-data-path"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/safie/ts-2.webp",
+          "caption": "**전: 복사가 많은 길** — 디코드 → NV12 변환 → memcpy → 소켓 → AI 앱의 색 공간 변환",
+          "source": {
+            "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+            "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+            "publisher": "Safie Engineers' Blog (Zenn)",
+            "date": "2026-08-27",
+            "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+          }
+        },
+        {
+          "src": "/reveng/img/safie/ts-3.webp",
+          "caption": "**후: 공유 메모리** — 디코드한 YUV420P 를 그대로 공유 메모리에 두고 AI 앱이 바로 읽는다",
+          "source": {
+            "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+            "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+            "publisher": "Safie Engineers' Blog (Zenn)",
+            "date": "2026-08-27",
+            "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+          }
+        },
+        {
+          "src": "/reveng/img/safie/ts-yuv-format.png",
+          "caption": "**NV12 와 YUV420P** — 같은 정보를 U · V 를 섞어 두느냐 따로 두느냐의 차이. 맞추면 변환이 필요 없다",
+          "source": {
+            "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+            "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+            "publisher": "Safie Engineers' Blog (Zenn)",
+            "date": "2026-08-27",
+            "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "RTSP 카메라 여러 대를 FFmpeg/GStreamer 로 디코드",
+          "디코드 프레임을 공유 메모리 링 버퍼에 두기",
+          "추론 프로세스가 같은 YUV 포맷으로 바로 읽어 사람 검출 모델 실행",
+          "카메라 수를 늘리며 프레임 처리율을 재 한 대가 감당할 수를 구한다",
+          "출입 · 통과 인원 카운트를 로컬 DB 에 저장"
+        ],
+        "needs": [
+          "C++ 또는 Python",
+          "GStreamer · FFmpeg",
+          "POSIX 공유 메모리",
+          "엣지 가속기 (Jetson · Hailo 등)",
+          "YOLO 계열 모델"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "아이디스가 AI 영상보안 녹화기를 내고, 노타가 AI 영상관제 'NVA'를, 딥엑스가 교통 CCTV 용 NPU 를 공개했다. 녹화기·엣지에서 여러 카메라를 동시에 추론하는 같은 방향이다.",
+          "examples": [
+            "아이디스",
+            "노타",
+            "딥엑스"
+          ]
+        },
+        "decide": [
+          "가속기 칩 — 글에 이름이 없다",
+          "카메라당 몇 fps 로 추론할지",
+          "공유 메모리 링 버퍼 크기와 느린 소비자 처리"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -710,6 +821,342 @@
       "publisher": "Safie Engineers' Blog (Zenn)",
       "date": "2026-08-27",
       "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+    },
+    {
+      "title": "AI-App人数カウント属性Plusのアーキテクチャを紹介",
+      "url": "https://zenn.dev/safie_inc/articles/c7d2ff75262711",
+      "publisher": "セーフィー (Zenn)",
+      "date": "2026-12-13",
+      "summary": "2026년 9월에 낸 AI-App 인원 카운트 속성 Plus 는 하이브리드 해석을 쓴다. 카메라 · 엣지의 플러그인이 사람 검출과 프레임 간 추적을 하고, 선 통과 · 구역 체류한 사람만 클라우드 Analyzer 로 보내 연령 · 성별을 추론해 통계만 저장한다. 모두 엣지면 속도가, 모두 클라우드면 인스턴스 비용이 문제였다. 모델 이름은 없다."
+    },
+    {
+      "title": "映像AIで工場の「チョコ停」を可視化する ── Safie AI Studioで実現するリアルタイムモニタリング",
+      "url": "https://zenn.dev/safie_inc/articles/0274bd8bcee5bc",
+      "publisher": "セーフィー (Zenn)",
+      "date": "2026-04-06",
+      "summary": "Safie AI Studio 위에 만든 예제 대시보드. Analyzer 는 Python · YOLOX 로 물체를 찾고 BYTETracker 로 따라가며, 개선 제안은 LiteLLM 으로 Claude Sonnet 4 를 부른다. 영상 수집 · 스트리밍 · 이벤트 저장 · VOD 는 Safie 쪽이 맡는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "녹화기 · 카메라 안의 영상 분석 모델은 이름을 밝히지 않았고, 인원 카운트는 엣지 검출 + 클라우드 속성 추론으로 나눴다 — 예제 앱은 YOLOX 와 Claude Sonnet 4 를 썼다",
+    "agent": {
+      "type": "엣지 영상 분석(침입 감지 · 통과 인원 세기)",
+      "loop": "카메라 영상 → 디코드 → 공유 메모리로 AI 앱에 전달 → 가속 칩에서 추론 → 감지 · 집계 결과",
+      "harness": "자체(녹화기 플랫폼과 AI 앱을 사내 두 팀이 나눠 만든다)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+          "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+          "publisher": "セーフィー (Zenn)",
+          "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+          "date": "2026"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "이름 비공개 추론 모델",
+        "role": "구역 침입 감지 · 선 통과 인원 세기",
+        "origin": "공개 안 됨(회사가 모델을 골라 가속기에서 돌린다고만 적음)",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "사람 검출 · 추적 플러그인(모델 이름 비공개)",
+        "role": "AI-App 인원 카운트 속성 Plus — 엣지에서 사람 검출과 프레임 간 추적",
+        "origin": "Safie 플러그인(사내 용어, 카메라 · 엣지 기기의 추론 엔진). 모델 이름은 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI-App人数カウント属性Plusのアーキテクチャを紹介",
+            "url": "https://zenn.dev/safie_inc/articles/c7d2ff75262711",
+            "publisher": "セーフィー (Zenn)",
+            "date": "2026-12-13",
+            "summary": "2026년 9월에 낸 AI-App 인원 카운트 속성 Plus 는 하이브리드 해석을 쓴다. 카메라 · 엣지의 플러그인이 사람 검출과 프레임 간 추적을 하고, 선 통과 · 구역 체류한 사람만 클라우드 Analyzer 로 보내 연령 · 성별을 추론해 통계만 저장한다. 모두 엣지면 속도가, 모두 클라우드면 인스턴스 비용이 문제였다. 모델 이름은 없다."
+          }
+        ]
+      },
+      {
+        "name": "연령 · 성별 추론 Analyzer(모델 이름 비공개)",
+        "role": "선 통과 · 구역 체류한 사람만 클라우드에서 속성 추론, 통계만 저장",
+        "origin": "Safie AI Studio 에 올린 클라우드 Analyzer. 모델 이름은 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI-App人数カウント属性Plusのアーキテクチャを紹介",
+            "url": "https://zenn.dev/safie_inc/articles/c7d2ff75262711",
+            "publisher": "セーフィー (Zenn)",
+            "date": "2026-12-13",
+            "summary": "2026년 9월에 낸 AI-App 인원 카운트 속성 Plus 는 하이브리드 해석을 쓴다. 카메라 · 엣지의 플러그인이 사람 검출과 프레임 간 추적을 하고, 선 통과 · 구역 체류한 사람만 클라우드 Analyzer 로 보내 연령 · 성별을 추론해 통계만 저장한다. 모두 엣지면 속도가, 모두 클라우드면 인스턴스 비용이 문제였다. 모델 이름은 없다."
+          }
+        ]
+      },
+      {
+        "name": "YOLOX",
+        "role": "AI Studio 예제 앱 — 공장 라인의 물체 검출(BYTETracker 로 추적)",
+        "origin": "공개 모델을 예제에 썼다. 제품 모델이 아니다",
+        "kind": "external",
+        "provider": "공개 모델(YOLOX)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "映像AIで工場の「チョコ停」を可視化する ── Safie AI Studioで実現するリアルタイムモニタリング",
+            "url": "https://zenn.dev/safie_inc/articles/0274bd8bcee5bc",
+            "publisher": "セーフィー (Zenn)",
+            "date": "2026-04-06",
+            "summary": "Safie AI Studio 위에 만든 예제 대시보드. Analyzer 는 Python · YOLOX 로 물체를 찾고 BYTETracker 로 따라가며, 개선 제안은 LiteLLM 으로 Claude Sonnet 4 를 부른다. 영상 수집 · 스트리밍 · 이벤트 저장 · VOD 는 Safie 쪽이 맡는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Sonnet 4",
+        "role": "AI Studio 예제 앱 — 정지 상황 개선 제안",
+        "origin": "LiteLLM 으로 부른다. 예제 앱이며 제품 기능이 아니다",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "映像AIで工場の「チョコ停」を可視化する ── Safie AI Studioで実現するリアルタイムモニタリング",
+            "url": "https://zenn.dev/safie_inc/articles/0274bd8bcee5bc",
+            "publisher": "セーフィー (Zenn)",
+            "date": "2026-04-06",
+            "summary": "Safie AI Studio 위에 만든 예제 대시보드. Analyzer 는 Python · YOLOX 로 물체를 찾고 BYTETracker 로 따라가며, 개선 제안은 LiteLLM 으로 Claude Sonnet 4 를 부른다. 영상 수집 · 스트리밍 · 이벤트 저장 · VOD 는 Safie 쪽이 맡는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델을 고른 뒤에는 모델보다 영상이 모델에 닿는 길(복사 · 전달 · 포맷)을 먼저 잰다",
+      "프로세스 사이 전달은 공유 메모리로, 포맷은 디코더 출력에 맞춘다",
+      "목표는 기기 한 대당 처리 가능한 카메라 대수로 둔다",
+      "자주 돌아야 하는 검출은 엣지에, 무거운 속성 추론은 조건이 맞을 때만 클라우드에 보내 처리 속도와 인스턴스 비용을 같이 잡는다"
+    ],
+    "money": {
+      "unit": "기기 판매 + 카메라 대수 구독",
+      "price": [
+        {
+          "text": "녹화기 · 카메라는 기기로 팔고, 클라우드 카메라는 과금 카메라 대수로 구독을 받는다 — AI 기능의 별도 가격은 이번에 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業紹介",
+              "url": "https://safie.co.jp/ir/business/",
+              "publisher": "セーフィー株式会社",
+              "date": "2026-09-26",
+              "summary": "'영상 플랫폼을 제공하는 회사' — Safie 대응 카메라(Axis·VIVOTEK 등 시판 카메라도 Safie 펌웨어를 넣으면 접속) · 클라우드 플랫폼 · Safie Viewer(PC·스마트폰 앱, AI 분석·학습). **Safie 또는 판매 파트너 경유로 산 경우에만** 이용 가능. 로드맵 — 건설 현장·소매·서비스업의 영상 데이터화 → 기존 도구·AI 와 연계(얼굴 인증 스마트 록·시공 앱·점포 운영 도구·교통량·하천 증수) → 거리의 데이터화."
+            },
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "Safie Engineers' Blog (Zenn)",
+              "date": "2026-08-27",
+              "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "기기마다 들어가는 AI 가속 칩",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "text": "엣지 추론이라 클라우드 추론 비용은 거의 없다",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "클라우드 Analyzer 인스턴스 — 늘 영상을 클라우드에서 처리하면 비용이 감당할 수 없는 수준이라 하이브리드로 줄였다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI-App人数カウント属性Plusのアーキテクチャを紹介",
+              "url": "https://zenn.dev/safie_inc/articles/c7d2ff75262711",
+              "publisher": "セーフィー (Zenn)",
+              "date": "2026-12-13",
+              "summary": "2026년 9월에 낸 AI-App 인원 카운트 속성 Plus 는 하이브리드 해석을 쓴다. 카메라 · 엣지의 플러그인이 사람 검출과 프레임 간 추적을 하고, 선 통과 · 구역 체류한 사람만 클라우드 Analyzer 로 보내 연령 · 성별을 추론해 통계만 저장한다. 모두 엣지면 속도가, 모두 클라우드면 인스턴스 비용이 문제였다. 모델 이름은 없다."
+            }
+          ]
+        }
+      ],
+      "margin": "추론을 기기 안에서 돌려 사용량이 늘어도 클라우드 원가가 늘지 않고, 기기 한 대가 맡는 카메라 수가 곧 기기당 가치다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "플랫폼 처리 비용 100 → 62 는 같은 칩에서 약 1.6배 여유를 만든 셈이다(100 ÷ 62 ≈ 1.61).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "build": []
+    },
+    "process": {
+      "summary": "모델 · 가속기 벤치마크로 대수를 예측하고 → 시스템 전체로 재고 → 데이터 흐름을 한 줄씩 다시 보고 → AI 팀과 함께 고쳐 목표 대수를 맞춘다",
+      "kind": "기기 + 클라우드 회사",
+      "steps": [
+        {
+          "name": "예측",
+          "what": "추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "name": "전체 측정",
+          "what": "조립 뒤 카메라 · 앱당 CPU · 메모리를 재니 4대분",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ],
+          "gate": "목표 카메라 대수"
+        },
+        {
+          "name": "흐름 재점검",
+          "what": "영상이 AI 에 닿기까지의 코드를 한 줄씩 다시 읽어 개선점 셋을 찾음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "name": "팀 간 수정",
+          "what": "플랫폼 팀과 AI 팀이 공유 메모리 · 입력 포맷을 함께 바꿔 8대분 달성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+              "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+              "publisher": "セーフィー (Zenn)",
+              "summary": "점포용 녹화기에 AI 가속 칩을 더한 Safie Trail Station AI 는 지정 구역 침입 감지 · 선 통과 인원 세기를 엣지에서 돌린다. 추론 모델 선정과 가속기 벤치마크로 카메라 8대분을 예상했지만 실제 조립하니 4대분이었다. 원인을 모델이 아니라 영상이 AI 에 닿기까지의 데이터 전달에서 찾아, 메모리 복사를 없애고 소켓 대신 공유 메모리로 넘기고 포맷 변환을 빼서 플랫폼 처리 비용을 100에서 62로 줄였다. AI 팀의 개선과 합쳐 8대분 목표를 맞췄다. 모델 이름은 글에 없다.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "people": "플랫폼과 AI 를 다른 팀이 맡고, 경계(전달 방식 · 포맷)는 함께 정한다."
+    }
+  },
+  "signature": {
+    "name": "Trail Station AI — 녹화기 한 대가 카메라 8대분의 AI 를 돌리게 한 데이터 전달 개선",
+    "what": "디코드한 영상을 메모리에 한 번 저장했다 소켓으로 복사하던 길을 공유 메모리 직접 전달로 바꾸고, YUV 포맷을 맞춰 변환을 뺐다. 녹화기 한 대가 몇 대의 카메라를 AI 로 보느냐가 제품 매력의 핵심이라, 기기 판매와 그 뒤에 붙는 과금 카메라 대수에 바로 닿는다.",
+    "domain": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다",
+    "proof": [
+      {
+        "text": "플랫폼 부분 처리 비용 **100 → 62**, AI 팀 개선과 합쳐 목표였던 **카메라 8대분** 달성 (조립 직후는 약 4대분)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ボトルネックはどこだ？Safie Trail Station AIのパフォーマンス改善記",
+            "url": "https://zenn.dev/safie_inc/articles/e86e52f0215054",
+            "publisher": "Safie Engineers' Blog (Zenn)",
+            "date": "2026-08-27",
+            "summary": "**Safie Trail Station AI** — 점포 등에 둔 많은 네트워크 카메라의 영상을 본체 내장 대용량 HDD 에 녹화하고 클라우드로 언제든 보는 Safie Trail Station 에 AI 가속 칩을 더해, 지정 구역 출입 감지·지정 선 통과 인원 카운트 같은 AI 앱을 **엣지 처리**. 목표는 '카메라 몇 대분을 AI 처리할 수 있나' — 추론 모델 선정·가속기 벤치마크로 약 8대분을 예상했지만 개발 막바지 전체 측정에서 약 4대분밖에 안 나왔다 → 가설: 병목은 데이터 전달? → 개선 셋 → 플랫폼 × AI 개발 팀을 끌어들여."
+          }
+        ]
+      },
+      {
+        "text": "핵심 지표는 **과금 카메라 대수**라는 회사 사업 소개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "事業紹介",
+            "url": "https://safie.co.jp/ir/business/",
+            "publisher": "セーフィー株式会社",
+            "date": "2026-09-26",
+            "summary": "'영상 플랫폼을 제공하는 회사' — Safie 대응 카메라(Axis·VIVOTEK 등 시판 카메라도 Safie 펌웨어를 넣으면 접속) · 클라우드 플랫폼 · Safie Viewer(PC·스마트폰 앱, AI 분석·학습). **Safie 또는 판매 파트너 경유로 산 경우에만** 이용 가능. 로드맵 — 건설 현장·소매·서비스업의 영상 데이터화 → 기존 도구·AI 와 연계(얼굴 인증 스마트 록·시공 앱·점포 운영 도구·교통량·하천 증수) → 거리의 데이터화."
+          }
+        ]
+      },
+      {
+        "text": "이 개선이 판매 대수 · 매출을 얼마나 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "모델 단독 벤치마크가 아니라 조립한 전체로 재기",
+        "detail": "예상 8대 → 실측 4대의 차이가 여기서 드러났다",
+        "domain": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다"
+      },
+      {
+        "name": "디코드 결과를 공유 메모리에 직접 두기",
+        "detail": "memcpy 와 소켓 송수신을 없앤다",
+        "domain": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다"
+      },
+      {
+        "name": "디코더 출력과 AI 입력의 YUV 포맷 맞추기",
+        "detail": "NV12 변환 단계를 통째로 뺀다",
+        "domain": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다"
+      },
+      {
+        "name": "ARP 캐시 수명을 sysctl 로 줄이기",
+        "detail": "IP 가 재사용된 Fargate 태스크로 가던 응답을 2.1초 안에 복구",
+        "domain": "수많은 카메라 서버에 요청 때마다 연결을 연다"
+      }
+    ],
+    "point": "병목은 모델이 아니라 **영상이 모델에 닿기까지의 길**에 있었다는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "수많은 카메라 서버에 요청 때마다 연결을 연다",
+      "problem": "기동 직후 썸네일 서버가 카메라 서버에 연결을 못 열어 거의 매일 수백 건 실패가 2년간 났다",
+      "solution": "원인(ARP 캐시의 옛 MAC)을 찾아 sysctl 로 수명 단축 · 복구 11.2초 → 2.1초",
+      "change": "연결 실패가 사라짐 (회사 글)",
+      "revenue": "썸네일 · 화면이 안정돼야 구독이 유지된다",
+      "stream": "클라우드 카메라 구독(과금 카메라 대수)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "녹화기 안에서 여러 카메라의 AI 를 동시에 돌린다",
+      "problem": "녹화기 한 대가 카메라 4대분밖에 AI 처리를 못 했다",
+      "solution": "공유 메모리 직접 전달 · 포맷 변환 제거 · AI 팀 개선",
+      "change": "처리 비용 100 → 62, 카메라 8대분 달성",
+      "revenue": "대형 점포 1곳당 필요한 녹화기 수 ↓ · 제품 경쟁력 ↑",
+      "stream": "기기 판매(카메라 · Trail Station 녹화기)",
+      "confidence": "inferred"
     }
   ]
 }

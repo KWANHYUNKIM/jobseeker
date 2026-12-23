@@ -1,0 +1,2428 @@
+{
+  "slug": "runway",
+  "name": "런웨이",
+  "name_en": "Runway",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "runwayml.com",
+  "one_liner": "영상 생성 — 자체 Gen-4.5 와 남의 모델 40 여 개를 한 크레딧으로 팔고, 그 위에 후학습한 세계 모델로 사진 한 장의 얼굴을 재생 속도(4 프레임 166.7ms)로 대화시킨다",
+  "business_model": "Runway 는 영상 · 이미지 생성 모델을 앱 구독과 개발자 API 로 판다. 고객은 크레딧을 사고, 모델마다 다른 요율(초당 · 장당)로 그 크레딧을 쓴다. 진열대에는 자체 Gen-4.5 · Aleph 와 함께 Veo · Kling · Seedance 같은 남의 모델도 올라 있어, 어느 회사 모델이 앞서든 결제는 Runway 에서 일어난다. 앞서 본 Replicate 가 남의 모델을 GPU 시간으로 빌려준다면, Runway 는 자기 모델을 맨 앞에 둔 영상 전문 진열대다.\n\n두 번째 축은 실시간이다. Gen-4.5 위에 후학습한 세계 모델 GWM-1 로 대화형 캐릭터(Characters)를 API 로 팔고, 이것은 클립이 아니라 세션 시간으로 값을 받는다. 앞서 본 ElevenLabs 가 목소리의 지연을 팔았다면 Runway 는 얼굴까지 같은 시간 안에 만든다.\n\n**요금** — 앱: Free 125 크레딧(1 회) · Standard 월 $15(625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900), 연간 결제는 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1(오디오) 초당 40. API: 1 크레딧 $0.01, Characters 실시간 세션은 시작 2 크레딧 · 6 초마다 2 크레딧.",
+  "products": [
+    "Gen-4.5 · Gen-4 · Gen-4 Turbo(영상 생성)",
+    "Aleph(영상 편집)",
+    "Gen-4 Image",
+    "Runway Characters(실시간 대화 캐릭터)",
+    "GWM Worlds · GWM Robotics SDK",
+    "Runway API(Model Router)",
+    "App Studio · Runway Ads"
+  ],
+  "revenue_streams": [
+    {
+      "name": "크리에이티브 구독",
+      "how": "Free 125 크레딧(1 회) · Standard 월 $15(625) · Pro $35(2,250) · Max $95(9,500) · Team 좌석당 $69(6,900). 연간 결제 $12 · $28 · $76 · $55. 크레딧은 Max 만 1 개월 이월.",
+      "amount": "월 $0~$95, 팀 좌석당 $69",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Runway Pricing",
+          "url": "https://runwayml.com/pricing",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+        }
+      ]
+    },
+    {
+      "name": "개발자 API 크레딧",
+      "how": "프로젝트별 선불, 1 크레딧 $0.01. gen4.5 초당 12 · gen4_turbo 초당 5 · veo3.1(오디오) 초당 40 등 모델별 요율, Characters 세션 시작 2 · 6 초마다 2 크레딧. 라우터를 거쳐도 고른 모델 정가.",
+      "amount": "크레딧당 $0.01",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "API Pricing & Costs (Runway Dev)",
+          "url": "https://docs.dev.runwayml.com/guides/pricing/",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+        },
+        {
+          "title": "Model Routers",
+          "url": "https://docs.dev.runwayml.com/model-routers",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+        }
+      ]
+    },
+    {
+      "name": "엔터프라이즈 · 맞춤 모델",
+      "how": "맞춤 크레딧 묶음(Enterprise), 맞춤 Gen-4.5 모델 신청, GWM-1 조기 이용 신청. 값은 공개하지 않는다.",
+      "amount": "맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Runway Pricing",
+          "url": "https://runwayml.com/pricing",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+        },
+        {
+          "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+          "url": "https://runway.com/research/introducing-runway-gen-4.5",
+          "publisher": "Runway",
+          "date": "2025-12-01",
+          "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+        },
+        {
+          "title": "Introducing Runway GWM-1",
+          "url": "https://runway.com/research/introducing-runway-gwm-1",
+          "publisher": "Runway",
+          "date": "2025-12-11",
+          "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "한 클립과 한 대화",
+    "question": "Runway 의 모델 두 갈래는 어떻게 크레딧 하나로 이어지나?",
+    "code": "flowchart LR\n  G[\"<b>Gen-4.5</b><br/>• 클립 생성\"]:::list --> W[\"<b>GWM-1</b><br/>• 자기회귀 후학습\"]:::list\n  W --> CH[\"<b>Characters</b><br/>• 실시간 대화\"]:::list\n  CH --> SF[\"<b>안전장치</b>\"]:::quiet\n  G --> CR[\"<b>크레딧 · 라우터</b>\"]\n  X[\"<b>남의 모델</b><br/>• Veo · Kling · Seedance\"]:::list --> CR\n  CH --> CR\n  class CR accent"
+  },
+  "signature": {
+    "name": "자체 바탕 모델 하나에서 클립과 실시간 대화를 함께 뽑는 구조",
+    "what": "Runway 는 Gen-4.5 를 클립 생성으로 팔고, 같은 모델 위에 자기회귀로 후학습한 GWM-1 로 실시간 대화 캐릭터를 판다. 한 번 들인 사전학습이 클립 매출과 세션 매출 두 곳에 쓰이고, 둘 다 같은 크레딧에서 빠진다.",
+    "domain": "보는 동안 만드는 영상 — 실시간 세계 모델",
+    "proof": [
+      {
+        "text": "GWM-1 은 Gen-4.5 위에 만든 자기회귀 모델이고 Worlds · Characters · Robotics 는 따로 후학습한 갈래다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Runway GWM-1",
+            "url": "https://runway.com/research/introducing-runway-gwm-1",
+            "publisher": "Runway",
+            "date": "2025-12-11",
+            "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+          }
+        ]
+      },
+      {
+        "text": "Characters 는 약 57B 모델을 H100 4 장에서 24fps 로 서빙한다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Research Papers (Runway Research)",
+            "url": "https://runway.com/research/publications",
+            "publisher": "Runway",
+            "date": "2026-12-23",
+            "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+          }
+        ]
+      },
+      {
+        "text": "Characters 매출 규모 · 세션 수는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Gen-4.5 바탕 모델",
+        "detail": "사전학습 효율 · 후학습",
+        "domain": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧"
+      },
+      {
+        "name": "자기회귀 후학습(GWM-1)",
+        "detail": "프레임 묶음을 차례로",
+        "domain": "보는 동안 만드는 영상 — 실시간 세계 모델"
+      },
+      {
+        "name": "디노이즈 4 번 · 배치 1",
+        "detail": "4 프레임 166.7ms",
+        "domain": "보는 동안 만드는 영상 — 실시간 세계 모델"
+      },
+      {
+        "name": "크레딧 한 지갑",
+        "detail": "초당 · 6 초당 요율",
+        "domain": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧"
+      }
+    ],
+    "point": "= 클립을 팔던 모델을 시간을 파는 모델로 바꿨다."
+  },
+  "money_chain": [
+    {
+      "domain": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧",
+      "problem": "영상 모델이 몇 달마다 바뀌어 고객이 모델을 따라 떠난다",
+      "solution": "자체 Gen-4.5 와 남의 모델을 한 크레딧 · 한 라우터로 묶는다",
+      "change": "어느 모델이 앞서든 결제가 Runway 에 남는다",
+      "revenue": "구독 크레딧 · API 크레딧",
+      "stream": "크리에이티브 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Runway Pricing",
+          "url": "https://runwayml.com/pricing",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+        },
+        {
+          "title": "Model Routers",
+          "url": "https://docs.dev.runwayml.com/model-routers",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+        }
+      ]
+    },
+    {
+      "domain": "보는 동안 만드는 영상 — 실시간 세계 모델",
+      "problem": "클립 모델은 기다렸다 받는 구조라 대화에 못 쓴다",
+      "solution": "GWM-1 Characters 로 재생 속도에 맞춰 묶음 생성",
+      "change": "영상을 클립이 아니라 세션 시간으로 판다",
+      "revenue": "세션 6 초마다 2 크레딧",
+      "stream": "개발자 API 크레딧",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Research Papers (Runway Research)",
+          "url": "https://runway.com/research/publications",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+        },
+        {
+          "title": "API Pricing & Costs (Runway Dev)",
+          "url": "https://docs.dev.runwayml.com/guides/pricing/",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧",
+      "why": "자체 모델의 품질과 남의 모델을 파는 크레딧 장부는 성격이 다르지만, 공개 자료에서 둘 다 \"클립 하나를 얼마에 만들어 주나\"로 묶여 있다. Gen-4.5 의 요율이 라우터의 요율표에 그대로 오르므로 같은 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "영상 diffusion 모델(Gen-4.5)",
+          "solves": "한 번에 쓸 만한 클립",
+          "limits": "인과 역전 · 대상 영속성 · 성공 편향이 남는다 — 키프레임 같은 제어 모드와 재생성으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+              "url": "https://runway.com/research/introducing-runway-gen-4.5",
+              "publisher": "Runway",
+              "date": "2025-12-01",
+              "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+            }
+          ]
+        },
+        {
+          "tech": "크레딧 + Model Router",
+          "solves": "모델이 바뀌어도 결제와 코드가 그대로",
+          "limits": "요청마다 다른 모델이 돌아 재현성이 떨어진다 — 고정이 필요하면 바탕 모델을 직접 부른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Model Routers",
+              "url": "https://docs.dev.runwayml.com/model-routers",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "gen45-quality",
+        "credit-router"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/runway/gen45-elo.webp",
+          "caption": "**블라인드 선호 순위** — 출시 때 Gen-4.5 가 Elo 1,247 로 Veo 3 · Kling 2.5 · Veo 3.1 · Sora 2 Pro 를 앞섰다",
+          "source": {
+            "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+            "url": "https://runway.com/research/introducing-runway-gen-4.5",
+            "publisher": "Runway",
+            "date": "2025-12-01",
+            "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+          }
+        },
+        {
+          "src": "/reveng/img/runway/gen4-consistency.webp",
+          "caption": "**장면이 바뀌어도 같은 인물** — Gen-4 가 참조 한 장으로 숲 · 차 안 · 불가 장면에 같은 사람을 그린 예",
+          "source": {
+            "title": "Introducing Runway Gen-4",
+            "url": "https://runwayml.com/research/introducing-runway-gen-4",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+          }
+        },
+        {
+          "src": "/reveng/img/runway/gen4-object.webp",
+          "caption": "**사물 일관성** — 참조로 받은 석상을 불빛이 다른 새 장면 속에 다시 그린 Gen-4 예시",
+          "source": {
+            "title": "Introducing Runway Gen-4",
+            "url": "https://runwayml.com/research/introducing-runway-gen-4",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "영상 생성 API(Runway API 또는 오픈 모델 서버) 호출을 작업 큐로 감싼다",
+          "크레딧 장부 — 선불 충전, 모델별 초당 요율로 차감, 실패 시 돌려줄지 규칙",
+          "라우터 — 비용 · 품질 선호와 1 회 가격 상한으로 후보 모델을 고른다",
+          "응답에 쓴 모델과 든 크레딧을 적어 준다"
+        ],
+        "needs": [
+          "영상 생성 API(Runway · 오픈 모델)",
+          "결제(토스페이먼츠 · Stripe)",
+          "작업 큐(Redis · SQS)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "지로 '드롭샷 AI'가 영상 생성 서비스를 하고, 마인드로직 '베이즈'는 월 5,900원에 AI 모델 80종을 묶어 판다. 다만 자체 영상 모델에 크레딧 지갑 하나를 붙인 구조는 확인하지 못했고, 국내 서비스는 해외 모델을 많이 감싼다.",
+          "examples": [
+            "드롭샷 AI",
+            "마인드로직 베이즈"
+          ]
+        },
+        "decide": [
+          "실패한 생성에 크레딧을 돌려줄지",
+          "외부 모델에 붙일 마진",
+          "남은 크레딧 이월 여부"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "보는 동안 만드는 영상 — 실시간 세계 모델",
+      "why": "Characters 와 안전장치를 한 경계에 둔 것은, 회사가 실시간 생성 때문에 생긴 위험(이미 본 뒤에는 못 거른다)을 같은 출시 주에 함께 다뤘기 때문이다. GWM Worlds · Robotics 도 같은 GWM-1 갈래지만 이번에는 매출과 닿은 Characters 만 판다.",
+      "tech": [
+        {
+          "tech": "자기회귀 video diffusion transformer(GWM-1)",
+          "solves": "재생 속도로 묶음 생성",
+          "limits": "배치 1 에서 H100 4 장이 한 사람을 섬긴다 — 디노이즈를 4 번으로 줄이고 버퍼를 짧게 둬 버틴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Research Papers (Runway Research)",
+              "url": "https://runway.com/research/publications",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+            }
+          ]
+        },
+        {
+          "tech": "사용 정책 필터 · 레드팀",
+          "solves": "사칭 · 위험 용도 차단",
+          "limits": "실시간이라 사후 검열이 늦다 — 입구 필터와 신고 · 정지로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building interactive AI characters responsibly",
+              "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "characters-realtime",
+        "realtime-safeguards"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/runway/characters-call.webp",
+          "caption": "**영상 통화처럼 쓰는 캐릭터** — 만화 캐릭터가 화면을 채우고 사용자 카메라가 구석에 뜨는 Characters 대화 화면",
+          "source": {
+            "title": "Introducing Runway GWM-1",
+            "url": "https://runway.com/research/introducing-runway-gwm-1",
+            "publisher": "Runway",
+            "date": "2025-12-11",
+            "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/runway/characters-hero.webp",
+          "caption": "**Runway Characters 출시 이미지** — 사진 한 장에서 실사 인물 캐릭터를 만든다",
+          "source": {
+            "title": "Introducing Runway Characters",
+            "url": "https://runway.com/news/introducing-runway-characters",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+          }
+        },
+        {
+          "src": "/reveng/img/runway/gwm-robotics-sdk.webp",
+          "caption": "**GWM Robotics SDK** — 세계 모델을 환경처럼 열고, 정책 모델이 낸 행동으로 1 초씩 다음 장면을 굴리는 파이썬 코드",
+          "source": {
+            "title": "Introducing Runway GWM-1",
+            "url": "https://runway.com/research/introducing-runway-gwm-1",
+            "publisher": "Runway",
+            "date": "2025-12-11",
+            "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 음성 에이전트(STT → LLM → TTS) 한 턴을 먼저 만든다",
+          "오픈 립싱크 · 토킹헤드 모델로 응답 음성에 맞춘 얼굴 영상을 묶음 단위로 만든다",
+          "WebRTC 로 묶음을 바로 흘려 보내고 묶음마다 생성 시간을 잰다",
+          "참조 이미지 입구에서 아동 · 공인 얼굴을 거르는 필터와 AI 표시",
+          "세션 시간으로 과금한다"
+        ],
+        "needs": [
+          "WebRTC",
+          "오픈 토킹헤드 모델",
+          "GPU 서버",
+          "얼굴 · 공인 판별 필터"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "딥브레인AI 의 AI 휴먼, 이스트소프트 PERSO AI 같은 국내 AI 아바타 서비스가 있다. 사진 한 장 방식인지, 대화 지연이 어느 정도인지는 공개 자료로 비교하지 못했다.",
+          "examples": [
+            "딥브레인AI AI 휴먼",
+            "이스트소프트 PERSO AI"
+          ]
+        },
+        "decide": [
+          "한 세션에 GPU 를 얼마나 붙일지",
+          "버퍼 길이와 첫 응답 지연의 균형",
+          "실존 인물 동의를 어떻게 확인할지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "gen45-quality",
+      "name": "Gen-4.5 — 속도와 값은 Gen-4 그대로, 품질은 학습 효율로",
+      "short": "Gen-4.5",
+      "domain": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "영상 생성 구독에서 고객이 사는 것은 결국 쓸 만한 클립 한 개다. 실패한 생성에도 크레딧이 나가므로, 같은 값에 한 번에 맞는 클립이 나올수록 고객이 느끼는 단가가 내려간다. Runway 는 Gen-4.5 를 Gen-4 와 같은 속도와 비슷한 가격으로 모든 유료 요금제에 풀었다.",
+        "metrics": [
+          {
+            "label": "블라인드 선호 순위",
+            "value": "Artificial Analysis 텍스트→영상 1 위, Elo 1,247(출시 시점)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "label": "생성 요율",
+            "value": "초당 12 크레딧 — 5 초 클립 60 크레딧, Gen-4 Video 와 같다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              },
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          },
+          {
+            "label": "스스로 밝힌 한계",
+            "value": "인과 역전 · 대상 영속성 · 성공 편향",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Gen-4 다음 판을 설계할 때",
+          "thought": "품질을 올리는 가장 쉬운 길은 모델을 키우는 것이지만, 그러면 초당 원가가 오르고 요금표를 다시 짜야 한다. 값을 그대로 두려면 같은 크기에서 데이터 효율과 후학습으로 품질을 뽑아야 했다고 추정된다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "출시 글에 한계를 적을 때",
+          "thought": "보기 좋은 영상과 실제로 맞는 인과는 다르다. 회사가 다음으로 가려는 세계 모델은 행동의 결과를 맞혀야 하므로, 문이 손잡이보다 먼저 열리는 장면 같은 실패를 숨기지 않고 과제로 남긴 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "생성 모드",
+            "what": "텍스트→영상, 이미지→영상, 키프레임, 영상→영상. Gen-4.5 로 차례로 옮겨 온다."
+          },
+          {
+            "name": "클립",
+            "what": "초 단위로 크레딧이 나가는 생성 결과."
+          },
+          {
+            "name": "참조",
+            "what": "인물 · 장소 · 사물을 장면마다 같게 유지하려고 넣는 이미지(Gen-4 부터)."
+          }
+        ],
+        "invariants": [
+          "Gen-4.5 는 유료 요금제에서만 쓴다.",
+          "요금은 출력 초 수에 비례한다.",
+          "인물 · 사물 일관성은 미세조정이 아니라 참조로 얻는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "텍스트 지시와 참조 이미지를 넣는다",
+            "why": "장면이 바뀌어도 같은 인물 · 사물을 쓰려면 참조가 필요하다."
+          },
+          {
+            "step": "Gen-4.5 가 클립을 만든다(초당 12 크레딧)",
+            "why": "요율이 Gen-4 와 같아 고객이 모델을 바꿔도 예산 계산이 그대로다."
+          },
+          {
+            "step": "마음에 안 들면 다시 생성하거나 키프레임 · 영상→영상 같은 제어 모드로 좁힌다",
+            "why": "인과 · 영속성 실패는 모델이 스스로 못 고친다."
+          },
+          {
+            "step": "고른 클립을 4K 로 올리거나 편집 모델(Aleph)로 넘긴다",
+            "why": "생성과 편집을 같은 크레딧으로 잇는다."
+          },
+          {
+            "step": "새 모델은 블라인드 사람 선호 비교로 다른 회사 모델과 견준다",
+            "why": "영상 품질은 자동 지표보다 사람 눈으로 갈린다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "품질을 어디서 올릴까?",
+            "chosen": "사전학습 데이터 효율과 후학습 기법을 고쳐 Gen-4 의 속도를 유지한다",
+            "alternatives": [
+              "모델을 키워 품질을 올리고 추론 비용 증가를 받아들인다"
+            ],
+            "tradeoff": "같은 크기에서 얻을 수 있는 품질 향상에는 한계가 있고, 그 한계는 출시 글이 밝힌 인과 · 영속성 실패로 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "question": "새 모델 값을 따로 받을까?",
+            "chosen": "Gen-4 와 같은 초당 12 크레딧, 모든 유료 요금제에 제공",
+            "alternatives": [
+              "새 모델에 웃돈을 붙인다",
+              "상위 요금제에만 연다"
+            ],
+            "tradeoff": "더 좋은 모델을 같은 값에 내면 크레딧 하나가 덮어야 할 GPU 원가가 오를 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              },
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              }
+            ]
+          },
+          {
+            "question": "어떤 가속기에서 학습 · 추론할까?",
+            "chosen": "R&D 부터 추론까지 전부 NVIDIA GPU, 추론은 Hopper · Blackwell",
+            "alternatives": [
+              "다른 가속기를 섞는다"
+            ],
+            "tradeoff": "한 공급사의 일정과 값에 학습 · 서빙이 함께 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "question": "품질을 무엇으로 증명할까?",
+            "chosen": "Artificial Analysis 의 블라인드 사람 선호 Elo",
+            "alternatives": [
+              "FVD 같은 자동 지표",
+              "자체 평가만 공개"
+            ],
+            "tradeoff": "선호 투표는 보기 좋은 것을 재지 물리 · 인과가 맞는지는 못 잰다 — 그래서 한계를 따로 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "question": "인물 · 사물을 장면마다 어떻게 같게 둘까?",
+            "chosen": "참조 이미지와 지시만으로 유지(미세조정 없음)",
+            "alternatives": [
+              "사용자마다 LoRA 같은 미세조정"
+            ],
+            "tradeoff": "참조 한 장에 없는 각도 · 세부는 모델이 지어내야 해서 흔들릴 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Runway Gen-4",
+                "url": "https://runwayml.com/research/introducing-runway-gen-4",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+              }
+            ]
+          },
+          {
+            "question": "특수한 기업 용도는?",
+            "chosen": "맞춤 Gen-4.5 모델을 신청받는다",
+            "alternatives": [
+              "모든 고객에게 같은 모델만"
+            ],
+            "tradeoff": "맞춤 학습은 영업 · 학습 인력이 들어 대량 판매가 어렵다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Gen-4.5",
+            "role": "텍스트 · 이미지 → 영상 생성(자체 학습)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "tech": "NVIDIA Hopper · Blackwell",
+            "role": "학습 · 추론 가속기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          },
+          {
+            "tech": "Artificial Analysis Text-to-Video",
+            "role": "블라인드 선호 평가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+                "url": "https://runway.com/research/introducing-runway-gen-4.5",
+                "publisher": "Runway",
+                "date": "2025-12-01",
+                "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "credit-router",
+          "via": "크레딧 요율",
+          "contract": "Gen-4.5 는 초당 12 크레딧으로 다른 모델과 같은 지갑에서 빠진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            }
+          ]
+        },
+        {
+          "to": "characters-realtime",
+          "via": "바탕 모델",
+          "contract": "GWM-1 은 Gen-4.5 위에 만든 자기회귀 모델이고, Characters 는 그 위의 갈래다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Runway GWM-1",
+              "url": "https://runway.com/research/introducing-runway-gwm-1",
+              "publisher": "Runway",
+              "date": "2025-12-11",
+              "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+            }
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "클립 하나가 나오기까지",
+          "question": "고객의 크레딧은 어디서 빠지고 어디서 다시 빠지나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>지시 · 참조</b><br/>• 텍스트<br/>• 이미지\"]:::list --> G[\"<b>Gen-4.5</b><br/>• 초당 12 크레딧\"]:::list\n  G --> V{\"쓸 만한가?\"}\n  V -->|\"아니오\"| G\n  V -->|\"예\"| U[\"<b>4K · 편집</b>\"]\n  class G accent"
+        },
+        {
+          "title": "생성 요청의 상태",
+          "question": "한 요청은 어떤 상태를 지나나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 대기\n  대기 --> 생성중: 크레딧 차감\n  생성중 --> 완료\n  완료 --> 다시생성: 결과가 틀림\n  다시생성 --> 생성중\n  완료 --> 업스케일\n  업스케일 --> [*]\n  완료 --> [*]"
+        },
+        {
+          "title": "모델이 인과를 틀릴 때",
+          "question": "Gen-4.5 가 스스로 못 고치는 실패는 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>생성 결과</b>\"] --> B{\"어떤 실패인가?\"}\n  B -->|\"인과 역전\"| K[\"<b>키프레임으로 순서 고정</b>\"]:::accent\n  B -->|\"사물이 사라짐\"| R[\"<b>참조를 더 넣고 다시 생성</b>\"]\n  B -->|\"성공 편향\"| O[\"<b>다른 모델로 바꿔 시도</b>\"]:::quiet\n  K --> C[\"<b>크레딧 다시 차감</b>\"]\n  R --> C\n  O --> C"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+          "url": "https://runway.com/research/introducing-runway-gen-4.5",
+          "publisher": "Runway",
+          "date": "2025-12-01",
+          "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+        },
+        {
+          "title": "Introducing Runway Gen-4",
+          "url": "https://runwayml.com/research/introducing-runway-gen-4",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+        },
+        {
+          "title": "Runway Pricing",
+          "url": "https://runwayml.com/pricing",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+        }
+      ]
+    },
+    {
+      "key": "credit-router",
+      "name": "크레딧과 모델 라우터 — 남의 모델까지 한 지갑으로",
+      "short": "크레딧 · 라우터",
+      "domain": "한 클립을 만드는 일 — 자체 영상 모델과 한 지갑의 크레딧",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "영상 모델은 몇 달마다 새로 나오고 회사마다 잘하는 장면이 다르다. 고객이 모델을 따라 서비스를 옮겨 다니게 두면 구독이 남지 않는다. Runway 는 자체 Gen 계열과 Veo · Kling · Seedance 같은 남의 모델을 한 크레딧으로 묶어, 어느 모델이 앞서든 결제는 Runway 에서 일어나게 했다. 앞서 본 Replicate 처럼 여러 모델을 한 API 로 빌려주는 회사와 닮았지만, Runway 는 그 진열대 맨 앞에 자기 모델을 둔다.",
+        "metrics": [
+          {
+            "label": "요금표의 영상 모델",
+            "value": "40 개가 넘는다(자체 Gen · Aleph 와 Veo · Kling · Seedance · WAN · Hailuo · Grok Imagine 등)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              }
+            ]
+          },
+          {
+            "label": "초당 요율 폭",
+            "value": "Gen-4 Turbo 초당 5 크레딧 ~ Veo 3.1(오디오) 초당 40 크레딧",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              },
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          },
+          {
+            "label": "API 크레딧 값",
+            "value": "1 크레딧 $0.01",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "남의 모델을 들일지 정할 때",
+          "thought": "자체 모델만 팔면 남의 모델이 더 좋은 달에 고객이 떠난다. 남의 모델을 들이면 자기 모델이 진열대의 한 칸이 된다. 크레딧이라는 공통 화폐를 두면 어느 쪽이 이기든 돈은 같은 지갑에서 나온다고 판단한 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "API 고객이 늘었을 때",
+          "thought": "개발자가 모델 이름을 코드에 박아 두면 새 모델이 나올 때마다 배포를 다시 해야 한다. 이름 대신 \"싸게 · 빠르게 · 좋게\" 같은 선호를 적게 한 것이 라우터라고 추정된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "크레딧",
+            "what": "앱은 요금제가 매달 주고, API 는 프로젝트에 선불로 1 크레딧 $0.01 에 산다."
+          },
+          {
+            "name": "모델 요율",
+            "what": "초당(영상) · 장당(이미지) · 1,000 자당(음성) 크레딧."
+          },
+          {
+            "name": "라우터 설정",
+            "what": "비용 · 지연 · 품질 중 선호, 켜 둔 모델, 모달리티별 가격 상한을 담은 재사용 설정. 고정 id 로 부른다."
+          }
+        ],
+        "invariants": [
+          "라우터를 거친 생성은 고른 모델의 정가로 청구한다.",
+          "응답에 실제로 돈 모델과 든 크레딧을 적는다.",
+          "상한 아래 조건을 맞추는 모델이 없으면 요청은 실패한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "개발자 포털에서 라우터를 만든다(선호 · 켜 둘 모델 · 가격 상한)",
+            "why": "코드가 모델이 아니라 선호를 가리키게 한다."
+          },
+          {
+            "step": "/v1/generate/video · image · audio 중 하나로 요청한다",
+            "why": "모달리티는 부른 엔드포인트로 정해진다."
+          },
+          {
+            "step": "라우터가 후보를 좁힌다 — 켜 둔 모델, 요청 기능 지원, 상한 아래",
+            "why": "고를 수 없는 모델을 먼저 지운다."
+          },
+          {
+            "step": "남은 후보 중 선호(비용 · 지연 · 품질)에 맞는 하나를 고른다",
+            "why": "초안용과 최종본용 라우터를 따로 둘 수 있다."
+          },
+          {
+            "step": "생성하고 응답에 쓴 모델과 든 크레딧을 돌려준다",
+            "why": "고객이 사후에 비용을 맞춰 볼 수 있다."
+          },
+          {
+            "step": "후보가 없으면 no eligible model 오류로 끝낸다",
+            "why": "예산을 넘는 모델로 몰래 넘어가지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델마다 다른 값을 어떻게 받을까?",
+            "chosen": "모든 모델을 크레딧 하나로 환산한다",
+            "alternatives": [
+              "모델별 달러 가격표",
+              "모델별 별도 구독"
+            ],
+            "tradeoff": "고객이 크레딧을 초 · 장으로 다시 바꿔 계산해야 한다 — 요금표가 요금제마다 몇 초를 만들 수 있는지 따로 적어 보완한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              }
+            ]
+          },
+          {
+            "question": "남의 모델을 팔까?",
+            "chosen": "Veo · Kling · Seedance · WAN 등 외부 모델을 같은 크레딧으로 판다",
+            "alternatives": [
+              "자체 Gen 계열만 판다"
+            ],
+            "tradeoff": "외부 모델 판매분은 그 제작사 몫이 먼저 빠져 자체 모델보다 남는 돈이 얇을 것이다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              },
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          },
+          {
+            "question": "API 고객에게 모델 선택을 누가 맡나?",
+            "chosen": "고객이 선호를 정하고 라우터가 요청마다 고른다",
+            "alternatives": [
+              "고객이 모델 id 를 직접 고정",
+              "Runway 가 하나를 정해 준다"
+            ],
+            "tradeoff": "같은 요청도 날마다 다른 모델이 돌 수 있어 결과의 재현성이 떨어진다 — 늘 같은 모델이 필요하면 바탕 모델을 직접 부르라고 안내한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Routers",
+                "url": "https://docs.dev.runwayml.com/model-routers",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+              }
+            ]
+          },
+          {
+            "question": "예산을 넘는 요청은?",
+            "chosen": "가격 상한을 넘는 모델은 후보에서 빼고, 남는 게 없으면 실패",
+            "alternatives": [
+              "더 비싼 모델로 넘어가 생성"
+            ],
+            "tradeoff": "요청이 실패할 수 있다 — 대신 한 요청이 예산을 넘는 일은 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Routers",
+                "url": "https://docs.dev.runwayml.com/model-routers",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+              }
+            ]
+          },
+          {
+            "question": "라우터에 수수료를 붙일까?",
+            "chosen": "붙이지 않고 고른 모델의 정가만 받는다",
+            "alternatives": [
+              "라우팅 수수료"
+            ],
+            "tradeoff": "라우터 자체는 돈을 벌지 않는다. 고객을 API 에 묶어 두는 장치로 쓴다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          },
+          {
+            "question": "남은 앱 크레딧은?",
+            "chosen": "Max 만 1 개월 이월, 나머지는 소멸(무료 125 크레딧은 만료 없음)",
+            "alternatives": [
+              "모든 요금제 이월"
+            ],
+            "tradeoff": "저가 요금제 사용자는 쓰지 못한 크레딧을 잃는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              }
+            ]
+          },
+          {
+            "question": "API 는 어떻게 사나?",
+            "chosen": "프로젝트별 선불 크레딧(1 크레딧 $0.01)",
+            "alternatives": [
+              "월 구독",
+              "후불 청구"
+            ],
+            "tradeoff": "선불이라 Runway 는 미수금이 없지만, 고객은 잔액이 떨어지면 생성이 멈춘다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Model Router",
+            "role": "선호 · 상한으로 모델 자동 선택",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Routers",
+                "url": "https://docs.dev.runwayml.com/model-routers",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+              }
+            ]
+          },
+          {
+            "tech": "/v1/generate/{video,image,audio}",
+            "role": "모델과 무관한 생성 엔드포인트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Routers",
+                "url": "https://docs.dev.runwayml.com/model-routers",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+              }
+            ]
+          },
+          {
+            "tech": "크레딧 장부",
+            "role": "앱 월 지급 · API 선불",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Runway Pricing",
+                "url": "https://runwayml.com/pricing",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+              },
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "gen45-quality",
+          "via": "진열대 맨 앞의 자체 모델",
+          "contract": "Gen-4.5 도 라우터 후보 중 하나로 같은 요율표에 오른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        },
+        {
+          "to": "characters-realtime",
+          "via": "실시간 요율",
+          "contract": "gwm1_avatars 세션은 같은 크레딧으로 시작 2, 6 초마다 2 크레딧이 빠진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "라우터가 모델 하나를 고르는 길",
+          "question": "모델 이름 없이 보낸 요청은 어떻게 한 모델에 닿나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>요청</b><br/>• 모달리티<br/>• aspectRatio\"]:::list --> N[\"<b>후보 좁히기</b><br/>• 켜 둔 모델<br/>• 기능 지원<br/>• 가격 상한\"]:::list\n  N --> P[\"<b>선호로 하나 고르기</b><br/>• 비용 · 지연 · 품질\"]:::list\n  P --> G[\"<b>생성</b>\"]\n  G --> M[\"<b>응답</b><br/>• 쓴 모델<br/>• 든 크레딧\"]:::list\n  class N accent"
+        },
+        {
+          "title": "앱 크레딧의 한 달",
+          "question": "매달 받은 크레딧은 어디로 가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 지급: 결제일\n  지급 --> 사용중\n  사용중 --> 사용중: 생성마다 차감\n  사용중 --> 소멸: 월말(Standard · Pro)\n  사용중 --> 이월: 월말(Max, 1 개월)\n  이월 --> 사용중\n  소멸 --> [*]"
+        },
+        {
+          "title": "고를 모델이 없을 때",
+          "question": "상한과 조건을 다 맞추는 모델이 없으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>후보 좁히기</b>\"] --> B{\"남은 모델이 있나?\"}\n  B -->|\"있다\"| G[\"<b>선호로 선택 · 생성</b>\"]\n  B -->|\"없다\"| E[\"<b>no eligible model 오류</b>\"]:::accent\n  E --> F[\"<b>고객이 상한을 올리거나 모델을 켠다</b>\"]\n  F -->|\"다시 요청\"| A"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Model Routers",
+          "url": "https://docs.dev.runwayml.com/model-routers",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+        },
+        {
+          "title": "API Pricing & Costs (Runway Dev)",
+          "url": "https://docs.dev.runwayml.com/guides/pricing/",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+        },
+        {
+          "title": "Runway Pricing",
+          "url": "https://runwayml.com/pricing",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+        }
+      ]
+    },
+    {
+      "key": "characters-realtime",
+      "name": "Characters — 사진 한 장으로 대화하는 얼굴, 재생 속도로 만든다",
+      "short": "Characters",
+      "domain": "보는 동안 만드는 영상 — 실시간 세계 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "상담 · 교육 · 브랜드 캐릭터가 영상으로 대화하려면 영상을 재생되는 속도만큼 빨리 만들어야 한다. 앞서 본 ElevenLabs 가 음성 대화의 턴 사이 침묵을 깎았다면, Runway 는 같은 시간 안에 얼굴 영상까지 얹어야 한다. 이 일을 해내면 클립 단위로 팔던 영상 모델을 시간 단위로 팔 수 있다.",
+        "metrics": [
+          {
+            "label": "프레임당 모델 시간",
+            "value": "37ms, 24fps HD",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "label": "말을 멈춘 뒤 응답 시작까지",
+            "value": "서버 쪽 1.75 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "label": "서빙 규모",
+            "value": "약 57B 모델 · H100 4 장 · 704×1088 · 24fps, 4 프레임 묶음당 166.7ms(배치 1)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "label": "API 요율",
+            "value": "세션 시작 2 크레딧, 이후 6 초마다 2 크레딧",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "클립 모델을 대화에 쓰려 할 때",
+          "thought": "지금의 영상 모델은 요청하면 기다렸다가 완성본을 받는다. 대화에서는 지금 들은 말에 맞춰 다음 몇 프레임을 이어 붙여야 하므로, 클립 전체를 한 번에 만드는 구조를 버리고 프레임 묶음을 차례로 만드는 자기회귀로 가야 했다고 추정된다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "GPU 를 어떻게 나눌지 정할 때",
+          "thought": "여러 세션을 한 배치로 묶으면 GPU 효율은 오르지만 한 사람의 지연이 늘어 영상이 끊긴다. 대화에서는 배치 1 로 한 사람에게 GPU 네 장을 붙이는 쪽을 택한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "참조 이미지",
+            "what": "캐릭터 외형 한 장. 실사든 만화든."
+          },
+          {
+            "name": "캐릭터 설정",
+            "what": "목소리 · 성격 · 지식 · 행동(티켓 생성 · 주문 · 지식 검색)."
+          },
+          {
+            "name": "묶음(chunk)",
+            "what": "4 프레임 = 24fps 에서 166.7ms. 묶음마다 디노이즈 4 번."
+          },
+          {
+            "name": "세션",
+            "what": "실시간 대화 하나. 6 초마다 2 크레딧."
+          }
+        ],
+        "invariants": [
+          "묶음 하나를 재생 시간(166.7ms) 안에 만들어야 끊기지 않는다.",
+          "말할 때뿐 아니라 들을 때도 표정 · 시선을 만든다.",
+          "캐릭터마다 미세조정하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "참조 이미지 한 장과 목소리 · 성격 · 지식 · 행동을 설정한다",
+            "why": "미세조정 없이 API 설정만으로 캐릭터가 생긴다."
+          },
+          {
+            "step": "API 로 실시간 세션을 연다(시작 2 크레딧)",
+            "why": "GPU 를 붙잡는 시간이 곧 원가라 시간으로 받는다."
+          },
+          {
+            "step": "사용자 음성을 음성 에이전트가 받아 응답 음성을 만든다",
+            "why": "영상 모델은 음성을 조건으로 움직인다."
+          },
+          {
+            "step": "음성과 참조 이미지를 조건으로 4 프레임 묶음을 자기회귀로 만든다(묶음당 디노이즈 4 번)",
+            "why": "다음 묶음을 재생 시간 안에 내야 한다."
+          },
+          {
+            "step": "몇 묶음만 버퍼에 두고 바로 흘려 보낸다",
+            "why": "버퍼가 길면 대답이 늦게 시작된다."
+          },
+          {
+            "step": "설정한 행동(상품 조회 · 지원 티켓 · 상담원 연결)을 호출한다",
+            "why": "얼굴만 있는 캐릭터는 업무를 끝내지 못한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "클립을 통째로 만들까, 이어 만들까?",
+            "chosen": "프레임 묶음을 차례로 만드는 자기회귀 생성",
+            "alternatives": [
+              "클립 전체를 한 번에 만드는 기존 방식"
+            ],
+            "tradeoff": "이미 내보낸 묶음은 고칠 수 없다. 긴 대화에서 품질이 흐를 위험을 모델이 막아야 한다 — 회사는 긴 대화에도 품질 저하가 없다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Runway GWM-1",
+                "url": "https://runway.com/research/introducing-runway-gwm-1",
+                "publisher": "Runway",
+                "date": "2025-12-11",
+                "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+              },
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "question": "바탕 모델을 따로 만들까?",
+            "chosen": "Gen-4.5 위에 만든 GWM-1 에서 대화용 갈래를 후학습",
+            "alternatives": [
+              "아바타 전용 작은 모델을 처음부터 학습"
+            ],
+            "tradeoff": "약 57B 의 무거운 모델을 실시간으로 돌려야 해서 한 세션에 H100 4 장이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Runway GWM-1",
+                "url": "https://runway.com/research/introducing-runway-gwm-1",
+                "publisher": "Runway",
+                "date": "2025-12-11",
+                "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+              },
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "question": "캐릭터를 어떻게 만들까?",
+            "chosen": "사진 한 장, 미세조정 없음",
+            "alternatives": [
+              "사람마다 영상을 찍어 학습시키는 방식"
+            ],
+            "tradeoff": "한 장에 없는 각도 · 세부는 모델이 지어낸다(추정). 남의 얼굴 한 장으로도 만들 수 있어 사칭 위험이 생긴다 — 안전장치 기능으로 넘어간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Runway Characters",
+                "url": "https://runway.com/news/introducing-runway-characters",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+              }
+            ]
+          },
+          {
+            "question": "세션을 묶어 GPU 효율을 올릴까?",
+            "chosen": "배치 1 — 한 사람에게 GPU 를 붙인다",
+            "alternatives": [
+              "여러 세션을 한 배치로 묶기"
+            ],
+            "tradeoff": "GPU 네 장이 한 사람만 섬긴다. 대화 1 분의 원가가 클립 생성보다 높아질 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "question": "디노이즈를 몇 번 돌릴까?",
+            "chosen": "묶음당 4 번",
+            "alternatives": [
+              "수십 단계의 일반 diffusion 샘플링"
+            ],
+            "tradeoff": "단계를 줄인 만큼 화질 일부를 내줬을 것이다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "question": "버퍼를 얼마나 둘까?",
+            "chosen": "몇 묶음만",
+            "alternatives": [
+              "넉넉한 버퍼"
+            ],
+            "tradeoff": "네트워크가 흔들리면 버퍼가 바로 바닥나 화면이 멈출 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "question": "어떻게 값을 받을까?",
+            "chosen": "시작 2 크레딧 + 6 초마다 2 크레딧",
+            "alternatives": [
+              "대화당 정액",
+              "클립처럼 출력 초당 고가"
+            ],
+            "tradeoff": "짧은 대화가 많으면 시작 요금 비중이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "API Pricing & Costs (Runway Dev)",
+                "url": "https://docs.dev.runwayml.com/guides/pricing/",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GWM-1 (Avatars · Characters)",
+            "role": "음성 구동 실시간 영상 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Runway GWM-1",
+                "url": "https://runway.com/research/introducing-runway-gwm-1",
+                "publisher": "Runway",
+                "date": "2025-12-11",
+                "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+              },
+              {
+                "title": "Introducing Runway Characters",
+                "url": "https://runway.com/news/introducing-runway-characters",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+              }
+            ]
+          },
+          {
+            "tech": "자기회귀 video diffusion transformer(약 57B)",
+            "role": "묶음 단위 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "tech": "H100 × 4",
+            "role": "세션 하나의 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Research Papers (Runway Research)",
+                "url": "https://runway.com/research/publications",
+                "publisher": "Runway",
+                "date": "2026-12-23",
+                "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+              }
+            ]
+          },
+          {
+            "tech": "음성 에이전트",
+            "role": "듣고 응답 음성 만들기 — 쓰는 LLM 은 공개 자료에서 확인 못 함",
+            "confidence": "unknown"
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "gen45-quality",
+          "via": "바탕 모델",
+          "contract": "GWM-1 은 Gen-4.5 위에 만든 자기회귀 모델이다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Runway GWM-1",
+              "url": "https://runway.com/research/introducing-runway-gwm-1",
+              "publisher": "Runway",
+              "date": "2025-12-11",
+              "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+            }
+          ]
+        },
+        {
+          "to": "realtime-safeguards",
+          "via": "캐릭터 생성 · 세션 필터",
+          "contract": "참조 이미지와 대화 내용은 사용 정책 필터를 지난다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building interactive AI characters responsibly",
+              "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+            }
+          ]
+        },
+        {
+          "to": "credit-router",
+          "via": "실시간 요율",
+          "contract": "세션 시간만큼 같은 크레딧에서 빠진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "대화 한 턴",
+          "question": "사용자가 말을 멈춘 뒤 1.75 초 안에 무엇이 일어나나?",
+          "kind": "flow",
+          "code": "sequenceDiagram\n  participant U as 사용자\n  participant A as 음성 에이전트\n  participant M as <b>GWM-1 Characters</b>\n  participant S as 스트림\n  U->>A: 음성\n  A->>M: 응답 음성 + 참조 이미지\n  loop 묶음마다 166.7ms\n    M->>S: 4 프레임\n  end\n  S->>U: 말하는 얼굴"
+        },
+        {
+          "title": "세션의 상태",
+          "question": "캐릭터는 어떤 상태를 오가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 열림: 2 크레딧\n  열림 --> 듣기\n  듣기 --> 말하기: 사용자가 말을 멈춤\n  말하기 --> 듣기: 응답 끝\n  말하기 --> 행동: 티켓 · 주문 호출\n  행동 --> 말하기\n  듣기 --> 닫힘\n  닫힘 --> [*]"
+        },
+        {
+          "title": "묶음이 늦을 때",
+          "question": "한 묶음이 166.7ms 를 넘기면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>묶음 생성</b>\"] --> B{\"166.7ms 안인가?\"}\n  B -->|\"예\"| P[\"<b>재생</b>\"]\n  B -->|\"아니오\"| F[\"<b>버퍼에서 꺼냄</b>\"]\n  F --> E{\"버퍼가 남았나?\"}\n  E -->|\"예\"| P\n  E -->|\"아니오\"| X[\"<b>화면이 멈춤</b>\"]:::accent\n  P -->|\"다음 묶음\"| A"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Research Papers (Runway Research)",
+          "url": "https://runway.com/research/publications",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+        },
+        {
+          "title": "Introducing Runway GWM-1",
+          "url": "https://runway.com/research/introducing-runway-gwm-1",
+          "publisher": "Runway",
+          "date": "2025-12-11",
+          "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+        },
+        {
+          "title": "Introducing Runway Characters",
+          "url": "https://runway.com/news/introducing-runway-characters",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+        },
+        {
+          "title": "How real-time video generation is changing online interaction",
+          "url": "https://runway.com/research/how-real-time-video-generation-is-changing-online-interaction",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "실시간 영상 생성은 결과를 한 번에 내지 않고 사용자 입력에 맞춰 프레임을 그때그때 만든다. Characters 는 GWM-1 위의 음성 구동 모델로 사진 한 장에서 대화 캐릭터를 만들고, 상품 목록 조회 · 지원 티켓 생성 · 상담원 연결 같은 행동을 API 로 붙인다. BBC · R/GA 등이 사용."
+        }
+      ]
+    },
+    {
+      "key": "realtime-safeguards",
+      "name": "실시간 안전장치 — 이미 본 뒤에는 거를 수 없다",
+      "short": "안전장치",
+      "domain": "보는 동안 만드는 영상 — 실시간 세계 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "미리 만든 영상은 내보내기 전에 검사할 수 있지만, 실시간 캐릭터는 만들어지는 순간 사용자가 본다. 사기 · 사칭에 쓰일 수 있는 제품이라는 의심이 남으면 상담 · 교육에 들이려는 기업이 사지 않는다. 그래서 안전장치는 Characters 를 기업에 팔기 위한 전제 조건에 가깝다(추정).",
+        "metrics": [
+          {
+            "label": "출시 때 막은 캐릭터",
+            "value": "아동 · 공인 · 허락 없는 IP",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "label": "제한한 용도",
+            "value": "의료 · 법률 · 재무 조언, 상담 치료 흉내",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "출시 직전",
+          "thought": "사전 렌더 영상의 검열은 다 만든 뒤에 본다. 실시간에서는 문제를 찾을 때쯤 사용자가 이미 봤다. 그래서 무엇을 만들게 둘지 입구에서 정하고, 세션 중의 필터는 사후가 아니라 예측으로 가야 한다고 본 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "신원 확인을 정할 때",
+          "thought": "실존 인물을 쓰려면 동의를 확인해야 하지만, 확인 절차를 무겁게 하면 사진 한 장이라는 장점이 사라진다. 회사는 이 균형을 아직 열린 질문으로 남겼다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "사용 정책",
+            "what": "금지 캐릭터와 금지 용도를 정한 규칙."
+          },
+          {
+            "name": "공개 표시",
+            "what": "상대가 AI 캐릭터임을 알리는 것. 권장이며 일부 맥락은 의무."
+          },
+          {
+            "name": "초상 도용 신고",
+            "what": "자기 얼굴이 동의 없이 쓰였다는 신고 창구."
+          }
+        ],
+        "invariants": [
+          "아동 · 공인 · 허락 없는 IP 캐릭터는 만들지 않는다.",
+          "의료 · 법률 · 재무 조언을 하지 않는다.",
+          "정책을 어긴 사용자는 정지한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "참조 이미지가 들어오면 사용 정책 필터를 지난다",
+            "why": "만든 뒤에는 늦으니 입구에서 막는다."
+          },
+          {
+            "step": "캐릭터 설정의 용도를 제한한다(의료 · 법률 · 재무 · 치료 흉내)",
+            "why": "틀린 조언이 바로 피해가 되는 분야다."
+          },
+          {
+            "step": "세션 중 내용에 필터를 건다",
+            "why": "사용자가 캐릭터에게 해로운 말을 시키는 경우와, 캐릭터를 향한 학대 둘 다 있다."
+          },
+          {
+            "step": "AI 캐릭터임을 알리게 한다",
+            "why": "기술이 나아질수록 사람과 헷갈리게 된다."
+          },
+          {
+            "step": "실제 사용을 지켜보고 레드팀으로 약점을 먼저 찾는다",
+            "why": "규칙은 실제 악용을 보고 고쳐야 한다."
+          },
+          {
+            "step": "신고가 들어오거나 위반이 보이면 사용자를 정지한다",
+            "why": "사후 대응의 마지막 단계."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "어디서 막을까?",
+            "chosen": "캐릭터를 만드는 입구(참조 이미지)에서 금지 범주를 막는다",
+            "alternatives": [
+              "생성된 영상을 보고 사후 차단"
+            ],
+            "tradeoff": "허락받은 공인 캐릭터 같은 정당한 용도도 출시 때는 함께 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "question": "세션 중 필터는 어떤 성격이어야 하나?",
+            "chosen": "예측형 — 문제가 화면에 나오기 전에 거른다",
+            "alternatives": [
+              "사전 렌더 콘텐츠처럼 사후 검토"
+            ],
+            "tradeoff": "예측은 빗나갈 수 있어 정상 대화를 막는 오탐이 생길 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "question": "위험한 조언 분야는?",
+            "chosen": "의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한",
+            "alternatives": [
+              "허용하고 면책 문구만"
+            ],
+            "tradeoff": "수요가 큰 상담 시장 일부를 스스로 포기한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "question": "AI 임을 어떻게 알릴까?",
+            "chosen": "권장하되 일부 맥락에서는 의무",
+            "alternatives": [
+              "모든 세션에 강제 표시"
+            ],
+            "tradeoff": "맥락마다 기준이 달라 무엇이 의무인지 판정이 흐리다 — 회사도 구현이 단순하지 않다고 적었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "question": "사후에는 무엇을 하나?",
+            "chosen": "사용 모니터링 · 레드팀 · 위반자 정지 · 초상 도용 신고",
+            "alternatives": [
+              "출시 전 심사만"
+            ],
+            "tradeoff": "운영 인력이 계속 든다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "question": "실존 인물 동의를 어떻게 확인할까?",
+            "chosen": "출시 시점에는 확인 절차를 열린 질문으로 두고 금지 범주와 신고로 막는다",
+            "alternatives": [
+              "신원 인증을 먼저 강제"
+            ],
+            "tradeoff": "일반인 사칭은 신고가 들어오기 전까지 걸러지지 않을 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "사용 정책 필터",
+            "role": "캐릭터 · 내용 거르기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "tech": "레드팀 · 사용 모니터링",
+            "role": "악용을 먼저 찾기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          },
+          {
+            "tech": "초상 도용 신고 창구",
+            "role": "사후 대응",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Building interactive AI characters responsibly",
+                "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+                "publisher": "Runway",
+                "date": "",
+                "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "characters-realtime",
+          "via": "입구 필터 · 세션 필터",
+          "contract": "Characters 의 참조 이미지와 대화 내용이 정책 필터를 지난다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building interactive AI characters responsibly",
+              "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+            }
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "캐릭터 하나가 통과하는 관문",
+          "question": "사진 한 장이 대화 캐릭터가 되기 전에 무엇을 지나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  I[\"<b>참조 이미지</b>\"] --> F[\"<b>입구 필터</b><br/>• 아동<br/>• 공인<br/>• 허락 없는 IP\"]:::list\n  F --> U[\"<b>용도 제한</b><br/>• 의료 · 법률 · 재무<br/>• 치료 흉내\"]:::list\n  U --> S[\"<b>세션</b><br/>• 예측형 필터<br/>• AI 공개\"]:::list\n  class F accent"
+        },
+        {
+          "title": "사용자 계정의 상태",
+          "question": "위반이 보이면 계정은 어디로 가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 정상\n  정상 --> 검토: 신고 · 모니터링 적발\n  검토 --> 정상: 문제 없음\n  검토 --> 정지: 정책 위반\n  정지 --> [*]"
+        },
+        {
+          "title": "이미 화면에 나온 뒤",
+          "question": "예측 필터가 놓친 내용은 어떻게 처리되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>세션 중 생성</b>\"] --> B{\"예측 필터가 잡았나?\"}\n  B -->|\"예\"| C[\"<b>생성 전에 차단</b>\"]\n  B -->|\"아니오\"| D[\"<b>사용자가 이미 봄</b>\"]:::accent\n  D --> E[\"<b>신고 · 모니터링</b>\"]\n  E --> F[\"<b>사용자 정지 · 정책 갱신</b>\"]\n  F -->|\"규칙 고침\"| B"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Building interactive AI characters responsibly",
+          "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+        },
+        {
+          "title": "Introducing Runway Characters",
+          "url": "https://runway.com/news/introducing-runway-characters",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Characters 에서 듣고 답하는 음성 에이전트가 어떤 LLM · 음성 모델을 쓰는지 공개 자료에서 확인하지 못했다.",
+    "2026-11 Characters 서빙 글과 2026-11-30 실시간 생성 글의 본문 주소를 찾지 못해 논문 목록의 요약만 근거로 썼다.",
+    "외부 모델(Veo · Kling · Seedance 등) 판매분의 수익 배분은 공개되지 않았다.",
+    "앱의 Agentic creative collaborator 가 어떤 모델로 도는지 공개 자료에 없다.",
+    "매출 · ARR 은 이번에 연 회사 자료에 없었다."
+  ],
+  "sources": [
+    {
+      "title": "Runway Pricing",
+      "url": "https://runwayml.com/pricing",
+      "publisher": "Runway",
+      "date": "2026-12-23",
+      "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+    },
+    {
+      "title": "API Pricing & Costs (Runway Dev)",
+      "url": "https://docs.dev.runwayml.com/guides/pricing/",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+    },
+    {
+      "title": "Model Routers",
+      "url": "https://docs.dev.runwayml.com/model-routers",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "비용 · 지연 · 품질 중 선호와 모달리티별 가격 상한을 담은 라우터 설정을 만들어 두면, 켜 둔 모델 중 요청 기능을 지원하고 상한 아래인 것으로 좁힌 뒤 선호대로 하나를 고른다. 응답에 쓴 모델과 비용을 적고, 맞는 모델이 없으면 no eligible model 오류."
+    },
+    {
+      "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+      "url": "https://runway.com/research/introducing-runway-gen-4.5",
+      "publisher": "Runway",
+      "date": "2025-12-01",
+      "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+    },
+    {
+      "title": "Introducing Runway Gen-4",
+      "url": "https://runwayml.com/research/introducing-runway-gen-4",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+    },
+    {
+      "title": "Introducing Runway GWM-1",
+      "url": "https://runway.com/research/introducing-runway-gwm-1",
+      "publisher": "Runway",
+      "date": "2025-12-11",
+      "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+    },
+    {
+      "title": "Introducing Runway Characters",
+      "url": "https://runway.com/news/introducing-runway-characters",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+    },
+    {
+      "title": "How real-time video generation is changing online interaction",
+      "url": "https://runway.com/research/how-real-time-video-generation-is-changing-online-interaction",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "실시간 영상 생성은 결과를 한 번에 내지 않고 사용자 입력에 맞춰 프레임을 그때그때 만든다. Characters 는 GWM-1 위의 음성 구동 모델로 사진 한 장에서 대화 캐릭터를 만들고, 상품 목록 조회 · 지원 티켓 생성 · 상담원 연결 같은 행동을 API 로 붙인다. BBC · R/GA 등이 사용."
+    },
+    {
+      "title": "Building interactive AI characters responsibly",
+      "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+      "publisher": "Runway",
+      "date": "",
+      "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+    },
+    {
+      "title": "Research Papers (Runway Research)",
+      "url": "https://runway.com/research/publications",
+      "publisher": "Runway",
+      "date": "2026-12-23",
+      "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+    },
+    {
+      "title": "Our Research — Runway",
+      "url": "https://runwayml.com/research",
+      "publisher": "Runway",
+      "date": "2026-12-23",
+      "summary": "영상을 주 입출력으로 쓰는 범용 멀티모달 세계 시뮬레이터를 만든다는 연구 방향. 최근 글: 실시간 대화형 영상 생성(2026-11-30), Praxis-1(2026-11-11), Characters 서빙(2026-11-03)."
+    }
+  ],
+  "ai_build": {
+    "summary": "영상 바탕 모델(Gen-4.5)과 그 위에 후학습한 실시간 세계 모델(GWM-1)은 자체, 진열대에는 Veo · Kling · Seedance 같은 남의 모델도 같은 크레딧으로 올린다 — 모델 연구소이자 영상 모델 유통처.",
+    "agent": {
+      "type": "실시간 영상 대화 에이전트(Characters) — 얼굴은 GWM-1, 말은 음성 에이전트, 업무는 API 행동",
+      "loop": "사용자 음성 → 음성 에이전트(지식 · 행동 호출) → 응답 음성 → 음성과 참조 이미지를 조건으로 4 프레임 묶음 자기회귀 생성 → 스트리밍, 다시 듣기",
+      "harness": "자체 API(목소리 · 성격 · 지식 · 행동 설정). 음성 에이전트 안쪽 모델은 공개 자료에서 확인하지 못했다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Runway Characters",
+          "url": "https://runway.com/news/introducing-runway-characters",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+        },
+        {
+          "title": "Research Papers (Runway Research)",
+          "url": "https://runway.com/research/publications",
+          "publisher": "Runway",
+          "date": "2026-12-23",
+          "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+        },
+        {
+          "title": "How real-time video generation is changing online interaction",
+          "url": "https://runway.com/research/how-real-time-video-generation-is-changing-online-interaction",
+          "publisher": "Runway",
+          "date": "",
+          "summary": "실시간 영상 생성은 결과를 한 번에 내지 않고 사용자 입력에 맞춰 프레임을 그때그때 만든다. Characters 는 GWM-1 위의 음성 구동 모델로 사진 한 장에서 대화 캐릭터를 만들고, 상품 목록 조회 · 지원 티켓 생성 · 상담원 연결 같은 행동을 API 로 붙인다. BBC · R/GA 등이 사용."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gen-4.5",
+        "role": "텍스트 · 이미지 → 영상 생성",
+        "origin": "자체 사전학습 · 후학습(NVIDIA GPU)",
+        "kind": "own",
+        "provider": "Runway",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+            "url": "https://runway.com/research/introducing-runway-gen-4.5",
+            "publisher": "Runway",
+            "date": "2025-12-01",
+            "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+          }
+        ]
+      },
+      {
+        "name": "Gen-4 · Gen-4 Turbo · Gen-4 Image · Aleph · Act-Two",
+        "role": "이전 세대 생성 · 이미지 · 영상 편집 · 연기 이식",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Runway",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Runway Pricing",
+            "url": "https://runwayml.com/pricing",
+            "publisher": "Runway",
+            "date": "2026-12-23",
+            "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+          },
+          {
+            "title": "Introducing Runway Gen-4",
+            "url": "https://runwayml.com/research/introducing-runway-gen-4",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "시각 참조와 지시로 장면이 바뀌어도 같은 인물 · 장소 · 사물을 유지한다. 미세조정이나 추가 학습 없이."
+          }
+        ]
+      },
+      {
+        "name": "GWM-1(Worlds · Characters · Robotics)",
+        "role": "실시간 세계 모델 — 탐험 · 대화 캐릭터 · 로봇",
+        "origin": "Gen-4.5 위에 자기회귀로 후학습한 자체 모델",
+        "kind": "own",
+        "provider": "Runway",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Runway GWM-1",
+            "url": "https://runway.com/research/introducing-runway-gwm-1",
+            "publisher": "Runway",
+            "date": "2025-12-11",
+            "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+          }
+        ]
+      },
+      {
+        "name": "Praxis-1",
+        "role": "로봇 제어용 공개 가중치 세계 모델",
+        "origin": "자체 27B 영상 바탕 모델에서 출발",
+        "kind": "own",
+        "provider": "Runway",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Research Papers (Runway Research)",
+            "url": "https://runway.com/research/publications",
+            "publisher": "Runway",
+            "date": "2026-12-23",
+            "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+          }
+        ]
+      },
+      {
+        "name": "Veo 3.1 · Kling · Seedance · WAN · Hailuo · Grok Imagine 등",
+        "role": "앱 · API 에서 같은 크레딧으로 파는 외부 영상 모델",
+        "origin": "외부 모델(요금표에 이름과 요율)",
+        "kind": "external",
+        "provider": "각 모델 제작사(Veo 는 Google)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Runway Pricing",
+            "url": "https://runwayml.com/pricing",
+            "publisher": "Runway",
+            "date": "2026-12-23",
+            "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+          },
+          {
+            "title": "API Pricing & Costs (Runway Dev)",
+            "url": "https://docs.dev.runwayml.com/guides/pricing/",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+          }
+        ]
+      },
+      {
+        "name": "ElevenLabs v3 · v4 등",
+        "role": "API 의 음성 합성",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "ElevenLabs",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "API Pricing & Costs (Runway Dev)",
+            "url": "https://docs.dev.runwayml.com/guides/pricing/",
+            "publisher": "Runway",
+            "date": "",
+            "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+          }
+        ]
+      },
+      {
+        "name": "Characters 음성 에이전트의 LLM",
+        "role": "듣고 답할 말 정하기",
+        "origin": "공개되지 않음",
+        "kind": "unknown",
+        "provider": "공개되지 않음",
+        "confidence": "unknown"
+      }
+    ],
+    "dev": [
+      "처음에는 Runway API 나 오픈 영상 모델을 빌려 생성 큐와 크레딧 장부부터 만든다",
+      "모델 이름 대신 선호(비용 · 품질)와 상한으로 고르는 라우터를 둔다",
+      "실시간이 필요하면 묶음 단위 생성 · 짧은 버퍼 · 묶음당 생성 시간 측정을 먼저 만든다",
+      "캐릭터 입구 필터와 AI 표시는 첫 버전부터 넣는다"
+    ],
+    "process": {
+      "summary": "바탕 영상 모델을 사전학습 → 후학습으로 갈래(클립 · 세계 모델 · 캐릭터 · 로봇)를 낸다 → 블라인드 사람 선호로 평가하고 한계를 공개 → 기업 조기 이용 · 개발자 플랫폼부터 단계적으로 연다 → 실시간 제품은 입구 필터 · 레드팀을 붙여 내보낸다.",
+      "kind": "모델 연구소",
+      "steps": [
+        {
+          "name": "사전학습",
+          "what": "Gen-4.5 는 사전학습 데이터 효율을 높이고 R&D · 사전학습 · 후학습 · 추론을 전부 NVIDIA GPU 에서 했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+              "url": "https://runway.com/research/introducing-runway-gen-4.5",
+              "publisher": "Runway",
+              "date": "2025-12-01",
+              "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+            }
+          ]
+        },
+        {
+          "name": "후학습으로 갈래 내기",
+          "what": "같은 Gen-4.5 위에 자기회귀로 GWM-1 을 만들고 Worlds · Characters · Robotics 를 따로 후학습, 나중에 하나로 합칠 계획",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Runway GWM-1",
+              "url": "https://runway.com/research/introducing-runway-gwm-1",
+              "publisher": "Runway",
+              "date": "2025-12-11",
+              "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "Artificial Analysis 블라인드 사람 선호 비교(Elo)로 다른 회사 모델과 견주고, 인과 · 영속성 · 성공 편향 한계를 출시 글에 적는다",
+          "gate": "블라인드 선호 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+              "url": "https://runway.com/research/introducing-runway-gen-4.5",
+              "publisher": "Runway",
+              "date": "2025-12-01",
+              "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+            }
+          ]
+        },
+        {
+          "name": "단계적 공개",
+          "what": "Gen-4.5 는 기업 조기 이용 파트너 → 모든 유료 요금제, GWM-1 은 조기 이용 신청, Characters 는 개발자 플랫폼 먼저 · 웹 앱은 준비된 아바타만",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+              "url": "https://runway.com/research/introducing-runway-gen-4.5",
+              "publisher": "Runway",
+              "date": "2025-12-01",
+              "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+            },
+            {
+              "title": "Introducing Runway GWM-1",
+              "url": "https://runway.com/research/introducing-runway-gwm-1",
+              "publisher": "Runway",
+              "date": "2025-12-11",
+              "summary": "첫 범용 세계 모델 GWM-1 — Gen-4.5 위에 만든 자기회귀 모델로 프레임 단위로 실시간 생성하고 카메라 · 로봇 명령 · 음성 같은 행동으로 조종한다. Worlds · Avatars(Characters) · Robotics 세 갈래는 지금은 따로 후학습한 모델이고 하나의 바탕으로 합치려 한다. Robotics SDK 공개."
+            },
+            {
+              "title": "Introducing Runway Characters",
+              "url": "https://runway.com/news/introducing-runway-characters",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "GWM-1 위의 실시간 영상 에이전트 API — 사진 한 장으로 캐릭터를 만들고 미세조정 없이 목소리 · 성격 · 지식 · 행동을 API 로 설정한다. 말할 때와 들을 때의 표정 · 시선 · 입 모양 · 몸짓, 긴 대화에도 품질 저하 없음. 개발자 플랫폼 먼저, 웹 앱에는 준비된 아바타."
+            }
+          ]
+        },
+        {
+          "name": "배포 안전장치",
+          "what": "아동 · 공인 · 허락 없는 IP 캐릭터 차단, 위험 조언 제한, 레드팀 · 모니터링 · 위반자 정지",
+          "gate": "사용 정책 필터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Building interactive AI characters responsibly",
+              "url": "https://runway.com/news/building-interactive-ai-characters-responsibly",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "실시간 캐릭터는 생성되는 순간 사용자가 보므로 안전장치가 예측형이어야 한다. 출시 때 아동 · 공인 · 허락 없는 IP 캐릭터를 막고 의료 · 법률 · 재무 조언과 상담 치료 흉내를 제한, AI 임을 알리도록 권장(일부 맥락은 의무), 사용 모니터링 · 레드팀 · 위반자 정지, 초상 도용 신고 창구."
+            }
+          ]
+        },
+        {
+          "name": "서빙 최적화 공개",
+          "what": "57B 캐릭터 모델을 H100 4 장 · 24fps 로 돌린 방법, 첫 프레임까지 시간을 줄인 실시간 생성을 연구 글로 낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Research Papers (Runway Research)",
+              "url": "https://runway.com/research/publications",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+            }
+          ]
+        }
+      ],
+      "people": "연구팀이 바탕 모델과 후학습 갈래를 만들고, 고객은 사진 한 장과 설정으로 캐릭터를 만든다 — 고객 쪽 미세조정은 없다.",
+      "cadence": "Gen-4.5 · GWM-1(2025-12) → Characters 논문(2026-07) → GWM Worlds 2(2026-09) → Characters 서빙 · Praxis-1 · 실시간 생성(2026-11)"
+    },
+    "money": {
+      "unit": "크레딧 — 앱은 요금제가 매달 주고, API 는 1 크레딧 $0.01 선불",
+      "price": [
+        {
+          "text": "앱: Standard $15(625) · Pro $35(2,250) · Max $95(9,500) · Team 좌석당 $69(6,900)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            }
+          ]
+        },
+        {
+          "text": "Gen-4.5 초당 12 크레딧, Gen-4 Turbo 초당 5, Veo 3.1(오디오) 초당 40",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            },
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        },
+        {
+          "text": "Characters 세션: 시작 2 크레딧, 이후 6 초마다 2 크레딧",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 모델의 GPU 추론 — Gen-4.5 는 NVIDIA Hopper · Blackwell 에서 돈다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Runway Gen-4.5: State-of-the-Art AI Video Generation",
+              "url": "https://runway.com/research/introducing-runway-gen-4.5",
+              "publisher": "Runway",
+              "date": "2025-12-01",
+              "summary": "Artificial Analysis 텍스트→영상 1 위(Elo 1,247 — Veo 3 1,226, Kling 2.5 1,225, Sora 2 Pro 1,206). 사전학습 데이터 효율과 후학습 기법을 개선했고 Gen-4 의 속도를 유지, 비슷한 가격으로 모든 유료 요금제에. R&D · 사전학습 · 후학습 · 추론 전부 NVIDIA GPU(추론은 Hopper · Blackwell). 한계: 인과 역전 · 대상 영속성 · 성공 편향."
+            }
+          ]
+        },
+        {
+          "text": "Characters 세션 하나에 H100 4 장(배치 1)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Research Papers (Runway Research)",
+              "url": "https://runway.com/research/publications",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+            }
+          ]
+        },
+        {
+          "text": "외부 모델은 그 제작사에 치르는 값이 원가다 — 조건은 공개되지 않았다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            }
+          ]
+        }
+      ],
+      "margin": "자체 모델은 크레딧 값에서 GPU 원가만 빠지지만, 남의 모델은 제작사 몫이 먼저 빠진다. 같은 초당 크레딧이라도 Gen-4.5 를 팔 때 더 많이 남는 구조로 추정된다. 실시간 세션은 GPU 네 장을 한 사람에게 묶어 두므로, 분당 값이 그 GPU 시간을 덮는지가 관건이다.",
+      "calc": [
+        {
+          "text": "Standard $15 ÷ 625 크레딧 = 크레딧당 $0.024, Max $95 ÷ 9,500 = $0.01 — Max 의 크레딧 값이 API 와 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            },
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        },
+        {
+          "text": "Gen-4.5 5 초 = 60 크레딧 → API $0.60, Standard 구독 단가로는 $1.44",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Runway Pricing",
+              "url": "https://runwayml.com/pricing",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "Free 125 크레딧(1 회) · Standard $15(월 625) · Pro $35(2,250) · Max $95(9,500, 1 개월 이월) · Team 좌석당 $69(6,900). 연간은 $12 · $28 · $76 · $55. Gen-4.5 는 5 초에 60 크레딧(초당 12), Gen-4 Turbo 초당 5, Veo 3.1 초당 40 등 40 개가 넘는 영상 모델의 크레딧 요율."
+            },
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        },
+        {
+          "text": "Characters 1 분 = 6 초마다 2 크레딧 × 10 = 20 크레딧 → $0.20(첫 분은 시작 2 크레딧 더해 $0.22)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            }
+          ]
+        },
+        {
+          "text": "Characters 1 시간 = 1,200 크레딧 = $12, H100 4 장으로 나누면 장당 시간 $3 의 매출(GPU 원가는 공개되지 않음)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "API Pricing & Costs (Runway Dev)",
+              "url": "https://docs.dev.runwayml.com/guides/pricing/",
+              "publisher": "Runway",
+              "date": "",
+              "summary": "개발자 API 크레딧은 1 크레딧 $0.01. gen4.5 초당 12, gen4_turbo 초당 5, veo3.1(오디오) 초당 40, Kling · Seedance · ElevenLabs 음성 등 외부 모델 요율도 함께 싣는다. gwm1_avatars 실시간 세션은 시작 2 크레딧, 이후 6 초마다 2 크레딧. 라우터를 거친 생성은 고른 모델의 정가로 청구."
+            },
+            {
+              "title": "Research Papers (Runway Research)",
+              "url": "https://runway.com/research/publications",
+              "publisher": "Runway",
+              "date": "2026-12-23",
+              "summary": "2026-07 Characters 논문: 사진 한 장에서 24fps HD 대화 캐릭터, 프레임당 모델 시간 37ms, 사용자가 말을 멈춘 뒤 서버 쪽 응답 시작까지 1.75 초. 2026-11 서빙 글: 약 57B 자기회귀 영상 diffusion transformer 를 H100 4 장에서 704×1088 · 24fps 로, 배치 1 에서 4 프레임 묶음당 166.7ms(묶음당 디노이즈 4 번), 버퍼는 몇 묶음뿐, 음성 에이전트가 고리 안에. 2026-11 Praxis-1(27B 영상 모델 → 공개 가중치 로봇 세계 모델), 2026-11-30 첫 프레임까지 시간을 줄인 실시간 생성 연구."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "자체 모델 없이 시작하면 API 원가가 초 단위라 판매가도 초당 · 클립당으로 받는다",
+        "초안은 싼 모델, 최종본은 비싼 모델로 라우터를 나눠 고객 단가를 낮춘다",
+        "실시간 세션은 분당 값 + 시작 요금으로 GPU 를 붙잡는 시간을 받는다"
+      ]
+    }
+  }
+}

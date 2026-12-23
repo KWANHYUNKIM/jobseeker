@@ -1,0 +1,2462 @@
+{
+  "slug": "pinecone",
+  "name": "파인콘",
+  "name_en": "Pinecone",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "pinecone.io",
+  "one_liner": "서버리스 벡터 데이터베이스 — 객체 저장소에 불변 슬랩으로 두고 필요한 조각만 캐시해, 검색 값을 네임스페이스 크기로 판다",
+  "business_model": "관리형 벡터 데이터베이스를 사용량으로 판다. 저장 · 읽기 · 쓰기 · 송신 네 계량기로 받고, 그 위에 내장 임베딩 · 재정렬 모델과 Assistant 를 같은 청구서에 얹는다. 요금제는 월 최소 사용액으로 바닥을 깔고, 큰 고객은 약정 계약과 전용 읽기 노드 · 자기 클라우드 설치(BYOC)로 받는다.\n\n앞서 본 turbopuffer · Chroma 와 같은 축이다 — 셋 다 객체 저장소를 진실 원천으로 두고 그 위에 색인과 캐시를 올린다. 차이는 값을 매기는 자리다. Pinecone 은 질의 한 번의 값을 돌려준 결과 수가 아니라 훑은 네임스페이스 크기로 매긴다. 고객이 테넌트를 잘게 나눌수록 싸지는 구조다. WarpStream 이 Kafka 를 객체 저장소 위로 옮겨 디스크 복제 비용을 없앤 것처럼, Pinecone 은 색인 전체를 메모리에 띄워 두던 pod 구조를 버리고 필요한 조각만 불러온다.\n\n**요금** — Starter 무료(저장 2GB · 읽기 1M RU · 쓰기 2M WU/월) · Builder 월 $20 정액 · Standard 월 최소 $50(저장 $0.33/GB/월, 읽기 백만 RU 당 $16~18, 쓰기 백만 WU 당 $4~4.50) · Enterprise 월 최소 $500(읽기 $24~27, 쓰기 $6~6.75). 재정렬은 1,000 요청당 $2, 임베딩은 백만 토큰당 $0.02~$0.20. 지원은 Developer 월 $29, Pro 월 $250.",
+  "products": [
+    "Pinecone Database(On-Demand)",
+    "Dedicated Read Nodes",
+    "Integrated Embedding · Reranking",
+    "Pinecone Assistant",
+    "Pinecone Nexus",
+    "BYOC",
+    "pg_pinecone"
+  ],
+  "revenue_streams": [
+    {
+      "name": "데이터베이스 사용량(On-Demand)",
+      "how": "저장 $0.33/GB/월, 읽기 백만 RU 당 $16~18(Enterprise $24~27), 쓰기 백만 WU 당 $4~4.50(Enterprise $6~6.75), 송신 $0.10/GB(월 100GB 포함), 가져오기 $0.25/GB, 백업 $0.10/GB/월.",
+      "amount": "RU 백만 개당 $16~27",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        },
+        {
+          "title": "Understand Pinecone cost",
+          "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+        }
+      ]
+    },
+    {
+      "name": "요금제 최소액 · 지원",
+      "how": "Builder 월 $20 정액, Standard 월 최소 $50, Enterprise 월 최소 $500(사용액이 최소액을 채운다). 지원 Developer $29 · Pro $250/월, HIPAA 추가 $190/월.",
+      "amount": "월 $0~$500 + 약정",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        },
+        {
+          "title": "Understand Pinecone cost",
+          "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+        }
+      ]
+    },
+    {
+      "name": "내장 임베딩 · 재정렬",
+      "how": "임베딩 백만 토큰당 text-embedding-3-small $0.02~0.022 · multilingual-e5-large $0.08 · pinecone-sparse-english-v0 $0.08 · text-embedding-3-large $0.13~0.143 · llama-text-embed-v2 $0.16 · gemini-embedding-2 $0.20. 재정렬 1,000 요청당 $2.",
+      "amount": "$0.02~0.20/백만 토큰, $2/1천 요청",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    },
+    {
+      "name": "Assistant",
+      "how": "입력 백만 토큰당 $8, 출력 $15, 문맥 처리 $5, 저장 $3/GB/월(Standard 이상).",
+      "amount": "$8 · $15/백만 토큰",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "Pinecone 의 두 층",
+    "question": "저장 구조와 돈을 받는 자리는 어떻게 맞물리나?",
+    "code": "flowchart LR\n  subgraph A[\"서버리스 색인\"]\n    W[\"<b>쓰기 · 슬랩</b>\"] --> O[\"<b>객체 저장소</b>\"]:::accent\n    O --> R[\"<b>읽기 · 캐시</b>\"]\n  end\n  subgraph B[\"과금 · 모델\"]\n    M[\"<b>RU · WU 계량</b>\"]\n    I[\"<b>임베딩 · 재정렬</b>\"]\n  end\n  W --> M\n  R --> M\n  R --> I\n  I --> M"
+  },
+  "signature": {
+    "name": "객체 저장소를 진실 원천으로 둔 서버리스 벡터 색인",
+    "what": "색인 전체를 늘 메모리에 띄워 두던 구조를 버리고, 불변 슬랩을 객체 저장소에 둔 채 질의에 필요한 조각만 캐시한다. 그래서 가끔 묻는 큰 데이터나 테넌트가 수천인 서비스도 싸게 받을 수 있고, 그 원가 구조가 네임스페이스 크기로 매기는 읽기 단위 가격이 된다.",
+    "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스",
+    "proof": [
+      {
+        "text": "Gong 은 서버리스로 옮긴 뒤 비용이 10 배 줄었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        ]
+      },
+      {
+        "text": "pod 대비 평균 지연 약 46.9% 감소, 높은 재현율 기준 질의 비용도 대부분의 데이터셋에서 낮았다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        ]
+      },
+      {
+        "text": "이 구조가 매출에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "요청 로그 + 즉시 응답",
+        "detail": "LSN 순번으로 기록하고 바로 200 OK",
+        "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스"
+      },
+      {
+        "name": "불변 슬랩과 단계 컴팩션",
+        "detail": "L0→L1→L2, 크기별 색인(Ananas · PQFS · IVF)",
+        "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스"
+      },
+      {
+        "name": "슬랩 캐시",
+        "detail": "메모리 · SSD, 없으면 객체 저장소",
+        "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스"
+      },
+      {
+        "name": "네임스페이스 크기 비례 읽기 단위",
+        "detail": "1GB 당 1 RU, 최소 0.25",
+        "domain": "읽은 만큼 받는 값 — 사용량 단위와 내장 모델"
+      }
+    ],
+    "point": "= 색인을 늘 띄워 두지 않아도 되게 만든 것이 곧 가격표다."
+  },
+  "money_chain": [
+    {
+      "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스",
+      "problem": "가끔 묻는 큰 색인도 늘 메모리에 띄워야 해 질의 값이 데이터 총량에 비례했다",
+      "solution": "객체 저장소의 불변 슬랩 + 필요한 조각만 캐시",
+      "change": "라벨링 · 다수 테넌트 서비스가 수지가 맞게 됨(Gong 비용 10 배 감소)",
+      "revenue": "사용량 과금 On-Demand",
+      "stream": "데이터베이스 사용량(On-Demand)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Reimagining the vector database to enable knowledgeable AI",
+          "url": "https://www.pinecone.io/blog/serverless-architecture/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-01-16",
+          "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+        },
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    },
+    {
+      "domain": "읽은 만큼 받는 값 — 사용량 단위와 내장 모델",
+      "problem": "고객이 임베딩 · 재정렬을 다른 회사에서 사서 파이프라인을 직접 이었다",
+      "solution": "모델을 API 안에 넣고 다단 검색으로 묶음",
+      "change": "검색 품질 최대 48% 개선, 청구서 하나",
+      "revenue": "토큰 · 요청 단위 과금",
+      "stream": "내장 임베딩 · 재정렬",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+          "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-12-02",
+          "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+        },
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스",
+      "why": "쓰기 경로와 읽기 경로는 따로 확장되지만 같은 슬랩을 사이에 두고 맞물린다. 회사 문서도 둘을 한 아키텍처 안에서 설명하므로 한 경계로 묶고, 기능은 쓰기와 읽기로 나눈다.",
+      "tech": [
+        {
+          "tech": "객체 저장소 + 불변 슬랩",
+          "solves": "싼 영구 저장과 탄력적 확장 — 재샤딩 없이 노드를 늘리고 줄인다",
+          "limits": "첫 읽기가 느리다 — 실행기 캐시와 전용 읽기 노드로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Reimagining the vector database to enable knowledgeable AI",
+              "url": "https://www.pinecone.io/blog/serverless-architecture/",
+              "publisher": "Pinecone 블로그",
+              "date": "2024-01-16",
+              "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+            },
+            {
+              "title": "Inside Pinecone: Slab Architecture",
+              "url": "https://www.pinecone.io/learn/slab-architecture/",
+              "publisher": "Pinecone Learn",
+              "date": "2025-11-04",
+              "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+            }
+          ]
+        },
+        {
+          "tech": "memtable(예전 신선도 층)",
+          "solves": "쓴 직후 검색",
+          "limits": "모든 질의가 두 경로를 합쳐야 한다 — 라우터가 병합 · 중복 제거를 맡는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Reimagining the vector database to enable knowledgeable AI",
+              "url": "https://www.pinecone.io/blog/serverless-architecture/",
+              "publisher": "Pinecone 블로그",
+              "date": "2024-01-16",
+              "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+            },
+            {
+              "title": "Inside Pinecone: Slab Architecture",
+              "url": "https://www.pinecone.io/learn/slab-architecture/",
+              "publisher": "Pinecone Learn",
+              "date": "2025-11-04",
+              "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+            }
+          ]
+        },
+        {
+          "tech": "단계 컴팩션 + 크기별 색인",
+          "solves": "작은 파일 폭증을 막고 큰 슬랩일수록 정교하게 찾음",
+          "limits": "같은 데이터를 여러 번 다시 쓰는 배경 비용 — 툼스톤이 많으면 미리 재작성한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inside Pinecone: Slab Architecture",
+              "url": "https://www.pinecone.io/learn/slab-architecture/",
+              "publisher": "Pinecone Learn",
+              "date": "2025-11-04",
+              "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "write-path-slabs",
+        "read-path-cache"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinecone/serverless-arch.png",
+          "caption": "**2024 년 서버리스 구조** — 쓰기는 객체 저장소 기반 로그로 들어가고, 신선도 층과 색인 빌더가 같은 로그를 따라 읽으며, 질의는 라우터가 두 쪽 결과를 모은다",
+          "source": {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/geo-partition.png",
+          "caption": "**기하 분할** — 벡터 공간을 대표점(중심) 기준 구역으로 나눈 모습. 새 점은 가장 가까운 중심의 구역에 들어간다",
+          "source": {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/freshness-layer.png",
+          "caption": "**분할의 계층** — 거친 구역에서 고운 구역으로 내려가는 나무. 데이터가 늘수록 아래층을 다시 짓는다",
+          "source": {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/docs-write-path.svg",
+          "caption": "**쓰기 경로** — 로그 작성기가 요청을 객체 저장소의 요청 로그에 붙이고, 색인 빌더의 memtable 을 거쳐 네임스페이스의 L0 · L1 · L2 슬랩이 된다",
+          "source": {
+            "title": "Pinecone architecture",
+            "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/docs-read-path.svg",
+          "caption": "**읽기 경로** — 라우터가 실행기와 memtable 에 질의를 보내고, 실행기는 캐시에 없는 슬랩을 객체 저장소에서 가져온다",
+          "source": {
+            "title": "Pinecone architecture",
+            "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "쓰기를 순번과 함께 로그 파일(S3 등)에 붙이고 바로 응답",
+          "메모리 버퍼가 차면 불변 파일로 내리고, 작은 파일은 전수 탐색",
+          "파일이 일정 수 쌓이면 합치면서 IVF 같은 색인을 붙인다",
+          "질의는 버퍼 + 모든 파일을 훑어 top_k 병합, 파일은 로컬 디스크에 캐시",
+          "테넌트마다 디렉터리(네임스페이스)를 따로 둔다"
+        ],
+        "needs": [
+          "S3 호환 객체 저장소",
+          "FAISS 또는 hnswlib(초기 색인)",
+          "roaring bitmap 라이브러리"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "디노티시아가 국내 첫 벡터DB SaaS '씨홀스 클라우드'를 냈고, 그래파이는 '아카식DB'를 출시했다. 토스 기술 블로그에는 Milvus 사이징 기준을 만든 글이 있다. 다만 디노티시아는 전용 칩(VDPU) 가속이 핵심이라, 객체 저장소 위에서 저장과 계산을 떼는 서버리스 구조는 아니다.",
+          "examples": [
+            "디노티시아 씨홀스",
+            "그래파이 아카식DB",
+            "토스"
+          ]
+        },
+        "decide": [
+          "버퍼를 몇 건 · 몇 초마다 내릴지",
+          "몇 개를 모으면 합칠지와 층 수",
+          "캐시 크기와 밀어낼 기준",
+          "툼스톤 비율이 얼마면 재작성할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "읽은 만큼 받는 값 — 사용량 단위와 내장 모델",
+      "why": "과금 단위와 내장 모델은 따로 보이지만 둘 다 '무엇을 얼마에 받나'를 정한다. 모델 사용료가 데이터베이스 사용량과 같은 최소액을 채우므로 한 경계에 둔다.",
+      "tech": [
+        {
+          "tech": "RU · WU 계량",
+          "solves": "서버 크기를 고르지 않는 서버리스에서 쓴 만큼 받기",
+          "limits": "결과 수와 무관해 큰 네임스페이스 하나에 몰아 넣은 고객은 비싸다 — 네임스페이스 분리와 전용 읽기 노드로 안내한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understand Pinecone cost",
+              "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+              "publisher": "Pinecone Docs",
+              "date": "",
+              "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+            },
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        },
+        {
+          "tech": "다단 검색(밀집 + 희소 + 재정렬)",
+          "solves": "뜻과 낱말을 함께 잡는 검색 품질",
+          "limits": "재정렬 호출만큼 지연 · 값이 붙고, 1 단계에서 놓친 문서는 못 살린다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+              "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+              "publisher": "Pinecone 블로그",
+              "date": "2024-12-02",
+              "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "ru-wu-metering",
+        "integrated-inference"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/pinecone/pod-vs-serverless-cost.png",
+          "caption": "**높은 재현율에서의 질의 비용** — 데이터셋 크기별로 pod 월 비용과 서버리스(월 50 만 질의) 비용을 나란히 놓은 막대. 데이터가 클수록 차이가 커진다",
+          "source": {
+            "title": "Reimagining the vector database to enable knowledgeable AI",
+            "url": "https://www.pinecone.io/blog/serverless-architecture/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-01-16",
+            "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/cascading.webp",
+          "caption": "**다단 검색** — 말뭉치에서 희소 · 밀집 검색으로 후보를 뽑고, 재정렬을 거쳐 LLM 으로 넘긴다",
+          "source": {
+            "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+            "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-12-02",
+            "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+          }
+        },
+        {
+          "src": "/reveng/img/pinecone/rerank-beir-gain.webp",
+          "caption": "**BEIR NDCG@10** — 희소 단독 · 밀집 단독 · 점수 합산보다 재정렬로 합친 다단 검색이 가장 높다",
+          "source": {
+            "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+            "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-12-02",
+            "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "요청마다 훑은 데이터 크기와 쓴 바이트를 기록하는 미들웨어",
+          "월말에 단위 × 단가를 합산하고 최소액과 비교",
+          "외부 임베딩 · 재정렬 API 를 감싸 토큰 · 요청 수를 같은 원장에 적는다",
+          "Stripe 사용량 과금으로 청구"
+        ],
+        "needs": [
+          "Stripe Billing(사용량 과금)",
+          "외부 임베딩 · 재정렬 API",
+          "사용량 원장(PostgreSQL 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "디노티시아 '씨홀스' SaaS, 메가존클라우드 '에어 스튜디오', kt클라우드 'AI 파운드리'가 임베딩과 RAG를 묶어 팔지만, 읽은 데이터 양 단위로 받는 사용량 과금은 확인하지 못했다.",
+          "examples": [
+            "디노티시아 씨홀스",
+            "메가존클라우드 에어 스튜디오",
+            "kt클라우드 AI 파운드리"
+          ]
+        },
+        "decide": [
+          "읽기 단가를 데이터 크기와 결과 수 중 무엇에 걸지",
+          "요청당 최소 단위를 얼마로 둘지",
+          "외부 모델 값에 얼마를 얹을지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "write-path-slabs",
+      "name": "쓰기와 슬랩 — 받자마자 검색되고 뒤에서 합친다",
+      "short": "쓰기 · 슬랩",
+      "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Pinecone 고객 대부분은 고정된 말뭉치가 아니라 계속 바뀌는 데이터를 넣는다고 회사는 말한다. 문서를 고치거나 지운 지 몇 초 안에 검색에 반영되지 않으면 RAG 답이 낡은 내용을 근거로 삼는다. 그래서 쓰기가 색인 최적화를 기다리지 않는 구조가 상품의 전제다.",
+        "metrics": [
+          {
+            "label": "반영 시간",
+            "value": "쓴 직후 검색 가능(memtable 을 모든 읽기가 확인)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "label": "memtable 크기",
+            "value": "약 1 만 개 벡터까지 전수 탐색",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "label": "슬랩 층",
+            "value": "L0 → L1 → L2, 큰 배포는 L3",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2024 년 재설계 직전",
+          "thought": "HNSW 는 넣고 빼는 동안 작은 세상 성질을 지키기 어렵고, IVF 는 분포가 바뀌면 군집이 무너진다. 검색 벤치마크가 고정 데이터만 재는 동안 실제 고객은 끊임없이 고친다는 것이 회사가 적은 문제의식이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "슬랩 구조로 갈 때",
+          "thought": "쓰기 속도와 색인 품질을 한 자리에서 동시에 얻을 수는 없다. 쓰는 순간에는 가벼운 색인으로 받고, 무거운 색인은 합치는 시점으로 미뤄 그 값을 네임스페이스 수명에 나눠 내는 쪽으로 정리된 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "요청 로그",
+            "what": "쓰기 요청마다 순번(LSN)을 붙여 객체 저장소에 남기는 기록."
+          },
+          {
+            "name": "memtable",
+            "what": "색인 빌더의 메모리 버퍼. 아직 슬랩이 되지 않은 최신 쓰기."
+          },
+          {
+            "name": "슬랩",
+            "what": "객체 저장소의 불변 파일. 네임스페이스마다 L0~L3 층으로 쌓인다."
+          },
+          {
+            "name": "툼스톤",
+            "what": "덮어쓰거나 지운 레코드의 옛 판을 가리는 표식."
+          }
+        ],
+        "invariants": [
+          "로그에 기록된 쓰기만 200 OK 를 받는다.",
+          "슬랩은 한 번 쓰면 고치지 않는다 — 바뀐 것은 새 슬랩과 툼스톤으로만 나타난다.",
+          "새 쓰기는 언제나 L0 로 들어가고 위층 슬랩은 컴팩션으로만 생긴다.",
+          "같은 ID 의 레코드는 질의에서 항상 최신 판만 보인다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "업서트 · 수정 · 삭제 요청을 데이터 플레인이 받아 순번(LSN)과 함께 요청 로그에 기록",
+            "why": "순서와 내구성을 로그 하나로 정한다."
+          },
+          {
+            "step": "기록되는 즉시 200 OK 응답",
+            "why": "색인 작업을 기다리지 않아 쓰기 속도가 일정하다."
+          },
+          {
+            "step": "색인 빌더가 데이터를 memtable 에 올리고, 덮어쓰기 · 삭제면 옛 판을 가릴 툼스톤을 남김",
+            "why": "불변 파일 위에서 갱신을 표현한다."
+          },
+          {
+            "step": "memtable 을 주기적으로 객체 저장소에 내려 불변 L0 슬랩을 만든다",
+            "why": "작은 파일은 가볍게 색인해 빨리 낸다."
+          },
+          {
+            "step": "L0 가 쌓이면 L1 로, L1 은 L2 로 합치며 툼스톤을 적용하고 더 무거운 색인을 붙인다",
+            "why": "작은 파일 수천 개를 훑는 비용을 막고 큰 슬랩일수록 정교하게 찾는다."
+          },
+          {
+            "step": "툼스톤이 너무 많아진 슬랩은 미리 다시 만든다",
+            "why": "지운 데이터가 검색을 느리게 하지 않게 하는 가비지 컬렉션."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "쓰기를 언제 확정으로 볼 것인가?",
+            "chosen": "요청 로그에 순번과 함께 남기면 바로 200 OK",
+            "alternatives": [
+              "색인 반영까지 기다린 뒤 응답"
+            ],
+            "tradeoff": "응답 시점에는 색인이 안 돼 있으므로 읽기가 memtable 을 따로 확인해야 하고, 그 몫의 경로가 하나 더 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "question": "로그와 데이터의 원본을 어디에 둘 것인가?",
+            "chosen": "객체 저장소를 모든 색인의 진실 원천으로",
+            "alternatives": [
+              "실행기 로컬 SSD · 메모리에 색인 전체를 둔다(pod 구조)"
+            ],
+            "tradeoff": "객체 저장소는 지연이 길어 처음 읽는 슬랩은 느리다 — 캐시와 콜드 스타트 관리가 따라온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "question": "갱신 · 삭제를 어떻게 표현할 것인가?",
+            "chosen": "불변 슬랩 + 툼스톤, 컴팩션 때 옛 판을 걸러 낸다",
+            "alternatives": [
+              "슬랩 파일을 제자리에서 고친다"
+            ],
+            "tradeoff": "지운 레코드가 컴팩션 전까지 공간과 탐색 시간을 잡아먹는다 — 툼스톤이 많은 슬랩은 따로 다시 만들어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "question": "파일 수를 어떻게 묶을 것인가?",
+            "chosen": "L0→L1→L2(→L3) 단계 컴팩션",
+            "alternatives": [
+              "L0 를 그대로 두고 질의가 전부 훑는다",
+              "들어올 때부터 큰 파일로 쓴다"
+            ],
+            "tradeoff": "뒤에서 계속 다시 쓰는 계산 · 입출력이 든다. 쓰기를 빨리 받는 대신 같은 데이터를 여러 번 옮긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "question": "슬랩마다 어떤 색인을 붙일 것인가?",
+            "chosen": "크기별로 다르게 — memtable 전수 탐색, 작은 슬랩 Ananas(SimHash), 중간 PQFS, 큰 슬랩 IVF(군집마다 PQFS)",
+            "alternatives": [
+              "모든 크기에 한 가지 그래프 색인(HNSW)"
+            ],
+            "tradeoff": "색인 방식이 넷이라 품질 · 지연 특성을 크기 구간마다 따로 맞추고 관리해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "question": "색인을 데이터 분포에 맞춰 어떻게 유지할 것인가?",
+            "chosen": "기하 분할을 거친 것에서 고운 것으로 계층화해 점진적으로 다시 짓는다(2024 설명)",
+            "alternatives": [
+              "처음 정한 군집을 고정(IVF 식)"
+            ],
+            "tradeoff": "데이터가 쌓일수록 분할을 다시 짓는 배경 작업이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              }
+            ]
+          },
+          {
+            "question": "멀티테넌시의 경계를 어디에 둘 것인가?",
+            "chosen": "네임스페이스를 하드 파티션으로 — 색인은 네임스페이스 안에서만 짓는다",
+            "alternatives": [
+              "여러 테넌트를 한 색인 공간에 섞고 필터로 가른다"
+            ],
+            "tradeoff": "테넌트끼리 슬랩을 공유하지 못해 작은 네임스페이스가 많으면 작은 파일도 많아진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "요청 로그(LSN)",
+            "role": "쓰기 순서 · 내구성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "tech": "memtable",
+            "role": "최신 쓰기 버퍼, 전수 탐색",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "tech": "분산 객체 저장소",
+            "role": "슬랩과 로그의 원본",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "tech": "Ananas · PQFS · IVF",
+            "role": "슬랩 크기별 근사 최근접 색인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "read-path-cache",
+          "via": "객체 저장소의 슬랩 + memtable",
+          "contract": "쓰기 쪽은 슬랩을 만들어 저장소에 두고, 읽기 쪽은 그 슬랩과 memtable 을 함께 훑는다. 서로 기다리지 않는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "ru-wu-metering",
+          "via": "쓰기 단위(WU) 계량",
+          "contract": "요청 크기(KB)와 덮어쓴 옛 레코드 크기로 WU 를 센다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [],
+        "hard_problems": [
+          {
+            "problem": "계속 바뀌는 데이터 위에서 근사 최근접 색인의 품질을 지키는 일",
+            "why_hard": "그래프 색인은 지우고 넣을 때 연결 구조가 무너지고, 군집 색인은 분포가 바뀌면 경계가 어긋난다. 정답 구조가 데이터 분포에 달려 있어서 분포가 움직이면 다시 지어야 한다.",
+            "current_best": "작게 받아 두고 합칠 때 다시 짓는 방식. 그 대가로 같은 데이터를 여러 번 다시 쓰는 배경 비용을 낸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "쓰기가 슬랩이 되기까지",
+          "question": "쓰기 요청은 어디를 거쳐 객체 저장소의 슬랩이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  C[\"<b>클라이언트</b>\"] --> L[\"<b>요청 로그</b><br/>• LSN 부여<br/>• 객체 저장소\"]:::list\n  L -->|\"기록 즉시\"| OK[\"<b>200 OK</b>\"]\n  L --> M[\"<b>memtable</b><br/>• 약 1 만 벡터<br/>• 툼스톤 기록\"]:::list\n  M -->|\"주기적 플러시\"| S0[\"<b>L0 슬랩</b>\"]:::accent\n  S0 -->|\"쌓이면 합침\"| S1[\"<b>L1 슬랩</b>\"]\n  S1 --> S2[\"<b>L2 · L3 슬랩</b>\"]"
+        },
+        {
+          "title": "슬랩의 상태",
+          "question": "슬랩 하나는 어떤 상태를 거쳐 사라지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> memtable\n  memtable --> L0: 플러시\n  L0 --> L1: 컴팩션\n  L1 --> L2: 컴팩션\n  L2 --> L3: 큰 배포\n  L0 --> 재작성: 툼스톤 과다\n  L1 --> 재작성: 툼스톤 과다\n  재작성 --> L1\n  L1 --> [*]: 상위로 흡수"
+        },
+        {
+          "title": "갱신 · 삭제가 쌓일 때",
+          "question": "지운 데이터가 검색을 느리게 할 때 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  U[\"<b>덮어쓰기 · 삭제</b>\"] --> T[\"<b>툼스톤 생성</b>\"]\n  T --> Q{\"툼스톤이 많은가?\"}\n  Q -->|\"아니오\"| C[\"<b>다음 컴팩션에서 정리</b>\"]\n  Q -->|\"예\"| R[\"<b>슬랩을 미리 재작성</b><br/>• 옛 판 제거<br/>• 색인 다시 짓기\"]:::list\n  R --> N[\"<b>새 불변 슬랩</b>\"]:::accent\n  C --> N"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Inside Pinecone: Slab Architecture",
+          "url": "https://www.pinecone.io/learn/slab-architecture/",
+          "publisher": "Pinecone Learn",
+          "date": "2025-11-04",
+          "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+        },
+        {
+          "title": "Pinecone architecture",
+          "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+        },
+        {
+          "title": "Reimagining the vector database to enable knowledgeable AI",
+          "url": "https://www.pinecone.io/blog/serverless-architecture/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-01-16",
+          "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+        }
+      ]
+    },
+    {
+      "key": "read-path-cache",
+      "name": "읽기와 캐시 — 필요한 슬랩만 불러오는 값싼 검색",
+      "short": "읽기 · 캐시",
+      "domain": "객체 저장소 위의 벡터 색인 — 저장과 계산을 떼어 낸 서버리스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "pod 구조에서는 질의가 드물어도 색인 전체를 늘 메모리에 띄워 둬야 해서, 질의당 비용이 관리하는 데이터 총량에 비례했다. 라벨링처럼 가끔 묻는 일과 테넌트가 수천인 서비스는 이 구조로는 수지가 안 맞았고, 필요한 조각만 불러오는 읽기 경로가 서버리스 가격의 근거가 된다.",
+        "metrics": [
+          {
+            "label": "Gong 비용",
+            "value": "서버리스 전환 후 10 배 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              }
+            ]
+          },
+          {
+            "label": "평균 지연",
+            "value": "pod 대비 약 46.9% 감소(Cohere-768 은 85%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              }
+            ]
+          },
+          {
+            "label": "콜드 스타트",
+            "value": "대부분 수 초, 10 억 규모는 약 20 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "scatter-gather 를 버릴 때",
+          "thought": "샤드 전부에 질의를 뿌리면 어느 조각이 필요한지 모든 샤드를 건드린 뒤에야 안다. 그러니 필요한 조각만 불러오려면 데이터를 먼저 공간 기준으로 나눠 두어야 한다는 것이 회사의 출발점이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "캐시 설계",
+          "thought": "전부 객체 저장소에서 읽으면 값은 싸지만 Notion 같은 대화형 서비스의 100ms 미만 요구를 못 맞춘다. 자주 쓰는 네임스페이스는 가깝게, 긴 꼬리는 필요할 때 불러오는 구분이 곧 가격과 지연의 맞바꿈이었던 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "쿼리 라우터",
+            "what": "한도를 확인하고 관련 슬랩의 실행기와 memtable 에 질의를 보낸 뒤 결과를 합친다."
+          },
+          {
+            "name": "쿼리 실행기",
+            "what": "맡은 슬랩을 메모리 · SSD 캐시에서 찾고, 없으면 객체 저장소에서 가져와 캐시한다."
+          },
+          {
+            "name": "네임스페이스",
+            "what": "테넌트 단위의 하드 파티션. 모든 읽기 · 쓰기는 하나의 네임스페이스를 겨눈다."
+          },
+          {
+            "name": "Dedicated Read Nodes",
+            "what": "슬랩을 메모리 · 로컬 SSD 에 늘 띄워 두는 전용 읽기 노드."
+          }
+        ],
+        "invariants": [
+          "질의는 그 네임스페이스의 슬랩과 memtable 을 모두 본다 — 방금 쓴 것도 빠지지 않는다.",
+          "다른 테넌트의 네임스페이스는 검색 공간에 들어오지 않는다.",
+          "메타데이터 필터는 후보를 고르기 전에 적용한다(선필터)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "API 게이트웨이가 API 키와 프로젝트를 확인하고 지역 데이터 플레인으로 보낸다",
+            "why": "관리 요청(전역)과 데이터 요청(지역)을 가른다."
+          },
+          {
+            "step": "쿼리 라우터가 속도 · 객체 한도를 확인하고, 관련 슬랩을 가진 실행기로 질의를 나눈다",
+            "why": "네임스페이스 바깥은 처음부터 뺀다."
+          },
+          {
+            "step": "라우터는 동시에 memtable 을 검색한다",
+            "why": "아직 슬랩이 안 된 최신 쓰기까지 본다."
+          },
+          {
+            "step": "실행기는 roaring bitmap 으로 필터에 맞는 레코드만 남기고 슬랩 색인을 검색",
+            "why": "필터 뒤에 결과가 모자라는 일을 막는다."
+          },
+          {
+            "step": "캐시에 없는 슬랩은 객체 저장소에서 가져와 캐시한다",
+            "why": "처음 한 번만 느리다."
+          },
+          {
+            "step": "라우터가 실행기 결과와 memtable 결과를 합치고 중복을 지워 top_k 를 돌려준다",
+            "why": "슬랩마다 따로 찾은 후보를 하나의 순위로."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "질의를 어디로 보낼 것인가?",
+            "chosen": "네임스페이스의 관련 슬랩만 — scatter-gather 를 버린다",
+            "alternatives": [
+              "모든 샤드에 뿌리고 모으는 scatter-gather(pod 구조)"
+            ],
+            "tradeoff": "슬랩 목록과 위치를 아는 라우터라는 조정 계층이 하나 더 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "question": "뜨거운 데이터를 어떻게 빠르게 할 것인가?",
+            "chosen": "실행기가 처음 읽을 때 슬랩을 메모리 · SSD 에 캐시",
+            "alternatives": [
+              "질의마다 객체 저장소에서 직접 읽기",
+              "색인 전체를 상시 메모리에"
+            ],
+            "tradeoff": "오래 안 쓴 네임스페이스의 첫 질의는 수 초(10 억 규모 약 20 초)의 콜드 스타트를 겪는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "question": "최신 쓰기를 어떻게 보이게 할 것인가?",
+            "chosen": "색인된 데이터는 실행기, 최신 쓰기는 memtable(2024 년에는 신선도 층) — 두 결과를 라우터가 합친다(람다식 구조)",
+            "alternatives": [
+              "색인이 끝날 때까지 검색에서 숨긴다"
+            ],
+            "tradeoff": "모든 질의가 두 경로를 거치고 합치기 · 중복 제거 비용이 붙는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "question": "메타데이터 필터를 언제 적용할 것인가?",
+            "chosen": "roaring bitmap 색인으로 먼저 걸러 내는 선필터",
+            "alternatives": [
+              "근사 검색 뒤에 거르는 후필터"
+            ],
+            "tradeoff": "모든 메타데이터 필드에 비트맵 색인을 만들고 유지하는 저장 · 계산이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "question": "꾸준히 많은 질의를 받는 고객은 어떻게 할 것인가?",
+            "chosen": "Dedicated Read Nodes — 슬랩을 늘 띄워 두고 시간당 고정 요금",
+            "alternatives": [
+              "모두 공유 On-Demand 로"
+            ],
+            "tradeoff": "쓰지 않는 시간에도 노드 값을 낸다. 서버리스의 탄력을 일부 내준다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "question": "테넌트를 어떻게 떼어 낼 것인가?",
+            "chosen": "네임스페이스를 격리 단위로 — 질의가 그 네임스페이스 슬랩만 본다",
+            "alternatives": [
+              "테넌트 ID 메타데이터 필터"
+            ],
+            "tradeoff": "요금제마다 네임스페이스 상한이 있다(Starter 100 ~ Enterprise 100 만).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "쿼리 라우터 · 실행기",
+            "role": "슬랩 단위 분산 검색과 결과 병합",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "tech": "메모리 · 로컬 SSD 캐시",
+            "role": "뜨거운 슬랩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              },
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          },
+          {
+            "tech": "Roaring bitmaps",
+            "role": "메타데이터 선필터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          },
+          {
+            "tech": "AWS · GCP · Azure",
+            "role": "관리형 서비스 기반",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "write-path-slabs",
+          "via": "슬랩 + memtable",
+          "contract": "읽기는 쓰기 쪽이 만든 불변 슬랩을 캐시하고, memtable 로 최신 쓰기를 더한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "ru-wu-metering",
+          "via": "읽기 단위(RU) 계량",
+          "contract": "응답마다 쓴 RU 를 돌려준다. 값은 결과 수가 아니라 네임스페이스 크기로 정해진다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "integrated-inference",
+          "via": "다단 검색",
+          "contract": "밀집 · 희소 검색 결과를 재정렬 모델에 넘긴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Better bitmap performance with Roaring bitmaps",
+            "authors": "Samy Chambi, Daniel Lemire 외",
+            "year": "2016",
+            "venue": "Software: Practice and Experience",
+            "url": "https://roaringbitmap.org/",
+            "takeaway": "Pinecone 은 모든 메타데이터 필드를 roaring bitmap 으로 색인해, 근사 검색 전에 필터를 적용하는 선필터를 싸게 만들었다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "싼 저장소와 낮은 지연을 함께 얻는 일",
+            "why_hard": "객체 저장소의 첫 바이트 지연은 메모리보다 수십 배 길다. 어느 데이터가 다음에 뜨거워질지는 미리 알 수 없다.",
+            "current_best": "처음 읽을 때 캐시하고, 꾸준한 부하는 전용 노드로 늘 띄워 둔다. 그 대가로 첫 질의 콜드 스타트나 상시 노드 비용 중 하나를 낸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Reimagining the vector database to enable knowledgeable AI",
+                "url": "https://www.pinecone.io/blog/serverless-architecture/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-01-16",
+                "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+              },
+              {
+                "title": "Inside Pinecone: Slab Architecture",
+                "url": "https://www.pinecone.io/learn/slab-architecture/",
+                "publisher": "Pinecone Learn",
+                "date": "2025-11-04",
+                "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "질의 한 번의 길",
+          "question": "검색 요청은 어디를 거쳐 top_k 가 되나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant C as 클라이언트\n  participant R as <b>쿼리 라우터</b>\n  participant M as memtable\n  participant E as 쿼리 실행기\n  participant O as 객체 저장소\n  C->>R: 질의(네임스페이스 · 필터)\n  R->>M: 최신 쓰기 검색\n  R->>E: 관련 슬랩 검색\n  E->>O: 캐시에 없는 슬랩 요청\n  O-->>E: 슬랩\n  E-->>R: 후보\n  M-->>R: 후보\n  R-->>C: 합친 top_k"
+        },
+        {
+          "title": "캐시가 비었을 때",
+          "question": "오래 안 쓴 네임스페이스를 물으면 무슨 일이 생기나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>질의 도착</b>\"] --> L{\"한도 안인가?\"}\n  L -->|\"아니오\"| X[\"<b>거절</b><br/>• 속도 · 객체 한도\"]:::list\n  L -->|\"예\"| H{\"슬랩이 캐시에 있나?\"}\n  H -->|\"예\"| F[\"<b>메모리 · SSD 에서 검색</b>\"]\n  H -->|\"아니오\"| O[\"<b>객체 저장소에서 가져옴</b><br/>• 수 초 ~ 약 20 초<br/>• 이후 캐시\"]:::list\n  O --> F\n  F --> D[\"<b>꾸준히 바쁘면 전용 읽기 노드</b>\"]:::accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Reimagining the vector database to enable knowledgeable AI",
+          "url": "https://www.pinecone.io/blog/serverless-architecture/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-01-16",
+          "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+        },
+        {
+          "title": "Inside Pinecone: Slab Architecture",
+          "url": "https://www.pinecone.io/learn/slab-architecture/",
+          "publisher": "Pinecone Learn",
+          "date": "2025-11-04",
+          "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+        },
+        {
+          "title": "Pinecone architecture",
+          "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+        }
+      ]
+    },
+    {
+      "key": "ru-wu-metering",
+      "name": "읽기 · 쓰기 단위 — 결과 수가 아니라 네임스페이스 크기로 매기는 값",
+      "short": "RU · WU 과금",
+      "domain": "읽은 만큼 받는 값 — 사용량 단위와 내장 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "서버리스는 고객이 서버 크기를 고르지 않으므로, 쓴 만큼을 잴 단위가 있어야 돈을 받을 수 있다. Pinecone 은 저장 · 읽기 · 쓰기 · 송신 네 계량기로 받고, 요금제 최소 사용액으로 바닥을 깐다.",
+        "metrics": [
+          {
+            "label": "읽기 단위",
+            "value": "Standard 백만 RU 당 $16~18, Enterprise $24~27",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "label": "쓰기 단위",
+            "value": "Standard 백만 WU 당 $4~4.50, Enterprise $6~6.75",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "label": "저장 · 송신",
+            "value": "$0.33/GB/월, 송신 $0.10/GB(월 100GB 포함)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "label": "최소 사용액",
+            "value": "Builder $20 정액 · Standard $50 · Enterprise $500",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              },
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "읽기 값을 정할 때",
+          "thought": "슬랩 구조에서 질의 비용은 훑는 데이터 양에 따라 커진다. 돌려주는 결과 수로 매기면 top_k 를 늘려도 원가는 그대로라 어긋나고, 네임스페이스 크기로 매기면 원가와 같이 움직인다고 본 것으로 추정된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "읽기 단위(RU)",
+            "what": "질의 · 조회 · 목록 · 전문 검색이 쓰는 계산 · 입출력 단위."
+          },
+          {
+            "name": "쓰기 단위(WU)",
+            "what": "업서트 · 수정 · 삭제가 쓰는 저장 · 계산 단위."
+          },
+          {
+            "name": "최소 사용액",
+            "what": "요금제가 정한 월 바닥값. 못 채우면 차액을 한 줄로 청구."
+          }
+        ],
+        "invariants": [
+          "질의 값은 네임스페이스 1GB 당 1 RU, 최소 0.25 RU — top_k 와 무관하다.",
+          "업서트는 요청 1KB 당 1 WU, 요청당 최소 5 WU.",
+          "덮어쓰는 업서트는 옛 레코드 크기만큼 WU 를 더 쓴다.",
+          "응답에 그 요청이 쓴 RU 가 실린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청마다 RU · WU 를 계산하고 응답에 실어 보낸다",
+            "why": "고객이 요청 단위로 비용을 본다."
+          },
+          {
+            "step": "저장량은 레코드 전체(벡터 · 텍스트 · 메타데이터 · ID)로 GB 를 센다",
+            "why": "문서 색인도 같은 계량기."
+          },
+          {
+            "step": "한 달 사용액을 요금제 최소액과 비교해 모자라면 차액을 청구",
+            "why": "작은 고객에게서도 바닥 매출을 확보한다."
+          },
+          {
+            "step": "Builder 는 한도를 넘으면 청구하지 않고 막는다",
+            "why": "정액제가 예상 밖 청구서가 되지 않게."
+          },
+          {
+            "step": "전용 읽기 노드는 RU 대신 시간당 고정 요금",
+            "why": "꾸준한 대량 질의는 따로 판다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "질의 값을 무엇으로 매길 것인가?",
+            "chosen": "네임스페이스 크기(GB) 비례, 최소 0.25 RU",
+            "alternatives": [
+              "돌려준 결과 수",
+              "질의 건당 고정 값"
+            ],
+            "tradeoff": "큰 네임스페이스 하나에 몰아 넣은 고객은 질의마다 비싸진다 — 테넌트별로 쪼개라는 압력이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              },
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "question": "쓰기 값을 무엇으로 매길 것인가?",
+            "chosen": "요청 KB 비례, 요청당 최소 5 WU",
+            "alternatives": [
+              "레코드 건수"
+            ],
+            "tradeoff": "한 건씩 보내는 고객은 최소값을 매번 내 묶음 전송을 강요받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              },
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "question": "덮어쓰기를 어떻게 셀 것인가?",
+            "chosen": "옛 레코드 크기도 WU 에 더한다",
+            "alternatives": [
+              "새 요청 크기만"
+            ],
+            "tradeoff": "같은 문서를 자주 고치는 고객의 쓰기 값이 두 배 가까이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              }
+            ]
+          },
+          {
+            "question": "작은 고객의 바닥 매출을 어떻게 만들 것인가?",
+            "chosen": "Standard $50 · Enterprise $500 월 최소 사용액(사용액에 포함)",
+            "alternatives": [
+              "월 구독료를 별도로"
+            ],
+            "tradeoff": "사용이 적은 달에도 최소액을 내야 해 실험용 고객이 Builder · Starter 에 머문다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              },
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              }
+            ]
+          },
+          {
+            "question": "정액 소액 요금제는 한도를 넘으면?",
+            "chosen": "Builder 는 청구 대신 차단",
+            "alternatives": [
+              "넘은 만큼 청구"
+            ],
+            "tradeoff": "고객이 한도에 닿으면 서비스가 멈춘다 — 운영 서비스는 Standard 로 옮겨야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              }
+            ]
+          },
+          {
+            "question": "지역 · 클라우드별 원가 차이를 어떻게 넘길 것인가?",
+            "chosen": "RU · WU 단가에 범위를 둔다(지역 · 클라우드별)",
+            "alternatives": [
+              "전 지역 단일 가격"
+            ],
+            "tradeoff": "고객이 견적을 내려면 지역별 단가를 따로 확인해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "요청별 RU 응답 필드",
+            "role": "요청 단위 비용 확인",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Understand Pinecone cost",
+                "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+              }
+            ]
+          },
+          {
+            "tech": "클라우드 마켓플레이스(AWS · GCP · Microsoft)",
+            "role": "클라우드 청구서로 결제",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "read-path-cache",
+          "via": "질의 응답",
+          "contract": "질의가 훑은 네임스페이스 크기로 RU 를 매긴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "write-path-slabs",
+          "via": "쓰기 응답",
+          "contract": "요청 크기와 덮어쓴 레코드로 WU 를 매긴다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "integrated-inference",
+          "via": "같은 청구서",
+          "contract": "임베딩 토큰 · 재정렬 요청이 데이터베이스 사용량과 함께 최소 사용액을 채운다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 달 청구서가 만들어지는 길",
+          "question": "사용량이 어떻게 청구액이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  R[\"<b>읽기</b><br/>• 1GB 당 1 RU<br/>• 최소 0.25\"]:::list --> U[\"<b>월 사용액</b>\"]\n  W[\"<b>쓰기</b><br/>• 1KB 당 1 WU<br/>• 최소 5\"]:::list --> U\n  S[\"<b>저장 · 송신</b>\"] --> U\n  I[\"<b>임베딩 · 재정렬</b>\"] --> U\n  U --> M{\"최소액 이상?\"}\n  M -->|\"예\"| B[\"<b>쓴 만큼 청구</b>\"]:::accent\n  M -->|\"아니오\"| F[\"<b>최소액 청구</b>\"]"
+        },
+        {
+          "title": "한도와 최소액에 걸릴 때",
+          "question": "요금제의 경계에서 무슨 일이 생기나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>월 사용량 증가</b>\"] --> P{\"요금제는?\"}\n  P -->|\"Starter · Builder\"| L[\"<b>한도 도달 시 차단</b><br/>• 청구 없음\"]:::list\n  P -->|\"Standard · Enterprise\"| G[\"<b>넘은 만큼 종량 청구</b>\"]\n  L -->|\"운영 서비스라면\"| UP[\"<b>Standard 로 올림</b>\"]:::accent\n  G --> UP2[\"<b>약정 계약으로 할인</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        },
+        {
+          "title": "Understand Pinecone cost",
+          "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+        }
+      ]
+    },
+    {
+      "key": "integrated-inference",
+      "name": "내장 임베딩 · 재정렬 — 남의 모델까지 한 청구서로",
+      "short": "임베딩 · 재정렬",
+      "domain": "읽은 만큼 받는 값 — 사용량 단위와 내장 모델",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "벡터 데이터베이스만 팔면 고객은 임베딩과 재정렬을 다른 회사에서 따로 사서 파이프라인을 잇는다. Pinecone 은 그 모델들을 자기 API 안에 넣어 같은 청구서에 올리고, 다단 검색의 품질을 근거로 든다.",
+        "metrics": [
+          {
+            "label": "다단 검색 효과",
+            "value": "TREC 최대 48%, 평균 24% 개선(밀집 검색 대비)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              }
+            ]
+          },
+          {
+            "label": "재정렬 가격",
+            "value": "1,000 요청당 $2(cohere-rerank-4-fast 는 1,000 재정렬 단위당 $2)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "label": "임베딩 가격",
+            "value": "백만 토큰당 $0.02(text-embedding-3-small) ~ $0.20(gemini-embedding-2)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "밀집 · 희소를 합칠 때",
+          "thought": "밀집 임베딩은 뜻은 잡지만 고유명사 · 부품 번호를 놓치고, 희소 검색은 그 반대다. 둘 중 하나를 고르게 하는 대신 둘 다 뽑고 재정렬에 맡기자는 것이 회사가 적은 이유다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "임베딩 모델",
+            "what": "텍스트를 밀집 · 희소 벡터로 바꾸는 모델. 문서 색인 스키마의 필드마다 지정."
+          },
+          {
+            "name": "재정렬 모델",
+            "what": "질의-문서 쌍에 점수를 매겨 후보를 다시 세운다."
+          },
+          {
+            "name": "처리 위치",
+            "what": "모델이 도는 곳(global · us). 단가가 이것에 따라 달라지기도 한다."
+          }
+        ],
+        "invariants": [
+          "요금제마다 쓸 수 있는 모델이 다르다(Starter 는 gemini-embedding-2 제외, 재정렬은 bge-reranker-v2-m3 만).",
+          "모델 사용료는 Pinecone 청구서에 함께 실린다.",
+          "희소 모델은 질의 쪽에서 모델 추론 없이 토큰화만 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "문서 색인 스키마에서 필드마다 임베딩 모델을 정한다",
+            "why": "고객이 임베딩 파이프라인을 따로 두지 않는다."
+          },
+          {
+            "step": "쓰기 때 Pinecone 이 텍스트를 임베딩해 저장",
+            "why": "모델과 색인 차원이 어긋날 일이 없다."
+          },
+          {
+            "step": "질의는 밀집 색인과 희소(또는 전문 검색) 색인에서 각각 후보를 뽑는다",
+            "why": "뜻과 낱말을 둘 다 잡는다."
+          },
+          {
+            "step": "두 후보를 재정렬 모델에 넘겨 하나의 점수로 다시 세운다",
+            "why": "점수 합산보다 정확하다고 회사가 측정했다."
+          },
+          {
+            "step": "상위 결과만 LLM 에 넘긴다",
+            "why": "잡음과 토큰 사용을 줄인다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "임베딩을 누가 할 것인가?",
+            "chosen": "Pinecone 이 필드마다 모델을 붙여 대신한다(고객이 직접 하는 길도 남긴다)",
+            "alternatives": [
+              "고객이 외부 API 로 임베딩해 벡터만 보낸다"
+            ],
+            "tradeoff": "Pinecone 이 고른 모델 목록 안에서만 쓸 수 있고, 모델 공급사의 단가 변동을 떠안는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone architecture",
+                "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+              },
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "question": "밀집과 희소 결과를 어떻게 합칠 것인가?",
+            "chosen": "재정렬 모델로 다시 세운다(다단 검색)",
+            "alternatives": [
+              "점수 합산(CombSUM 등 score fusion)",
+              "희소 가중치를 밀집에 섞는 sparse boosting"
+            ],
+            "tradeoff": "재정렬 호출이 한 번 더 들어 지연과 요청당 값이 붙는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              }
+            ]
+          },
+          {
+            "question": "희소 모델을 어떻게 만들 것인가?",
+            "chosen": "DeepImpact 기반 자체 모델, 낱말 통째 토큰화, 질의 쪽 추론 없음",
+            "alternatives": [
+              "SPLADE · BGE-M3 같은 기존 희소 모델",
+              "BM25 만"
+            ],
+            "tradeoff": "질의를 모델에 넣지 않으니 질의 확장(동의어 추가)의 이점을 포기한다. 영어 전용이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              },
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          },
+          {
+            "question": "어떤 모델을 들여놓을 것인가?",
+            "chosen": "자체 모델과 OpenAI · Google · NVIDIA · Microsoft · Cohere · BAAI 모델을 함께",
+            "alternatives": [
+              "자체 모델만"
+            ],
+            "tradeoff": "남의 모델이 바뀌면 목록을 따라 바꿔야 한다 — cohere-rerank-3.5 는 4-fast 로, pinecone-rerank-v0 는 지원 종료 예정으로 바뀌었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              },
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          },
+          {
+            "question": "모델을 어떻게 값매길 것인가?",
+            "chosen": "임베딩은 백만 토큰당, 재정렬은 1,000 요청당 — 요금제에 무료 몫 포함",
+            "alternatives": [
+              "데이터베이스 단위(RU)에 섞어 받기"
+            ],
+            "tradeoff": "고객이 계량기를 하나 더 봐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              }
+            ]
+          },
+          {
+            "question": "비싼 모델을 누구에게 열 것인가?",
+            "chosen": "요금제로 나눈다 — 재정렬 전체는 Standard 부터, gemini-embedding-2 는 Builder 부터",
+            "alternatives": [
+              "모든 요금제에 전부"
+            ],
+            "tradeoff": "무료 고객은 최고 품질 조합을 시험해 볼 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pinecone Pricing",
+                "url": "https://www.pinecone.io/pricing/",
+                "publisher": "Pinecone",
+                "date": "2026-11",
+                "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+              },
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "pinecone-sparse-english-v0",
+            "role": "자체 희소 임베딩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              },
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          },
+          {
+            "tech": "bge-reranker-v2-m3 · cohere-rerank-4-fast",
+            "role": "재정렬",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          },
+          {
+            "tech": "/embed · /rerank 엔드포인트",
+            "role": "색인 없이 단독 호출",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model gallery",
+                "url": "https://docs.pinecone.io/models/overview",
+                "publisher": "Pinecone Docs",
+                "date": "",
+                "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "read-path-cache",
+          "via": "다단 검색",
+          "contract": "색인에서 뽑은 밀집 · 희소 후보를 받아 재정렬한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "ru-wu-metering",
+          "via": "청구서",
+          "contract": "토큰 · 요청 수를 데이터베이스 사용량과 합산해 최소액을 채운다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "외부 모델 공급사(OpenAI · Google · NVIDIA · Microsoft · Cohere · BAAI)",
+          "via": "모델 갤러리",
+          "contract": "모델을 공급사 이름과 함께 목록에 올린다. 호스팅 방식은 문서에 없다.",
+          "confidence": "inferred"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Learning Passage Impacts for Inverted Indexes (DeepImpact)",
+            "authors": "Antonio Mallia 외",
+            "year": "2021",
+            "venue": "SIGIR 2021",
+            "url": "https://arxiv.org/abs/2104.12016",
+            "takeaway": "pinecone-sparse-english-v0 가 딛고 선 구조. 낱말의 중요도를 문맥으로 직접 추정해, BM25 처럼 빈도에만 기대지 않는다.",
+            "confidence": "confirmed"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "검색 품질과 지연 · 비용을 함께 얻는 일",
+            "why_hard": "재정렬은 질의-문서 쌍마다 모델을 돌려 후보가 늘수록 값과 지연이 같이 는다. 품질을 올리는 가장 확실한 수가 가장 비싼 수다.",
+            "current_best": "싼 검색으로 후보를 줄인 뒤 상위만 재정렬한다. 그 대가로 1 단계에서 놓친 문서는 재정렬이 되살리지 못한다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+                "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+                "publisher": "Pinecone 블로그",
+                "date": "2024-12-02",
+                "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+              }
+            ]
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "다단 검색",
+          "question": "질의 하나가 LLM 에 닿기까지 어떤 모델을 거치나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질의</b>\"] --> D[\"<b>밀집 검색</b><br/>• 임베딩 모델\"]:::list\n  Q --> S[\"<b>희소 · 전문 검색</b><br/>• sparse-english-v0<br/>• BM25\"]:::list\n  D --> RR[\"<b>재정렬</b><br/>• bge · cohere\"]:::accent\n  S --> RR\n  RR --> L[\"<b>LLM</b>\"]"
+        },
+        {
+          "title": "모델 경로가 막힐 때",
+          "question": "요금제나 모델 변경에 걸리면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>재정렬 요청</b>\"] --> P{\"요금제가 허용하나?\"}\n  P -->|\"아니오\"| B[\"<b>bge-reranker-v2-m3 만</b><br/>• 무료 몫 안에서\"]:::list\n  P -->|\"예\"| M{\"모델이 지원 종료인가?\"}\n  M -->|\"예\"| C[\"<b>다른 모델로 옮김</b><br/>• pinecone-rerank-v0\"]:::list\n  M -->|\"아니오\"| OK[\"<b>재정렬 수행</b>\"]:::accent\n  C --> OK"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+          "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-12-02",
+          "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+        },
+        {
+          "title": "Model gallery",
+          "url": "https://docs.pinecone.io/models/overview",
+          "publisher": "Pinecone Docs",
+          "date": "",
+          "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+        },
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    }
+  ],
+  "ai_build": {
+    "summary": "Pinecone 은 LLM 을 만들지 않는다 — 검색 층을 팔고, 희소 임베딩 · 재정렬 일부는 자체 모델, 나머지 임베딩 · 재정렬은 OpenAI · Google · NVIDIA · Microsoft · Cohere · BAAI 모델을 들여놓은 혼합형.",
+    "agent": {
+      "type": "에이전트 자체가 아니라 에이전트 · RAG 가 부르는 검색 층(Assistant · Nexus 는 그 위의 별도 제품)",
+      "loop": "질의 → 밀집 · 희소 검색 → 재정렬 → 상위 결과를 LLM 에 넘김",
+      "harness": "검색 경로는 자체. Assistant · Nexus 의 내부 구조는 이번에 연 자료에서 확인하지 못했다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+          "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+          "publisher": "Pinecone 블로그",
+          "date": "2024-12-02",
+          "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+        },
+        {
+          "title": "Pinecone Pricing",
+          "url": "https://www.pinecone.io/pricing/",
+          "publisher": "Pinecone",
+          "date": "2026-11",
+          "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "pinecone-sparse-english-v0",
+        "role": "희소 임베딩(질의 쪽 추론 없음)",
+        "origin": "자체 — DeepImpact 구조 기반",
+        "kind": "own",
+        "provider": "Pinecone",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+            "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-12-02",
+            "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+          },
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "pinecone-rerank-v0",
+        "role": "재정렬(지원 종료 예정)",
+        "origin": "자체",
+        "kind": "own",
+        "provider": "Pinecone",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+            "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+            "publisher": "Pinecone 블로그",
+            "date": "2024-12-02",
+            "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+          },
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "text-embedding-3-large · text-embedding-3-small",
+        "role": "밀집 임베딩",
+        "origin": "외부 모델 — 호스팅 방식은 문서에 없다",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "gemini-embedding-2",
+        "role": "밀집 임베딩(Builder 이상)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "llama-text-embed-v2",
+        "role": "밀집 임베딩",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "NVIDIA",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "multilingual-e5-large",
+        "role": "다국어 밀집 임베딩",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Microsoft",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "bge-reranker-v2-m3",
+        "role": "재정렬(모든 요금제)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "BAAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "cohere-rerank-4-fast",
+        "role": "재정렬(Standard 이상)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Cohere",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Model gallery",
+            "url": "https://docs.pinecone.io/models/overview",
+            "publisher": "Pinecone Docs",
+            "date": "",
+            "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+          }
+        ]
+      },
+      {
+        "name": "Assistant 의 답변 생성 모델",
+        "role": "채팅 답변",
+        "origin": "이번에 연 자료에 이름이 없다",
+        "kind": "unknown",
+        "provider": "공개 자료에서 확인 못 함",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "객체 저장소 위에 로그 + 불변 파일 + 합치기로 색인을 먼저 만든다",
+      "질의 비용을 훑은 데이터 크기로 재는 계량을 처음부터 넣는다",
+      "임베딩 · 재정렬은 외부 API 로 시작하고, 희소 모델처럼 차별점이 되는 것만 직접 만든다",
+      "밀집 · 희소 후보를 재정렬로 합쳐 품질을 잰다"
+    ],
+    "money": {
+      "unit": "저장 GB · 읽기 단위(RU) · 쓰기 단위(WU) · 송신 GB, 모델은 토큰 · 요청",
+      "price": [
+        {
+          "text": "Standard 읽기 백만 RU 당 $16~18, 쓰기 백만 WU 당 $4~4.50, 저장 $0.33/GB/월",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        },
+        {
+          "text": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), 업서트는 1KB 당 1 WU(최소 5)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Understand Pinecone cost",
+              "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+              "publisher": "Pinecone Docs",
+              "date": "",
+              "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+            }
+          ]
+        },
+        {
+          "text": "재정렬 1,000 요청당 $2, 임베딩 백만 토큰당 $0.02~$0.20",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "객체 저장소의 슬랩 · 로그 보관",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Pinecone architecture",
+              "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+              "publisher": "Pinecone Docs",
+              "date": "",
+              "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+            }
+          ]
+        },
+        {
+          "text": "실행기의 메모리 · SSD 캐시와 배경 컴팩션 계산",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Inside Pinecone: Slab Architecture",
+              "url": "https://www.pinecone.io/learn/slab-architecture/",
+              "publisher": "Pinecone Learn",
+              "date": "2025-11-04",
+              "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+            }
+          ]
+        },
+        {
+          "text": "외부 모델 사용료 — 공급사에 내는 값은 공개하지 않았다",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "읽기 값은 네임스페이스 크기로 매기지만 실제 원가는 캐시 적중 여부에 따라 다르다. 자주 쓰여 캐시에 올라간 네임스페이스일수록 남는 몫이 클 것으로 추정된다. 마진 수치는 공개하지 않았다.",
+      "calc": [
+        {
+          "text": "10GB 네임스페이스 질의 1 회 = 10 RU → Standard 최저가 $16/백만 RU 로 $0.00016, 백만 회면 $160",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Understand Pinecone cost",
+              "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+              "publisher": "Pinecone Docs",
+              "date": "",
+              "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+            },
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        },
+        {
+          "text": "재정렬 1 회 $0.002 는 RU 125 개 값($0.002 ÷ $16/백만) — 125GB 네임스페이스를 한 번 훑는 값과 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        },
+        {
+          "text": "3.2KB 레코드를 한 건씩 보내면 5 WU(최소값), 3.57KB 레코드 100 건을 묶으면 357 WU — 건당 5 → 3.57 WU 로 약 29% 싸다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Understand Pinecone cost",
+              "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+              "publisher": "Pinecone Docs",
+              "date": "",
+              "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+            }
+          ]
+        },
+        {
+          "text": "Standard 최소액 $50 은 저장만으로 채우면 약 151GB($50 ÷ $0.33)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Pinecone Pricing",
+              "url": "https://www.pinecone.io/pricing/",
+              "publisher": "Pinecone",
+              "date": "2026-11",
+              "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "읽기는 훑은 데이터 크기, 쓰기는 바이트로 매기고 요청당 최소 단위를 둔다",
+        "무료 · 소액 정액은 한도에서 막고, 운영 요금제는 최소 사용액 + 종량",
+        "외부 모델 값은 토큰 · 요청 단위로 그대로 넘기되 요금제로 비싼 모델을 가른다"
+      ]
+    }
+  },
+  "open_questions": [
+    "2024 년 글의 신선도 층이 언제 memtable 구조로 바뀌었는지는 공개 자료에 연도가 없다 — 그래서 eras · history 를 쓰지 않았다.",
+    "모델 갤러리는 pinecone-rerank-v0 의 최소 요금제를 Starter 로 적지만, 가격표는 Starter 재정렬을 bge-reranker-v2-m3 만으로 적고 pinecone-rerank-v0 값을 Standard 부터 매긴다 — 둘이 어긋난다.",
+    "외부 임베딩 모델을 Pinecone 이 직접 호스팅하는지 공급사 API 로 넘기는지는 문서에 없다(처리 위치 global · us 만 적혀 있다).",
+    "Assistant · Nexus 가 쓰는 LLM 의 이름과 공급사는 이번에 연 자료에서 확인하지 못했다.",
+    "매출 · ARR 등 전체 실적 숫자는 이번에 연 자료에 없다."
+  ],
+  "sources": [
+    {
+      "title": "Reimagining the vector database to enable knowledgeable AI",
+      "url": "https://www.pinecone.io/blog/serverless-architecture/",
+      "publisher": "Pinecone 블로그",
+      "date": "2024-01-16",
+      "summary": "서버리스 재설계 — 객체 저장소를 진실 원천으로, 로그 뒤에 색인 빌더와 신선도 층, 네임스페이스 단위 기하 분할, 실행기 캐시. Gong 비용 10 배 감소, 콜드 스타트 수 초~약 20 초."
+    },
+    {
+      "title": "Inside Pinecone: Slab Architecture",
+      "url": "https://www.pinecone.io/learn/slab-architecture/",
+      "publisher": "Pinecone Learn",
+      "date": "2025-11-04",
+      "summary": "요청 로그(LSN) → 메모리 memtable → 불변 L0 슬랩, L0→L1→L2(→L3) 컴팩션, 툼스톤, 크기별 색인(Ananas·PQFS·IVF), roaring bitmap 선필터, 메모리·SSD·객체 저장소 캐시."
+    },
+    {
+      "title": "Pinecone architecture",
+      "url": "https://docs.pinecone.io/reference/architecture/serverless-architecture",
+      "publisher": "Pinecone Docs",
+      "date": "",
+      "summary": "API 게이트웨이 → 전역 컨트롤 플레인 / 지역 데이터 플레인, 슬랩은 객체 저장소, 쓰기는 로그 기록 후 200 OK, 읽기는 라우터가 실행기와 memtable 결과를 합친다."
+    },
+    {
+      "title": "Pinecone Pricing",
+      "url": "https://www.pinecone.io/pricing/",
+      "publisher": "Pinecone",
+      "date": "2026-11",
+      "summary": "Starter 무료 · Builder 월 $20 정액 · Standard 월 최소 $50 · Enterprise 월 최소 $500. 저장 $0.33/GB/월, 쓰기 단위 백만 개당 $4~4.50(Enterprise $6~6.75), 읽기 단위 백만 개당 $16~18(Enterprise $24~27), 임베딩 · 재정렬 모델별 단가."
+    },
+    {
+      "title": "Understand Pinecone cost",
+      "url": "https://docs.pinecone.io/guides/manage-cost/understanding-cost",
+      "publisher": "Pinecone Docs",
+      "date": "",
+      "summary": "질의는 네임스페이스 1GB 당 1 RU(최소 0.25), top_k 는 값에 영향 없음. 업서트는 요청 1KB 당 1 WU(최소 5). Builder 는 한도를 넘으면 청구 대신 막는다. 최소 사용액은 다 쓰지 못하면 차액을 청구."
+    },
+    {
+      "title": "Model gallery",
+      "url": "https://docs.pinecone.io/models/overview",
+      "publisher": "Pinecone Docs",
+      "date": "",
+      "summary": "Pinecone API 키로 쓰는 모델 — gemini-embedding-2(Google), text-embedding-3-large/small(OpenAI), llama-text-embed-v2(NVIDIA), multilingual-e5-large(Microsoft), pinecone-sparse-english-v0(Pinecone), cohere-rerank-4-fast(Cohere), bge-reranker-v2-m3(BAAI), pinecone-rerank-v0(Pinecone, 지원 종료 예정)."
+    },
+    {
+      "title": "Introducing cascading retrieval: Unifying dense and sparse with reranking",
+      "url": "https://www.pinecone.io/blog/cascading-retrieval/",
+      "publisher": "Pinecone 블로그",
+      "date": "2024-12-02",
+      "summary": "밀집 · 희소 검색을 재정렬로 합치는 다단 검색 — 최대 48%, 평균 24% 개선. 희소 전용 색인, DeepImpact 기반 pinecone-sparse-english-v0(질의 쪽 모델 추론 없음), 재정렬 모델 호스팅."
+    }
+  ]
+}

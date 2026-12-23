@@ -5,7 +5,7 @@
   "country": "CA",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "one_liner": "남의 가게가 판 만큼 버는 회사",
   "business_model": "**구독료보다 거래에서 훨씬 많이 번다.** 2025년 매출 **115.6억 달러**(+30%) 중 머천트 솔루션이 **88.04억 달러**, 구독 솔루션이 **27.52억 달러**로 거래 쪽이 세 배 넘게 크다. 가게들이 실제로 판 금액(GMV)은 **3,784.41억 달러**(+29%), 월 반복 매출(MRR)은 2.05억 달러, 잉여현금흐름은 20억 달러(마진 17%)다.\n\n앞서 판 회사들과 수익의 자리가 다르다. 네이버·카카오·당근·Instagram·YouTube 는 **자기 지면**에서 벌고, Netflix 는 **자기 구독**에서 벌고, 쿠팡은 **자기가 파는 물건**에서 번다. Shopify 는 **남의 매출의 일부**를 받는다.\n\n**그래서 가용성이 자기 서비스의 문제가 아니라 남의 매출의 문제가 된다** — 우리가 몇 분 멈추면 수백만 가게의 판매가 그만큼 멈춘다. 이 회사의 엔지니어링 이야기가 확장보다 **격리와 복구**에 무게를 싣는 이유로 보인다(이 두 문단의 연결은 이 사이트의 해석이다).\n\n**사내에서 같은 모양이 세 번씩 반복된다.** 첫째, **격리의 단위가 곧 전환의 단위다** — pod 를 복구 데이터센터로 옮기고, BFCM 스케일 테스트에서 리전 페일오버를 돌리고, 재고 예약을 MySQL 로 옮길 때도 **pod 단위로 트래픽이 적은 곳부터** 넘겼다. 둘째, **미리 한계를 찾아 두고 되돌릴 길을 열어 둔다** — 스케일 테스트는 통과가 아니라 한계점을 찾는 것이 목적이고, 재고 예약과 스토어프론트 모두 **두 시스템을 나란히 돌려 비교한 뒤**(섀도 모드·Verifier) 킬 스위치를 열어 둔 채 옮겼으며, 성수기에는 변경 속도를 늦춘다. 셋째, **남의 매출을 대신 처리하는 회사라 '멈춤'과 '손실'의 정의가 다르다** — 복구를 속도가 아니라 **'요청이나 작업을 떨어뜨리지 않고'** 로 정의하고, 오버셀이 나면 그 비용(주문 취소·사과·지원)을 상인이 문다는 것을 설계의 출발점으로 삼는다. (이 묶음들은 이 사이트의 해석이며, 회사가 스스로 이렇게 정리한 적은 없다.)",
   "revenue_total": "2025년 매출 115억 6,000만 달러 (+30%)",
@@ -121,7 +121,60 @@
       ],
       "features": [
         "pods-isolation"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/shopify/pods-grid.jpg",
+          "caption": "**pod 로 나눈 상점들** — pod 마다 Redis · Memcached · MySQL 등 데이터스토어를 따로 둬 한 pod 의 실패가 옆으로 번지지 않는다",
+          "source": {
+            "title": "A Pods Architecture To Allow Shopify To Scale",
+            "url": "https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale",
+            "publisher": "Shopify Engineering · Xavier Denis",
+            "date": "2018-03-02",
+            "summary": "pod 은 완전히 격리된 데이터스토어 위에 사는 상점들의 집합이다. 잡 워커·앱 서버·로드밸런서는 공유하되 한 번에 하나의 pod 하고만 통신한다. 2015년 샤딩으로 수평 확장을 얻었지만 샤드 하나가 죽으면 그 동작이 플랫폼 전체에서 불가능해졌고, pod 로 blast radius 를 격리했다. Sorting Hat 이 요청을 pod 에 매칭해 헤더를 붙이고, 크로스 pod 통신은 금지된다. Pod Mover 로 요청이나 작업을 떨어뜨리지 않고 약 1분 만에 복구 데이터센터로 옮긴다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/pods-routing.jpg",
+          "caption": "**요청을 pod 로 보낸다** — NGINX 가 /products/lipstick 요청이 어느 pod 의 상점인지 보고 그 pod 로 넘긴다",
+          "source": {
+            "title": "A Pods Architecture To Allow Shopify To Scale",
+            "url": "https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale",
+            "publisher": "Shopify Engineering · Xavier Denis",
+            "date": "2018-03-02",
+            "summary": "pod 은 완전히 격리된 데이터스토어 위에 사는 상점들의 집합이다. 잡 워커·앱 서버·로드밸런서는 공유하되 한 번에 하나의 pod 하고만 통신한다. 2015년 샤딩으로 수평 확장을 얻었지만 샤드 하나가 죽으면 그 동작이 플랫폼 전체에서 불가능해졌고, pod 로 blast radius 를 격리했다. Sorting Hat 이 요청을 pod 에 매칭해 헤더를 붙이고, 크로스 pod 통신은 금지된다. Pod Mover 로 요청이나 작업을 떨어뜨리지 않고 약 1분 만에 복구 데이터센터로 옮긴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상점 id 를 키로 데이터베이스를 둘 이상으로 나눈다(처음엔 2개)",
+          "요청 앞단(NGINX · 미들웨어)이 상점 id → 데이터베이스 지도를 보고 라우팅",
+          "상점 하나를 다른 데이터베이스로 옮기는 스크립트",
+          "한 데이터베이스가 죽어도 다른 쪽 상점은 도는지 장애 시험"
+        ],
+        "needs": [
+          "PostgreSQL 또는 MySQL",
+          "NGINX/OpenResty",
+          "Rails 멀티 DB",
+          "Redis"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "카페24 · 아임웹이 여러 상점을 한 플랫폼에 올리는 쇼핑몰 SaaS다. 하지만 상점 id로 DB를 나누고 상점을 다른 DB로 옮기는 설계는 공개 사례를 찾지 못했다.",
+          "examples": [
+            "카페24",
+            "아임웹"
+          ]
+        },
+        "decide": [
+          "묶음(pod) 크기와 배치 기준",
+          "상점 이동 중 쓰기 처리",
+          "지도 저장 위치"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "스토어프론트 렌더링",
@@ -197,7 +250,84 @@
       ],
       "features": [
         "storefront-renderer"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/shopify/storefront-split.jpg",
+          "caption": "**스토어프론트만 떼어 냈다** — 스토어프론트 트래픽은 새 렌더러, 체크아웃 · 관리 · API 는 Rails 모놀리스",
+          "source": {
+            "title": "How Shopify Reduced Storefront Response Times with a Rewrite",
+            "url": "https://shopify.engineering/how-shopify-reduced-storefront-response-times-rewrite",
+            "publisher": "Shopify Engineering · Maxime Vaillancourt",
+            "date": "2020-08-20",
+            "summary": "2006년부터 Rails 모놀리스 안에 있던 스토어프론트 렌더링을 전용 애플리케이션으로 분리한 이야기. 결제는 정확성과 가독성을, 스토어프론트는 공격적 성능 최적화를 요구해 한 집에서 둘 다 최적일 수 없었다. 손으로 쓴 SQL 멀티 셀렉트, 제자리 수정으로 GC 절감, 세 겹 캐시, 전용 읽기 복제본을 썼고, Verifier 서비스와 nginx Lua 라우팅으로 두 구현의 응답을 비교하며 요청 유형별로 자동 전환했다. 평균 응답이 레거시 대비 4~6배 빨라졌고 상인들은 TTFB 500ms 개선을 보고했다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/storefront-verifier.jpg",
+          "caption": "**새 · 옛 구현 대조** — nginx Lua 모듈이 원래 요청과 옛 구현 응답을 검증 서비스로 보내 새 구현 결과와 비교한다",
+          "source": {
+            "title": "How Shopify Reduced Storefront Response Times with a Rewrite",
+            "url": "https://shopify.engineering/how-shopify-reduced-storefront-response-times-rewrite",
+            "publisher": "Shopify Engineering · Maxime Vaillancourt",
+            "date": "2020-08-20",
+            "summary": "2006년부터 Rails 모놀리스 안에 있던 스토어프론트 렌더링을 전용 애플리케이션으로 분리한 이야기. 결제는 정확성과 가독성을, 스토어프론트는 공격적 성능 최적화를 요구해 한 집에서 둘 다 최적일 수 없었다. 손으로 쓴 SQL 멀티 셀렉트, 제자리 수정으로 GC 절감, 세 겹 캐시, 전용 읽기 복제본을 썼고, Verifier 서비스와 nginx Lua 라우팅으로 두 구현의 응답을 비교하며 요청 유형별로 자동 전환했다. 평균 응답이 레거시 대비 4~6배 빨라졌고 상인들은 TTFB 500ms 개선을 보고했다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/storefront-batch-flow.jpg",
+          "caption": "**지난 쿼리로 미리 일괄 조회** — 첫 요청에 기록한 쿼리 목록으로 다음 요청부터 상품 · 컬렉션 · 이미지를 한 번에 앞당겨 읽는다",
+          "source": {
+            "title": "Simplify, Batch, and Cache: How We Optimized Server-side Storefront Rendering",
+            "url": "https://shopify.engineering/simplify-batch-cache-optimized-server-side-storefront-rendering",
+            "publisher": "Shopify Engineering · Celso Dantas, Maxime Vaillancourt",
+            "date": "2020-12-10",
+            "summary": "MySQL 멀티 스테이트먼트로 쿼리를 묶어 왕복을 줄이고, 첫 요청에서 수행한 쿼리 목록을 기록해 두었다가 같은 캐시 키의 다음 요청에서 한꺼번에 미리 실행한다(페이지가 바뀌면 과다·과소 페치가 생기지만 요청이 쌓이며 안정화된다). ORM 대신 손으로 쓴 쿼리와 순수 루비 객체를 쓰고, 캐시를 다섯 겹으로 둔다. Liquid 객체 메모이저만으로 요청당 Redis·MySQL 접근 16~20회를, 극단적으로는 4,000회를 막는다. 응답은 p75 45ms, p90 230ms, p99 900ms 다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/storefront-inmemory-cache.jpg",
+          "caption": "**렌더러 안 메모리 캐시** — Kubernetes 노드의 렌더러가 메모리 캐시 → Redis → 샤딩된 MySQL 순으로 읽는다",
+          "source": {
+            "title": "Simplify, Batch, and Cache: How We Optimized Server-side Storefront Rendering",
+            "url": "https://shopify.engineering/simplify-batch-cache-optimized-server-side-storefront-rendering",
+            "publisher": "Shopify Engineering · Celso Dantas, Maxime Vaillancourt",
+            "date": "2020-12-10",
+            "summary": "MySQL 멀티 스테이트먼트로 쿼리를 묶어 왕복을 줄이고, 첫 요청에서 수행한 쿼리 목록을 기록해 두었다가 같은 캐시 키의 다음 요청에서 한꺼번에 미리 실행한다(페이지가 바뀌면 과다·과소 페치가 생기지만 요청이 쌓이며 안정화된다). ORM 대신 손으로 쓴 쿼리와 순수 루비 객체를 쓰고, 캐시를 다섯 겹으로 둔다. Liquid 객체 메모이저만으로 요청당 Redis·MySQL 접근 16~20회를, 극단적으로는 4,000회를 막는다. 응답은 p75 45ms, p90 230ms, p99 900ms 다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상점 화면만 그리는 렌더러를 관리 · 결제 앱과 따로 띄운다",
+          "Liquid 같은 템플릿으로 테마 렌더링",
+          "전체 페이지 캐시 → 없으면 렌더",
+          "첫 렌더 때 쓴 쿼리를 기록해 다음부터 한 번에 미리 조회",
+          "옛 렌더러와 결과를 비교하는 섀도 트래픽"
+        ],
+        "needs": [
+          "Ruby 또는 Node",
+          "Liquid",
+          "Redis",
+          "CDN",
+          "NGINX"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "아임웹(AI 쇼핑몰 빌더 · 커스텀 위젯 스튜디오)과 카페24가 테마로 상점 화면을 그려 준다. 렌더러를 따로 띄우고 쿼리를 기록해 캐시하는 방식은 공개되지 않았다.",
+          "examples": [
+            "아임웹",
+            "카페24"
+          ]
+        },
+        "decide": [
+          "캐시 무효화 규칙",
+          "쿼리 기록 키 단위",
+          "섀도 비교 통과 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "체크아웃·결제",
@@ -273,7 +403,35 @@
       ],
       "features": [
         "checkout-reservations"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "재고를 판매 단위당 한 행으로 두는 예약 테이블",
+          "결제 시작 때 SELECT … FOR UPDATE SKIP LOCKED 로 예약, 만료 시간",
+          "결제 완료 시 예약과 재고 원장을 한 트랜잭션에",
+          "PG 호출에 멱등 키 · 짧은 타임아웃",
+          "하루 한 번 PG 정산과 주문 대조"
+        ],
+        "needs": [
+          "MySQL 8 또는 PostgreSQL",
+          "PG SDK (토스페이먼츠 등)",
+          "작업 큐",
+          "ULID"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내 개발 블로그에도 '재고 관리 순서에 따른 동시성 제어 전략'이나 선착순 신청 회고처럼 재고 동시성 글이 있지만 개인 글이다. 판매 단위 행 예약과 SKIP LOCKED로 결제를 처리하는 회사 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "예약 만료 시간",
+          "풀 크기 · 재고가 많은 상품의 행 수 상한",
+          "대조 불일치 때 자동 교정 범위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "회복탄력성·용량 계획",
@@ -349,7 +507,59 @@
       ],
       "features": [
         "bfcm-readiness"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/shopify/capacity-gcp-projects.jpg",
+          "caption": "**GCP 프로젝트 단위로 용량을 센다** — Memcached · Kafka · MySQL 등 프로젝트 목록마다 머신 · 스토리지를 산정한다",
+          "source": {
+            "title": "Capacity Planning at Scale",
+            "url": "https://shopify.engineering/capacity-planning-shopify",
+            "publisher": "Shopify Engineering · Kathryn Tang, Kir Shatrov",
+            "date": "2020-12-03",
+            "summary": "데이터 사이언스 팀이 BFCM 트래픽을 예측하는데, 2020년에는 불확실성 때문에 하나가 아니라 여러 시나리오와 각각의 클라우드 배치 요구를 예측했다. GCP 프로젝트 단위(Memcache·Kafka·MySQL 등)로 머신 타입·수량·지리적 분포·CPU·스토리지와 안전 마진을 산정하고, 상위 10개 자원 영역은 시니어 오너가 상세 내역을 만든다. 페일오버와 리전 이중화를 위한 버퍼를 더한다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/capacity-traffic-scenarios.jpg",
+          "caption": "**하나가 아니라 여러 시나리오** — BFCM 트래픽 예측을 네 시나리오로 그려 각각의 배치 요구를 낸다",
+          "source": {
+            "title": "Capacity Planning at Scale",
+            "url": "https://shopify.engineering/capacity-planning-shopify",
+            "publisher": "Shopify Engineering · Kathryn Tang, Kir Shatrov",
+            "date": "2020-12-03",
+            "summary": "데이터 사이언스 팀이 BFCM 트래픽을 예측하는데, 2020년에는 불확실성 때문에 하나가 아니라 여러 시나리오와 각각의 클라우드 배치 요구를 예측했다. GCP 프로젝트 단위(Memcache·Kafka·MySQL 등)로 머신 타입·수량·지리적 분포·CPU·스토리지와 안전 마진을 산정하고, 상위 10개 자원 영역은 시니어 오너가 상세 내역을 만든다. 페일오버와 리전 이중화를 위한 버퍼를 더한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "지난 행사 트래픽으로 피크 배수 시나리오 2~3개",
+          "자원(DB · 캐시 · 큐)별로 시나리오당 필요한 수를 표로",
+          "k6 로 결제 경로 부하 시험",
+          "행사 기간 배포 동결 · 체크리스트"
+        ],
+        "needs": [
+          "k6",
+          "Grafana/Prometheus",
+          "클라우드 오토스케일"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "무신사 블랙프라이데이(판매액 1232억)처럼 큰 행사가 있고, 요기요 기술블로그에 이벤트 시간에 맞춘 Aurora 오토스케일 · RDS Proxy 글이 있다. 시나리오별 자원 표와 배포 동결까지 묶은 용량 계획은 공개되지 않았다.",
+          "examples": [
+            "무신사",
+            "요기요"
+          ]
+        },
+        "decide": [
+          "안전 마진 비율",
+          "시험 환경을 운영과 얼마나 같게 할지",
+          "동결 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "모바일 앱을 무엇으로 만들 것인가",
@@ -380,7 +590,94 @@
       ],
       "features": [
         "back-to-native"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/shopify/native-migration-timeline.jpg",
+          "caption": "**이관 일정** — 기반 → 기능 → 도메인 팀 합류 → 성능 시험 → 베타 → 출시 순서",
+          "source": {
+            "title": "Migrating Shop app from React Native to native",
+            "url": "https://shopify.engineering/shop-app-migration",
+            "publisher": "Shopify Engineering · Jason Kim, Quique Fagoaga",
+            "date": "2026-09-10",
+            "summary": "Shop 앱을 개념 증명에서 앱스토어 출시까지 12주에 네이티브로 다시 지은 기록과 전후 비교 — 콜드 스타트 iOS 23%·Android 50% 단축, 세션 안정성 99.5%+ → 99.95%+, Android 빌드 크기 −109MB, Android 릴리스 빌드 시간 약 75% 단축."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/native-pi-extension.jpg",
+          "caption": "**에이전트 조율 확장(Pi extension)** — RN 소스 조사 → 요구 작성 → 계획 → 구현 → 동등성 검토를 전문 에이전트가 나눠 맡는다",
+          "source": {
+            "title": "Migrating Shop app from React Native to native",
+            "url": "https://shopify.engineering/shop-app-migration",
+            "publisher": "Shopify Engineering · Jason Kim, Quique Fagoaga",
+            "date": "2026-09-10",
+            "summary": "Shop 앱을 개념 증명에서 앱스토어 출시까지 12주에 네이티브로 다시 지은 기록과 전후 비교 — 콜드 스타트 iOS 23%·Android 50% 단축, 세션 안정성 99.5%+ → 99.95%+, Android 빌드 크기 −109MB, Android 릴리스 빌드 시간 약 75% 단축."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/helix-migration-loop.jpg",
+          "caption": "**Helix 이관 루프** — 개발자가 화면을 고르면 Helix 가 체크포인트를 제안하고 관문 넷을 통과하면 커밋한다",
+          "source": {
+            "title": "Helix: The internal tool powering our Shopify app's native migration",
+            "url": "https://shopify.engineering/helix",
+            "publisher": "Shopify Engineering",
+            "date": "2026-09-21",
+            "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/helix-review-gates.jpg",
+          "caption": "**검토 관문** — 동작 · UI · 적대적 리뷰 관문을 돌며 실패하면 고쳐 다시 돈다",
+          "source": {
+            "title": "Helix: The internal tool powering our Shopify app's native migration",
+            "url": "https://shopify.engineering/helix",
+            "publisher": "Shopify Engineering",
+            "date": "2026-09-21",
+            "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+          }
+        },
+        {
+          "src": "/reveng/img/shopify/helix-human-review.jpg",
+          "caption": "**사람이 마지막에 닫는다** — 사람 리뷰 피드백을 Helix 메모리에 남겨 이후 체크포인트에 반영한다",
+          "source": {
+            "title": "Helix: The internal tool powering our Shopify app's native migration",
+            "url": "https://shopify.engineering/helix",
+            "publisher": "Shopify Engineering",
+            "date": "2026-09-21",
+            "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "React Native 앱에서 화면 하나를 골라 SwiftUI 로 옮긴다",
+          "옛 화면을 참조로 에이전트에게 구현을 맡기고 동작 테스트 자동 생성",
+          "스크린샷 비교로 UI 관문",
+          "사람 리뷰 뒤 체크포인트 커밋, 화면 단위로 반복"
+        ],
+        "needs": [
+          "Swift/SwiftUI",
+          "Kotlin/Compose",
+          "Claude Code 등 코딩 에이전트",
+          "XCUITest/Espresso"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "토스(RN Framework 팀) · 리디가 React Native를 쓰고, 당근은 웹뷰 다음으로 Lynx를 골랐다. React Native 화면을 에이전트로 SwiftUI에 옮긴 국내 사례는 찾지 못했다.",
+          "examples": [
+            "토스",
+            "리디",
+            "당근"
+          ]
+        },
+        "decide": [
+          "어떤 화면부터 옮길지",
+          "관문 통과 기준",
+          "두 판을 얼마 동안 같이 낼지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2672,6 +2969,13 @@
       "publisher": "Shopify Engineering",
       "date": "2026-09-21",
       "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+    },
+    {
+      "title": "Sidekick",
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
+      "publisher": "Shopify Help Center",
+      "date": "2026-12-23",
+      "summary": "Sidekick 은 Shopify 의 AI 커머스 비서다. 일상 언어로 안내를 받고 복잡한 기술 작업을 맡길 수 있으며, 가게 데이터로 일하고 바꾼 내용을 적용 전에 검토하게 보여 준다. 여러 단계 작업은 계획을 세워 차례로 하고, 긴 작업은 창을 닫아도 뒤에서 이어 가며 끝나면 알린다."
     }
   ],
   "domain": "shopify.com",
@@ -2757,6 +3061,351 @@
           "summary": "15년 넘은 스토어프론트를 다시 쓰면서 두 구현을 나란히 굴리고 출력을 비교한 방식을 적었다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "앱 이관은 Gemini 같은 외부 모델과 Pi 코딩 에이전트 위에 직접 만든 도구(Helix · Tardis)로 하고, 상인용 비서 Sidekick 은 쓰는 모델을 밝히지 않았다 — 모델은 빌리고 하네스를 만든 형이다.",
+    "agent": {
+      "type": "상인용 커머스 비서(Sidekick) + 사내 앱 이관 에이전트(Helix)",
+      "loop": "Helix: React Native 코드를 읽어 체크포인트 순서를 제안(엔지니어 승인) → 하나씩 구현 → 테스트 → 참조 앱과 화면 비교 → 적대적 코드 리뷰 둘 → 엔지니어 승인 → 커밋 / Sidekick: 계획 → 단계별 실행 → 바꾼 내용을 적용 전 검토",
+      "harness": "자체 도구 · 스킬(Helix), Pi 코딩 에이전트 확장(Shop 앱 이관)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Helix: The internal tool powering our Shopify app's native migration",
+          "url": "https://shopify.engineering/helix",
+          "publisher": "Shopify Engineering",
+          "date": "2026-09-21",
+          "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+        },
+        {
+          "title": "Migrating Shop app from React Native to native",
+          "url": "https://shopify.engineering/shop-app-migration",
+          "publisher": "Shopify Engineering · Jason Kim, Quique Fagoaga",
+          "date": "2026-09-10",
+          "summary": "Shop 앱을 개념 증명에서 앱스토어 출시까지 12주에 네이티브로 다시 지은 기록과 전후 비교 — 콜드 스타트 iOS 23%·Android 50% 단축, 세션 안정성 99.5%+ → 99.95%+, Android 빌드 크기 −109MB, Android 릴리스 빌드 시간 약 75% 단축."
+        },
+        {
+          "title": "Sidekick",
+          "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
+          "publisher": "Shopify Help Center",
+          "date": "2026-12-23",
+          "summary": "Sidekick 은 Shopify 의 AI 커머스 비서다. 일상 언어로 안내를 받고 복잡한 기술 작업을 맡길 수 있으며, 가게 데이터로 일하고 바꾼 내용을 적용 전에 검토하게 보여 준다. 여러 단계 작업은 계획을 세워 차례로 하고, 긴 작업은 창을 닫아도 뒤에서 이어 가며 끝나면 알린다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini",
+        "role": "UI 비교 리뷰 — 참조 앱과 새 앱 화면을 대조",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Helix: The internal tool powering our Shopify app's native migration",
+            "url": "https://shopify.engineering/helix",
+            "publisher": "Shopify Engineering",
+            "date": "2026-09-21",
+            "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+          }
+        ]
+      },
+      {
+        "name": "코딩 에이전트 LLM(이름 비공개)",
+        "role": "기능 이관 · 테스트 생성 · 코드 리뷰",
+        "origin": "글에 모델 이름이 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "Sidekick 모델(비공개)",
+        "role": "상인 작업 계획 · 실행",
+        "origin": "도움말에 모델 이름이 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "기존 구현을 참조(=명세)로 주고 작은 체크포인트로 쪼갠다 — 사람은 순서만 몇 분 안에 승인",
+      "체크포인트마다 테스트 · 화면 비교 · 적대적 리뷰 둘 · 사람 승인을 관문으로 건다",
+      "리뷰 피드백을 기억시켜 이관이 진행될수록 루프가 스스로 돌게 한다",
+      "실행 중 앱의 이벤트 · 로그 · 상태를 에이전트에 주는 디버깅 도구(Tardis)를 만든다"
+    ],
+    "money": {
+      "unit": "구독 + 거래 수수료",
+      "price": [
+        {
+          "text": "2025년 매출 115.6억 달러 — 구독 솔루션 27.52억, 머천트 솔루션(결제 수수료 등) 88.04억. Sidekick 의 별도 요금은 도움말에서 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Shopify Q4 2025 실적 발표(Form 8-K Exhibit 99.1)",
+              "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000006/exhibit991pressreleaseq420.htm",
+              "publisher": "Shopify Inc. · SEC EDGAR",
+              "date": "2026-02-11",
+              "summary": "2025년 매출 115.6억 달러(+30%) — 구독 솔루션 27.52억, 머천트 솔루션 88.04억. GMV 3,784.41억 달러(+29%), MRR 2.05억 달러, 잉여현금흐름 20억 달러(마진 17%). Shop Pay GMV +62%, B2B GMV +96%."
+            },
+            {
+              "title": "Sidekick",
+              "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
+              "publisher": "Shopify Help Center",
+              "date": "2026-12-23",
+              "summary": "Sidekick 은 Shopify 의 AI 커머스 비서다. 일상 언어로 안내를 받고 복잡한 기술 작업을 맡길 수 있으며, 가게 데이터로 일하고 바꾼 내용을 적용 전에 검토하게 보여 준다. 여러 단계 작업은 계획을 세워 차례로 하고, 긴 작업은 창을 닫아도 뒤에서 이어 가며 끝나면 알린다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 에이전트 · Gemini 사용료",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "이관 기간 — Shop 앱은 개념 증명부터 앱스토어 출시까지 12주",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Migrating Shop app from React Native to native",
+              "url": "https://shopify.engineering/shop-app-migration",
+              "publisher": "Shopify Engineering · Jason Kim, Quique Fagoaga",
+              "date": "2026-09-10",
+              "summary": "Shop 앱을 개념 증명에서 앱스토어 출시까지 12주에 네이티브로 다시 지은 기록과 전후 비교 — 콜드 스타트 iOS 23%·Android 50% 단축, 세션 안정성 99.5%+ → 99.95%+, Android 빌드 크기 −109MB, Android 릴리스 빌드 시간 약 75% 단축."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발비를 줄이는 쪽(두 플랫폼을 따로 만드는 값이 내려갔다)이고, Sidekick 은 상인의 매출을 늘려 거래 수수료로 돌아오는 쪽이다(해석).",
+      "calc": [],
+      "build": [
+        "상인 비서는 구독에 넣고, 매출이 늘면 거래 수수료로 회수한다(해석)"
+      ]
+    },
+    "process": {
+      "summary": "엔지니어가 화면을 고르면 → Helix 가 체크포인트 순서를 제안하고 → 하나씩 구현해 테스트 · 화면 비교 · 리뷰 둘 · 사람 승인을 통과해야 커밋하고 → 피드백을 기억해 다음 체크포인트는 더 스스로 간다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "체크포인트 제안",
+          "what": "React Native 코드를 읽고 작게 나눈 순서를 몇 마디로 제안",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Helix: The internal tool powering our Shopify app's native migration",
+              "url": "https://shopify.engineering/helix",
+              "publisher": "Shopify Engineering",
+              "date": "2026-09-21",
+              "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+            }
+          ],
+          "gate": "엔지니어가 순서 승인"
+        },
+        {
+          "name": "테스트 생성",
+          "what": "서브에이전트가 참조 코드로 사용자 관점의 통합 테스트를 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Helix: The internal tool powering our Shopify app's native migration",
+              "url": "https://shopify.engineering/helix",
+              "publisher": "Shopify Engineering",
+              "date": "2026-09-21",
+              "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+            }
+          ]
+        },
+        {
+          "name": "구현 · 검증",
+          "what": "테스트 통과, 참조 앱과 화면 비교(Gemini), 적대적 코드 리뷰 둘",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Helix: The internal tool powering our Shopify app's native migration",
+              "url": "https://shopify.engineering/helix",
+              "publisher": "Shopify Engineering",
+              "date": "2026-09-21",
+              "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+            }
+          ],
+          "gate": "네 관문"
+        },
+        {
+          "name": "사람 승인 · 커밋",
+          "what": "엔지니어가 승인해야 커밋되고 다음 체크포인트로 간다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Helix: The internal tool powering our Shopify app's native migration",
+              "url": "https://shopify.engineering/helix",
+              "publisher": "Shopify Engineering",
+              "date": "2026-09-21",
+              "summary": "React Native 화면을 읽고 작은 체크포인트로 나눠, 체크포인트마다 테스트·UI 비교(Gemini 가 디자인 검토자)·두 적대적 코드 리뷰어·사람 승인을 통과해야 다음으로 넘어가게 하는 이관 도구. 한 번에 뽑은 거대한 diff 대신 증거가 붙은 체크포인트를 남긴다."
+            }
+          ],
+          "gate": "엔지니어 승인"
+        },
+        {
+          "name": "동등성 확인",
+          "what": "Tardis 로 두 앱의 화면과 이벤트를 체크포인트마다 잡아 비교한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Migrating Shop app from React Native to native",
+              "url": "https://shopify.engineering/shop-app-migration",
+              "publisher": "Shopify Engineering · Jason Kim, Quique Fagoaga",
+              "date": "2026-09-10",
+              "summary": "Shop 앱을 개념 증명에서 앱스토어 출시까지 12주에 네이티브로 다시 지은 기록과 전후 비교 — 콜드 스타트 iOS 23%·Android 50% 단축, 세션 안정성 99.5%+ → 99.95%+, Android 빌드 크기 −109MB, Android 릴리스 빌드 시간 약 75% 단축."
+            }
+          ]
+        }
+      ],
+      "people": "엔지니어는 순서 승인 · 요구와 계획 검토 · 최종 승인, 에이전트는 구현 · 테스트 · 리뷰.",
+      "cadence": "Shop 앱 재구축 12주"
+    }
+  },
+  "signature": {
+    "name": "결제하는 동안 재고를 붙잡는 체크아웃 (MySQL SKIP LOCKED 예약 · 멱등 결제)",
+    "what": "구매자가 결제를 시작하면 판매 단위당 한 행인 재고 풀에서 SKIP LOCKED 로 행을 집어 예약하고, 예약과 원장을 한 트랜잭션에 넣는다. 결제 호출은 멱등 키 · 짧은 타임아웃 · 서킷 브레이커로 이중 청구를 막는다. 머천트 솔루션 매출이 GMV 를 따라가므로 체크아웃이 곧 매출 경로다.",
+    "domain": "체크아웃·결제",
+    "proof": [
+      {
+        "text": "예약과 원장을 같은 트랜잭션에 넣어 **오버셀 · 언더셀 · 예약 유실 세 갈래 실패가 사라졌다**는 회사 글",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "We replaced Redis with MySQL for inventory reservations—and it scaled",
+            "url": "https://shopify.engineering/scaling-inventory-reservations",
+            "publisher": "Shopify Engineering · Emilie Noel",
+            "date": "2026-05-12",
+            "summary": "결제 중 재고를 붙잡아 두는 예약 시스템을 Redis 에서 MySQL 로 옮긴 이야기. 예약은 Redis, 원장은 MySQL 이라 claim 이 두 개의 분리된 트랜잭션이 되어 오버셀·언더셀·예약 유실 세 갈래 실패가 있었다. 수량 컬럼 대신 판매 단위당 1행 + SKIP LOCKED 로 바꾸고, 아이템/로케이션당 1,000행 상한과 인라인 보충, 복합 기본키(락 2→1), READ COMMITTED, 락 순서 통일로 데드락을 없앴다. 진짜 병목은 커넥션 풀이었고 SQL 태그와 ProxySQL 계측으로 찾아 전체 경로를 정리했다(읽기 50%·트랜잭션 33% 감소). 섀도 모드 이중 쓰기 후 pod 단위로 점진 전환했다."
+          }
+        ]
+      },
+      {
+        "text": "2025년 **머천트 솔루션 매출 88.04억 달러**, GMV 3,784.41억 달러(+29%), **Shop Pay GMV +62%**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Shopify Q4 2025 실적 발표(Form 8-K Exhibit 99.1)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000006/exhibit991pressreleaseq420.htm",
+            "publisher": "Shopify Inc. · SEC EDGAR",
+            "date": "2026-02-11",
+            "summary": "2025년 매출 115.6억 달러(+30%) — 구독 솔루션 27.52억, 머천트 솔루션 88.04억. GMV 3,784.41억 달러(+29%), MRR 2.05억 달러, 잉여현금흐름 20억 달러(마진 17%). Shop Pay GMV +62%, B2B GMV +96%."
+          }
+        ]
+      },
+      {
+        "text": "재고 예약 개선이 전환율 · 매출을 **얼마나** 바꿨는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "판매 단위당 1행 · 아이템/로케이션당 bounded pool",
+        "detail": "동시 요청이 서로 다른 행을 집는다 (MySQL SKIP LOCKED)",
+        "domain": "체크아웃·결제"
+      },
+      {
+        "name": "여러 아이템을 UNION ALL 한 번 왕복으로 예약",
+        "detail": "장바구니 크기만큼 DB 왕복이 늘지 않게",
+        "domain": "체크아웃·결제"
+      },
+      {
+        "name": "멱등 키로 이중 청구 차단, UUIDv4 → ULID",
+        "detail": "INSERT 시간 50% 감소",
+        "domain": "체크아웃·결제"
+      },
+      {
+        "name": "오픈 1초 · 읽기/쓰기 5초 타임아웃 + 서킷 브레이커",
+        "detail": "느린 결제 파트너가 전체를 막지 않게",
+        "domain": "체크아웃·결제"
+      },
+      {
+        "name": "금융 파트너와 상시 대조, 불일치 기록 · 자동 교정",
+        "detail": "돈의 정확성을 사후에도 지킨다",
+        "domain": "체크아웃·결제"
+      }
+    ],
+    "point": "남의 매출의 일부를 받는 회사라 **체크아웃이 멈추지도 틀리지도 않게** 하는 것이 곧 수익 — 재고 · 결제 양쪽을 실패에 맞춰 짰다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "멀티테넌시·격리",
+      "problem": "샤딩 뒤 샤드 하나의 실패가 플랫폼 전체 장애가 된다",
+      "solution": "격리된 데이터스토어 위 상점 묶음(pod) + Sorting Hat 라우팅",
+      "change": "장애 범위가 pod 하나로 묶인다",
+      "revenue": "다른 가게의 판매가 멈추지 않아 GMV 손실 ↓",
+      "stream": "머천트 솔루션",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "스토어프론트 렌더링",
+      "problem": "가게마다 다른 테마 코드가 응답 시간을 잡아먹는다",
+      "solution": "전용 스토어프론트 렌더러 + 지난 쿼리 목록으로 미리 일괄 조회 · 캐시",
+      "change": "평균 응답 4~6배 빠름 · 상인 보고 TTFB 500ms 개선 (회사 글)",
+      "revenue": "빠른 가게 → 전환 ↑ → GMV ↑",
+      "stream": "머천트 솔루션",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How Shopify Reduced Storefront Response Times with a Rewrite",
+          "url": "https://shopify.engineering/how-shopify-reduced-storefront-response-times-rewrite",
+          "publisher": "Shopify Engineering · Maxime Vaillancourt",
+          "date": "2020-08-20",
+          "summary": "2006년부터 Rails 모놀리스 안에 있던 스토어프론트 렌더링을 전용 애플리케이션으로 분리한 이야기. 결제는 정확성과 가독성을, 스토어프론트는 공격적 성능 최적화를 요구해 한 집에서 둘 다 최적일 수 없었다. 손으로 쓴 SQL 멀티 셀렉트, 제자리 수정으로 GC 절감, 세 겹 캐시, 전용 읽기 복제본을 썼고, Verifier 서비스와 nginx Lua 라우팅으로 두 구현의 응답을 비교하며 요청 유형별로 자동 전환했다. 평균 응답이 레거시 대비 4~6배 빨라졌고 상인들은 TTFB 500ms 개선을 보고했다."
+        }
+      ]
+    },
+    {
+      "domain": "체크아웃·결제",
+      "problem": "결제 중 재고가 엇갈리면 오버셀 · 이중 청구가 난다",
+      "solution": "SKIP LOCKED 재고 예약 + 멱등 결제 · 타임아웃 · 대조",
+      "change": "오버셀 · 언더셀 · 예약 유실 해소 (회사 글)",
+      "revenue": "결제 완료 GMV ↑ → 결제 수수료",
+      "stream": "머천트 솔루션",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "We replaced Redis with MySQL for inventory reservations—and it scaled",
+          "url": "https://shopify.engineering/scaling-inventory-reservations",
+          "publisher": "Shopify Engineering · Emilie Noel",
+          "date": "2026-05-12",
+          "summary": "결제 중 재고를 붙잡아 두는 예약 시스템을 Redis 에서 MySQL 로 옮긴 이야기. 예약은 Redis, 원장은 MySQL 이라 claim 이 두 개의 분리된 트랜잭션이 되어 오버셀·언더셀·예약 유실 세 갈래 실패가 있었다. 수량 컬럼 대신 판매 단위당 1행 + SKIP LOCKED 로 바꾸고, 아이템/로케이션당 1,000행 상한과 인라인 보충, 복합 기본키(락 2→1), READ COMMITTED, 락 순서 통일로 데드락을 없앴다. 진짜 병목은 커넥션 풀이었고 SQL 태그와 ProxySQL 계측으로 찾아 전체 경로를 정리했다(읽기 50%·트랜잭션 33% 감소). 섀도 모드 이중 쓰기 후 pod 단위로 점진 전환했다."
+        }
+      ]
+    },
+    {
+      "domain": "회복탄력성·용량 계획",
+      "problem": "1년 매출이 BFCM 며칠에 몰려 평시 용량으로는 못 버틴다",
+      "solution": "시나리오별 예측 → GCP 프로젝트 단위 용량 산정 + 스케일 테스트",
+      "change": "분당 1억 4,600만 요청 · 8만 체크아웃 검증 (회사 글)",
+      "revenue": "최대 매출일의 GMV 지킴",
+      "stream": "머천트 솔루션",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How we prepare Shopify for BFCM",
+          "url": "https://shopify.engineering/bfcm-readiness-2025",
+          "publisher": "Shopify Engineering · Kyle Petroski, Matthew Frail",
+          "date": "2025-11-20",
+          "summary": "3월부터 10월까지 이어지는 BFCM 준비. 용량 모델링·인프라 로드맵 검토·위험 평가 세 갈래를 동시에 돌리고, Game Days(카오스 엔지니어링)로 체크아웃·결제·주문 생성·이행 같은 중요 여정을 시뮬레이션한다. 자체 부하 테스트 도구 Genghis 로 3개 GCP 리전에서 트래픽을 점진적으로 올려 한계점을 찾고 Toxiproxy 로 네트워크 장애를 주입한다. 4~10월 5회의 스케일 테스트에서 분당 1억 4,600만 요청·8만 체크아웃(4회차), p99 분당 2억 요청(5회차)을 검증했고 체크아웃 큐 적체 등 문제를 찾아냈다."
+        }
+      ]
+    },
+    {
+      "domain": "모바일 앱을 무엇으로 만들 것인가",
+      "problem": "React Native 로 두 플랫폼을 한 코드로 짓는 이점이 줄고 성능 · 품질 요구가 커졌다",
+      "solution": "React Native 판을 참조로 에이전트와 Swift · Kotlin 재구축 (Helix 관문)",
+      "change": "판매자 앱 · Shop 앱이 네이티브 성능",
+      "revenue": "판매자 이탈 ↓ → 구독 유지",
+      "stream": "구독 솔루션",
+      "confidence": "inferred"
     }
   ]
 }

@@ -6,7 +6,7 @@
   "category": "핀테크",
   "status": "in_progress",
   "hold_reason": "수익원 'Brokerage(BaaS)'·'Insurtech'·'Fintech SHIFT · Data AI Solution' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — Zenn Publication RSS 20편 / Zenn 검색 API '証券 BaaS'·'スマートプラス'·'Finatext 保険'·'Fintech SHIFT'·'証券 Finatext'·'Inspire' — 증권·보험 제품 글 0건, 걸린 것은 행사·인턴·사내 AI 글). 2024년 보험 글은 타사 소개. 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 증권·보험 쪽 구조 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "finatext.com",
   "one_liner": "금융을 서비스로 다시 만드는 핀테크 인프라 그룹 Finatext — 결제·POS 같은 오르터너티브 데이터를 매일 고객에게 납품하는 나우캐스트는 추가만 되는 데이터를 미리 계산하고 정렬 대신 해시로 청크를 자르며 테스트를 입구·출구 두 끝으로 모아 Snowflake 비용을 39% 줄이고, 크레디트 인프라 Crest 의 DWH 는 BI·AI 에 보여 줄 층을 사람이 정한다",
   "business_model": "금융 기관과 사업자에게 금융 서비스를 만들 **인프라와 데이터**를 판다. 사업 도메인은 여섯 — 증권 플랫폼 **BaaS**(Brokerage), 차세대 보험 비즈니스 구축(Insurtech), 크레디트 인프라 **Crest**(Credit), 금융 서비스 기획·그로스·운영 원스톱 지원(Fintech SHIFT), 결제·POS 같은 3rd party **오르터너티브 데이터 제공**(Data Service — 그룹사 나우캐스트), 데이터·AI 공창(Data AI Solution). 과금 구조·도메인별 매출 비중은 이번에 확인하지 않았다(IR 자료는 있다).",
@@ -148,7 +148,38 @@
       ],
       "features": [
         "snowflake-pipeline-cost-cut"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원천 거래 데이터를 날짜 파티션으로 적재(Snowflake 또는 BigQuery)",
+          "dbt 로 정제 · 보강 모델, 고객별 납품 뷰",
+          "납품은 `HASH(id) % N` 청크로 나눠 S3 에 Parquet 로 내보낸다",
+          "자주 쓰는 ID 목록은 하루 한 번 물리 테이블로",
+          "dbt 테스트를 최근 7일 창 + 입구 · 출구에만"
+        ],
+        "needs": [
+          "Snowflake 또는 BigQuery",
+          "dbt",
+          "S3",
+          "Airflow 또는 Dagster"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "검사 창 길이 — 늦게 들어오는 데이터가 있으면 늘린다",
+          "청크 수 N",
+          "고객에게 순서를 보장해야 하는지"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "BC카드가 온라인 소비 데이터를 공개했고, 우리카드·롯데카드는 금융데이터거래소에 데이터 상품을 대량 등록했다(시사저널e·CEO스코어데일리). 다만 대규모 거래 데이터를 고객별 청크로 매일 납품하는 대체 데이터 사업 형태는 아니고, 거래소 상품 대부분이 판매 0건이라는 기사(헤럴드경제)도 있다.",
+          "examples": [
+            "BC카드",
+            "우리카드",
+            "롯데카드"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "BI 와 AI 에 DWH 의 어느 층까지 보여줄지 정한다",
@@ -172,7 +203,38 @@
       ],
       "features": [
         "crest-dwh-layer-exposure"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "원천 · 정제 · 보여 주는 층 3단으로 스키마를 나눈다",
+          "보여 주는 층엔 이미 조인 · 집계된 넓은 표만 둔다",
+          "BI(Metabase · Streamlit)는 보여 주는 층만 읽는 역할로 연결",
+          "LLM 채팅은 같은 층의 스키마 설명만 받아 SQL 을 만든다",
+          "사람이 층별 접근 권한을 정하는 표를 관리"
+        ],
+        "needs": [
+          "Snowflake",
+          "dbt",
+          "Streamlit 또는 Metabase",
+          "LLM API",
+          "역할 기반 권한(RBAC)"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "상대(BI · AI · SQL 쓰는 사람)마다 어느 층까지 열지",
+          "개인 · 여신 정보 마스킹 범위",
+          "기성 BI 비용과 자작 유지비 비교"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "다큐브 T2SQL(스파이더 2.0 라이트 1위)과 디딤T2SQL 같은 국내 Text-to-SQL 솔루션이 있다. 이 도메인의 핵심인, DWH 층을 나눠 BI와 LLM에 보여 줄 층을 정하는 설계와는 초점이 다르다.",
+          "examples": [
+            "다큐브",
+            "디딤T2SQL"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -832,6 +894,282 @@
       "publisher": "Finatext Tech Blog (Zenn)",
       "date": "2026-08-07",
       "summary": "스마트플러스크레디트의 크레디트 인프라 **Crest** 용 분석 기반(DWH)을 Snowflake 에 짓는 나우캐스트 팀과 Crest 업무 엔지니어가 사내 AI 콘테스트(2026-05)에서 '비엔지니어가 GUI 로 DWH 를 조회하는 자작 BI' 를 만들었다. 과제 — 고객 분석 의뢰마다 엔지니어에게 SQL 을 부탁하는 자원봉사 의존(1~2일 대기) · 기성 BI 는 비용이 안 맞음 · 여신 모델 같은 중요한 분석이 밀림. 핵심 설계 — **BI 나 AI 에 DWH 의 어느 층까지 보여줄지 상대마다 정한다**(3층 가공, 보여 주는 층엔 필요충분한 데이터만 · BI 쪽에서 JOIN 시키지 않는다 · 집계 품질로 숫자 흔들림 방지), 경계는 사람이 긋는다. 채팅으로 집계·여신 모델 시뮬레이션은 프로토타입. 데이터는 테스트 데이터."
+    },
+    {
+      "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+      "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+      "publisher": "Finatext Tech Blog (Zenn)",
+      "date": "2026-11-18",
+      "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+    },
+    {
+      "title": "AIで膨らんだ負債を計測・抑制する: ast-grepとimport-linter",
+      "url": "https://zenn.dev/finatext/articles/mcpass-mvp-to-production",
+      "publisher": "Finatext(나우캐스트)",
+      "date": "2026-11-25",
+      "summary": "사내 MCP 서버를 등록 · 관리하고 접근 제어 · 감사 로그를 거치게 하는 게이트웨이 MCPass 의 첫 판을 Claude Code 로 속도 위주로 짰고, 9개월 뒤 그 코드의 8할 이상을 갈아 끼웠다. 늘어난 부채를 ast-grep 과 import-linter 로 잰다."
+    },
+    {
+      "title": "MCPによるデータ活用の変化とデータ整備の重要性",
+      "url": "https://zenn.dev/finatext/articles/51db5d3654105c",
+      "publisher": "Finatext(나우캐스트)",
+      "date": "2026-10-30",
+      "summary": "법인 영업 도구 DataLens 법인영업 개발자의 발표 정리. Cursor · Claude Code 같은 LLM 클라이언트 안에서 업무가 끝나는 쪽으로 바뀌고 있고, 사내 영업 직원도 Cursor 로 상담 전 기업 조사 · 제안 자료를 만든다. MCP 로 데이터를 업무 자리로 가져온다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "매일 수십억 행 결제 데이터를 납품하는 Snowflake 파이프라인의 원가 줄이기",
+    "what": "나우캐스트는 결제 · POS 같은 오르터너티브 데이터를 가공해 금융기관 · 기관투자가에 데이터셋으로 납품한다. 큰 개편 없이 '파이프라인이 실제로 하는 일 대 필요한 일'을 대조해 정렬 청크를 해시 청크로, 전체 검사를 최근 창 검사로 바꿨다. 납품 데이터 한 벌의 원가가 곧 Data Service 의 마진이라 돈에 가장 가깝다.",
+    "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다",
+    "proof": [
+      {
+        "text": "일일 컴퓨트 비용 **약 39% 감소**, 전체 파이프라인 **53% 단축**(내보내기 75% · 빌드 35%)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Cutting 39% Off Our Monthly Snowflake Pipeline Costs",
+            "url": "https://zenn.dev/finatext/articles/7dbbd9371fe046",
+            "publisher": "Finatext Tech Blog (Zenn)",
+            "date": "2026-09-14",
+            "summary": "나우캐스트는 금융 거래 데이터를 가공·보강해 고객에게 데이터셋으로 납품한다 — 하루 수백만 건, 누적 50억 행 초과. 큰 개편·새 도구 없이 '파이프라인이 실제로 하는 일 대 필요한 일' 을 대조해 일일 컴퓨트 비용 약 39% 감소. ① S3 내보내기 — 병렬 세그먼트마다 비물질화 뷰를 `WHERE IN` 서브쿼리로 다시 훑던 것을, 추가만 되는 사용자·점포 ID 를 하루 한 번 물리 테이블로 미리 계산해 INNER JOIN · `ROW_NUMBER() OVER (ORDER BY)` 로 ~2천만 행씩 청크를 자르던 정렬(O(N log N), 원격 디스크 스필)을 `HASH`·`MOD` 결정적 청크로(순서는 고객에게 무의미) → 내보내기 75% 단축·웨어하우스 비용 ~61% 감소(2026-07-21). ② dbt 테스트 — DB 가 SHA256 으로 만든 ID 의 형식 regex 검사 제거 · 수십억 행 전체를 매일 훑던 유일성·참조 무결성 검사를 최근 창(예: 7일, 원래의 0.3~0.4%)으로 · 모든 층 테스트를 입구·출구 두 끝으로(입도·스키마가 바뀌는 중간만 예외) → 빌드 35% 단축. 전체 파이프라인 53% 단축."
+          }
+        ]
+      },
+      {
+        "text": "이 절감이 Data Service 매출 · 마진에 준 영향은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "추가만 되는 ID 를 하루 한 번 물리 테이블로",
+        "detail": "세그먼트마다 비물질화 뷰를 다시 훑던 `WHERE IN` 을 INNER JOIN 으로",
+        "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다"
+      },
+      {
+        "name": "`ROW_NUMBER() OVER (ORDER BY)` 대신 `HASH` · `MOD` 청크",
+        "detail": "고객에게 의미 없는 정렬과 원격 디스크 스필을 없앤다",
+        "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다"
+      },
+      {
+        "name": "검사를 최근 창(예: 7일)으로",
+        "detail": "수십억 행 전체 유일성 · 참조 검사를 매일 돌리지 않는다",
+        "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다"
+      },
+      {
+        "name": "테스트는 입구 · 출구 두 끝에만",
+        "detail": "입도 · 스키마가 바뀌는 중간 층만 예외",
+        "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다"
+      }
+    ],
+    "point": "새 도구가 아니라 **'정말 필요한 일인가'를 하나씩 따진 것**만으로 원가를 깎았다."
+  },
+  "money_chain": [
+    {
+      "domain": "수십억 행 금융 거래 데이터를 매일 납품하는 비용을 줄인다",
+      "problem": "하루 수백만 건 · 누적 50억 행을 매일 가공 · 납품하는 컴퓨트 비용이 크다",
+      "solution": "ID 미리 계산 · 해시 청크 · 최근 창 검사 · 입구 · 출구 테스트",
+      "change": "일일 컴퓨트 약 39% 감 · 파이프라인 53% 단축",
+      "revenue": "납품 원가 ↓ → 데이터 제공 마진 ↑",
+      "stream": "Data Service(오르터너티브 데이터 제공)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Cutting 39% Off Our Monthly Snowflake Pipeline Costs",
+          "url": "https://zenn.dev/finatext/articles/7dbbd9371fe046",
+          "publisher": "Finatext Tech Blog (Zenn)",
+          "date": "2026-09-14",
+          "summary": "나우캐스트는 금융 거래 데이터를 가공·보강해 고객에게 데이터셋으로 납품한다 — 하루 수백만 건, 누적 50억 행 초과. 큰 개편·새 도구 없이 '파이프라인이 실제로 하는 일 대 필요한 일' 을 대조해 일일 컴퓨트 비용 약 39% 감소. ① S3 내보내기 — 병렬 세그먼트마다 비물질화 뷰를 `WHERE IN` 서브쿼리로 다시 훑던 것을, 추가만 되는 사용자·점포 ID 를 하루 한 번 물리 테이블로 미리 계산해 INNER JOIN · `ROW_NUMBER() OVER (ORDER BY)` 로 ~2천만 행씩 청크를 자르던 정렬(O(N log N), 원격 디스크 스필)을 `HASH`·`MOD` 결정적 청크로(순서는 고객에게 무의미) → 내보내기 75% 단축·웨어하우스 비용 ~61% 감소(2026-07-21). ② dbt 테스트 — DB 가 SHA256 으로 만든 ID 의 형식 regex 검사 제거 · 수십억 행 전체를 매일 훑던 유일성·참조 무결성 검사를 최근 창(예: 7일, 원래의 0.3~0.4%)으로 · 모든 층 테스트를 입구·출구 두 끝으로(입도·스키마가 바뀌는 중간만 예외) → 빌드 35% 단축. 전체 파이프라인 53% 단축."
+        }
+      ]
+    },
+    {
+      "domain": "BI 와 AI 에 DWH 의 어느 층까지 보여줄지 정한다",
+      "problem": "비엔지니어가 분석할 때마다 엔지니어에게 SQL 을 부탁해 1~2일 기다린다",
+      "solution": "Snowflake 3층 가공 · 보여 줄 층을 상대마다 정함 · 자작 BI",
+      "change": "비엔지니어가 GUI · 채팅으로 직접 집계 — 여신 모델 같은 분석이 밀리지 않음",
+      "revenue": "Crest 여신 판단이 빨라짐",
+      "stream": "Credit(크레디트 인프라 Crest)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로에서 규칙 · AI 규칙 · AI 에이전트 · 사람 승인을 노드로 잇는다 — 제품 속 LLM 은 밝히지 않았고, 사내 개발과 영업에는 Claude Code 와 Cursor 를 쓴다.",
+    "agent": {
+      "type": "금융 업무 워크플로 안의 AI 에이전트 노드(Finstage 워크플로)",
+      "loop": "이벤트 → Go 게이트웨이가 인증 · 인가 · 테넌트 확인 후 워크플로 기동 → Python 워커가 규칙 판정 · AI 규칙 · AI 에이전트 노드를 차례로 실행 → 사람 승인 노드에서 멈춤 → 승인 결과를 콜백으로 받아 이어 감",
+      "harness": "PydanticAI(에이전트 실행 어댑터 안에만 둠) + 자체 워크플로 엔진",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+          "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+          "publisher": "Finatext Tech Blog (Zenn)",
+          "date": "2026-11-18",
+          "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "LLM(이름 비공개)",
+        "role": "AI 규칙 · AI 에이전트 노드 추론",
+        "origin": "공개 글에 모델 이름과 제공사가 없다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+            "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+            "publisher": "Finatext Tech Blog (Zenn)",
+            "date": "2026-11-18",
+            "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "사내 MCP 게이트웨이 MCPass 첫 판 작성 등 사내 개발",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AIで膨らんだ負債を計測・抑制する: ast-grepとimport-linter",
+            "url": "https://zenn.dev/finatext/articles/mcpass-mvp-to-production",
+            "publisher": "Finatext(나우캐스트)",
+            "date": "2026-11-25",
+            "summary": "사내 MCP 서버를 등록 · 관리하고 접근 제어 · 감사 로그를 거치게 하는 게이트웨이 MCPass 의 첫 판을 Claude Code 로 속도 위주로 짰고, 9개월 뒤 그 코드의 8할 이상을 갈아 끼웠다. 늘어난 부채를 ast-grep 과 import-linter 로 잰다."
+          }
+        ]
+      },
+      {
+        "name": "Cursor",
+        "role": "영업 직원의 상담 전 기업 조사 · 제안 자료 작성(MCP 로 사내 데이터 연결)",
+        "origin": "외부 LLM 클라이언트",
+        "kind": "external",
+        "provider": "Cursor",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "MCPによるデータ活用の変化とデータ整備の重要性",
+            "url": "https://zenn.dev/finatext/articles/51db5d3654105c",
+            "publisher": "Finatext(나우캐스트)",
+            "date": "2026-10-30",
+            "summary": "법인 영업 도구 DataLens 법인영업 개발자의 발표 정리. Cursor · Claude Code 같은 LLM 클라이언트 안에서 업무가 끝나는 쪽으로 바뀌고 있고, 사내 영업 직원도 Cursor 로 상담 전 기업 조사 · 제안 자료를 만든다. MCP 로 데이터를 업무 자리로 가져온다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "AI 쪽(자주 바뀜)과 인증 · 인가 쪽(잘 안 바뀜)을 서비스로 나눈다",
+      "에이전트 프레임워크는 Protocol 뒤에 숨겨 바꿔 끼울 수 있게 한다",
+      "사람 승인을 노드로 넣어 틀리면 안 되는 업무(보험금 심사)에도 쓴다",
+      "코딩 에이전트가 잘못된 import 를 쓰면 경계 테스트가 CI 에서 떨어뜨린다",
+      "사내 MCP 서버는 게이트웨이(MCPass) 하나를 거치게 해 접근 제어와 감사 로그를 한곳에서 건다"
+    ],
+    "money": {
+      "unit": "금융 기관 대상 플랫폼 · 지원 계약(구조 비공개)",
+      "price": [
+        {
+          "text": "Finstage 워크플로 · Data AI Solution — 과금 구조는 공개 자료로 확인하지 못했다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Finatextグループサイト｜金融をサービスとして再発明する。",
+              "url": "https://finatext.com/",
+              "publisher": "株式会社Finatextホールディングス",
+              "date": "2026-09-26",
+              "summary": "사업 도메인 여섯 — **Fintech SHIFT**(금융 서비스 기획부터 출시 뒤 그로스·운영까지 원스톱 지원) · **Data Service**(POS·결제·법인 데이터 등 3rd party 데이터 제공) · **Data AI Solution**(데이터·AI 로 고객과 공창) · **Brokerage**(증권 플랫폼 'BaaS' 로 파트너 증권 서비스 개발·자사 서비스) · **Insurtech**(차세대 보험 비즈니스 구축·보험업계 DX) · **Credit**(크레디트 인프라 **'Crest'** 를 크레디트 사업자에 제공). 그룹 회사 나우캐스트·스마트플러스크레디트 등, IR 있음(상장)."
+            },
+            {
+              "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+              "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+              "publisher": "Finatext Tech Blog (Zenn)",
+              "date": "2026-11-18",
+              "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 또는 자체 LLM 호출 — 공개되지 않음",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "margin": "과금 구조를 확인하지 못해 말할 수 없다.",
+      "calc": [],
+      "build": [
+        "자동화된 공정 수 · 처리 건수에 값을 매기고, 사람 승인 단계를 줄인 만큼을 근거로 삼는다"
+      ]
+    },
+    "process": {
+      "summary": "워크플로를 노드로 짜고 → 규칙과 AI 가 처리하고 → 사람이 승인하고 → 실행 결과를 평가 데이터로 남긴다.",
+      "kind": "금융 인프라",
+      "steps": [
+        {
+          "name": "흐름 작성",
+          "what": "규칙 · AI 규칙 · AI 에이전트 · 사람 승인을 노드로 잇는다(authoring 모듈)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+              "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+              "publisher": "Finatext Tech Blog (Zenn)",
+              "date": "2026-11-18",
+              "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+            }
+          ]
+        },
+        {
+          "name": "실행",
+          "what": "Python 워커가 테넌트별 환경에서 흐름을 돈다(execution 모듈)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+              "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+              "publisher": "Finatext Tech Blog (Zenn)",
+              "date": "2026-11-18",
+              "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+            }
+          ]
+        },
+        {
+          "name": "사람 승인",
+          "what": "승인 결과를 게이트웨이가 받아 워커로 넘긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+              "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+              "publisher": "Finatext Tech Blog (Zenn)",
+              "date": "2026-11-18",
+              "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+            }
+          ],
+          "gate": "사람 승인"
+        },
+        {
+          "name": "평가",
+          "what": "실행 결과 평가 데이터를 quality 모듈이 가진다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "金融の本番運用に耐えるAIサービスをどう設計するか",
+              "url": "https://zenn.dev/finatext/articles/27b5ba182170d3",
+              "publisher": "Finatext Tech Blog (Zenn)",
+              "date": "2026-11-18",
+              "summary": "금융 업무 자동화 플랫폼 Finstage 워크플로 — 규칙 판정·AI 규칙·AI 에이전트·사람 승인을 노드로 이어 흐름으로 돌린다(보험금 청구 심사처럼 틀리면 안 되는 일까지). Go 게이트웨이(인증·인가·테넌트·사람 승인 접수)와 Python 워커(AI 실행)를 나눈 이유는 AI 쪽이 짧은 주기로 바뀌기 때문이다. 에이전트 실행은 PydanticAI 를 쓰되 Protocol 뒤에 숨겨 갈아 끼울 수 있게 했고, 코드는 대부분 코딩 에이전트가 쓰며 import 경계 테스트가 잘못된 의존을 CI 에서 막는다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 와 사람이 공정을 나눠 맡고, 코드는 대부분 코딩 에이전트가 쓰며 경계는 테스트가 지킨다."
+    }
+  }
 }

@@ -1,0 +1,1942 @@
+{
+  "slug": "cognition",
+  "name": "코그니션",
+  "name_en": "Cognition",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "cognition.ai",
+  "one_liner": "자율 코딩 에이전트 Devin 과 Windsurf 를 만든다 — 쓰는 에이전트는 하나로 두고 리뷰 · 조언 · 관리만 여럿에게 나누며, 빠른 자체 모델과 고객 기계 실행까지 직접 쥔다",
+  "business_model": "Devin(자율 코딩 에이전트)과 Windsurf(AI 편집기) 이용료로 번다. Devin 은 세션이 쓴 계산량을 ACU 단위로 세며, 대기업 고객 사용량이 빠르게 늘고 있다고 밝혔다. 앞서 본 Cursor 가 '에이전트 속도를 감당하는 깃과 컴퓨트'를 고민했다면, Cognition 은 에이전트를 몇 개 두고 서로 무엇을 공유하게 할지라는 설계 원칙을 먼저 세우고, 그 원칙에 맞춰 모델까지 학습한다.\n\n**요금** — Free $0 · Pro 월 $20 · Max 월 $200 · Teams 월 $80(공유 사용량 크레딧) · Enterprise(ACU 단위 과금). 2026 년 4 월 옛 Core · Team($500) 요금제를 없애고, 무료였던 Ask Devin · DeepWiki · Devin Review 도 사용량 과금으로 돌렸다. 메시지당 비용은 고른 모델에 따라 다르고, ChatGPT 요금제를 연결해 쓸 수도 있다.",
+  "products": [
+    "Devin",
+    "Devin Review",
+    "Windsurf",
+    "SWE-1.5 · SWE-1.6",
+    "DeepWiki"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "Devin 이용료(ACU 기반)",
+      "how": "Pro $20 · Max $200 은 포함 사용량, Teams $80 은 공유 크레딧, Enterprise 는 ACU(작업에 든 에이전트 계산량) 단위. 모델에 따라 단가가 다르다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Plans and pricing | Devin",
+          "url": "https://devin.ai/pricing",
+          "publisher": "Cognition",
+          "date": "",
+          "summary": "Free $0 · Pro $20/월 · Max $200/월 · Teams $80/월(공유 사용량 크레딧) · Enterprise(ACU). OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델과 자체 SWE 모델, ChatGPT 요금제 연결 가능."
+        },
+        {
+          "title": "New self-serve plans for Devin",
+          "url": "https://cognition.com/blog/new-self-serve-plans-for-devin",
+          "publisher": "Cognition",
+          "date": "2026-04-14",
+          "summary": "옛 Core · Team($500/월) 요금제를 없애고 Free · Pro · Max · Teams · Enterprise 로. 무료였던 Ask Devin · DeepWiki · Devin Review 도 과금 시작."
+        }
+      ],
+      "amount": "월 $0 · $20 · $80 · $200 + 사용량"
+    },
+    {
+      "name": "Windsurf 구독",
+      "how": "AI 편집기 구독. SWE 모델을 Windsurf 에서 제공.",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing SWE-1.5: Our Fast Agent Model",
+          "url": "https://cognition.com/blog/swe-1-5",
+          "publisher": "Cognition",
+          "date": "2025-10-29",
+          "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+        }
+      ],
+      "amount": ""
+    }
+  ],
+  "domain_map": {
+    "title": "Devin 한 세션의 주변",
+    "question": "쓰는 에이전트 하나에 무엇이 붙나?",
+    "code": "flowchart LR\n  U[\"<b>사용자</b>\"] --> MGR[\"<b>관리자 Devin</b>\"]\n  MGR --> DEV[\"<b>작성 Devin</b><br/>• 단일 스레드<br/>• 압축 모델\"]:::list\n  DEV <--> REV[\"<b>Devin Review</b><br/>• 빈 문맥\"]:::list\n  DEV --> SF[\"<b>Smart Friend</b>\"]:::quiet\n  DEV --> VM[\"<b>세션 VM / Outpost</b>\"]\n  MODEL[\"<b>SWE 모델</b><br/>• Cascade RL\"]:::list --> DEV\n  class DEV accent"
+  },
+  "signature": {
+    "name": "쓰는 손은 하나, 머리는 여럿 — 문맥 공학",
+    "what": "여러 에이전트가 동시에 코드를 쓰면 숨은 결정이 충돌한다는 원칙을 세우고, 리뷰 · 조언 · 관리만 다른 에이전트에 나눴다. 그 결과 사람이 PR 을 열기 전에 버그 상당수가 고쳐져 있어, 기업 고객이 더 많은 일을 Devin 에 맡긴다.",
+    "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+    "proof": [
+      {
+        "text": "Devin Review 가 Devin 의 PR 에서 PR 당 평균 2 건, 약 58% 심각한 버그를 찾는다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        ]
+      },
+      {
+        "text": "대기업 고객 사용량이 6 개월 사이 약 8 배",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        ]
+      },
+      {
+        "text": "이 원칙이 매출에 준 효과는 숫자로 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "전체 추적 공유 + 압축 전용 모델",
+        "detail": "긴 작업도 결정이 끊기지 않게",
+        "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계"
+      },
+      {
+        "name": "빈 문맥 리뷰 에이전트",
+        "detail": "작성 · 리뷰 자동 반복 (Devin Review)",
+        "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계"
+      },
+      {
+        "name": "관리자 Devin + 격리 VM 하위 Devin",
+        "detail": "map-reduce-manage",
+        "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계"
+      },
+      {
+        "name": "하네스에 맞춰 학습한 빠른 모델",
+        "detail": "Cascade 위 RL, Cerebras 950 tok/s",
+        "domain": "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts"
+      }
+    ],
+    "point": "= 에이전트를 늘리는 것이 아니라 결정이 흩어지지 않게 묶는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+      "problem": "에이전트 PR 이 늘자 사람 리뷰 · 관리가 병목",
+      "solution": "쓰기 하나 + 빈 문맥 리뷰어 + 관리자 Devin",
+      "change": "사람이 PR 을 열 때 버그 대부분이 이미 고쳐짐",
+      "revenue": "세션 · ACU 사용 증가",
+      "stream": "Devin 이용료(ACU 기반)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Multi-Agents: What's Actually Working",
+          "url": "https://cognition.com/blog/multi-agents-working",
+          "publisher": "Cognition",
+          "date": "2026-04-22",
+          "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+        }
+      ]
+    },
+    {
+      "domain": "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts",
+      "problem": "남의 큰 모델은 느리고 비싸며 하네스와 안 맞는다",
+      "solution": "자체 SWE 모델을 하네스 위에서 RL, Cerebras 서빙, 고객 기계 실행",
+      "change": "빠른 응답 · 사내망 작업 가능",
+      "revenue": "Windsurf 구독 유지 · 기업 계약 확대",
+      "stream": "Windsurf 구독",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing SWE-1.5: Our Fast Agent Model",
+          "url": "https://cognition.com/blog/swe-1-5",
+          "publisher": "Cognition",
+          "date": "2025-10-29",
+          "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+        },
+        {
+          "title": "Introducing Devin Outposts",
+          "url": "https://devin.ai/blog/introducing-devin-outposts",
+          "publisher": "Cognition",
+          "date": "2026-07-21",
+          "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+      "why": "여러 에이전트를 언제 쓰고 언제 쓰지 않을지는 Devin 의 모든 기능 위에 놓인 원칙이다. 리뷰 루프와 관리자 Devin 을 같은 경계로 둔 것은 회사가 둘을 '쓰기는 한 줄기' 원칙의 적용 사례로 함께 설명하기 때문이다.",
+      "tech": [
+        {
+          "tech": "단일 스레드 + 압축 LLM",
+          "solves": "숨은 결정이 충돌하지 않게 문맥을 잇는다",
+          "limits": "아주 긴 일은 결국 한계에 닿는다 — 관리자 Devin 이 일을 나눠 하위의 깨끗한 문맥으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Don't Build Multi-Agents",
+              "url": "https://cognition.com/blog/dont-build-multi-agents",
+              "publisher": "Cognition",
+              "date": "2025-06-12",
+              "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+            },
+            {
+              "title": "Devin can now Manage Devins",
+              "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+              "publisher": "Cognition",
+              "date": "2026-03-19",
+              "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+            }
+          ]
+        },
+        {
+          "tech": "빈 문맥 리뷰 에이전트",
+          "solves": "작성자가 못 보는 버그를 찾는다",
+          "limits": "사용자 의도를 몰라 범위 밖 지적을 한다 — 작성 에이전트가 거른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Multi-Agents: What's Actually Working",
+              "url": "https://cognition.com/blog/multi-agents-working",
+              "publisher": "Cognition",
+              "date": "2026-04-22",
+              "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "single-writer-context",
+        "review-loop"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cognition/dont-split.webp",
+          "caption": "**거의 확실히 불안정한 구조** — 과제를 둘로 나눠 하위 에이전트에 맡기고 마지막에 합치는 그림. 회사가 피하라고 한 모양이다",
+          "source": {
+            "title": "Don't Build Multi-Agents",
+            "url": "https://cognition.com/blog/dont-build-multi-agents",
+            "publisher": "Cognition",
+            "date": "2025-06-12",
+            "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/dont-compress.webp",
+          "caption": "**긴 일에서도 믿을 만한 구조** — 하위 작업 사이마다 핵심 순간 · 결정을 압축 LLM 이 정리해 다음 단계로 넘긴다",
+          "source": {
+            "title": "Don't Build Multi-Agents",
+            "url": "https://cognition.com/blog/dont-build-multi-agents",
+            "publisher": "Cognition",
+            "date": "2025-06-12",
+            "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/review-context.webp",
+          "caption": "**작성과 리뷰의 문맥 차이** — 작성 Devin 은 계획부터 테스트까지 문맥이 쌓이고(context rot), Devin Review 는 코드만 본다",
+          "source": {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/review-thread.webp",
+          "caption": "**리뷰 대화** — Devin Review 가 SQL 주입 가능성을 지적하고, Devin 이 반박 · 사람 의견을 받아 수정한 기록",
+          "source": {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/smart-friend.webp",
+          "caption": "**Smart Friend** — 작은 주 모델이 큰 모델에 묻고, 큰 모델은 모르면 문맥을 더 가져오라고 되묻는다",
+          "source": {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "도구 호출 · 결과를 전부 이어 보는 단일 에이전트 루프",
+          "토큰이 한도를 넘으면 '결정 · 사건'만 남기는 요약 프롬프트",
+          "PR 이 생기면 문맥 없이 diff 만 받는 리뷰 에이전트를 GitHub Action 으로 실행",
+          "리뷰 지적을 작성 에이전트가 사용자 지시와 대조해 받아들일지 정하는 단계",
+          "반복 횟수 상한(예: 3 회)"
+        ],
+        "needs": [
+          "모델 API 두 개(작성 · 리뷰, 같아도 됨)",
+          "GitHub App · Actions",
+          "요약 프롬프트"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "Claude Code + GitHub Actions 로 PR 리뷰 봇을 만든 글은 개인 블로그·OKKY 에서 보였지만, 작성 에이전트 하나와 문맥 없는 리뷰 에이전트를 묶은 국내 제품은 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "리뷰 반복 상한과 멈춤 조건",
+          "리뷰 지적을 버릴 때의 기준",
+          "압축할 때 반드시 남길 항목"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts",
+      "why": "모델 학습, 학습용 VM, 고객 기계 실행은 모두 '에이전트가 실제로 도는 땅'을 다룬다. 회사가 학습 환경을 제품 VM 과 같게 맞췄다고 밝혀 한 경계로 묶었다.",
+      "tech": [
+        {
+          "tech": "Cascade 하네스 위 RL + 3 종 채점기",
+          "solves": "하네스 맞춤 빠른 모델, 품질까지 보상",
+          "limits": "약한 주 모델은 언제 도움을 청할지 모른다 — 다음 모델에서 학습으로 풀겠다고 함.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            },
+            {
+              "title": "Multi-Agents: What's Actually Working",
+              "url": "https://cognition.com/blog/multi-agents-working",
+              "publisher": "Cognition",
+              "date": "2026-04-22",
+              "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+            }
+          ]
+        },
+        {
+          "tech": "Outposts 대기열",
+          "solves": "사내망 · GPU · macOS 같은 고객 땅에서 실행",
+          "limits": "고객이 워커 · 오케스트레이터를 운영해야 한다 — 대부분 고객에게는 관리형을 권한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Devin Outposts",
+              "url": "https://devin.ai/blog/introducing-devin-outposts",
+              "publisher": "Cognition",
+              "date": "2026-07-21",
+              "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "swe-model-harness",
+        "otterlink-outposts"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cognition/swe15-speed.webp",
+          "caption": "**SWE-Bench Pro 점수와 속도** — 막대 안 숫자가 초당 토큰. SWE-1.5 는 950 tok/s 로 점수는 최상위 근처",
+          "source": {
+            "title": "Introducing SWE-1.5: Our Fast Agent Model",
+            "url": "https://cognition.com/blog/swe-1-5",
+            "publisher": "Cognition",
+            "date": "2025-10-29",
+            "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/swe15-harness.webp",
+          "caption": "**하네스별 점수** — 같은 SWE-1.5 를 자기 하네스(Cascade)에서 돌릴 때 가장 높다",
+          "source": {
+            "title": "Introducing SWE-1.5: Our Fast Agent Model",
+            "url": "https://cognition.com/blog/swe-1-5",
+            "publisher": "Cognition",
+            "date": "2025-10-29",
+            "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/enterprise-usage.webp",
+          "caption": "**대기업 고객 사용량** — 2025 년 10 월부터 2026 년 3 월까지 월별 Devin 사용량",
+          "source": {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        },
+        {
+          "src": "/reveng/img/cognition/outpost-select.jpg",
+          "caption": "**실행 환경 고르기** — 세션 시작 화면에서 Ubuntu · Windows 옆에 고객의 Outpost(my-mac-outpost)를 고른다",
+          "source": {
+            "title": "Introducing Devin Outposts",
+            "url": "https://devin.ai/blog/introducing-devin-outposts",
+            "publisher": "Cognition",
+            "date": "2026-07-21",
+            "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "작업 대기열(DB 테이블) + 워커가 바깥으로 폴링해 원자적으로 가져가기(UPDATE … WHERE status='waiting' RETURNING)",
+          "워커는 권한 없는 사용자로 명령 실행 · 로그를 클라우드로 전송",
+          "에이전트 루프는 서버에, 명령 실행만 워커에",
+          "대기 세션 수를 보고 기계를 켜는 간단한 스크립트"
+        ],
+        "needs": [
+          "PostgreSQL(SKIP LOCKED)",
+          "워커 바이너리(Go · Python)",
+          "WebSocket 또는 롱폴링"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "원격 VM 워커에서 명령을 돌리는 자율 SWE 에이전트는 Factory·Niteshift 같은 해외 스타트업 소식만 보였고 국내 서비스는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "워커 인증 방식(토큰 수명)",
+          "세션 중 워커가 죽으면 다시 대기열로 돌릴지",
+          "실행 로그를 어디까지 클라우드로 올릴지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "single-writer-context",
+      "name": "문맥 공유 — 하위 에이전트가 서로 다른 그림을 그리지 않게",
+      "short": "문맥 공유",
+      "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Devin 은 몇 시간짜리 일을 혼자 맡는 에이전트다. 일을 쪼개 여러 에이전트가 동시에 쓰게 하면 빠르지만, 각자 다른 가정을 깔고 만든 결과를 합치다 망가진다. 신뢰가 깨지면 기업 고객은 다시 맡기지 않는다.",
+        "metrics": [
+          {
+            "label": "대기업 고객의 Devin 사용량",
+            "value": "최근 6 개월 약 8 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2025 년 다중 에이전트 유행을 보며",
+          "thought": "Swarm · AutoGen 같은 라이브러리가 권하는 병렬 다중 에이전트는 틀린 방향이라고 봤다. 하위 에이전트가 자기 몫을 오해하면 마지막 에이전트가 오해 두 개를 합쳐야 한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "일이 커져 문맥 창이 넘칠 때",
+          "thought": "단순한 단일 스레드로 꽤 멀리 가지만, 정말 긴 일은 앞 기록을 핵심 사건 · 결정으로 줄여 줄 장치가 필요했다. 이것이 제대로 하기 어렵다는 것도 알았다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "사용량이 폭발한 2026 년",
+          "thought": "사람이 에이전트를 관리 · 계획 · 검토하는 일에 묶였다. 그래서 쓰기는 하나로 두되 관리 · 검토를 에이전트에 넘기는 좁은 형태의 다중 에이전트를 다시 시도했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "에이전트 추적(trace)",
+            "what": "메시지뿐 아니라 도구 호출 · 결과까지 포함한 전체 기록."
+          },
+          {
+            "name": "압축 모델",
+            "what": "긴 기록을 핵심 순간 · 결정으로 줄이는 별도 LLM. Cognition 은 작은 모델을 미세조정했다."
+          },
+          {
+            "name": "관리자 Devin / 하위 Devin",
+            "what": "관리자는 범위를 나누고 조율, 하위는 각자 VM 에서 실행."
+          }
+        ],
+        "invariants": [
+          "모든 행동은 시스템의 다른 부분이 내린 관련 결정을 알고 있어야 한다.",
+          "동시에 쓰는 에이전트는 하나 — 나머지는 읽기 또는 조언만.",
+          "하위 에이전트가 관리자와 상태를 공유한다고 가정하지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "기본은 단일 스레드 에이전트 — 앞 행동과 대화를 끊김 없이 이어 본다",
+            "why": "숨은 결정이 서로 충돌하지 않는다."
+          },
+          {
+            "step": "기록이 길어지면 압축 모델이 핵심 순간 · 결정만 남긴다",
+            "why": "문맥 창 한계를 넘어서 이어 가기 위해."
+          },
+          {
+            "step": "코드 검색 · 위키(DeepWiki) 같은 읽기 전용 하위 에이전트는 도구처럼 부른다",
+            "why": "조사 내용이 주 기록을 채우지 않게."
+          },
+          {
+            "step": "큰 일은 관리자 Devin 이 나눠 하위 Devin 에게 맡긴다(map-reduce-manage)",
+            "why": "각 하위는 깨끗한 문맥에서 좁은 일만."
+          },
+          {
+            "step": "관리자는 하위의 전체 궤적을 읽고 충돌을 풀고 결과를 합친다",
+            "why": "결정을 한 곳에서 묶는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "일을 병렬로 쪼개 여러 에이전트가 쓰게 할까?",
+            "chosen": "기본은 단일 스레드 — 병렬 작성은 피한다",
+            "alternatives": [
+              "작업 분해 + 병렬 하위 에이전트 + 결과 합치기"
+            ],
+            "tradeoff": "긴 일에서 속도를 포기하고 문맥 창 한계에 먼저 닿는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Don't Build Multi-Agents",
+                "url": "https://cognition.com/blog/dont-build-multi-agents",
+                "publisher": "Cognition",
+                "date": "2025-06-12",
+                "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+              }
+            ]
+          },
+          {
+            "question": "하위 에이전트에 무엇을 넘기나?",
+            "chosen": "메시지가 아니라 전체 추적",
+            "alternatives": [
+              "원래 과제 문장만 복사"
+            ],
+            "tradeoff": "넘길 양이 커져 하위의 문맥도 빨리 찬다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Don't Build Multi-Agents",
+                "url": "https://cognition.com/blog/dont-build-multi-agents",
+                "publisher": "Cognition",
+                "date": "2025-06-12",
+                "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+              }
+            ]
+          },
+          {
+            "question": "문맥이 넘치면?",
+            "chosen": "압축 전용 LLM(작은 모델 미세조정)",
+            "alternatives": [
+              "오래된 기록 잘라내기"
+            ],
+            "tradeoff": "무엇이 핵심인지 고르는 모델을 따로 만들고 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Don't Build Multi-Agents",
+                "url": "https://cognition.com/blog/dont-build-multi-agents",
+                "publisher": "Cognition",
+                "date": "2025-06-12",
+                "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+              }
+            ]
+          },
+          {
+            "question": "편집은 어떻게 반영하나(2024 관행)?",
+            "chosen": "큰 모델이 직접 편집 — 큰 모델 설명을 작은 모델이 파일로 다시 쓰는 '편집 적용 모델'은 오해가 생긴다고 봄",
+            "alternatives": [
+              "edit apply 모델"
+            ],
+            "tradeoff": "큰 모델 출력 토큰이 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Don't Build Multi-Agents",
+                "url": "https://cognition.com/blog/dont-build-multi-agents",
+                "publisher": "Cognition",
+                "date": "2025-06-12",
+                "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+              }
+            ]
+          },
+          {
+            "question": "다중 에이전트를 언제 허용하나?",
+            "chosen": "쓰기는 하나, 나머지는 지능만 보탤 때(리뷰어 · 조언자 · 관리자)",
+            "alternatives": [
+              "자유롭게 협상하는 비구조 스웜"
+            ],
+            "tradeoff": "스웜식 대규모 병렬의 속도 이점을 쓰지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "큰 일을 나눌 때 관리자의 지시 수준은?",
+            "chosen": "관리자가 지나치게 세세하게 지시하지 않도록 조정 — 코드 문맥이 없는 관리자의 세부 지시는 역효과",
+            "alternatives": [
+              "관리자가 구현까지 지정"
+            ],
+            "tradeoff": "하위가 서로 다른 선택을 할 여지가 남아 합칠 때 충돌을 풀어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "하위 세션을 어떻게 다루나?",
+            "chosen": "메시지 보내기 · ACU 사용량 감시 · 재우기 · 종료 · 스스로에게 예약 메시지",
+            "alternatives": [
+              "끝날 때까지 방치"
+            ],
+            "tradeoff": "관리자 Devin 의 문맥이 감시 업무로 채워진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Devin can now Manage Devins",
+                "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+                "publisher": "Cognition",
+                "date": "2026-03-19",
+                "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "미세조정한 압축 LLM",
+            "role": "긴 추적을 핵심 결정으로 요약",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Don't Build Multi-Agents",
+                "url": "https://cognition.com/blog/dont-build-multi-agents",
+                "publisher": "Cognition",
+                "date": "2025-06-12",
+                "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+              }
+            ]
+          },
+          {
+            "tech": "내부 MCP",
+            "role": "관리자와 하위 Devin 의 조율 통로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "tech": "세션별 격리 VM",
+            "role": "하위 Devin 마다 터미널 · 브라우저 · 개발 환경",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Devin can now Manage Devins",
+                "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+                "publisher": "Cognition",
+                "date": "2026-03-19",
+                "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "review-loop",
+          "via": "같은 원칙(쓰기 하나 + 지능 보태기)",
+          "contract": "리뷰어는 코드를 쓰지 않고 버그만 돌려준다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "otterlink-outposts",
+          "via": "세션 VM",
+          "contract": "하위 Devin 마다 VM 하나.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "관리자와 하위 Devin",
+          "question": "큰 일을 나눠도 결정이 흩어지지 않게 하려면?",
+          "kind": "flow",
+          "code": "flowchart TD\n  M[\"<b>관리자 Devin</b><br/>• 범위 나누기<br/>• 충돌 해결<br/>• 결과 합치기\"]:::list\n  M --> A[\"<b>하위 Devin A</b><br/>• 자기 VM\"]:::list\n  M --> B[\"<b>하위 Devin B</b><br/>• 자기 VM\"]:::list\n  A -->|\"전체 궤적\"| M\n  B -->|\"전체 궤적\"| M\n  M --> R[\"<b>보고 · PR</b>\"]:::accent"
+        },
+        {
+          "title": "병렬 작성이 깨지는 길",
+          "question": "왜 기본값이 단일 스레드인가?",
+          "kind": "failure",
+          "code": "flowchart TD\n  T[\"<b>과제</b>\"] --> S1[\"<b>하위 1</b><br/>• 배경 제작\"]:::list\n  T --> S2[\"<b>하위 2</b><br/>• 캐릭터 제작\"]:::list\n  S1 -->|\"다른 가정\"| C[\"<b>합치기</b>\"]\n  S2 -->|\"다른 가정\"| C\n  C --> F[\"<b>스타일 충돌 · 오해 누적</b>\"]:::accent\n  F -->|\"고침\"| ONE[\"<b>단일 스레드 + 압축 모델</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Don't Build Multi-Agents",
+          "url": "https://cognition.com/blog/dont-build-multi-agents",
+          "publisher": "Cognition",
+          "date": "2025-06-12",
+          "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+        },
+        {
+          "title": "Multi-Agents: What's Actually Working",
+          "url": "https://cognition.com/blog/multi-agents-working",
+          "publisher": "Cognition",
+          "date": "2026-04-22",
+          "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+        },
+        {
+          "title": "Devin can now Manage Devins",
+          "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+          "publisher": "Cognition",
+          "date": "2026-03-19",
+          "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+        }
+      ]
+    },
+    {
+      "key": "review-loop",
+      "name": "리뷰 루프와 Smart Friend — 문맥을 비운 리뷰어, 큰 모델에 묻는 작은 모델",
+      "short": "리뷰 루프",
+      "domain": "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트 PR 이 늘수록 사람 리뷰가 병목이 된다. 사람이 열기 전에 버그를 줄여 두면 같은 사람 수로 더 많은 Devin 작업을 받아들일 수 있다. 큰 모델은 비싸므로 작은 모델이 필요할 때만 큰 모델을 부르면 원가가 내려간다.",
+        "metrics": [
+          {
+            "label": "Devin 이 쓴 PR 에서 Devin Review 가 찾은 버그",
+            "value": "PR 당 평균 2 건, 그중 약 58% 가 심각(논리 오류 · 경계 사례 · 보안)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "리뷰 루프를 처음 시험할 때",
+          "thought": "같은 모델이 자기 코드를 리뷰하면 쓸모없을 거라 생각했다. 결과는 반대였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Smart Friend 결과를 본 뒤",
+          "thought": "작은 모델이 자기 한계를 알아야 큰 모델을 부를 수 있는데, SWE-1.5 는 그 판단이 약했다. 프롬프트가 아니라 학습 문제라고 봤다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Devin Review",
+            "what": "코드 작성 문맥 없이 구현만 보고 버그를 찾는 리뷰 에이전트."
+          },
+          {
+            "name": "Smart Friend",
+            "what": "주 모델이 도구처럼 부르는 더 큰 모델."
+          }
+        ],
+        "invariants": [
+          "리뷰어는 작성자의 문맥을 미리 받지 않는다.",
+          "리뷰 지적을 받아들일지는 사용자 지시 · 결정을 아는 작성 에이전트가 거른다.",
+          "Smart Friend 는 모르면 지어내지 말고 무엇을 더 읽어 오라고 돌려보낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Devin 이 코드를 쓰고 PR 을 만든다",
+            "why": "쓰기는 한 에이전트."
+          },
+          {
+            "step": "Devin Review 가 빈 문맥에서 구현을 거꾸로 읽어 버그를 찾는다",
+            "why": "문맥이 짧을수록 판단이 날카롭다(context rot)."
+          },
+          {
+            "step": "Devin 이 사용자 지시 · 범위를 근거로 지적을 거르고 고친다",
+            "why": "반복 · 범위 밖 작업 · 사용자 지시 위반을 막는다."
+          },
+          {
+            "step": "사람은 대부분의 버그가 고쳐진 뒤 PR 을 연다",
+            "why": "사람 시간은 마지막 판단에."
+          },
+          {
+            "step": "어려운 지점에서 주 모델이 전체 문맥 사본을 넘기고 Smart Friend 에 넓게 묻는다",
+            "why": "부분 문맥만 주면 큰 모델이 잘못 판단한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "리뷰어에게 작성 문맥을 줄까?",
+            "chosen": "주지 않는다 — 깨끗한 문맥",
+            "alternatives": [
+              "작성 과정 · 스펙 공유"
+            ],
+            "tradeoff": "리뷰어가 사용자 의도를 몰라 범위 밖 지적을 한다 — 작성 에이전트가 걸러야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "리뷰 루프를 몇 번 돌리나?",
+            "chosen": "에이전트끼리 기본으로 서로 반복",
+            "alternatives": [
+              "사람 요청 시 1 회"
+            ],
+            "tradeoff": "매번 새 버그가 나와 오래 걸릴 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "작은 모델과 큰 모델을 어떻게 섞나?",
+            "chosen": "작은 모델이 주, 큰 모델은 부를 수 있는 도구(Smart Friend)",
+            "alternatives": [
+              "큰 모델이 주고 작은 모델에 위임"
+            ],
+            "tradeoff": "부를 때를 판단하는 쪽이 더 약한 모델이라 품질 상한이 주 모델에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "Smart Friend 에 무엇을 넘기나?",
+            "chosen": "주 모델 전체 문맥의 사본(fork) + 넓은 질문",
+            "alternatives": [
+              "필요한 부분만 골라 좁은 질문"
+            ],
+            "tradeoff": "큰 모델 입력 비용이 커진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "question": "프런티어 모델끼리는?",
+            "chosen": "Claude 와 GPT 를 함께 — 난이도가 아니라 하위 작업별 능력으로 고르는 라우터",
+            "alternatives": [
+              "한 회사 모델만"
+            ],
+            "tradeoff": "두 공급사 프롬프트를 따로 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Devin Review",
+            "role": "빈 문맥 리뷰 에이전트",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          },
+          {
+            "tech": "SWE-1.5 · SWE-1.6 + Sonnet 4.5",
+            "role": "Smart Friend 실험 구성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Multi-Agents: What's Actually Working",
+                "url": "https://cognition.com/blog/multi-agents-working",
+                "publisher": "Cognition",
+                "date": "2026-04-22",
+                "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "single-writer-context",
+          "via": "원칙 공유",
+          "contract": "리뷰 · 조언 에이전트는 쓰지 않는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "swe-model-harness",
+          "via": "SWE 모델",
+          "contract": "Smart Friend 의 주 모델이 SWE 계열이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "작성 · 리뷰 반복",
+          "question": "사람이 PR 을 열기 전 버그는 어디서 걸러지나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant D as Devin(작성)\n  participant R as Devin Review(빈 문맥)\n  participant H as 사람\n  D->>R: PR\n  R-->>D: 버그 지적\n  D->>D: 사용자 지시로 거르기 · 수정\n  D->>R: 다시 검토\n  R-->>D: 통과\n  D->>H: 정리된 PR"
+        },
+        {
+          "title": "Smart Friend 가 실패하는 곳",
+          "question": "작은 주 모델은 어디서 막히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>작은 주 모델</b>\"] --> Q{\"지금 어려운가?\"}\n  Q -->|\"판단 못 함\"| X[\"<b>부르지 않고 진행</b><br/>• 품질 상한\"]:::list\n  Q -->|\"부름\"| F[\"<b>Smart Friend</b>\"]:::accent\n  F -->|\"모르는 파일\"| BACK[\"<b>그 파일을 읽고 다시 물어라</b>\"]\n  BACK --> P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Multi-Agents: What's Actually Working",
+          "url": "https://cognition.com/blog/multi-agents-working",
+          "publisher": "Cognition",
+          "date": "2026-04-22",
+          "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+        }
+      ]
+    },
+    {
+      "key": "swe-model-harness",
+      "name": "SWE-1.5 — 모델 · 추론 · 하네스를 한 시스템으로 학습",
+      "short": "SWE-1.5",
+      "domain": "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "남의 모델만 쓰면 비용과 속도를 정할 수 없다. 자기 하네스(Cascade)에 맞춰 학습한 빠른 모델을 Windsurf 에 넣으면 원가와 체감 속도를 함께 쥔다.",
+        "metrics": [
+          {
+            "label": "추론 속도",
+            "value": "최대 950 tok/s — Haiku 4.5 의 6 배, Sonnet 4.5 의 13 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "label": "학습 장비",
+            "value": "수천 개 GB200 NVL72 칩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "label": "RL 실행 VM",
+            "value": "otterlink 하이퍼바이저로 동시 수만 대",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "Devin 을 만들며",
+          "thought": "모델과 하네스를 같이 고칠 수 있기를 자주 바랐다. 다른 하네스에서 점수가 낮은 이유의 상당수가 도구 호출 실패였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "환경을 설계할 때",
+          "thought": "단위 테스트만 보상으로 주면 장황하고 try-catch 투성이인 코드가 나온다. 품질도 보상에 넣어야 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "코딩 환경",
+            "what": "실제 작업 분포를 닮게 손으로 만든 RL 과제 + 채점기."
+          },
+          {
+            "name": "채점기 3 종",
+            "what": "고전 테스트 · 품질 기준표 · 브라우저 에이전트 채점."
+          },
+          {
+            "name": "Cascade 하네스",
+            "what": "Windsurf 의 에이전트 하네스 — 학습과 제품이 같은 것을 쓴다."
+          }
+        ],
+        "invariants": [
+          "학습 환경은 제품 실행 환경(Devin VM)과 같아야 한다.",
+          "채점기는 사람 전문가가 뚫어 본 뒤에 쓴다(reward hardening)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "평가 · 비교 끝에 강한 오픈소스 모델을 기반으로 고른다",
+            "why": "처음부터 사전학습하지 않는다."
+          },
+          {
+            "step": "실제 작업 분포를 닮은 환경을 사람 손으로 만들고 채점기 3 종을 붙인다",
+            "why": "SWE-Bench 의 좁은 분포를 피한다."
+          },
+          {
+            "step": "전문가가 채점기를 속여 보며 구멍을 막는다",
+            "why": "보상 해킹 방지."
+          },
+          {
+            "step": "Cascade 하네스 위에서 강화학습 — 내부 사용 → 하네스 수정 → 재학습을 반복",
+            "why": "모델과 하네스를 함께 맞춘다."
+          },
+          {
+            "step": "'Falcon Alpha' 이름으로 베타를 여러 번 내 지표를 본다",
+            "why": "보상 함수가 못 잡는 사용감을 반영."
+          },
+          {
+            "step": "Cerebras 로 서빙하고 느려진 도구를 새로 쓴다",
+            "why": "모델이 10 배 빨라지면 다른 곳이 병목이 된다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 어디서 시작하나?",
+            "chosen": "강한 오픈소스 모델 + 후학습",
+            "alternatives": [
+              "자체 사전학습"
+            ],
+            "tradeoff": "기반 모델의 한계를 그대로 물려받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "question": "보상을 무엇으로 주나?",
+            "chosen": "테스트 + 품질 기준표 + 브라우저 에이전트 채점",
+            "alternatives": [
+              "단위 테스트만"
+            ],
+            "tradeoff": "채점 비용이 크고 기준표 설계에 사람 전문가가 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "question": "공개 벤치마크를 기준으로 삼나?",
+            "chosen": "2024 년부터 SWE-Bench 수치를 내지 않고 자체 평가 · 내부 사용을 중시",
+            "alternatives": [
+              "SWE-Bench 언덕 오르기"
+            ],
+            "tradeoff": "외부와 비교할 공통 숫자가 줄어든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "question": "속도와 지능 중 무엇을?",
+            "chosen": "둘 다 — 모델 · 추론 · 하네스를 한 시스템으로",
+            "alternatives": [
+              "작은 빠른 모델 또는 큰 느린 모델 중 택일"
+            ],
+            "tradeoff": "전용 하드웨어 파트너(Cerebras)에 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "question": "RL 실행 환경을 어떻게 마련하나?",
+            "chosen": "Devin 제품용 VM 하이퍼바이저(otterlink)를 그대로 써 동시 수만 대",
+            "alternatives": [
+              "학습 전용 경량 컨테이너"
+            ],
+            "tradeoff": "무거운 VM 의 비용.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "question": "새 하드웨어를 언제 쓰나?",
+            "chosen": "GB200 을 펌웨어가 덜 익은 초기에 도입",
+            "alternatives": [
+              "안정된 세대 사용"
+            ],
+            "tradeoff": "헬스 체크 · 장애 허용 학습을 직접 만들어야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GB200 NVL72",
+            "role": "학습 클러스터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "tech": "Cerebras",
+            "role": "최대 950 tok/s 추론 서빙",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "tech": "otterlink 하이퍼바이저",
+            "role": "RL 롤아웃 · Devin 세션 VM",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          },
+          {
+            "tech": "편향 없는 정책 경사 변형",
+            "role": "긴 다중 턴 궤적 학습 안정화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing SWE-1.5: Our Fast Agent Model",
+                "url": "https://cognition.com/blog/swe-1-5",
+                "publisher": "Cognition",
+                "date": "2025-10-29",
+                "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "otterlink-outposts",
+          "via": "같은 VM 계층",
+          "contract": "학습 환경과 제품 환경을 맞춘다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "모델과 하네스를 함께 돌리는 고리",
+          "question": "무엇이 반복되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  ENV[\"<b>손으로 만든 환경</b><br/>• 테스트<br/>• 기준표<br/>• 브라우저 채점\"]:::list --> RL[\"<b>Cascade 위 RL</b>\"]:::accent\n  RL --> DOG[\"<b>내부 사용 · 베타</b>\"]\n  DOG -->|\"하네스 문제 발견\"| H[\"<b>도구 · 프롬프트 수정</b>\"]\n  H -->|\"재학습\"| RL"
+        },
+        {
+          "title": "보상이 새는 곳",
+          "question": "채점기를 어떻게 믿나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  G[\"<b>채점기</b>\"] --> X[\"<b>전문가가 우회 시도</b>\"]\n  X -->|\"뚫림\"| FIX[\"<b>테스트 보강</b>\"]:::accent\n  FIX --> G\n  X -->|\"못 뚫음\"| OK[\"<b>학습에 사용</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing SWE-1.5: Our Fast Agent Model",
+          "url": "https://cognition.com/blog/swe-1-5",
+          "publisher": "Cognition",
+          "date": "2025-10-29",
+          "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+        }
+      ]
+    },
+    {
+      "key": "otterlink-outposts",
+      "name": "Outposts — 에이전트 두뇌는 클라우드, 손발은 고객 기계에",
+      "short": "Outposts",
+      "domain": "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "사내망 안 DB, GPU 학습 장비, 맥이 있어야 하는 iOS 빌드는 클라우드 VM 에서 못 한다. 실행만 고객 기계로 옮기면 보안이 까다로운 기업 일까지 Devin 이 맡을 수 있다.",
+        "metrics": [
+          {
+            "label": "실행 위치 선택지",
+            "value": "멀티테넌트 · 전용 테넌트 · Outposts",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "기업 고객 요구",
+          "thought": "스테이징 DB 에서만 재현되는 버그, 실제 드라이버로만 나는 학습 오류처럼 '그 자리'에서만 풀리는 일이 있었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "보안 설계",
+          "thought": "고객 기계에 들어오는 연결을 열게 하면 도입 자체가 막힌다. 바깥으로만 나가게 했다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Outpost",
+            "what": "이름 붙은 대기열 — 세션과 고객 기계 묶음을 잇는다."
+          },
+          {
+            "name": "Outpost 워커",
+            "what": "고객 기계에서 Devin CLI 로 띄우는 실행자."
+          },
+          {
+            "name": "세션",
+            "what": "대기열에 들어가 워커 하나가 가져가 실행."
+          }
+        ],
+        "invariants": [
+          "세션 하나는 워커 하나만 가져간다(원자적 claim).",
+          "에이전트 루프 · 추론 · 계획은 Devin 클라우드에, 실행은 고객 기계에.",
+          "고객 기계는 바깥으로만 연결한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Devin Cloud 에서 Outpost 를 만들고 고객 기계에 워커를 띄운다",
+            "why": "고객 장비를 실행 환경으로 등록."
+          },
+          {
+            "step": "세션을 시작할 때 실행 환경으로 그 Outpost 를 고른다",
+            "why": "같은 Devin 화면 그대로."
+          },
+          {
+            "step": "세션이 대기열에 들어가고 워커 하나가 원자적으로 가져간다",
+            "why": "중복 실행 방지."
+          },
+          {
+            "step": "대기 중인 세션 목록 API 를 보고 오케스트레이터가 기계를 켜고 끈다",
+            "why": "항상 켜 둘 필요가 없다."
+          },
+          {
+            "step": "실행은 권한 없는 사용자로, 고객 저장소 · 툴체인 · 내부 서비스를 그대로 쓴다",
+            "why": "환경을 복제하지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "에이전트 전체를 고객 기계로 옮길까?",
+            "chosen": "루프 · 추론은 클라우드, 실행만 고객 기계",
+            "alternatives": [
+              "완전 자체 설치"
+            ],
+            "tradeoff": "고객 기계에서 Cognition 클라우드로 나가는 연결은 필요하다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "question": "세션을 기계에 어떻게 배정하나?",
+            "chosen": "이름 붙은 대기열 + 원자적 claim",
+            "alternatives": [
+              "클라우드가 기계를 직접 지정"
+            ],
+            "tradeoff": "워커가 없으면 세션이 대기열에서 기다린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "question": "기계를 늘 켜 둘까?",
+            "chosen": "대기열 API 로 필요할 때만 띄우고 끝나면 내린다(쿠버네티스 참고 구현)",
+            "alternatives": [
+              "상시 가동"
+            ],
+            "tradeoff": "시작 지연과 오케스트레이터 구현 부담.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "question": "어떤 권한으로 실행하나?",
+            "chosen": "권한 없는 사용자",
+            "alternatives": [
+              "관리자 권한"
+            ],
+            "tradeoff": "일부 시스템 작업이 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "question": "샌드박스는 누가 주나?",
+            "chosen": "Modal · Cloudflare · Daytona · E2B · NVIDIA OpenShell 등 외부 플랫폼과 맞물림",
+            "alternatives": [
+              "자체 샌드박스만"
+            ],
+            "tradeoff": "플랫폼마다 동작 차이를 감수.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "question": "대부분 고객에게도 권하나?",
+            "chosen": "아니다 — 대부분은 관리형(멀티테넌트 · 전용 테넌트)을 권한다",
+            "alternatives": [
+              "Outposts 기본화"
+            ],
+            "tradeoff": "고객이 직접 운영하는 쪽은 운영 부담을 진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Devin CLI 워커",
+            "role": "고객 기계 실행자",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          },
+          {
+            "tech": "devin-outpost-k8s",
+            "role": "쿠버네티스 참고 오케스트레이터",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Devin Outposts",
+                "url": "https://devin.ai/blog/introducing-devin-outposts",
+                "publisher": "Cognition",
+                "date": "2026-07-21",
+                "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "single-writer-context",
+          "via": "세션",
+          "contract": "Outpost 세션도 스킬 · 지식 · 비밀값 · MCP 를 그대로 쓴다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Outpost 세션",
+          "question": "세션은 어떻게 고객 기계에 닿나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant U as 사용자(Devin Cloud)\n  participant Q as Outpost 대기열\n  participant W as 고객 기계 워커\n  U->>Q: 세션 시작(my-gpu-outpost)\n  W->>Q: 대기 세션 조회(바깥으로)\n  Q-->>W: claim 성공(하나만)\n  W->>W: 고객 저장소 · GPU 로 실행\n  W-->>U: 진행 · 데스크톱 화면"
+        },
+        {
+          "title": "워커가 없을 때",
+          "question": "기계가 꺼져 있으면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  S[\"<b>세션 대기</b>\"] --> A{\"워커 있나?\"}\n  A -->|\"없음\"| O[\"<b>오케스트레이터가 대기열 API 확인</b>\"]:::accent\n  O --> UP[\"<b>기계 기동</b>\"]\n  UP --> C[\"<b>claim · 실행</b>\"]\n  A -->|\"둘이 동시에\"| ONE[\"<b>원자적 claim — 하나만 성공</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Devin Outposts",
+          "url": "https://devin.ai/blog/introducing-devin-outposts",
+          "publisher": "Cognition",
+          "date": "2026-07-21",
+          "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+        }
+      ]
+    }
+  ],
+  "eras": [
+    {
+      "id": "2025-single-thread",
+      "to": "2026-03",
+      "title": "단일 스레드가 기본이던 시기",
+      "context": "다중 에이전트 라이브러리가 유행했다.",
+      "what_changed": "문맥 공학 원칙 공개, 압축 모델, 읽기 전용 하위 에이전트만 허용",
+      "why": "병렬 작성 에이전트의 결과가 충돌해 제품이 불안정했다.",
+      "tradeoff": "큰 일의 병렬 속도를 포기했다.",
+      "domains": [
+        "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계"
+      ],
+      "features": [
+        "single-writer-context"
+      ],
+      "stack_in": [
+        "압축 LLM"
+      ],
+      "stack_out": [
+        "edit apply 모델"
+      ],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Don't Build Multi-Agents",
+          "url": "https://cognition.com/blog/dont-build-multi-agents",
+          "publisher": "Cognition",
+          "date": "2025-06-12",
+          "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+        }
+      ],
+      "from": "2025-06"
+    },
+    {
+      "id": "2026-managed",
+      "to": "",
+      "title": "쓰기는 하나, 관리 · 리뷰는 여럿",
+      "context": "모델이 더 에이전트답게 되고 사용량이 폭증했다.",
+      "what_changed": "관리자 Devin, Devin Review 반복, Smart Friend, Outposts",
+      "why": "사람이 관리 · 리뷰에 묶이고 비용이 폭증했다.",
+      "tradeoff": "에이전트 사이 소통을 맞추는 문맥 공학이 예상보다 많이 들었다.",
+      "domains": [
+        "쓰는 손은 하나 — 문맥 공학과 다중 에이전트의 경계",
+        "모델과 실행 환경까지 같이 깎는다 — SWE 모델 · VM · Outposts"
+      ],
+      "features": [
+        "review-loop",
+        "otterlink-outposts"
+      ],
+      "stack_in": [
+        "내부 MCP",
+        "Outposts"
+      ],
+      "stack_out": [],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Multi-Agents: What's Actually Working",
+          "url": "https://cognition.com/blog/multi-agents-working",
+          "publisher": "Cognition",
+          "date": "2026-04-22",
+          "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+        },
+        {
+          "title": "Devin can now Manage Devins",
+          "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+          "publisher": "Cognition",
+          "date": "2026-03-19",
+          "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+        },
+        {
+          "title": "Introducing Devin Outposts",
+          "url": "https://devin.ai/blog/introducing-devin-outposts",
+          "publisher": "Cognition",
+          "date": "2026-07-21",
+          "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+        }
+      ],
+      "from": "2026-03"
+    }
+  ],
+  "open_questions": [
+    "Devin 요금(ACU 단가)과 매출은 이번에 확인한 글에 없다.",
+    "압축 모델의 크기 · 학습 데이터는 공개되지 않았다.",
+    "Windsurf 를 언제 어떻게 함께 운영하게 됐는지는 이번 출처로 확인하지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Don't Build Multi-Agents",
+      "url": "https://cognition.com/blog/dont-build-multi-agents",
+      "publisher": "Cognition",
+      "date": "2025-06-12",
+      "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+    },
+    {
+      "title": "Multi-Agents: What's Actually Working",
+      "url": "https://cognition.com/blog/multi-agents-working",
+      "publisher": "Cognition",
+      "date": "2026-04-22",
+      "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+    },
+    {
+      "title": "Devin can now Manage Devins",
+      "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+      "publisher": "Cognition",
+      "date": "2026-03-19",
+      "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+    },
+    {
+      "title": "Introducing SWE-1.5: Our Fast Agent Model",
+      "url": "https://cognition.com/blog/swe-1-5",
+      "publisher": "Cognition",
+      "date": "2025-10-29",
+      "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+    },
+    {
+      "title": "Introducing Devin Outposts",
+      "url": "https://devin.ai/blog/introducing-devin-outposts",
+      "publisher": "Cognition",
+      "date": "2026-07-21",
+      "summary": "Devin Cloud 세션을 고객 기계에서 실행 — 이름 붙은 대기열, 원자적 claim, 에이전트 루프는 Cognition 클라우드에 두고 실행만 고객 기계에서(바깥으로만 연결)."
+    },
+    {
+      "title": "Plans and pricing | Devin",
+      "url": "https://devin.ai/pricing",
+      "publisher": "Cognition",
+      "date": "",
+      "summary": "Free $0 · Pro $20/월 · Max $200/월 · Teams $80/월(공유 사용량 크레딧) · Enterprise(ACU). OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델과 자체 SWE 모델, ChatGPT 요금제 연결 가능."
+    },
+    {
+      "title": "New self-serve plans for Devin",
+      "url": "https://cognition.com/blog/new-self-serve-plans-for-devin",
+      "publisher": "Cognition",
+      "date": "2026-04-14",
+      "summary": "옛 Core · Team($500/월) 요금제를 없애고 Free · Pro · Max · Teams · Enterprise 로. 무료였던 Ask Devin · DeepWiki · Devin Review 도 과금 시작."
+    }
+  ],
+  "ai_build": {
+    "summary": "하네스와 빠른 코딩 모델(SWE)은 자체, 어려운 일에는 OpenAI · Claude · Gemini 같은 남의 프런티어 모델도 쓴다 — 혼합형.",
+    "agent": {
+      "type": "자율 코딩 에이전트(Devin) — 쓰는 에이전트는 하나, 리뷰어(Devin Review) · 조언자(Smart Friend) · 관리자 Devin 이 둘러싼다",
+      "loop": "세션마다 격리 VM, 관리자 Devin 이 하위 Devin 에게 나눠 맡기고 궤적을 읽어 합친다",
+      "harness": "자체(Devin, Windsurf 의 Cascade)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Multi-Agents: What's Actually Working",
+          "url": "https://cognition.com/blog/multi-agents-working",
+          "publisher": "Cognition",
+          "date": "2026-04-22",
+          "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+        },
+        {
+          "title": "Devin can now Manage Devins",
+          "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+          "publisher": "Cognition",
+          "date": "2026-03-19",
+          "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "SWE-1.5 · SWE-1.6",
+        "role": "Windsurf · Devin 의 빠른 코딩 모델",
+        "origin": "자체 후학습(강한 오픈소스 기반 모델 + 자체 환경 강화학습)",
+        "provider": "Cognition(서빙 Cerebras)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing SWE-1.5: Our Fast Agent Model",
+            "url": "https://cognition.com/blog/swe-1-5",
+            "publisher": "Cognition",
+            "date": "2025-10-29",
+            "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+          },
+          {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        ],
+        "kind": "tuned"
+      },
+      {
+        "name": "OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델",
+        "role": "요금제에 따라 고르는 주력 · 고급 모델",
+        "origin": "외부 모델",
+        "provider": "각 제공사",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Plans and pricing | Devin",
+            "url": "https://devin.ai/pricing",
+            "publisher": "Cognition",
+            "date": "",
+            "summary": "Free $0 · Pro $20/월 · Max $200/월 · Teams $80/월(공유 사용량 크레딧) · Enterprise(ACU). OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델과 자체 SWE 모델, ChatGPT 요금제 연결 가능."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "Claude + GPT 함께",
+        "role": "Smart Friend — 하위 작업별로 더 잘하는 모델에 라우팅",
+        "origin": "외부 모델",
+        "provider": "Anthropic · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Multi-Agents: What's Actually Working",
+            "url": "https://cognition.com/blog/multi-agents-working",
+            "publisher": "Cognition",
+            "date": "2026-04-22",
+            "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+          }
+        ],
+        "kind": "external"
+      },
+      {
+        "name": "압축 모델",
+        "role": "긴 기록을 핵심 결정으로 요약",
+        "origin": "자체 미세조정(작은 모델)",
+        "provider": "Cognition",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Don't Build Multi-Agents",
+            "url": "https://cognition.com/blog/dont-build-multi-agents",
+            "publisher": "Cognition",
+            "date": "2025-06-12",
+            "summary": "장기 실행 에이전트의 문맥 공학 두 원칙 — 전체 추적을 공유하라, 행동에는 숨은 결정이 담긴다. 병렬로 쓰는 하위 에이전트는 취약하니 단일 스레드로, 길어지면 압축 전용 모델을 둔다(Cognition 은 작은 모델을 미세조정)."
+          }
+        ],
+        "kind": "own"
+      }
+    ],
+    "dev": [
+      "작성 에이전트 하나 + 문맥 없는 리뷰 에이전트를 GitHub Action 으로",
+      "주력은 Claude · GPT 같은 API, 빠른 반복용으로 작은 오픈 모델을 붙여 비용 비교",
+      "긴 작업은 '결정 · 사건'만 남기는 요약 단계",
+      "병렬이 필요하면 관리자가 나눠 주고 결과는 관리자가 합친다(하위끼리 동시에 같은 파일을 쓰지 않게)"
+    ],
+    "money": {
+      "unit": "월 요금 + 포함 사용량, 초과는 사용량(기업은 ACU)",
+      "price": [
+        {
+          "text": "Free $0 · Pro $20 · Max $200 · Teams $80(공유 크레딧) · Enterprise(ACU)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Plans and pricing | Devin",
+              "url": "https://devin.ai/pricing",
+              "publisher": "Cognition",
+              "date": "",
+              "summary": "Free $0 · Pro $20/월 · Max $200/월 · Teams $80/월(공유 사용량 크레딧) · Enterprise(ACU). OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델과 자체 SWE 모델, ChatGPT 요금제 연결 가능."
+            }
+          ]
+        },
+        {
+          "text": "무료였던 Ask Devin · DeepWiki · Devin Review 도 2026 년 4 월부터 과금",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "New self-serve plans for Devin",
+              "url": "https://cognition.com/blog/new-self-serve-plans-for-devin",
+              "publisher": "Cognition",
+              "date": "2026-04-14",
+              "summary": "옛 Core · Team($500/월) 요금제를 없애고 Free · Pro · Max · Teams · Enterprise 로. 무료였던 Ask Devin · DeepWiki · Devin Review 도 과금 시작."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 프런티어 모델 토큰 — 메시지당 비용이 모델마다 다르다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Plans and pricing | Devin",
+              "url": "https://devin.ai/pricing",
+              "publisher": "Cognition",
+              "date": "",
+              "summary": "Free $0 · Pro $20/월 · Max $200/월 · Teams $80/월(공유 사용량 크레딧) · Enterprise(ACU). OpenAI · Claude · Gemini · SpaceXAI 프런티어 모델과 자체 SWE 모델, ChatGPT 요금제 연결 가능."
+            }
+          ]
+        },
+        {
+          "text": "세션마다 격리 VM",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Devin can now Manage Devins",
+              "url": "https://cognition.com/blog/devin-can-now-manage-devins",
+              "publisher": "Cognition",
+              "date": "2026-03-19",
+              "summary": "관리자 Devin 이 일을 나눠 각자 격리 VM 을 가진 하위 Devin 들에게 병렬로 맡기고, 메시지 · ACU 사용량 감시 · 재우기 · 종료로 조율한다."
+            }
+          ]
+        },
+        {
+          "text": "자체 SWE 모델 학습(GB200)과 Cerebras 서빙",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            }
+          ]
+        }
+      ],
+      "margin": "비싼 외부 모델은 사용량만큼 받고, 자체 SWE 모델은 요금제에 '무료 SWE 모델'로 넣어 원가가 낮은 쪽으로 사용을 끌어온다. 메시지당 비용이 모델마다 달라 가격도 사용량에 묶었다.",
+      "calc": [],
+      "build": [
+        "자체 모델이 없으면 외부 모델 원가 + 일정 비율을 사용량 단가로",
+        "싼 모델(오픈 모델)을 기본값으로, 비싼 모델은 선택 + 추가 과금",
+        "리뷰 · 위키처럼 모델을 많이 쓰는 부가 기능도 처음부터 사용량 과금"
+      ]
+    },
+    "process": {
+      "summary": "실제 작업을 닮은 학습 환경과 채점기를 손으로 만들고 → 전문가가 채점기를 뚫어 본 뒤 → 자기 하네스 위에서 강화학습하고 → 사내에서 써 보며 하네스를 고쳐 다시 학습한다.",
+      "kind": "모델 + 에이전트",
+      "steps": [
+        {
+          "name": "환경 제작",
+          "what": "실제 작업 분포를 닮은 과제 + 테스트 · 기준표 · 브라우저 채점",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            }
+          ]
+        },
+        {
+          "name": "보상 단단히 하기",
+          "what": "사람 전문가가 채점기를 속여 보며 구멍을 막는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            }
+          ],
+          "gate": "채점기 통과"
+        },
+        {
+          "name": "하네스 위 강화학습",
+          "what": "Cascade 하네스 위 RL ↔ 내부 사용 ↔ 하네스 수정 반복",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            }
+          ]
+        },
+        {
+          "name": "베타",
+          "what": "'Falcon Alpha' 이름으로 여러 번 베타 · 지표 감시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing SWE-1.5: Our Fast Agent Model",
+              "url": "https://cognition.com/blog/swe-1-5",
+              "publisher": "Cognition",
+              "date": "2025-10-29",
+              "summary": "오픈소스 기반 모델을 Cascade 하네스 위에서 강화학습으로 다듬은 코딩 모델. Cerebras 로 최대 950 tok/s. 테스트 · 채점 기준표 · 브라우저 에이전트 채점 세 가지와 '보상 단단히 하기'(reward hardening)."
+            }
+          ]
+        },
+        {
+          "name": "작성 · 리뷰 루프",
+          "what": "Devin 이 쓰고 문맥 없는 Devin Review 가 검토를 반복, 사람은 정리된 PR 을 연다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Multi-Agents: What's Actually Working",
+              "url": "https://cognition.com/blog/multi-agents-working",
+              "publisher": "Cognition",
+              "date": "2026-04-22",
+              "summary": "10 개월 뒤 정리 — 쓰기는 한 줄기로 두고 다른 에이전트는 지능만 보탤 때 통한다. Devin Review 는 PR 당 평균 2 건 버그(58% 심각), 리뷰어는 문맥을 비워야 잘 찾는다. 작은 모델이 큰 모델을 부르는 Smart Friend 는 아직 미완."
+            }
+          ],
+          "gate": "Devin Review"
+        }
+      ],
+      "people": "쓰는 에이전트는 하나, 리뷰 · 조언 · 관리는 다른 에이전트, 사람은 마지막 판단.",
+      "cadence": ""
+    }
+  }
+}

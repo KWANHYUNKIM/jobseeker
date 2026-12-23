@@ -5,7 +5,7 @@
   "country": "US",
   "category": "검색",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "yelp.com",
   "one_liner": "재고도 거래도 자기 것이 아닌 지역 검색 — 파는 것은 동네 가게의 '보이는 자리' 하나다",
   "business_model": "**남의 가게를 찾아 주고, 그 가게에게 '보이는 자리'를 판다.** 회사가 IR 첫 화면에 지표를 직접 걸어 두는데 그 조합이 이 사업을 그대로 설명한다 — **유료 광고 지점 월평균 51만 곳**에서 **2026년 2분기 순매출 $376M** 이 나온다. 사용자 쪽은 **앱 순 기기 월평균 2,800만 대**(2025년)이고, 쌓인 재료는 **누적 리뷰 3.3억 건**, **소유권이 주장된 활성 지역 사업자 지점 840만 곳**이다(둘 다 2025-12-31 기준).\n\n**숫자 둘을 나란히 놓으면 이 회사의 문제가 보인다 — 사업자 840만 곳 중 돈을 내는 곳은 51만 곳이다.** 즉 **대부분의 재고(가게 정보)는 공짜로 실려 있고**, 매출은 그중 일부가 '더 잘 보이려고' 내는 돈에서 나온다(이 정리는 이 사이트의 것이다).\n\n**이 사이트의 다른 회사들과 자리가 다르다**(아래 비교는 이 사이트의 정리다).\n\n- **네이버·구글 계열**은 문서를 색인해 지면을 판다. Yelp 는 **문서가 아니라 '가게'** 를 색인하고, 그 가게가 **현실에 물리적으로 존재하며 영업시간과 위치를 갖는다.**\n- **당근**은 같은 로컬인데 **거래에서 수수료를 받지 않고** 이웃 간 중고가 중심이다. Yelp 는 **거래를 중개하지 않고 노출만 판다.**\n- **쿠팡·무신사·Allegro·Vinted** 는 마켓플레이스라 **거래가 플랫폼 안에서 일어난다.** Yelp 는 **거래가 가게에서 일어나고 플랫폼은 그 앞까지만 데려다준다** — 그래서 전환을 직접 측정하기 어렵다(마지막 절은 이 사이트의 해석이다).\n- **trivago** 와 가장 가깝다 — 둘 다 **자기 재고가 없고 남의 것을 비교해 준다.** 다만 trivago 는 가격을 모으고, Yelp 는 **평판(리뷰)을 모은다.**\n\n⚠️ **매출을 광고/기타나 업종별로 나눈 표는 찾지 못했다.** IR 첫 화면에는 지표만 있고, 분기 실적 페이지와 보도자료 목록은 **JS 렌더링이라 본문이 오지 않았다.** `open_questions` 에 남긴다.",
@@ -140,7 +140,60 @@
       ],
       "features": [
         "partition-access"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/yelp/partitions-accessed-vs-time.webp",
+          "caption": "**시간에 따른 파티션 접근** — 어느 날짜 파티션이 언제 읽혔는지가 모양으로 드러난다. 일 배치는 대각선, 오래된 파티션은 빈 칸",
+          "source": {
+            "title": "How Partition Access Visualizations Reduced our Data Lake S3 Cost by 33%",
+            "url": "https://engineeringblog.yelp.com/2026/05/partition-access-visualizations.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-05-21",
+            "summary": "페타바이트급 데이터 레이크의 **S3 비용을 33% 줄였다.** 근거로 쓴 계단은 스토리지 클래스 가격 차이다 — **30일 미접근 객체는 40%**, **90일 미접근은 81%** 싸진다. **버린 것이 분명하다** — 무엇이 안 쓰이는지를 **이해관계자 대화·문서·구전** 으로 알아내는 방식은 **금세 낡는 출처** 라 버렸다. 대신 **S3 서버 접근 로그의 파티션 단위 접근을 IAM 역할에 붙여 그림으로 만든다** — 일 배치는 대각선, 백필은 수직선, 애드혹은 흩뿌려진 점으로 보인다. **수천 개 테이블**을 Iceberg 로 옮겼다. **(사이클 208 에서 다시 확인했다)** 시각화는 **파티션 키 값 × 접근 이벤트 시각**으로 찍고 **IAM 역할**을 함께 붙여 누가 읽었는지를 남긴다. 행동은 둘이다 — **삭제 기반 보존을 넓히고**, **더 싼 스토리지 클래스**로 내린다(Intelligent Tiering 기준 30일 미접근 40% · 90일 미접근 81%). 그리고 **`Default Access Retention`** 을 도입했다 — **창 밖의 데이터는 지우지 않고 S3 에 남기되, 읽으려면 Terraform PR 승인이라는 명시적 절차를 거치게** 했고 비용은 S3 Inventory 대시보드로 추정한다. **한계도 적는다** — 찬 스토리지 클래스는 **최소 보관 기간과 접근당 요금이 있어 예상보다 자주 접근하면 절감이 상쇄될 수 있다**, 풀 테이블 스캔은 **PB 를 읽어 상당한 S3 비용을 더한다**. 사용 데이터는 **Apache Iceberg 이관의 우선순위**를 정하는 데도 쓰였다 — **활성 테이블과 파티션에** 집중해 **가장 가치 있는 유스케이스에 먼저 읽기 성능 이득** 을 준다."
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/partition-access-architecture.webp",
+          "caption": "**구조** — S3 서버 접근 로그를 모아 파티션 · IAM 역할별로 집계하는 흐름",
+          "source": {
+            "title": "How Partition Access Visualizations Reduced our Data Lake S3 Cost by 33%",
+            "url": "https://engineeringblog.yelp.com/2026/05/partition-access-visualizations.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-05-21",
+            "summary": "페타바이트급 데이터 레이크의 **S3 비용을 33% 줄였다.** 근거로 쓴 계단은 스토리지 클래스 가격 차이다 — **30일 미접근 객체는 40%**, **90일 미접근은 81%** 싸진다. **버린 것이 분명하다** — 무엇이 안 쓰이는지를 **이해관계자 대화·문서·구전** 으로 알아내는 방식은 **금세 낡는 출처** 라 버렸다. 대신 **S3 서버 접근 로그의 파티션 단위 접근을 IAM 역할에 붙여 그림으로 만든다** — 일 배치는 대각선, 백필은 수직선, 애드혹은 흩뿌려진 점으로 보인다. **수천 개 테이블**을 Iceberg 로 옮겼다. **(사이클 208 에서 다시 확인했다)** 시각화는 **파티션 키 값 × 접근 이벤트 시각**으로 찍고 **IAM 역할**을 함께 붙여 누가 읽었는지를 남긴다. 행동은 둘이다 — **삭제 기반 보존을 넓히고**, **더 싼 스토리지 클래스**로 내린다(Intelligent Tiering 기준 30일 미접근 40% · 90일 미접근 81%). 그리고 **`Default Access Retention`** 을 도입했다 — **창 밖의 데이터는 지우지 않고 S3 에 남기되, 읽으려면 Terraform PR 승인이라는 명시적 절차를 거치게** 했고 비용은 S3 Inventory 대시보드로 추정한다. **한계도 적는다** — 찬 스토리지 클래스는 **최소 보관 기간과 접근당 요금이 있어 예상보다 자주 접근하면 절감이 상쇄될 수 있다**, 풀 테이블 스캔은 **PB 를 읽어 상당한 S3 비용을 더한다**. 사용 데이터는 **Apache Iceberg 이관의 우선순위**를 정하는 데도 쓰였다 — **활성 테이블과 파티션에** 집중해 **가장 가치 있는 유스케이스에 먼저 읽기 성능 이득** 을 준다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "S3 버킷에 서버 접근 로그 켜기(별도 로그 버킷)",
+          "하루치 로그를 Athena 테이블로 읽어 접두사 · 파티션별 마지막 접근일 집계",
+          "파티션 × 날짜 히트맵 하나 그리기",
+          "30 · 90일 미접근 목록을 뽑아 Lifecycle 규칙(IA · Glacier) 후보로 제시",
+          "한 달 뒤 비용 비교"
+        ],
+        "needs": [
+          "AWS S3",
+          "S3 서버 접근 로그",
+          "Athena",
+          "Python",
+          "pandas",
+          "matplotlib"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "'S3 미사용 데이터', 'S3 접근 로그 Athena', 'S3 비용 최적화'로 세 번 찾았지만 AWS 비용 절감 일반론만 나오고, 접근 로그로 안 쓰는 파티션을 골라 수명주기를 건 국내 공개 사례는 없었다.",
+          "examples": []
+        },
+        "decide": [
+          "로그를 Parquet 으로 다시 담을 주기",
+          "미접근 기준 일수(30 · 90일)",
+          "IAM 역할과 팀을 잇는 표 — 글에 공개되지 않음"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "제자리에서 갈아 끼운다",
@@ -179,7 +232,71 @@
       ],
       "features": [
         "in-place-swap"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/yelp/cassandra-init-container-upgrade.webp",
+          "caption": "**init container 로 버전 교체** — 같은 Pod 안에서 Cassandra 를 4.1 로 바꾼다",
+          "source": {
+            "title": "Zero downtime Upgrade: Yelp's Cassandra 4.x Upgrade Story",
+            "url": "https://engineeringblog.yelp.com/2026/04/zero-downtime-upgrade-yelp-cassandra-upgrade-story.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-04-07",
+            "summary": "**천 대가 넘는 Cassandra 노드**를 **무중단 제자리 롤링 업그레이드**로 3.11 → 4.1 로 올렸다. **버린 방법이 분명하다** — 별도 데이터센터를 세워 옮기는 방식은 ① **전체 데이터를 새 DC 로 스트리밍하는 데 몇 주가 걸릴 수 있고** ② **`EACH_QUORUM` 일관성 수준을 낮추는 데서 오는 최종적 일관성**을 감수해야 하며 ③ **DC 당 노드를 두 배로 돌리면 비용이 크게 늘어난다** 는 이유로 버렸다. **기대와 실측이 달랐다** — 공식 기대치는 **스트리밍 34% 빠름, p99 21~60% 낮음** 이었는데 자체 벤치마크는 **p99 4% · 평균 11% · 처리량 11%** 개선에 그쳤고, **프로덕션에서는 주요 클러스터의 p99 가 최대 58% 줄었다.** 대가도 적는다 — 두 버전을 동시에 지원하느라 **3.11 변경분을 4.1 에도 반영하는 추가 작업** 이 들었고, **Stargate 프록시는 버전별 인스턴스**가 필요했으며, 섞여 있는 동안 **지연이 올라갔다**. **(사이클 209 에서 다시 확인했다)** **버린 쪽에도 이점이 있었다** — 별도 DC 방식은 **EBS 볼륨 적정화, DC별 설정 표준화, 그리고 **트래픽을 옛 DC 로 돌려 더 쉬운 롤백**** 을 줬는데도 버렸다. 롤링 순서가 정해져 있다 — ① 한 노드를 4.1 로(CDC Publisher 컨테이너도 함께) ② **4.1 호환 Stargate 투입** ③ 마지막 하나를 빼고 나머지 전부 ④ 3.11 호환 Stargate 중지 ⑤ 마지막 노드. 주변 부품은 **버전별 Stargate 인스턴스**로 갈랐고(각자 대응하는 Cassandra 지속 계층, seed 목록도 같은 메이저 버전), **DataPipeline Materializer 는 먼저 양쪽 호환으로 만들어 업그레이드 전에 전 환경에 배포**했다. **터진 것들도 적는다** — 버전과 IP 가 동시에 바뀌자 **gossip 통신이 실패**했고, 전 노드를 올린 뒤 **스키마 불일치**가 났으며, **Stargate 2.x 는 성능 퇴행이 생겨 1.x 로 되돌렸고**, **범위 질의와 다중 파티션 질의 같은 일부 용례는 오히려 느려졌다**. **⚠️ 롤백 절차는 글에 없다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/cassandra-flight-step-2.webp",
+          "caption": "**2단계** — 한 노드를 올린 뒤 4.1 호환 Stargate 프록시를 함께 띄워 옛 · 새 노드 모두와 통하게 한다",
+          "source": {
+            "title": "Zero downtime Upgrade: Yelp's Cassandra 4.x Upgrade Story",
+            "url": "https://engineeringblog.yelp.com/2026/04/zero-downtime-upgrade-yelp-cassandra-upgrade-story.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-04-07",
+            "summary": "**천 대가 넘는 Cassandra 노드**를 **무중단 제자리 롤링 업그레이드**로 3.11 → 4.1 로 올렸다. **버린 방법이 분명하다** — 별도 데이터센터를 세워 옮기는 방식은 ① **전체 데이터를 새 DC 로 스트리밍하는 데 몇 주가 걸릴 수 있고** ② **`EACH_QUORUM` 일관성 수준을 낮추는 데서 오는 최종적 일관성**을 감수해야 하며 ③ **DC 당 노드를 두 배로 돌리면 비용이 크게 늘어난다** 는 이유로 버렸다. **기대와 실측이 달랐다** — 공식 기대치는 **스트리밍 34% 빠름, p99 21~60% 낮음** 이었는데 자체 벤치마크는 **p99 4% · 평균 11% · 처리량 11%** 개선에 그쳤고, **프로덕션에서는 주요 클러스터의 p99 가 최대 58% 줄었다.** 대가도 적는다 — 두 버전을 동시에 지원하느라 **3.11 변경분을 4.1 에도 반영하는 추가 작업** 이 들었고, **Stargate 프록시는 버전별 인스턴스**가 필요했으며, 섞여 있는 동안 **지연이 올라갔다**. **(사이클 209 에서 다시 확인했다)** **버린 쪽에도 이점이 있었다** — 별도 DC 방식은 **EBS 볼륨 적정화, DC별 설정 표준화, 그리고 **트래픽을 옛 DC 로 돌려 더 쉬운 롤백**** 을 줬는데도 버렸다. 롤링 순서가 정해져 있다 — ① 한 노드를 4.1 로(CDC Publisher 컨테이너도 함께) ② **4.1 호환 Stargate 투입** ③ 마지막 하나를 빼고 나머지 전부 ④ 3.11 호환 Stargate 중지 ⑤ 마지막 노드. 주변 부품은 **버전별 Stargate 인스턴스**로 갈랐고(각자 대응하는 Cassandra 지속 계층, seed 목록도 같은 메이저 버전), **DataPipeline Materializer 는 먼저 양쪽 호환으로 만들어 업그레이드 전에 전 환경에 배포**했다. **터진 것들도 적는다** — 버전과 IP 가 동시에 바뀌자 **gossip 통신이 실패**했고, 전 노드를 올린 뒤 **스키마 불일치**가 났으며, **Stargate 2.x 는 성능 퇴행이 생겨 1.x 로 되돌렸고**, **범위 질의와 다중 파티션 질의 같은 일부 용례는 오히려 느려졌다**. **⚠️ 롤백 절차는 글에 없다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/cassandra-flight-step-4.webp",
+          "caption": "**4단계** — 옛 Stargate 를 내리고 남겨 둔 마지막 노드를 올린다",
+          "source": {
+            "title": "Zero downtime Upgrade: Yelp's Cassandra 4.x Upgrade Story",
+            "url": "https://engineeringblog.yelp.com/2026/04/zero-downtime-upgrade-yelp-cassandra-upgrade-story.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-04-07",
+            "summary": "**천 대가 넘는 Cassandra 노드**를 **무중단 제자리 롤링 업그레이드**로 3.11 → 4.1 로 올렸다. **버린 방법이 분명하다** — 별도 데이터센터를 세워 옮기는 방식은 ① **전체 데이터를 새 DC 로 스트리밍하는 데 몇 주가 걸릴 수 있고** ② **`EACH_QUORUM` 일관성 수준을 낮추는 데서 오는 최종적 일관성**을 감수해야 하며 ③ **DC 당 노드를 두 배로 돌리면 비용이 크게 늘어난다** 는 이유로 버렸다. **기대와 실측이 달랐다** — 공식 기대치는 **스트리밍 34% 빠름, p99 21~60% 낮음** 이었는데 자체 벤치마크는 **p99 4% · 평균 11% · 처리량 11%** 개선에 그쳤고, **프로덕션에서는 주요 클러스터의 p99 가 최대 58% 줄었다.** 대가도 적는다 — 두 버전을 동시에 지원하느라 **3.11 변경분을 4.1 에도 반영하는 추가 작업** 이 들었고, **Stargate 프록시는 버전별 인스턴스**가 필요했으며, 섞여 있는 동안 **지연이 올라갔다**. **(사이클 209 에서 다시 확인했다)** **버린 쪽에도 이점이 있었다** — 별도 DC 방식은 **EBS 볼륨 적정화, DC별 설정 표준화, 그리고 **트래픽을 옛 DC 로 돌려 더 쉬운 롤백**** 을 줬는데도 버렸다. 롤링 순서가 정해져 있다 — ① 한 노드를 4.1 로(CDC Publisher 컨테이너도 함께) ② **4.1 호환 Stargate 투입** ③ 마지막 하나를 빼고 나머지 전부 ④ 3.11 호환 Stargate 중지 ⑤ 마지막 노드. 주변 부품은 **버전별 Stargate 인스턴스**로 갈랐고(각자 대응하는 Cassandra 지속 계층, seed 목록도 같은 메이저 버전), **DataPipeline Materializer 는 먼저 양쪽 호환으로 만들어 업그레이드 전에 전 환경에 배포**했다. **터진 것들도 적는다** — 버전과 IP 가 동시에 바뀌자 **gossip 통신이 실패**했고, 전 노드를 올린 뒤 **스키마 불일치**가 났으며, **Stargate 2.x 는 성능 퇴행이 생겨 1.x 로 되돌렸고**, **범위 질의와 다중 파티션 질의 같은 일부 용례는 오히려 느려졌다**. **⚠️ 롤백 절차는 글에 없다.**"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Docker Compose 로 Cassandra 3.11 노드 3대 띄우기",
+          "쓰기 · 읽기 부하를 계속 주는 작은 클라이언트",
+          "노드 하나씩 4.1 로 교체하며 오류율 · 지연 기록",
+          "마지막 노드를 남겨 두고 클라이언트 · 드라이버 호환 확인",
+          "되돌리기 절차 문서화"
+        ],
+        "needs": [
+          "Docker",
+          "Apache Cassandra",
+          "cassandra-stress",
+          "Python driver"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "하이퍼커넥트가 Cassandra 호환 ScyllaDB 클러스터를 운영한 글을 냈지만 클러스터 구성 이야기다. 메이저 버전을 제자리에서 노드별로 갈아 끼운 국내 공개 사례는 찾지 못했다.",
+          "examples": [
+            "하이퍼커넥트"
+          ]
+        },
+        "decide": [
+          "한 노드 교체 후 다음으로 넘어가는 확인 기준",
+          "repair 를 멈출 구간",
+          "프록시(Stargate 같은 것)를 둘지 말지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고비가 매출인 회사의 매출 운영",
@@ -218,7 +335,62 @@
       ],
       "features": [
         "revenue-correctness"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/yelp/backtest-campaign-journey.webp",
+          "caption": "**캠페인의 하루** — 백테스팅 엔진이 그대로 재생하는 예산 배분 · 집행 과정",
+          "source": {
+            "title": "How Yelp Built a Back-Testing Engine for Safer, Smarter Ad Budget Allocation",
+            "url": "https://engineeringblog.yelp.com/2026/02/how-yelp-built-a-back-testing-engine-for-safer-smarter-ad-budget-allocation.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-02-02",
+            "summary": "광고 예산 배분이 **매달 수십만 개 캠페인** 을 다루는데, 바꾸기 전에 과거 데이터로 먼저 돌려 본다. 탐색은 Scikit-Optimize 베이지안 탐색을 주로 쓰고 그리드 탐색(예시로 `5 × 3 × 10 = 150` 조합, `max_evals: 25`)과 리스트 탐색도 둔다. **⚠️ 버린 대안을 명시하지 않는다** — 셋을 나란히 놓을 뿐이다. 대신 **한계를 스스로 적는다**: **백테스팅은 과거 데이터와 모델 가정에 기대므로 사용자·시장·파트너 행동의 큰 변화를 못 담을 수 있다**, **과거 시뮬레이션에 너무 기대면 개발이 과거 데이터에서 잘 나오는 최적화 쪽으로 치우칠 수 있다.**"
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/backtest-system-architecture.webp",
+          "caption": "**시스템 구조** — 파라미터 탐색 공간 · 탐색기 · 시뮬레이터 · 평가 지표",
+          "source": {
+            "title": "How Yelp Built a Back-Testing Engine for Safer, Smarter Ad Budget Allocation",
+            "url": "https://engineeringblog.yelp.com/2026/02/how-yelp-built-a-back-testing-engine-for-safer-smarter-ad-budget-allocation.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-02-02",
+            "summary": "광고 예산 배분이 **매달 수십만 개 캠페인** 을 다루는데, 바꾸기 전에 과거 데이터로 먼저 돌려 본다. 탐색은 Scikit-Optimize 베이지안 탐색을 주로 쓰고 그리드 탐색(예시로 `5 × 3 × 10 = 150` 조합, `max_evals: 25`)과 리스트 탐색도 둔다. **⚠️ 버린 대안을 명시하지 않는다** — 셋을 나란히 놓을 뿐이다. 대신 **한계를 스스로 적는다**: **백테스팅은 과거 데이터와 모델 가정에 기대므로 사용자·시장·파트너 행동의 큰 변화를 못 담을 수 있다**, **과거 시뮬레이션에 너무 기대면 개발이 과거 데이터에서 잘 나오는 최적화 쪽으로 치우칠 수 있다.**"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "캠페인별 일 예산 · 노출 · 클릭 · 전환 과거 데이터 표 만들기(공개 데이터나 가상 데이터)",
+          "현재 배분 규칙을 함수 하나로 분리",
+          "과거 날짜를 하루씩 재생하는 루프",
+          "간단한 회귀 모델로 바뀐 배분의 클릭 · 전환 추정",
+          "Scikit-Optimize 로 규칙 파라미터 탐색 후 지표 비교 보고서"
+        ],
+        "needs": [
+          "Python",
+          "pandas",
+          "scikit-learn",
+          "Scikit-Optimize",
+          "Jupyter"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "당근 RISE 의 AI 자동입찰과 네이버 애드부스트처럼 광고 매출 플랫폼이 예산 배분을 자동화하는 서비스는 있다. 과거 데이터를 하루씩 재생해 배분 규칙을 시험하는 내부 방식은 공개되지 않았다.",
+          "examples": [
+            "당근",
+            "네이버"
+          ]
+        },
+        "decide": [
+          "평가 지표(클릭 · 전환 · 광고주 만족)",
+          "시뮬레이터가 못 잡는 효과를 어떻게 보정할지",
+          "실제 광고 데이터가 없으면 가상 데이터 만드는 법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "검색 엔진 안에서 순위를 매긴다",
@@ -242,7 +414,73 @@
       ],
       "features": [
         "rank-inside-search"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/yelp/nrtsearch-motivation.webp",
+          "caption": "**전: 별도 추론 서비스** — 후보와 피처를 검색 엔진 밖으로 실어 나른다",
+          "source": {
+            "title": "ML based ranking using Nrtsearch",
+            "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-09-16",
+            "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/nrtsearch-solution.webp",
+          "caption": "**후: 추론 플러그인** — 검색 엔진 안에서 피처를 꺼내 바로 점수를 낸다",
+          "source": {
+            "title": "ML based ranking using Nrtsearch",
+            "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-09-16",
+            "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/yelp/nrtsearch-overview.webp",
+          "caption": "**전체 흐름** — MLflow 에 올린 MLeap 모델을 Nrtsearch 가 불러와 순위를 매긴다",
+          "source": {
+            "title": "ML based ranking using Nrtsearch",
+            "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-09-16",
+            "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenSearch(또는 Elasticsearch)에 가게 문서 색인",
+          "BM25 로 후보 100개 뽑기",
+          "평점 · 거리 · 리뷰 수 피처로 XGBoost 랭킹 모델 학습",
+          "Learning to Rank 플러그인으로 검색 엔진 안에서 재순위",
+          "클릭 로그로 오프라인 NDCG 비교"
+        ],
+        "needs": [
+          "OpenSearch",
+          "Learning to Rank 플러그인",
+          "XGBoost",
+          "Python"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "카카오 '개인화 추천을 위한 랭킹 모델 개발기', LINE Part Time Jobs 검색 리랭킹 사례가 있고, 네이버웹툰도 검색 랭킹 개선 인력을 뽑는다. 검색 엔진 플러그인 안에서 재순위한다는 점까지 밝힌 글은 못 봤다.",
+          "examples": [
+            "카카오",
+            "LINE",
+            "네이버웹툰"
+          ]
+        },
+        "decide": [
+          "피처를 색인에 넣을지 요청에서 받을지",
+          "재순위 대상 후보 수",
+          "학습용 클릭 데이터를 어디서 구할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "domain_map": {
@@ -322,6 +560,13 @@
       "publisher": "Yelp Engineering",
       "date": "2026-09-16",
       "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+    },
+    {
+      "title": "The making of the Yelp Assistant UI",
+      "url": "https://engineeringblog.yelp.com/2026/09/the-making-of-the-yelp-assistant-ui.html",
+      "publisher": "Yelp Engineering Blog",
+      "date": "2026-09",
+      "summary": "Yelp Assistant 는 Yelp 가 처음으로 크게 내놓은 소비자용 LLM 기능이다. 사용자가 \"수도꼭지가 샌다\" 고 쓰면 업체가 알아야 할 정보가 다 모일 때까지 되묻고, 준비되면 프로젝트를 여러 업체에 보낸다. 첫판은 2024년 초 iOS(SwiftUI)로 나왔고, 앱 심사 때문에 바꾸는 데 며칠씩 걸리는 모바일의 제약에서 결정을 쉽게 되돌리는 화면 구조를 고민한다. 쓰는 모델 이름은 이 글에 없다."
     }
   ],
   "features": [
@@ -2487,6 +2732,292 @@
           "summary": "잘 돌던 PostgreSQL 을 조직이 아는 MySQL 로 바꾼 이유와 그 과정에서 다시 만들어야 했던 것들을 적었다."
         }
       ]
+    }
+  ],
+  "ai_build": {
+    "summary": "검색 · 광고 · 홈 피드 순위는 직접 학습한 XGBoost · 신경망을 자체 검색 엔진 안에서 돌리고, 소비자용 대화 비서 Yelp Assistant 에는 LLM 을 쓰지만 어느 모델인지는 밝히지 않았다 — 자체 랭킹 + 미공개 LLM.",
+    "agent": {
+      "type": "업체 연결 대화 비서(Yelp Assistant) + 검색 엔진 안 ML 랭킹",
+      "loop": "비서: 사용자가 문제를 적는다 → LLM 이 업체가 알아야 할 정보가 다 모일 때까지 되묻는다 → 프로젝트를 여러 업체에 보낸다. 랭킹: Nrtsearch 가 후보 문서를 찾고 → 추론 플러그인이 피처를 뽑고 → MLeap 모델이 점수 → 여러 모델 점수를 합친다",
+      "harness": "자체(Nrtsearch 추론 플러그인 · 사내 ML 플랫폼). 비서의 뼈대는 글에 나오지 않는다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The making of the Yelp Assistant UI",
+          "url": "https://engineeringblog.yelp.com/2026/09/the-making-of-the-yelp-assistant-ui.html",
+          "publisher": "Yelp Engineering Blog",
+          "date": "2026-09",
+          "summary": "Yelp Assistant 는 Yelp 가 처음으로 크게 내놓은 소비자용 LLM 기능이다. 사용자가 \"수도꼭지가 샌다\" 고 쓰면 업체가 알아야 할 정보가 다 모일 때까지 되묻고, 준비되면 프로젝트를 여러 업체에 보낸다. 첫판은 2024년 초 iOS(SwiftUI)로 나왔고, 앱 심사 때문에 바꾸는 데 며칠씩 걸리는 모바일의 제약에서 결정을 쉽게 되돌리는 화면 구조를 고민한다. 쓰는 모델 이름은 이 글에 없다."
+        },
+        {
+          "title": "ML based ranking using Nrtsearch",
+          "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+          "publisher": "Yelp Engineering",
+          "date": "2026-09-16",
+          "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Yelp Assistant 의 LLM(이름 비공개)",
+        "role": "질문을 되물어 업체용 프로젝트를 완성",
+        "origin": "회사가 모델 이름과 제공사를 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The making of the Yelp Assistant UI",
+            "url": "https://engineeringblog.yelp.com/2026/09/the-making-of-the-yelp-assistant-ui.html",
+            "publisher": "Yelp Engineering Blog",
+            "date": "2026-09",
+            "summary": "Yelp Assistant 는 Yelp 가 처음으로 크게 내놓은 소비자용 LLM 기능이다. 사용자가 \"수도꼭지가 샌다\" 고 쓰면 업체가 알아야 할 정보가 다 모일 때까지 되묻고, 준비되면 프로젝트를 여러 업체에 보낸다. 첫판은 2024년 초 iOS(SwiftUI)로 나왔고, 앱 심사 때문에 바꾸는 데 며칠씩 걸리는 모바일의 제약에서 결정을 쉽게 되돌리는 화면 구조를 고민한다. 쓰는 모델 이름은 이 글에 없다."
+          }
+        ]
+      },
+      {
+        "name": "XGBoost · 신경망 랭킹 모델",
+        "role": "검색 · 광고 · 홈 피드 순위",
+        "origin": "사내 ML 플랫폼(MLflow · MLeap)에서 직접 학습해 검색 엔진 JVM 안의 모델 서버로 서빙",
+        "kind": "own",
+        "provider": "Yelp",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ML based ranking using Nrtsearch",
+            "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-09-16",
+            "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "후보가 많고 피처가 크면 별도 추론 서비스로 보내지 말고 검색 엔진 안에서 점수를 낸다",
+      "모델 교체와 점수 코드 교체를 다르게 배포한다 — 모델만 바뀌면 한 노드부터 바꾸고 문제없으면 나머지로",
+      "대화 비서는 답을 주는 것이 아니라 업체가 견적을 낼 수 있을 만큼 정보를 모으는 데 쓴다",
+      "모바일은 바꾸는 데 며칠씩 걸리므로 화면 결정을 서버 쪽에서 되돌릴 수 있게 짠다"
+    ],
+    "money": {
+      "unit": "지역 사업자 광고 — Yelp Assistant 이용은 소비자에게 따로 값을 받는다는 말이 없다",
+      "price": [
+        {
+          "text": "2026년 3분기 순매출 3억 7,100만 달러, 유료 광고 지점 월평균 50만 9천 곳, 소유권이 주장된 활성 지점 840만 곳.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Yelp Investor Relations",
+              "url": "https://www.yelp-ir.com/",
+              "publisher": "Yelp IR",
+              "date": "2026-08",
+              "summary": "회사가 IR 첫 화면에 지표를 직접 걸어 둔다 — **2026년 2분기 순매출 $376M**, **유료 광고 지점 월평균 51만 곳**(2026 Q2), **누적 리뷰 3.3억 건**(2025-12-31 기준), **앱 순 기기 월평균 2,800만 대**(2025년), **소유권이 주장된 활성 지역 사업자 지점 840만 곳**(2025-12-31 기준). ⚠️ **매출을 광고/기타나 업종별로 나눈 표는 이 페이지에 없다** — 분기 실적 페이지와 보도자료 목록은 JS 렌더링이라 WebFetch 로 본문이 오지 않았다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "비서의 LLM 추론 — 모델 · 단가 비공개",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "검색 노드 안 추론이 검색과 CPU · 메모리를 나눠 쓴다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "ML based ranking using Nrtsearch",
+              "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+              "publisher": "Yelp Engineering",
+              "date": "2026-09-16",
+              "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+            }
+          ]
+        }
+      ],
+      "margin": "비서가 만든 프로젝트가 여러 업체에 가므로 업체 쪽 광고 · 리드 상품의 가치를 키운다. 소비자 쪽 무료 기능의 원가를 업체 광고가 진다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "3분기 순매출 3억 7,100만 달러를 유료 광고 지점 50만 9천 곳으로 나누면 지점당 분기 약 729달러, 월 약 243달러다. 광고 외 매출도 섞인 단순 평균이다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Yelp Investor Relations",
+              "url": "https://www.yelp-ir.com/",
+              "publisher": "Yelp IR",
+              "date": "2026-08",
+              "summary": "회사가 IR 첫 화면에 지표를 직접 걸어 둔다 — **2026년 2분기 순매출 $376M**, **유료 광고 지점 월평균 51만 곳**(2026 Q2), **누적 리뷰 3.3억 건**(2025-12-31 기준), **앱 순 기기 월평균 2,800만 대**(2025년), **소유권이 주장된 활성 지역 사업자 지점 840만 곳**(2025-12-31 기준). ⚠️ **매출을 광고/기타나 업종별로 나눈 표는 이 페이지에 없다** — 분기 실적 페이지와 보도자료 목록은 JS 렌더링이라 WebFetch 로 본문이 오지 않았다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "동네 업체 장터라면 소비자용 AI 비서는 무료로 두고 그것이 만든 견적 요청을 업체 쪽 상품으로 판다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "모델을 사내 ML 플랫폼에서 학습해 MLflow 에 올리고 → 클러스터별 설정으로 불러올 모델을 정하고 → 한 노드부터 모델을 바꿔 보고 → 문제가 없으면 나머지 노드로 넓힌다",
+      "kind": "플랫폼(검색 · 광고)",
+      "steps": [
+        {
+          "name": "학습 · 등록",
+          "what": "사내 ML 플랫폼에서 학습하고 MLflow 에 모델 번들을 올린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ML based ranking using Nrtsearch",
+              "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+              "publisher": "Yelp Engineering",
+              "date": "2026-09-16",
+              "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+            }
+          ]
+        },
+        {
+          "name": "설정",
+          "what": "설정 관리자로 클러스터마다 불러올 모델을 지정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ML based ranking using Nrtsearch",
+              "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+              "publisher": "Yelp Engineering",
+              "date": "2026-09-16",
+              "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+            }
+          ]
+        },
+        {
+          "name": "한 노드 먼저",
+          "what": "Jenkins 가 엔드포인트로 한 노드의 모델을 먼저 바꾼다",
+          "gate": "오류 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ML based ranking using Nrtsearch",
+              "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+              "publisher": "Yelp Engineering",
+              "date": "2026-09-16",
+              "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+            }
+          ]
+        },
+        {
+          "name": "전체 반영",
+          "what": "나머지 노드로, 재시작 없이",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ML based ranking using Nrtsearch",
+              "url": "https://engineeringblog.yelp.com/2026/09/ml-ranking-with-nrtsearch.html",
+              "publisher": "Yelp Engineering",
+              "date": "2026-09-16",
+              "summary": "자체 루씬 기반 검색 엔진 Nrtsearch 에 추론 플러그인을 붙여 ML 랭킹을 검색 계층 안에서 돌린 이야기. 후보가 많고 피처가 크면 별도 추론 서비스로 보내는 네트워크·직렬화 비용이 병목이 됐다. 대신 모든 피처를 색인 문서나 요청 파라미터에서 꺼내야 한다는 제약을 받아들였다. 모델 서버는 복제 노드의 같은 JVM 안에 있고, 모델은 재시작 없이 한 노드씩, 스코어러는 카나리 뒤 롤링 재시작으로 배포한다. 검색·광고·홈 피드에 쓴다. 수치는 없다."
+            }
+          ]
+        }
+      ],
+      "people": "각 팀이 자기 모델과 점수 코드를 만들고, 검색 플랫폼 팀이 플러그인을 공통으로 준다."
+    }
+  },
+  "signature": {
+    "name": "광고 예산 배분을 바꾸기 전에 과거로 먼저 돌려 보는 백테스팅 엔진",
+    "what": "매달 수십만 개 캠페인의 예산 배분 로직을 고칠 때, 실제 예산에 넣기 전에 과거 데이터로 하루하루를 다시 돌려 결과를 미리 본다. Yelp 의 매출은 지역 사업자 광고 하나라 예산 배분이 틀리면 곧 매출 · 광고주 성과가 흔들린다 — 그래서 이 회사 기술 가운데 돈에 가장 가깝다.",
+    "domain": "광고비가 매출인 회사의 매출 운영",
+    "proof": [
+      {
+        "text": "**매달 수십만 개 캠페인**의 예산 배분을 바꾸기 전에 과거 데이터로 먼저 돌려 본다 — 아이디어를 **더 빨리 운영에 올리고**, 변경의 사업 영향을 **더 현실적으로 추정**하게 됐다는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How Yelp Built a Back-Testing Engine for Safer, Smarter Ad Budget Allocation",
+            "url": "https://engineeringblog.yelp.com/2026/02/how-yelp-built-a-back-testing-engine-for-safer-smarter-ad-budget-allocation.html",
+            "publisher": "Yelp Engineering",
+            "date": "2026-02-02",
+            "summary": "광고 예산 배분이 **매달 수십만 개 캠페인** 을 다루는데, 바꾸기 전에 과거 데이터로 먼저 돌려 본다. 탐색은 Scikit-Optimize 베이지안 탐색을 주로 쓰고 그리드 탐색(예시로 `5 × 3 × 10 = 150` 조합, `max_evals: 25`)과 리스트 탐색도 둔다. **⚠️ 버린 대안을 명시하지 않는다** — 셋을 나란히 놓을 뿐이다. 대신 **한계를 스스로 적는다**: **백테스팅은 과거 데이터와 모델 가정에 기대므로 사용자·시장·파트너 행동의 큰 변화를 못 담을 수 있다**, **과거 시뮬레이션에 너무 기대면 개발이 과거 데이터에서 잘 나오는 최적화 쪽으로 치우칠 수 있다.**"
+          }
+        ]
+      },
+      {
+        "text": "광고 성과나 매출이 **얼마나** 나아졌는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "하루 단위 캠페인 여정을 과거 데이터로 재생",
+        "detail": "예산 배분 → 노출 · 클릭 → 다음 날 배분을 날짜별로 다시 돌린다",
+        "domain": "광고비가 매출인 회사의 매출 운영"
+      },
+      {
+        "name": "파라미터 탐색 공간 + 베이지안 탐색",
+        "detail": "Scikit-Optimize 로 조합을 찾고 그리드 · 리스트 탐색도 둔다",
+        "domain": "광고비가 매출인 회사의 매출 운영"
+      },
+      {
+        "name": "ML 시뮬레이터로 클릭 · 전환 추정",
+        "detail": "바뀐 배분에서 나올 결과를 모델로 예측해 사업 영향을 잰다",
+        "domain": "광고비가 매출인 회사의 매출 운영"
+      },
+      {
+        "name": "Git 브랜치 단위로 운영 코드를 그대로 시뮬레이션",
+        "detail": "노트북이 아니라 운영 코드로 실험해 곧바로 출시로 잇는다",
+        "domain": "광고비가 매출인 회사의 매출 운영"
+      },
+      {
+        "name": "백테스트 → A/B 테스트 순서",
+        "detail": "과거 재생으로 후보를 거르고, 남은 것만 실제 실험에 올린다"
+      }
+    ],
+    "point": "광고 회사의 매출은 배분 로직에서 결정된다. **고객 돈이 움직이기 전에 과거로 먼저 틀려 보는 것**이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "안 쓰는 데이터를 알아보는 법",
+      "problem": "리뷰 · 가게 데이터가 쌓일수록 S3 저장비가 커지는데, 무엇을 지워도 되는지 아무도 모른다",
+      "solution": "S3 서버 접근 로그를 파티션 단위 사용 지도로 만들어 안 읽히는 데이터를 싼 스토리지 계층으로 내린다",
+      "change": "데이터 레이크 S3 비용 33% 절감(회사 발표)",
+      "revenue": "운영비 ↓ → 광고 매출 대비 이익 ↑",
+      "stream": "지역 사업자 광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "How Partition Access Visualizations Reduced our Data Lake S3 Cost by 33%",
+          "url": "https://engineeringblog.yelp.com/2026/05/partition-access-visualizations.html",
+          "publisher": "Yelp Engineering",
+          "date": "2026-05-21",
+          "summary": "페타바이트급 데이터 레이크의 **S3 비용을 33% 줄였다.** 근거로 쓴 계단은 스토리지 클래스 가격 차이다 — **30일 미접근 객체는 40%**, **90일 미접근은 81%** 싸진다. **버린 것이 분명하다** — 무엇이 안 쓰이는지를 **이해관계자 대화·문서·구전** 으로 알아내는 방식은 **금세 낡는 출처** 라 버렸다. 대신 **S3 서버 접근 로그의 파티션 단위 접근을 IAM 역할에 붙여 그림으로 만든다** — 일 배치는 대각선, 백필은 수직선, 애드혹은 흩뿌려진 점으로 보인다. **수천 개 테이블**을 Iceberg 로 옮겼다. **(사이클 208 에서 다시 확인했다)** 시각화는 **파티션 키 값 × 접근 이벤트 시각**으로 찍고 **IAM 역할**을 함께 붙여 누가 읽었는지를 남긴다. 행동은 둘이다 — **삭제 기반 보존을 넓히고**, **더 싼 스토리지 클래스**로 내린다(Intelligent Tiering 기준 30일 미접근 40% · 90일 미접근 81%). 그리고 **`Default Access Retention`** 을 도입했다 — **창 밖의 데이터는 지우지 않고 S3 에 남기되, 읽으려면 Terraform PR 승인이라는 명시적 절차를 거치게** 했고 비용은 S3 Inventory 대시보드로 추정한다. **한계도 적는다** — 찬 스토리지 클래스는 **최소 보관 기간과 접근당 요금이 있어 예상보다 자주 접근하면 절감이 상쇄될 수 있다**, 풀 테이블 스캔은 **PB 를 읽어 상당한 S3 비용을 더한다**. 사용 데이터는 **Apache Iceberg 이관의 우선순위**를 정하는 데도 쓰였다 — **활성 테이블과 파티션에** 집중해 **가장 가치 있는 유스케이스에 먼저 읽기 성능 이득** 을 준다."
+        }
+      ]
+    },
+    {
+      "domain": "제자리에서 갈아 끼운다",
+      "problem": "천 대 넘는 Cassandra 와 옛 프레임워크를 바꿀 때 서비스가 멈출 위험",
+      "solution": "별도 데이터센터 없이 제자리 롤링 업그레이드",
+      "change": "중단 없이 이관 · 재시작이 빨라짐",
+      "revenue": "광고 노출 중단 없음 → 매출 지킴",
+      "stream": "지역 사업자 광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "광고비가 매출인 회사의 매출 운영",
+      "problem": "예산 배분 · 청구가 틀리면 고객 돈이 이미 움직인 뒤에야 안다",
+      "solution": "백테스팅 엔진 + 청구 · 매출 데이터 재설계",
+      "change": "배분 변경을 더 빨리 · 안전하게 출시(회사 설명, 수치 없음)",
+      "revenue": "광고 성과 ↑ → 광고주 유지 · 광고 매출 ↑",
+      "stream": "지역 사업자 광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "검색 엔진 안에서 순위를 매긴다",
+      "problem": "검색 순위를 별도 추론 서비스로 매기면 왕복 비용이 크다",
+      "solution": "Nrtsearch 안에서 ML 모델로 바로 점수",
+      "change": "검색 결과 품질 · 속도 개선",
+      "revenue": "검색 자리 = 광고 지면 → 광고 매출",
+      "stream": "지역 사업자 광고",
+      "confidence": "inferred"
     }
   ]
 }

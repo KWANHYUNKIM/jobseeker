@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "검색",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "stanby.co.jp",
   "one_liner": "구인 검색 엔진 스탠바이 — 검색 결과의 광고 틀을 Vespa Parent/Child 로 바꿔 캠페인 갱신을 30 분에서 수 초로, 청구가 걸린 광고 로그 집계를 사양을 바꾸지 않고 옮기고, 데이터 기반을 과제부터 다시 짠다",
   "business_model": "スタンバイ 는 **구인 검색 엔진 '스탠바이'** 를 운영한다 — 2015 년 **ビズリーチ 의 신규 사업**으로 시작해 10 년 가까이 된 서비스다(기술 블로그). 검색 결과에는 두 틀이 있다 — 검색 조건 일치도로 구인을 싣는 **무료 게재 틀**과, 일치도 + **캠페인 입찰 금액**으로 싣는 **광고 틀**. 구인 정보를 제공하는 고객(광고주)은 **광고 관리 화면**에서 캠페인(타깃 검색 조건 · 입찰 금액 · 예산 · 게재 기간)을 설정하고, 광고 로그(구직자 행동)의 집계 리포트와 **청구 데이터**를 받는다 — 즉 **검색 연동형 구인 광고**가 돈을 버는 구조로 읽힌다. 검색 엔진은 **Vespa**, 인프라는 AWS(EKS · ECS · Aurora MySQL)이고 엔저로 인프라 비용을 '삭감' 이 아니라 '최적화' 로 다뤘다.\n\n기술 블로그는 셋을 보여 준다. 광고용 Vespa 에서 캠페인을 구인표에 박아 넣어 **캠페인 하나를 바꿀 때마다 연결된 구인 전부를 다시 넣던** 구조를 **Parent/Child** 로 바꾼 것, **청구에 쓰이는 광고 로그 집계**가 세 경로로 흩어져 있던 것을 사양을 바꾸지 않고 신구 병행 · 2 단계로 옮긴 것, 그리고 Athena/Glue 데이터 기반을 **성숙도 평가와 이용자 설문**으로 과제부터 정리해 **Databricks** 로 옮긴 것.",
@@ -74,7 +74,59 @@
       ],
       "features": [
         "vespa-parent-child-ad-campaign"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stanby/vespa-before-embedded.webp",
+          "caption": "**전: 캠페인이 구인표마다 박혀 있다** — 캠페인 하나를 바꾸면 딸린 구인표 전부를 갱신한다",
+          "source": {
+            "title": "VespaのParent/Childを用いた広告配信の改善",
+            "url": "https://techblog.stanby.co.jp/entry/vespa_parent_child",
+            "publisher": "スタンバイ",
+            "date": "2025-03-10",
+            "summary": "검색 결과에 무료 게재 틀(검색 조건 일치도)과 광고 틀(일치도 + 캠페인 입찰 금액). 광고주는 캠페인(타깃 검색 조건 · 입찰 · 예산 · 기간)을 설정. 광고용 Vespa 는 캠페인을 구인표에 박아 넣어 캠페인 갱신마다 연결된 구인표 전부를 Feed — 캠페인 100 개 × 구인 1 만 = 100 만 건, 약 30 분. Parent/Child 로 캠페인을 부모 문서로 → 수 초. 부하 시험에서 지연 악화 거의 없음(부모:자식 약 1:10,000), 복수 스키마로 검색 건수 변동 · 리소스 지정 오류 → restrict 파라미터."
+          }
+        },
+        {
+          "src": "/reveng/img/stanby/vespa-parent-child.webp",
+          "caption": "**후: 캠페인은 부모 문서 하나** — 구인표는 참조만 해 캠페인 갱신이 한 건으로 끝난다",
+          "source": {
+            "title": "VespaのParent/Childを用いた広告配信の改善",
+            "url": "https://techblog.stanby.co.jp/entry/vespa_parent_child",
+            "publisher": "スタンバイ",
+            "date": "2025-03-10",
+            "summary": "검색 결과에 무료 게재 틀(검색 조건 일치도)과 광고 틀(일치도 + 캠페인 입찰 금액). 광고주는 캠페인(타깃 검색 조건 · 입찰 · 예산 · 기간)을 설정. 광고용 Vespa 는 캠페인을 구인표에 박아 넣어 캠페인 갱신마다 연결된 구인표 전부를 Feed — 캠페인 100 개 × 구인 1 만 = 100 만 건, 약 30 분. Parent/Child 로 캠페인을 부모 문서로 → 수 초. 부하 시험에서 지연 악화 거의 없음(부모:자식 약 1:10,000), 복수 스키마로 검색 건수 변동 · 리소스 지정 오류 → restrict 파라미터."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "구인 문서와 캠페인 문서를 따로 둔 Vespa(또는 OpenSearch join) 스키마",
+          "구인은 캠페인 ID 를 참조, 랭킹은 일치도 + 입찰 금액",
+          "예산이 소진되면 캠페인 문서만 꺼 광고 틀에서 빠진다",
+          "부하 시험으로 참조 없는 구성과 검색 지연 비교"
+        ],
+        "needs": [
+          "Vespa",
+          "Java 또는 Python",
+          "Docker",
+          "부하 시험 도구(k6 · Gatling)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "사람인이 유료 상위노출 채용 광고 상품을 팔지만 게재형 상품이고, 검색 결과에 입찰가로 끼우는 구인 검색 연동 광고 구조는 찾지 못했다.",
+          "examples": [
+            "사람인"
+          ]
+        },
+        "decide": [
+          "광고 틀 랭킹식(일치도와 입찰의 가중)",
+          "예산 소진 반영 주기",
+          "무료 틀과 광고 틀의 중복 노출 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "광고 로그 · 청구 집계 — 흩어진 세 경로를 하나로",
@@ -98,7 +150,60 @@
       ],
       "features": [
         "adlog-billing-rearchitecture"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stanby/adlog-before.webp",
+          "caption": "**전: 흩어진 집계** — 데이터 기반 · 배치 A · 배치 B 가 각각 로그 · 청구 데이터를 만든다",
+          "source": {
+            "title": "広告ログ基盤リアーキテクチャと良かった方針のご紹介",
+            "url": "https://techblog.stanby.co.jp/entry/howto_carryout_adlog_rearchitecture",
+            "publisher": "スタンバイ",
+            "date": "2025-11-14",
+            "summary": "광고 관리 화면의 리포트 · 청구 데이터를 만드는 광고 로그 기반 — 집계 경로 3 개(데이터 기반 · 배치 A · 배치 B)가 서로 다른 기술, 이중 관리, 배치 B 에 청구 처리. 신구 병행 가동 · 2 단계(1: 배치 B 폐지, 로그 → 배치 X · 청구 → 배치 Y, 2: 배치 A 폐지). 좋았던 방침: 원칙적으로 사양을 바꾸지 않는다 · 범위를 좁혀 단계 출시 · 전체 최적(데이터 기반 리아키와 맞춰 '새 데이터 기반 초기엔 광고 로그 우선')."
+          }
+        },
+        {
+          "src": "/reveng/img/stanby/adlog-after.webp",
+          "caption": "**후(단계 1)** — 배치 B 를 없애고 로그 집계는 배치 X, 청구는 배치 Y 로 모았다",
+          "source": {
+            "title": "広告ログ基盤リアーキテクチャと良かった方針のご紹介",
+            "url": "https://techblog.stanby.co.jp/entry/howto_carryout_adlog_rearchitecture",
+            "publisher": "スタンバイ",
+            "date": "2025-11-14",
+            "summary": "광고 관리 화면의 리포트 · 청구 데이터를 만드는 광고 로그 기반 — 집계 경로 3 개(데이터 기반 · 배치 A · 배치 B)가 서로 다른 기술, 이중 관리, 배치 B 에 청구 처리. 신구 병행 가동 · 2 단계(1: 배치 B 폐지, 로그 → 배치 X · 청구 → 배치 Y, 2: 배치 A 폐지). 좋았던 방침: 원칙적으로 사양을 바꾸지 않는다 · 범위를 좁혀 단계 출시 · 전체 최적(데이터 기반 리아키와 맞춰 '새 데이터 기반 초기엔 광고 로그 우선')."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "노출 · 클릭 로그를 한 곳(S3 + 테이블)에 적재",
+          "하루 단위로 캠페인별 클릭 수 · 청구 금액을 집계하는 배치 하나",
+          "옛 집계와 새 집계를 나란히 돌려 차이를 리포트",
+          "차이가 0 인 날이 이어지면 옛 경로를 끈다"
+        ],
+        "needs": [
+          "SQL",
+          "dbt",
+          "Airflow 또는 cron",
+          "DWH"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "당근(광고 MCP)·LINE(AI 에이전트 광고 분석 리포트 자동화)이 광고 데이터 시스템을 공개했지만, 흩어진 청구 집계 경로를 하나로 합친 사례는 못 찾았다.",
+          "examples": [
+            "당근",
+            "LINE"
+          ]
+        },
+        "decide": [
+          "부정 클릭을 언제 빼는지",
+          "청구 확정 시점과 재집계 허용 범위",
+          "차이 허용 기준"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "데이터 기반을 과제부터 다시 — Athena/Glue 에서 Databricks 로",
@@ -122,7 +227,70 @@
       ],
       "features": [
         "data-platform-databricks-dbt"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/stanby/data-old-platform.webp",
+          "caption": "**전: 옛 데이터 기반** — S3 · Glue · Athena 를 Airflow 로 돌리던 구성",
+          "source": {
+            "title": "データ基盤を Athena / Glue から Databricks へ移行しました",
+            "url": "https://techblog.stanby.co.jp/entry/databricks_migration",
+            "publisher": "スタンバイ",
+            "date": "2026-07-14",
+            "summary": "옛 데이터 기반: S3 · Glue Data Catalog · Glue Job(PySpark) · Athena · MWAA · Redash · Looker Studio. '모던 데이터 스택으로 멋지게' 가 아니라 과제부터 — DMBOK2 데이터 관리 성숙도 평가(77 문항 5 단계) + 이용자 설문 → 5 대 중점 과제(비효율적 데이터 통합 — GA4 · Salesforce 사일로, ER 도 결여, 리니지 · 메타데이터, KPI 계산식 통일, 데이터 품질)."
+          }
+        },
+        {
+          "src": "/reveng/img/stanby/data-dmma-radar.webp",
+          "caption": "**성숙도 평가** — DMBOK2 지식 영역별 77 문항 5 단계 평가의 레이더 차트",
+          "source": {
+            "title": "データ基盤を Athena / Glue から Databricks へ移行しました",
+            "url": "https://techblog.stanby.co.jp/entry/databricks_migration",
+            "publisher": "スタンバイ",
+            "date": "2026-07-14",
+            "summary": "옛 데이터 기반: S3 · Glue Data Catalog · Glue Job(PySpark) · Athena · MWAA · Redash · Looker Studio. '모던 데이터 스택으로 멋지게' 가 아니라 과제부터 — DMBOK2 데이터 관리 성숙도 평가(77 문항 5 단계) + 이용자 설문 → 5 대 중점 과제(비효율적 데이터 통합 — GA4 · Salesforce 사일로, ER 도 결여, 리니지 · 메타데이터, KPI 계산식 통일, 데이터 품질)."
+          }
+        },
+        {
+          "src": "/reveng/img/stanby/data-databricks-after.webp",
+          "caption": "**후: Databricks** — dbt 로 ELT, Unity Catalog 의 bronze · silver · gold",
+          "source": {
+            "title": "データ基盤を Athena / Glue から Databricks へ移行しました",
+            "url": "https://techblog.stanby.co.jp/entry/databricks_migration",
+            "publisher": "スタンバイ",
+            "date": "2026-07-14",
+            "summary": "옛 데이터 기반: S3 · Glue Data Catalog · Glue Job(PySpark) · Athena · MWAA · Redash · Looker Studio. '모던 데이터 스택으로 멋지게' 가 아니라 과제부터 — DMBOK2 데이터 관리 성숙도 평가(77 문항 5 단계) + 이용자 설문 → 5 대 중점 과제(비효율적 데이터 통합 — GA4 · Salesforce 사일로, ER 도 결여, 리니지 · 메타데이터, KPI 계산식 통일, 데이터 품질)."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "팀 설문 + 성숙도 체크리스트로 과제 3~5 개 정하기",
+          "dbt 로 변환을 모으고 KPI 정의를 시맨틱 층 한 곳에",
+          "GA4 · CRM 데이터를 수집 도구로 넣기",
+          "후보 두 제품을 같은 쿼리로 PoC"
+        ],
+        "needs": [
+          "dbt",
+          "Databricks 또는 BigQuery",
+          "Fivetran · Airbyte",
+          "SQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "데브시스터즈가 Databricks Metric View 도입기를 공개했고, 데이터브릭스는 국내 사업이 연 100% 이상 성장한다고 밝혔다.",
+          "examples": [
+            "데브시스터즈"
+          ]
+        },
+        "decide": [
+          "KPI 계산식의 주인",
+          "이용자 이행 순서와 옛 쿼리 변환 방법",
+          "비용 상한"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1087,6 +1255,292 @@
       "publisher": "スタンバイ",
       "summary": "검색 품질(SQ) 직군이 검색 결과의 '위화감' 을 말로 만드는 활동.",
       "date": "2026-05-27"
+    },
+    {
+      "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+      "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+      "publisher": "Stanby Tech Blog",
+      "date": "2026-07-21",
+      "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+    }
+  ],
+  "signature": {
+    "name": "캠페인을 부모 문서로 — Vespa Parent/Child 로 광고 틀 갱신을 수 초로",
+    "what": "검색 결과의 광고 틀은 일치도 + 캠페인 입찰 금액으로 싣는다. 캠페인(입찰 · 예산 · 기간)을 구인표에 박아 두던 것을 Vespa 부모 문서로 떼어, 예산 소진 · 설정 변경이 곧바로 검색에 반영되게 했다. 검색 연동형 구인 광고가 유일한 수익원이라 돈에 가장 가까이 닿아 있다(재구성).",
+    "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다",
+    "proof": [
+      {
+        "text": "캠페인 100 개 갱신이 구인 100 만 건 재색인(약 30 분)에서 **수 초**로 줄었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "VespaのParent/Childを用いた広告配信の改善",
+            "url": "https://techblog.stanby.co.jp/entry/vespa_parent_child",
+            "publisher": "スタンバイ",
+            "date": "2025-03-10",
+            "summary": "검색 결과에 무료 게재 틀(검색 조건 일치도)과 광고 틀(일치도 + 캠페인 입찰 금액). 광고주는 캠페인(타깃 검색 조건 · 입찰 · 예산 · 기간)을 설정. 광고용 Vespa 는 캠페인을 구인표에 박아 넣어 캠페인 갱신마다 연결된 구인표 전부를 Feed — 캠페인 100 개 × 구인 1 만 = 100 만 건, 약 30 분. Parent/Child 로 캠페인을 부모 문서로 → 수 초. 부하 시험에서 지연 악화 거의 없음(부모:자식 약 1:10,000), 복수 스키마로 검색 건수 변동 · 리소스 지정 오류 → restrict 파라미터."
+          }
+        ]
+      },
+      {
+        "text": "광고 매출 · 클릭에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "캠페인을 부모 문서 스키마로, 구인은 reference",
+        "detail": "중복을 없애 캠페인만 갱신한다 (Vespa Parent/Child)",
+        "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다"
+      },
+      {
+        "name": "필요한 부모 필드만 import",
+        "detail": "검색 · 랭킹에서 입찰 금액을 참조",
+        "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다"
+      },
+      {
+        "name": "간접 참조의 지연을 부하 시험으로",
+        "detail": "검색 속도가 떨어지지 않는지 먼저 본다",
+        "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다"
+      },
+      {
+        "name": "복수 스키마 부작용은 restrict 로",
+        "detail": "검색 대상을 한정해 건수 변동을 막는다",
+        "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다"
+      },
+      {
+        "name": "청구가 걸린 광고 로그 집계는 신구 병행",
+        "detail": "사양을 바꾸지 않고 두 단계로 옮긴다",
+        "domain": "광고 로그 · 청구 집계 — 흩어진 세 경로를 하나로"
+      }
+    ],
+    "point": "입찰 · 예산이 바뀌는 속도와 구인표가 바뀌는 속도가 다르다는 것을 **스키마로 갈라 놓은 점**이 핵심이다."
+  },
+  "ai_build": {
+    "summary": "개발은 Claude Code 에 자체 하네스를 씌워 쓰고 데이터 분석에는 Databricks 의 Genie 를 들였다 — 구인 검색 제품에 쓰는 모델은 공개되지 않았다.",
+    "agent": {
+      "type": "SEO 개발용 코딩 에이전트 하네스(Claude Code)",
+      "loop": "작업 요청 → rules(늘 읽힘) · skills(필요할 때) · reference(배경지식)로 맥락을 받음 → 작업 → 위험 조작은 hooks 가 기계적으로 막음 → 실패는 lessons-learned.md 에 적고 규칙으로 옮김",
+      "harness": "자체(Claude Code 위의 rules · skills · hooks · reference 네 갈래)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+          "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+          "publisher": "Stanby Tech Blog",
+          "date": "2026-07-21",
+          "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "SEO 개발 작업",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+            "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+            "publisher": "Stanby Tech Blog",
+            "date": "2026-07-21",
+            "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+          }
+        ]
+      },
+      {
+        "name": "Genie",
+        "role": "비엔지니어의 자율 데이터 분석",
+        "origin": "외부(Databricks 의 AI 기능)",
+        "kind": "external",
+        "provider": "Databricks",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "データ基盤を Athena / Glue から Databricks へ移行しました",
+            "url": "https://techblog.stanby.co.jp/entry/databricks_migration",
+            "publisher": "スタンバイ",
+            "summary": "옛 데이터 기반: S3 · Glue Data Catalog · Glue Job(PySpark) · Athena · MWAA · Redash · Looker Studio. '모던 데이터 스택으로 멋지게' 가 아니라 과제부터 — DMBOK2 데이터 관리 성숙도 평가(77 문항 5 단계) + 이용자 설문 → 5 대 중점 과제(비효율적 데이터 통합 — GA4 · Salesforce 사일로, ER 도 결여, 리니지 · 메타데이터, KPI 계산식 통일, 데이터 품질).",
+            "date": "2026-07-14"
+          }
+        ]
+      },
+      {
+        "name": "검색 · 광고 랭킹 모델(이름 비공개)",
+        "role": "구인 검색 품질과 광고 게재",
+        "origin": "공개되지 않음 — 데이터 품질 결함이 머신러닝 모델에 영향을 준 일이 있었다고만 적는다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "データ基盤を Athena / Glue から Databricks へ移行しました",
+            "url": "https://techblog.stanby.co.jp/entry/databricks_migration",
+            "publisher": "スタンバイ",
+            "summary": "옛 데이터 기반: S3 · Glue Data Catalog · Glue Job(PySpark) · Athena · MWAA · Redash · Looker Studio. '모던 데이터 스택으로 멋지게' 가 아니라 과제부터 — DMBOK2 데이터 관리 성숙도 평가(77 문항 5 단계) + 이용자 설문 → 5 대 중점 과제(비효율적 데이터 통합 — GA4 · Salesforce 사일로, ER 도 결여, 리니지 · 메타데이터, KPI 계산식 통일, 데이터 품질).",
+            "date": "2026-07-14"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트는 모델 + 하네스로 보고, 지키게 할 강도에 따라 맥락을 넣는 자리를 나눈다",
+      "절대 깨면 안 되는 조작(비싼 배치 실행 · S3 삭제)은 부탁이 아니라 hook 으로 물리적으로 막는다",
+      "사고가 날 때마다 기록하고 재발 방지 규칙으로 옮겨 하네스를 키운다"
+    ],
+    "process": {
+      "summary": "실패 · 발견 → lessons-learned 기록 → 재발 방지 규칙 반영 → 강도에 맞는 자리(rules · skills · hooks · reference)에 배치",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "실패 · 발견",
+          "what": "에이전트가 같은 함정을 다시 밟거나 사고가 난다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ]
+        },
+        {
+          "name": "기록",
+          "what": "lessons-learned.md 에 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ]
+        },
+        {
+          "name": "규칙화",
+          "what": ".claude/rules/ 에 재발 방지 규칙을 반영한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ]
+        },
+        {
+          "name": "기계적 차단",
+          "what": "부탁으로 못 막는 것은 PreToolUse hook 으로 막는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ],
+          "gate": "hook 통과"
+        }
+      ],
+      "people": "사람이 팀의 암묵지를 하네스로 꺼내 두고, 모델은 추론만 맡는다"
+    },
+    "money": {
+      "unit": "AI 기능을 따로 받지 않는다 — 검색 연동형 구인 광고",
+      "price": [
+        {
+          "text": "광고주가 캠페인에 입찰 금액 · 예산을 걸어 검색 결과 광고 틀에 실린다. 과금 단위는 읽은 글에 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "VespaのParent/Childを用いた広告配信の改善",
+              "url": "https://techblog.stanby.co.jp/entry/vespa_parent_child",
+              "publisher": "スタンバイ",
+              "summary": "검색 결과에 무료 게재 틀(검색 조건 일치도)과 광고 틀(일치도 + 캠페인 입찰 금액). 광고주는 캠페인(타깃 검색 조건 · 입찰 · 예산 · 기간)을 설정. 광고용 Vespa 는 캠페인을 구인표에 박아 넣어 캠페인 갱신마다 연결된 구인표 전부를 Feed — 캠페인 100 개 × 구인 1 만 = 100 만 건, 약 30 분. Parent/Child 로 캠페인을 부모 문서로 → 수 초. 부하 시험에서 지연 악화 거의 없음(부모:자식 약 1:10,000), 복수 스키마로 검색 건수 변동 · 리소스 지정 오류 → restrict 파라미터.",
+              "date": "2025-03-10"
+            },
+            {
+              "title": "広告ログ基盤リアーキテクチャと良かった方針のご紹介",
+              "url": "https://techblog.stanby.co.jp/entry/howto_carryout_adlog_rearchitecture",
+              "publisher": "スタンバイ",
+              "summary": "광고 관리 화면의 리포트 · 청구 데이터를 만드는 광고 로그 기반 — 집계 경로 3 개(데이터 기반 · 배치 A · 배치 B)가 서로 다른 기술, 이중 관리, 배치 B 에 청구 처리. 신구 병행 가동 · 2 단계(1: 배치 B 폐지, 로그 → 배치 X · 청구 → 배치 Y, 2: 배치 A 폐지). 좋았던 방침: 원칙적으로 사양을 바꾸지 않는다 · 범위를 좁혀 단계 출시 · 전체 최적(데이터 기반 리아키와 맞춰 '새 데이터 기반 초기엔 광고 로그 우선').",
+              "date": "2025-11-14"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude Code · Databricks 사용료",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ]
+        },
+        {
+          "text": "데이터 생성 배치는 잘못 돌리면 수백 달러 규모로 튄다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "失敗から育てる AI ハーネス設計 — Claude Code をドメインに特化させる方法論",
+              "url": "https://techblog.stanby.co.jp/entry/domain_specific_ai_harness",
+              "publisher": "Stanby Tech Blog",
+              "date": "2026-07-21",
+              "summary": "SEO 개발 팀이 Claude Code 를 위해 키운 하네스. 에이전트 = 모델 + 하네스로 보고, 강제 강도에 따라 rules(늘 읽힘)·skills(필요할 때)·hooks(기계적 차단)·reference(배경지식)로 나눠 둔다. 비싼 데이터 생성 배치 실행 같은 것은 PreToolUse hook 으로 막는다. 실패를 lessons-learned.md 에 적고 재발 방지 규칙으로 옮기며 키운다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 개발 · 분석 생산성 쪽이라 비용 절감으로 남는다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "개발용 AI 는 비싼 조작을 hook 으로 막아 사고 비용의 상한을 둔다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "검색 연동 광고 — 캠페인을 바꿀 때 구인 100 만 건을 다시 넣지 않는다",
+      "problem": "캠페인 하나를 바꿀 때마다 딸린 구인 전부를 다시 넣어 100 개 갱신에 약 30 분",
+      "solution": "Vespa Parent/Child — 캠페인을 부모 문서로 떼어 낸다",
+      "change": "캠페인 갱신 Feed 가 수 초로",
+      "revenue": "예산 · 입찰이 곧바로 반영돼 광고 집행이 정확해진다",
+      "stream": "검색 연동형 구인 광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "광고 로그 · 청구 집계 — 흩어진 세 경로를 하나로",
+      "problem": "청구 데이터를 만드는 광고 로그 집계가 세 경로에 흩어져 있다",
+      "solution": "신구 병행 · 2 단계 이행, 사양 불변",
+      "change": "집계 경로 통일 · 로그 일원 관리",
+      "revenue": "청구가 틀리지 않게 — 광고 매출 지킴",
+      "stream": "검색 연동형 구인 광고",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "데이터 기반을 과제부터 다시 — Athena/Glue 에서 Databricks 로",
+      "problem": "GA4 · Salesforce 가 안 들어오고 KPI 계산식이 분석자마다 다르다",
+      "solution": "성숙도 평가 + 설문으로 과제를 뽑고 dbt + Databricks 로 이행",
+      "change": "데이터 통합 · KPI 통일",
+      "revenue": "광고 영업 · 운영 판단의 근거",
+      "stream": "검색 연동형 구인 광고",
+      "confidence": "inferred"
     }
   ]
 }

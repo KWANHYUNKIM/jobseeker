@@ -1,0 +1,2449 @@
+{
+  "slug": "openevidence",
+  "name": "오픈에비던스",
+  "name_en": "OpenEvidence",
+  "country": "US",
+  "category": "검색",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "openevidence.com",
+  "one_liner": "의사에게는 전부 무료이고 돈은 광고로 번다 — 계약한 저널 전문을 검색해 인용으로 답하고, 그 근거의 강도까지 등급으로 보여 준다",
+  "business_model": "검증된 미국 의료인에게 임상 질의응답 · 진료 기록 · 청구 코드 · EHR 연동까지 모두 무료로 주고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 회사는 답변 시스템과 광고 시스템이 완전히 분리돼 있어 광고주가 답에 영향을 줄 수 없다고 밝힌다. 앞서 본 Intercom 이 해결 건마다 돈을 받고 Abridge 가 병원과 계약하는 것과 달리, OpenEvidence 는 사용자에게 한 푼도 받지 않는다. 그래서 의사 수와 사용 빈도가 곧 광고 지면이 되고, 몇 분짜리 Snow 조사나 병원 EHR 연동처럼 원가가 큰 기능까지 무료로 푸는 것이 사용자를 늘리는 수단이 된다.\n\n**요금** — 검증된 미국 의료인에게 Osler · Sackett · Snow 모델을 무제한 무료로 준다. Visits 와 Coding Intelligence 도 무료이고, 2026 년 12 월 공개한 Enterprise(EHR 연동 · 기관 배포)도 라이선스 · 연동 비용이 없다. 광고 단가와 광고 매출은 공개하지 않았다. 2025 년 7 월 시리즈 B 로 2 억 1 천만 달러(기업가치 35 억 달러)를 받았고 누적 조달액은 3 억 달러를 넘는다.",
+  "products": [
+    "OpenEvidence(Osler · Sackett · Snow)",
+    "Darwin(연구 미리보기)",
+    "EvidenceGrade",
+    "Visits · Coding Intelligence",
+    "Doctor Dialer",
+    "OpenEvidence Enterprise",
+    "Access Intelligence",
+    "Learn"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "광고",
+      "how": "검증된 광고주의 배너 · 네이티브 · 스폰서 콘텐츠를 의료인 화면에 싣는다. 답변 시스템과 광고 시스템은 분리. 의료인 이용료 · 병원 라이선스는 없다.",
+      "amount": "단가 비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "OpenEvidence & Advertisements / Advertising Policy",
+          "url": "https://www.openevidence.com/policies/advertising",
+          "publisher": "OpenEvidence",
+          "date": "2024-08-12",
+          "summary": "의료인에게 무료로 제공하고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 답변 시스템과 광고 표시 시스템은 완전히 분리돼 있고 광고주는 답에 영향을 줄 수 없다."
+        },
+        {
+          "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+          "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+          "publisher": "OpenEvidence",
+          "date": "2026-12-03",
+          "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "질문 하나가 인용 답이 되고, 진료 기록이 되기까지",
+    "question": "OpenEvidence 의 두 도메인은 어디서 맞물리나?",
+    "code": "flowchart LR\n  subgraph A[\"근거 검색\"]\n    Q[\"<b>임상 질문</b>\"] --> M[\"<b>모델 가족</b><br/>• Osler · Sackett · Snow\"]:::list\n    M --> R[\"<b>계약 문헌 검색</b>\"]\n    R --> ANS[\"<b>인용 답</b>\"]:::accent\n    R --> EG[\"<b>EvidenceGrade</b>\"]\n  end\n  subgraph B[\"진료실\"]\n    V[\"<b>Visits 노트</b>\"] --> CODE[\"<b>청구 코드</b>\"]\n    EHR[\"<b>EHR 환자 맥락</b>\"]\n  end\n  V -->|\"노트 → 질문\"| Q\n  EHR -->|\"문맥\"| M\n  ANS -->|\"근거 붙이기\"| V\n  AD[\"<b>광고</b>\"]:::quiet -.->|\"분리된 지면\"| Q"
+  },
+  "signature": {
+    "name": "계약 저널 전문 위의 인용 답 — 의사가 매일 돌아오는 이유가 곧 광고 지면이다",
+    "what": "NEJM · JAMA · NCCN · Cochrane 같은 출처와 정식 계약을 맺어 전문 · 그림 · 표를 검색 대상으로 삼고, 모든 답에 인용을 단다. 같은 정확도 기준 아래 응답 시간만 다른 모델 가족과, 인용 근거의 강도를 등급으로 보여 주는 EvidenceGrade 가 그 위에 얹힌다. 의사에게 돈을 받지 않으므로 신뢰가 사용 빈도를 만들고, 사용 빈도가 광고 수입이 되는 구조다.",
+    "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급",
+    "proof": [
+      {
+        "text": "하루 임상 상담 100 만 건(2026-03-10), 누적 2 억 건 이상",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OpenEvidence Achieves 1 Million Clinical Consultations in a Single Day (PR Newswire)",
+            "url": "https://www.prnewswire.com/news-releases/openevidence-achieves-historic-milestone-1-million-clinical-consultations-between-verified-doctors-and-an-artificial-intelligence-system-in-a-single-day-302712459.html",
+            "publisher": "OpenEvidence",
+            "date": "2026-03-10",
+            "summary": "2026 년 3 월 10 일 하루 동안 NPI 로 검증된 의사와의 임상 상담 100 만 건. Google · Nvidia · Sequoia 등이 투자."
+          },
+          {
+            "title": "About OpenEvidence",
+            "url": "https://www.openevidence.com/about",
+            "publisher": "OpenEvidence",
+            "date": "",
+            "summary": "미국 검증 의료인 사이에서 가장 많이 쓰이는 의료 AI, 지금까지 2 억 건 넘는 임상 상담. NEJM · JAMA · NCCN · Nature · Cochrane 공식 파트너."
+          }
+        ]
+      },
+      {
+        "text": "NOHARM 연구의 자유 선택 집단에서 의사 응답의 22.3% 가 OpenEvidence(외부 챗봇 합계 19.8%)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Physicians Choose OpenEvidence Over Every Other AI Chatbot Combined in Independent Stanford-Harvard Study (PR Newswire)",
+            "url": "https://www.prnewswire.com/news-releases/physicians-choose-openevidence-over-every-other-ai-chatbot-combined-in-independent-stanford-harvard-study-of-clinical-ai-302829633.html",
+            "publisher": "OpenEvidence",
+            "date": "",
+            "summary": "NOHARM 연구의 자유 선택 집단에서 의사 101 명이 응답의 22.3% 에 OpenEvidence 를 썼다(외부 챗봇 합계 19.8%). 의사에게 사용 대가를 준 적이 없다."
+          }
+        ]
+      },
+      {
+        "text": "광고 매출 · 단가는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "저널 · 학회 콘텐츠 계약",
+        "detail": "NEJM · JAMA · NCCN · ACP · ASCO 등",
+        "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급"
+      },
+      {
+        "name": "시간별 모델 가족",
+        "detail": "5 초 · 30 초 · 5 분",
+        "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급"
+      },
+      {
+        "name": "GRADE 를 옮긴 실시간 근거 등급",
+        "detail": "A~D ± · U",
+        "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급"
+      },
+      {
+        "name": "노트 · EHR 맥락을 질문으로",
+        "detail": "Visits · Cedars-Sinai 연동",
+        "domain": "진료실 안으로 — 진료 기록 · 청구 코드 · 환자 맥락"
+      }
+    ],
+    "point": "= 답을 믿게 만드는 데 돈을 쓰고, 그 믿음이 모은 사람에게 광고를 판다."
+  },
+  "money_chain": [
+    {
+      "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급",
+      "problem": "일반 AI 는 출처의 질을 뭉개고, 의사는 그 답을 다시 검증해야 한다",
+      "solution": "계약 전문 검색 · 인용 답 · 근거 등급 · 시간별 모델",
+      "change": "미국 의사 다수가 매일 쓰는 도구, 하루 상담 100 만 건",
+      "revenue": "사용 빈도 ↑ → 광고 지면 ↑",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "OpenEvidence Achieves 1 Million Clinical Consultations in a Single Day (PR Newswire)",
+          "url": "https://www.prnewswire.com/news-releases/openevidence-achieves-historic-milestone-1-million-clinical-consultations-between-verified-doctors-and-an-artificial-intelligence-system-in-a-single-day-302712459.html",
+          "publisher": "OpenEvidence",
+          "date": "2026-03-10",
+          "summary": "2026 년 3 월 10 일 하루 동안 NPI 로 검증된 의사와의 임상 상담 100 만 건. Google · Nvidia · Sequoia 등이 투자."
+        },
+        {
+          "title": "OpenEvidence & Advertisements / Advertising Policy",
+          "url": "https://www.openevidence.com/policies/advertising",
+          "publisher": "OpenEvidence",
+          "date": "2024-08-12",
+          "summary": "의료인에게 무료로 제공하고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 답변 시스템과 광고 표시 시스템은 완전히 분리돼 있고 광고주는 답에 영향을 줄 수 없다."
+        }
+      ]
+    },
+    {
+      "domain": "진료실 안으로 — 진료 기록 · 청구 코드 · 환자 맥락",
+      "problem": "진료 1 시간마다 문서 작업 2 시간, 병원 도입 장벽",
+      "solution": "무료 Visits · 청구 코드 제안 · 무료 EHR 연동",
+      "change": "의사가 질문 밖의 업무까지 같은 앱에서 처리",
+      "revenue": "체류 시간 ↑ → 광고 지면 ↑ (병원 요금은 받지 않음)",
+      "stream": "광고",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+          "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+        },
+        {
+          "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+          "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+          "publisher": "OpenEvidence",
+          "date": "2026-12-03",
+          "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+        },
+        {
+          "title": "OpenEvidence & Advertisements / Advertising Policy",
+          "url": "https://www.openevidence.com/policies/advertising",
+          "publisher": "OpenEvidence",
+          "date": "2024-08-12",
+          "summary": "의료인에게 무료로 제공하고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 답변 시스템과 광고 표시 시스템은 완전히 분리돼 있고 광고주는 답에 영향을 줄 수 없다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급",
+      "why": "모델 가족과 EvidenceGrade 는 같은 검색 묶음을 입력으로 쓴다. 검색이 고른 논문이 답의 인용이 되고 동시에 등급의 채점 대상이 되므로 한 경계로 둔다. 콘텐츠 계약은 따로 떼어 볼 수도 있지만 공개 자료에서 기술 쪽 설명이 없어 이 도메인의 재료로만 다룬다.",
+      "tech": [
+        {
+          "tech": "시간별 모델 가족(Osler · Sackett · Snow)",
+          "solves": "점심 전 몇 초와 몇 분짜리 조사를 한 선택기로",
+          "limits": "바탕 모델 · 학습 방식은 공개하지 않았다. 깊은 모델의 비용은 무료 정책 아래 회사가 진다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing the OpenEvidence Model Family (blog)",
+              "url": "https://www.openevidence.com/blog/model-family",
+              "publisher": "OpenEvidence",
+              "date": "2026-09-03",
+              "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+            }
+          ]
+        },
+        {
+          "tech": "GRADE 를 옮긴 실시간 근거 등급",
+          "solves": "요약이 출처의 질 차이를 뭉개는 문제",
+          "limits": "답에 쓰인 묶음만 채점 — 체계적 고찰을 대신하지 못한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+              "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+              "publisher": "OpenEvidence",
+              "date": "2026-07-09",
+              "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "model-family",
+        "evidencegrade"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openevidence/model-selector.webp",
+          "caption": "**모델 선택기** — 질문 칸 옆에서 Osler(5 초) · Sackett(30 초) · Snow(5 분 이상)를 고르고, 아래 막대가 빠름에서 깊음까지를 보여 준다",
+          "source": {
+            "title": "Introducing the OpenEvidence Model Family (blog)",
+            "url": "https://www.openevidence.com/blog/model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/openevidence/darwin-benchmark.webp",
+          "caption": "**Darwin 대 범용 모델** — MedQA · MedXpertQA · HealthBench Professional · NOHARM 네 벤치마크에서 Claude · GPT · Gemini 와 나란히 비교한 표",
+          "source": {
+            "title": "Introducing the OpenEvidence Model Family (blog)",
+            "url": "https://www.openevidence.com/blog/model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/openevidence/evidencegrade-pipeline.webp",
+          "caption": "**EvidenceGrade 가 점수를 매기는 순서** — 채점 가능 여부 → 논문별 세 축 → 근거 묶음(지침 우선, 아니면 상한 · 가점 · 감점) → 최종 등급",
+          "source": {
+            "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+            "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+            "publisher": "OpenEvidence",
+            "date": "2026-07-09",
+            "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+          }
+        },
+        {
+          "src": "/reveng/img/openevidence/evidencegrade-scale.webp",
+          "caption": "**등급의 뜻** — A 강함부터 D 최소까지, 근거가 모자라면 U, 경계에 걸리면 ± 를 붙인다",
+          "source": {
+            "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+            "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+            "publisher": "OpenEvidence",
+            "date": "2026-07-09",
+            "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 지침 · 오픈 액세스 논문(PubMed Central)을 구절로 나눠 벡터 DB 에 넣는다",
+          "질문 → 상위 구절 → LLM 이 문장마다 인용을 달아 답한다",
+          "답에 쓰인 논문마다 연구 설계 · 표본 크기를 뽑아 간단한 A~D 등급을 붙인다",
+          "빠른 모드와 '여러 번 검색 후 보고서' 모드 두 단계만 둔다",
+          "저널 전문 계약 · 자체 모델 · 이중 용도 안전 관문은 뺀다"
+        ],
+        "needs": [
+          "pgvector 또는 Milvus",
+          "PubMed E-utilities",
+          "LLM API",
+          "GRADE 핸드북"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "의사 전용 AI 검색 'EVIS'가 출처 확인 기능을 내세워 출시됐고, GC메디아이 '의사랑 AI'는 2,000개 의료기관이 쓴다. 문헌마다 근거 등급을 붙이는지는 확인하지 못했다.",
+          "examples": [
+            "EVIS",
+            "GC메디아이 의사랑 AI"
+          ]
+        },
+        "decide": [
+          "의료인 인증 방법(면허 번호 확인)",
+          "등급을 매기지 않을 질문의 기준",
+          "답에 쓸 수 있는 콘텐츠의 라이선스 범위"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "진료실 안으로 — 진료 기록 · 청구 코드 · 환자 맥락",
+      "why": "Visits 노트 · 청구 코드 · EHR 환자 맥락은 모두 '질문 창 밖의 진료 업무를 OpenEvidence 안으로 끌어온다'는 같은 문제다. 노트가 질문의 문맥이 되고 EHR 이 같은 문맥을 자동으로 채우므로 한 경계로 둔다. Doctor Dialer 도 같은 경계지만 공개 자료에 기술 설명이 적어 기능으로 따로 쓰지 않았다.",
+      "tech": [
+        {
+          "tech": "실시간 받아쓰기 + 근거가 붙은 노트",
+          "solves": "진료 기록 작성 시간",
+          "limits": "PHI 로 학습하지 않으므로 실제 진료 데이터로 받아쓰기를 개선하는 길은 막혀 있다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Visits | User Guide",
+              "url": "https://www.openevidence.com/user-guide/visits-overview",
+              "publisher": "OpenEvidence",
+              "date": "",
+              "summary": "받아쓰기 → 노트 자동 생성 → 근거가 붙은 노트 검토 → 노트에 질문. HIPAA · SOC2, 음성 · 노트 삭제 설정 가능, 보호 대상 건강 정보(PHI)로 모델을 학습하지 않는다."
+            },
+            {
+              "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+              "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+              "publisher": "OpenEvidence",
+              "date": "2025-08-21",
+              "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+            }
+          ]
+        },
+        {
+          "tech": "에이전트형 EHR 연동(Epic 등)",
+          "solves": "환자 맥락을 질문에 자동으로",
+          "limits": "세션 뒤 저장하지 않으므로 매 질문마다 다시 읽는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+              "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+              "publisher": "OpenEvidence",
+              "date": "2026-05-20",
+              "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "visits-coding",
+        "patient-context"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/openevidence/visits-note.webp",
+          "caption": "**근거가 붙은 진료 노트** — 평가 · 계획 칸 아래에 지침이 권하는 다음 단계(예: 고혈압 약 증량)가 강조돼 끼어든다",
+          "source": {
+            "title": "Visits | User Guide",
+            "url": "https://www.openevidence.com/user-guide/visits-overview",
+            "publisher": "OpenEvidence",
+            "date": "",
+            "summary": "받아쓰기 → 노트 자동 생성 → 근거가 붙은 노트 검토 → 노트에 질문. HIPAA · SOC2, 음성 · 노트 삭제 설정 가능, 보호 대상 건강 정보(PHI)로 모델을 학습하지 않는다."
+          }
+        },
+        {
+          "src": "/reveng/img/openevidence/coding-intelligence.webp",
+          "caption": "**청구 코드 제안 창** — 노트 오른쪽에 E/M 수준 · CPT(RVU) · ICD-10 코드가 모이고 한 번에 복사한다",
+          "source": {
+            "title": "Coding Intelligence | User Guide",
+            "url": "https://www.openevidence.com/user-guide/visits-billing",
+            "publisher": "OpenEvidence",
+            "date": "",
+            "summary": "진료가 끝나면 ICD-10 진단 코드, E/M 수준과 MDM 근거, CPT 코드 제안을 자동으로 붙인다. 메디케어 다중 시술 감액(두 번째 시술부터 약 50%) 때문에 RVU 를 함께 보여 줘 코드 순서를 정하게 한다."
+          }
+        },
+        {
+          "src": "/reveng/img/openevidence/patient-aware.webp",
+          "caption": "**환자 맥락이 붙은 질문** — 환자를 지정하고 폐렴 1 차 치료를 묻자, 알레르기 여부에 따라 갈리는 지침 답이 나온다",
+          "source": {
+            "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+            "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+            "publisher": "OpenEvidence",
+            "date": "2026-05-20",
+            "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "브라우저에서 진료 대화를 녹음해 음성 인식 API 로 받아 적는다",
+          "템플릿(SOAP)대로 노트 초안을 LLM 으로 만든다",
+          "평가 · 계획 항목마다 앞 도메인의 검색으로 근거 한두 개를 붙인다",
+          "노트에서 ICD-10 후보를 뽑아 의사가 고르게 한다",
+          "EHR 연동 · CPT 순서 최적화 · 원격진료 녹음은 뺀다"
+        ],
+        "needs": [
+          "Whisper 또는 음성 인식 API",
+          "LLM API",
+          "ICD-10 코드표(국내는 KCD)",
+          "FHIR(나중에 EHR 연동 시)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "닥터프레소 '쏘피', 니어닥(스튜디오키코)이 진료 대화를 받아 적어 차트를 만들고, 서울아산병원도 AI 음성 의무기록 시스템을 갖췄다. 청구 코드는 미국 ICD-10이 아니라 국내 건강보험 청구 체계에 맞춰야 한다.",
+          "examples": [
+            "닥터프레소 쏘피",
+            "니어닥",
+            "서울아산병원"
+          ]
+        },
+        "decide": [
+          "녹음 동의 절차",
+          "음성 · 노트 보관 기간",
+          "코드 제안의 책임 문구"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "model-family",
+      "name": "모델 가족 — 정확도는 같고 기다리는 시간만 다르다",
+      "short": "모델 가족",
+      "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "의사가 환자 사이에 쓸 수 있는 시간은 5~10 초인데, 어떤 질문은 문헌을 몇 분씩 뒤져야 답이 나온다. 한 모델로 둘을 다 맞추면 둘 다 어중간해진다. 그래서 같은 정확도 기준 아래 '얼마나 오래 생각하고 얼마나 깊이 찾는가'만 다른 모델 넷을 두고, 의사가 자기 시간에 맞춰 고르게 했다. 무료로 주는 회사라 깊은 모델의 연산비는 고스란히 회사 몫이다.",
+        "metrics": [
+          {
+            "label": "응답 시간",
+            "value": "Osler 약 5 초 · Sackett 약 30 초 · Snow 약 5 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (announcement)",
+                "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+              }
+            ]
+          },
+          {
+            "label": "Darwin 벤치마크",
+            "value": "MedQA(의사 재검토 660 문항) 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              }
+            ]
+          },
+          {
+            "label": "DeepConsult(현 Snow) 1 회 비용",
+            "value": "일반 검색의 100 배 넘는 연산 · 비용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+                "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+                "publisher": "OpenEvidence",
+                "date": "2025-07-15",
+                "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+              }
+            ]
+          },
+          {
+            "label": "사용량",
+            "value": "2026-03-10 하루 임상 상담 100 만 건, 누적 2 억 건 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Achieves 1 Million Clinical Consultations in a Single Day (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/openevidence-achieves-historic-milestone-1-million-clinical-consultations-between-verified-doctors-and-an-artificial-intelligence-system-in-a-single-day-302712459.html",
+                "publisher": "OpenEvidence",
+                "date": "2026-03-10",
+                "summary": "2026 년 3 월 10 일 하루 동안 NPI 로 검증된 의사와의 임상 상담 100 만 건. Google · Nvidia · Sequoia 등이 투자."
+              },
+              {
+                "title": "About OpenEvidence",
+                "url": "https://www.openevidence.com/about",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "미국 검증 의료인 사이에서 가장 많이 쓰이는 의료 AI, 지금까지 2 억 건 넘는 임상 상담. NEJM · JAMA · NCCN · Nature · Cochrane 공식 파트너."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "DeepConsult 를 따로 냈을 때(2025)",
+          "thought": "빠른 검색과 몇 분짜리 조사 에이전트를 서로 다른 제품으로 두었다. 의사가 '이 질문은 어느 쪽인가'를 매번 정해야 했고, 이름도 따로 익혀야 했다. 한 선택기 안의 깊이 단계로 합친 것이 2026 년 모델 가족으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "Darwin 을 내놓기 직전",
+          "thought": "벤치마크 1 등 모델을 모두에게 풀면 사용량은 늘겠지만, 바이러스학 · 유전학 최전선까지 추론하는 모델은 나쁜 쪽에도 쓰일 수 있다고 회사가 직접 적었다. 의료인 전용이라는 기존 문턱만으로는 부족하다고 본 것이다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "질문",
+            "what": "의사가 자연어로 쓴 임상 질문. 검증된 의료인만 쓸 수 있다."
+          },
+          {
+            "name": "모델 단계",
+            "what": "Osler · Sackett · Snow(모두 무료), Darwin(신청제)."
+          },
+          {
+            "name": "검색 묶음",
+            "what": "질문마다 골라낸, 서로 보완하는 가장 관련 높은 논문 묶음."
+          },
+          {
+            "name": "인용 답",
+            "what": "문장마다 출처가 붙은 답. Snow 는 구조화된 보고서."
+          },
+          {
+            "name": "되묻기",
+            "what": "Sackett 이 중요한 임상 정보가 빠졌을 때 먼저 묻는 질문."
+          }
+        ],
+        "invariants": [
+          "모든 모델은 같은 임상 정확도 기준을 따른다 — 다른 것은 시간뿐이다.",
+          "모든 답은 출처를 단다.",
+          "Darwin 의 능력은 안전장치가 검증된 뒤에만 공개 모델로 옮겨 간다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "의사가 선택기에서 모델을 고른다(기본 Osler)",
+            "why": "기다릴 수 있는 시간은 의사만 안다."
+          },
+          {
+            "step": "문헌 검색 — 계약한 저널 전문 · 지침에서 관련 · 상보적인 논문 묶음을 고른다",
+            "why": "체계적 문헌고찰처럼 전부가 아니라 답에 필요한 잘 고른 묶음."
+          },
+          {
+            "step": "Sackett 은 빠진 임상 정보를 되묻고 검색을 한 번 더 돈다",
+            "why": "한 줄 질문에 없는 세부가 답을 바꾼다."
+          },
+          {
+            "step": "Snow 는 여러 갈래를 병렬 · 순차로 조사한 뒤 보고서를 쓴다",
+            "why": "복합 질환 · 경합하는 근거."
+          },
+          {
+            "step": "문장마다 인용을 달아 답한다",
+            "why": "의사가 직접 확인할 수 있어야 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "모델을 하나로 둘까, 여럿으로 둘까?",
+            "chosen": "같은 정확도 기준 아래 시간만 다른 모델 셋(+연구용 하나)",
+            "alternatives": [
+              "빠른 검색 하나 + 별도 DeepConsult 제품(2025 방식)"
+            ],
+            "tradeoff": "의사가 매번 모델을 골라야 하고, 회사는 모델 네 개를 따로 평가 · 운영한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              },
+              {
+                "title": "Introducing the OpenEvidence Model Family (announcement)",
+                "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+              }
+            ]
+          },
+          {
+            "question": "기본값은 무엇으로?",
+            "chosen": "가장 빠른 Osler",
+            "alternatives": [
+              "더 깊은 Sackett 을 기본으로"
+            ],
+            "tradeoff": "깊은 답이 필요한 질문도 기본으로는 짧게 답한다 — 의사가 스스로 올라가야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Models | User Guide",
+                "url": "https://www.openevidence.com/user-guide/models",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "Osler · Sackett · Snow 는 검증된 의료인에게 무제한 무료. Snow 는 Deep Consult 의 후계, Darwin 은 신청제 연구 미리보기."
+              }
+            ]
+          },
+          {
+            "question": "빠진 정보가 있을 때 추정해서 답할까, 물을까?",
+            "chosen": "Sackett 은 임상적으로 중요한 정보가 빠지면 먼저 묻는다",
+            "alternatives": [
+              "언제나 바로 답한다"
+            ],
+            "tradeoff": "대화가 한 턴 길어진다. 그래서 기본 모델이 아니라 중간 단계에만 넣었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              }
+            ]
+          },
+          {
+            "question": "몇 분짜리 조사를 누구에게 줄까?",
+            "chosen": "Snow 를 모든 검증 의료인에게 무제한 무료",
+            "alternatives": [
+              "유료 등급 · 사용량 제한"
+            ],
+            "tradeoff": "한 번에 일반 검색 100 배가 넘는 비용(DeepConsult 기준)을 광고 수입이 감당해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+                "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+                "publisher": "OpenEvidence",
+                "date": "2025-07-15",
+                "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+              },
+              {
+                "title": "Models | User Guide",
+                "url": "https://www.openevidence.com/user-guide/models",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "Osler · Sackett · Snow 는 검증된 의료인에게 무제한 무료. Snow 는 Deep Consult 의 후계, Darwin 은 신청제 연구 미리보기."
+              }
+            ]
+          },
+          {
+            "question": "가장 센 모델을 어떻게 내놓나?",
+            "chosen": "Darwin 은 신청제 연구 미리보기(기관 파트너 · 연구자)",
+            "alternatives": [
+              "모두에게 즉시 공개"
+            ],
+            "tradeoff": "가장 정확한 모델이 정작 진료 현장에는 늦게 간다. 안전장치가 검증되는 만큼만 공개 모델로 옮긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              },
+              {
+                "title": "Introducing the OpenEvidence Model Family (announcement)",
+                "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+              }
+            ]
+          },
+          {
+            "question": "벤치마크를 어떻게 믿게 할까?",
+            "chosen": "의사 재검토로 오류 문항을 걸러 낸 MedQA 와 설정 · 전체 응답 · 주석 공개",
+            "alternatives": [
+              "원본 MedQA 점수만 발표"
+            ],
+            "tradeoff": "문항이 1,273 개에서 660 개로 줄어 '100%' 가 원본 시험 기준이 아님을 함께 밝혀야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              }
+            ]
+          },
+          {
+            "question": "답 길이 감점을 적용할까?",
+            "chosen": "대표 점수는 길이 보정 없이, 보정 점수는 참고로",
+            "alternatives": [
+              "길이 감점 점수를 대표로"
+            ],
+            "tradeoff": "문헌을 훑는 답이 길 수밖에 없다는 회사 입장이 점수 해석에 섞인다 — 순위는 같다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "자체 의료 검색 모델 가족(Osler · Sackett · Snow · Darwin)",
+            "role": "답변 생성 · 검색 깊이 조절",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing the OpenEvidence Model Family (blog)",
+                "url": "https://www.openevidence.com/blog/model-family",
+                "publisher": "OpenEvidence",
+                "date": "2026-09-03",
+                "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+              }
+            ]
+          },
+          {
+            "tech": "계약 콘텐츠(NEJM · JAMA · NCCN · Cochrane · Nature 등)",
+            "role": "검색 대상 전문 · 그림 · 표",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "About OpenEvidence",
+                "url": "https://www.openevidence.com/about",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "미국 검증 의료인 사이에서 가장 많이 쓰이는 의료 AI, 지금까지 2 억 건 넘는 임상 상담. NEJM · JAMA · NCCN · Nature · Cochrane 공식 파트너."
+              }
+            ]
+          },
+          {
+            "tech": "Zilliz Cloud(Milvus) 벡터 검색",
+            "role": "의미 검색으로 보인다 — Zilliz 측 고객 목록",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Zilliz Launches Vector Lakebase (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/zilliz-launches-vector-lakebase-extending-the-worlds-most-adopted-vector-database-into-a-unified-data-platform-for-ai-302796419.html",
+                "publisher": "Zilliz",
+                "date": "",
+                "summary": "Zilliz Cloud 의 실시간 벡터 검색을 쓰는 고객으로 OpenEvidence 를 든다(Zilliz 측 주장)."
+              }
+            ]
+          },
+          {
+            "tech": "Baseten",
+            "role": "추론 인프라로 보인다 — Baseten 측 고객 목록",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Benchling and Baseten Partner to Bring AI Inference to Biotech R&D (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/benchling-and-baseten-partner-to-bring-ai-inference-to-biotech-rd-302777269.html",
+                "publisher": "Benchling · Baseten",
+                "date": "",
+                "summary": "Baseten 고객 목록에 OpenEvidence 가 있다(Baseten 측 주장)."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "evidencegrade",
+          "via": "검색 묶음",
+          "contract": "검색이 고른 논문 묶음이 그대로 EvidenceGrade 의 채점 대상이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "patient-context",
+          "via": "질문 + 환자 맥락",
+          "contract": "EHR 에서 모은 환자 정보가 같은 검색 · 답변 경로에 문맥으로 들어간다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "시간을 고르면 깊이가 정해진다",
+          "question": "같은 질문이 모델에 따라 어떻게 다르게 처리되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>임상 질문</b>\"] --> SEL{\"모델 선택\"}\n  SEL -->|\"기본\"| O[\"<b>Osler</b><br/>• 약 5 초<br/>• 바로 답\"]:::list\n  SEL -->|\"뉘앙스\"| S[\"<b>Sackett</b><br/>• 약 30 초<br/>• 되묻기\"]:::list\n  SEL -->|\"어려운 증례\"| N[\"<b>Snow</b><br/>• 약 5 분<br/>• 여러 갈래 조사\"]:::list\n  O & S & N --> R[\"<b>문헌 검색</b><br/>• 계약 저널 전문<br/>• 지침\"]:::list\n  S -->|\"정보 부족\"| ASK[\"<b>의사에게 묻기</b>\"]\n  ASK -->|\"반복\"| S\n  R --> A[\"<b>인용 달린 답</b>\"]:::accent\n  D[\"<b>Darwin</b><br/>• 신청제\"]:::quiet -.->|\"안전장치 검증 후\"| O"
+        },
+        {
+          "title": "Darwin 이 진료 현장에 닿기까지",
+          "question": "가장 센 모델은 어떤 상태를 거쳐 공개되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 학습\n  학습 --> 벤치마크: <b>네 가지 공개 벤치마크</b>\n  벤치마크 --> 연구미리보기: 신청제 공개\n  연구미리보기 --> 안전장치검증: 기관 파트너 · 연구자\n  안전장치검증 --> 공개모델반영: 검증됨\n  안전장치검증 --> 연구미리보기: 부족\n  공개모델반영 --> [*]"
+        },
+        {
+          "title": "깊이가 모자라거나 위험할 때",
+          "question": "빠른 답이 부족하거나 질문이 위험하면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>질문</b>\"] --> O[\"<b>Osler 답</b>\"]\n  O --> OK{\"충분한가?\"}\n  OK -->|\"아니오\"| UP[\"<b>Sackett · Snow 로 다시</b>\"]\n  UP -->|\"반복\"| OK\n  Q --> SAFE{\"생물 안전 플래그?\"}\n  SAFE -->|\"예\"| REF[\"<b>답 거절</b>\"]:::accent\n  SAFE -->|\"아니오\"| O\n  EV[\"<b>벤치마크에서 거절</b><br/>• 분모에서 제외<br/>• 건수 공개\"]:::list\n  REF -.-> EV"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing the OpenEvidence Model Family (blog)",
+          "url": "https://www.openevidence.com/blog/model-family",
+          "publisher": "OpenEvidence",
+          "date": "2026-09-03",
+          "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+        },
+        {
+          "title": "Introducing the OpenEvidence Model Family (announcement)",
+          "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+          "publisher": "OpenEvidence",
+          "date": "2026-09-03",
+          "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+        },
+        {
+          "title": "Models | User Guide",
+          "url": "https://www.openevidence.com/user-guide/models",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "Osler · Sackett · Snow 는 검증된 의료인에게 무제한 무료. Snow 는 Deep Consult 의 후계, Darwin 은 신청제 연구 미리보기."
+        },
+        {
+          "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+          "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+          "publisher": "OpenEvidence",
+          "date": "2025-07-15",
+          "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+        }
+      ]
+    },
+    {
+      "key": "evidencegrade",
+      "name": "EvidenceGrade — 답이 아니라 근거에 등급을 매긴다",
+      "short": "근거 등급",
+      "domain": "근거를 찾아 인용해 답한다 — 문헌 검색 · 모델 가족 · 근거 등급",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "AI 가 여러 논문을 한 문단으로 요약하면 무작위 대조시험과 작은 관찰연구가 같은 무게로 섞인다. 의사가 그 답에 얼마나 기대도 되는지 모르면, 결국 원문을 다 다시 읽어야 한다. 정식 근거 평가는 전문가 패널이 몇 주 · 몇 달 걸려 하므로 실제 질문의 일부에만 존재한다. 이를 답이 나오는 속도 그대로 붙이는 것이 이 기능이다.",
+        "metrics": [
+          {
+            "label": "등급 체계",
+            "value": "A~D(± 수식어), 등급 불가 U",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "label": "첫 분포",
+            "value": "질문 약 4,500 개 표본의 평균이 B 를 조금 넘는다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "설계를 시작할 때",
+          "thought": "가장 많이 받은 요청이 '이 권고의 근거가 얼마나 강한가'였다. 그런데 GRADE 는 패널이 질문을 좁히고 몇 달 합의하는 절차라, 답을 기다리게 하지 않고 어디까지 따라 할 수 있을지가 문제였다고 글에서 밝힌다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "'최선의 근거'를 정할 때",
+          "thought": "치료 질문의 최선은 무작위 시험이지만 예후는 전향적 코호트, 희귀질환은 작은 연구가 환자 전부일 수도 있다. 한 줄짜리 근거 사다리로는 희귀 유전질환 질문이 늘 낮은 등급을 받게 된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "채점 가능 여부",
+            "what": "정의 조회 · 요약 · 서류 작성처럼 근거 질문이 아닌 것은 등급을 매기지 않는다."
+          },
+          {
+            "name": "논문 점수",
+            "what": "품질(질문에 맞는 최선 설계 대비) · 확실성(신뢰구간 · 효과 크기 · 표본) · 관련성(PICO 일치)."
+          },
+          {
+            "name": "근거 묶음 등급",
+            "what": "상한 → 가점 → 감점을 거친 A~D, ±."
+          },
+          {
+            "name": "U",
+            "what": "관련된 근거가 등급을 매길 만큼 없을 때. D(약하지만 있음)와 구별."
+          },
+          {
+            "name": "투표",
+            "what": "등급마다 찬반, 평가 파이프라인으로 들어간다."
+          }
+        ],
+        "invariants": [
+          "등급은 답이 아니라 답이 기댄 근거의 강도를 나타낸다.",
+          "최신 지침 · 고품질 체계적 고찰이 직접 다루면 그 판단을 따른다 — 새 반대 근거가 있을 때만 예외.",
+          "근거가 모자라면 억지로 등급을 매기지 않고 U 를 낸다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "질문이 등급을 매길 수 있는지 먼저 거른다",
+            "why": "정의 · 요약 · 서류 작성은 근거 질문이 아니다."
+          },
+          {
+            "step": "검색이 고른 논문마다 품질 · 확실성 · 관련성 세 축을 매긴다",
+            "why": "묶음을 평가하기 전 재료."
+          },
+          {
+            "step": "관련성 높은 논문에 등급을 묶는다",
+            "why": "곁다리 논문이 등급을 끌고 가지 않게."
+          },
+          {
+            "step": "지침 · 체계적 고찰이 직접 다루면 그 등급으로 옮긴다",
+            "why": "전문가 합의를 실시간 합성보다 믿는다."
+          },
+          {
+            "step": "없으면 최고 설계로 상한, 일관된 큰 효과 · 용량-반응으로 가점, 비뚤림 · 불일치 · 부정확 · 간접성으로 감점",
+            "why": "GRADE 의 뼈대."
+          },
+          {
+            "step": "A~D ± 또는 U 를 답 옆에 보여 주고 찬반 투표를 받는다",
+            "why": "보정의 재료."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "답을 채점할까, 근거를 채점할까?",
+            "chosen": "근거의 강도를 공개 등급으로",
+            "alternatives": [
+              "답을 사람 검토자가 사후에 확인"
+            ],
+            "tradeoff": "답 자체의 맞고 틀림은 이 등급이 말해 주지 않는다 — 회사는 사후 검수보다 공개 채점이 낫다는 입장.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              },
+              {
+                "title": "Physicians Choose OpenEvidence Over Every Other AI Chatbot Combined in Independent Stanford-Harvard Study (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/physicians-choose-openevidence-over-every-other-ai-chatbot-combined-in-independent-stanford-harvard-study-of-clinical-ai-302829633.html",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "NOHARM 연구의 자유 선택 집단에서 의사 101 명이 응답의 22.3% 에 OpenEvidence 를 썼다(외부 챗봇 합계 19.8%). 의사에게 사용 대가를 준 적이 없다."
+              }
+            ]
+          },
+          {
+            "question": "모든 질문에 등급을 붙일까?",
+            "chosen": "먼저 채점 가능 여부를 판정",
+            "alternatives": [
+              "모든 답에 등급"
+            ],
+            "tradeoff": "단계가 하나 늘고, 그 판정이 틀리면 근거 질문이 등급 없이 지나간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "검색 범위를 체계적 고찰처럼 넓힐까?",
+            "chosen": "답에 쓰인 잘 고른 묶음을 그대로 채점",
+            "alternatives": [
+              "등급용으로 별도 전수 검색"
+            ],
+            "tradeoff": "속도는 지키지만 묶음에 빠진 연구는 등급에 반영되지 않는다 — 체계적 고찰을 대신하지 않는다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "지침이 이미 등급을 매겼다면?",
+            "chosen": "전문가 판단을 따른다(새 반대 근거 · 지침 간 충돌 · 낡은 지침이면 예외)",
+            "alternatives": [
+              "항상 실시간으로 다시 합성"
+            ],
+            "tradeoff": "예외 조건을 판정하는 일이 또 하나의 판단이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "'최선 설계'를 하나로 정할까?",
+            "chosen": "질문 유형별 최선(치료=RCT, 예후=전향 코호트, 진단=진단 정확도 연구)",
+            "alternatives": [
+              "근거 피라미드 하나"
+            ],
+            "tradeoff": "유형 판정이 틀리면 상한이 틀어진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "근거가 없을 때 D 를 줄까?",
+            "chosen": "D 와 다른 U",
+            "alternatives": [
+              "가장 낮은 D"
+            ],
+            "tradeoff": "등급 칸이 하나 늘어 사용자가 둘의 차이를 배워야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "question": "등급을 어떻게 고쳐 나가나?",
+            "chosen": "등급마다 찬반 투표를 평가 파이프라인에 넣는다",
+            "alternatives": [
+              "내부 전문가만 보정"
+            ],
+            "tradeoff": "투표는 의사들의 감에 맞춰지므로, 표가 몰리는 전공 쪽으로 보정이 기울 수 있다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "GRADE 원칙의 실시간 변형",
+            "role": "등급 체계",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "tech": "논문별 3 축 채점(품질 · 확실성 · 관련성)",
+            "role": "1 단계",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          },
+          {
+            "tech": "찬반 투표 → 평가 파이프라인",
+            "role": "보정",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+                "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+                "publisher": "OpenEvidence",
+                "date": "2026-07-09",
+                "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-family",
+          "via": "검색 묶음 · 답",
+          "contract": "모델이 고른 논문 묶음을 받아 답 옆에 등급을 붙인다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 답의 등급이 정해지는 길",
+          "question": "논문 점수가 어떻게 하나의 글자 등급이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  Q[\"<b>질문</b>\"] --> G{\"근거 질문인가?\"}\n  G -->|\"아니오\"| NO[\"<b>등급 없음</b>\"]:::quiet\n  G -->|\"예\"| P[\"<b>논문별 점수</b><br/>• 품질<br/>• 확실성<br/>• 관련성\"]:::list\n  P --> X{\"지침 · 고찰이 직접 다루나?\"}\n  X -->|\"예\"| MAP[\"<b>전문가 등급 옮기기</b>\"]\n  X -->|\"아니오\"| CEIL[\"<b>상한 → 가점 → 감점</b>\"]\n  MAP & CEIL --> OUT[\"<b>A~D ± · U</b>\"]:::accent\n  OUT --> V[\"<b>찬반 투표</b>\"]\n  V -->|\"보정\"| CEIL"
+        },
+        {
+          "title": "지침을 믿지 않는 경우",
+          "question": "전문가 판단을 따르다가 언제 직접 합성으로 넘어가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  GL[\"<b>지침 · 고찰 존재</b>\"] --> C1{\"더 새 반대 근거?\"}\n  C1 -->|\"예\"| SYN[\"<b>실시간 합성으로</b>\"]:::accent\n  C1 -->|\"아니오\"| C2{\"권위 출처끼리 충돌?\"}\n  C2 -->|\"예\"| SYN\n  C2 -->|\"아니오\"| C3{\"분야 기준으로 낡았나?\"}\n  C3 -->|\"예\"| SYN\n  C3 -->|\"아니오\"| KEEP[\"<b>전문가 등급 유지</b>\"]\n  SYN --> E{\"채점할 근거 충분?\"}\n  E -->|\"아니오\"| U[\"<b>U</b>\"]\n  E -->|\"예\"| G[\"<b>A~D</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+          "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+          "publisher": "OpenEvidence",
+          "date": "2026-07-09",
+          "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+        },
+        {
+          "title": "OpenEvidence Launches EvidenceGrade (PR Newswire)",
+          "url": "https://www.prnewswire.com/news-releases/openevidence-launches-evidencegrade-empowering-physicians-to-see-the-strength-of-cited-evidence-beneath-each-ai-answer-302822750.html",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "AI 가 여러 출처를 요약할 때 출처의 질 차이를 뭉갠다는 한계를 겨냥해, 답마다 인용 근거의 질을 실시간으로 등급 매겨 보여 주는 기능 출시."
+        }
+      ]
+    },
+    {
+      "key": "visits-coding",
+      "name": "Visits 와 Coding Intelligence — 받아 적은 진료가 청구 코드가 되기까지",
+      "short": "진료 기록 · 코딩",
+      "domain": "진료실 안으로 — 진료 기록 · 청구 코드 · 환자 맥락",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "진료 1 시간마다 문서 작업이 2 시간 가까이 든다. 질문 창 밖에 있던 이 시간을 OpenEvidence 안으로 끌어와야 의사가 하루 종일 같은 앱에 머문다. 앞서 본 Abridge 가 받아쓰기 정확도와 환각 판별을 제품의 중심에 둔다면, OpenEvidence 는 받아 적은 노트에 지침 근거와 청구 코드를 덧붙이는 쪽을 차별점으로 삼았다.",
+        "metrics": [
+          {
+            "label": "제한 공개 기간 사용량",
+            "value": "진료 대화 약 3,700 만 분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence wide-releases AI-integrated Doctor Dialer (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/openevidence-wide-releases-ai-integrated-doctor-dialer-for-privacy-centric-doctor-patient-telemedicine-calls-messaging-and-voicemail-in-one-unified-clinical-platformwith-live-clinical-decision-ai-deeply-integrated-302698511.html",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "제한 공개 기간에 Visits 가 약 3,700 만 분의 진료 대화를 처리했다. 통화 · 문자 · 팩스 · 음성사서함을 앱 안에서, 통화를 받아 적어 노트로 만든다."
+              }
+            ]
+          },
+          {
+            "label": "요금",
+            "value": "검증된 미국 의료인에게 무료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+                "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+                "publisher": "OpenEvidence",
+                "date": "2025-08-21",
+                "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "코드 제안을 넣을 때",
+          "thought": "의사는 습관대로 같은 코드를 쓰고, 드물게 하는 시술 코드는 빠뜨린다. 메디케어는 두 번째 시술부터 약 50% 만 주므로 코드 순서도 돈이다. 숙련된 청구 담당자가 하던 일을 노트 완성 시점에 끝내 주는 것이 목표라고 회사가 적었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "과잉 청구 우려",
+          "thought": "코드를 '최대화'한다고 말하면 과잉 코딩 도구로 읽힐 수 있다. 그래서 MDM 근거 문장을 노트에 함께 써서, 제안한 수준이 기록에서 나온 것임을 남기게 한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "방문(Visit)",
+            "what": "한 번의 진료. 템플릿 · 말투(Voice) · 환자 · 원격진료 여부를 가진다."
+          },
+          {
+            "name": "진행 중 노트",
+            "what": "녹음이 실시간 처리되며 쌓이는 초안."
+          },
+          {
+            "name": "최종 노트",
+            "what": "'노트 완성' 뒤 생성. 평가 · 계획 칸에 지침 근거가 붙는다."
+          },
+          {
+            "name": "청구 코드",
+            "what": "ICD-10, E/M 수준 + MDM 근거, CPT + RVU."
+          }
+        ],
+        "invariants": [
+          "청구 코드는 노트 내용에서만 나온다.",
+          "보호 대상 건강 정보로 모델을 학습하지 않는다.",
+          "음성 · 노트 삭제 주기는 사용자가 정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "'새 방문' — 템플릿 · 말투 · 입력 장치 · 원격진료 모드를 고른다",
+            "why": "노트 형식은 의사마다 다르다."
+          },
+          {
+            "step": "녹음을 실시간 처리해 진행 중 노트를 보여 준다(멈춤 · 재개)",
+            "why": "끝나기 전에 맞는지 본다."
+          },
+          {
+            "step": "'노트 완성' → 최종 노트 생성, 평가 · 계획에 지침 · 연구를 붙인다",
+            "why": "검색 도메인의 답을 노트 안으로."
+          },
+          {
+            "step": "진료가 끝나면 ICD-10 · E/M + MDM · CPT + RVU 를 자동 제안",
+            "why": "청구까지 한 화면에서."
+          },
+          {
+            "step": "노트에 질문하거나 템플릿을 바꿔 다시 생성",
+            "why": "같은 기록을 다시 쓴다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "받아쓰기 결과를 언제 확정할까?",
+            "chosen": "실시간 진행 중 노트 + 끝에 한 번 최종 생성",
+            "alternatives": [
+              "진료 뒤 일괄 처리만"
+            ],
+            "tradeoff": "실시간 처리 비용이 들고, 진행 중 노트와 최종 노트가 다를 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Starting a Visit | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-recording",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "녹음하면 실시간으로 처리돼 '진행 중 노트'가 뜨고, '노트 완성'을 누르면 최종 노트를 만든다. 원격진료 모드는 마이크와 시스템 소리를 함께 녹음. 템플릿을 바꿔 다시 생성 가능."
+              }
+            ]
+          },
+          {
+            "question": "원격진료 소리는 어떻게 받나?",
+            "chosen": "크롬 등에서 마이크 + 시스템 소리 동시 녹음, 아니면 휴대폰 앱으로",
+            "alternatives": [
+              "화상 도구별 연동"
+            ],
+            "tradeoff": "지원 브라우저에서만 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Starting a Visit | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-recording",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "녹음하면 실시간으로 처리돼 '진행 중 노트'가 뜨고, '노트 완성'을 누르면 최종 노트를 만든다. 원격진료 모드는 마이크와 시스템 소리를 함께 녹음. 템플릿을 바꿔 다시 생성 가능."
+              }
+            ]
+          },
+          {
+            "question": "노트 형식을 어떻게 맞추나?",
+            "chosen": "템플릿 + 말투 규칙(자연어로 '대시 쓰지 말 것' 등)",
+            "alternatives": [
+              "고정 양식"
+            ],
+            "tradeoff": "같은 진료도 설정에 따라 다른 노트가 나온다 — 재현성보다 개인화.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Starting a Visit | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-recording",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "녹음하면 실시간으로 처리돼 '진행 중 노트'가 뜨고, '노트 완성'을 누르면 최종 노트를 만든다. 원격진료 모드는 마이크와 시스템 소리를 함께 녹음. 템플릿을 바꿔 다시 생성 가능."
+              }
+            ]
+          },
+          {
+            "question": "근거를 노트에 넣을까?",
+            "chosen": "평가 · 계획 칸에 지침 · 연구 근거를 자동으로 붙인다",
+            "alternatives": [
+              "받아쓰기만"
+            ],
+            "tradeoff": "노트가 길어지고, 붙은 근거를 의사가 검토해야 할 몫이 생긴다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+                "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+                "publisher": "OpenEvidence",
+                "date": "2025-08-21",
+                "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+              }
+            ]
+          },
+          {
+            "question": "청구 코드를 누가 정하나?",
+            "chosen": "노트 완성 시점에 자동 제안, 의사가 확인 · 복사",
+            "alternatives": [
+              "청구 담당자 · 별도 코딩 회사"
+            ],
+            "tradeoff": "제안이 틀리면 청구가 틀린다 — 최종 책임은 의사에게 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Coding Intelligence | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-billing",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "진료가 끝나면 ICD-10 진단 코드, E/M 수준과 MDM 근거, CPT 코드 제안을 자동으로 붙인다. 메디케어 다중 시술 감액(두 번째 시술부터 약 50%) 때문에 RVU 를 함께 보여 줘 코드 순서를 정하게 한다."
+              },
+              {
+                "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+              }
+            ]
+          },
+          {
+            "question": "CPT 순서를 다룰까?",
+            "chosen": "RVU 를 함께 보여 줘 순서를 정하게 한다",
+            "alternatives": [
+              "코드 목록만"
+            ],
+            "tradeoff": "화면이 복잡해진다. 대신 다중 시술 감액으로 잃는 돈을 줄인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Coding Intelligence | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-billing",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "진료가 끝나면 ICD-10 진단 코드, E/M 수준과 MDM 근거, CPT 코드 제안을 자동으로 붙인다. 메디케어 다중 시술 감액(두 번째 시술부터 약 50%) 때문에 RVU 를 함께 보여 줘 코드 순서를 정하게 한다."
+              }
+            ]
+          },
+          {
+            "question": "진료 데이터를 학습에 쓸까?",
+            "chosen": "PHI 로 학습하지 않는다, 삭제 설정 제공",
+            "alternatives": [
+              "실제 진료 기록으로 미세조정"
+            ],
+            "tradeoff": "받아쓰기 · 노트 품질을 실제 데이터로 끌어올리는 길을 스스로 막는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Visits | User Guide",
+                "url": "https://www.openevidence.com/user-guide/visits-overview",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "받아쓰기 → 노트 자동 생성 → 근거가 붙은 노트 검토 → 노트에 질문. HIPAA · SOC2, 음성 · 노트 삭제 설정 가능, 보호 대상 건강 정보(PHI)로 모델을 학습하지 않는다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "실시간 음성 처리(공급자 비공개)",
+            "role": "진행 중 노트",
+            "confidence": "unknown",
+            "sources": []
+          },
+          {
+            "tech": "자체 모델 가족 · 문헌 검색",
+            "role": "근거 붙이기 · 노트 질의",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+                "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+                "publisher": "OpenEvidence",
+                "date": "2025-08-21",
+                "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+              }
+            ]
+          },
+          {
+            "tech": "Coding Intelligence",
+            "role": "ICD-10 · E/M · CPT 제안",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+                "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+                "publisher": "OpenEvidence",
+                "date": "",
+                "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-family",
+          "via": "노트 → 질문",
+          "contract": "노트의 환자 · 방문 맥락이 자동으로 질문에 들어간다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "patient-context",
+          "via": "환자 문서",
+          "contract": "올린 환자 문서와 노트가 환자 맥락 검색의 재료가 된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "녹음에서 청구 코드까지",
+          "question": "한 번의 진료가 어떤 순서로 노트와 코드가 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  REC[\"<b>녹음</b><br/>• 대면 · 원격\"]:::list --> RUN[\"<b>진행 중 노트</b>\"]\n  RUN -->|\"멈춤 · 재개\"| REC\n  RUN --> FIN[\"<b>노트 완성</b><br/>• 템플릿<br/>• 말투\"]:::list\n  FIN --> EVD[\"<b>평가 · 계획에 근거</b>\"]\n  EVD --> CODE[\"<b>청구 코드</b><br/>• ICD-10<br/>• E/M + MDM<br/>• CPT + RVU\"]:::list\n  class CODE accent\n  CODE --> DOC[\"<b>의사 확인 · 복사</b>\"]\n  FIN -->|\"템플릿 바꿔 재생성\"| FIN"
+        },
+        {
+          "title": "노트가 틀렸을 때",
+          "question": "받아쓰기 · 코드 제안이 어긋나면 어디서 바로잡나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>최종 노트</b>\"] --> R{\"의사 검토\"}\n  R -->|\"형식이 틀림\"| T[\"<b>템플릿 · 말투 바꿔 재생성</b>\"]\n  T --> N\n  R -->|\"내용이 틀림\"| E[\"<b>직접 편집 · 노트에 지시</b>\"]\n  E --> N\n  R -->|\"맞음\"| C[\"<b>코드 제안</b>\"]\n  C --> V{\"코드가 기록과 맞나?\"}\n  V -->|\"아니오\"| FIX[\"<b>의사가 고쳐 청구</b>\"]:::accent\n  V -->|\"예\"| OUT[\"<b>청구</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+          "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+          "publisher": "OpenEvidence",
+          "date": "2025-08-21",
+          "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+        },
+        {
+          "title": "Visits | User Guide",
+          "url": "https://www.openevidence.com/user-guide/visits-overview",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "받아쓰기 → 노트 자동 생성 → 근거가 붙은 노트 검토 → 노트에 질문. HIPAA · SOC2, 음성 · 노트 삭제 설정 가능, 보호 대상 건강 정보(PHI)로 모델을 학습하지 않는다."
+        },
+        {
+          "title": "Starting a Visit | User Guide",
+          "url": "https://www.openevidence.com/user-guide/visits-recording",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "녹음하면 실시간으로 처리돼 '진행 중 노트'가 뜨고, '노트 완성'을 누르면 최종 노트를 만든다. 원격진료 모드는 마이크와 시스템 소리를 함께 녹음. 템플릿을 바꿔 다시 생성 가능."
+        },
+        {
+          "title": "Coding Intelligence | User Guide",
+          "url": "https://www.openevidence.com/user-guide/visits-billing",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "진료가 끝나면 ICD-10 진단 코드, E/M 수준과 MDM 근거, CPT 코드 제안을 자동으로 붙인다. 메디케어 다중 시술 감액(두 번째 시술부터 약 50%) 때문에 RVU 를 함께 보여 줘 코드 순서를 정하게 한다."
+        },
+        {
+          "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+          "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+        },
+        {
+          "title": "OpenEvidence wide-releases AI-integrated Doctor Dialer (PR Newswire)",
+          "url": "https://www.prnewswire.com/news-releases/openevidence-wide-releases-ai-integrated-doctor-dialer-for-privacy-centric-doctor-patient-telemedicine-calls-messaging-and-voicemail-in-one-unified-clinical-platformwith-live-clinical-decision-ai-deeply-integrated-302698511.html",
+          "publisher": "OpenEvidence",
+          "date": "",
+          "summary": "제한 공개 기간에 Visits 가 약 3,700 만 분의 진료 대화를 처리했다. 통화 · 문자 · 팩스 · 음성사서함을 앱 안에서, 통화를 받아 적어 노트로 만든다."
+        }
+      ]
+    },
+    {
+      "key": "patient-context",
+      "name": "환자 맥락 — EHR 을 읽되 저장하지 않는다",
+      "short": "환자 맥락",
+      "domain": "진료실 안으로 — 진료 기록 · 청구 코드 · 환자 맥락",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "문헌이 말하는 표준 치료는 눈앞 환자의 알레르기 · 이전 시술 · 복용 약 앞에서 달라진다. 의사가 그 맥락을 질문에 일일이 적지 않아도 되게 하려면 EHR 을 직접 읽어야 했다. 동시에 병원이 이 도구를 들이려면 환자 정보가 남지 않는다는 약속이 필요했다. 2026 년 12 월에는 이 연동을 라이선스 · 연동 비용 없이 모든 의료기관에 열었다.",
+        "metrics": [
+          {
+            "label": "Cedars-Sinai 사용",
+            "value": "출시 6 개월 뒤 질의의 60% 이상이 EHR 맥락을 쓴다",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          },
+          {
+            "label": "협력 기관",
+            "value": "500 곳 이상의 의료기관 · 진료 그룹",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          },
+          {
+            "label": "요금",
+            "value": "라이선스 · 연동 비용 없음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 연동 상대를 고를 때",
+          "thought": "Epic 을 쓰는 대형 학술 병원(Cedars-Sinai)과 먼저 만들었다. 병원마다 다른 보안 심사 · BAA · 지침을 한 곳에서 다 겪어 본 뒤 그 방식을 다른 병원에 옮긴 것으로 보인다. 회사도 선도 기관들과 쓴 '플레이북'을 전국에 가져간다고 적었다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "저장 여부를 정할 때",
+          "thought": "환자 기록을 쌓아 두면 다음 질문이 더 빨라지지만, 병원 입장에선 데이터가 밖에 남는 순간 심사가 길어진다. 세션이 끝나면 지운다는 약속을 공개 글에 박아 둔 이유로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "환자 맥락",
+            "what": "EHR 의 이전 시술 · 동반 질환 · 약 · 알레르기 · 시계열 수치."
+          },
+          {
+            "name": "기관 맥락",
+            "what": "그 병원의 지침 · 경로 · 프로토콜."
+          },
+          {
+            "name": "세션",
+            "what": "한 환자에 대한 한 번의 질의 묶음. 끝나면 환자 정보는 남지 않는다."
+          },
+          {
+            "name": "기관 배포",
+            "what": "EHR 연동 · 기관 접근 · 기관 BAA 를 portal 에서 스스로 설정."
+          }
+        ],
+        "invariants": [
+          "EHR 정보는 그 환자의 진료 결정에만 쓰고 세션 뒤 저장하지 않는다.",
+          "답은 여전히 문헌 근거와 인용을 단다 — 환자 정보는 근거가 아니라 문맥이다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "의사가 EHR 안에서 자연어로 묻는다",
+            "why": "화면을 옮기지 않는다."
+          },
+          {
+            "step": "에이전트가 질문을 해석해 필요한 환자 데이터를 스스로 모은다",
+            "why": "기록 전체가 아니라 질문에 걸린 것만."
+          },
+          {
+            "step": "기관 지침 · 문헌을 함께 검색한다",
+            "why": "전국 표준과 그 병원의 프로토콜을 같이."
+          },
+          {
+            "step": "환자에 맞춘 인용 답을 낸다",
+            "why": "알레르기 · 동반 질환을 반영."
+          },
+          {
+            "step": "세션이 끝나면 환자 정보를 버린다",
+            "why": "저장하지 않는다는 약속."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "환자 데이터를 누가 고르나?",
+            "chosen": "에이전트가 질문에 맞춰 스스로 모은다",
+            "alternatives": [
+              "의사가 붙여 넣기 · 전체 기록 주입"
+            ],
+            "tradeoff": "에이전트가 필요한 항목을 놓치면 답이 그만큼 일반론이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+                "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+                "publisher": "OpenEvidence",
+                "date": "2026-05-20",
+                "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+              }
+            ]
+          },
+          {
+            "question": "환자 정보를 남길까?",
+            "chosen": "세션 뒤 저장하지 않고 다른 용도로 쓰지 않는다",
+            "alternatives": [
+              "환자별 기억 · 학습"
+            ],
+            "tradeoff": "다음 질문마다 다시 읽어야 하고, 기록으로 모델을 개선할 길이 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+                "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+                "publisher": "OpenEvidence",
+                "date": "2026-05-20",
+                "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+              }
+            ]
+          },
+          {
+            "question": "어느 EHR 부터?",
+            "chosen": "Epic(Cedars-Sinai)부터, 이후 인증 EHR 어디나",
+            "alternatives": [
+              "전 EHR 동시 지원"
+            ],
+            "tradeoff": "초기에는 특정 병원 구조에 맞춘 연동이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+                "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+                "publisher": "OpenEvidence",
+                "date": "2026-05-20",
+                "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+              },
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          },
+          {
+            "question": "병원 배포를 영업으로 할까, 셀프로 할까?",
+            "chosen": "portal 에서 EHR 연동 · 기관 BAA · 출시 지원까지 스스로",
+            "alternatives": [
+              "병원마다 계약 · 구축 사업"
+            ],
+            "tradeoff": "병원별 맞춤 구축이 줄어 기관 고유 요구는 설정 범위 안에서만 맞춘다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          },
+          {
+            "question": "연동에 돈을 받을까?",
+            "chosen": "라이선스 · 연동 비용 없음",
+            "alternatives": [
+              "병원 라이선스 요금"
+            ],
+            "tradeoff": "병원이 돈을 내지 않으니, 연동 비용은 광고 수입으로 감당해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              },
+              {
+                "title": "OpenEvidence & Advertisements / Advertising Policy",
+                "url": "https://www.openevidence.com/policies/advertising",
+                "publisher": "OpenEvidence",
+                "date": "2024-08-12",
+                "summary": "의료인에게 무료로 제공하고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 답변 시스템과 광고 표시 시스템은 완전히 분리돼 있고 광고주는 답에 영향을 줄 수 없다."
+              }
+            ]
+          },
+          {
+            "question": "기관 고유 지침을 넣을까?",
+            "chosen": "기관 지침 · 경로를 함께 검색",
+            "alternatives": [
+              "전국 지침만"
+            ],
+            "tradeoff": "병원마다 다른 답이 나올 수 있다 — 그 차이가 곧 맥락이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "EHR 연동(Epic 등 인증 EHR)",
+            "role": "환자 맥락 읽기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+                "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+                "publisher": "OpenEvidence",
+                "date": "2026-05-20",
+                "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+              },
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          },
+          {
+            "tech": "에이전트형 임상 AI",
+            "role": "질문 해석 → 환자 데이터 수집 → 문헌 평가 → 합성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+                "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+                "publisher": "OpenEvidence",
+                "date": "2026-05-20",
+                "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+              }
+            ]
+          },
+          {
+            "tech": "기관 BAA · HIPAA",
+            "role": "배포 조건",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+                "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+                "publisher": "OpenEvidence",
+                "date": "2026-12-03",
+                "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-family",
+          "via": "환자 맥락이 붙은 질문",
+          "contract": "같은 검색 · 답변 경로를 쓰되 환자 정보를 문맥으로 넣는다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "visits-coding",
+          "via": "방문 기록",
+          "contract": "Visits 노트와 환자 문서가 질의의 맥락이 된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "EHR 안에서 묻고 답하기",
+          "question": "환자 기록과 문헌이 어떻게 한 답이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  DOC[\"<b>의사 질문</b>\"] --> AG[\"<b>에이전트</b><br/>• 질문 해석\"]:::list\n  AG --> EHR[\"<b>EHR</b><br/>• 약 · 알레르기<br/>• 이전 시술\"]:::list\n  AG --> LIT[\"<b>문헌 · 지침</b>\"]\n  AG --> INST[\"<b>기관 프로토콜</b>\"]:::quiet\n  EHR & LIT & INST --> ANS[\"<b>환자 맞춤 인용 답</b>\"]:::accent\n  ANS -->|\"추가 질문\"| AG"
+        },
+        {
+          "title": "세션의 생애",
+          "question": "환자 정보는 언제 들어오고 언제 사라지나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 세션시작\n  세션시작 --> 맥락수집: 질문\n  맥락수집 --> 답변: <b>문헌과 합성</b>\n  답변 --> 맥락수집: 추가 질문\n  답변 --> 폐기: 세션 종료\n  폐기 --> [*]"
+        },
+        {
+          "title": "맥락이 모자라거나 연동이 안 될 때",
+          "question": "EHR 을 못 읽으면 답은 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  Q[\"<b>질문</b>\"] --> C{\"EHR 연동됨?\"}\n  C -->|\"아니오\"| GEN[\"<b>일반 근거 답</b><br/>• 의사가 맥락 입력\"]:::list\n  C -->|\"예\"| F{\"필요 항목을 찾았나?\"}\n  F -->|\"아니오\"| ASK[\"<b>되묻기 · 일반론</b>\"]:::accent\n  F -->|\"예\"| A[\"<b>환자 맞춤 답</b>\"]\n  ASK -->|\"정보 추가\"| F"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+          "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+          "publisher": "OpenEvidence",
+          "date": "2026-05-20",
+          "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+        },
+        {
+          "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+          "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+          "publisher": "OpenEvidence",
+          "date": "2026-12-03",
+          "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Osler · Sackett · Snow · Darwin 의 바탕 모델과 학습 방식(사전학습 · 후학습 여부)은 공개되지 않았다.",
+    "광고 매출 · 단가 · 광고주 구성은 공개되지 않았다.",
+    "Visits 의 음성 인식 공급자는 공개되지 않았다.",
+    "Zilliz · Baseten 사용은 공급사 쪽 보도자료에만 있고 OpenEvidence 자료로는 확인하지 못했다.",
+    "EvidenceGrade 의 각 단계를 어떤 모델이 수행하는지는 밝히지 않았다.",
+    "웹 검색이 막혀 OpenEvidence 공지 · 블로그는 브라우저로 렌더링해 읽었고, 일부 PR Newswire 글은 날짜를 확인하지 못했다."
+  ],
+  "sources": [
+    {
+      "title": "Introducing the OpenEvidence Model Family (blog)",
+      "url": "https://www.openevidence.com/blog/model-family",
+      "publisher": "OpenEvidence",
+      "date": "2026-09-03",
+      "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+    },
+    {
+      "title": "Introducing the OpenEvidence Model Family (announcement)",
+      "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+      "publisher": "OpenEvidence",
+      "date": "2026-09-03",
+      "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+    },
+    {
+      "title": "Models | User Guide",
+      "url": "https://www.openevidence.com/user-guide/models",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "Osler · Sackett · Snow 는 검증된 의료인에게 무제한 무료. Snow 는 Deep Consult 의 후계, Darwin 은 신청제 연구 미리보기."
+    },
+    {
+      "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+      "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+      "publisher": "OpenEvidence",
+      "date": "2026-07-09",
+      "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+    },
+    {
+      "title": "OpenEvidence Launches EvidenceGrade (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/openevidence-launches-evidencegrade-empowering-physicians-to-see-the-strength-of-cited-evidence-beneath-each-ai-answer-302822750.html",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "AI 가 여러 출처를 요약할 때 출처의 질 차이를 뭉갠다는 한계를 겨냥해, 답마다 인용 근거의 질을 실시간으로 등급 매겨 보여 주는 기능 출시."
+    },
+    {
+      "title": "OpenEvidence & Advertisements / Advertising Policy",
+      "url": "https://www.openevidence.com/policies/advertising",
+      "publisher": "OpenEvidence",
+      "date": "2024-08-12",
+      "summary": "의료인에게 무료로 제공하고, 비용은 엄격히 검증한 광고주의 제한된 광고로 충당한다. 답변 시스템과 광고 표시 시스템은 완전히 분리돼 있고 광고주는 답에 영향을 줄 수 없다."
+    },
+    {
+      "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+      "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+      "publisher": "OpenEvidence",
+      "date": "2025-07-15",
+      "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+    },
+    {
+      "title": "OpenEvidence Creates the First AI in History to Score a Perfect 100% on the USMLE",
+      "url": "https://www.openevidence.com/announcements/openevidence-creates-the-first-ai-in-history-to-score-a-perfect-100percent-on-the-united-states-medical-licensing-examination-usmle",
+      "publisher": "OpenEvidence",
+      "date": "2025-08-15",
+      "summary": "Kung et al.(2023) 의 공식 샘플 시험 데이터로 측정, 이미지 문항 제외. 기록 오류 1 건을 고치고, 정답이 틀린 1 문항은 정신과 의사 7 명 검토와 FDA 라벨로 반박. 6 개월간 핵심 기술을 개선한 결과."
+    },
+    {
+      "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+      "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+      "publisher": "OpenEvidence",
+      "date": "2025-08-21",
+      "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+    },
+    {
+      "title": "Visits | User Guide",
+      "url": "https://www.openevidence.com/user-guide/visits-overview",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "받아쓰기 → 노트 자동 생성 → 근거가 붙은 노트 검토 → 노트에 질문. HIPAA · SOC2, 음성 · 노트 삭제 설정 가능, 보호 대상 건강 정보(PHI)로 모델을 학습하지 않는다."
+    },
+    {
+      "title": "Starting a Visit | User Guide",
+      "url": "https://www.openevidence.com/user-guide/visits-recording",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "녹음하면 실시간으로 처리돼 '진행 중 노트'가 뜨고, '노트 완성'을 누르면 최종 노트를 만든다. 원격진료 모드는 마이크와 시스템 소리를 함께 녹음. 템플릿을 바꿔 다시 생성 가능."
+    },
+    {
+      "title": "Coding Intelligence | User Guide",
+      "url": "https://www.openevidence.com/user-guide/visits-billing",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "진료가 끝나면 ICD-10 진단 코드, E/M 수준과 MDM 근거, CPT 코드 제안을 자동으로 붙인다. 메디케어 다중 시술 감액(두 번째 시술부터 약 50%) 때문에 RVU 를 함께 보여 줘 코드 순서를 정하게 한다."
+    },
+    {
+      "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+    },
+    {
+      "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+      "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+      "publisher": "OpenEvidence",
+      "date": "2026-05-20",
+      "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+    },
+    {
+      "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+      "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+      "publisher": "OpenEvidence",
+      "date": "2026-12-03",
+      "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+    },
+    {
+      "title": "About OpenEvidence",
+      "url": "https://www.openevidence.com/about",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "미국 검증 의료인 사이에서 가장 많이 쓰이는 의료 AI, 지금까지 2 억 건 넘는 임상 상담. NEJM · JAMA · NCCN · Nature · Cochrane 공식 파트너."
+    },
+    {
+      "title": "OpenEvidence Achieves 1 Million Clinical Consultations in a Single Day (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/openevidence-achieves-historic-milestone-1-million-clinical-consultations-between-verified-doctors-and-an-artificial-intelligence-system-in-a-single-day-302712459.html",
+      "publisher": "OpenEvidence",
+      "date": "2026-03-10",
+      "summary": "2026 년 3 월 10 일 하루 동안 NPI 로 검증된 의사와의 임상 상담 100 만 건. Google · Nvidia · Sequoia 등이 투자."
+    },
+    {
+      "title": "OpenEvidence Integrates ASCO Guidelines, Figures and Flowcharts into Specialty Oncology Model",
+      "url": "https://www.openevidence.com/announcements/openevidence-integrates-asco-guidelines-figures-and-flowcharts-into-specialty-oncology-model",
+      "publisher": "OpenEvidence",
+      "date": "2026-05-27",
+      "summary": "ASCO 지침 · 그림 · 순서도를 종양학 모델에 넣고, 원문 근거를 정확히 반영하는지 평가한 뒤 출시. 순서도와 결정 트리는 언어 모델에게 어려워 모델을 학습시켰다고 CMO 가 말함."
+    },
+    {
+      "title": "OpenEvidence and AAO-HNSF Pioneer a New Model for Updating Clinical Practice Guidelines",
+      "url": "https://www.openevidence.com/announcements/openevidence-and-aao-hnsf-pioneer-a-new-model-for-updating-clinical-practice-guidelines",
+      "publisher": "OpenEvidence",
+      "date": "2026-03-16",
+      "summary": "지침 권고를 최신 문헌과 계속 대조해, 새 근거가 개정을 지지하거나 재확인할 때 해당 권고를 검토 대상으로 표시하는 방법론을 학회와 함께 개발."
+    },
+    {
+      "title": "Do We Still Need Clinical Language Models?",
+      "url": "https://www.openevidence.com/announcements/do-we-still-need-clinical-language-models",
+      "publisher": "OpenEvidence",
+      "date": "2023-04-04",
+      "summary": "OpenEvidence(Xyla) · MIT · 하버드 의대 등의 논문. 임상 텍스트에 특화한 비교적 작은 모델이 일반 텍스트로 학습한 큰 모델을 크게 앞설 수 있음을 보였다(CHIL 2023 최우수 논문)."
+    },
+    {
+      "title": "45 Rwandan Clinicians Are Helping Shape Medical AI for Low-Resource Settings",
+      "url": "https://www.openevidence.com/announcements/45-rwandan-clinicians-are-helping-shape-medical-ai-for-low-resource-settings",
+      "publisher": "OpenEvidence",
+      "date": "2026-01-20",
+      "summary": "미국 의료인 70 만 명 이상 · 세계 35 만 명이 쓴다. 르완다 의료인 45 명이 답을 평가하고 부족한 곳을 표시해 현지 약 · 검사 사정에 맞게 검색을 고친다."
+    },
+    {
+      "title": "Physicians Choose OpenEvidence Over Every Other AI Chatbot Combined in Independent Stanford-Harvard Study (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/physicians-choose-openevidence-over-every-other-ai-chatbot-combined-in-independent-stanford-harvard-study-of-clinical-ai-302829633.html",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "NOHARM 연구의 자유 선택 집단에서 의사 101 명이 응답의 22.3% 에 OpenEvidence 를 썼다(외부 챗봇 합계 19.8%). 의사에게 사용 대가를 준 적이 없다."
+    },
+    {
+      "title": "Access Intelligence | User Guide",
+      "url": "https://www.openevidence.com/user-guide/access-intelligence",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "약값 · 보험 질문에 지원 프로그램(2,500 개 이상, 매일 갱신)을 답에 붙이고 사전 승인 · 이의 신청 서류 초안을 돕는다. 모든 의료인에게 무료."
+    },
+    {
+      "title": "OpenEvidence wide-releases AI-integrated Doctor Dialer (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/openevidence-wide-releases-ai-integrated-doctor-dialer-for-privacy-centric-doctor-patient-telemedicine-calls-messaging-and-voicemail-in-one-unified-clinical-platformwith-live-clinical-decision-ai-deeply-integrated-302698511.html",
+      "publisher": "OpenEvidence",
+      "date": "",
+      "summary": "제한 공개 기간에 Visits 가 약 3,700 만 분의 진료 대화를 처리했다. 통화 · 문자 · 팩스 · 음성사서함을 앱 안에서, 통화를 받아 적어 노트로 만든다."
+    },
+    {
+      "title": "Zilliz Launches Vector Lakebase (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/zilliz-launches-vector-lakebase-extending-the-worlds-most-adopted-vector-database-into-a-unified-data-platform-for-ai-302796419.html",
+      "publisher": "Zilliz",
+      "date": "",
+      "summary": "Zilliz Cloud 의 실시간 벡터 검색을 쓰는 고객으로 OpenEvidence 를 든다(Zilliz 측 주장)."
+    },
+    {
+      "title": "Benchling and Baseten Partner to Bring AI Inference to Biotech R&D (PR Newswire)",
+      "url": "https://www.prnewswire.com/news-releases/benchling-and-baseten-partner-to-bring-ai-inference-to-biotech-rd-302777269.html",
+      "publisher": "Benchling · Baseten",
+      "date": "",
+      "summary": "Baseten 고객 목록에 OpenEvidence 가 있다(Baseten 측 주장)."
+    }
+  ],
+  "ai_build": {
+    "summary": "의료 검색 모델 가족(Osler · Sackett · Snow · Darwin)을 '자체 모델'로 내놓지만 바탕 모델은 밝히지 않았다 — 평가에는 Anthropic Claude 를 채점 · 추출 도구로 쓴다.",
+    "agent": {
+      "type": "임상 근거 검색 · 답변 에이전트(RAG) + 다단계 문헌 조사 에이전트(Snow) + EHR 맥락 에이전트",
+      "loop": "질문 → (Sackett: 빠진 정보 되묻기) → 계약 문헌 · 지침 검색 → (Snow: 여러 갈래 병렬 · 순차 조사) → 인용 답 · 보고서 → EvidenceGrade 등급 → 추가 질문",
+      "harness": "자체로 보인다 — 프레임워크는 공개하지 않았다",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing the OpenEvidence Model Family (blog)",
+          "url": "https://www.openevidence.com/blog/model-family",
+          "publisher": "OpenEvidence",
+          "date": "2026-09-03",
+          "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+        },
+        {
+          "title": "OpenEvidence Partners with Cedars-Sinai to Create Patient-Aware Clinical Intelligence With Agentic Clinical AI",
+          "url": "https://www.openevidence.com/announcements/openevidence-partners-with-cedars-sinai-to-create-patient-aware-clinical-intelligence-with-agentic-clinical-ai",
+          "publisher": "OpenEvidence",
+          "date": "2026-05-20",
+          "summary": "Epic 의 환자 맥락을 OpenEvidence 안으로. 질문을 해석하고 필요한 환자 데이터를 스스로 모으고 문헌을 평가해 합치는 에이전트형 AI. EHR 의 환자 정보는 그 진료에만 쓰고 세션이 끝나면 저장하지 않는다."
+        },
+        {
+          "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+          "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+          "publisher": "OpenEvidence",
+          "date": "2026-07-09",
+          "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenEvidence Osler",
+        "role": "기본 답변(약 5 초)",
+        "origin": "회사가 자사 모델이라 부르나 바탕 모델 · 학습 방식 비공개",
+        "kind": "unknown",
+        "provider": "OpenEvidence(바탕 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the OpenEvidence Model Family (announcement)",
+            "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+          }
+        ]
+      },
+      {
+        "name": "OpenEvidence Sackett",
+        "role": "더 깊은 검색 · 되묻기(약 30 초)",
+        "origin": "바탕 비공개",
+        "kind": "unknown",
+        "provider": "OpenEvidence(바탕 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the OpenEvidence Model Family (announcement)",
+            "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+          }
+        ]
+      },
+      {
+        "name": "OpenEvidence Snow",
+        "role": "여러 차례 조사 후 보고서(약 5 분, Deep Consult 후계)",
+        "origin": "바탕 비공개",
+        "kind": "unknown",
+        "provider": "OpenEvidence(바탕 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the OpenEvidence Model Family (blog)",
+            "url": "https://www.openevidence.com/blog/model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+          }
+        ]
+      },
+      {
+        "name": "OpenEvidence Darwin",
+        "role": "최상위 모델 · 연구 미리보기(신청제 API)",
+        "origin": "바탕 비공개, 벤치마크 결과 · 응답 전체 공개",
+        "kind": "unknown",
+        "provider": "OpenEvidence(바탕 비공개)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the OpenEvidence Model Family (blog)",
+            "url": "https://www.openevidence.com/blog/model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+          }
+        ]
+      },
+      {
+        "name": "종양학 특화 모델",
+        "role": "ASCO 지침 · 그림 · 순서도 반영",
+        "origin": "지침을 반영하도록 학습했다고 CMO 가 밝힘 — 바탕 비공개",
+        "kind": "unknown",
+        "provider": "OpenEvidence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "OpenEvidence Integrates ASCO Guidelines, Figures and Flowcharts into Specialty Oncology Model",
+            "url": "https://www.openevidence.com/announcements/openevidence-integrates-asco-guidelines-figures-and-flowcharts-into-specialty-oncology-model",
+            "publisher": "OpenEvidence",
+            "date": "2026-05-27",
+            "summary": "ASCO 지침 · 그림 · 순서도를 종양학 모델에 넣고, 원문 근거를 정확히 반영하는지 평가한 뒤 출시. 순서도와 결정 트리는 언어 모델에게 어려워 모델을 학습시켰다고 CMO 가 말함."
+          }
+        ]
+      },
+      {
+        "name": "Claude Opus 5 · Claude Opus 4.8",
+        "role": "벤치마크 평가 도구 — 선택지 추출 · 루브릭 채점(제품 답변이 아님)",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing the OpenEvidence Model Family (blog)",
+            "url": "https://www.openevidence.com/blog/model-family",
+            "publisher": "OpenEvidence",
+            "date": "2026-09-03",
+            "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 지침 · 오픈 액세스 논문으로 검색 + 인용 답을 먼저 만든다",
+      "질문 유형(치료 · 예후 · 진단)을 분류해 근거 등급 규칙을 붙인다",
+      "빠른 모드와 다단계 조사 모드를 같은 정확도 평가 세트로 함께 잰다",
+      "의사가 재검토한 문항으로 평가 세트를 만들고 설정 · 응답을 공개한다",
+      "EHR 연동은 맨 마지막 — 저장하지 않는 세션 구조부터 정한다"
+    ],
+    "process": {
+      "summary": "콘텐츠를 계약해 검색 대상에 넣고 → 모델을 학습 · 평가해(의사 재검토 벤치마크) → 가장 센 모델은 신청제로만 풀어 안전장치를 검증한 뒤 → 그 능력을 무료 공개 모델로 옮기고 → 현장 의사의 투표 · 표시로 다시 고친다.",
+      "kind": "앱 회사(자체 의료 모델)",
+      "steps": [
+        {
+          "name": "콘텐츠 계약",
+          "what": "NEJM · JAMA · NCCN · ACP · ASCO 등과 계약해 전문 · 그림 · 순서도를 검색 대상에 넣는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "About OpenEvidence",
+              "url": "https://www.openevidence.com/about",
+              "publisher": "OpenEvidence",
+              "date": "",
+              "summary": "미국 검증 의료인 사이에서 가장 많이 쓰이는 의료 AI, 지금까지 2 억 건 넘는 임상 상담. NEJM · JAMA · NCCN · Nature · Cochrane 공식 파트너."
+            },
+            {
+              "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+              "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+              "publisher": "OpenEvidence",
+              "date": "2025-07-15",
+              "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+            }
+          ]
+        },
+        {
+          "name": "모델 학습",
+          "what": "지침 · 그림 · 순서도를 반영하도록 특화 모델을 학습(종양학부터)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Integrates ASCO Guidelines, Figures and Flowcharts into Specialty Oncology Model",
+              "url": "https://www.openevidence.com/announcements/openevidence-integrates-asco-guidelines-figures-and-flowcharts-into-specialty-oncology-model",
+              "publisher": "OpenEvidence",
+              "date": "2026-05-27",
+              "summary": "ASCO 지침 · 그림 · 순서도를 종양학 모델에 넣고, 원문 근거를 정확히 반영하는지 평가한 뒤 출시. 순서도와 결정 트리는 언어 모델에게 어려워 모델을 학습시켰다고 CMO 가 말함."
+            }
+          ]
+        },
+        {
+          "name": "원문 충실도 평가",
+          "what": "새 콘텐츠가 원문 근거를 정확히 반영하는지 평가한 뒤 출시",
+          "gate": "원문 대조",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Integrates ASCO Guidelines, Figures and Flowcharts into Specialty Oncology Model",
+              "url": "https://www.openevidence.com/announcements/openevidence-integrates-asco-guidelines-figures-and-flowcharts-into-specialty-oncology-model",
+              "publisher": "OpenEvidence",
+              "date": "2026-05-27",
+              "summary": "ASCO 지침 · 그림 · 순서도를 종양학 모델에 넣고, 원문 근거를 정확히 반영하는지 평가한 뒤 출시. 순서도와 결정 트리는 언어 모델에게 어려워 모델을 학습시켰다고 CMO 가 말함."
+            }
+          ]
+        },
+        {
+          "name": "벤치마크 평가",
+          "what": "의사 3 명이 오답 문항을 재검토한 MedQA 등 네 벤치마크, 설정 · 응답 전체 공개",
+          "gate": "공개 벤치마크",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing the OpenEvidence Model Family (blog)",
+              "url": "https://www.openevidence.com/blog/model-family",
+              "publisher": "OpenEvidence",
+              "date": "2026-09-03",
+              "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+            }
+          ]
+        },
+        {
+          "name": "신청제 연구 미리보기",
+          "what": "이중 용도 위험 때문에 Darwin 을 기관 파트너 · 연구자에게만",
+          "gate": "안전장치 검증",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing the OpenEvidence Model Family (blog)",
+              "url": "https://www.openevidence.com/blog/model-family",
+              "publisher": "OpenEvidence",
+              "date": "2026-09-03",
+              "summary": "Osler(기본 · 수 초) · Sackett(더 깊은 검색 · 되묻기) · Snow(Deep Consult 후계 · 여러 차례 조사 후 보고서) 세 모델을 무료로 내고, Darwin 은 이중 용도 위험 때문에 신청제 연구 미리보기로만 공개. MedQA 재라벨 660 문항 100%, MedXpertQA 72.8%, HealthBench Professional 82.7%, NOHARM 0.872 와 평가 설정 · 전체 응답 공개."
+            },
+            {
+              "title": "Introducing the OpenEvidence Model Family (announcement)",
+              "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+              "publisher": "OpenEvidence",
+              "date": "2026-09-03",
+              "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+            }
+          ]
+        },
+        {
+          "name": "공개 모델로 이전",
+          "what": "검증된 능력을 Osler · Sackett · Snow 로 옮겨 모두에게 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing the OpenEvidence Model Family (announcement)",
+              "url": "https://www.openevidence.com/announcements/introducing-the-openevidence-model-family",
+              "publisher": "OpenEvidence",
+              "date": "2026-09-03",
+              "summary": "Osler 약 5 초, Sackett 약 30 초, Snow 약 5 분. 모든 모델이 같은 임상 정확도 기준을 따르고 다른 것은 생각 · 검색에 쓰는 시간뿐. Darwin 의 안전장치가 검증되면 그 능력을 세 모델로 옮긴다."
+            }
+          ]
+        },
+        {
+          "name": "현장 피드백",
+          "what": "EvidenceGrade 찬반 투표가 평가 파이프라인으로, 르완다 의료인 45 명이 부족한 답을 표시",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing EvidenceGrade - Grading the Strength of Medical Evidence in Real Time",
+              "url": "https://www.openevidence.com/blog/introducing-evidencegrade-grading-the-strength-of-medical-evidence-in-real-time",
+              "publisher": "OpenEvidence",
+              "date": "2026-07-09",
+              "summary": "GRADE 원칙을 실시간으로 옮긴 근거 등급(A~D, ± , U). 먼저 등급을 매길 수 있는 질문인지 거르고, 논문마다 품질 · 확실성 · 관련성을 매긴 뒤 근거 묶음 전체에 상한 · 가점 · 감점을 준다. 최신 지침이 있으면 그 판단을 따른다. 질문 약 4,500 개 표본의 평균은 B 를 조금 넘는다. 등급마다 찬반 투표가 평가 파이프라인으로 들어간다."
+            },
+            {
+              "title": "45 Rwandan Clinicians Are Helping Shape Medical AI for Low-Resource Settings",
+              "url": "https://www.openevidence.com/announcements/45-rwandan-clinicians-are-helping-shape-medical-ai-for-low-resource-settings",
+              "publisher": "OpenEvidence",
+              "date": "2026-01-20",
+              "summary": "미국 의료인 70 만 명 이상 · 세계 35 만 명이 쓴다. 르완다 의료인 45 명이 답을 평가하고 부족한 곳을 표시해 현지 약 · 검사 사정에 맞게 검색을 고친다."
+            }
+          ]
+        }
+      ],
+      "people": "의사 출신 임원(CMO · 의료 AI 부사장)이 EvidenceGrade 를 설계하고, 사내 의사가 벤치마크 문항을 재검토하며, 학회 · NORD 전문가가 희귀질환 요약을 검토한다.",
+      "cadence": "희귀질환 요약은 매달, 지원 프로그램 정보는 매일 갱신"
+    },
+    "money": {
+      "unit": "의료인 무료 — 광고 지면으로 번다",
+      "price": [
+        {
+          "text": "검증된 미국 의료인에게 Osler · Sackett · Snow 무제한 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Models | User Guide",
+              "url": "https://www.openevidence.com/user-guide/models",
+              "publisher": "OpenEvidence",
+              "date": "",
+              "summary": "Osler · Sackett · Snow 는 검증된 의료인에게 무제한 무료. Snow 는 Deep Consult 의 후계, Darwin 은 신청제 연구 미리보기."
+            }
+          ]
+        },
+        {
+          "text": "Visits · Coding Intelligence 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Launches \"Visits\": Real-Time Medical Intelligence for the Patient Visit",
+              "url": "https://www.openevidence.com/announcements/visits-real-time-medical-intelligence",
+              "publisher": "OpenEvidence",
+              "date": "2025-08-21",
+              "summary": "진료를 받아 적고 평가 · 계획 칸에 최신 지침 · 연구를 붙여 주는 Visits 출시. 템플릿, 노트에 대한 질의, 환자 문서 업로드 · 검색. 검증된 미국 의료인에게 무료."
+            },
+            {
+              "title": "OpenEvidence launches Coding Intelligence (PR Newswire)",
+              "url": "https://www.prnewswire.com/news-releases/openevidence-launches-coding-intelligence-to-help-physicians-capture-every-dollar-theyve-earned-302726278.html",
+              "publisher": "OpenEvidence",
+              "date": "",
+              "summary": "Visits 안에서 진료 기록으로부터 ICD-10 · E/M · CPT 를 최신 지침 기준으로 자동 제안. 진료 1 시간마다 문서 작업이 2 시간 가까이 든다는 문제를 겨냥. 검증된 모든 의료인에게 제공."
+            }
+          ]
+        },
+        {
+          "text": "Enterprise(EHR 연동 · 기관 배포) 라이선스 · 연동 비용 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Expands Enterprise Deployment and EHR Integration to Every U.S. Health System and Practice",
+              "url": "https://www.openevidence.com/announcements/openevidence-expands-enterprise-deployment-and-ehr-integration-to-every-us-health-system-and-practice",
+              "publisher": "OpenEvidence",
+              "date": "2026-12-03",
+              "summary": "500 곳 넘는 의료기관과 협력한 뒤 인증 EHR 어디에나 붙는 Enterprise 를 라이선스 · 연동 비용 없이 공개. portal 에서 EHR 연동 · 기관 BAA 까지 스스로 배포. Cedars-Sinai 는 출시 6 개월 만에 질의의 60% 이상이 EHR 맥락을 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "광고 단가 비공개",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "추론 — DeepConsult(현 Snow) 1 회가 일반 검색의 100 배 넘는 연산 · 비용",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+              "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+              "publisher": "OpenEvidence",
+              "date": "2025-07-15",
+              "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+            }
+          ]
+        },
+        {
+          "text": "콘텐츠 사용 계약 — NEJM · JAMA · ACP · ASCO 등(금액 비공개)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "OpenEvidence Integrates ASCO Guidelines, Figures and Flowcharts into Specialty Oncology Model",
+              "url": "https://www.openevidence.com/announcements/openevidence-integrates-asco-guidelines-figures-and-flowcharts-into-specialty-oncology-model",
+              "publisher": "OpenEvidence",
+              "date": "2026-05-27",
+              "summary": "ASCO 지침 · 그림 · 순서도를 종양학 모델에 넣고, 원문 근거를 정확히 반영하는지 평가한 뒤 출시. 순서도와 결정 트리는 언어 모델에게 어려워 모델을 학습시켰다고 CMO 가 말함."
+            },
+            {
+              "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+              "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+              "publisher": "OpenEvidence",
+              "date": "2025-07-15",
+              "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+            }
+          ]
+        },
+        {
+          "text": "추론 · 벡터 검색 인프라(Baseten · Zilliz 고객으로 거론)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Benchling and Baseten Partner to Bring AI Inference to Biotech R&D (PR Newswire)",
+              "url": "https://www.prnewswire.com/news-releases/benchling-and-baseten-partner-to-bring-ai-inference-to-biotech-rd-302777269.html",
+              "publisher": "Benchling · Baseten",
+              "date": "",
+              "summary": "Baseten 고객 목록에 OpenEvidence 가 있다(Baseten 측 주장)."
+            },
+            {
+              "title": "Zilliz Launches Vector Lakebase (PR Newswire)",
+              "url": "https://www.prnewswire.com/news-releases/zilliz-launches-vector-lakebase-extending-the-worlds-most-adopted-vector-database-into-a-unified-data-platform-for-ai-302796419.html",
+              "publisher": "Zilliz",
+              "date": "",
+              "summary": "Zilliz Cloud 의 실시간 벡터 검색을 쓰는 고객으로 OpenEvidence 를 든다(Zilliz 측 주장)."
+            }
+          ]
+        }
+      ],
+      "margin": "사용자가 돈을 내지 않으므로 질문 한 건의 원가가 전부 광고 수입에서 나간다. 깊은 모델을 많이 쓸수록 원가는 커지지만 광고 지면은 질문 수만큼만 는다. 그래서 기본값을 가장 싼 Osler 로 두는 것이 원가 관리이기도 한 것으로 보인다.",
+      "calc": [
+        {
+          "text": "2024 년 7 월 한 달 상담 약 35 만 8 천 건 ≈ 하루 약 1 만 2 천 건. 2026 년 3 월 10 일 하루 100 만 건은 그 약 84 배(1,000,000 ÷ 11,933)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+              "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+              "publisher": "OpenEvidence",
+              "date": "2025-07-15",
+              "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+            },
+            {
+              "title": "OpenEvidence Achieves 1 Million Clinical Consultations in a Single Day (PR Newswire)",
+              "url": "https://www.prnewswire.com/news-releases/openevidence-achieves-historic-milestone-1-million-clinical-consultations-between-verified-doctors-and-an-artificial-intelligence-system-in-a-single-day-302712459.html",
+              "publisher": "OpenEvidence",
+              "date": "2026-03-10",
+              "summary": "2026 년 3 월 10 일 하루 동안 NPI 로 검증된 의사와의 임상 상담 100 만 건. Google · Nvidia · Sequoia 등이 투자."
+            }
+          ]
+        },
+        {
+          "text": "Snow(옛 DeepConsult) 1 회 원가 ≥ 일반 검색 100 회 — 같은 광고 지면에서 원가만 100 배",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "OpenEvidence Announces $210 Million Round at $3.5 Billion Valuation",
+              "url": "https://www.openevidence.com/announcements/openevidence-the-fastest-growing-application-for-physicians-in-history-announces-dollar210-million-round-at-dollar35-billion-valuation",
+              "publisher": "OpenEvidence",
+              "date": "2025-07-15",
+              "summary": "시리즈 B 2 억 1 천만 달러(기업가치 35 억 달러), 누적 3 억 달러 이상. 미국 의사 40% 이상이 매일 로그인, 매달 6 만 5 천 명 신규 가입. DeepConsult 1 회는 일반 검색의 100 배 넘는 연산 · 비용이 들지만 검증된 미국 의료인에게 무료."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "의료인 대상 무료 + 광고 구조라면 광고와 답변 시스템을 처음부터 분리하고 정책을 공개한다",
+        "깊은 조사 모드는 사용량 상한이나 유료 등급부터 시작해 원가를 잰다",
+        "병원 대상은 연동 비용을 받는 B2B 로 시작하는 편이 현실적이다"
+      ]
+    }
+  }
+}

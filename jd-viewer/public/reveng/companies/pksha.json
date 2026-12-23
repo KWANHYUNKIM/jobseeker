@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "pkshatech.com",
   "one_liner": "AI 솔루션과 AI SaaS 의 PKSHA — 헬프데스크가 SharePoint·Box 문서를 RAG 로 옮기는 동기화는 순서 없이 늦게 오는 이벤트를 Saga 상태 기계가 스킵·재시도로 받아 내고, 고객 LLM 서비스의 모델 EOL 은 Claude Code 가 shadow 환경에서 A/B 로 재지만 머지는 사람이 한다",
   "business_model": "고객 과제에 맞춘 **커스터마이즈형 AI Solution** 과, 그 성과를 제품화한 **패키지형 AI SaaS**(AI 헬프데스크·ChatAgent·FAQ·Knowledge Stream·VoiceAgent·Speech Insight — 사내 지식 활용과 컨택트센터)를 판다. 두 사업이 서로를 먹인다(솔루션 → 제품화 → 새 데이터·지식 → 솔루션) — 회사 스스로의 설명. 도입 기업 4,400 사 이상(2025-10). 과금 구조·매출 비중은 1차 자료로 확인하지 못했다.\n\n솔루션 쪽은 고객마다 오래 운용되는 LLM 서비스가 늘어나고, SaaS 쪽은 고객의 사내 문서를 끌어와 RAG 에 넣는다 — 둘 다 '남의 것' 을 다룬다(이 사이트의 해석).",
@@ -100,7 +100,37 @@
       ],
       "features": [
         "file-sync-saga-race-conditions"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Box(또는 SharePoint) 웹훅으로 파일 생성 · 수정 · 삭제 이벤트를 받아 큐에 넣는다",
+          "파일 하나를 인스턴스로 하는 상태 기계(시작 → 가져옴 → 청크 · 임베딩 → 완료)를 DB 에 저장",
+          "완료 뒤 도착한 이벤트는 경고 로그 후 스킵, 순서가 뒤집힌 이벤트는 지수 간격 재시도",
+          "version 칼럼으로 낙관 락 — 토큰 갱신 · 동시 갱신 충돌은 다시 읽고 재시도",
+          "pgvector 에 청크를 넣고 간단한 검색 API 로 확인"
+        ],
+        "needs": [
+          "C# MassTransit 또는 Python(Celery · Temporal)",
+          "Azure Service Bus 또는 RabbitMQ",
+          "Box API · Microsoft Graph",
+          "PostgreSQL + pgvector"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "드림아이티의 AI 에이전트 플랫폼 WeeAI가 MS SharePoint 등 사내 지식베이스를 RAG로 연동한다. 컬리 기술블로그는 외부 인입 데이터를 outbox·재시도 토픽으로 안전하게 동기화하는 방법을 공개했다. 파일 단위 상태 기계로 웹훅 경합을 받는 설계까지 공개된 곳은 없다.",
+          "examples": [
+            "WeeAI(드림아이티)",
+            "컬리"
+          ]
+        },
+        "decide": [
+          "재시도 횟수 · 간격과 포기 기준",
+          "삭제 · 권한(ACL) 변경을 어떻게 반영할지",
+          "상태 저장소와 타임아웃 값 — 글에 구체 설정이 없다"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "운용 중인 고객 LLM 서비스의 모델 EOL 을 사람 게이트 넷으로 넘긴다",
@@ -124,7 +154,36 @@
       ],
       "features": [
         "llm-replacer"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "리포에서 모델 ID · LLM 호출 위치를 찾는 스크립트(grep + 설정 파일 주사)",
+          "GitHub Issue 템플릿 → GitHub Actions 로 Claude Code 커스텀 명령 실행",
+          "고정 입력 세트로 구 · 신 모델 출력을 저장하고 LLM-as-a-judge 로 비교(좌우 위치 랜덤화)",
+          "레이턴시 · 비용 · 거부율 표를 Issue 에 댓글로 남기고 사람 승인 게이트",
+          "승인되면 Draft PR 만 연다 — 머지는 사람"
+        ],
+        "needs": [
+          "GitHub Actions",
+          "Claude Code",
+          "AWS Bedrock 또는 OpenAI API",
+          "Python"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "하이퍼커넥트 기술블로그 '정책을 따르는 평가자, LLM-as-a-Judge'가 LLM 출력 평가를 다룬다. 고객 LLM 서비스의 모델 EOL을 사람 승인 단계로 넘기는 운영 흐름은 국내 공개 사례를 찾지 못했다.",
+          "examples": [
+            "하이퍼커넥트"
+          ]
+        },
+        "decide": [
+          "판정 임계(레이턴시 · 비용 · 거부율)",
+          "shadow 환경을 어떻게 복제할지와 prod 판별 규칙",
+          "커스텀 명령 본문 — 글에 전부 공개되지 않음"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -859,6 +918,260 @@
       "publisher": "PKSHA Tech Blog (Zenn)",
       "date": "2026-07-29",
       "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 모델 구성은 공개 자료에 없다. 모델 교체 작업 자체를 Claude Code 에이전트에 맡기고 사람은 네 관문만 본다.",
+    "agent": {
+      "type": "모델 교체 에이전트(llm-replacer) — GitHub Issue 가 입구",
+      "loop": "Issue → Actions 가 인증된 EC2 의 Claude Code 실행 → 호출 위치 탐색 → shadow 환경 A/B → Draft PR",
+      "harness": "외부 에이전트(Claude Code) 위 자체 명령 묶음",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+          "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+          "publisher": "PKSHA Tech Blog (Zenn)",
+          "date": "2026-07-29",
+          "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "모델 교체 작업",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+            "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+            "publisher": "PKSHA Tech Blog (Zenn)",
+            "date": "2026-07-29",
+            "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+          }
+        ]
+      },
+      {
+        "name": "제품의 LLM",
+        "role": "AI SaaS · 솔루션",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "모델 EOL 대응을 Issue 템플릿 + 에이전트로 자동화",
+      "단계 산출물을 파일로 남겨 재시작 가능하게"
+    ],
+    "money": {
+      "unit": "AI SaaS · 솔루션 계약",
+      "price": [
+        {
+          "text": "AI SaaS(패키지형) — 사내 지식 활용·컨택트센터용 AI 제품을 SaaS 로. 과금 구조는 확인 못 함.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "PKSHA Technology Inc.",
+              "url": "https://www.pkshatech.com/",
+              "publisher": "株式会社PKSHA Technology",
+              "date": "2026-09-26",
+              "summary": "자연어 처리·화상 인식·기계학습/딥러닝 알고리즘을 개발해 솔루션으로 제공. 두 소프트웨어 사업의 상승효과 — **커스터마이즈형 AI Solution**(고객 과제에 맞춘 개발, AI SaaS 와 조합) · **패키지형 AI SaaS**(솔루션 성과를 제품화, 새 데이터·지식으로 Solution 을 진화) · **AI Research**(고객과 공동 개발). 도입 기업 **4,400 사 이상**(2025-10). AI SaaS 라인업: PKSHA AI Helpdesk · ChatAgent · FAQ · Knowledge Stream · VoiceAgent · Speech Insight(AI Agents Platform · AI Contact Center)."
+            },
+            {
+              "title": "イベント駆動で起きる Race Condition に MassTransit Saga でどう向き合うか",
+              "url": "https://zenn.dev/pksha/articles/2088c13ac89ca6",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-06-29",
+              "summary": "**PKSHA AI 헬프데스크**는 SharePoint Online·Box 문서를 자사 RAG 서비스로 **동기화**하는 기능을 **MassTransit**(.NET 메시징, Azure Service Bus 추상화)의 비동기 이벤트 구동 **Saga 상태 기계**로 구현. 메시징의 성질(순서 비보장·at-least-once·배신 지연·Saga 생성 타이밍) 때문에 '상정 밖 상태에서 상정 밖 이벤트' 를 받는다 — 기본은 `OnUnhandledEvent` 예외. 패턴 ① **완료 뒤 늦게 온 이벤트** → 경고 로그를 남기고 스킵(`Ignore()` 대신 — 로그 레벨로 상정 내·외를 가른다) ② **순서 역전**(InProgress 에 IndexingCompleted) → 반드시 처리해야 하므로 예외로 `UseMessageRetry`(in-memory, 0.5·1·2·4초) 동안 상태가 따라오길 기다림 ③ Saga 인스턴스 생성 전 도착(`OnMissingInstance`) ④ 같은 갱신의 동시 충돌(낙관 락·외부 토큰 갱신). 대처 선택법까지."
+            }
+          ]
+        },
+        {
+          "text": "AI Solution(커스터마이즈형) — 고객 과제에 맞춘 알고리즘·솔루션을 개발해 제공하고 운용한다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "PKSHA Technology Inc.",
+              "url": "https://www.pkshatech.com/",
+              "publisher": "株式会社PKSHA Technology",
+              "date": "2026-09-26",
+              "summary": "자연어 처리·화상 인식·기계학습/딥러닝 알고리즘을 개발해 솔루션으로 제공. 두 소프트웨어 사업의 상승효과 — **커스터마이즈형 AI Solution**(고객 과제에 맞춘 개발, AI SaaS 와 조합) · **패키지형 AI SaaS**(솔루션 성과를 제품화, 새 데이터·지식으로 Solution 을 진화) · **AI Research**(고객과 공동 개발). 도입 기업 **4,400 사 이상**(2025-10). AI SaaS 라인업: PKSHA AI Helpdesk · ChatAgent · FAQ · Knowledge Stream · VoiceAgent · Speech Insight(AI Agents Platform · AI Contact Center)."
+            },
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 사용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "과금 구조는 공개 자료에서 확인하지 못했다.",
+      "calc": [],
+      "build": [
+        "솔루션으로 만든 것을 SaaS 로 제품화"
+      ]
+    },
+    "process": {
+      "summary": "모델이 단종되면 Issue 하나를 열고 → 에이전트가 호출 위치를 찾아 → 구 · 신 모델을 shadow 환경에서 E2E 비교하고 → 사람은 네 관문에서만 멈춰 → Draft PR 을 받는다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "Issue 생성",
+          "what": "대상 리포 · AWS 계정을 적어 Issue",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ]
+        },
+        {
+          "name": "호출 위치 탐색",
+          "what": "Claude Code 커스텀 명령",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ]
+        },
+        {
+          "name": "shadow A/B",
+          "what": "구 · 신 모델 E2E 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ],
+          "gate": "A/B 결과"
+        },
+        {
+          "name": "사람 관문",
+          "what": "네 곳에서 사람이 확인",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ],
+          "gate": "사람 4 관문"
+        },
+        {
+          "name": "Draft PR",
+          "what": "결과를 PR 로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM モデルの差し替えを自動化する llm-replacer の紹介",
+              "url": "https://zenn.dev/pksha/articles/llm-replacer-workflow",
+              "publisher": "PKSHA Tech Blog (Zenn)",
+              "date": "2026-07-29",
+              "summary": "LLM 을 넣은 **운용 중 서비스**의 모델이 **EOL** 되면 model_id 한 줄로 안 끝난다 — 지정 위치 찾기(코드·.env·SSM·Secrets Manager)·검증 환경·정확도 평가·PR·반영, 오래 운용한 서비스일수록 담당자가 퇴사했고 정보가 잊혔다. **llm-replacer**: GitHub Issue 로 기동, 인증된 EC2 의 Claude Code 커스텀 명령(`/upgrade-llm` 등)의 복합체 — ① 리포·AWS 계정을 주사해 LLM 호출·모델 ID 위치 탐색 ② 후계 모델과 교체 계획 ③ staging 을 복사한 **shadow 환경**에 적용 ④ 구/신 모델 출력 생성 ⑤ **LLM-as-a-judge A/B**(Bedrock Opus 4.8 opt-out, 위치 편향 대책으로 A/B 할당 랜덤화, 승률만이 아니라 레이턴시·비용·거부율 임계값) — 전처리·후처리 포함 E2E 에 가깝게 ⑥ **Draft PR**(자동 머지 없음, 열화면 `[NEEDS-REVIEW]`). 사람 게이트 4개(계획·shadow 생성·평가·정리) — 'staging 이란 이름인데 실은 **고객(先方)이 만지는 환경**' 인 일이 있다. 고객 데이터가 있는 prod 와 stg/dev 는 AWS 계정이 달라 prod 로 보이면 에러로 중단. 단계 산출물은 `.llm-replacer-state/` 의 YAML·Markdown — 다른 용도로 전용하려고 명령을 나눴다."
+            }
+          ]
+        }
+      ],
+      "people": "반복 작업은 에이전트, 판단은 사람.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "고객 문서를 RAG 로 끌어오는 동기화를 Saga 상태 기계로 받기",
+    "what": "AI 헬프데스크는 고객의 SharePoint Online · Box 문서를 자사 RAG 로 동기화해야 답을 낸다. 비동기 이벤트가 순서 없이 · 중복으로 · 늦게 와도 문서가 빠지거나 두 번 들어가지 않게 하는 것이 SaaS 가 돌아가는 바닥이라, pksha 의 공개 기술 가운데 패키지형 SaaS 매출에 가장 가까이 닿아 있다.",
+    "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다",
+    "proof": [
+      {
+        "text": "AI 제품 도입 기업 **4,400 사 이상**(회사 발표)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PKSHA Technology Inc.",
+            "url": "https://www.pkshatech.com/",
+            "publisher": "株式会社PKSHA Technology",
+            "date": "2026-09-26",
+            "summary": "자연어 처리·화상 인식·기계학습/딥러닝 알고리즘을 개발해 솔루션으로 제공. 두 소프트웨어 사업의 상승효과 — **커스터마이즈형 AI Solution**(고객 과제에 맞춘 개발, AI SaaS 와 조합) · **패키지형 AI SaaS**(솔루션 성과를 제품화, 새 데이터·지식으로 Solution 을 진화) · **AI Research**(고객과 공동 개발). 도입 기업 **4,400 사 이상**(2025-10). AI SaaS 라인업: PKSHA AI Helpdesk · ChatAgent · FAQ · Knowledge Stream · VoiceAgent · Speech Insight(AI Agents Platform · AI Contact Center)."
+          }
+        ]
+      },
+      {
+        "text": "동기화 안정화가 해지율 · 매출에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "MassTransit Saga 상태 기계로 파일 동기화 흐름을 모델링",
+        "detail": "Azure Service Bus 위에서 이벤트마다 상태 전이를 명시한다",
+        "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다"
+      },
+      {
+        "name": "완료 뒤 늦은 이벤트는 경고 로그 후 스킵",
+        "detail": "상정한 지연은 경고, 설계 밖 전이만 에러로 남겨 정말 볼 것만 에러에 쌓는다",
+        "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다"
+      },
+      {
+        "name": "순서가 뒤집힌 이벤트는 예외로 in-memory 재시도",
+        "detail": "0.5 · 1 · 2 · 4 초 간격, 인스턴스 생성 전 도착은 OnMissingInstance 로 처리",
+        "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다"
+      },
+      {
+        "name": "토큰 갱신 충돌은 낙관 락으로",
+        "detail": "잠그지 않고 충돌하면 새 토큰을 다시 읽는다",
+        "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다"
+      }
+    ],
+    "point": "경합을 없애려 하지 않고 **어떤 경합이 정상인지 미리 정해** 로그 레벨로 가른 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "외부 문서 저장소를 RAG 로 옮기는 동기화의 경합을 상태 기계가 받는다",
+      "problem": "고객 문서 저장소의 변경 이벤트가 순서 없이 · 늦게 와서 RAG 동기화가 깨진다",
+      "solution": "Saga 상태 기계 + 지연 · 역전 · 선도착을 나눠 처리",
+      "change": "문서 누락 · 중복 없이 답의 근거가 최신으로 유지됨(추정)",
+      "revenue": "SaaS 구독 유지",
+      "stream": "AI SaaS(패키지형)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "운용 중인 고객 LLM 서비스의 모델 EOL 을 사람 게이트 넷으로 넘긴다",
+      "problem": "운용 중인 고객 LLM 서비스가 모델 EOL 을 맞으면 갈아야 하는데 담당자 · 정보가 사라졌다",
+      "solution": "Issue 하나로 Claude Code 가 찾고 A/B 검증, 사람은 게이트 넷에서 승인",
+      "change": "교체 작업 시간 단축(추정)",
+      "revenue": "솔루션 운용 계약 유지 · 운용 원가 ↓",
+      "stream": "AI Solution(커스터마이즈형)",
+      "confidence": "inferred"
     }
   ]
 }

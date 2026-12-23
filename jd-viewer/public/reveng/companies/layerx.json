@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "in_progress",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "layerx.co.jp",
   "one_liner": "'모든 경제 활동의 디지털화' — 백오피스 SaaS 바쿠라쿠와 LLM 문서 처리 Ai Workforce. 테넌트 데이터는 하류에서도 잠그고, LLM 호출은 한 관문으로 모은다",
   "business_model": "사업이 넷이다. 주력은 **바쿠라쿠** — AI 에이전트로 경비 정산·청구서 수령·근태·급여 계산 같은 **법인 백오피스**를 자동화하는 SaaS 로 **2만 사 이상**이 쓴다. 둘째는 **Ai Workforce** — 기업·행정의 문서를 LLM 으로 처리하는 엔터프라이즈 솔루션이다. 여기에 미쓰이물산과의 자산 운용(**Fintech**)과 AI 에이전트 취약점 검증(**Security**)이 붙는다(비상장, 매출 비공개).\n\n두 주력 모두 **고객사(테넌트)의 민감한 데이터**를 다룬다 — 경비·청구서, 그리고 미공개 설계 정보·M&A 문서. 그래서 기술 결정에 반복해 나오는 것은 **'테넌트 경계를 사람의 주의가 아니라 구조로 지킨다'** 는 요구다(이 사이트의 해석).",
@@ -126,7 +126,37 @@
       ],
       "features": [
         "rap-reconcile-and-check"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "테넌트 id 컬럼이 있는 원천 테이블 + Snowflake Row Access Policy",
+          "dbt 모델에 '보호 필요' 메타 표시",
+          "on-run-start 훅: 그래프를 훑어 보호 모델의 하류 terminal 에 정책이 있는지 검사",
+          "위반이면 참조원 · 참조처 · 이유를 찍고 실행 실패",
+          "on-run-end 훅: 정의대로 정책 부여 상태를 맞추기(reconcile)"
+        ],
+        "needs": [
+          "Snowflake",
+          "dbt",
+          "Python(dbt 매크로 · manifest 읽기)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네오위즈의 Snowflake 전사 데이터 운영 사례, 토스의 dbt 기반 데이터 파이프라인 글은 있으나, 테넌트 Row Access Policy 를 dbt 그래프 하류까지 검사하는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "네오위즈",
+            "토스"
+          ]
+        },
+        "decide": [
+          "view · ephemeral 을 지나쳐 볼지",
+          "예외 목록을 누가 승인할지",
+          "Snowflake 가 아니면(PostgreSQL RLS 등) 같은 검사를 어떻게 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "LLM 호출을 한 관문에 모은다",
@@ -150,7 +180,62 @@
       ],
       "features": [
         "residency-by-virtual-key"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/layerx/llm-calls-scattered.webp",
+          "caption": "**전: 서비스마다 같은 판단** — 서비스 셋이 각자 인증 정보 · 테넌트별 처리 지역 판정 · 리전과 모델 선택 · 재시도 · 장애 전환을 따로 해 의존이 꼬이고 구현이 겹친다",
+          "source": {
+            "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+            "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+            "publisher": "LayerX エンジニアブログ",
+            "date": "2026-08-28",
+            "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+          }
+        },
+        {
+          "src": "/reveng/img/layerx/bifrost-architecture.webp",
+          "caption": "**후: 관문 하나** — 앱은 AI Gateway(Bifrost)만 부르고, 관문이 리전별 LLM 으로 보내며 DB 와 OpenTelemetry Collector → Datadog 으로 기록한다",
+          "source": {
+            "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+            "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+            "publisher": "LayerX エンジニアブログ",
+            "date": "2026-08-28",
+            "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "OpenAI 호환 프록시(LiteLLM · Bifrost 등) 하나 띄우기",
+          "테넌트 설정에 처리 지역 필드, 지역별 Virtual Key 발급",
+          "앱은 테넌트 지역에 맞는 키만 골라 프록시를 부르기",
+          "프록시에서 429 · 5xx 재시도 · 다른 엔드포인트 전환",
+          "호출 기록을 OpenTelemetry 로 내보내 테넌트별 사용량 보기"
+        ],
+        "needs": [
+          "Bifrost 또는 LiteLLM",
+          "Azure OpenAI · Bedrock 등 리전 엔드포인트",
+          "PostgreSQL",
+          "OpenTelemetry · Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "토스증권 LLM 게이트웨이 구축기(토스 기술블로그), 한화솔루션의 사내 LLM Gateway(AWS 블로그), 사이오닉에이아이 OpenGateway 출시처럼 LLM 호출을 한 관문에 모으는 국내 사례가 있다. 테넌트 처리 지역별 키 분리까지 공개한 곳은 확인하지 못했다.",
+          "examples": [
+            "토스증권",
+            "한화솔루션",
+            "사이오닉에이아이"
+          ]
+        },
+        "decide": [
+          "관문을 직접 운영할지 관리형을 쓸지",
+          "장애 전환 때 다른 지역으로 넘어가도 되는 테넌트인지",
+          "관문 자체의 가용성(이중화)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "API 스키마를 먼저 쓴다",
@@ -174,7 +259,35 @@
       ],
       "features": [
         "typespec-schema-first"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "TypeSpec 으로 API 하나 스키마 작성",
+          "컴파일해 OpenAPI YAML 생성",
+          "프런트는 Orval 로 목 API · 클라이언트 생성",
+          "백엔드 구현에서 OpenAPI 를 뽑아 원본과 비교하는 CI 스크립트",
+          "어긋나면 PR 실패"
+        ],
+        "needs": [
+          "TypeSpec",
+          "OpenAPI",
+          "Orval · MSW",
+          "CI"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "TypeSpec · 스키마 우선 · OpenAPI 코드 생성으로 바꿔 찾았지만 국내 기업의 TypeSpec 도입이나 원본 스키마 대조 CI 공개 사례는 찾지 못했다(GeekNews · 해외 도구 소개 글뿐).",
+          "examples": []
+        },
+        "decide": [
+          "구현에서 OpenAPI 를 뽑는 도구(프레임워크에 따라)",
+          "비교 스크립트를 직접 둘지 oasdiff 같은 도구를 쓸지",
+          "스키마 리뷰를 누가 할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1193,6 +1306,205 @@
       "publisher": "LayerX エンジニアブログ",
       "date": "2026-08-26",
       "summary": "Ai Workforce 의 REST API 에 **TypeSpec** 을 들여 스키마 주도 개발로 옮긴 기록. OpenAPI 를 직접 쓰는 방법, **Fern**, **Smithy** 와 비교했고, 기존 엔드포인트의 스키마를 **코딩 에이전트에게 쓰게 한 뒤** 평가했다. 스키마 위반은 **구현에서 생성한 OpenAPI 와 비교하는 자작 스크립트**가 CI 에서 잡는다. 과제는 남았지만 이행은 순조로웠다고 적는다. **동기**: 필자가 GraphQL 에서 익힌 **스키마 주도 개발**(구현 전에 스키마를 정하고 프런트·백엔드가 병행)을 AiW 에 들여오고, 스키마 형식이 **코딩 에이전트와 궁합이 좋아** 전원이 에이전트를 쓰는 팀의 생산성에 기여하리라 봤다. **비교**: 기존 엔드포인트 **9개**의 스키마를 에이전트에게 각 형식으로 쓰게 해 평가 — 소스 **TypeSpec 410줄 · Fern 437줄 · Smithy 673줄 · OpenAPI 직접 771줄**. Fern 은 **Docker·Node 22 필수**, YAML 이라 타입 안전성 없음, SaaS 의존. Smithy 는 **JVM 필수**, 모델 상속이 없어 필드 재정의, 학습 비용. OpenAPI 직접은 생태계·출력 제어가 최고지만 장황하고 `$ref` 경로가 읽기 어렵고 AI 가 **`$ref` 불일치**를 내기 쉽다. TypeSpec 의 약점 — 고유 문법 학습, **생성 OpenAPI 세부를 직접 제어하기 어렵다(emitter 의존)**, 2023 GA 라 정보가 적다. 팀이 TypeScript 에 익숙한 것이 결정적으로 밀었다. **흐름**: TypeSpec 을 쓰고 리뷰(**가장 중요 — AI 를 써도 사람이 제대로 본다**) → 프런트는 **Orval** 로 OpenAPI 에서 **MSW** 목·**SWR** 클라이언트 생성 → 백엔드는 **코딩 에이전트가 스키마로 구현**, 스키마 위반은 구현이 낸 OpenAPI 와 비교하는 **자작 스크립트**가 CI 에서 → 백엔드가 되면 목을 떼고 실제 API 로. **효과**: 병행 개발 생산성, Discriminated Union 이 편리(단 JSON 에 `scope` 같은 판별 속성을 넣어야 한다), **에러를 타입으로 망라**해 대응 누락을 막음, 에이전트 참조용으로 **줄이 적어 토큰에도 좋다**, MSW 목은 별로 안 쓰였다(백엔드가 에이전트로 빨라진 탓일 수도). 회고에서 참여 엔지니어 **전원이** 좋았던 점으로 꼽았다. **과제**: 파일을 한 디렉터리에 평평하게 두었더니 API 가 늘며 관리가 어려워졌고, TypeSpec 은 계층을 정의하지 않아 **표준화가 필요**하다."
+    }
+  ],
+  "ai_build": {
+    "summary": "LLM 호출을 AI 게이트웨이(Bifrost) 한 곳으로 모은다 — 쓰는 모델의 공급사는 공개 자료에서 확인 못 함.",
+    "agent": {
+      "type": "백오피스 AI 에이전트(바쿠라쿠) + LLM 문서 처리(Ai Workforce)",
+      "loop": "모든 LLM 호출이 게이트웨이를 지난다",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+          "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+          "publisher": "LayerX エンジニアブログ",
+          "date": "2026-08-28",
+          "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "LLM(공급사 비공개)",
+        "role": "문서 처리 · 에이전트",
+        "origin": "외부 모델로 보임",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "inferred",
+        "sources": [
+          {
+            "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+            "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+            "publisher": "LayerX エンジニアブログ",
+            "date": "2026-08-28",
+            "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+          }
+        ]
+      },
+      {
+        "name": "Bifrost",
+        "role": "AI 게이트웨이",
+        "origin": "오픈소스 게이트웨이 도입",
+        "kind": "external",
+        "provider": "Bifrost",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+            "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+            "publisher": "LayerX エンジニアブログ",
+            "date": "2026-08-28",
+            "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "LLM 호출을 한 관문으로 — 키 · 비용 · 로그를 한곳에서"
+    ],
+    "money": {
+      "unit": "SaaS 구독",
+      "price": [
+        {
+          "text": "바쿠라쿠(백오피스 SaaS) — 법인에 경비 정산·청구서 수령·근태·급여 계산 등을 SaaS 로 판다. 청구서 수령 대행·신청 승인 대행 같은 대행 서비스도 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業内容 — 株式会社LayerX",
+              "url": "https://layerx.co.jp/business/",
+              "publisher": "株式会社LayerX",
+              "summary": "'모든 경제 활동을 디지털화한다' 를 내건다. 사업 넷 — **바쿠라쿠**(AI 에이전트로 경비 정산·청구서 수령·근태·급여 계산 등 백오피스를 자동화, 청구서 수령 대행·신청 승인 대행도, **2만 사 이상** 도입), **Ai Workforce**(창업 때부터의 연구 개발력으로 기업·행정의 데이터 활용과 업무 효율화, LLM 문서 처리 솔루션), **Fintech**(미쓰이물산 디지털·애셋 매니지먼트 — 예금으로 잠든 돈을 자산 운용으로), **Security**(AI 에이전트의 지속적 취약점 검증). 대상 시장을 '1000조 엔이 넘는 돈의 이전' 이라 적는다."
+            },
+            {
+              "title": "SnowflakeのRow Access Policyをdbtで漏れなく適用する",
+              "url": "https://tech.layerx.co.jp/entry/dbt-snowflake-rap-enforcement",
+              "publisher": "LayerX エンジニアブログ",
+              "date": "2026-08-14",
+              "summary": "**바쿠라쿠 사업부 BizOps 데이터 그룹**의 글. Snowflake **Row Access Policy(RAP)** 는 조회 때 행마다 조건을 평가해 **참조자가 속한 테넌트의 행만** 돌려준다. 그런데 테넌트 분리된 테이블의 **하류에 RAP 없는 테이블을 만들면 보호되던 행이 보호 없이 복제**된다. dbt 에도 Snowflake 에도 '하류에 RAP 를 반드시 정의하라' 를 강제하는 기능이 없어 **코드 리뷰 눈대중**에 기대고, 데이터 기반의 사용자·개발자가 늘수록 사람의 주의만으로 지키기 어렵다(앞서 만든 dbt-authorized-models 와 같은 구도). 그래서 dbt 패키지 **dbt-snowflake-rap-enforcement** — `on-run-end` 의 reconcile 로 정의와 부여 상태를 맞추고, `on-run-start` 의 check 가 dbt 그래프를 훑어 RAP 모델에서 닿는 하류 terminal(실체 테이블·스냅숏)이 상류 요구를 만족하는지 보고 **위반이면 dbt run/build/compile 을 실패**시킨다. RAP 를 '한 번의 DDL' 이 아니라 **평소 dbt 실행의 일부로 유지**한다. 태그 기반 정책(public preview)은 **태그가 없는 객체는 보호되지 않아** 태그 누락 검사가 여전히 필요하고, 안정되면 이행을 검토한다. **세 경우**: dbt-snowflake 내장 `row_access_policy` config 는 CREATE·테이블 치환 때만 부여해 ①**incremental** 처럼 다시 만들지 않는 모델, 뒤에 정의를 더한 기존 테이블, 운영 중 떼고 잊은 정책에는 **full-refresh 전까지** 안 붙고(메인테이너가 사양이라 답했다) ②정책을 바꾸거나 지워도 **옛 부여가 남고** ③`ref()` 한 하류에 **상속되지 않는다**. **apply(on-run-end)**: 실행 대상 모델의 `POLICY_REFERENCES` 를 읽어 없으면 ADD, 같으면 no-op, 다르면 DROP+ADD, 여럿이면 DROP ALL 후 ADD, 정의를 지웠으면 DROP — 매 실행 **정의 쪽으로 수렴**. `apply_authoritatively: false` 면 ADD 만 하고 나머지는 경고 — 기존 환경 도입 초기엔 이것부터. **check(on-run-start)**: RAP 모델에서 닿는 하류 terminal 이 `enforce_policy`(inherit 기본·any·explicit)를 만족하는지. view·ephemeral 은 행을 안 가져 상류 RAP 가 그대로 걸리므로 **통과(passthrough)**, 단 스스로 RAP 를 정의하면 새 경계. 집계로 행 보호가 필요 없는 공개 모델은 `allow_without_row_access_policy` 로 예외. 패키지는 **정책 객체를 만들지 않고** 부여 상태와 의존 검사만 맡는다. **주의**: Snowflake 는 한 릴레이션에 RAP 하나뿐(여럿이면 조건식 안에서 합성), dbt role 에 ownership·APPLY 권한 필요, **POLICY_REFERENCES 가시성이 ALTER 보다 엄격해 권한이 모자라면 결과가 비어 '부여 없음' 으로 보고 ADD 를 시도**, 따옴표 친 대소문자 구분 식별자는 미지원. dbt-authorized-models(참조 가능 여부 검사)와 함께 '무엇을 참조해도 되나' 와 '보호가 하류에서도 이어지나' 를 코드와 CI 로 지킨다. 2026-07-21 tag 기반 정책이 public preview."
+            }
+          ]
+        },
+        {
+          "text": "Ai Workforce(엔터프라이즈 LLM 솔루션) — 기업·행정에 LLM 문서 처리 솔루션을 제공한다. 과금 방식은 공개 자료에 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業内容 — 株式会社LayerX",
+              "url": "https://layerx.co.jp/business/",
+              "publisher": "株式会社LayerX",
+              "summary": "'모든 경제 활동을 디지털화한다' 를 내건다. 사업 넷 — **바쿠라쿠**(AI 에이전트로 경비 정산·청구서 수령·근태·급여 계산 등 백오피스를 자동화, 청구서 수령 대행·신청 승인 대행도, **2만 사 이상** 도입), **Ai Workforce**(창업 때부터의 연구 개발력으로 기업·행정의 데이터 활용과 업무 효율화, LLM 문서 처리 솔루션), **Fintech**(미쓰이물산 디지털·애셋 매니지먼트 — 예금으로 잠든 돈을 자산 운용으로), **Security**(AI 에이전트의 지속적 취약점 검증). 대상 시장을 '1000조 엔이 넘는 돈의 이전' 이라 적는다."
+            },
+            {
+              "title": "AI Gateway「Bifrost」の本番導入で、Technical Project Manager が担ったこと",
+              "url": "https://tech.layerx.co.jp/entry/2026/08/28/180027",
+              "publisher": "LayerX エンジニアブログ",
+              "date": "2026-08-28",
+              "summary": "**Ai Workforce 사업부** TPM 의 글. Ai Workforce 는 **Azure** 위에서 돈다. 풀 문제를 셋으로 나눴다 — ①**테넌트별 데이터 레지던시**: 어떤 테넌트는 글로벌 추론 Azure OpenAI 를 써도 되지만 다른 테넌트는 특정 리전 안에서 처리를 끝내야 한다(계약상 처리 지역 지정, 제조업 미공개 설계 정보, M&A·법무 문서). 이를 앱에서 하면 **모든 LLM 호출 자리**에서 테넌트 설정·허용 엔드포인트·API 키를 골라야 해 **빠뜨리기 쉽다.** ②**LLM 공급자 장애**: 429·5xx·타임아웃 때 재시도·리전/모델 전환·중단을 서비스마다 구현하면 규칙이 흩어지고, 여러 서비스가 동시에 재시도해 레이트 제한 중인 공급자를 더 누르며, 전환 대상이 레지던시를 만족하는지도 호출원마다 관리해야 한다. ③**LLM 이용 가시화**가 앱마다 형식이 달라 어렵다. 선택지 넷을 **ADR** 로 비교했고(버린 안과 이유도 남긴다), 앱 안 구현은 **LLM 호출 자리가 늘수록 중복과 운영 비용이 커져** 버렸다. OSS AI Gateway **Bifrost** 를 본번에 넣었다. **선택지 넷**: ①앱 계층 — 인프라가 안 늘지만 테넌트 제어·전환·레이트 제한·감사를 앱이 구현, LLM 자리가 늘수록 중복·운영비 ②**Azure API Management** — 친화적이고 운영이 가볍지만 **Azure 의존**(멀티클라우드·세밀한 제어), 추가 이용료 — 예상 요청량으로 시산하니 이 규모에선 자체 운영이 쌌다 ③**LiteLLM** — 공급자·기능이 많지만 본번 구성에 **Redis·PostgreSQL** 이 필요하고, 공급자 인증 정보를 모으는 관문이라 **공급망 위험**을 평가축에 넣었다(검토 시점 LiteLLM 에 패키지 공개 경로 침해로 악성 버전이 공개된 사건) ④**Bifrost** — Go 단일 바이너리 OSS, 핵심 기능은 외부 미들웨어 없이 돌고 본번은 감사 로그·설정·Virtual Key 용 **PostgreSQL 하나**(Redis 불필요), OpenAI 호환, Virtual Key 라우팅, OpenTelemetry, MCP Gateway, 공식 벤치 목 OpenAI 초당 5,000 요청. 대가는 **새 제품이라 사례·문서가 적다.** **설계**: Azure Container Apps + 전용 PostgreSQL. 앱은 테넌트 요구에 따라 **글로벌/리전 한정 Virtual Key** 만 고르고, US 키는 글로벌 공급자 키에 묶이지 않아 **전환해도 레지던시를 넘지 않는다.** OpenAI 호환이라 클라이언트 구조를 유지하고 직접 호출을 단계적으로 옮기며 **관문 우회를 막는 점검**을 개발 프로세스에 넣었다. 비밀은 **Key Vault**, Azure OpenAI 는 **Managed Identity** 로 — 앱 컨테이너에 인증 정보를 퍼뜨리지 않는다. 관측은 OTel GenAI 규약(`gen_ai.*`) → Collector → Datadog, **프롬프트·응답 본문은 마스크해 보내지 않고** 메트릭은 값 종류가 적은 속성만; 대시보드·SLO·번레이트 경보. 전개는 개발 → 스테이징 → **본번 상당(같은 네트워크 제한)** → 본번, 리허설에서 개발 환경에 안 보이던 문제를 먼저 잡았다. 게이트웨이·DB 신설의 월 비용을 ADR 에 함께 정리해 비즈니스와 공유. 남은 일: 복수 공급자 전환, 엔드포인트 단위 레이트 제한, 모델 추가 설정 검증 자동화, 요청 감사 고도화."
+            }
+          ]
+        },
+        {
+          "text": "Fintech(자산 운용) — 미쓰이물산 디지털·애셋 매니지먼트로 예금에 잠든 돈을 자산 운용으로 돌린다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業内容 — 株式会社LayerX",
+              "url": "https://layerx.co.jp/business/",
+              "publisher": "株式会社LayerX",
+              "summary": "'모든 경제 활동을 디지털화한다' 를 내건다. 사업 넷 — **바쿠라쿠**(AI 에이전트로 경비 정산·청구서 수령·근태·급여 계산 등 백오피스를 자동화, 청구서 수령 대행·신청 승인 대행도, **2만 사 이상** 도입), **Ai Workforce**(창업 때부터의 연구 개발력으로 기업·행정의 데이터 활용과 업무 효율화, LLM 문서 처리 솔루션), **Fintech**(미쓰이물산 디지털·애셋 매니지먼트 — 예금으로 잠든 돈을 자산 운용으로), **Security**(AI 에이전트의 지속적 취약점 검증). 대상 시장을 '1000조 엔이 넘는 돈의 이전' 이라 적는다."
+            }
+          ]
+        },
+        {
+          "text": "Security — AI 에이전트로 소프트웨어 취약점을 지속적으로 검증한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "事業内容 — 株式会社LayerX",
+              "url": "https://layerx.co.jp/business/",
+              "publisher": "株式会社LayerX",
+              "summary": "'모든 경제 활동을 디지털화한다' 를 내건다. 사업 넷 — **바쿠라쿠**(AI 에이전트로 경비 정산·청구서 수령·근태·급여 계산 등 백오피스를 자동화, 청구서 수령 대행·신청 승인 대행도, **2만 사 이상** 도입), **Ai Workforce**(창업 때부터의 연구 개발력으로 기업·행정의 데이터 활용과 업무 효율화, LLM 문서 처리 솔루션), **Fintech**(미쓰이물산 디지털·애셋 매니지먼트 — 예금으로 잠든 돈을 자산 운용으로), **Security**(AI 에이전트의 지속적 취약점 검증). 대상 시장을 '1000조 엔이 넘는 돈의 이전' 이라 적는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "백오피스 SaaS 구독 위에 대행 서비스가 붙는 구조.",
+      "calc": [],
+      "build": [
+        "SaaS + 대행(사람 · AI) 결합"
+      ]
+    }
+  },
+  "signature": {
+    "name": "테넌트마다 처리 지역을 지키는 LLM 관문 (자체 운영 AI Gateway Bifrost)",
+    "what": "Ai Workforce 는 기업 · 행정의 미공개 문서를 LLM 으로 처리한다. 테넌트마다 데이터를 어느 지역에서 처리해야 하는지 요구가 다른데, 앱은 테넌트 설정에 맞는 Virtual Key 하나만 고르고 허용 엔드포인트 · 재시도 · 장애 전환 · 관측은 관문이 맡는다. 처리 지역 요구를 못 맞추면 엔터프라이즈 계약 자체가 안 되므로, 이 회사 기술 가운데 돈에 가장 가깝다(재구성).",
+    "domain": "LLM 호출을 한 관문에 모은다",
+    "proof": [
+      {
+        "text": "Ai Workforce 의 매출 · 고객 수와, 관문 도입이 계약이나 장애 건수에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "처리 지역은 키가 정하고 앱은 키만 고른다",
+        "detail": "글로벌용 · 리전 한정용 Virtual Key — 앱의 책임을 '키 선택' 하나로",
+        "domain": "LLM 호출을 한 관문에 모은다"
+      },
+      {
+        "name": "OpenAI 호환 클라이언트 그대로 관문으로",
+        "detail": "기존 코드 · 데이터 처리를 거의 안 바꾼다 (Bifrost on Azure Container Apps + PostgreSQL)",
+        "domain": "LLM 호출을 한 관문에 모은다"
+      },
+      {
+        "name": "공급자 키는 Key Vault · Managed Identity, 관측은 OTel GenAI",
+        "detail": "재시도 · 전환 · 이용 현황을 한 곳에서",
+        "domain": "LLM 호출을 한 관문에 모은다"
+      },
+      {
+        "name": "하류 테이블이 보호를 끊으면 dbt 실행을 실패시키기",
+        "detail": "Snowflake Row Access Policy 를 리뷰 눈대중이 아니라 구조로 지킨다",
+        "domain": "테넌트 데이터는 하류에서도 잠근다"
+      }
+    ],
+    "point": "고객사 데이터의 경계를 **사람의 주의가 아니라 구조**로 지킨다 — LLM 호출도, 데이터 기반도 같은 원칙이다."
+  },
+  "money_chain": [
+    {
+      "domain": "테넌트 데이터는 하류에서도 잠근다",
+      "problem": "Snowflake RAP 로 테넌트 행만 보이게 해도, 하류에 RAP 없는 테이블을 만들면 보호된 행이 그대로 복제된다",
+      "solution": "dbt 패키지(on-run-start check · on-run-end reconcile)로 하류 보호 누락을 실행 오류로",
+      "change": "테넌트 데이터 누출을 리뷰가 아니라 실행이 막는다",
+      "revenue": "2만 사 이상 고객사의 신뢰 유지",
+      "stream": "바쿠라쿠(백오피스 SaaS)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "LLM 호출을 한 관문에 모은다",
+      "problem": "테넌트마다 처리 지역 요구가 다르고 LLM 공급자는 429 · 5xx · 타임아웃을 낸다 — 앱마다 판단하면 빠뜨린다",
+      "solution": "자체 운영 AI Gateway(Bifrost) + Virtual Key",
+      "change": "처리 지역 · 재시도 · 관측을 관문 하나에서",
+      "revenue": "데이터 레지던시 요구가 있는 엔터프라이즈 계약",
+      "stream": "Ai Workforce(엔터프라이즈 LLM 솔루션)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "API 스키마를 먼저 쓴다",
+      "problem": "구현과 API 스키마가 어긋난다",
+      "solution": "TypeSpec 스키마 먼저 + 구현 생성 OpenAPI 비교 CI",
+      "change": "프런트 · 백엔드가 스키마로 병행 개발",
+      "revenue": "기능 출시 속도",
+      "stream": "Ai Workforce(엔터프라이즈 LLM 솔루션)",
+      "confidence": "inferred"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "bengo4.com",
   "one_liner": "변호사 포털 · 전자계약 クラウドサイン · 법무 AI LegalBrain 을 가진 리걸테크 상장사 — AI 가 근거 서적을 그대로 베끼는지 재고, 인가는 NGINX 안에서 Cedar 로 판정한다",
   "business_model": "弁護士ドットコム 는 '전문 지식을 기술로 더 가깝게' 를 내건 리걸테크 상장사다(기업 정보 · IR). 서비스는 넷이다 — **CloudSign**(일본 최초 · 국내 점유율 1 위 전자계약, 지자체 437 곳 · 약 70% 가 도입, 도입 250 만 사 이상), 창업부터 이어진 **弁護士ドットコム**(등록 변호사 32,000 명 이상 · 국내 변호사의 67%, 무료 법률 상담 누적 약 149 만 건), **税理士ドットコム**(세무사 매칭, 등록 7,477 명 · 월 이용자 180 만), 그리고 **LegalBrain**(약 20 년 쌓은 리걸 데이터베이스 × AI, 통합형 법무 AI 에이전트 — 보유 리걸 데이터 약 26 억 자).\n\n기술 블로그는 셋을 보여 준다. LegalBrain 은 20 만 건 넘는 판례와 법률 서적을 근거로 답하는데, 서적 문장을 그대로 내면 저작권 문제가 되고, 판례 요약은 자동 지표와 전문가 평가가 어긋난다. 인가는 NGINX 엣지 · PHP 프로세스 안에서 Cedar 정책으로 판정하는 OSS 모듈을 직접 만들어 공개한다. クラウドサイン 쪽은 조직을 영역별로 다시 짜고, 800 리포지토리를 GitHub 로 옮겼다.",
@@ -145,7 +145,62 @@
       ],
       "features": [
         "legalbrain-faithful-summary-verbatim"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bengo4/hanrei-rank-flip.webp",
+          "caption": "**자동 평가 1 위가 전문가 평가 3 위** — ROUGE-2 는 미세조정 Qwen 이 1 위였지만 변호사가 매긴 실용성은 Gemini 3.0 Flash 가 1 위",
+          "source": {
+            "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+            "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+            "date": "2026-03-19"
+          }
+        },
+        {
+          "src": "/reveng/img/bengo4/hanrei-key-sentence-position.webp",
+          "caption": "**중요 문장은 판결문 뒤쪽에 몰린다** — 문서 내 위치 80~100% 구간이 가장 많아 HipoRank 의 위치 점수를 뒤쪽 가중으로 바꾼 근거",
+          "source": {
+            "title": "LLMが使えない：科学論文向け手法を判例に適用して要約精度を上げた話",
+            "url": "https://creators.bengo4.com/entry/2026/04/17/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "요약은 Gemini 프롬프트 설계를 채택했으나 형사 판결의 폭력 표현이 콘텐츠 필터에 걸려 요약이 거부되는 판례가 있었다. '전건 검색 가능' 전제라 LLM 없는 추출형 요약으로 대체 — LexRank · HipoRank 를 비교하고 판례 구조(구 · 신 양식)에 맞게 위치 가설을 바꿔 개선.",
+            "date": "2026-04-17"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 판례 수천 건을 모아 판결문 텍스트 정리",
+          "LLM 프롬프트로 요약 생성",
+          "변호사 · 법학도 몇 명이 요약 50 건을 망라성 · 충실성으로 채점",
+          "LLM 이 거부한 판례는 뒤쪽 문장 위주 추출 요약으로 대체",
+          "근거 서적 문장과 답 사이 긴 공통 문자열을 접미사 배열로 검사"
+        ],
+        "needs": [
+          "Python",
+          "Gemini 또는 다른 LLM API",
+          "pydivsufsort 등 접미사 배열 라이브러리",
+          "판례 공개 데이터"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "엘박스(판례 검색·AI 답변·서면 작성), 로앤컴퍼니 '슈퍼로이어'(AI 법률 비서), 로우로우(유사 판례 요약)가 같은 일을 한다. 답과 근거 문장의 일치를 접미사 배열로 검사하는 것까지 공개한 곳은 보지 못했다.",
+          "examples": [
+            "엘박스",
+            "슈퍼로이어",
+            "로우로우"
+          ]
+        },
+        "decide": [
+          "베끼기로 볼 문자 수 문턱(글은 41 자)",
+          "평가자 기준표",
+          "판례 데이터 출처 · 이용 조건"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "인가를 엣지와 프로세스 안에서 선언적으로 — Cedar · OPA, NGINX 모듈, MCP 서버 보호",
@@ -206,7 +261,61 @@
       ],
       "features": [
         "cedar-authz-edge-inprocess"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bengo4/mcp-oauth-flow.webp",
+          "caption": "**MCP 인증 흐름** — 토큰 없는 요청에 401 과 메타데이터 주소를 돌려주고, NGINX 가 Bearer 토큰을 검증한 뒤에만 MCP 백엔드로 넘긴다",
+          "source": {
+            "title": "MCP サーバーの認可を、自前で書かず NGINX で OAuth 2.1 Resource Server にする",
+            "url": "https://creators.bengo4.com/entry/2026/07/08/091219",
+            "publisher": "弁護士ドットコム",
+            "summary": "MCP 인가 사양은 서버를 OAuth 2.1 Resource Server 로 요구 — 토큰 검증 · 보호 리소스 메타데이터 · 인증 챌린지를 NGINX 설정만으로. 인가 서버(AS)는 Keycloak 등 별도.",
+            "date": "2026-07-08"
+          }
+        },
+        {
+          "src": "/reveng/img/bengo4/agent-pdp-pep.webp",
+          "caption": "**AI 에이전트에 PDP/PEP** — 에이전트의 도구 실행 요청을 PEP 가 받아 PDP(OPA · Cedar · OpenFGA)에 묻고, 허용일 때만 실행",
+          "source": {
+            "title": "AI エージェント時代のゼロトラスト認可を実現するためのポリシーエンジン OPA・Cedar・OpenFGA を使ってみる",
+            "url": "https://creators.bengo4.com/entry/2026/09/14/102237",
+            "publisher": "弁護士ドットコム",
+            "summary": "AI 에이전트 시대의 제로 트러스트 인가 — OPA(Rego) · Cedar · OpenFGA(관계 기반)를 같은 시나리오로 비교.",
+            "date": "2026-09-14"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "NGINX 앞에 auth_request + OPA 로 속성 인가부터",
+          "JWT 클레임(role · tenant)을 입력으로 넘기는 정책 3개",
+          "MCP 서버에 OAuth 2.1 Resource Server 메타데이터(.well-known) 붙이기",
+          "기본 거부 · forbid 우선 규칙 테스트",
+          "정책을 Git 으로 관리하고 CI 에서 정책 테스트"
+        ],
+        "needs": [
+          "NGINX",
+          "OPA 또는 Cedar",
+          "Keycloak",
+          "JWT"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "데보션(SK) 'Policy Enforcement Platform 비교'가 OPA 등 외부 정책 엔진을 다루고, 시커스랩이 AI 에이전트 API 인가 설계 글을 냈다. NGINX 모듈·MCP 서버 보호까지 묶은 국내 사례는 보지 못했다.",
+          "examples": [
+            "데보션",
+            "시커스랩"
+          ]
+        },
+        "decide": [
+          "엣지에서 볼 속성과 앱에서 볼 속성의 경계",
+          "정책이 깨졌을 때 500 으로 막을지",
+          "토큰 검증 방식(서명 · introspection)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "クラウドサイン — 250 만 사 전자계약을 떠받치는 개발 조직과 기반",
@@ -267,7 +376,70 @@
       ],
       "features": [
         "cloudsign-domain-teams-github-migration"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bengo4/cloudsign-team-topologies.webp",
+          "caption": "**영역별 조직과 Team Topologies** — 체결 · 서류 관리 · IAM · Integration 영역 팀 아래 플랫폼 · 지원 팀을 둔 구조",
+          "source": {
+            "title": "クラウドサイン流・領域別組織の「これまで」と「これから」",
+            "url": "https://creators.bengo4.com/entry/2025/12/25/000000",
+            "publisher": "弁護士ドットコム",
+            "summary": "クラウドサイン 도입 250 만 사 이상. 2025-04 부터 범용 피처 팀(백로그에서 자유롭게 선택)을 영역 특화 피처 팀('領域別組織')으로 — 사용자 경험별 영역, 전문성 · 오너십.",
+            "date": "2025-12-25"
+          }
+        },
+        {
+          "src": "/reveng/img/bengo4/gitlab-selfmanaged-issues.webp",
+          "caption": "**GitLab 자체 운영의 짐** — 이용 규모가 늘며 인프라 비용과 보안 대응 · 버전업 같은 운영 부담이 같이 커졌다",
+          "source": {
+            "title": "800リポジトリを1年半で GitLab Self-Managed から GitHub Enterprise Cloud へ移行した話",
+            "url": "https://creators.bengo4.com/entry/2026/05/20/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Platform & Reliability Engineering 부(SRE + Platform Engineering). 멤버 293 · 팀 63 · 리포지토리 802 · 1 년 반(2024-11 ~ 2026-03). 인프라 비용 · 운영 부하 증가가 이유, 팀별 CI/CD 의존을 보며 단계적으로.",
+            "date": "2026-05-20"
+          }
+        },
+        {
+          "src": "/reveng/img/bengo4/gitlab-to-github-scope.webp",
+          "caption": "**옮길 것과 다시 설정할 것** — Git 이력 · Issue · MR 은 옮기고 브랜치 보호 · CI/CD · Secrets 는 GitHub 에서 다시 짠다",
+          "source": {
+            "title": "800リポジトリを1年半で GitLab Self-Managed から GitHub Enterprise Cloud へ移行した話",
+            "url": "https://creators.bengo4.com/entry/2026/05/20/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Platform & Reliability Engineering 부(SRE + Platform Engineering). 멤버 293 · 팀 63 · 리포지토리 802 · 1 년 반(2024-11 ~ 2026-03). 인프라 비용 · 운영 부하 증가가 이유, 팀별 CI/CD 의존을 보며 단계적으로.",
+            "date": "2026-05-20"
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "저장소 목록과 사용 현황 정리",
+          "옮길 것(Git 이력 · Issue)과 다시 만들 것(CI · Secrets) 나누기",
+          "작은 저장소부터 Push Mirroring 으로 이전",
+          "CI 를 GitHub Actions 로 하나씩 옮기기"
+        ],
+        "needs": [
+          "GitHub",
+          "GitHub Actions",
+          "node-gitlab-2-github 같은 이전 도구"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "모두싸인·글로싸인·이싸인온 같은 국내 전자계약 서비스가 같은 일을 한다. 개발 조직의 저장소·CI 이전 같은 기반 작업 공개 글은 찾지 못했다.",
+          "examples": [
+            "모두싸인",
+            "글로싸인",
+            "이싸인온"
+          ]
+        },
+        "decide": [
+          "영역 팀을 나눌 사용자 경험 단위",
+          "GitLab 을 언제 끌지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "みんなの法律相談 을 콘텐츠로 — 수백만 상담 × 생성 AI 정리 기사를 상태로 두 도메인에 나눠 싣는다",
@@ -306,7 +478,48 @@
       ],
       "features": [
         "bengo4-portal-article-archives"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/bengo4/matome-article-lifecycle.webp",
+          "caption": "**정리 기사의 생애** — 상담 데이터에서 만든 기사가 입고 → 공개 → 아카이브 → 삭제로 상태를 옮기고, 아카이브는 별도 서브도메인으로 간다",
+          "source": {
+            "title": "新卒1年目で「article-archives.bengo4.com」の構築に挑戦 ― Next MVB Q4.2026受賞までの道のり",
+            "url": "https://creators.bengo4.com/entry/2026/08/04/081646",
+            "publisher": "弁護士ドットコム",
+            "date": "2026-08-04",
+            "summary": "弁護士ドットコム(www.bengo4.com) 의 みんなの法律相談 — 이용자가 상담을 올리고 변호사가 답하는 Q&A, 누적 수백만 건의 데이터 자산. 이 데이터 × 생성 AI 로 주제가 가까운 상담을 묶은 '정리 기사' 를 자동 생성하는 워크플로. 인기 · SNS 화제. 현역 기사는 www, 역할을 마친 기사는 article-archives 서브도메인으로, 두 도메인 내부 링크. 과제: 옛 URL 을 기사 상태(publish/archive)에 따라 리다이렉트 · 상태별 배치 · 미래 일시로 상태 전환 예약. Event Sourcing 을 시도했으나 학습 비용이 높아 단순한 방식. SRE 에 AWS 서브도메인 설정 제안, 1 개월에 출시, 운영 담당자 조작 테스트."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Q&A 데이터를 주제로 묶기(임베딩 군집)",
+          "군집마다 LLM 으로 정리 기사 초안",
+          "기사 상태(입고 · 공개 · 아카이브 · 삭제)와 예약 전환 일시",
+          "아카이브 기사는 별도 서브도메인, 옛 URL 은 상태 보고 리다이렉트"
+        ],
+        "needs": [
+          "Next.js",
+          "PostgreSQL",
+          "임베딩 모델",
+          "LLM API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "로톡(로앤컴퍼니)이 법률 상담 플랫폼을 운영한다. 수백만 상담 Q&A 를 군집해 생성 AI 정리 기사로 내고 상태별로 도메인을 나누는 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "로톡"
+          ]
+        },
+        "decide": [
+          "기사 묶음 기준",
+          "아카이브로 넘기는 조건",
+          "생성 기사의 사람 검수 범위"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1961,6 +2174,285 @@
       "publisher": "弁護士ドットコム",
       "date": "2026-08-04",
       "summary": "弁護士ドットコム(www.bengo4.com) 의 みんなの法律相談 — 이용자가 상담을 올리고 변호사가 답하는 Q&A, 누적 수백만 건의 데이터 자산. 이 데이터 × 생성 AI 로 주제가 가까운 상담을 묶은 '정리 기사' 를 자동 생성하는 워크플로. 인기 · SNS 화제. 현역 기사는 www, 역할을 마친 기사는 article-archives 서브도메인으로, 두 도메인 내부 링크. 과제: 옛 URL 을 기사 상태(publish/archive)에 따라 리다이렉트 · 상태별 배치 · 미래 일시로 상태 전환 예약. Event Sourcing 을 시도했으나 학습 비용이 높아 단순한 방식. SRE 에 AWS 서브도메인 설정 제안, 1 개월에 출시, 운영 담당자 조작 테스트."
+    }
+  ],
+  "ai_build": {
+    "summary": "판례 요약은 직접 미세조정한 Qwen2.5-14B 대신 변호사 평가가 더 좋은 Gemini 3.0 Flash 를 쓴다 — 자체 학습을 해 보고 버린 경우.",
+    "agent": {
+      "type": "법무 AI(LegalBrain) — 판례 요약 · 검색",
+      "loop": "판결 전문 → Gemini 로 요지 생성, 필터에 막히면 추출형 요약",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+          "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+          "publisher": "弁護士ドットコム",
+          "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+          "date": "2026-03-19"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini 3.0 Flash",
+        "role": "판례 요약",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+            "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+            "date": "2026-03-19"
+          }
+        ]
+      },
+      {
+        "name": "Qwen2.5-14B LoRA(시험 후 미채택)",
+        "role": "판례 요약 실험",
+        "origin": "자체 후학습(오픈 기반)",
+        "kind": "tuned",
+        "provider": "弁護士ドットコム",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+            "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+            "date": "2026-03-19"
+          }
+        ]
+      },
+      {
+        "name": "LexRank · HipoRank(추출형)",
+        "role": "필터에 막힌 판례 요약",
+        "origin": "LLM 아닌 알고리즘",
+        "kind": "own",
+        "provider": "弁護士ドットコム",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLMが使えない：科学論文向け手法を判例に適用して要約精度を上げた話",
+            "url": "https://creators.bengo4.com/entry/2026/04/17/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "요약은 Gemini 프롬프트 설계를 채택했으나 형사 판결의 폭력 표현이 콘텐츠 필터에 걸려 요약이 거부되는 판례가 있었다. '전건 검색 가능' 전제라 LLM 없는 추출형 요약으로 대체 — LexRank · HipoRank 를 비교하고 판례 구조(구 · 신 양식)에 맞게 위치 가설을 바꿔 개선.",
+            "date": "2026-04-17"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "자동 지표(ROUGE)만 보지 말고 전문가 평가로 고른다",
+      "모델이 거부하는 입력에 대비한 비 LLM 대안"
+    ],
+    "money": {
+      "unit": "구독 · 포털",
+      "price": [
+        {
+          "text": "CloudSign 구독 — 기업 · 지자체가 전자계약 서비스를 유료 계약한다(지자체 집계 기준이 '유료 계약'). 요금 구조 · 매출 비중은 이번에 읽지 않았다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "企業情報 - 弁護士ドットコム株式会社",
+              "url": "https://www.bengo4.com/corporate/",
+              "publisher": "弁護士ドットコム",
+              "summary": "서비스: CloudSign(일본 최초 · 국내 점유율 1 위 전자계약, 지자체 437 곳 · 약 70%, 외부 연계 124), 弁護士ドットコム(등록 변호사 32,000 명 이상 · 국내 67%, みんなの法律相談 누적 약 149 만 건), 税理士ドットコム(등록 세무사 7,477 명, 월 이용자 180 만), LegalBrain(리걸 데이터베이스 × AI, 법무 AI 에이전트, 보유 리걸 데이터 약 26 억 자), BUSINESS LAWYERS, 뉴스. IR 페이지가 있다(상장사)."
+            },
+            {
+              "title": "クラウドサイン流・領域別組織の「これまで」と「これから」",
+              "url": "https://creators.bengo4.com/entry/2025/12/25/000000",
+              "publisher": "弁護士ドットコム",
+              "summary": "クラウドサイン 도입 250 만 사 이상. 2025-04 부터 범용 피처 팀(백로그에서 자유롭게 선택)을 영역 특화 피처 팀('領域別組織')으로 — 사용자 경험별 영역, 전문성 · 오너십.",
+              "date": "2025-12-25"
+            }
+          ]
+        },
+        {
+          "text": "LegalBrain(법무 AI · 리걸 데이터베이스) — 리걸 데이터 × AI 서비스를 판다 — 과금 방식은 읽은 자료에 없다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "企業情報 - 弁護士ドットコム株式会社",
+              "url": "https://www.bengo4.com/corporate/",
+              "publisher": "弁護士ドットコム",
+              "summary": "서비스: CloudSign(일본 최초 · 국내 점유율 1 위 전자계약, 지자체 437 곳 · 약 70%, 외부 연계 124), 弁護士ドットコム(등록 변호사 32,000 명 이상 · 국내 67%, みんなの法律相談 누적 약 149 만 건), 税理士ドットコム(등록 세무사 7,477 명, 월 이용자 180 만), LegalBrain(리걸 데이터베이스 × AI, 법무 AI 에이전트, 보유 리걸 데이터 약 26 억 자), BUSINESS LAWYERS, 뉴스. IR 페이지가 있다(상장사)."
+            },
+            {
+              "title": "文字列アルゴリズムで著作権侵害リスクの分析を高速化した話",
+              "url": "https://creators.bengo4.com/entry/2026/09/18/080000",
+              "publisher": "弁護士ドットコム",
+              "summary": "LegalBrain 에이전트 — 법무 상담 · 법령 · 판례 리서치 · 문서 작성 · 리뷰를 다루는 법무 특화 AI 에이전트, 근거는 법령 · 판례 · 가이드라인 · 법률 서적을 통합한 자사 DB. 근거 서적 문장이 답에 그대로 나올 위험을 재려고 완전 일치 검출 · 지표 · 문턱 · 정규화 · 접미사 배열 · 비교 재사용으로 고속화. 역출력은 피할 부작용이자 기능의 본체(같은 복사 헤드).",
+              "date": "2026-09-18"
+            }
+          ]
+        },
+        {
+          "text": "弁護士ドットコム · 税理士ドットコム 포털 — 변호사 · 세무사를 일반 이용자와 잇는 포털 — 변호사 유료 회원 · 세무사 소개 수수료 등으로 읽히지만 확인하지 않았다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "企業情報 - 弁護士ドットコム株式会社",
+              "url": "https://www.bengo4.com/corporate/",
+              "publisher": "弁護士ドットコム",
+              "summary": "서비스: CloudSign(일본 최초 · 국내 점유율 1 위 전자계약, 지자체 437 곳 · 약 70%, 외부 연계 124), 弁護士ドットコム(등록 변호사 32,000 명 이상 · 국내 67%, みんなの法律相談 누적 약 149 만 건), 税理士ドットコム(등록 세무사 7,477 명, 월 이용자 180 만), LegalBrain(리걸 데이터베이스 × AI, 법무 AI 에이전트, 보유 리걸 데이터 약 26 억 자), BUSINESS LAWYERS, 뉴스. IR 페이지가 있다(상장사)."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "과금 구조는 확인하지 못했다.",
+      "calc": [],
+      "build": [
+        "전문가 평가 결과를 품질 근거로"
+      ]
+    },
+    "process": {
+      "summary": "자체 미세조정과 범용 모델을 함께 만들어 보고 → 자동 지표가 아니라 변호사 평가로 고르고 → 모델이 막히는 경우는 다른 방법으로 메운다.",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "두 갈래 시험",
+          "what": "Qwen2.5-14B LoRA vs Gemini 제로샷",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+              "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+              "publisher": "弁護士ドットコム",
+              "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+              "date": "2026-03-19"
+            }
+          ]
+        },
+        {
+          "name": "변호사 평가",
+          "what": "망라성 · 충실성 · 실용성 — Gemini 94 · 100 · 94",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+              "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+              "publisher": "弁護士ドットコム",
+              "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+              "date": "2026-03-19"
+            }
+          ],
+          "gate": "변호사 평가"
+        },
+        {
+          "name": "빈틈 메우기",
+          "what": "필터에 걸린 판례는 추출형 요약",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLMが使えない：科学論文向け手法を判例に適用して要約精度を上げた話",
+              "url": "https://creators.bengo4.com/entry/2026/04/17/080000",
+              "publisher": "弁護士ドットコム",
+              "summary": "요약은 Gemini 프롬프트 설계를 채택했으나 형사 판결의 폭력 표현이 콘텐츠 필터에 걸려 요약이 거부되는 판례가 있었다. '전건 검색 가능' 전제라 LLM 없는 추출형 요약으로 대체 — LexRank · HipoRank 를 비교하고 판례 구조(구 · 신 양식)에 맞게 위치 가설을 바꿔 개선.",
+              "date": "2026-04-17"
+            }
+          ]
+        }
+      ],
+      "people": "점수가 높다고 품질이 좋은 것이 아니라는 교훈을 공개.",
+      "cadence": ""
+    }
+  },
+  "signature": {
+    "name": "근거에 충실한 판례 요약 + 저작권 베끼기 검사 (LegalBrain)",
+    "what": "20 만 건 넘는 판례에 요약을 붙이고, 법률 서적을 근거로 쓰되 그 문장을 답에 그대로 내지 않는지 잰다. 검색 정확도와 저작권 안전이 곧 법무 AI 를 돈 받고 팔 수 있는 조건이라 LegalBrain 매출에 가장 가까이 닿아 있다.",
+    "domain": "LegalBrain — 20 만 판례 · 법률 서적 위의 법무 AI 에이전트를 근거에 충실하게",
+    "proof": [
+      {
+        "text": "검색 대상 판례 **20 만 건 이상**, 보유 리걸 데이터 **약 26 억 자**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "判例要約のファインチューニングで学んだ「スコアが高い ≠ 品質が良い」という教訓",
+            "url": "https://creators.bengo4.com/entry/2026/03/19/080000",
+            "publisher": "弁護士ドットコム",
+            "summary": "Legal Brain 은 20 만 건 이상 판례를 검색 대상으로 둔다. 판결 요지가 일부에만 있어 자동 요약을 만든다. 16,538 건(학습 11,666), 입력 평균 7,666 자. Qwen2.5-14B LoRA vs Gemini Flash 제로샷 — ROUGE · BERTScore 는 FT 압승, 전문가 평가는 조문 번호 오류 · 사실 날조 · 논점 누락. 자동 지표는 같은 조건 상대 비교에만, 충실성 · 망라성을 별도 축으로.",
+            "date": "2026-03-19"
+          },
+          {
+            "title": "企業情報 - 弁護士ドットコム株式会社",
+            "url": "https://www.bengo4.com/corporate/",
+            "publisher": "弁護士ドットコム",
+            "summary": "서비스: CloudSign(일본 최초 · 국내 점유율 1 위 전자계약, 지자체 437 곳 · 약 70%, 외부 연계 124), 弁護士ドットコム(등록 변호사 32,000 명 이상 · 국내 67%, みんなの法律相談 누적 약 149 만 건), 税理士ドットコム(등록 세무사 7,477 명, 월 이용자 180 만), LegalBrain(리걸 데이터베이스 × AI, 법무 AI 에이전트, 보유 리걸 데이터 약 26 억 자), BUSINESS LAWYERS, 뉴스. IR 페이지가 있다(상장사)."
+          }
+        ]
+      },
+      {
+        "text": "LegalBrain 계약 수 · 매출 기여는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "자동 지표가 아니라 변호사 평가로 요약 모델 선택",
+        "detail": "ROUGE 1 위 Qwen2.5-14B LoRA 를 버리고 Gemini Flash 프롬프트 채택",
+        "domain": "LegalBrain — 20 만 판례 · 법률 서적 위의 법무 AI 에이전트를 근거에 충실하게"
+      },
+      {
+        "name": "콘텐츠 필터에 막힌 판례는 추출형으로",
+        "detail": "섹션 분할 + 뒤쪽 문장에 가중을 둔 HipoRank(tail)",
+        "domain": "LegalBrain — 20 만 판례 · 법률 서적 위의 법무 AI 에이전트를 근거에 충실하게"
+      },
+      {
+        "name": "접미사 배열 + 41 자 문턱으로 서적 문장 베끼기 검사",
+        "detail": "긴 공통 문자열을 빠르게 찾는다",
+        "domain": "LegalBrain — 20 만 판례 · 법률 서적 위의 법무 AI 에이전트를 근거에 충실하게"
+      }
+    ],
+    "point": "법무 AI 는 **맞는 말 + 베끼지 않은 말**이어야 팔린다. 평가 · 검사 기술이 생성 기술만큼 중요하다."
+  },
+  "money_chain": [
+    {
+      "problem": "판결 요지 없는 판례가 많고 서적 근거 답은 저작권 위험이 있다",
+      "solution": "Gemini 요약 + HipoRank 보완 + 접미사 배열 베끼기 검사",
+      "change": "전건 검색 가능 · 저작권 위험 측정",
+      "revenue": "법무 AI 신뢰 → 계약",
+      "stream": "LegalBrain(법무 AI · 리걸 데이터베이스)",
+      "confidence": "inferred",
+      "domain": "LegalBrain — 20 만 판례 · 법률 서적 위의 법무 AI 에이전트를 근거에 충실하게"
+    },
+    {
+      "problem": "AI 에이전트 · MCP 서버가 늘며 속성 기반 인가를 서비스마다 짜야 한다",
+      "solution": "NGINX 안 Cedar 평가 모듈 · PHP 확장 · NGINX OAuth 2.1 Resource Server",
+      "change": "외부 홉 · 요청 과금 없이 선언적 인가",
+      "revenue": "기업 고객 보안 요건 충족",
+      "stream": "CloudSign 구독",
+      "confidence": "inferred",
+      "domain": "인가를 엣지와 프로세스 안에서 선언적으로 — Cedar · OPA, NGINX 모듈, MCP 서버 보호"
+    },
+    {
+      "problem": "범용 팀 · GitLab 자체 운영이 제품 성장에 못 따라간다",
+      "solution": "영역별 조직 + GitHub Enterprise Cloud 이전",
+      "change": "오너십 ↑ · 인프라 운영 부담 ↓",
+      "revenue": "구독 제품 개발 속도 유지",
+      "stream": "CloudSign 구독",
+      "confidence": "inferred",
+      "domain": "クラウドサイン — 250 만 사 전자계약을 떠받치는 개발 조직과 기반"
+    },
+    {
+      "problem": "수백만 상담이 흩어져 읽을거리가 되지 못한다",
+      "solution": "생성 AI 정리 기사 + 상태 기반 아카이브 서브도메인",
+      "change": "검색 유입용 콘텐츠 증가(추정)",
+      "revenue": "포털 방문 → 변호사 연결",
+      "stream": "弁護士ドットコム · 税理士ドットコム 포털",
+      "confidence": "inferred",
+      "domain": "みんなの法律相談 을 콘텐츠로 — 수백만 상담 × 생성 AI 정리 기사를 상태로 두 도메인에 나눠 싣는다"
     }
   ]
 }

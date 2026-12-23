@@ -1,0 +1,2548 @@
+{
+  "slug": "cartesia",
+  "name": "카르테시아",
+  "name_en": "Cartesia",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "cartesia.ai",
+  "one_liner": "상태공간모델(SSM) 연구에서 나온 음성 회사 — Sonic(합성)과 Ink(인식)를 직접 학습하고, 그 모델과 하네스를 함께 짜서 분당 $0.03 음성 에이전트로 판다",
+  "business_model": "Cartesia 는 음성 합성 모델 Sonic 과 음성 인식 모델 Ink 를 직접 학습해 API 로 팔고, 2026 년 10 월부터는 그 위에 전화 · 지식 베이스 · 도구까지 묶은 Managed Agents 를 분 단위로 판다. 모델 API 는 글자 · 초를 크레딧으로 받고, 에이전트는 통화 분으로 받는다. 연구진이 Mamba · H-Net 같은 상태공간모델(SSM) 계열 구조를 만든 사람들이라는 점을 회사가 직접 앞세운다.\n\n앞서 본 ElevenLabs 와 같은 시장, 거의 같은 구성(자체 음성 모델 + 외부 LLM)이다. 차이는 Cartesia 가 '모델과 하네스를 함께 설계했다'는 것을 상품의 핵심으로 내세우고, 에이전트 분당 요금에서 LLM 을 빼서 따로 받는다는 점이다. 매출 규모는 공개하지 않았다.\n\n**요금** — Free $0(월 2 만 크레딧 · 에이전트 $1) · Pro $5(10 만 · $5) · Startup $49(125 만 · $49) · Scale $299(800 만 · $299) · Enterprise 맞춤. Sonic 은 1 글자 1 크레딧(오디오 1 분 약 750 크레딧), Ink 는 초당 3 크레딧(Scale 기준 시간당 $0.40). Managed Agents 는 분당 $0.03(이전 $0.06)이고, Cartesia 전화번호를 쓰면 분당 $0.014 가 붙으며 LLM 은 고른 모델 값으로 따로 받는다.",
+  "products": [
+    "Sonic-3.6(음성 합성)",
+    "Ink-2(스트리밍 음성 인식)",
+    "Managed Agents(음성 에이전트)",
+    "Pro · Instant Voice Cloning",
+    "Voice Changer"
+  ],
+  "revenue_streams": [
+    {
+      "name": "모델 API 크레딧(Sonic · Ink)",
+      "how": "Free 2 만 · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만 크레딧). Sonic 1 글자 1 크레딧, Ink 초당 3 크레딧. 초과분은 유료 요금제에서 켤 수 있다.",
+      "amount": "월 $0~$299 + 맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        }
+      ]
+    },
+    {
+      "name": "Managed Agents 통화 분",
+      "how": "분당 $0.03(음성 · 인식 포함), Cartesia 번호면 분당 $0.014 추가, LLM 은 모델 값대로 별도. 요금제마다 같은 금액의 에이전트 선불 크레딧.",
+      "amount": "분당 $0.03 + 전화 · LLM",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "Introducing Managed Agents",
+          "url": "https://www.cartesia.ai/blog/managed-agents",
+          "publisher": "Cartesia",
+          "date": "2026-10-29",
+          "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+        }
+      ]
+    },
+    {
+      "name": "기업 계약",
+      "how": "맞춤 크레딧 · 동시성, DPA · BAA, SSO, 자기 클라우드 배포(Baseten · SageMaker · Together AI), 맞춤 음성 개발 지원.",
+      "amount": "맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "Introducing Sonic-3.6",
+          "url": "https://www.cartesia.ai/blog/sonic-3.6",
+          "publisher": "Cartesia",
+          "date": "2026-08-27",
+          "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "Cartesia 의 한 통화",
+    "question": "모델 회사가 왜 에이전트 하네스까지 쥐었나?",
+    "code": "flowchart LR\n  C[\"<b>발신자 음성</b>\"] --> INK[\"<b>Ink-2</b><br/>• 의미로 턴 끝<br/>• 키텀\"]:::list\n  INK -->|\"eager_end\"| H[\"<b>하네스</b><br/>• 추측 생성<br/>• 도구 · 지식\"]:::list\n  H --> LLM[\"<b>LLM</b><br/>OpenAI · Anthropic · Gemini · 고객 것\"]:::quiet\n  LLM --> H\n  H --> SON[\"<b>Sonic-3.6</b><br/>• 90ms 미만\"]:::list\n  SON --> C\n  class H accent"
+  },
+  "signature": {
+    "name": "듣는 모델이 '아마 끝났다'를 먼저 알리고, 하네스가 미리 생각하는 구조",
+    "what": "Ink-2 가 뜻으로 턴 끝을 예측해 eager_end 를 내면, Managed Agents 하네스가 그때부터 LLM 을 돌리고 확정되면 Sonic 으로 말한다. 모델과 하네스를 한 회사가 같이 설계해야 가능한 맞물림이고, 회사는 이것을 외부 블라인드 평가 1 위의 이유로 든다.",
+    "domain": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스",
+    "proof": [
+      {
+        "text": "Speech Agent Arena 30 개 중 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Managed Agents",
+            "url": "https://www.cartesia.ai/blog/managed-agents",
+            "publisher": "Cartesia",
+            "date": "2026-10-29",
+            "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+          }
+        ]
+      },
+      {
+        "text": "턴 감지 F1 93%(정밀도 89% · 재현율 97%)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Ink-2",
+            "url": "https://www.cartesia.ai/blog/ink-2",
+            "publisher": "Cartesia",
+            "date": "2026-07-09",
+            "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+          }
+        ]
+      },
+      {
+        "text": "이 구조가 매출에 준 몫은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "의미 기반 턴 감지",
+        "detail": "eager_end · resume · end",
+        "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식"
+      },
+      {
+        "name": "추측 생성",
+        "detail": "eager_end 에서 LLM 먼저, 이어 말하면 폐기",
+        "domain": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스"
+      },
+      {
+        "name": "Sonic-3.6",
+        "detail": "90ms 미만 첫 응답",
+        "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식"
+      },
+      {
+        "name": "키텀 프롬프트",
+        "detail": "용어 100 개, 지연 없음",
+        "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식"
+      }
+    ],
+    "point": "= 빠른 모델보다 '언제 말할지'를 먼저 아는 모델이 침묵을 줄인다."
+  },
+  "money_chain": [
+    {
+      "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식",
+      "problem": "합성 음성이 기계 같으면 발신자가 사람을 찾고, 턴을 잘못 잡으면 끼어든다",
+      "solution": "원어민 평가로 깎은 Sonic, 뜻으로 턴을 정하는 Ink-2",
+      "change": "ElevenLabs 등 경쟁 모델 대비 선호 · 정확도 우위를 공개 비교로 보임",
+      "revenue": "글자 · 초 크레딧",
+      "stream": "모델 API 크레딧(Sonic · Ink)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing Sonic-3.6",
+          "url": "https://www.cartesia.ai/blog/sonic-3.6",
+          "publisher": "Cartesia",
+          "date": "2026-08-27",
+          "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+        },
+        {
+          "title": "Introducing Ink-2",
+          "url": "https://www.cartesia.ai/blog/ink-2",
+          "publisher": "Cartesia",
+          "date": "2026-07-09",
+          "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        }
+      ]
+    },
+    {
+      "domain": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스",
+      "problem": "모델만 팔면 조립 품질과 마진이 오케스트레이션 회사에 간다",
+      "solution": "모델과 함께 짠 하네스를 분 단위로 판매, LLM 은 고객이 고름",
+      "change": "통화 분이 Cartesia 로 직접 흐른다(수천만 건)",
+      "revenue": "분당 $0.03 + 전화",
+      "stream": "Managed Agents 통화 분",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Introducing Managed Agents",
+          "url": "https://www.cartesia.ai/blog/managed-agents",
+          "publisher": "Cartesia",
+          "date": "2026-10-29",
+          "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "들리는 대로 믿게 — Sonic 합성과 Ink 인식",
+      "why": "합성과 인식은 다른 모델이지만 둘 다 Cartesia 가 직접 학습하고 같은 크레딧으로 파는 '모델 API' 다. 하네스 쪽 결정(LLM 선택 · 추측 생성 · 버전)과 섞지 않으려고, 모델 안에서 정해지는 것만 이 경계에 둔다. 다만 Ink-2 의 턴 이벤트는 하네스와 계약으로 묶여 있어 connections 로 잇는다.",
+      "tech": [
+        {
+          "tech": "SSM 계열 음성 모델",
+          "solves": "긴 대화를 고정 크기 상태로 이어 가며 낮은 지연",
+          "limits": "상태가 고정이라 지난 정보를 압축해야 한다 — Mamba-3 는 상태가 더 일하도록 구조를 고쳐 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia (homepage)",
+              "url": "https://cartesia.ai",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+            },
+            {
+              "title": "Mamba-3: An Inference-First State Space Model",
+              "url": "https://www.cartesia.ai/blog/mamba-3",
+              "publisher": "Cartesia",
+              "date": "2026-03-11",
+              "summary": "추론을 먼저 생각한 상태공간모델 Mamba-3 — 지수-사다리꼴 이산화, 복소수 SSM, MIMO 로 고정 크기 상태가 더 일하게. 디코딩 지연은 비슷하게 유지."
+            }
+          ]
+        },
+        {
+          "tech": "의미 기반 턴 감지",
+          "solves": "외부 VAD 없이 끼어들지 않고 침묵도 줄이기",
+          "limits": "미래 발화를 모른다 — eager_end · resume 과 감도 설정으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Ink-2",
+              "url": "https://www.cartesia.ai/blog/ink-2",
+              "publisher": "Cartesia",
+              "date": "2026-07-09",
+              "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+            },
+            {
+              "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+              "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+              "publisher": "Cartesia",
+              "date": "2026-08-11",
+              "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+            }
+          ]
+        },
+        {
+          "tech": "로캘별 원어민 블라인드 평가",
+          "solves": "자동 점수가 못 잡는 억양 · 맥락 차이",
+          "limits": "비싸고 사람 점수도 흔들린다 — 자동 점수는 회귀 감시로만 쓴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Is this TTS model good?",
+              "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+              "publisher": "Cartesia",
+              "date": "2026-07-28",
+              "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+            },
+            {
+              "title": "Introducing Sonic-3.6",
+              "url": "https://www.cartesia.ai/blog/sonic-3.6",
+              "publisher": "Cartesia",
+              "date": "2026-08-27",
+              "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "sonic-3-6",
+        "ink-2-turns"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cartesia/text-normalization.webp",
+          "caption": "**같은 날짜, 세 가지 대답** — 07/08/2026 을 미국 음성은 7 월 8 일로, 영국 음성은 8 월 7 일로 읽는다. 단어는 다 맞아도 틀릴 수 있다는 그림",
+          "source": {
+            "title": "Is this TTS model good?",
+            "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+            "publisher": "Cartesia",
+            "date": "2026-07-28",
+            "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+          }
+        },
+        {
+          "src": "/reveng/img/cartesia/offline-vs-streaming.webp",
+          "caption": "**오프라인과 스트리밍** — 전체 글을 다 만든 뒤 재생하는 방식과, 조각마다 곧바로 소리를 내기 시작하는 방식의 시간 차이",
+          "source": {
+            "title": "Is this TTS model good?",
+            "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+            "publisher": "Cartesia",
+            "date": "2026-07-28",
+            "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+          }
+        },
+        {
+          "src": "/reveng/img/cartesia/listeners.webp",
+          "caption": "**같은 소리, 네 개의 점수** — 조용한 방 5 점, 시끄러운 방 2 점, 비원어민 3 점, 그날 첫 클립 4 점. 사람 평가도 흔들린다",
+          "source": {
+            "title": "Is this TTS model good?",
+            "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+            "publisher": "Cartesia",
+            "date": "2026-07-28",
+            "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+          }
+        },
+        {
+          "src": "/reveng/img/cartesia/mamba-3-layer.webp",
+          "caption": "**Mamba-2 와 Mamba-3 블록** — 짧은 합성곱을 없애고 RoPE · 정규화 · 선택적 MIMO 투영을 더한 구조 비교",
+          "source": {
+            "title": "Mamba-3: An Inference-First State Space Model",
+            "url": "https://www.cartesia.ai/blog/mamba-3",
+            "publisher": "Cartesia",
+            "date": "2026-03-11",
+            "summary": "추론을 먼저 생각한 상태공간모델 Mamba-3 — 지수-사다리꼴 이산화, 복소수 SSM, MIMO 로 고정 크기 상태가 더 일하게. 디코딩 지연은 비슷하게 유지."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "오픈 TTS · STT 모델(또는 API)을 WebSocket 스트리밍으로 감싼다",
+          "침묵 기준 VAD 와 '문장이 끝났는가'를 보는 작은 분류기를 함께 돌려 eager_end · end 두 신호를 낸다",
+          "숫자 · 날짜 · 약어 정규화 규칙을 로캘별 표로 둔다",
+          "자기 통화 녹음 수십 건으로 턴 정밀도 · 재현율과 이름 · 숫자 정확도를 잰다",
+          "합성 품질은 같은 대본 두 모델을 블라인드로 들려 고르게 한다"
+        ],
+        "needs": [
+          "스트리밍 TTS · STT(오픈 모델 또는 API)",
+          "WebSocket",
+          "턴 끝 분류용 작은 언어 모델",
+          "평가용 실통화 녹음"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "네이버 클로바(CLOVA Voice · CLOVA Speech)와 리턴제로 같은 한국어 음성 합성 · 인식 서비스가 있다. 의미 기반 턴 감지를 인식 모델 안에 넣어 이벤트로 내는 형태는 공개 자료에서 확인하지 못했다.",
+          "examples": [
+            "네이버 클로바",
+            "리턴제로"
+          ]
+        },
+        "decide": [
+          "eager_end 를 낼 확신 기준",
+          "로캘을 누가 넣을지(개발자 · 자동 감지)",
+          "평가 패널 규모와 로캘 범위"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스",
+      "why": "모델을 어떻게 엮어 한 통화로 만들지는 모델 품질과 별개의 문제다. LLM 선택 · 추측 생성 · 대체 모델 · 버전 · A/B 는 전부 모델 바깥의 운영 규칙이라 하나로 묶었다. 앞서 본 ElevenLabs 도 에이전트 절차를 모델 지연과 다른 경계로 나눴다.",
+      "tech": [
+        {
+          "tech": "추측 생성(speculative generation)",
+          "solves": "턴 확정 전에 LLM 을 먼저 돌려 응답 지연 단축",
+          "limits": "버린 응답도 토큰을 쓴다 — 끌 수 있게 두고 비용은 고객 LLM 청구로 넘긴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent configuration (Cartesia docs)",
+              "url": "https://docs.cartesia.ai/agents/configuration.md",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+            }
+          ]
+        },
+        {
+          "tech": "LLM 카탈로그 + 대체 모델",
+          "solves": "고객이 두뇌를 고르고, 실패해도 통화가 이어짐",
+          "limits": "한 통화 안에서 모델이 바뀌면 말투가 달라질 수 있다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Managed LLMs (Cartesia docs)",
+              "url": "https://docs.cartesia.ai/agents/models.md",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+            }
+          ]
+        },
+        {
+          "tech": "불변 버전 + 트래픽 배분",
+          "solves": "실통화로 안전하게 비교",
+          "limits": "실제 고객이 덜 좋은 버전과 통화한다 — 작은 비율과 지표 선행으로 줄인다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "A/B testing (Cartesia docs)",
+              "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "managed-agents",
+        "agent-versions-ab"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cartesia/voice-pipeline.png",
+          "caption": "**음성 에이전트의 일곱 단계** — 오디오 입력 · VAD · 인식 · 오케스트레이터 · LLM · 합성 · 출력. 오케스트레이터가 LLM 과 프롬프트 · 응답을 주고받는다",
+          "source": {
+            "title": "How to choose TTS and STT models for a voice agent",
+            "url": "https://www.cartesia.ai/blog/choosing-voice-ai-models",
+            "publisher": "Cartesia",
+            "date": "2026-06-30",
+            "summary": "조용한 방에서 600~800ms 이던 에이전트가 실제 전화망에선 2~4 초, P95 5 초. 벤치마크 대신 자기 전화 경로에서 최종 자막 시간 · 턴 감지 · 이름 · 숫자 정확도 · 첫 소리를 재라."
+          }
+        },
+        {
+          "src": "/reveng/img/cartesia/playground-configure.webp",
+          "caption": "**에이전트 설정 화면** — 모델(Claude Haiku 4.5) · 음성 · 언어를 위에서 고르고, 첫 인사와 시스템 프롬프트를 쓴 뒤 오른쪽 Preview 로 시험한다",
+          "source": {
+            "title": "Agent configuration (Cartesia docs)",
+            "url": "https://docs.cartesia.ai/agents/configuration.md",
+            "publisher": "Cartesia",
+            "date": "",
+            "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Twilio 번호 하나를 WebSocket 으로 받아 STT → LLM → TTS 를 잇는다",
+          "턴 신호 두 개(아마 끝남 · 확정)를 받아 LLM 을 먼저 돌리고, 확정 뒤에만 말한다",
+          "LLM 은 OpenAI 호환 엔드포인트 하나로 추상화하고 실패 시 두 번째 모델로",
+          "설정을 버전으로 저장하고, 번호별로 버전을 고정해 두 버전을 나눠 받는다",
+          "통화가 끝나면 LLM 으로 '목표 달성 여부' 지표를 매긴다"
+        ],
+        "needs": [
+          "Twilio 또는 SIP",
+          "STT · TTS API",
+          "LLM API 둘 이상",
+          "작은 DB(버전 · 통화 기록)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "네이버클라우드 AICC 와 에이전트원 · 피클 같은 AI 전화 에이전트가 있다. 추측 생성이나 버전별 실통화 A/B 를 공개한 자료는 찾지 못했다.",
+          "examples": [
+            "네이버클라우드 AICC",
+            "에이전트원",
+            "피클"
+          ]
+        },
+        "decide": [
+          "추측 생성을 켤지(지연 대 토큰 비용)",
+          "대체 모델 순서",
+          "A/B 에서 무엇을 이겼다고 볼지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "sonic-3-6",
+      "name": "Sonic-3.6 — 단어를 다 맞혀도 틀릴 수 있는 합성",
+      "short": "Sonic-3.6",
+      "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "음성 에이전트 통화에서 목소리가 조금만 기계 같아도 발신자는 믿음을 잃고 사람 상담원을 찾는다고 회사는 본다. 그래서 Sonic 은 받아쓰기 오류율이 아니라 '사람이 듣고 고르는가'로 경쟁한다. 앞서 본 ElevenLabs 가 Flash 로 지연을, v3 로 감정을 나눠 판다면, Cartesia 는 대화용 모델 하나에 두 가지를 다 싣고 ElevenLabs v3 를 직접 비교 상대로 세운다.",
+        "metrics": [
+          {
+            "label": "응답 지연",
+            "value": "90ms 미만, 생성 속도 초당 132 글자(v3 Conversational 68 글자)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "label": "블라인드 선호",
+            "value": "미국 영어에서 Eleven v3 대비 92%, 15 개 로캘에서 최대 93%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "label": "언어",
+            "value": "61 개 로캘(인도계 11), 기본 음성 500 개 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "label": "가격",
+            "value": "1 글자 1 크레딧, 오디오 1 분 약 750 크레딧",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "2026 년 초, 다음 세대를 정할 때",
+          "thought": "기존 방식을 조금씩 고쳐서는 앞서갈 수 없다고 보고, 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짜는 쪽에 걸었다고 회사가 직접 밝혔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "평가 지표를 고를 때",
+          "thought": "받아쓰기 오류율이 거의 0 에 붙으면 모델 차이가 숫자에 안 보인다. 남은 차이는 억양과 맥락인데 그건 자동 점수가 못 잡으니, 결국 원어민 귀에 맡길 수밖에 없다는 판단이 로캘별 블라인드 비교로 이어진 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "모델",
+            "what": "Sonic-3.6 — 글자를 소리로 바꾸는 엔진."
+          },
+          {
+            "name": "음성(voice)",
+            "what": "모델이 입는 목소리. 기본 음성 · 즉시 복제 · 전문 복제(30 분 녹음)."
+          },
+          {
+            "name": "로캘(locale)",
+            "what": "날짜 · 시간 · 숫자를 그 지역 사람처럼 읽게 하는 선택 값."
+          },
+          {
+            "name": "크레딧",
+            "what": "글자 수 기준 과금 단위."
+          }
+        ],
+        "invariants": [
+          "모델과 음성은 따로 고른다 — 같은 음성이 다른 모델 위에서 다르게 들린다.",
+          "같은 글이라도 로캘이 다르면 읽는 법이 달라질 수 있다(07/08 은 미국에선 7 월 8 일)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "에이전트가 낼 문장을 WebSocket 으로 조각조각 보낸다",
+            "why": "문장 전체를 기다리지 않고 첫 소리를 빨리 낸다."
+          },
+          {
+            "step": "로캘 · 발음 사전 · 텍스트 정규화 규칙으로 숫자 · 날짜 · 약어를 말로 편다",
+            "why": "단어는 맞는데 뜻이 틀리는 오류를 막는다."
+          },
+          {
+            "step": "고른 음성(기본 · 복제)으로 합성해 조각마다 바로 흘려 보낸다",
+            "why": "90ms 안쪽 첫 응답."
+          },
+          {
+            "step": "속도 · 볼륨 · 감정 · SSML 태그로 전달을 조절한다",
+            "why": "맥락에 맞는 말투."
+          },
+          {
+            "step": "새 버전은 로캘마다 원어민 블라인드 비교와 공개 리더보드로 확인하고 낸다",
+            "why": "자동 점수만으로는 차이가 안 보인다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "다음 버전을 기존 방식의 개선으로 낼까, 처음부터 다시 짤까?",
+            "chosen": "데이터 · 구조 · 학습 · 평가를 처음부터 재설계",
+            "alternatives": [
+              "기존 구조를 조금씩 개선"
+            ],
+            "tradeoff": "재설계가 실패하면 한 세대를 통째로 잃는다. 회사는 그 위험을 감수했고 3.5 → 3.6 이 두 달 만에 나왔다고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "question": "품질을 무엇으로 재나?",
+            "chosen": "로캘마다 원어민 패널의 블라인드 1:1 비교, 자동 점수는 회귀 감시용",
+            "alternatives": [
+              "받아쓰기 오류율(WER)만",
+              "자동 MOS 예측기(UTMOS · DNSMOS 등)"
+            ],
+            "tradeoff": "원어민 패널을 로캘마다 꾸려야 해 비싸고 느리다. 사람 점수도 환경 · 피로 · 취향에 흔들린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              },
+              {
+                "title": "Is this TTS model good?",
+                "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+                "publisher": "Cartesia",
+                "date": "2026-07-28",
+                "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+              }
+            ]
+          },
+          {
+            "question": "비교 상대를 누구로 삼나?",
+            "chosen": "로캘마다 가장 강한 경쟁 모델(대부분 Eleven v3, 힌디는 Gemini 3.1)과 비슷한 음성을 맞춰 같은 대본으로",
+            "alternatives": [
+              "모든 로캘에 같은 상대 한 곳"
+            ],
+            "tradeoff": "로캘마다 상대가 달라 숫자를 한 줄로 합칠 수 없다. 음성 맞추기도 사람이 고른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "question": "날짜 · 숫자 읽는 법을 누가 정하나?",
+            "chosen": "선택 값 locale 을 받으면 그 지역 방식으로",
+            "alternatives": [
+              "모델이 문맥으로 추측"
+            ],
+            "tradeoff": "개발자가 로캘을 넣지 않으면 모델의 추측에 맡겨진다. 한 통화 안에서 지역이 섞이면 따로 다뤄야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              },
+              {
+                "title": "Is this TTS model good?",
+                "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+                "publisher": "Cartesia",
+                "date": "2026-07-28",
+                "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+              }
+            ]
+          },
+          {
+            "question": "문장을 다 받고 합성할까, 조각으로 흘릴까?",
+            "chosen": "스트리밍 — 조각마다 바로 소리",
+            "alternatives": [
+              "전체 문장 오프라인 합성"
+            ],
+            "tradeoff": "뒤 문장을 모르고 시작해서 조각 이음새 어색함 · 음절 반복 · 잘린 소리 · 처음 말투를 잘못 고르는 오류가 생긴다. 회사는 이걸 별도 평가 항목으로 잰다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Is this TTS model good?",
+                "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+                "publisher": "Cartesia",
+                "date": "2026-07-28",
+                "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+              }
+            ]
+          },
+          {
+            "question": "어디서 돌리나?",
+            "chosen": "Cartesia 클라우드 · 지역 엔드포인트에 더해 고객 클라우드(Baseten · SageMaker · Together AI)와 온프렘",
+            "alternatives": [
+              "자사 API 로만"
+            ],
+            "tradeoff": "모델 가중치가 바깥 인프라로 나가고, 버전 관리 · 지원 경로가 여러 갈래가 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              },
+              {
+                "title": "Cartesia (homepage)",
+                "url": "https://cartesia.ai",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+              }
+            ]
+          },
+          {
+            "question": "한 언어 안에서 언어가 섞이면?",
+            "chosen": "힌디 · 영어를 한 번의 생성에서 섞어 읽기(데바나가리 · 라틴 · 혼합 표기)",
+            "alternatives": [
+              "언어별로 끊어 따로 합성"
+            ],
+            "tradeoff": "섞인 문장에서 어느 단어를 어느 언어로 읽을지 모델이 정해야 해 오류 유형이 하나 늘어난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Sonic-3.6",
+            "role": "대화용 저지연 음성 합성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Sonic-3.6",
+                "url": "https://www.cartesia.ai/blog/sonic-3.6",
+                "publisher": "Cartesia",
+                "date": "2026-08-27",
+                "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+              }
+            ]
+          },
+          {
+            "tech": "상태공간모델(SSM) 계열 구조",
+            "role": "긴 오디오를 고정 크기 상태로 이어 가며 낮은 지연 유지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia (homepage)",
+                "url": "https://cartesia.ai",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+              }
+            ]
+          },
+          {
+            "tech": "WebSocket 스트리밍 API",
+            "role": "조각 입력 · 조각 출력",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Is this TTS model good?",
+                "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+                "publisher": "Cartesia",
+                "date": "2026-07-28",
+                "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "ink-2-turns",
+          "via": "한 통화 안의 듣기와 말하기",
+          "contract": "Ink 가 turn.start 를 내면 하네스가 Sonic 재생을 끊는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "managed-agents",
+          "via": "에이전트 음성 출력",
+          "contract": "하네스가 LLM 응답을 문장 조각으로 Sonic 에 넘긴다. 음성 · 인식 값은 분당 $0.03 에 포함.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "글 한 줄이 소리가 되기까지",
+          "question": "Sonic 앞뒤에서 무엇이 결정되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>LLM 문장 조각</b>\"] --> N[\"<b>정규화</b><br/>• 로캘<br/>• 발음 사전\"]:::list\n  N --> S[\"<b>Sonic-3.6</b><br/>• 음성 · 감정<br/>• 90ms 미만\"]:::list\n  S --> A[\"<b>오디오 조각</b>\"]\n  A --> P[\"<b>발신자</b>\"]\n  T -->|\"다음 조각\"| N\n  class S accent"
+        },
+        {
+          "title": "새 버전이 나가기까지",
+          "question": "Sonic 은 어떤 관문을 지나 출시되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 학습\n  학습 --> 자동평가: WER · 자동 MOS\n  자동평가 --> 학습: 회귀 발견\n  자동평가 --> 원어민비교\n  원어민비교 --> 학습: 로캘에서 짐\n  원어민비교 --> 리더보드\n  리더보드 --> 출시\n  출시 --> [*]"
+        },
+        {
+          "title": "스트리밍이 깨지는 자리",
+          "question": "뒤 문장을 모르고 시작하면 무엇이 틀어지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  C1[\"<b>첫 조각 합성</b>\"] --> Q{\"뒤 내용과 맞나?\"}\n  Q -->|\"예\"| OK[\"<b>자연스러운 이어짐</b>\"]\n  Q -->|\"아니오\"| F[\"<b>실패 유형</b><br/>• 이음새 어색 · 음절 반복<br/>• 잘린 소리<br/>• 말투 잘못 고름\"]:::list\n  F --> E[\"<b>스트리밍 전용 평가</b>\"]:::accent\n  E -->|\"다음 학습에 반영\"| C1"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+            "authors": "Albert Gu, Tri Dao",
+            "year": "2023",
+            "url": "https://arxiv.org/abs/2312.00752",
+            "takeaway": "Cartesia 는 음성 모델이 SSM 위에서 돈다고 밝히고 수석 과학자가 Mamba 저자다. 고정 크기 상태로 길이에 비례해 계산하는 성질을 저지연 스트리밍 합성에 가져다 쓴 것으로 보이지만, Sonic 이 Mamba 어느 판을 쓰는지는 공개하지 않았다.",
+            "confidence": "inferred",
+            "venue": "arXiv 2312.00752"
+          }
+        ],
+        "hard_problems": [
+          {
+            "problem": "이 합성 음성이 '좋은가'를 자동으로 재는 것",
+            "why_hard": "한 문장을 읽는 맞는 방법이 여럿이다(기쁨 · 분노 · 비꼼). 정답이 글 안에 없어서 받아쓰기 오류율은 포화되고, 자동 MOS 예측기는 일본어 억양을 80~90% 틀려도 점수가 0.1 도 안 움직였다는 연구가 있다.",
+            "current_best": "로캘 · 실패 유형별로 원어민 블라인드 비교를 돌린다. 그 대가로 비싸고 느리며, 듣는 환경 · 피로 · 취향에 따라 점수가 흔들린다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Is this TTS model good?",
+                "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+                "publisher": "Cartesia",
+                "date": "2026-07-28",
+                "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+              }
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Introducing Sonic-3.6",
+          "url": "https://www.cartesia.ai/blog/sonic-3.6",
+          "publisher": "Cartesia",
+          "date": "2026-08-27",
+          "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+        },
+        {
+          "title": "Is this TTS model good?",
+          "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+          "publisher": "Cartesia",
+          "date": "2026-07-28",
+          "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "Cartesia (homepage)",
+          "url": "https://cartesia.ai",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+        }
+      ]
+    },
+    {
+      "key": "ink-2-turns",
+      "name": "Ink-2 — 침묵이 아니라 뜻으로 턴 끝을 정한다",
+      "short": "Ink-2 턴 감지",
+      "domain": "들리는 대로 믿게 — Sonic 합성과 Ink 인식",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "음성 에이전트가 망가지는 자리는 대개 받아쓰기 오류가 아니라 턴이다. 주소를 부르다 숨을 고른 사이에 끼어들거나, 말이 끝났는데 침묵이 길면 통화가 어색해진다. 앞서 본 ElevenLabs Scribe 가 다음 단어를 미리 예측해 지연을 줄였다면, Ink-2 는 '지금 말이 끝났는가'를 모델 안에서 직접 판정해 별도 VAD 를 없앴다.",
+        "metrics": [
+          {
+            "label": "최종 자막까지",
+            "value": "0.1 초(Time-to-Final-Transcript)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              }
+            ]
+          },
+          {
+            "label": "턴 감지",
+            "value": "정밀도 89% · 재현율 97% · F1 93%(실통화 기반 내부 평가)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              }
+            ]
+          },
+          {
+            "label": "실통화 WER",
+            "value": "6.5%(자사 에이전트 실통화 36 건, Scribe v2 9.2%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              }
+            ]
+          },
+          {
+            "label": "가격",
+            "value": "초당 3 크레딧, Scale 기준 시간당 $0.40",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "턴 끝을 무엇으로 정할지",
+          "thought": "침묵 기준은 시험 환경에선 잘 되지만 실제 통화에선 '제 이메일은…' 직후에 끼어든다고 회사가 직접 적었다. 문제를 지연이 아니라 판정의 문제로 본 것이다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "이벤트를 설계할 때",
+          "thought": "확정을 기다리면 늦고, 미리 끝났다고 하면 틀린다. 그 사이에 '아마 끝났다'는 중간 신호를 두면 LLM 은 먼저 출발하고 말하기는 확정까지 미룰 수 있다는 계산이 eager_end 로 이어진 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "턴(turn)",
+            "what": "사용자 한 번의 발화. start 로 열리고 end 로 닫힌다."
+          },
+          {
+            "name": "턴 이벤트",
+            "what": "turn.start · update · eager_end · resume · end."
+          },
+          {
+            "name": "키텀(keyterm)",
+            "what": "연결할 때 넘기는 핵심 용어 목록(최대 100 개 · 1,200 자)."
+          }
+        ],
+        "invariants": [
+          "모든 턴은 turn.start 로 시작하고 turn.end 로 닫힌다.",
+          "eager_end 뒤에는 반드시 end 나 resume 이 온다.",
+          "이미 내보낸 글자는 고치지 않는다 — 자막은 턴 안에서 누적된다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "통화 시작 시 WebSocket 을 열며 키텀과 턴 감지 성향을 넘긴다",
+            "why": "고객 이름 · 약 이름을 미리 알려 준다."
+          },
+          {
+            "step": "말이 시작되면 turn.start — 에이전트는 즉시 재생을 끊는다",
+            "why": "끼어들기 처리."
+          },
+          {
+            "step": "turn.update 로 누적 자막을 흘린다",
+            "why": "이미 낸 글자는 바뀌지 않아 바로 쓸 수 있다."
+          },
+          {
+            "step": "뜻으로 보아 끝나 가면 turn.eager_end — LLM 이 먼저 생성을 시작한다",
+            "why": "응답 지연을 줄인다."
+          },
+          {
+            "step": "이어 말하면 turn.resume, 확정되면 turn.end",
+            "why": "미리 만든 답을 버리거나 내보낸다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "턴 끝을 무엇으로 정하나?",
+            "chosen": "모델이 뜻을 읽어 정하는 semantic endpointing, 외부 VAD 없이",
+            "alternatives": [
+              "음성 에너지 기반 VAD + 침묵 시간"
+            ],
+            "tradeoff": "모델이 확신할 때까지 턴을 열어 두므로, 망설이는 화자에게는 응답이 늦어질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              },
+              {
+                "title": "Turn Detection (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+              }
+            ]
+          },
+          {
+            "question": "턴이 끝났다는 신호를 하나로 낼까?",
+            "chosen": "start · eager_end · resume · end 로 나눠 '아마 끝남'을 따로 알린다",
+            "alternatives": [
+              "end 하나만"
+            ],
+            "tradeoff": "클라이언트가 resume 을 받아 미리 만든 답을 버리는 처리를 해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              },
+              {
+                "title": "Turn Detection (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+              }
+            ]
+          },
+          {
+            "question": "앞서 낸 자막을 고칠 수 있게 할까?",
+            "chosen": "한 번 낸 글자는 고치지 않는다",
+            "alternatives": [
+              "부분 자막을 나중에 덮어쓰기"
+            ],
+            "tradeoff": "모델이 확신할 때까지 글자를 늦게 낸다. 잘못 낸 단어는 되돌릴 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Turn Detection (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+              }
+            ]
+          },
+          {
+            "question": "전화번호 · 이메일 같은 개체는?",
+            "chosen": "개체 중간임을 알아채고 끝까지 기다렸다 확정",
+            "alternatives": [
+              "단어마다 바로 확정"
+            ],
+            "tradeoff": "숫자 · 영숫자를 부르는 동안 자막이 조금 늦게 나온다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              }
+            ]
+          },
+          {
+            "question": "고객 전문 용어는 어떻게 맞히나?",
+            "chosen": "연결할 때 키텀 최대 100 개(1,200 자)를 넘겨 그쪽으로 기울이기 — 지연 없음",
+            "alternatives": [
+              "고객별 미세조정",
+              "사후 교정"
+            ],
+            "tradeoff": "한 통화에 넣을 수 있는 용어 수가 정해져 있다. 목록에 없는 단어는 도움을 못 받는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+                "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+                "publisher": "Cartesia",
+                "date": "2026-08-11",
+                "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "턴 감지 감도를 고정할까?",
+            "chosen": "기본값은 균형, 속도 쪽 · 정확도 쪽으로 조절하고 통화 중에도 바꾼다",
+            "alternatives": [
+              "회사가 정한 값 하나"
+            ],
+            "tradeoff": "맞는 값을 찾는 일이 고객 몫이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+                "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+                "publisher": "Cartesia",
+                "date": "2026-08-11",
+                "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+              }
+            ]
+          },
+          {
+            "question": "성능을 무엇으로 보이나?",
+            "chosen": "공개 리더보드에 더해 자사 에이전트 실통화 36 건으로 만든 내부 평가",
+            "alternatives": [
+              "깨끗한 공개 데이터셋만"
+            ],
+            "tradeoff": "실통화 표본이 작고 공개되지 않아 남이 재현할 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              },
+              {
+                "title": "How to choose TTS and STT models for a voice agent",
+                "url": "https://www.cartesia.ai/blog/choosing-voice-ai-models",
+                "publisher": "Cartesia",
+                "date": "2026-06-30",
+                "summary": "조용한 방에서 600~800ms 이던 에이전트가 실제 전화망에선 2~4 초, P95 5 초. 벤치마크 대신 자기 전화 경로에서 최종 자막 시간 · 턴 감지 · 이름 · 숫자 정확도 · 첫 소리를 재라."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Ink-2",
+            "role": "스트리밍 음성 인식 + 턴 감지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              }
+            ]
+          },
+          {
+            "tech": "/stt/turns WebSocket",
+            "role": "턴 이벤트 스트림",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Turn Detection (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+              }
+            ]
+          },
+          {
+            "tech": "키텀 쿼리 파라미터",
+            "role": "용어 편향",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+                "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+                "publisher": "Cartesia",
+                "date": "2026-08-11",
+                "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "managed-agents",
+          "via": "turn.eager_end → 추측 생성",
+          "contract": "eager_end 에서 LLM 을 먼저 돌리고, resume 이 오면 버리고, end 가 오면 말한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "sonic-3-6",
+          "via": "끼어들기",
+          "contract": "turn.start 가 오면 재생 중인 Sonic 소리를 끊는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "턴의 상태",
+          "question": "Ink-2 는 한 턴을 어떤 상태로 넘기나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  direction LR\n  [*] --> 대기\n  대기 --> 말하는중: turn.start\n  말하는중 --> 아마끝남: turn.eager_end\n  말하는중 --> 대기: turn.end\n  아마끝남 --> 말하는중: turn.resume\n  아마끝남 --> 대기: turn.end"
+        },
+        {
+          "title": "한 턴의 흐름",
+          "question": "듣는 동안 에이전트는 무엇을 미리 하나?",
+          "kind": "flow",
+          "code": "sequenceDiagram\n  participant C as 발신자\n  participant I as Ink-2\n  participant H as 하네스\n  C->>I: 음성\n  I->>H: turn.start\n  H->>H: 재생 중단\n  I->>H: turn.update(누적 자막)\n  I->>H: turn.eager_end\n  H->>H: LLM 먼저 생성\n  I->>H: turn.end\n  H->>C: 응답 재생"
+        },
+        {
+          "title": "미리 끝났다고 했는데 이어 말할 때",
+          "question": "eager_end 가 틀리면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  E[\"<b>turn.eager_end</b>\"] --> G[\"<b>LLM 추측 생성</b>\"]\n  G --> Q{\"다음 이벤트는?\"}\n  Q -->|\"turn.end\"| S[\"<b>답을 말한다</b>\"]\n  Q -->|\"turn.resume\"| D[\"<b>답을 버린다</b><br/>• 토큰은 이미 씀\"]:::list\n  D -->|\"계속 듣기\"| E\n  Q -->|\"빈 turn.end\"| A[\"<b>되묻기</b><br/>• 끊긴 재생이면 '말씀하셨나요?'\"]:::list\n  class D accent"
+        }
+      ],
+      "research": {
+        "hard_problems": [
+          {
+            "problem": "사람이 말을 정말 끝냈는지 끝나기 전에 아는 것",
+            "why_hard": "끝났는지는 그 뒤 몇 초가 지나야 확정된다. 미래 발화가 데이터에 없으니, 일찍 판정하면 끊고 늦게 판정하면 침묵이 생기는 정밀도 · 재현율의 맞바꿈을 피할 수 없다.",
+            "current_best": "'아마 끝남'을 따로 알리고 생성은 먼저, 말하기는 확정 뒤에. 그 대가로 버려지는 LLM 토큰 비용과 클라이언트 쪽 처리 복잡도를 진다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Introducing Ink-2",
+                "url": "https://www.cartesia.ai/blog/ink-2",
+                "publisher": "Cartesia",
+                "date": "2026-07-09",
+                "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+              },
+              {
+                "title": "Agent configuration (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/configuration.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+              }
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Introducing Ink-2",
+          "url": "https://www.cartesia.ai/blog/ink-2",
+          "publisher": "Cartesia",
+          "date": "2026-07-09",
+          "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+        },
+        {
+          "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+          "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+          "publisher": "Cartesia",
+          "date": "2026-08-11",
+          "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+        },
+        {
+          "title": "Turn Detection (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "How to choose TTS and STT models for a voice agent",
+          "url": "https://www.cartesia.ai/blog/choosing-voice-ai-models",
+          "publisher": "Cartesia",
+          "date": "2026-06-30",
+          "summary": "조용한 방에서 600~800ms 이던 에이전트가 실제 전화망에선 2~4 초, P95 5 초. 벤치마크 대신 자기 전화 경로에서 최종 자막 시간 · 턴 감지 · 이름 · 숫자 정확도 · 첫 소리를 재라."
+        }
+      ]
+    },
+    {
+      "key": "managed-agents",
+      "name": "Managed Agents — 모델과 같이 짠 하네스, 두뇌는 빌린다",
+      "short": "Managed Agents",
+      "domain": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "모델 API 만 팔면 고객은 LiveKit · Pipecat · Vapi 같은 오케스트레이션 위에 Cartesia 를 부품으로 꽂는다. 턴 · 끼어들기 품질은 그 조립에서 갈리는데, 조립을 남이 하면 품질도 마진도 남의 것이 된다. 회사는 음성 모델과 하네스를 함께 설계해야 연결형(cascaded) 파이프라인이 자연스러움을 잃지 않는다고 보고 직접 하네스를 내놓았다. 앞서 본 ElevenLabs 가 ElevenAgents 로 같은 길을 먼저 갔다.",
+        "metrics": [
+          {
+            "label": "통화 규모",
+            "value": "출시 시점까지 수천만 건(금융 · 소매 · 숙박 · 의료)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "label": "Speech Agent Arena",
+            "value": "30 개 중 1 위, 선호 Elo 1115(GPT-5.5 를 추론 모델로)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "label": "EVA-Bench",
+            "value": "정확도 87% · 경험 91%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "label": "턴 문제 없음",
+            "value": "내부 평가 85%(다른 에이전트 67%)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "label": "요금",
+            "value": "분당 $0.03(이전 $0.06) + 전화 $0.014 + LLM",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "구조를 고를 때",
+          "thought": "연결형은 기업 업무에 강하지만 턴과 끼어들기에서 어색해지고, 음성-음성 모델은 자연스럽지만 통제가 어렵다고 회사가 정리했다. 둘 중 하나를 고르지 않고 연결형을 유지한 채 모델과 하네스를 같이 깎는 쪽을 골랐다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "LLM 을 직접 만들지 정할 때",
+          "thought": "벤치마크도 GPT-5.5 로 돌렸다. 추론은 최전선 LLM 회사와 경쟁하지 않고, 자기가 이길 수 있는 듣기 · 말하기 · 턴에 집중하는 편이 낫다고 판단한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "에이전트",
+            "what": "지시문 · 첫 인사 · 모델 · 음성 · 도구 · 지식 베이스를 묶은 설정."
+          },
+          {
+            "name": "버전",
+            "what": "설정이 바뀔 때마다 생기는 기록. 전화 · API 는 게시된 버전을 쓴다."
+          },
+          {
+            "name": "도구",
+            "what": "시스템 도구(통화 종료 · DTMF) · 웹훅 도구 · 클라이언트 도구."
+          },
+          {
+            "name": "통화",
+            "what": "과금 단위(분)."
+          }
+        ],
+        "invariants": [
+          "LLM 이 바뀌어도 인식 · 합성 · 턴 · 도구는 Cartesia 가 돌린다.",
+          "말하기와 도구 실행은 턴이 확정된 뒤에만 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "전화(Twilio · SIP · Cartesia 번호) 또는 WebSocket 으로 음성이 들어온다",
+            "why": "통화 경로를 하나로."
+          },
+          {
+            "step": "Ink-2 가 턴을 판정하고 eager_end 에서 LLM 추측 생성을 시작한다",
+            "why": "응답 지연 단축."
+          },
+          {
+            "step": "고른 LLM(OpenAI · Anthropic · Gemini 또는 고객 엔드포인트)이 도구 호출과 답을 만든다",
+            "why": "두뇌는 고객이 고른다."
+          },
+          {
+            "step": "지식 베이스 내용을 맥락에 미리 채워 두어 검색 때문에 멈추지 않는다",
+            "why": "말 사이 침묵을 없앤다."
+          },
+          {
+            "step": "turn.end 가 오면 Sonic 으로 말하고, LLM 이 응답 전에 실패하면 대체 모델로 넘긴다",
+            "why": "통화를 끊기지 않게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "연결형으로 갈까, 음성-음성 모델로 갈까?",
+            "chosen": "연결형(인식 → LLM → 합성)을 유지하고 음성 모델과 하네스를 함께 설계",
+            "alternatives": [
+              "음성-음성 단일 모델",
+              "남의 오케스트레이션 위 부품"
+            ],
+            "tradeoff": "부품이 셋이라 각 모델을 바꿀 때마다 하네스도 같이 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "question": "두뇌(LLM)를 직접 만들까?",
+            "chosen": "OpenAI · Anthropic · Gemini 카탈로그에서 고르고, 고객 Chat Completions 엔드포인트 · Bedrock 도 붙인다",
+            "alternatives": [
+              "자체 LLM"
+            ],
+            "tradeoff": "에이전트 지능은 남의 모델에 달린다. LLM 값은 분당 요금 밖이라 고객 청구서가 모델마다 달라진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Managed LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/models.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+              },
+              {
+                "title": "Custom LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+              },
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          },
+          {
+            "question": "턴 확정을 기다렸다 생성할까?",
+            "chosen": "추측 생성 기본값 켜짐 — eager_end 에서 먼저 생성, 이어 말하면 버림",
+            "alternatives": [
+              "turn.end 뒤에 생성"
+            ],
+            "tradeoff": "버린 응답도 LLM 토큰을 쓴다고 문서에 적었다. 고객 엔드포인트에는 한 통화의 요청이 겹쳐 들어간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Agent configuration (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/configuration.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+              },
+              {
+                "title": "Custom LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+              }
+            ]
+          },
+          {
+            "question": "LLM 이 실패하면?",
+            "chosen": "응답 시작 전 실패 시 대체 모델로 — 기본은 Cartesia 관리 auto, 명시 3 개까지, 끌 수도",
+            "alternatives": [
+              "실패하면 사과하고 재시도"
+            ],
+            "tradeoff": "한 통화 안에서 다른 모델이 답할 수 있어 말투 · 판단이 달라질 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Managed LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/models.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+              }
+            ]
+          },
+          {
+            "question": "지식 검색을 통화 중에 할까?",
+            "chosen": "맥락을 동적으로 미리 채워 검색 때문에 멈추지 않게",
+            "alternatives": [
+              "질문마다 실시간 검색"
+            ],
+            "tradeoff": "미리 채울 범위를 잘못 잡으면 맥락이 커지고 비용이 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              }
+            ]
+          },
+          {
+            "question": "요금에 LLM 을 넣을까?",
+            "chosen": "음성 · 인식은 분당 $0.03 에 넣고 LLM 은 모델 값대로 따로, 고객 엔드포인트 토큰은 과금 안 함",
+            "alternatives": [
+              "LLM 포함 단일 분당 요금"
+            ],
+            "tradeoff": "고객이 통화 1 분의 총비용을 미리 알기 어렵다 — Playground 의 모델별 분당 추정치로 메운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              },
+              {
+                "title": "Custom LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+              }
+            ]
+          },
+          {
+            "question": "고객 LLM 연결 규격은?",
+            "chosen": "OpenAI 호환 Chat Completions 스트리밍만, 재시도는 같은 Idempotency-Key",
+            "alternatives": [
+              "Responses API",
+              "자체 규격"
+            ],
+            "tradeoff": "Responses 전용 엔드포인트는 붙지 않는다. 응답 256 KiB · 리다이렉트 없음 같은 제약을 고객이 맞춰야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Custom LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Managed Agents 하네스",
+            "role": "턴 · 끼어들기 · 도구 · 지식 · 전화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Managed Agents",
+                "url": "https://www.cartesia.ai/blog/managed-agents",
+                "publisher": "Cartesia",
+                "date": "2026-10-29",
+                "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+              },
+              {
+                "title": "Managed Agents (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/introduction.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+              }
+            ]
+          },
+          {
+            "tech": "OpenAI · Anthropic · Gemini · 고객 LLM",
+            "role": "응답 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Managed LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/models.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+              },
+              {
+                "title": "Custom LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+              }
+            ]
+          },
+          {
+            "tech": "Twilio · SIP · Cartesia 번호",
+            "role": "전화 연결",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "ink-2-turns",
+          "via": "턴 이벤트",
+          "contract": "eager_end 에서 생성 시작, resume 에서 폐기, end 에서 발화.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "sonic-3-6",
+          "via": "음성 출력",
+          "contract": "LLM 응답을 Sonic 으로 합성.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "agent-versions-ab",
+          "via": "에이전트 버전",
+          "contract": "모델 · 설정을 바꾸면 새 버전, 게시된 버전이 통화를 받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 통화 안의 하네스",
+          "question": "하네스는 무엇을 쥐고 무엇을 빌리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>전화 · WebSocket</b>\"] --> I[\"<b>Ink-2</b>\"]\n  I --> H[\"<b>하네스</b><br/>• 턴 · 끼어들기<br/>• 도구 · 지식\"]:::list\n  H -->|\"eager_end\"| L[\"<b>LLM</b><br/>• 카탈로그 · 고객 것\"]:::list\n  L --> H\n  H -->|\"turn.end\"| S[\"<b>Sonic-3.6</b>\"]\n  S --> P\n  class H accent"
+        },
+        {
+          "title": "LLM 이 답하지 못할 때",
+          "question": "두뇌가 실패하면 통화는 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  R[\"<b>LLM 요청</b>\"] --> Q{\"응답 시작 전 실패?\"}\n  Q -->|\"아니오\"| OK[\"<b>Sonic 으로 말하기</b>\"]\n  Q -->|\"예\"| F{\"fallback 설정\"}\n  F -->|\"auto\"| A[\"<b>Cartesia 관리 대체 모델</b>\"]:::accent\n  F -->|\"explicit\"| E[\"<b>지정한 모델 최대 3 개 차례로</b>\"]\n  F -->|\"null\"| N[\"<b>대체 없음</b>\"]:::quiet\n  A --> OK\n  E --> OK"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introducing Managed Agents",
+          "url": "https://www.cartesia.ai/blog/managed-agents",
+          "publisher": "Cartesia",
+          "date": "2026-10-29",
+          "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+        },
+        {
+          "title": "Managed LLMs (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/models.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+        },
+        {
+          "title": "Custom LLMs (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+        },
+        {
+          "title": "Agent configuration (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/configuration.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "Managed Agents (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/introduction.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+        }
+      ]
+    },
+    {
+      "key": "agent-versions-ab",
+      "name": "버전과 A/B — 실통화를 나눠 에이전트를 고친다",
+      "short": "버전 · A/B",
+      "domain": "끊지도 늦지도 않게 — 모델과 함께 짠 에이전트 하네스",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "음성 에이전트는 실험실에서 좋아도 실제 전화에서 달라진다고 회사가 직접 썼다(조용한 방 600~800ms 가 전화망에선 2~4 초). 그래서 고친 지시문 · 모델이 정말 나은지는 실통화로만 확인된다. 기업 고객이 에이전트를 계속 고쳐 쓰게 만드는 장치가 곧 통화 분이 계속 흐르게 하는 장치다.",
+        "metrics": [
+          {
+            "label": "한 번에 비교",
+            "value": "에이전트 버전 1~5 개, 소수점 둘째 자리 비율",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "label": "평가 비용",
+            "value": "한시 무료",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Cartesia Pricing",
+                "url": "https://cartesia.ai/pricing",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "실험을 설계할 때",
+          "thought": "같은 사람이 다시 전화했는데 다른 버전이 받으면 경험이 흔들리고 결과도 섞인다. 기본값을 발신 번호별 고정으로 둔 것은 그 오염을 먼저 막으려는 판단으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "버전",
+            "what": "에이전트 설정의 불변 스냅샷."
+          },
+          {
+            "name": "트래픽 배분 리비전",
+            "what": "버전별 비율. PUT 할 때마다 새 리비전."
+          },
+          {
+            "name": "지표(metric)",
+            "what": "끝난 통화에 매기는 평가. 맞춤 지표를 먼저 건다."
+          }
+        ],
+        "invariants": [
+          "비율의 합은 100 이다.",
+          "진행 중인 통화는 시작할 때 고른 버전에 남는다.",
+          "배분을 바꿔도 게시 버전은 바뀌지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "초안을 Preview 로 브라우저에서 시험한다",
+            "why": "실통화를 건드리지 않는다."
+          },
+          {
+            "step": "비교할 결과를 맞춤 지표로 먼저 건다",
+            "why": "모든 버전의 통화를 같은 잣대로 잰다."
+          },
+          {
+            "step": "현재 버전 100% 로 배분을 고정한 뒤 후보를 게시한다",
+            "why": "게시만으로 트래픽이 넘어가지 않게."
+          },
+          {
+            "step": "후보에 작은 비율을 준다",
+            "why": "실패해도 피해를 작게."
+          },
+          {
+            "step": "결과를 비교해 후보를 100% 로 올리거나 되돌린다",
+            "why": "실통화로 결정."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "설정을 바로 고칠까, 버전으로 남길까?",
+            "chosen": "바꿀 때마다 버전, 전화 · API 는 게시된 버전만",
+            "alternatives": [
+              "실서비스 설정을 직접 수정"
+            ],
+            "tradeoff": "버전이 쌓여 관리할 것이 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Managed Agents (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/introduction.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+              },
+              {
+                "title": "Managed LLMs (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/agents/models.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+              }
+            ]
+          },
+          {
+            "question": "개선을 무엇으로 확인하나?",
+            "chosen": "실통화를 버전별로 나누는 A/B",
+            "alternatives": [
+              "녹음 재생 · 모의 통화 평가만"
+            ],
+            "tradeoff": "실제 고객이 덜 좋은 버전과 통화하게 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "전화를 어떻게 버전에 나누나?",
+            "chosen": "기본은 번호별 고정(sticky_by_caller), 필요하면 통화마다 무작위",
+            "alternatives": [
+              "항상 통화마다 무작위"
+            ],
+            "tradeoff": "번호가 적으면 고정 배분으로는 표본이 치우친다 — 그래서 무작위를 따로 둔다. 웹 통화는 항상 통화마다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "배분을 고칠 수 있게 할까?",
+            "chosen": "PUT 마다 불변 리비전, 새 통화는 최신 리비전",
+            "alternatives": [
+              "한 배분을 덮어쓰기"
+            ],
+            "tradeoff": "리비전이 쌓인다. 대신 어느 통화가 어느 배분에서 나왔는지 남는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "진행 중 통화는?",
+            "chosen": "시작할 때 버전에 그대로",
+            "alternatives": [
+              "바뀐 배분을 즉시 적용"
+            ],
+            "tradeoff": "되돌린 뒤에도 이미 시작한 통화는 이전 후보로 끝난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "question": "변수가 버전마다 다르면?",
+            "chosen": "고른 버전 기준으로 동적 변수를 검사하고, 모자라면 그 세션 · 발신을 실패시킨다",
+            "alternatives": [
+              "빈 값으로 진행"
+            ],
+            "tradeoff": "호출하는 쪽이 모든 버전이 요구하는 변수를 다 넘겨야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "traffic-allocation API",
+            "role": "버전별 통화 배분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          },
+          {
+            "tech": "맞춤 지표",
+            "role": "끝난 통화 평가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "A/B testing (Cartesia docs)",
+                "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+                "publisher": "Cartesia",
+                "date": "",
+                "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "managed-agents",
+          "via": "에이전트 버전",
+          "contract": "배분된 버전 설정으로 통화를 받는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "후보를 실통화에 올리는 순서",
+          "question": "고친 에이전트는 어떻게 실서비스가 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>초안</b>\"] --> PV[\"<b>Preview</b>\"]\n  PV --> M[\"<b>지표 걸기</b>\"]\n  M --> P[\"<b>게시</b><br/>• 현재 100% 고정\"]:::list\n  P --> AB[\"<b>후보 소량 배분</b>\"]:::accent\n  AB --> C{\"이겼나?\"}\n  C -->|\"예\"| W[\"<b>후보 100%</b>\"]\n  C -->|\"아니오\"| B[\"<b>현재 100% 로 복귀</b>\"]\n  B -->|\"다시 고침\"| D"
+        },
+        {
+          "title": "배분된 통화가 실패하는 자리",
+          "question": "A/B 중 통화는 어디서 깨지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>새 통화</b>\"] --> V[\"<b>버전 선택</b>\"]\n  V --> Q{\"그 버전 변수 다 있나?\"}\n  Q -->|\"예\"| OK[\"<b>통화 진행</b>\"]\n  Q -->|\"아니오\"| F[\"<b>세션 종료 · 발신 실패</b><br/>• missing_dynamic_variables\"]:::list\n  class F accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "A/B testing (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+        },
+        {
+          "title": "Managed Agents (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/introduction.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+        },
+        {
+          "title": "Managed LLMs (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/models.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+        },
+        {
+          "title": "Cartesia Pricing",
+          "url": "https://cartesia.ai/pricing",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+        },
+        {
+          "title": "How to choose TTS and STT models for a voice agent",
+          "url": "https://www.cartesia.ai/blog/choosing-voice-ai-models",
+          "publisher": "Cartesia",
+          "date": "2026-06-30",
+          "summary": "조용한 방에서 600~800ms 이던 에이전트가 실제 전화망에선 2~4 초, P95 5 초. 벤치마크 대신 자기 전화 경로에서 최종 자막 시간 · 턴 감지 · 이름 · 숫자 정확도 · 첫 소리를 재라."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Sonic · Ink 의 구체적 모델 구조와 크기, SSM 을 어느 부분에 쓰는지는 공개하지 않았다.",
+    "매출 · ARR 은 공개되지 않았다(시드 2,700 만 달러, 시리즈 A 6,400 만 달러 투자만 공개).",
+    "분당 $0.06 → $0.03 인하의 원가 근거는 밝히지 않았다.",
+    "Managed Agents 의 '맥락 동적 사전 채움'이 어떤 검색 방식인지 공개 자료에 없다.",
+    "Ink-2 실통화 평가 36 건의 구성은 공개되지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Cartesia (homepage)",
+      "url": "https://cartesia.ai",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+    },
+    {
+      "title": "Cartesia Pricing",
+      "url": "https://cartesia.ai/pricing",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+    },
+    {
+      "title": "Introducing Sonic-3.6",
+      "url": "https://www.cartesia.ai/blog/sonic-3.6",
+      "publisher": "Cartesia",
+      "date": "2026-08-27",
+      "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+    },
+    {
+      "title": "Introducing Ink-2",
+      "url": "https://www.cartesia.ai/blog/ink-2",
+      "publisher": "Cartesia",
+      "date": "2026-07-09",
+      "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+    },
+    {
+      "title": "New to Ink-2: keyterm prompting and configurable turn detection",
+      "url": "https://www.cartesia.ai/blog/keyterm-prompting",
+      "publisher": "Cartesia",
+      "date": "2026-08-11",
+      "summary": "연결할 때 핵심 용어 최대 100 개(1,200 자)를 넘기면 지연 없이 그 단어 쪽으로 기운다. 턴 감지를 속도 쪽 · 정확도 쪽으로 조절, 통화 중에도 바꿀 수 있다."
+    },
+    {
+      "title": "Introducing Managed Agents",
+      "url": "https://www.cartesia.ai/blog/managed-agents",
+      "publisher": "Cartesia",
+      "date": "2026-10-29",
+      "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+    },
+    {
+      "title": "Is this TTS model good?",
+      "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+      "publisher": "Cartesia",
+      "date": "2026-07-28",
+      "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+    },
+    {
+      "title": "Mamba-3: An Inference-First State Space Model",
+      "url": "https://www.cartesia.ai/blog/mamba-3",
+      "publisher": "Cartesia",
+      "date": "2026-03-11",
+      "summary": "추론을 먼저 생각한 상태공간모델 Mamba-3 — 지수-사다리꼴 이산화, 복소수 SSM, MIMO 로 고정 크기 상태가 더 일하게. 디코딩 지연은 비슷하게 유지."
+    },
+    {
+      "title": "How to choose TTS and STT models for a voice agent",
+      "url": "https://www.cartesia.ai/blog/choosing-voice-ai-models",
+      "publisher": "Cartesia",
+      "date": "2026-06-30",
+      "summary": "조용한 방에서 600~800ms 이던 에이전트가 실제 전화망에선 2~4 초, P95 5 초. 벤치마크 대신 자기 전화 경로에서 최종 자막 시간 · 턴 감지 · 이름 · 숫자 정확도 · 첫 소리를 재라."
+    },
+    {
+      "title": "Managed LLMs (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/agents/models.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+    },
+    {
+      "title": "Custom LLMs (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+    },
+    {
+      "title": "Agent configuration (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/agents/configuration.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+    },
+    {
+      "title": "A/B testing (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/line/evaluations/ab-testing.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "에이전트 버전 1~5 개에 실통화를 비율로 나눈다. 배분은 불변 리비전, 진행 중 통화는 시작 버전 유지, 기본은 발신 번호별 고정(sticky_by_caller). 지표를 먼저 걸고 시작한다."
+    },
+    {
+      "title": "Turn Detection (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/use-the-api/stt/turns.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "의미 기반 턴 감지 — turn.start · update · eager_end · resume · end. eager_end 뒤엔 반드시 end 나 resume, 이미 낸 글자는 고치지 않는다. turn.start 가 오면 재생을 끊어라."
+    },
+    {
+      "title": "Managed Agents (Cartesia docs)",
+      "url": "https://docs.cartesia.ai/agents/introduction.md",
+      "publisher": "Cartesia",
+      "date": "",
+      "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+    },
+    {
+      "title": "Cartesia Is Hiring a SWE to Raise an Army of Claudes",
+      "url": "https://www.cartesia.ai/blog/claude-army",
+      "publisher": "Cartesia",
+      "date": "2026-02-06",
+      "summary": "팀 전체가 Claude Code · Cursor · Codex 등 코딩 에이전트를 쓰고, 모노레포 PR 마다 여러 리뷰 에이전트가 붙는다. 병목은 코드가 아니라 끊긴 피드백 고리 — 에이전트가 실서비스 지표까지 보게 할 사람을 뽑는다."
+    }
+  ],
+  "ai_build": {
+    "summary": "듣고 말하는 음성 모델(Ink · Sonic)과 하네스는 자체, 생각하는 LLM 은 OpenAI · Anthropic · Gemini 에서 고르거나 고객 것을 붙인다 — 목소리와 턴은 자체, 두뇌는 선택.",
+    "agent": {
+      "type": "기업용 전화 음성 에이전트(Managed Agents) — 듣기 · 턴 · 도구 · 지식 · 말하기",
+      "loop": "Ink-2 스트리밍 인식 → eager_end 에서 LLM 추측 생성(도구 · 지식) → turn.end 확정 → Sonic-3.6 합성, 끼어들면 재생 중단",
+      "harness": "자체(모델과 함께 설계). 이전 Line SDK 에서 옮겨 오는 안내가 있다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Managed Agents",
+          "url": "https://www.cartesia.ai/blog/managed-agents",
+          "publisher": "Cartesia",
+          "date": "2026-10-29",
+          "summary": "음성 모델과 하네스를 함께 설계한 기업용 음성 에이전트 플랫폼. 수천만 건 통화, Speech Agent Arena 1 위(Elo 1115), EVA-Bench 정확도 87% · 경험 91%. 내부 평가에서 턴 문제 없음 85%(타사 67%)."
+        },
+        {
+          "title": "Agent configuration (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/configuration.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+        },
+        {
+          "title": "Managed Agents (Cartesia docs)",
+          "url": "https://docs.cartesia.ai/agents/introduction.md",
+          "publisher": "Cartesia",
+          "date": "",
+          "summary": "선택한 LLM 둘레에서 듣기 · 턴 · 끼어들기 · 도구 · 지식 검색을 처리. Playground 에서 만들고 Preview 로 시험한 뒤 Publish 한 버전이 전화 · API 에 쓰인다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Sonic-3.6",
+        "role": "음성 합성",
+        "origin": "자체 학습(다국어 오디오로 사전 · 사후 학습)",
+        "kind": "own",
+        "provider": "Cartesia",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Sonic-3.6",
+            "url": "https://www.cartesia.ai/blog/sonic-3.6",
+            "publisher": "Cartesia",
+            "date": "2026-08-27",
+            "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+          }
+        ]
+      },
+      {
+        "name": "Ink-2",
+        "role": "스트리밍 인식 · 턴 감지",
+        "origin": "자체 학습",
+        "kind": "own",
+        "provider": "Cartesia",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Ink-2",
+            "url": "https://www.cartesia.ai/blog/ink-2",
+            "publisher": "Cartesia",
+            "date": "2026-07-09",
+            "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+          }
+        ]
+      },
+      {
+        "name": "GPT · Claude · Gemini 계열(카탈로그)",
+        "role": "에이전트 응답 생성",
+        "origin": "외부 모델, Cartesia 가 연동 관리",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic · Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Managed LLMs (Cartesia docs)",
+            "url": "https://docs.cartesia.ai/agents/models.md",
+            "publisher": "Cartesia",
+            "date": "",
+            "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+          }
+        ]
+      },
+      {
+        "name": "Custom LLM · Amazon Bedrock",
+        "role": "고객 자체 모델로 응답 생성",
+        "origin": "고객 제공 Chat Completions 엔드포인트",
+        "kind": "external",
+        "provider": "고객",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Custom LLMs (Cartesia docs)",
+            "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+            "publisher": "Cartesia",
+            "date": "",
+            "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+          },
+          {
+            "title": "Managed LLMs (Cartesia docs)",
+            "url": "https://docs.cartesia.ai/agents/models.md",
+            "publisher": "Cartesia",
+            "date": "",
+            "summary": "에이전트 LLM 은 OpenAI · Anthropic · Google Gemini 카탈로그에서 고른다. 모델을 바꾸면 새 버전, 응답 전 실패하면 대체 모델(auto · 명시 3 개 · 끔)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "음성은 스트리밍 TTS · STT API 를 빌리고, 턴 신호(아마 끝남 · 확정) 처리부터 만든다",
+      "LLM 은 OpenAI 호환 엔드포인트로 추상화해 바꿔 끼울 수 있게",
+      "추측 생성은 켜고 끌 수 있게, 버린 토큰을 따로 센다",
+      "자기 실통화 녹음으로 턴 · 이름 · 숫자 정확도를 잰다",
+      "설정은 버전으로 저장하고 실통화 A/B 로 고친다"
+    ],
+    "process": {
+      "summary": "새 구조를 연구하고(SSM · H-Net) → 데이터 · 학습 · 평가를 처음부터 다시 짜 다국어 오디오로 학습하고 → 원어민 블라인드 비교와 실통화 평가를 통과하면 → 공개 리더보드에서 확인하고 API · 파트너 클라우드로 낸다.",
+      "kind": "모델 회사(음성)",
+      "steps": [
+        {
+          "name": "구조 연구",
+          "what": "SSM · Mamba · H-Net 같은 구조를 직접 연구해 공개(Mamba-3 는 추론을 먼저 생각한 설계)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia (homepage)",
+              "url": "https://cartesia.ai",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+            },
+            {
+              "title": "Mamba-3: An Inference-First State Space Model",
+              "url": "https://www.cartesia.ai/blog/mamba-3",
+              "publisher": "Cartesia",
+              "date": "2026-03-11",
+              "summary": "추론을 먼저 생각한 상태공간모델 Mamba-3 — 지수-사다리꼴 이산화, 복소수 SSM, MIMO 로 고정 크기 상태가 더 일하게. 디코딩 지연은 비슷하게 유지."
+            }
+          ]
+        },
+        {
+          "name": "처음부터 다시 학습",
+          "what": "데이터 · 모델 구조 · 학습 · 평가를 새로 짜고, 다국어 오디오로 사전 · 사후 학습",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Sonic-3.6",
+              "url": "https://www.cartesia.ai/blog/sonic-3.6",
+              "publisher": "Cartesia",
+              "date": "2026-08-27",
+              "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+            }
+          ]
+        },
+        {
+          "name": "다차원 평가",
+          "what": "WER · 자동 MOS 는 회귀 감시, 품질은 로캘별 원어민 블라인드 1:1 비교, 스트리밍 · 다국어 실패는 따로",
+          "gate": "원어민 블라인드 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Sonic-3.6",
+              "url": "https://www.cartesia.ai/blog/sonic-3.6",
+              "publisher": "Cartesia",
+              "date": "2026-08-27",
+              "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+            },
+            {
+              "title": "Is this TTS model good?",
+              "url": "https://www.cartesia.ai/blog/is-this-tts-model-good",
+              "publisher": "Cartesia",
+              "date": "2026-07-28",
+              "summary": "TTS 평가가 어려운 이유 — WER 은 포화되고, 자동 MOS 예측기는 억양 오류를 못 잡고, 사람 평가는 환경 · 피로 · 취향에 흔들린다. 스트리밍 · 다국어는 따로 깨진다. 로캘 · 실패 유형별로 나눠 재라."
+            }
+          ]
+        },
+        {
+          "name": "실통화 평가",
+          "what": "자사 에이전트 실통화로 만든 평가셋(Ink-2 는 36 건)으로 WER · 턴 정밀도 · 재현율",
+          "gate": "실통화 벤치마크",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Ink-2",
+              "url": "https://www.cartesia.ai/blog/ink-2",
+              "publisher": "Cartesia",
+              "date": "2026-07-09",
+              "summary": "음성 에이전트용 스트리밍 STT Ink-2 — 침묵이 아니라 의미로 턴 끝을 정하는 semantic endpointing, turn.start · eager_end · end 세 이벤트, 최종 자막까지 0.1 초, 실통화 36 건 기준 WER 6.5%."
+            }
+          ]
+        },
+        {
+          "name": "출시",
+          "what": "Playground · API 정식 제공, Baseten · SageMaker · Together AI 로 고객 클라우드 배포, 이전 버전 이전 안내",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Sonic-3.6",
+              "url": "https://www.cartesia.ai/blog/sonic-3.6",
+              "publisher": "Cartesia",
+              "date": "2026-08-27",
+              "summary": "Sonic-3.6 — 데이터 · 구조 · 학습 · 평가를 처음부터 다시 짰다. 15 개 로캘 블라인드 비교에서 최대 93% 선호, 90ms 미만 응답, 초당 132 글자, 61 개 로캘. Sonic-3.5 두 달 만에 출시."
+            }
+          ]
+        },
+        {
+          "name": "사내 개발",
+          "what": "팀 전체가 코딩 에이전트를 쓰고, 모노레포 PR 마다 여러 리뷰 에이전트가 붙는다",
+          "gate": "에이전트 코드 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Is Hiring a SWE to Raise an Army of Claudes",
+              "url": "https://www.cartesia.ai/blog/claude-army",
+              "publisher": "Cartesia",
+              "date": "2026-02-06",
+              "summary": "팀 전체가 Claude Code · Cursor · Codex 등 코딩 에이전트를 쓰고, 모노레포 PR 마다 여러 리뷰 에이전트가 붙는다. 병목은 코드가 아니라 끊긴 피드백 고리 — 에이전트가 실서비스 지표까지 보게 할 사람을 뽑는다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 구조 연구 · 평가 설계 · 원어민 청취를, 코딩 에이전트는 코드 작성과 리뷰를 맡는다. 회사는 에이전트가 실서비스 지표까지 보게 하는 일을 다음 과제로 꼽았다.",
+      "cadence": "Sonic-3.5 → 3.6 두 달"
+    },
+    "money": {
+      "unit": "모델은 크레딧(글자 · 초), 에이전트는 통화 분 + LLM 별도",
+      "price": [
+        {
+          "text": "Free 2 만 · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만 크레딧) · Enterprise 맞춤",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        },
+        {
+          "text": "Sonic 1 글자 1 크레딧(1 분 약 750), Ink 초당 3 크레딧",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        },
+        {
+          "text": "Managed Agents 분당 $0.03(이전 $0.06), Cartesia 번호 분당 $0.014, LLM 별도",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "자체 음성 모델(Sonic · Ink) 추론 GPU",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Cartesia (homepage)",
+              "url": "https://cartesia.ai",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "음성 모델과 그 위의 음성 에이전트가 상태공간모델(SSM) 위에서 돈다. SSM · Mamba · H-Net 을 만든 연구진. 클라우드 · 온프렘 · 기기에서 같은 모델, 지역 내 추론."
+            }
+          ]
+        },
+        {
+          "text": "에이전트 LLM — 고객이 고른 모델 값으로 따로 청구, 고객 엔드포인트면 Cartesia 부담 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            },
+            {
+              "title": "Custom LLMs (Cartesia docs)",
+              "url": "https://docs.cartesia.ai/agents/custom-llms.md",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "OpenAI 호환 Chat Completions 엔드포인트를 붙이면 응답은 고객 모델이, 인식 · 합성 · 턴 · 도구는 Cartesia 가. 고객 엔드포인트 토큰엔 과금하지 않는다. 재시도는 같은 Idempotency-Key."
+            }
+          ]
+        },
+        {
+          "text": "추측 생성으로 버려지는 LLM 토큰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent configuration (Cartesia docs)",
+              "url": "https://docs.cartesia.ai/agents/configuration.md",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "지시문 · 첫 인사 · 모델 · 음성 · 키텀 · 침묵 시간 · 도구. 추측 생성(speculative generation)은 eager_end 에서 LLM 을 먼저 돌리고, 사용자가 이어 말하면 버린다 — 버린 응답도 토큰을 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "전화망 — Cartesia 번호면 분당 $0.014 로 넘기고, 고객 Twilio · SIP 면 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        }
+      ],
+      "margin": "음성 모델이 자기 것이라 분당 $0.03 과 크레딧에서는 GPU 원가만 빠진다. 원가가 크고 변동이 심한 LLM 과 전화는 요금 밖으로 빼서 고객에게 그대로 넘기므로, 분당 요금을 절반으로 내려도 남의 원가에 물리지 않는 구조로 보인다.",
+      "calc": [
+        {
+          "text": "Scale 기준 Sonic 1 분 ≈ 750 크레딧 × $299 ÷ 800 만 ≈ $0.028",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        },
+        {
+          "text": "Scale 기준 Ink 1 시간 = 3 × 3,600 = 10,800 크레딧 × $299 ÷ 800 만 ≈ $0.40(회사 FAQ 값과 같다)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        },
+        {
+          "text": "Cartesia 번호로 10 분 통화 = ($0.03 + $0.014) × 10 = $0.44 + LLM",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        },
+        {
+          "text": "Pro 기준 Sonic 1 분 ≈ 750 × $5 ÷ 10 만 ≈ $0.0375",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Cartesia Pricing",
+              "url": "https://cartesia.ai/pricing",
+              "publisher": "Cartesia",
+              "date": "",
+              "summary": "Free(2 만 크레딧) · Pro $5(10 만) · Startup $49(125 만) · Scale $299(800 만) · Enterprise 맞춤. TTS 1 글자 1 크레딧(분당 약 750), STT 초당 3 크레딧, 에이전트 분당 $0.03 + 전화 $0.014, LLM 별도."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "음성 API 원가가 분당으로 정해지면 판매가도 분당으로, LLM 은 따로 받거나 고객 키를 붙이게",
+        "추측 생성 같은 지연 최적화는 토큰을 더 쓰므로 켜고 끄는 선택을 고객에게",
+        "무료 요금제는 크레딧 상한과 상업 이용 금지로 손해를 막는다(Cartesia 는 상업 이용을 $5 부터 허용)"
+      ]
+    }
+  }
+}

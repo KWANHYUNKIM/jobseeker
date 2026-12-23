@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "planetscale.com",
   "one_liner": "남의 데이터를 맡는 쪽 — 백업이 부가 기능이 아니라 제품이고, 고객의 실수까지 자기 문제로 받는다",
   "business_model": "**관리형 데이터베이스를 판다.** 제품은 두 갈래다 — **Postgres** 와 **Vitess(MySQL)**. Vitess 의 출처를 회사가 직접 적는다: **Vitess 는 대규모 데이터베이스 인스턴스 클러스터를 배포·확장·관리하기 위해 **YouTube 에서 발명된**, 실전에서 단련된 오픈소스 기술이다.** PlanetScale 은 그 **Operator 를 유지**하고 호스팅을 판다.\n\n**과금이 사용량이 아니라 인스턴스 크기(SKU)** 라는 점이 눈에 띈다. 요금은 **클러스터 크기 + 스토리지(EBS) + 백업 + 이그레스** 로 짜여 있고, AWS us-east-1 기준으로 Postgres **EBS HA(3노드)** 가 `PS-5` **월 $15** 부터 `PS-2560` **월 $5,599** 까지, **metal(3노드)** 이 `M-10` **$50** 부터 `M-7680` **$47,229** 까지다. Vitess 는 non-metal 3노드가 `PS-10` **$39** ~ `PS-2800` **$7,199**. 요금 페이지에 **무료 티어는 없다.**\n\n**metal 과 EBS 를 갈라 파는 것 자체가 이 회사의 성격을 보여 준다**(이 해석은 이 사이트의 것이다) — metal SKU 는 **스토리지가 값에 포함**되고(로컬 디스크), EBS 는 네트워크 스토리지를 따로 센다. **저장이 어디에 붙느냐를 상품 라인으로 만든 것**이다.\n\n**이 사이트의 다른 인프라 회사들과 자리가 다르다**(아래 비교는 이 사이트의 정리다).\n\n- **Cloudflare · Datadog · Grafana** 는 앞단이나 관측을 맡는다. 잘못되면 느려지거나 안 보인다. **PlanetScale 은 원본 데이터를 맡는다** — 잘못되면 없어진다.\n- **그래서 백업이 부가 기능이 아니라 제품이다.** **12시간마다** 백업하되 **프로덕션에 부담을 주지 않는 것**을 설계 목표로 두고, 샤드마다 임시 노드를 띄워 돌린다.\n- **고객의 실수까지 자기 문제로 받는다.** 연결 풀 오염 글은 원인이 **고객의 애플리케이션 코드**라고 분명히 적으면서도, `DISCARD ALL` 로 풀을 초기화해 주고 예방책까지 안내한다. **맡아 두는 쪽은 '누구 잘못인가'로 끝낼 수 없다**(이 정리는 이 사이트의 것이다).\n- **이 사이트의 두 회사가 각자 겪은 일을 이 회사는 제품으로 판다.** **Vinted** 는 Vitess 로 옮기며 질의 1만 단위를 고치고 2021년 한 해를 이관에 썼고, **Zerodha** 는 Citus 가 **수백 개의 질의를 다시 쓰게** 만든다는 이유로 거부하고 직접 샤딩했다. PlanetScale 은 **그 일을 대신 해 주겠다는 쪽**이다.\n\n**세 기능을 다 판 뒤에 보이는 것 — 남의 것을 맡으면 남의 실수도 맡는다**(이 해석은 이 사이트의 것이고, 셋 다에서 확인된다).\n\n- **동시성** 쪽에서는 **고객의 15분짜리 트랜잭션**이 시스템을 무너뜨렸다. 그 트랜잭션을 막을 권한이 없으니 **번지는 것만** vttablet 상한으로 막았다.\n- **연결 풀** 쪽에서는 **고객 코드가 남긴 세션 상태**가 아무 잘못 없는 다른 요청을 깨뜨렸다. 할 수 있는 것은 `DISCARD ALL` 로 **씻어내고 알려 주는 것**뿐이다.\n- **백업** 쪽에서는 아예 방향을 뒤집었다 — **고객이 실수해도 되돌릴 수 있게** 12시간마다 복원 가능한 상태를 만들어 둔다.\n\n**세 기능이 전부 '내가 통제할 수 없는 것이 내 시스템 안에서 벌어진다'를 다룬다.** 그리고 **고칠 권한이 없는 것은 고객 쪽만이 아니다** — 서브트랜잭션 오버플로의 근본 해법은 **10년 넘게 논의됐고** 패치도 있지만 **어느 것도 PostgreSQL 에 머지되지 않았다.** **이 회사는 Postgres 를 만들지 않는다.**\n\n**그래서 이 회사에서는 글을 쓰는 것 자체가 대응 수단이 된다** — 두 사고 글 모두 **막지 못한 일을 원인·재현·조치·예방까지 공개한 기록**이다.",
@@ -110,7 +110,36 @@
       ],
       "features": [
         "parallel-backups"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "WAL-G(또는 pgBackRest)로 S3 에 WAL 연속 아카이빙, archive_timeout 5분",
+          "임시 컨테이너에서 마지막 베이스 백업을 복원하고 WAL 을 재생",
+          "그 컨테이너에서 새 베이스 백업을 만들어 암호화 업로드 후 컨테이너 삭제",
+          "주기적으로 임의 시점 복원(PITR) 리허설을 자동으로 돌린다"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "WAL-G 또는 pgBackRest",
+          "S3 호환 저장소",
+          "Docker · cron"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드 관리형·서버리스 DB, EDB코리아의 주권형 DBaaS가 백업을 포함한 관리형 Postgres 계열 서비스다. 임시 컨테이너에서 복원·재백업하며 복구를 주기적으로 검증하는 방식은 공개 사례를 찾지 못했다.",
+          "examples": [
+            "네이버클라우드",
+            "EDB코리아"
+          ]
+        },
+        "decide": [
+          "백업 주기와 보관 기간",
+          "복원 리허설 주기와 성공 판정",
+          "암호화 키 관리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "동시성과 처리량",
@@ -149,7 +178,37 @@
       ],
       "features": [
         "concurrency-limits"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "부하 테스트로 동시 연결 수 대비 처리량 곡선을 먼저 그린다",
+          "DB 앞 프록시(PgBouncer · ProxySQL)에 동시 트랜잭션 상한을 둔다",
+          "넘치는 요청은 바로 오류가 아니라 시간 제한 있는 대기열",
+          "긴 트랜잭션 감지 알림(pg_stat_activity · innodb_trx)"
+        ],
+        "needs": [
+          "MySQL 또는 PostgreSQL",
+          "ProxySQL · PgBouncer",
+          "k6 · sysbench",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "요기요 기술블로그가 Aurora 오토스케일과 이벤트 시간 커넥션 풀(RDS Proxy)을, 롯데이커머스·스푼라디오가 RDS Proxy로 커넥션 불균형과 무중단 변경을 푼 사례를 AWS 블로그에 공개했다. DB 앞 프록시로 동시성을 다스리는 일은 같다.",
+          "examples": [
+            "요기요",
+            "롯데이커머스",
+            "스푼라디오"
+          ]
+        },
+        "decide": [
+          "상한 값과 대기 시간 제한",
+          "긴 트랜잭션의 기준 시간",
+          "자동 종료할지 알리기만 할지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "고객의 실수를 감당하기",
@@ -188,7 +247,69 @@
       ],
       "features": [
         "tenant-blast-radius"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/planetscale/pool-multiplexing.png",
+          "caption": "**전: 커넥션 풀** — 여러 애플리케이션 스레드가 적은 수의 실제 커넥션을 돌려 쓴다",
+          "source": {
+            "title": "Poisoned Postgres connection pools",
+            "url": "https://planetscale.com/blog/postgres-poisoned-connection-pools",
+            "publisher": "PlanetScale",
+            "date": "2026-08-18",
+            "summary": "PgBouncer 트랜잭션 모드에서 **여러 클라이언트가 커넥션을 돌려 쓰는데**, **이전 클라이언트가 풀을 원치 않는 상태로 두면 이후 클라이언트의 질의에 영향을 준다.** 실제 사례는 고객이 `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY` 를 세션 수준으로 걸어 놓고 되돌리지 않은 것이었고, 그 커넥션을 물려받은 요청마다 `ERROR: cannot execute INSERT in a read-only transaction` 이 났다. **원인은 고객의 애플리케이션 코드**인데 PlanetScale 이 `DISCARD ALL` 로 풀 전체 상태를 초기화해 주고 글로 남긴다. 예방책으로 **읽기를 레플리카로 보내라**고 권한다."
+          }
+        },
+        {
+          "src": "/reveng/img/planetscale/poisoned-connection.png",
+          "caption": "**오염된 커넥션** — 이전 클라이언트가 남긴 세션 상태가 다음 클라이언트의 질의를 깨뜨린다",
+          "source": {
+            "title": "Poisoned Postgres connection pools",
+            "url": "https://planetscale.com/blog/postgres-poisoned-connection-pools",
+            "publisher": "PlanetScale",
+            "date": "2026-08-18",
+            "summary": "PgBouncer 트랜잭션 모드에서 **여러 클라이언트가 커넥션을 돌려 쓰는데**, **이전 클라이언트가 풀을 원치 않는 상태로 두면 이후 클라이언트의 질의에 영향을 준다.** 실제 사례는 고객이 `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY` 를 세션 수준으로 걸어 놓고 되돌리지 않은 것이었고, 그 커넥션을 물려받은 요청마다 `ERROR: cannot execute INSERT in a read-only transaction` 이 났다. **원인은 고객의 애플리케이션 코드**인데 PlanetScale 이 `DISCARD ALL` 로 풀 전체 상태를 초기화해 주고 글로 남긴다. 예방책으로 **읽기를 레플리카로 보내라**고 권한다."
+          }
+        },
+        {
+          "src": "/reveng/img/planetscale/insights-errors.webp",
+          "caption": "**Insights 오류 탭** — 읽기 전용 트랜잭션 오류가 시간대별로 튀는 것을 고객이 직접 본다",
+          "source": {
+            "title": "Poisoned Postgres connection pools",
+            "url": "https://planetscale.com/blog/postgres-poisoned-connection-pools",
+            "publisher": "PlanetScale",
+            "date": "2026-08-18",
+            "summary": "PgBouncer 트랜잭션 모드에서 **여러 클라이언트가 커넥션을 돌려 쓰는데**, **이전 클라이언트가 풀을 원치 않는 상태로 두면 이후 클라이언트의 질의에 영향을 준다.** 실제 사례는 고객이 `SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY` 를 세션 수준으로 걸어 놓고 되돌리지 않은 것이었고, 그 커넥션을 물려받은 요청마다 `ERROR: cannot execute INSERT in a read-only transaction` 이 났다. **원인은 고객의 애플리케이션 코드**인데 PlanetScale 이 `DISCARD ALL` 로 풀 전체 상태를 초기화해 주고 글로 남긴다. 예방책으로 **읽기를 레플리카로 보내라**고 권한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "PgBouncer 를 트랜잭션 모드로 띄우고 server_reset_query 를 DISCARD ALL 로",
+          "고객이 볼 수 있는 오류 대시보드 — 오류 종류별 시간대 집계",
+          "읽기 트래픽을 레플리카로 보내는 ORM 설정 안내 문서",
+          "서브트랜잭션 수(SAVEPOINT · EXCEPTION 블록) 감시 쿼리"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "PgBouncer",
+          "Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "KTDS DBaaS, 네이버클라우드 관리형 DB처럼 고객 DB를 대신 운영하는 국내 서비스는 있다. PgBouncer 트랜잭션 모드·고객용 오류 대시보드로 고객의 잘못된 사용을 흡수하는 공개 사례는 찾지 못했다.",
+          "examples": [
+            "KTDS",
+            "네이버클라우드"
+          ]
+        },
+        "decide": [
+          "리셋 쿼리가 성능에 주는 비용을 감수할지",
+          "고객에게 어디까지 보여 줄지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "Postgres 를 여러 대로 나눈다",
@@ -226,7 +347,37 @@
       ],
       "features": [
         "neki-sharded-postgres"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "샤드 키 해시로 Postgres 2~4대에 데이터를 나눈다",
+          "샤드 키가 있는 질의를 해당 샤드로 보내는 작은 라우터(프록시)",
+          "샤드 목록 · 범위를 etcd 에 두고 라우터가 구독",
+          "샤드 간 집계는 scatter-gather 로만 지원",
+          "리샤딩 · 장애 조치는 처음엔 수동 런북"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Go 또는 Rust(라우터)",
+          "etcd",
+          "Citus 비교 검토"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "알티베이스·큐브리드 같은 국산 DBMS는 있지만, Postgres를 샤드 키로 여러 대에 나누고 라우터로 보내는 관리형 서비스나 국내 공개 사례는 검색에서 찾지 못했다.",
+          "examples": [
+            "알티베이스",
+            "큐브리드"
+          ]
+        },
+        "decide": [
+          "샤드 키 선택",
+          "교차 샤드 트랜잭션을 막을지",
+          "재시도 안전한 질의 판별 — 원문 구현 세부는 없음"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "open_questions": [
@@ -323,6 +474,20 @@
       "publisher": "PlanetScale Blog · Florent Poinsard, Hirad Pourtahmasbi",
       "date": "2026-09-11",
       "summary": "단일 샤드 기본키 조회만으로 5 → 50 → 512 샤드까지 늘려 초당 1억 1,850만 질의를 16분 유지한 벤치마크. 샤드당 처리량이 거의 그대로(5→50 에서 0.8% 이내). 복제본 없이 주 노드만, 읽기 전용, 측정 중 장애 조치 없음이라고 스스로 밝힌다."
+    },
+    {
+      "title": "Introducing Insights Agent",
+      "url": "https://planetscale.com/blog/introducing-insights-agent",
+      "publisher": "PlanetScale",
+      "date": "2026-11-17",
+      "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+    },
+    {
+      "title": "How PlanetScale uses AI",
+      "url": "https://planetscale.com/docs/how-we-use-ai",
+      "publisher": "PlanetScale",
+      "date": "2026-12-23",
+      "summary": "생성형 AI 를 쓰는 기능 목록. Postgres 인덱스 추천(질의 패턴과 스키마를 LLM 에 보낸다, 매일 밤), 질의 요약(버튼을 누를 때 한 문장 설명), Insights Agent(코드 수정 PR, 테이블 행은 읽지 않음). LLM 제공사는 Google Gemini·Anthropic·OpenAI 이고 학습에 쓰지 않는다. 조직 설정에서 LLM 기능을 끌 수 있다."
     }
   ],
   "features": [
@@ -2191,6 +2356,328 @@
           "summary": "Metal 발표 뒤 쏟아진 수요가 포스트그레스 지원을 정하게 했고, 그 때문에 새로 지어야 하는 것들을 적었다."
         }
       ]
+    }
+  ],
+  "signature": {
+    "name": "샤드마다 임시 노드를 띄워 프로덕션을 건드리지 않는 병렬 Postgres 백업",
+    "what": "맡아 둔 데이터를 잃으면 관리형 데이터베이스 장사는 끝난다. 백업은 요금 구성(클러스터 크기 + 스토리지 + 백업 + 이그레스)에도 들어가는 제품의 일부라, 고객 질의를 방해하지 않고 12시간마다 일관된 백업을 뜨는 기술이 돈에 가장 가깝다.",
+    "domain": "백업·복구",
+    "proof": [
+      {
+        "text": "요금이 **클러스터 크기 + 스토리지 + 백업 + 이그레스**로 짜여 있다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "PlanetScale 요금",
+            "url": "https://planetscale.com/pricing",
+            "publisher": "PlanetScale",
+            "date": "2026-08",
+            "summary": "파는 것은 **관리형 Postgres 와 관리형 Vitess(MySQL)** 두 갈래다. 과금은 **사용량이 아니라 인스턴스 크기(SKU) 기준**이고 **클러스터 크기 + 스토리지(EBS) + 백업 + 이그레스** 로 구성된다. AWS us-east-1 기준 — Postgres **EBS HA(3노드)** `PS-5` **월 $15** ~ `PS-2560` **월 $5,599**, **non-HA(단일 노드)** `PS-5` **$5** ~ `PS-2560` **$1,867**, **metal(3노드)** `M-10` **$50** ~ `M-7680` **$47,229**, Vitess non-metal(3노드) `PS-10` **$39** ~ `PS-2800` **$7,199**. **metal SKU 는 스토리지가 포함**되고 EBS 는 따로 센다. 이 페이지에 **무료 티어는 없다.**"
+          }
+        ]
+      },
+      {
+        "text": "**12 시간마다** 고객 질의에 영향 없이 일관된 스냅샷을 만든다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Massively parallel Postgres backups",
+            "url": "https://planetscale.com/blog/massively-parallel-postgres-backups",
+            "publisher": "PlanetScale",
+            "date": "2026-07-31",
+            "summary": "**12시간마다** 백업하되 **프로덕션에 부담을 주지 않는 것**이 목표다. **샤드마다 임시 EC2 를 띄워** 이전 백업을 S3 에서 복원하고 **WAL 을 재생**(S3 의 아카이브 WAL + 프라이머리의 마지막 몇 분)한 뒤 암호화해 S3 에 올리고 **노드를 폐기**한다. 처리량 **50GB/s 이상**, **32TB 가 20TB 로 압축**, 같은 데이터가 **샤드 없이 약 22시간 → 8샤드 2.8시간 → 32샤드 42분**, **100샤드의 100테라바이트는 1샤드의 1테라바이트와 거의 같은 속도로 백업된다.** **버린 대안 둘** — 프라이머리에서 직접 백업(**큰 DB 에서는 IOPS 와 컴퓨트를 상당히 많이 먹는다**), 프라이머리에서 WAL 재생(고변경 DB 에서 너무 오래 걸리고 **WAL 이 이미 S3 로 아카이브돼 프라이머리에 없다**)."
+          }
+        ]
+      },
+      {
+        "text": "백업 방식이 매출 · 해지율에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "샤드당 임시 EC2",
+        "detail": "프라이머리 대신 버리는 노드에서 백업을 만든다",
+        "domain": "백업·복구"
+      },
+      {
+        "name": "이전 백업 복원 + WAL 재생",
+        "detail": "S3 의 아카이브 WAL 과 프라이머리의 마지막 몇 분을 이어 붙인다",
+        "domain": "백업·복구"
+      },
+      {
+        "name": "아카이브 타임아웃 5분",
+        "detail": "WAL 이 S3 에 늦어도 5분 안에 올라가게 한다",
+        "domain": "백업·복구"
+      },
+      {
+        "name": "암호화해 S3 에 올리고 노드 폐기",
+        "detail": "임시 노드는 일이 끝나면 지운다",
+        "domain": "백업·복구"
+      }
+    ],
+    "point": "백업을 **프로덕션 밖에서 다시 만들어 내는 일**로 바꿔 고객 부하와 백업을 떼어 놓았다."
+  },
+  "ai_build": {
+    "summary": "플랫폼 안 에이전트(Insights Agent)와 인덱스 추천·질의 요약은 OpenAI·Anthropic·Gemini 모델을 빌려 쓰고, 값은 실행마다 든 토큰으로 받는다 — 모델은 빌리고 데이터베이스 지식을 하네스에 넣은 형태.",
+    "agent": {
+      "type": "데이터베이스 성능 개선 에이전트(Insights Agent)",
+      "loop": "일정 또는 요청 → 샌드박스에 코드 · 스키마 · Insights 데이터를 모음 → 스키마 추천 또는 느린 질의 조사 → 근거가 있으면 PR(Vitess 는 deploy request 도) · 없으면 짧은 설명과 함께 닫음",
+      "harness": "자체(PlanetScale 이 모델 · 프롬프트 · 샌드박스 조합을 내부 평가로 고름). 자기 에이전트를 쓰려면 CLI · MCP 서버로 붙인다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Introducing Insights Agent",
+          "url": "https://planetscale.com/blog/introducing-insights-agent",
+          "publisher": "PlanetScale",
+          "date": "2026-11-17",
+          "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI · Anthropic 모델",
+        "role": "Insights Agent 의 조사와 코드 수정 PR 작성",
+        "origin": "외부 모델(데이터 보존 없음)",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Insights Agent",
+            "url": "https://planetscale.com/blog/introducing-insights-agent",
+            "publisher": "PlanetScale",
+            "date": "2026-11-17",
+            "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+          },
+          {
+            "title": "How PlanetScale uses AI",
+            "url": "https://planetscale.com/docs/how-we-use-ai",
+            "publisher": "PlanetScale",
+            "date": "2026-12-23",
+            "summary": "생성형 AI 를 쓰는 기능 목록. Postgres 인덱스 추천(질의 패턴과 스키마를 LLM 에 보낸다, 매일 밤), 질의 요약(버튼을 누를 때 한 문장 설명), Insights Agent(코드 수정 PR, 테이블 행은 읽지 않음). LLM 제공사는 Google Gemini·Anthropic·OpenAI 이고 학습에 쓰지 않는다. 조직 설정에서 LLM 기능을 끌 수 있다."
+          }
+        ]
+      },
+      {
+        "name": "LLM(Gemini · Anthropic · OpenAI 중)",
+        "role": "Postgres 인덱스 추천(질의 패턴 + 스키마 해석), 질의 패턴 한 문장 요약",
+        "origin": "외부 모델 — 기능별 어느 제공사인지는 밝히지 않음",
+        "kind": "external",
+        "provider": "Google · Anthropic · OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How PlanetScale uses AI",
+            "url": "https://planetscale.com/docs/how-we-use-ai",
+            "publisher": "PlanetScale",
+            "date": "2026-12-23",
+            "summary": "생성형 AI 를 쓰는 기능 목록. Postgres 인덱스 추천(질의 패턴과 스키마를 LLM 에 보낸다, 매일 밤), 질의 요약(버튼을 누를 때 한 문장 설명), Insights Agent(코드 수정 PR, 테이블 행은 읽지 않음). LLM 제공사는 Google Gemini·Anthropic·OpenAI 이고 학습에 쓰지 않는다. 조직 설정에서 LLM 기능을 끌 수 있다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "측정은 결정적인 알고리즘(Insights)으로 하고, 고치는 일만 에이전트에 맡긴다",
+      "실행 범위를 좁게 둘(스키마 추천 · 느린 질의)로 나누고 결과물은 늘 PR 로만 낸다 — 병합은 사람 몫",
+      "에이전트에는 테이블 행을 보여 주지 않고 질의 패턴 · 스키마 · 코드만 넘긴다",
+      "고객이 자기 에이전트를 쓰고 싶으면 같은 재료를 CLI · MCP 로 열어 준다"
+    ],
+    "process": {
+      "summary": "일정 또는 요청으로 실행 → 샌드박스에서 근거 수집 · 변경 평가 → PR 제안 → 사람이 검토해 병합 또는 닫음",
+      "kind": "플랫폼",
+      "steps": [
+        {
+          "name": "실행 시작",
+          "what": "앱 · MCP · CLI 요청 또는 정해 둔 일정으로 실행한다. 대시보드의 'Fix with agent' 버튼으로 특정 문제만 돌릴 수도 있다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "근거 수집",
+          "what": "샌드박스에 코드 · 스키마 · Insights 데이터(읽은 행 대비 반환 행, 인덱스 사용, 질의 통계)를 모은다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "변경 평가",
+          "what": "샌드박스에서 바꿀 안을 시험하고 근거가 없으면 짧은 설명과 함께 닫는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ],
+          "gate": "근거가 변경을 뒷받침하는가"
+        },
+        {
+          "name": "PR 제안",
+          "what": "코드의 관례(Drizzle · Laravel · Go · 날 SQL)를 따라 PR 을 연다. Vitess 는 deploy request 도 연다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "name": "사람 검토",
+          "what": "자동 병합 · 배포는 없다. 사람이나 사람의 에이전트가 검토해 병합하거나 닫는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ],
+          "gate": "검토 후 병합"
+        }
+      ],
+      "people": "에이전트가 조사와 수정안을 만들고, 병합 · 배포 결정은 사람이 한다. 조직 관리자가 기능을 켜고 끄며 지출 한도를 정한다"
+    },
+    "money": {
+      "unit": "에이전트 실행당 토큰 사용량(월 청구서에 합산)",
+      "price": [
+        {
+          "text": "Insights Agent — 끝까지 간 실행만 과금, 조사와 PR 작성에 든 토큰으로 계산해 월 청구서에 붙는다. 조직 관리자가 지출 한도를 건다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "데이터베이스 본체는 인스턴스 크기(SKU) 기준 — Postgres 단일 노드 PS-5 월 5달러부터, 3노드 PS-5 월 15달러부터",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "PlanetScale 요금",
+              "url": "https://planetscale.com/pricing",
+              "publisher": "PlanetScale",
+              "date": "2026-08",
+              "summary": "파는 것은 **관리형 Postgres 와 관리형 Vitess(MySQL)** 두 갈래다. 과금은 **사용량이 아니라 인스턴스 크기(SKU) 기준**이고 **클러스터 크기 + 스토리지(EBS) + 백업 + 이그레스** 로 구성된다. AWS us-east-1 기준 — Postgres **EBS HA(3노드)** `PS-5` **월 $15** ~ `PS-2560` **월 $5,599**, **non-HA(단일 노드)** `PS-5` **$5** ~ `PS-2560` **$1,867**, **metal(3노드)** `M-10` **$50** ~ `M-7680` **$47,229**, Vitess non-metal(3노드) `PS-10` **$39** ~ `PS-2800` **$7,199**. **metal SKU 는 스토리지가 포함**되고 EBS 는 따로 센다. 이 페이지에 **무료 티어는 없다.**"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "OpenAI · Anthropic API 토큰 비용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "실행 동안만 사는 샌드박스 환경",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        },
+        {
+          "text": "Vitess 에서 deploy request 가 만드는 개발 브랜치(일반 요금으로 청구)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Insights Agent",
+              "url": "https://planetscale.com/blog/introducing-insights-agent",
+              "publisher": "PlanetScale",
+              "date": "2026-11-17",
+              "summary": "플랫폼 안에 들어간 에이전트. 코드·스키마·Insights 데이터를 샌드박스에 모아 스키마 추천 실행과 느린 질의 실행 두 가지를 돌리고, 근거가 있으면 PR(Vitess 는 deploy request 도)을 연다. 자동 병합·배포는 하지 않는다. 일정·요청 시 실행, 끝까지 간 실행만 토큰 기준으로 월 청구서에 붙고 조직 관리자가 지출 한도를 건다. OpenAI·Anthropic 모델을 데이터 보존 없이 쓴다."
+            }
+          ]
+        }
+      ],
+      "margin": "토큰 비용을 실행 단위로 고객에게 넘기는 구조라 에이전트 자체의 마진은 작게 두고, 데이터베이스 사용을 늘리는 데서 남기려는 것으로 보인다(이 사이트의 해석). 토큰 단가는 공개되지 않았다.",
+      "calc": [],
+      "build": [
+        "에이전트 값은 실행당 토큰 실비 + 지출 한도로 두고, 본체 구독에 묶어 판다",
+        "실패한 실행은 받지 않는다 — 고객이 시험해 보기 쉬워진다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "백업·복구",
+      "problem": "백업을 뜨는 일 자체가 프로덕션 질의를 방해한다",
+      "solution": "샤드마다 임시 노드에서 복원 + WAL 재생으로 백업 생성",
+      "change": "고객 질의 영향 없이 12시간마다 일관된 백업",
+      "revenue": "백업 요금 · 데이터 신뢰로 호스팅 유지",
+      "stream": "관리형 데이터베이스 호스팅 (SKU 기준)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "동시성과 처리량",
+      "problem": "긴 트랜잭션 하나에 동시 트랜잭션이 몰려 처리량이 무너졌다",
+      "solution": "vttablet 트랜잭션 풀 상한을 되돌리고 초과분은 대기열 + 시간 제한",
+      "change": "과부하에서도 처리량 유지",
+      "revenue": "장애 감소로 Vitess 고객 유지",
+      "stream": "Vitess / MySQL 라인",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "고객의 실수를 감당하기",
+      "problem": "고객 코드가 풀 커넥션을 오염시켜 다른 클라이언트 질의가 깨진다",
+      "solution": "DISCARD ALL 로 씻고 읽기는 레플리카로 라우팅 안내, Insights 오류 탭",
+      "change": "고객 실수로 인한 장애 · 문의 감소(추정)",
+      "revenue": "호스팅 유지",
+      "stream": "관리형 데이터베이스 호스팅 (SKU 기준)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "Postgres 를 여러 대로 나눈다",
+      "problem": "Postgres 한 대로 안 되는 규모의 고객을 받지 못한다",
+      "solution": "Neki — 진짜 Postgres 샤드 + Router + etcd 토폴로지",
+      "change": "512 샤드 초당 1억 1,850만 질의(벤치마크)",
+      "revenue": "큰 SKU · 다수 노드 판매",
+      "stream": "관리형 데이터베이스 호스팅 (SKU 기준)",
+      "confidence": "inferred"
     }
   ]
 }

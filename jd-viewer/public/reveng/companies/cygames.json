@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "게임",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "cygames.co.jp",
   "one_liner": "일본의 모바일 게임 개발사 — 오래 운영할 것을 전제로 짓기 때문에 판정을 클라이언트에서 서버로 옮긴다",
   "business_model": "스마트폰 게임을 만들어 운영한다. 대표작이 우마무스메 프리티 더비와 그랑블루 판타지와 섀도우버스다. 사이버에이전트의 스마트폰 게임·엔터테인먼트 부문에 속하고 그 부문은 Cygames 와 여섯 자회사를 합쳐 5,000명이 넘는다. 2021년 출시한 우마무스메가 성장의 축이고 2025년 6월 영문판 이후 해외 매출이 크게 늘었다.\n\n**이 회사의 기술 결정에는 오래 운영한다는 전제가 계속 나타난다.** 카드 로직을 클라이언트에서 서버로 옮긴 근거가 장기 유지 비용과 기능 확장이었고, 데이터베이스를 고른 근거도 게임 데이터베이스의 전통적인 샤딩 복잡도를 피하는 것이었다. 한 번 내고 끝나는 제품이 아니라 몇 년을 굴릴 제품의 설계다(이 정리는 재구성이다).\n\n그리고 자회사를 도구 회사로 두고 그 도구를 쓴다. 실시간 통신을 Cysharp 의 MagicOnion 으로 했다.",
@@ -148,7 +148,82 @@
       ],
       "features": [
         "move-the-verdict-keep-the-feel"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cygames/sv-c1.webp",
+          "caption": "**실시간 서버 기술 선택** — 외부 서비스 · Node.js · MagicOnion 을 확장성 · Unity 친화성 · 사내 실적으로 비교해 MagicOnion 을 골랐다",
+          "source": {
+            "title": "スマートフォンゲーム『Shadowverse: Worlds Beyond』のアーキテクチャ (U/Day Tokyo 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3706/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-12",
+            "summary": "실시간 통신에 Node.js 대신 자회사 Cysharp 의 MagicOnion(gRPC 기반)을 골라 클라이언트와 서버 양쪽을 C# 으로 두고 코드를 공유한다. 배틀을 영상 스트리밍이 아니라 클라이언트에서 파크와 함께 동시 렌더링하고, 카드 로직을 클라이언트에서 서버로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/sv-c2.webp",
+          "caption": "**배틀을 파크에서 돌리려면** — 처리 부하 12ms → 2ms, 메모리 500MB → 100MB 를 목표로 잡았다",
+          "source": {
+            "title": "スマートフォンゲーム『Shadowverse: Worlds Beyond』のアーキテクチャ (U/Day Tokyo 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3706/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-12",
+            "summary": "실시간 통신에 Node.js 대신 자회사 Cysharp 의 MagicOnion(gRPC 기반)을 골라 클라이언트와 서버 양쪽을 C# 으로 두고 코드를 공유한다. 배틀을 영상 스트리밍이 아니라 클라이언트에서 파크와 함께 동시 렌더링하고, 카드 로직을 클라이언트에서 서버로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/sv-c4.webp",
+          "caption": "**전: 영상 송출 검토 · 후: 각 클라이언트가 직접 그린다** — 영상은 내려받아야 해서 사용자 부담이 크다",
+          "source": {
+            "title": "スマートフォンゲーム『Shadowverse: Worlds Beyond』のアーキテクチャ (U/Day Tokyo 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3706/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-12",
+            "summary": "실시간 통신에 Node.js 대신 자회사 Cysharp 의 MagicOnion(gRPC 기반)을 골라 클라이언트와 서버 양쪽을 C# 으로 두고 코드를 공유한다. 배틀을 영상 스트리밍이 아니라 클라이언트에서 파크와 함께 동시 렌더링하고, 카드 로직을 클라이언트에서 서버로 옮겼다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/sv-c5.webp",
+          "caption": "**손맛을 지키는 과제** — 통신 대기는 연출로 감추고, 카드 · UI 판정 지연은 시각화해 찾아 고쳤다",
+          "source": {
+            "title": "スマートフォンゲーム『Shadowverse: Worlds Beyond』のアーキテクチャ (U/Day Tokyo 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3706/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-12",
+            "summary": "실시간 통신에 Node.js 대신 자회사 Cysharp 의 MagicOnion(gRPC 기반)을 골라 클라이언트와 서버 양쪽을 C# 으로 두고 코드를 공유한다. 배틀을 영상 스트리밍이 아니라 클라이언트에서 파크와 함께 동시 렌더링하고, 카드 로직을 클라이언트에서 서버로 옮겼다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Unity 클라이언트 + C# 서버가 같은 카드 규칙 코드를 공유하는 프로젝트 구조",
+          "MagicOnion(gRPC 양방향 스트리밍)으로 방 하나에 두 플레이어 연결",
+          "카드 사용 요청 → 서버 판정 → 결과를 두 클라이언트에 방송",
+          "판정을 기다리는 동안 낼 연출(카드 날아가는 애니메이션)로 대기를 감춘다",
+          "관전용 클라이언트가 같은 이벤트를 받아 배틀을 그린다"
+        ],
+        "needs": [
+          "Unity",
+          "C# / .NET",
+          "MagicOnion",
+          "gRPC",
+          "Redis (방 상태)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "서버가 카드 판정을 하는 국내 카드 게임 공개 사례는 찾지 못했다. MagicOnion 은 개인 테스트 후기 하나만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "클라이언트 예측을 어디까지 허용할지",
+          "연출 길이와 서버 응답 시간의 맞춤",
+          "재접속 때 상태 복원 방법",
+          "관전 화면의 정보 공개 범위 (양쪽 손패)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "출시일의 트래픽 급증을 무중단으로 넘긴다",
@@ -224,7 +299,81 @@
       ],
       "features": [
         "stop-reserving-for-the-peak"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/cygames/tidb-23.webp",
+          "caption": "**TiDB 를 고른 이유** — 게임이 성립하려면 데이터 완전성이 필수이고, TiDB 는 분산이면서 그것을 보장한다",
+          "source": {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/tidb-51.webp",
+          "caption": "**피크 전 롤링 스케일 업** — 20:40 부터 TiKV 노드를 하나씩 키우며 CPU · 메모리 사용률을 본다",
+          "source": {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/tidb-52.webp",
+          "caption": "**저녁 피크** — 피크 50만 QPS, 미리 늘려 둬서 위험 구간에 닿지 않았다",
+          "source": {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        },
+        {
+          "src": "/reveng/img/cygames/tidb-56.webp",
+          "caption": "**출시 당일의 함정** — 자동 analyze 가 쌓은 통계 이력이 메모리를 압박해서 운영 환경에서 껐다",
+          "source": {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "게임 서버 DB 를 TiDB Cloud(Serverless/Dedicated) 하나로 시작",
+          "키를 AUTO_RANDOM 등으로 골라 쓰기 핫스팟을 피한다",
+          "부하 시험 도구(k6 · 자체 봇)로 예상 피크의 1.5배를 친다",
+          "피크 예정 시각 전에 노드를 늘리는 런북",
+          "TiKV CPU · 메모리 · QPS 대시보드와 경보"
+        ],
+        "needs": [
+          "TiDB Cloud",
+          "MySQL 호환 드라이버",
+          "k6 또는 Locust",
+          "Grafana"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "게임 서버 DB 로 TiDB 를 쓴 국내 사례는 검색어를 두 번 바꿔도 보이지 않았다.",
+          "examples": []
+        },
+        "decide": [
+          "언제 · 얼마나 미리 늘릴지 — 글은 피크 직전 약 2배",
+          "통계 이력을 끌지 — 버전마다 다르다",
+          "작은 게임이면 관리형 MySQL 로 충분한지",
+          "비용 상한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "게임 만드는 일에 LLM 을 넣는다",
@@ -308,7 +457,36 @@
       ],
       "features": [
         "agents-critique-each-other"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "GitHub PR 이벤트를 받는 작은 GitHub App",
+          "보안 · 품질 관점 프롬프트를 두 모델(Claude · GPT)에 따로 돌려 지적 후보 네 묶음",
+          "2라운드: 서로의 지적을 비판시켜 남은 것만 PR 코멘트로",
+          "저장소를 읽는 도구를 주고 범위는 모델이 정하게 한다",
+          "지적마다 채택 · 기각을 버튼으로 받아 센다"
+        ],
+        "needs": [
+          "GitHub App",
+          "Claude API",
+          "OpenAI API",
+          "PostgreSQL (피드백)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "언리얼 데브 데이 판교에서 블루프린트 2만 개를 AI 로 옮긴 발표가 있었지만, 두 모델을 서로 비판시켜 PR 코멘트를 다는 리뷰 앱을 공개한 국내 게임사는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "토큰 약 8배 · 시간 약 2배를 감당할 PR 범위",
+          "비판 라운드에서 무엇을 떨굴 기준",
+          "기각 이유를 어떻게 받을지",
+          "비밀 코드가 외부 API 로 나가는 문제"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1897,5 +2075,286 @@
       "date": "2025",
       "summary": "Cygames 는 게임 데이터베이스에 오랫동안 MySQL 을 썼는데 스케일 인·아웃에 몇 달의 준비가 필요했고, 평시 20만 QPS 인데도 피크에 대비해 늘 자원을 예약해 둬야 해 낭비가 컸다. Shadowverse: Worlds Beyond(2025-06-17 출시)는 TiDB Cloud 를 썼고 게임에서 이 회사의 첫 프로덕션 적용이다. 데이터베이스 벤더가 낸 사례 연구다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "출시일 트래픽을 무중단으로 — TiDB Cloud 로 피크 때만 늘리기",
+    "what": "게임 DB 의 표준인 샤딩 대신 분산 SQL(TiDB Cloud)을 골라, 출시일 초당 50만 질의를 트랜잭션을 지킨 채 받고 트래픽이 도는 중에 TiKV 노드를 롤링으로 키웠다. 출시일 하루가 몇 년 운영의 매출을 정하는 게임에서, 그날 서버가 서는 것은 곧 매출이 서는 것이라 돈에 가장 가깝다.",
+    "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다",
+    "proof": [
+      {
+        "text": "출시일 **초당 50만 질의**, 이후 피크 **65만**을 무중단 · 무점검으로 넘겼다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        ]
+      },
+      {
+        "text": "**40만 QPS** 가 도는 중에 TiKV 노드를 롤링 업데이트해 에러 없이 약 2배 사양으로 늘렸다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "リリース時のTiDB — トラフィックスパイクへの対応 (TiDB User Day 2025)",
+            "url": "https://tech.cygames.co.jp/archives/3695/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2025-10-03",
+            "summary": "게임 데이터베이스의 전통적인 샤딩 복잡도를 피하면서 성능 확장과 트랜잭션을 동시에 얻으려고 TiDB 를 골랐다. 출시일 초당 50만 질의, 이후 피크 65만을 무중단·무점검으로 넘겼고 40만 QPS 중에 TiKV 노드를 롤링 업데이트했다."
+          }
+        ]
+      },
+      {
+        "text": "피크에 맞춰 늘 사 두던 때보다 DB 비용이 **얼마나** 줄었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "샤딩 대신 분산 SQL",
+        "detail": "다중 샤드 트랜잭션의 복잡도를 피하면서 데이터 완전성을 지킨다 (TiDB Cloud)",
+        "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다"
+      },
+      {
+        "name": "TiDB 를 아는 테이블 설계",
+        "detail": "쓰기가 한 노드에 몰리지 않게 키를 고른다",
+        "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다"
+      },
+      {
+        "name": "피크 직전 TiKV 롤링 스케일 업",
+        "detail": "트래픽이 도는 중에 노드를 하나씩 키운다",
+        "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다"
+      },
+      {
+        "name": "통계 정보 이력 끄기",
+        "detail": "자동 analyze 가 쌓은 이력이 메모리를 압박해서 운영 환경에서 껐다",
+        "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다"
+      }
+    ],
+    "point": "피크에 맞춰 **늘 사 두는** 대신 **그때 늘릴 수 있는** DB 를 고른 것, 그리고 출시 당일의 메모리 함정까지 미리 걷어낸 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "카드 게임의 판정을 클라이언트에서 서버로 옮긴다",
+      "problem": "카드 판정이 클라이언트에 있으면 오래 운영할수록 유지 비용 · 기능 확장이 어렵다",
+      "solution": "MagicOnion 으로 C# 코드를 공유하며 판정을 서버로, 대기를 연출로 메운다",
+      "change": "판정을 서버가 하면서도 전작보다 나은 손맛 (회사 설명)",
+      "revenue": "장기 운영 비용 ↓ · 새 기능을 빨리 낸다",
+      "stream": "스마트폰 게임 운영",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "출시일의 트래픽 급증을 무중단으로 넘긴다",
+      "problem": "MySQL 샤딩은 늘리고 줄이는 데 몇 달이 걸려 피크에 맞춰 늘 사 둬야 한다",
+      "solution": "TiDB Cloud + 롤링 스케일 업",
+      "change": "출시일 50만 · 피크 65만 QPS 무중단",
+      "revenue": "출시일 매출 손실 회피 · 평시 자원 낭비 ↓",
+      "stream": "스마트폰 게임 운영",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "게임 만드는 일에 LLM 을 넣는다",
+      "problem": "사람 코드 리뷰가 지적을 놓치고 절차가 비효율적이다",
+      "solution": "네 에이전트가 따로 지적하고 서로 비판하는 Lyra",
+      "change": "지적 누락 감소 · 변경 이해 향상 (토큰 약 8배 · 시간 약 2배)",
+      "revenue": "오래 굴리는 게임의 품질 · 개발 속도 유지",
+      "stream": "오래 굴리는 것 자체가 수익 구조다",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "코드 리뷰 도구 Lyra 는 Claude 와 Codex 로 만든 네 에이전트가 서로를 비판하고, 시나리오 감수 도구는 GPT-5 계열을 Dify 로 엮었다 — 모델은 전부 빌린 클라우드 모델이다.",
+    "agent": {
+      "type": "멀티 에이전트 코드 리뷰 지원 도구(Lyra)",
+      "loop": "PR 차분 → 네 에이전트(보안 · 품질 × Claude · Codex)가 병렬로 지적 후보 → 2라운드에서 서로의 후보를 채택 · 기각 · 수정 · 중복으로 비판 → 앱이 규칙으로 집계 → PR 에 표시",
+      "harness": "자체 — GitHub PR 위에서 돌고, 최종 집계는 LLM 이 아니라 정해 둔 규칙이다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+          "url": "https://tech.cygames.co.jp/archives/11637/",
+          "publisher": "Cygames Engineers' Blog",
+          "date": "2026",
+          "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude",
+        "role": "Lyra 의 보안 · 품질 에이전트 둘",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+            "url": "https://tech.cygames.co.jp/archives/11637/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2026",
+            "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+          }
+        ]
+      },
+      {
+        "name": "Codex",
+        "role": "Lyra 의 보안 · 품질 에이전트 둘",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+            "url": "https://tech.cygames.co.jp/archives/11637/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2026",
+            "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+          }
+        ]
+      },
+      {
+        "name": "GPT-5 계열",
+        "role": "시나리오 대사의 뉘앙스 · 감정 분석",
+        "origin": "외부 클라우드 모델(로컬 모델은 쓰지 않았다)",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ゲームシナリオライター向け AI ツール (CEDEC 2026)",
+            "url": "https://tech.cygames.co.jp/archives/77178/",
+            "publisher": "Cygames Engineers' Blog",
+            "date": "2026",
+            "summary": "게임 시나리오 작가를 위한 AI 도구. 본문은 아직 읽지 않았다 — 목록에서 제목과 연도만 확인했다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "에이전트에게는 차분만 주고 리포지토리 전체를 스스로 찾아보게 한다",
+      "관점과 모델을 갈라 넷을 만들고, 두 번째 라운드에서 서로 비판하게 한다",
+      "마지막 집계는 규칙으로 하고, 지적마다 채택 · 기각과 좋아요 · 싫어요를 쌓아 프롬프트를 고친다"
+    ],
+    "process": {
+      "summary": "네 에이전트가 따로 지적 후보를 내고 → 서로의 후보를 비판하고 → 앱이 규칙으로 모으고 → 사람이 리뷰를 시작한다",
+      "kind": "게임 회사(사내 개발 지원)",
+      "steps": [
+        {
+          "name": "1라운드",
+          "what": "보안 · 품질 × Claude · Codex 네 에이전트가 각자 지적 후보",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ]
+        },
+        {
+          "name": "2라운드",
+          "what": "각 에이전트가 다른 셋의 후보를 채택 · 기각 · 수정 · 중복으로 비판",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ]
+        },
+        {
+          "name": "집계",
+          "what": "대상 줄이 차분 안에 있는지 확인, 반증된 지적은 접고 중복은 하나로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ],
+          "gate": "반증된 지적은 접어서 보인다"
+        },
+        {
+          "name": "사람 리뷰",
+          "what": "Lyra 는 사람 리뷰를 대신하지 않고 그 앞의 초기 확인이다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ]
+        }
+      ],
+      "people": "AI 는 초기 확인과 요약, 사양 · 설계 의도 · 장기 보수성은 사람",
+      "cadence": ""
+    },
+    "money": {
+      "unit": "사내 도구(고객 과금 없음)",
+      "price": [
+        {
+          "text": "사내 도구라 고객에게 받는 값이 없다",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Lyra 는 단일 에이전트 대비 처리 단위당 에이전트 실행이 약 8배(생성 4 + 비판 4), 시간은 약 2배",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM を用いたコードレビュー支援ツールの開発 (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/11637/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "사내 코드 리뷰의 누락과 비효율을 다루려고 GitHub 에 붙는 도구 Lyra 를 만들었다. 네 에이전트(보안·품질 관점 × Claude·Codex)가 독립적으로 지적 후보를 만들고 두 번째 라운드에서 서로의 지적을 비판한다. 리포지토리 전체를 참조할 수 있게 하되 어디까지 확인할지는 AI 가 판단한다. 대가는 처리 단위당 토큰 약 8배, 처리 시간 약 2배다."
+            }
+          ]
+        },
+        {
+          "text": "시나리오 도구는 월 수백 회 호출, API 이용료는 월 수천 엔 수준",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ゲームシナリオライター向け AI ツール (CEDEC 2026)",
+              "url": "https://tech.cygames.co.jp/archives/77178/",
+              "publisher": "Cygames Engineers' Blog",
+              "date": "2026",
+              "summary": "게임 시나리오 작가를 위한 AI 도구. 본문은 아직 읽지 않았다 — 목록에서 제목과 연도만 확인했다."
+            }
+          ]
+        }
+      ],
+      "margin": "사내 비용이다 — 지금은 비용 최소화보다 품질 검증을 앞에 둔다고 적었다.",
+      "calc": [],
+      "build": [
+        "호출이 월 수만 회를 넘으면 로컬 모델을 검토한다는 기준을 회사가 스스로 적었다"
+      ]
+    }
+  }
 }

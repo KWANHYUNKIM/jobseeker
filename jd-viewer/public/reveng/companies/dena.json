@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "게임",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "dena.com",
   "one_liner": "게임 이벤트 중 페일오버가 깨진 원인을 10년 전 MySQL 커밋까지 거슬러 찾는 회사 — 옮길 때는 요금을 양쪽 다 적는다",
   "business_model": "사업 축이 다섯이다 — **게임 · 라이브 커뮤니티 · 헬스케어/메디컬 · 스포츠/스마트시티 · 신영역.** 상장사이고 대표 메시지에 **'영구 벤처로서 계속 도전한다'** 를 건다.\n\n**기술 축의 뿌리는 MySQL 이다.** 기술 블로그가 **2010년부터 1,857개 URL** 인데, 그 첫해 글이 **`handlersocket-plugin-for-mysql`** 과 **`mysql-for-socialgame`** 이다 — **소셜 게임 트래픽을 MySQL 로 받아 내던 시절의 기록**이 그대로 남아 있다.\n\n지금 그 자산이 두 방향으로 나타난다. 하나는 **EOL 을 맞은 것을 옮기는 일**(IaaS MySQL → Cloud SQL), 다른 하나는 **오래 쌓인 조합에서 터지는 것을 소스까지 파고드는 일**(MHA 와 mysqlbinlog).\n\n**설립 연도·본사 주소·자본금·직원 수·매출은 확인하지 못했다** — 기업 정보 페이지의 `会社概要` 하위까지 열지 않았다.",
@@ -129,7 +129,59 @@
       ],
       "features": [
         "overlap-then-cut"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dena/cloudsql-migration-flow.webp",
+          "caption": "**이관 전체 흐름** — 사전 준비(Terraform · DMS 덤프 · 연속 복제)와 점검 시간 안의 전환(쓰기 정지 → 정합성 검사 → 승격 → Cloud DNS)",
+          "source": {
+            "title": "IaaS MySQL 을 Cloud SQL 로 옮긴 이야기",
+            "url": "https://engineering.dena.com/blog/2026/08/migrate-iaas-to-cloudsql/",
+            "publisher": "DeNA",
+            "summary": "IaaS 위에서 굴리던 MySQL 을 **Cloud SQL** 로 옮긴 기록이다. **옮긴 이유가 기한이다** — **'MySQL 5.7 はすでに EOL（End of Life）を迎えており'**(MySQL 5.7 은 이미 EOL 을 맞았다). 그렇다고 제자리에서 올리는 길도 물렸다 — **주변 관리 도구들이 새 버전을 따라가지 못해** **'大きな工数がかかる'**(큰 공수가 든다)는 이유다. **요금을 양쪽 다 적는다** — IaaS 구성(**n2d-highmem-4** + 각 **1500 GiB 로컬 SSD**, 4대)이 **약 $721/월**, Cloud SQL 구성(**db-c4a-highmem-4 HA + Hyperdisk**)이 **약 $1,017/월** 로 **약 1.4배**다. 그리고 그 증가를 **두려워하던 '数倍規模の増加'(몇 배 규모의 증가)와 견주어** 받아들일 만하다고 판단한다. **문서값과 실측을 나란히 놓는다** — 스펙 변경 때 **약 1초 다운타임**, 페일오버는 **문서에 60초인데 실측 약 40초**, 부하 시험으로 **기준의 3배**를 견디는지 확인했다. **저장 공간은 오히려 줄였다** — 로컬 SSD 의 제약 때문에 **1500 GiB** 를 잡아야 했던 것을 Hyperdisk 로 **1150 GiB** 까지 내렸다(컴퓨트 요금은 늘고 저장 낭비는 준 셈이다). **받아들인 제약도 적는다** — 이관 도구 DMS 가 **'mysql.user などを含む mysql システムデータベースを移行対象としない'**(mysql.user 를 포함한 mysql 시스템 데이터베이스를 이관 대상으로 삼지 않는다)라 **사용자와 권한을 미리 만들어 둬야** 했다."
+          }
+        },
+        {
+          "src": "/reveng/img/dena/cloudsql-load-test-cpu.webp",
+          "caption": "**부하 시험** — 기준 부하 3배를 건 Cloud SQL 의 CPU 사용률 추이",
+          "source": {
+            "title": "IaaS MySQL 을 Cloud SQL 로 옮긴 이야기",
+            "url": "https://engineering.dena.com/blog/2026/08/migrate-iaas-to-cloudsql/",
+            "publisher": "DeNA",
+            "summary": "IaaS 위에서 굴리던 MySQL 을 **Cloud SQL** 로 옮긴 기록이다. **옮긴 이유가 기한이다** — **'MySQL 5.7 はすでに EOL（End of Life）を迎えており'**(MySQL 5.7 은 이미 EOL 을 맞았다). 그렇다고 제자리에서 올리는 길도 물렸다 — **주변 관리 도구들이 새 버전을 따라가지 못해** **'大きな工数がかかる'**(큰 공수가 든다)는 이유다. **요금을 양쪽 다 적는다** — IaaS 구성(**n2d-highmem-4** + 각 **1500 GiB 로컬 SSD**, 4대)이 **약 $721/월**, Cloud SQL 구성(**db-c4a-highmem-4 HA + Hyperdisk**)이 **약 $1,017/월** 로 **약 1.4배**다. 그리고 그 증가를 **두려워하던 '数倍規模の増加'(몇 배 규모의 증가)와 견주어** 받아들일 만하다고 판단한다. **문서값과 실측을 나란히 놓는다** — 스펙 변경 때 **약 1초 다운타임**, 페일오버는 **문서에 60초인데 실측 약 40초**, 부하 시험으로 **기준의 3배**를 견디는지 확인했다. **저장 공간은 오히려 줄였다** — 로컬 SSD 의 제약 때문에 **1500 GiB** 를 잡아야 했던 것을 Hyperdisk 로 **1150 GiB** 까지 내렸다(컴퓨트 요금은 늘고 저장 낭비는 준 셈이다). **받아들인 제약도 적는다** — 이관 도구 DMS 가 **'mysql.user などを含む mysql システムデータベースを移行対象としない'**(mysql.user 를 포함한 mysql 시스템 데이터베이스를 이관 대상으로 삼지 않는다)라 **사용자와 권한을 미리 만들어 둬야** 했다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옮길 DB 의 버전 · 크기 · 피크 부하를 표로 정리",
+          "관리형 DB(Cloud SQL · RDS) 를 Terraform 으로 생성",
+          "DMS 로 초기 덤프 + 연속 복제",
+          "레코드 건수 · 마지막 레코드로 정합성 검사 스크립트",
+          "점검 시간에 쓰기 정지 → 승격 → DNS 전환, 되돌리기 절차 문서"
+        ],
+        "needs": [
+          "Terraform",
+          "Cloud SQL 또는 RDS",
+          "Database Migration Service",
+          "Cloud DNS 또는 Route 53"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "허용할 다운타임",
+          "늘어나는 요금을 받아들일 기준",
+          "되돌리기 결정 시점"
+        ],
+        "korea": {
+          "status": "exists",
+          "note": "LG유플러스의 BSS 클라우드 이관(AWS, Aurora·MariaDB)이 공개됐고, 메가존클라우드는 AWS DMS 등으로 DB 를 옮기는 클라우드 DBA 를 뽑는다. 비용표와 함께 옮길 대상을 고르는 기준까지 공개한 곳은 드물다.",
+          "examples": [
+            "LG유플러스",
+            "메가존클라우드"
+          ]
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "깨진 자리를 소스와 바이너리까지 파고든다",
@@ -194,7 +246,45 @@
       ],
       "features": [
         "go-down-to-the-format"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dena/mha-data-update.webp",
+          "caption": "**MHA 내부 동작** — 죽은 마스터 · 최신 슬레이브 · 각 슬레이브의 relaylog 차분을 모아 한 binlog 로 만들어 mysqlbinlog 로 재생",
+          "source": {
+            "title": "MySQL 버전 업으로 생긴 MHA 의 버그 — 조사 전기",
+            "url": "https://engineering.dena.com/blog/2026/06/mha-mysqlbinlog-troubleshoot/",
+            "publisher": "DeNA",
+            "summary": "**게임 이벤트가 도는 중에 마스터 인스턴스가 호스트 고장으로 멈췄다.** MHA 가 자동 페일오버를 돌렸는데 **슬레이브 세 대 중 한 대가 복제 오류로 멈췄다** — 메시지는 **'malformed binlog: it does not contain any Format_description_log_event'** 였다. 조사가 깊다. 운영 데이터의 불일치에서 거슬러 올라가 **MHA 의 소스**를 읽고, 다시 **MySQL 의 소스와 binlog 규격**까지 갔으며, **hexdump 로 binlog 의 바이너리 형식을 뜯고** mysqlbinlog 의 동작을 **MySQL 5.7.8 과 5.7.25 에서 견줬다.** 원인은 **10년 전의 변경**이었다 — **MySQL 5.7.9(2015년 릴리스)** 에서 mysqlbinlog 에 수정이 들어가 **relaylog 에 적힌 슬레이브 서버의 메타데이터(Format_description_event)를 읽어도 아무것도 하지 않게** 됐는데, **MHA 가 그 변경을 따라가지 못하고 relaylog 의 첫 FDE 만 쓰는 옛 구현 그대로**였다. 그 결과 **마스터의 FDE 를 쓰지 못해 메타데이터 없이 데이터 갱신 이벤트를 처리하다** 오류가 났다. **발생 조건도 짚는다** — MySQL **5.7.9 이상**이고, 페일오버 때 **자기보다 읽기 진도가 앞선 다른 슬레이브가 있거나** **아직 실행되지 않은 relaylog 가 있는** 상태다. 빈도도 정직하게 적는다 — **'あまり頻発するものではなく、私たちの環境でもこの1回しか発生していません'**(그리 자주 일어나는 것은 아니고 우리 환경에서도 이 한 번밖에 일어나지 않았다). **다만 대응은 이 글에 없다** — **'この後の対応などについても追って記事にできればと考えています'**(그 뒤의 대응에 대해서도 나중에 글로 쓸 수 있으면 좋겠다)에서 멈춘다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "장애 시점 binlog · relaylog 를 보존하는 절차",
+          "mysqlbinlog 로 이벤트 목록을 뽑아 비교",
+          "hexdump 로 Format_description_event 유무 확인",
+          "문제 버전을 둘로 띄워 재현(Docker)",
+          "원인 · 우회책을 사내 문서로"
+        ],
+        "needs": [
+          "MySQL",
+          "mysqlbinlog",
+          "Docker",
+          "hexdump"
+        ],
+        "difficulty": "상",
+        "decide": [
+          "어느 깊이까지 파고들지 — 시간 상한",
+          "재현 환경의 버전 조합"
+        ],
+        "korea": {
+          "status": "none",
+          "note": "검색어를 세 번 바꿔도 binlog·relay log 를 바이너리 수준으로 뜯어 MySQL 버그를 찾은 국내 회사 글은 나오지 않았다. 복제 구조를 설명하는 개인 블로그만 있다.",
+          "examples": []
+        },
+        "confidence": "inferred"
+      }
     },
     {
       "name": "만든 도구라도 따라가지 못하면 내려놓는다",
@@ -248,7 +338,34 @@
       ],
       "features": [
         "hand-ha-to-the-provider"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "지금 쓰는 HA 도구의 새 버전 지원 여부 확인",
+          "기준 셋(신뢰성 · 투명성 / 복잡성 / 현실적 이관) 표",
+          "후보(그룹 복제 · Aurora · Cloud SQL 등)를 표로 거른다",
+          "가장 작은 서비스 하나를 관리형으로 옮겨 페일오버 실측",
+          "나머지 이관 순서표"
+        ],
+        "needs": [
+          "MySQL 8.4",
+          "Aurora 또는 Cloud SQL",
+          "부하 도구(sysbench)"
+        ],
+        "difficulty": "중",
+        "decide": [
+          "클라우드 사이 이동의 자유를 얼마나 포기할지",
+          "제품별로 다르게 다룰 기준"
+        ],
+        "korea": {
+          "status": "partial",
+          "note": "국내 개인 블로그들이 MHA·Orchestrator 에서 InnoDB Cluster·그룹 복제로 가는 선택지를 정리하고, 카카오클라우드가 관리형 MySQL(시점 복원 등)을 제공한다. 직접 만든 HA 도구를 내려놓고 관리형으로 옮긴 국내 회사 사례는 찾지 못했다.",
+          "examples": [
+            "카카오클라우드"
+          ]
+        },
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1695,5 +1812,203 @@
       "date": "2026-09-10",
       "summary": "IT 기반부 제2그룹이 **MySQL 8.4 이후를 어떻게 돌릴지** 정한 검토 기록이다. 출발점은 하나다 — **DeNA 가 2011년에 만들어 공개한 페일오버 도구 MHA 가 8.4 에서 돌지 않는다.** MySQL 8.0 EoL 은 **2026년 4월**(Aurora 는 2028년 4월)이라 기한도 걸려 있었다. 기준을 먼저 세운다 — **신뢰성·투명성**, **복잡성을 올리지 않을 것(새 의존을 늘리지 않기)**, **기존 대규모 환경을 현실적으로 옮길 수 있을 것**. Spanner 는 MySQL 호환이 없어 시작 전에 뺐다. 여섯 가지를 견준다 — ① MHA 를 직접 유지보수: 운영 지식은 그대로지만 **MySQL 구현에 직접 기대는 부분이 많아 버전마다 따라가야** 하고, 얻는 것에 견준 **유지 비용의 전망이 서지 않았다**. ② Orchestrator: 실적은 있으나 조사 시점에 **유지보수가 멈춰** 있었다(2026년 4월 ProxySQL 이 넘겨받았다고 덧붙인다). ③ Vitess: 이미 **애플리케이션에서 샤딩과 트랜잭션을 관리**하고 있어 HA 만 얻으려고 들이기엔 층이 늘고 **VTGate 를 거치며 홉이 늘어 지연이 나빠진다**. ④ TiDB: 아키텍처가 통째로 바뀌고, **예전 검증에서 현행 앱의 요건을 못 채워** 보류된 적이 있다. ⑤ 그룹 복제(GR): 공식 플러그인만으로 IaaS 구성을 지키고 **멀티 프라이머리로 다운타임을 거의 0 으로** 만들 가능성까지 있어 **가장 유력**했지만, **대규모 공개 실적이 적어 문제가 나면 대응 비용이 크다**. ⑥ 관리형(Aurora·Cloud SQL). **고른 것은 ⑥이다** — 이미 팀에 운영 실적이 있고, GR 같은 새 방식의 검증·구축 공수가 들지 않으며, **요금 상승이 허용 범위**였다. **i3en 을 써야 했던 데이터 많은 환경은 Aurora 로 옮겨 오히려 요금이 내려간** 경우도 있었다. 대가도 적는다 — **IaaS 보다 요금이 들고, 투명성과 이식성이 떨어진다**, 클라우드 사업자 사이를 옮길 자유를 잃는다. 분산 SQL 을 안 고른 이유로는 **게임은 운영 연수에 따라 저장소 증가폭이 줄어** 샤딩한 Aurora·Cloud SQL 로 오래 버틸 수 있다는 점을 든다. 단서가 붙는다 — 조사는 **2025년 전반**에 했고, GR 은 **실제 도입 검증을 하지 못했으며**, DeNA 전체가 아니라 한 그룹의 사례다. 시장 해석도 한 줄 남긴다 — **HA 기능이 사용자 회사의 OSS 에서 MySQL 본체와 관리형 서비스 쪽으로 옮겨 가고 있다.** 비용 수치·성능 비교·이관 일정은 이 글에 없다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "EOL MySQL 을 Cloud SQL 로 옮기며 요금 · 다운타임을 양쪽 다 적는 이관",
+    "what": "MySQL 5.7 EOL 로 기한이 정해진 이관이다. 주변 관리 도구가 새 버전을 따라가지 못해 제자리 업그레이드를 물리고, IaaS 와 Cloud SQL 의 월 요금을 나란히 적은 뒤 DMS 연속 복제 → 짧은 쓰기 정지로 넘긴다. 게임 이벤트 중 DB 가 멈추면 매출이 멈추므로 DeNA 의 기술 가운데 돈에 가장 가깝다.",
+    "domain": "오래된 것을 값과 함께 옮긴다",
+    "proof": [
+      {
+        "text": "스펙 변경 다운타임 **약 1초**, 페일오버 실측 **약 40초**",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "IaaS MySQL 을 Cloud SQL 로 옮긴 이야기",
+            "url": "https://engineering.dena.com/blog/2026/08/migrate-iaas-to-cloudsql/",
+            "publisher": "DeNA",
+            "summary": "IaaS 위에서 굴리던 MySQL 을 **Cloud SQL** 로 옮긴 기록이다. **옮긴 이유가 기한이다** — **'MySQL 5.7 はすでに EOL（End of Life）を迎えており'**(MySQL 5.7 은 이미 EOL 을 맞았다). 그렇다고 제자리에서 올리는 길도 물렸다 — **주변 관리 도구들이 새 버전을 따라가지 못해** **'大きな工数がかかる'**(큰 공수가 든다)는 이유다. **요금을 양쪽 다 적는다** — IaaS 구성(**n2d-highmem-4** + 각 **1500 GiB 로컬 SSD**, 4대)이 **약 $721/월**, Cloud SQL 구성(**db-c4a-highmem-4 HA + Hyperdisk**)이 **약 $1,017/월** 로 **약 1.4배**다. 그리고 그 증가를 **두려워하던 '数倍規模の増加'(몇 배 규모의 증가)와 견주어** 받아들일 만하다고 판단한다. **문서값과 실측을 나란히 놓는다** — 스펙 변경 때 **약 1초 다운타임**, 페일오버는 **문서에 60초인데 실측 약 40초**, 부하 시험으로 **기준의 3배**를 견디는지 확인했다. **저장 공간은 오히려 줄였다** — 로컬 SSD 의 제약 때문에 **1500 GiB** 를 잡아야 했던 것을 Hyperdisk 로 **1150 GiB** 까지 내렸다(컴퓨트 요금은 늘고 저장 낭비는 준 셈이다). **받아들인 제약도 적는다** — 이관 도구 DMS 가 **'mysql.user などを含む mysql システムデータベースを移行対象としない'**(mysql.user 를 포함한 mysql 시스템 데이터베이스를 이관 대상으로 삼지 않는다)라 **사용자와 권한을 미리 만들어 둬야** 했다."
+          }
+        ]
+      },
+      {
+        "text": "월 요금 **약 $721 → 약 $1,017**(약 1.4배) — 비용이 늘어난 것도 적었다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "IaaS MySQL 을 Cloud SQL 로 옮긴 이야기",
+            "url": "https://engineering.dena.com/blog/2026/08/migrate-iaas-to-cloudsql/",
+            "publisher": "DeNA",
+            "summary": "IaaS 위에서 굴리던 MySQL 을 **Cloud SQL** 로 옮긴 기록이다. **옮긴 이유가 기한이다** — **'MySQL 5.7 はすでに EOL（End of Life）を迎えており'**(MySQL 5.7 은 이미 EOL 을 맞았다). 그렇다고 제자리에서 올리는 길도 물렸다 — **주변 관리 도구들이 새 버전을 따라가지 못해** **'大きな工数がかかる'**(큰 공수가 든다)는 이유다. **요금을 양쪽 다 적는다** — IaaS 구성(**n2d-highmem-4** + 각 **1500 GiB 로컬 SSD**, 4대)이 **약 $721/월**, Cloud SQL 구성(**db-c4a-highmem-4 HA + Hyperdisk**)이 **약 $1,017/월** 로 **약 1.4배**다. 그리고 그 증가를 **두려워하던 '数倍規模の増加'(몇 배 규모의 증가)와 견주어** 받아들일 만하다고 판단한다. **문서값과 실측을 나란히 놓는다** — 스펙 변경 때 **약 1초 다운타임**, 페일오버는 **문서에 60초인데 실측 약 40초**, 부하 시험으로 **기준의 3배**를 견디는지 확인했다. **저장 공간은 오히려 줄였다** — 로컬 SSD 의 제약 때문에 **1500 GiB** 를 잡아야 했던 것을 Hyperdisk 로 **1150 GiB** 까지 내렸다(컴퓨트 요금은 늘고 저장 낭비는 준 셈이다). **받아들인 제약도 적는다** — 이관 도구 DMS 가 **'mysql.user などを含む mysql システムデータベースを移行対象としない'**(mysql.user 를 포함한 mysql 시스템 데이터베이스를 이관 대상으로 삼지 않는다)라 **사용자와 권한을 미리 만들어 둬야** 했다."
+          }
+        ]
+      },
+      {
+        "text": "이관이 게임 매출에 준 영향은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "안 옮기는 길부터 물린다",
+        "detail": "제자리 업그레이드는 주변 관리 도구가 못 따라가 공수가 크다",
+        "domain": "오래된 것을 값과 함께 옮긴다"
+      },
+      {
+        "name": "양쪽 요금을 나란히 적는다",
+        "detail": "IaaS vs Cloud SQL 월 요금, 올라간 값을 받아들일 이유",
+        "domain": "오래된 것을 값과 함께 옮긴다"
+      },
+      {
+        "name": "DMS 연속 복제 후 짧게 끊는다",
+        "detail": "쓰기 정지 → 정합성 검사 → 레플리카 승격 → Cloud DNS 전환",
+        "domain": "오래된 것을 값과 함께 옮긴다"
+      },
+      {
+        "name": "부하 3배로 미리 검증",
+        "detail": "기준 부하 3배를 걸어 CPU 를 본다",
+        "domain": "오래된 것을 값과 함께 옮긴다"
+      },
+      {
+        "name": "HA 는 관리형에 넘긴다",
+        "detail": "MHA 가 8.4 를 못 따라가자 직접 고치지 않는다",
+        "domain": "만든 도구라도 따라가지 못하면 내려놓는다"
+      }
+    ],
+    "point": "싸게가 아니라 **값을 알고** 옮긴다. 늘어난 요금과 끊기는 몇 초를 미리 적어 둔 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "오래된 것을 값과 함께 옮긴다",
+      "problem": "MySQL 5.7 EOL, 제자리 업그레이드는 주변 도구 때문에 공수가 크다",
+      "solution": "Cloud SQL + DMS 연속 복제로 짧게 끊어 옮긴다",
+      "change": "다운타임 약 1초(스펙 변경) · 페일오버 약 40초, 요금은 약 1.4배",
+      "revenue": "게임 서비스 중단 위험 ↓",
+      "stream": "게임",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "깨진 자리를 소스와 바이너리까지 파고든다",
+      "problem": "이벤트 중 페일오버 뒤 슬레이브 하나가 malformed binlog 로 멈췄다",
+      "solution": "MHA · MySQL 소스와 binlog 바이너리까지 파고들어 원인을 특정",
+      "change": "같은 장애 재발 방지",
+      "revenue": "이벤트 매출 지킴",
+      "stream": "게임",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "만든 도구라도 따라가지 못하면 내려놓는다",
+      "problem": "직접 만든 MHA 가 MySQL 8.4 에서 돌지 않는다",
+      "solution": "HA 를 Aurora · Cloud SQL 관리형에 넘긴다",
+      "change": "구축 · 운영 공수 ↓, 요금 ↑",
+      "revenue": "운영 인력을 사업 쪽으로",
+      "stream": "라이브 커뮤니티 · 헬스케어 · 스포츠·스마트시티",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "이번에 연 공개 자료로는 제품에 들어간 AI 를 확인하지 못했고, 확인된 것은 사내 운영이다 — IdP 운영팀이 Google 의 Gemini Gem 으로 의뢰서 작성과 로그 쿼리 작성을 돕게 했다.",
+    "agent": {
+      "type": "사내 운영용 AI 어시스턴트(Gemini Gem)",
+      "loop": "SP 앱 추가 의뢰자가 Gem 과 대화 → Gem 이 미리 넣은 지식으로 필요한 정보를 묻고 의뢰서를 채움 → 운영팀이 세부만 조정. 팀 안에서는 일본어 지시로 CloudWatch Logs Insights 쿼리를 만듦",
+      "harness": "Google Gemini 의 Gem(외부)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "内製IdPへの認証基盤移行 第3回",
+          "url": "https://engineering.dena.com/blog/2026/08/idp-migration-part3/",
+          "publisher": "DeNA Engineering",
+          "date": "2026-08",
+          "summary": "자체 IdP 로 옮긴 뒤의 운영 편. SP 앱 추가 의뢰서를 쓰는 일을 Google 의 Gemini Gem(프롬프트와 지식 파일을 미리 넣은 목적 특화 어시스턴트)으로 돕게 해 들을 정보 대부분을 의뢰 시점에 갖추고 세부만 사람이 조정한다. 팀 안에서도 CloudWatch Logs Insights 쿼리 작성에 Gem 을 써 일본어로 지시하고 로그 구조를 미리 알려 준다. 2부에서는 IdP 개발 과정의 AI 활용을 다뤘다고 적는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Gemini (Gem)",
+        "role": "의뢰서 작성 지원 · 로그 쿼리 작성",
+        "origin": "외부 모델 — 프롬프트와 지식 파일을 미리 넣은 목적 특화 어시스턴트",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "内製IdPへの認証基盤移行 第3回",
+            "url": "https://engineering.dena.com/blog/2026/08/idp-migration-part3/",
+            "publisher": "DeNA Engineering",
+            "date": "2026-08",
+            "summary": "자체 IdP 로 옮긴 뒤의 운영 편. SP 앱 추가 의뢰서를 쓰는 일을 Google 의 Gemini Gem(프롬프트와 지식 파일을 미리 넣은 목적 특화 어시스턴트)으로 돕게 해 들을 정보 대부분을 의뢰 시점에 갖추고 세부만 사람이 조정한다. 팀 안에서도 CloudWatch Logs Insights 쿼리 작성에 Gem 을 써 일본어로 지시하고 로그 구조를 미리 알려 준다. 2부에서는 IdP 개발 과정의 AI 활용을 다뤘다고 적는다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "반복되는 청취 업무는 지식 파일을 넣은 어시스턴트에게 먼저 묻게 한다",
+      "도구에 딸린 생성 기능(Query Generator)이 안 맞으면 자기 로그 구조를 알려 준 어시스턴트로 바꾼다"
+    ],
+    "money": {
+      "unit": "게임 · 라이브 커뮤니티 등 사업 매출(AI 는 사내용)",
+      "price": [
+        {
+          "text": "게임 · 라이브 커뮤니티 · 헬스케어/메디컬 · 스포츠/스마트시티 · 신영역 — 매출 구조는 이 자료에 없고, AI 를 고객에게 파는 값도 확인하지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DeNA — 기업 정보",
+              "url": "https://dena.com/jp/company/",
+              "publisher": "DeNA",
+              "summary": "법인명은 **株式会社ディー・エヌ・エー(DeNA)** 이고 **상장사**다(IR·결산단신·주주총회·주주우대 페이지가 있고 **2026년 3월기** 주주우대가 걸려 있다). 경영진이 둘로 적혀 있다 — **대표이사 회장 오카무라 신고**, **대표이사 사장 겸 CEO 난바 도모코**. 사업 축은 다섯이다 — **게임 · 라이브 커뮤니티 · 헬스케어/메디컬 · 스포츠/스마트시티 · 신영역과 기타.** 대표 메시지에 **'永久ベンチャーとして挑み続けます'**(영구 벤처로서 계속 도전한다)가 걸려 있다. **설립 연도·본사 주소·자본금·직원 수는 `会社概要` 하위 페이지에 있을 것으로 보이나 열지 않았다** — 이 페이지에서는 확인하지 못했다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Gemini 이용료",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "사내 청취 · 쿼리 작성 공수를 줄인 만큼이 몫이다.",
+      "calc": [],
+      "build": [
+        "파는 것이 아니므로 줄인 운영 공수로 효과를 잰다"
+      ]
+    },
+    "process": {
+      "summary": "의뢰자가 Gem 으로 의뢰서를 채우고 → 운영팀이 세부를 조정하고 → SP 앱을 빠르게 붙인다.",
+      "kind": "사내 IT 운영",
+      "steps": [
+        {
+          "name": "의뢰서 작성",
+          "what": "Gem 이 필요한 정보를 묻고 의뢰서를 채운다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "内製IdPへの認証基盤移行 第3回",
+              "url": "https://engineering.dena.com/blog/2026/08/idp-migration-part3/",
+              "publisher": "DeNA Engineering",
+              "date": "2026-08",
+              "summary": "자체 IdP 로 옮긴 뒤의 운영 편. SP 앱 추가 의뢰서를 쓰는 일을 Google 의 Gemini Gem(프롬프트와 지식 파일을 미리 넣은 목적 특화 어시스턴트)으로 돕게 해 들을 정보 대부분을 의뢰 시점에 갖추고 세부만 사람이 조정한다. 팀 안에서도 CloudWatch Logs Insights 쿼리 작성에 Gem 을 써 일본어로 지시하고 로그 구조를 미리 알려 준다. 2부에서는 IdP 개발 과정의 AI 활용을 다뤘다고 적는다."
+            }
+          ]
+        },
+        {
+          "name": "사람 조정",
+          "what": "남은 세부만 운영팀이 사람 손으로 맞춘다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "内製IdPへの認証基盤移行 第3回",
+              "url": "https://engineering.dena.com/blog/2026/08/idp-migration-part3/",
+              "publisher": "DeNA Engineering",
+              "date": "2026-08",
+              "summary": "자체 IdP 로 옮긴 뒤의 운영 편. SP 앱 추가 의뢰서를 쓰는 일을 Google 의 Gemini Gem(프롬프트와 지식 파일을 미리 넣은 목적 특화 어시스턴트)으로 돕게 해 들을 정보 대부분을 의뢰 시점에 갖추고 세부만 사람이 조정한다. 팀 안에서도 CloudWatch Logs Insights 쿼리 작성에 Gem 을 써 일본어로 지시하고 로그 구조를 미리 알려 준다. 2부에서는 IdP 개발 과정의 AI 활용을 다뤘다고 적는다."
+            }
+          ],
+          "gate": "운영팀 확인"
+        }
+      ],
+      "people": "AI 는 묻고 채우는 일까지, 설정 결정은 운영팀이 한다."
+    }
+  }
 }

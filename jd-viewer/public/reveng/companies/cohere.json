@@ -1,0 +1,2462 @@
+{
+ "slug": "cohere",
+ "name": "코히어",
+ "name_en": "Cohere",
+ "country": "CA",
+ "category": "SaaS",
+ "status": "done",
+ "updated_at": "2026-12-23",
+ "domain": "cohere.com",
+ "one_liner": "데이터를 밖으로 못 내보내는 기업을 위한 캐나다 AI 회사 — 분야별 전문가 모델을 따로 키워 하나로 합쳐 GPU 한두 장에 올리고, 검색 모델 · 격리 추론 · 에이전트 통제 층을 기업 계약과 GPU 시간값으로 판다",
+ "business_model": "Cohere 는 소비자 챗봇을 팔지 않는다. 은행 · 병원 · 정부 · 통신사처럼 데이터를 밖으로 못 내보내는 기업에 에이전트 플랫폼 North 와 코딩 플랫폼 North Code 를 맞춤 계약으로 팔고, 그 위에서 도는 모델을 고객 전용 추론 Model Vault 에서 GPU 시간값으로 받는다. 생성 · 임베딩 · 재순위 모델 API 는 토큰 단위로 따로 판다.\n\n앞서 본 Mistral 과 가장 닮았다. 둘 다 가중치를 열고 '어디서 돌릴지'를 고객이 정하게 한다. 차이는 Cohere 에 개인 구독이 없고, 검색 모델(Embed · Rerank)을 독립 상품으로 키운다는 점이다. 생성 모델은 남의 것도 쓰게 두고(Model Vault 에 DeepSeek · Gemma · GPT-OSS 등), 돈은 통제 층과 격리 인프라에서 받는다. 전체 매출은 이번에 연 공식 자료에서 찾지 못했다.\n\n**요금** — North · North Code · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당 L4 $3.00 · A100 80GB $3.50 · H100 $6.25 · 기밀 H100 $9.00 · B200 $9.75 · GB200 $12.50(2027 년 3 월까지 할인가 별도). API 는 백만 토큰당 Embed 5 Pro $0.12 · Fast $0.08(이미지 $0.40), Rerank 5 Pro $0.05 · Fast $0.02. 구형 Command R+ 08-2024 는 입력 $2.50 · 출력 $10.",
+ "products": [
+  "North · North 2(기업 에이전트 플랫폼)",
+  "North Code(기업 코딩 에이전트)",
+  "Model Vault · Model Vault Encrypted(전용 추론)",
+  "Command A+ · Command A(생성 모델)",
+  "Embed 5 · Rerank 5(검색 모델)",
+  "Compass(사내 검색)",
+  "Transcribe · Parse · North Small Translate"
+ ],
+ "revenue_streams": [
+  {
+   "name": "North · North Code(기업 플랫폼 계약)",
+   "how": "에이전트 · 자동화 · 사내 검색(North), 코딩 에이전트와 거버넌스(North Code)를 기업 맞춤 가격으로 계약. 공개 가격 없음.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Cohere Pricing",
+     "url": "https://cohere.com/pricing",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+    },
+    {
+     "title": "Introducing North 2",
+     "url": "https://cohere.com/blog/introducing-north-2",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업 에이전트 플랫폼 North 2 — 스킬 · 라이브러리 · 메모리 · 앱 · 자동화 · 커넥터. 온프레미스 · 클라우드 · 에어갭 배포, 에이전트 단위 가드레일(North Admin). LG CNS 가 한국 고객에 공급."
+    },
+    {
+     "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+     "url": "https://cohere.com/blog/introducing-north-code",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+    }
+   ],
+   "amount": "맞춤 계약"
+  },
+  {
+   "name": "Model Vault(전용 추론)",
+   "how": "고객 전용 단일 테넌트 추론 — GPU 시간당 L4 $3.00 ~ GB200 $12.50, 기밀 컴퓨팅 H100 $9.00. 월 · 연 약정 할인.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Cohere Pricing",
+     "url": "https://cohere.com/pricing",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+    },
+    {
+     "title": "Leading open models, under your control, in Model Vault",
+     "url": "https://cohere.com/blog/open-source-model-vault",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+    }
+   ],
+   "amount": "GPU 시간당 $3.00~$12.50"
+  },
+  {
+   "name": "모델 API(Command · Embed · Rerank)",
+   "how": "Embed 5 Pro $0.12 · Fast $0.08, Rerank 5 Pro $0.05 · Fast $0.02(백만 토큰당), 생성 모델은 입력 · 출력 토큰 따로. Trial 키 무료, Production 키 종량제.",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Introducing Embed 5",
+     "url": "https://cohere.com/blog/embed-5",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+    },
+    {
+     "title": "Introducing Rerank 5",
+     "url": "https://cohere.com/blog/rerank-5",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+    },
+    {
+     "title": "How Does Cohere's Pricing Work?",
+     "url": "https://docs.cohere.com/docs/how-does-cohere-pricing-work",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "생성 모델은 입력 · 출력 토큰 따로, Rerank 는 검색 수, Embed 는 토큰 수로 과금. Trial 키는 무료지만 제한, Production 키는 종량제."
+    }
+   ],
+   "amount": "백만 토큰당 $0.02~"
+  }
+ ],
+ "domain_map": {
+  "title": "기업 경계 안의 AI",
+  "question": "모델 · 검색 · 통제는 어떻게 맞물리나?",
+  "code": "flowchart LR\n  M[\"<b>Command A+</b><br/>• 전문가 병합<br/>• 4 비트 · GPU 1~2 장\"]:::list --> MV[\"<b>Model Vault</b>\"]\n  E[\"<b>Embed · Rerank</b>\"] --> N[\"<b>North · North Code</b><br/>• 정책 · 감사 로그\"]:::list\n  MV --> N\n  N --> C[\"<b>기업 고객</b>\"]:::accent\n  O[\"<b>남의 오픈 모델</b>\"]:::quiet --> MV\n  C -->|\"내부 평가 · 피드백\"| M"
+ },
+ "signature": {
+  "name": "GPU 한두 장에 올라가는 기업용 모델과 그 위의 통제 층",
+  "what": "Cohere 는 모델 크기의 상한을 '고객 서버에 올라가는가'로 정했다. Command A 는 분야별 전문가를 합쳐 GPU 두 장에, Command A+ 는 MoE 와 4 비트로 B200 한 장에 올렸다. 작은 서빙 규모가 사설 배포 · Model Vault 의 원가를 정하고, 그 위에 모든 모델 호출을 거르는 North 의 통제 층을 얹어 계약을 받는다.",
+  "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다",
+  "proof": [
+   {
+    "text": "Command A 사설 배포는 API 접근보다 최대 50% 싸다",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Introducing Command A: Max performance, minimal compute",
+      "url": "https://cohere.com/blog/command-a",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+     }
+    ]
+   },
+   {
+    "text": "Command A+ 는 North 고객 배포 1 년에서 나왔고, North 내부 평가가 크게 올랐다",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Command A+ (open-source release)",
+      "url": "https://cohere.com/blog/command-a-plus",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+     }
+    ]
+   },
+   {
+    "text": "작은 모델이 매출에 준 몫은 공개하지 않았다",
+    "confidence": "unknown",
+    "sources": []
+   }
+  ],
+  "recipe": [
+   {
+    "name": "전문가 병합",
+    "detail": "분야별 SFT · RL 전문가를 선형 평균",
+    "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다"
+   },
+   {
+    "name": "MoE + W4A4",
+    "detail": "218B 를 GPU 한 장에",
+    "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다"
+   },
+   {
+    "name": "보정된 재순위 점수",
+    "detail": "LLM 에 넘길 토큰을 기준 하나로",
+    "domain": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트"
+   },
+   {
+    "name": "중앙 거버넌스 층",
+    "detail": "모든 모델 호출을 정책 · 감사 로그로",
+    "domain": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트"
+   }
+  ],
+  "point": "= 기업이 사는 것은 가장 똑똑한 모델이 아니라 자기 경계 안에서 도는 모델이다."
+ },
+ "money_chain": [
+  {
+   "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다",
+   "problem": "데이터를 못 내보내는 기업은 큰 모델을 자기 서버에서 돌릴 수 없다",
+   "solution": "전문가 병합으로 작은 모델에 능력을 모으고, MoE · 4 비트로 GPU 한두 장에 올림",
+   "change": "사설 배포 · 전용 추론이 API 보다 싸짐",
+   "revenue": "Model Vault GPU 시간값 · 사설 배포 계약",
+   "stream": "Model Vault(전용 추론)",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Introducing Command A: Max performance, minimal compute",
+     "url": "https://cohere.com/blog/command-a",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+    },
+    {
+     "title": "Command A+ (open-source release)",
+     "url": "https://cohere.com/blog/command-a-plus",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+    },
+    {
+     "title": "Cohere Pricing",
+     "url": "https://cohere.com/pricing",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+    }
+   ]
+  },
+  {
+   "domain": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트",
+   "problem": "에이전트가 사내 데이터를 쓰면 토큰이 늘고, 코드 · 프롬프트가 밖으로 샐까 걱정된다",
+   "solution": "검색이 읽을 토큰을 고르고, 모든 호출을 거버넌스 층과 격리 추론으로",
+   "change": "규제 기업이 코딩 에이전트 · 사내 검색을 운영에 올림",
+   "revenue": "North · North Code 기업 계약, 검색 API",
+   "stream": "North · North Code(기업 플랫폼 계약)",
+   "confidence": "inferred",
+   "sources": [
+    {
+     "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+     "url": "https://cohere.com/blog/introducing-north-code",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+    },
+    {
+     "title": "Introducing North 2",
+     "url": "https://cohere.com/blog/introducing-north-2",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업 에이전트 플랫폼 North 2 — 스킬 · 라이브러리 · 메모리 · 앱 · 자동화 · 커넥터. 온프레미스 · 클라우드 · 에어갭 배포, 에이전트 단위 가드레일(North Admin). LG CNS 가 한국 고객에 공급."
+    },
+    {
+     "title": "Introducing Rerank 5",
+     "url": "https://cohere.com/blog/rerank-5",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+    }
+   ]
+  }
+ ],
+ "domains": [
+  {
+   "name": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다",
+   "why": "Command A 와 A+ 는 같은 목표 — 고객 서버 한 대에 올라가는 다재다능한 모델 — 를 두 세대에 걸쳐 푼 것이라 한 경계에 둔다. 학습 과정(병합)과 배포 형태(양자화)가 하나의 원가 문제로 이어진다. 앞서 본 MiniMax 가 M4 에서 28 개 분야 전문가를 따로 학습해 합친 것과 같은 방향인데, Cohere 는 그 방법을 2025 년 초에 보고서로 먼저 자세히 밝혔다.",
+   "tech": [
+    {
+     "tech": "분야별 전문가 선형 병합",
+     "solves": "여러 팀이 병렬로 능력을 키워 하나의 가중치로",
+     "limits": "어느 분야가 얼마나 깎일지 예측이 안 된다 — 병합 후보마다 전체 평가를 돌려 메운다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "tech": "슬라이딩 윈도 + 풀 어텐션 3:1",
+     "solves": "256K 문맥을 GPU 두 장에서",
+     "limits": "윈도 층은 먼 토큰을 직접 못 본다 — 4 층마다 풀 어텐션으로 메운다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "tech": "MoE + W4A4 양자화",
+     "solves": "218B 를 B200 한 장에",
+     "limits": "MoE 는 전체 메모리가 커진다 — 4 비트와 MoE 맞춤 추측 디코딩으로 되돌린다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A+ (open-source release)",
+       "url": "https://cohere.com/blog/command-a-plus",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+      }
+     ]
+    }
+   ],
+   "features": [
+    "command-a-merge",
+    "command-a-plus"
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/cohere/command-a-humaneval.webp",
+     "caption": "**사람 평가와 속도** — 업무 · STEM · 코드에서 GPT-4o · DeepSeek-V3 와 비슷한 승률, 1K 문맥 출력은 초당 156 토큰",
+     "source": {
+      "title": "Introducing Command A: Max performance, minimal compute",
+      "url": "https://cohere.com/blog/command-a",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/command-a-100k-speed.webp",
+     "caption": "**10 만 토큰 문맥 요청** — 스트리밍 속도와 첫 토큰까지 시간을 GPT-4o · DeepSeek-V3 와 비교",
+     "source": {
+      "title": "Introducing Command A: Max performance, minimal compute",
+      "url": "https://cohere.com/blog/command-a",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/command-a-plus-speed.webp",
+     "caption": "**Command A+ 속도** — 같은 동시성에서 FP8 · W4A4 판이 Command A Reasoning 보다 출력은 빠르고 첫 토큰은 이르다",
+     "source": {
+      "title": "Command A+ (open-source release)",
+      "url": "https://cohere.com/blog/command-a-plus",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/command-a-plus-tokenizer.webp",
+     "caption": "**새 토크나이저** — 같은 내용을 쓸 때 이전 모델 · gpt-oss 가 Command A+ 보다 토큰을 몇 배 더 쓰는지(언어별)",
+     "source": {
+      "title": "Command A+ (open-source release)",
+      "url": "https://cohere.com/blog/command-a-plus",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "같은 기반 모델에서 분야 두세 개(예: SQL · 사내 문서 QA · 안전 거절)를 각각 LoRA 나 전체 미세조정으로 학습",
+     "가중치를 선형 평균하고 비율을 바꿔 가며 분야별 평가 점수를 표로 남김",
+     "합친 모델을 FP8 · 4 비트로 양자화해 GPU 한 장에서 품질 · 속도를 비교",
+     "가장 좋은 비율 하나를 vLLM 으로 사내 서버에 띄움"
+    ],
+    "needs": [
+     "오픈 가중치 모델(Command A+ · Qwen 등)",
+     "mergekit 같은 병합 도구",
+     "vLLM",
+     "분야별 평가 세트"
+    ],
+    "difficulty": "중",
+    "korea": {
+     "status": "partial",
+     "note": "LG AI연구원 EXAONE, 업스테이지 Solar, 네이버 HyperCLOVA X 가 기업 내부 배포용 모델을 낸다. 분야별 전문가를 따로 학습해 병합하는 후처리 파이프라인을 공개한 국내 사례는 찾지 못했다.",
+     "examples": [
+      "LG EXAONE",
+      "업스테이지 Solar",
+      "네이버 HyperCLOVA X"
+     ]
+    },
+    "decide": [
+     "분야를 몇 개로 나눌지",
+     "병합 비율을 무엇으로 정할지(평가 세트)",
+     "고객 하드웨어의 최소 사양"
+    ],
+    "confidence": "inferred"
+   }
+  },
+  {
+   "name": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트",
+   "why": "검색(Embed · Rerank)과 통제(North Code · Model Vault)는 기술은 다르지만 둘 다 '사내 데이터가 어디로 얼마나 흘러가는가'를 정한다. 검색은 LLM 이 읽을 토큰을, 거버넌스는 호출이 갈 곳을 고른다. 모델을 만드는 앞 경계와 나눠, 데이터 흐름을 다루는 쪽을 묶었다. 앞서 본 Intercom 이 상담 에이전트의 답 근거를 고르는 데 공을 들인 것처럼, 기업 에이전트의 품질은 모델 앞단에서 많이 정해진다.",
+   "tech": [
+    {
+     "tech": "공유 임베딩 공간 + Matryoshka · int8 · binary",
+     "solves": "Pro 로 색인 · Fast 로 질의, 벡터 저장 최대 256 분의 1",
+     "limits": "섞어 쓰면 1.6~2.7% 품질 손실, binary 는 정확도가 떨어진다 — 재순위로 메운다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing Embed 5",
+       "url": "https://cohere.com/blog/embed-5",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+      }
+     ]
+    },
+    {
+     "tech": "보정 점수 + Context Focus 재순위",
+     "solves": "기준 하나로 넘길 문서를 고르고 관련 구간만 전달",
+     "limits": "많이 잘라낼수록 답 품질이 떨어진다 — 임계값을 다이얼처럼 조절한다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing Rerank 5",
+       "url": "https://cohere.com/blog/rerank-5",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+      }
+     ]
+    },
+    {
+     "tech": "중앙 거버넌스 층 + 단일 테넌트 · 기밀 컴퓨팅 추론",
+     "solves": "코드 · 프롬프트가 승인된 곳으로만, 처리 중에도 암호화",
+     "limits": "기밀 컴퓨팅은 모든 위험을 없애지 않고 지원 모델이 적다 — 애플리케이션 보안 · 계약 통제가 함께 받친다.",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+       "url": "https://cohere.com/blog/introducing-north-code",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+      },
+      {
+       "title": "Introducing Confidential Computing on Cohere Model Vault",
+       "url": "https://cohere.com/blog/introducing-confidential-computing-on-cohere-model-vault",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Model Vault 기밀 컴퓨팅 공개 베타 — Azure 의 NVIDIA H100, 고객 쪽 검증과 종단 간 암호화. 모든 위험을 없애지는 않고 추론 중 하드웨어로 강제되는 보호 경계를 준다."
+      }
+     ]
+    }
+   ],
+   "features": [
+    "embed-rerank-5",
+    "north-code-vault"
+   ],
+   "shots": [
+    {
+     "src": "/reveng/img/cohere/embed-5-storage.webp",
+     "caption": "**벡터 크기와 검색 품질** — 차원 · 정밀도(FP32 · INT8 · binary)를 줄여 저장 비용을 1,000 분의 1 가까이까지 낮출 때 품질이 어떻게 떨어지는지",
+     "source": {
+      "title": "Introducing Embed 5",
+      "url": "https://cohere.com/blog/embed-5",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/rerank-5-context-focus-agent.webp",
+     "caption": "**검색 에이전트의 토큰과 정확도** — BM25 에 Rerank 5 Pro, Context Focus 를 차례로 더할수록 토큰은 줄고 정확도는 오른다",
+     "source": {
+      "title": "Introducing Rerank 5",
+      "url": "https://cohere.com/blog/rerank-5",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/rerank-5-calibration.webp",
+     "caption": "**보정된 점수** — 사람 판정 · NIST 판정 모두에서 Rerank 5 점수가 대각선(점수 = 확률)에 가깝다",
+     "source": {
+      "title": "Introducing Rerank 5",
+      "url": "https://cohere.com/blog/rerank-5",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+     }
+    },
+    {
+     "src": "/reveng/img/cohere/north-code-agent.webp",
+     "caption": "**North Code 작업 화면** — Jira 요구사항으로 파일 4 개를 고치고 테스트를 돌린 뒤 PR 을 연 에이전트 기록",
+     "source": {
+      "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+      "url": "https://cohere.com/blog/introducing-north-code",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+     }
+    }
+   ],
+   "rebuild": {
+    "mvp": [
+     "사내 문서를 임베딩해 int8 1,024 차원으로 벡터 DB(Qdrant 등)에 저장",
+     "질의마다 상위 100 개를 재순위하고 점수 임계값 하나로 LLM 에 넘길 문서를 거름",
+     "코딩 에이전트(OpenCode 등)의 모델 호출을 프록시 하나로 모아 허용 모델 · 명령 목록과 예산을 검사",
+     "모든 호출을 감사 로그로 남기고, 금지 명령은 사람 승인으로 돌림"
+    ],
+    "needs": [
+     "임베딩 · 재순위 모델(API 또는 자체 서빙)",
+     "벡터 DB",
+     "LLM 프록시(LiteLLM 등)",
+     "SSO"
+    ],
+    "difficulty": "중",
+    "korea": {
+     "status": "partial",
+     "note": "LG CNS 가 North 를 국내 고객에 공급하고, 삼성SDS 의 Brity Copilot 이나 네이버클라우드 같은 곳이 사내 데이터 검색과 사설 배포를 판다. 코딩 에이전트 전용 거버넌스 층을 공개한 국내 제품은 찾지 못했다.",
+     "examples": [
+      "LG CNS(North 공급)",
+      "삼성SDS Brity Copilot",
+      "네이버클라우드"
+     ]
+    },
+    "decide": [
+     "재순위 점수 임계값",
+     "어떤 명령을 사람 승인으로 돌릴지",
+     "프롬프트 · 출력 보존 기간"
+    ],
+    "confidence": "inferred"
+   }
+  }
+ ],
+ "features": [
+  {
+   "key": "command-a-merge",
+   "name": "Command A — 전문가를 따로 키워 가중치를 평균낸다",
+   "short": "Command A 병합",
+   "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "Cohere 의 고객은 은행 · 병원 · 정부처럼 데이터를 밖으로 못 내보내는 곳이라, 모델을 고객 서버에 올려야 한다. 그러려면 모델이 작아야 하는데 RAG · 도구 사용 · 다국어 · 코드 · 안전을 모두 잘해야 한다. Command A 는 이 둘을 'GPU 두 장에 올라가는 111B 모델'로 맞췄고, 사설 배포가 API 보다 최대 50% 싸다고 밝혔다.",
+    "metrics": [
+     {
+      "label": "서빙 규모",
+      "value": "A100 · H100 두 장(비슷한 모델은 최대 32 장)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Command A: Max performance, minimal compute",
+        "url": "https://cohere.com/blog/command-a",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+       }
+      ]
+     },
+     {
+      "label": "속도",
+      "value": "초당 최대 156 토큰(GPT-4o 1.75 배, DeepSeek-V3 2.4 배)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Command A: Max performance, minimal compute",
+        "url": "https://cohere.com/blog/command-a",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+       },
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "label": "언어",
+      "value": "23 개 업무 언어",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "후처리 학습을 설계할 때",
+     "thought": "한 모델을 데이터 섞는 비율만 바꿔 가며 차례로 학습하면, 한 팀의 실험이 다른 팀의 능력을 깎는다. 분야마다 따로 키우고 나중에 합치면 여러 팀이 동시에 일할 수 있다고 봤다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "병합 가중치를 찾을 때",
+     "thought": "어떤 전문가의 비중을 올리면 그 분야는 대개 좋아진다. 문제는 깎인 쪽이 얼마나 나빠질지가 예측이 안 된다는 것이었고, 그래서 결국 평가가 병목이 됐다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "전문가 모델",
+      "what": "코드 · 안전 · RAG/에이전트 · 수학 · 다국어 · 긴 문맥 · 지시 따르기 등 분야별로 따로 학습한 체크포인트."
+     },
+     {
+      "name": "Soup",
+      "what": "전문가들의 가중치를 선형으로 평균낸 모델. SFT soup 과 RL soup 두 번 만든다."
+     },
+     {
+      "name": "안전 모드",
+      "what": "맥락형(Contextual)과 엄격형(Strict). 기업이 거절 수준을 고른다."
+     }
+    ],
+    "invariants": [
+     "선형 병합의 가중치 합은 1 이다 — 한 전문가를 올리면 다른 전문가가 내려간다.",
+     "전문가끼리는 같은 공통 데이터의 형식을 공유해야 병합이 깨지지 않는다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "작은 모델 실험으로 데이터 비율을 정하고 H100 클러스터 · JAX 프레임워크로 사전학습",
+      "why": "큰 모델에서 비율을 찾으면 비싸다."
+     },
+     {
+      "step": "슬라이딩 윈도 3 층마다 풀 어텐션 1 층, GQA 로 서빙 처리량 확보",
+      "why": "긴 문맥을 두 장의 GPU 에서 돌린다."
+     },
+     {
+      "step": "공통 지시 학습 체크포인트에서 분야별 전문가를 따로 SFT, 시드 몇 개를 평균",
+      "why": "초기값 · 데이터 순서의 운을 줄인다."
+     },
+     {
+      "step": "전문가들을 선형 병합해 SFT soup, 그 위에서 분야별 RL 후 다시 병합해 RL soup",
+      "why": "수학 · 코드는 검증 보상, 안전 · 다국어는 선호 쌍처럼 분야마다 다른 RL 을 쓴다."
+     },
+     {
+      "step": "best-of-N 지도학습 뒤 오프라인 선호와 온라인 RL 을 번갈아 돌려 사람 선호가 더 안 오를 때까지 다듬기",
+      "why": "병합 모델의 문체를 사람 기준에 맞춘다."
+     },
+     {
+      "step": "블라인드 사람 평가와 안전 모드(과잉 거절 · 엄격 거절) 평가로 출시 판단",
+      "why": "기업 데이터와 업무에서의 품질을 본다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "후처리 학습을 한 줄로 할까, 여러 갈래로 할까?",
+      "chosen": "분야별 전문가를 병렬로 키워 병합(분산형)",
+      "alternatives": [
+       "한 모델을 데이터 비율만 바꿔 순차 학습"
+      ],
+      "tradeoff": "전문가끼리 형식이 조금만 달라도 병합에서 충돌한다. 절대 성능보다 서로의 호환성을 먼저 맞춰야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "question": "무엇으로 합칠까?",
+      "chosen": "선형 병합(가중치 평균), 가중치는 사람이 탐색",
+      "alternatives": [
+       "SLERP",
+       "task vector"
+      ],
+      "tradeoff": "복잡한 방법이 더 낫지 않았을 뿐, 선형 병합도 깎이는 분야를 예측하지 못한다 — 가중치를 휴리스틱과 무차별 탐색으로 찾는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "question": "병합을 언제 할까?",
+      "chosen": "SFT 뒤 한 번, RL 뒤 한 번 — 늦게 병합",
+      "alternatives": [
+       "마지막에 한 번만"
+      ],
+      "tradeoff": "병합할 때마다 평가를 다시 돌려야 한다. 병합은 싸고 평가는 비싸다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "question": "RL 은 어떻게?",
+      "chosen": "분야마다 다른 방법(검증 보상 · 선호 쌍), 알고리즘은 CoPG · SRPO",
+      "alternatives": [
+       "모든 분야에 같은 RL"
+      ],
+      "tradeoff": "분야마다 파이프라인을 따로 유지해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "question": "어텐션을 어떻게 짤까?",
+      "chosen": "슬라이딩 윈도 3 : 풀 어텐션 1, 풀 어텐션 층은 위치 임베딩 없음(NoPE)",
+      "alternatives": [
+       "전부 풀 어텐션"
+      ],
+      "tradeoff": "윈도 층은 멀리 있는 토큰을 직접 못 본다 — 4 층에 한 번 풀 어텐션이 이것을 메운다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "question": "모델 크기를 무엇으로 정할까?",
+      "chosen": "GPU 두 장에 올라가는 111B",
+      "alternatives": [
+       "벤치 점수를 위해 더 크게"
+      ],
+      "tradeoff": "더 큰 모델이 낼 상한을 포기한다. 대신 고객 서버에 올라간다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Command A: Max performance, minimal compute",
+        "url": "https://cohere.com/blog/command-a",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+       }
+      ]
+     },
+     {
+      "question": "가중치를 어떻게 열까?",
+      "chosen": "연구용 비상업 라이선스(CC-BY-NC)로 공개",
+      "alternatives": [
+       "완전 비공개",
+       "Apache 2.0"
+      ],
+      "tradeoff": "개발자가 상업적으로 못 써 생태계가 좁다. 이 선택은 Command A+ 에서 Apache 2.0 으로 바뀐다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       },
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "JAX(GSPMD) 분산 학습 · H100 클러스터",
+      "role": "사전 · 후처리 학습",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "tech": "선형 모델 병합",
+      "role": "전문가 합치기",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "tech": "CoPG · SRPO",
+      "role": "RL · 선호 학습 알고리즘",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     },
+     {
+      "tech": "SWA + 풀 어텐션 3:1, GQA",
+      "role": "긴 문맥 서빙 효율",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "command-a-plus",
+     "via": "다음 세대",
+     "contract": "Command A 계열(Reasoning · Vision · Translate)을 하나로 합친 것이 Command A+ 다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "north-code-vault",
+     "via": "배포처",
+     "contract": "작은 서빙 규모가 North · Model Vault 의 전용 배포를 가능하게 한다.",
+     "confidence": "inferred"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "전문가를 키워 합치는 길",
+     "question": "Command A 의 후처리 학습은 어떤 순서로 도나?",
+     "kind": "flow",
+     "code": "flowchart TD\n  B[\"<b>지시 학습 체크포인트</b>\"] --> E1[\"<b>분야별 SFT 전문가</b><br/>• 코드 · 안전 · RAG<br/>• 수학 · 다국어 · 긴 문맥\"]:::list\n  E1 --> M1[\"<b>SFT soup</b><br/>• 선형 병합\"]:::list\n  M1 --> E2[\"<b>분야별 RL 전문가</b>\"]\n  E2 --> M2[\"<b>RL soup</b>\"]:::accent\n  M2 --> P[\"<b>다듬기</b><br/>• best-of-N<br/>• 오프라인 ↔ 온라인 RL\"]:::list\n  P -->|\"사람 선호가 오르는 동안 반복\"| P\n  P --> F[\"<b>Command A</b>\"]"
+    },
+    {
+     "title": "병합이 깨질 때",
+     "question": "합친 모델이 한 분야에서 무너지면 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>병합 후보</b>\"] --> B{\"모든 분야 평가 통과?\"}\n  B -->|\"예\"| OK[\"<b>다음 단계</b>\"]\n  B -->|\"한 분야 하락\"| C[\"<b>그 전문가 비중 올리기</b>\"]\n  C -->|\"다시 평가\"| B\n  B -->|\"형식 충돌\"| D[\"<b>공통 데이터 형식 맞추기</b>\"]:::accent\n  D --> E[\"<b>전문가 재학습</b>\"]\n  E --> A"
+    }
+   ],
+   "research": {
+    "papers": [
+     {
+      "title": "Averaging Weights Leads to Wider Optima and Better Generalization",
+      "authors": "Pavel Izmailov 외",
+      "year": "2018",
+      "venue": "UAI 2018",
+      "url": "https://arxiv.org/abs/1803.05407",
+      "takeaway": "Cohere 가 전문가마다 상위 2~3 개 시드를 선형으로 평균낼 때 근거로 인용했다. 평균낸 모델이 이어지는 학습의 더 나은 출발점이 됐다고 밝혔다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     }
+    ],
+    "hard_problems": [
+     {
+      "problem": "여러 능력을 한 모델에 합칠 때 어느 능력이 얼마나 깎일지 미리 아는 법",
+      "why_hard": "비용 구조의 문제다. 병합 자체는 몇 분이면 끝나지만 후보마다 모든 분야를 다시 평가해야 하고, 깎이는 분야가 어디일지는 가중치만 보고는 알 수 없다.",
+      "current_best": "휴리스틱과 주변 탐색으로 가중치를 찾는다. 그 대가로 평가 연산이 병합 연산보다 훨씬 커진다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A: An Enterprise-Ready Large Language Model",
+        "url": "https://arxiv.org/abs/2504.00698",
+        "publisher": "Cohere (arXiv)",
+        "date": "2025-04-01",
+        "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+       }
+      ]
+     }
+    ]
+   },
+   "sources": [
+    {
+     "title": "Introducing Command A: Max performance, minimal compute",
+     "url": "https://cohere.com/blog/command-a",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+    },
+    {
+     "title": "Command A: An Enterprise-Ready Large Language Model",
+     "url": "https://arxiv.org/abs/2504.00698",
+     "publisher": "Cohere (arXiv)",
+     "date": "2025-04-01",
+     "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+    }
+   ]
+  },
+  {
+   "key": "command-a-plus",
+   "name": "Command A+ — 218B MoE 를 4 비트로 GPU 한 장에",
+   "short": "Command A+",
+   "domain": "기업 안에서 돌아가는 모델 — 따로 키워 합치고, 작게 돌린다",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "North 를 고객사에 1 년 깔아 보니, 추론 · 비전 · 번역 모델을 따로 두면 배포와 운영이 복잡했다. 고객 서버에서 하나의 모델로 모든 일을 하려면 더 똑똑하면서도 더 가벼워야 했고, Command A+ 가 그 답이다. 같은 이유로 가중치도 Apache 2.0 으로 열었다.",
+    "metrics": [
+     {
+      "label": "크기",
+      "value": "전체 218B · 활성 25B",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "label": "최소 하드웨어",
+      "value": "W4A4 로 B200 1 장 또는 H100 2 장",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "label": "속도",
+      "value": "Command A Reasoning 대비 출력 최대 63% 빠름, W4A4 로 47% 추가",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "label": "North 내부 평가",
+      "value": "에이전트 QA 45→65%, 데이터 분석 13→45%, 메모리 39→54%",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "North 배포 1 년 뒤",
+     "thought": "추론 · 비전 · 번역 · 일반 모델을 따로 고르게 하는 것이 고객에게는 짐이었다. 하나로 합친 모델이 로컬에서 돌아야 한다고 정리했다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "밀집 111B 에서 MoE 로 갈 때",
+     "thought": "MoE 는 전체 파라미터가 늘어 메모리가 더 든다. 그 메모리를 4 비트 양자화로 되돌려야 '두 장의 H100' 약속을 지킬 수 있었던 것으로 보인다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "양자화 판",
+      "what": "BF16 · FP8 · W4A4 세 가지 가중치. 품질 차이가 거의 없다고 밝혔다."
+     },
+     {
+      "name": "토크나이저",
+      "what": "새로 만든 것. 같은 응답을 더 적은 토큰으로."
+     }
+    ],
+    "invariants": [
+     "하나의 모델이 추론 · 멀티모달 · 도구 사용 · 48 개 언어를 모두 맡는다.",
+     "가장 작은 판(W4A4)이 고객 서버 한 대에 올라가야 한다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "밀집 111B 대신 218B · 활성 25B MoE 로 바꾼다",
+      "why": "켜는 파라미터를 줄여 토큰당 연산을 낮춘다."
+     },
+     {
+      "step": "BF16 · FP8 · W4A4 세 판으로 가중치를 낸다",
+      "why": "고객 하드웨어에 맞춰 고른다."
+     },
+     {
+      "step": "MoE 에 맞춘 추측 디코딩으로 1.5~1.6 배 더 빠르게",
+      "why": "MoE 는 일반 추측 디코딩 이득이 적다."
+     },
+     {
+      "step": "새 토크나이저로 아랍어 20% · 한국어 16% · 일본어 18% 토큰 절약",
+      "why": "토큰 수가 곧 추론 원가다."
+     },
+     {
+      "step": "North 내부 평가(에이전트 QA · 데이터 분석 · 메모리)로 품질 확인",
+      "why": "원래 설계 목표가 North 안의 일이다."
+     },
+     {
+      "step": "Apache 2.0 으로 Hugging Face 와 Model Vault 에 동시 공개",
+      "why": "고객이 직접 돌리거나 Cohere 가 대신 돌린다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "모델을 여럿 둘까, 하나로 합칠까?",
+      "chosen": "Reasoning · Vision · Translate 를 하나로 합친 Command A+",
+      "alternatives": [
+       "용도별 Command A 계열 유지"
+      ],
+      "tradeoff": "한 모델이 모든 일을 잘해야 해 학습이 어렵다. 한 능력만 원하는 고객도 큰 모델 하나를 돌린다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "question": "밀집형을 유지할까?",
+      "chosen": "MoE(218B · 활성 25B)",
+      "alternatives": [
+       "111B 밀집형 유지"
+      ],
+      "tradeoff": "전체 파라미터가 두 배 가까이 늘어 메모리가 더 든다 — 4 비트 양자화로 메운다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "question": "얼마나 낮은 정밀도까지 낼까?",
+      "chosen": "W4A4(가중치 · 활성 4 비트)까지",
+      "alternatives": [
+       "FP8 까지만"
+      ],
+      "tradeoff": "4 비트에서 품질이 거의 같다는 것은 회사 측정이다. 고객 작업에서 작은 손실이 날 수 있다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "question": "속도를 어디서 더 얻을까?",
+      "chosen": "MoE 전용으로 맞춘 추측 디코딩",
+      "alternatives": [
+       "일반 추측 디코딩",
+       "추측 디코딩 없음"
+      ],
+      "tradeoff": "초안 모델과 검증 경로를 따로 유지해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "question": "토크나이저를 바꿀까?",
+      "chosen": "새 토크나이저(비유럽어 압축 개선)",
+      "alternatives": [
+       "기존 토크나이저 유지"
+      ],
+      "tradeoff": "이전 모델과 토큰 수가 달라져 과금 · 비교 기준이 바뀐다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "question": "라이선스는?",
+      "chosen": "Apache 2.0",
+      "alternatives": [
+       "Command A 처럼 비상업 CC-BY-NC"
+      ],
+      "tradeoff": "누구나 상업적으로 쓸 수 있어 모델 자체로는 돈을 못 받는다. 돈은 North · Model Vault 에서 받는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "MoE 218B / A25B",
+      "role": "통합 생성 모델",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "tech": "W4A4 · FP8 양자화",
+      "role": "작은 하드웨어 배포",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "tech": "vLLM · Transformers",
+      "role": "공개 추론 프레임워크",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     },
+     {
+      "tech": "NVIDIA CUDA-X(CUTLASS · cuBLAS · TE · NCCL)",
+      "role": "학습 커널 · 통신",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Command A+ (open-source release)",
+        "url": "https://cohere.com/blog/command-a-plus",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "command-a-merge",
+     "via": "앞 세대",
+     "contract": "Command A 계열의 능력을 한 모델로 모은다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "north-code-vault",
+     "via": "배포처",
+     "contract": "Model Vault 에서 바로 전용 추론으로 쓸 수 있다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "한 모델이 고객 서버까지",
+     "question": "Command A+ 는 어떤 판으로 어디에 올라가나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  T[\"<b>MoE 학습</b><br/>• 218B · 활성 25B\"]:::list --> Q[\"<b>양자화</b><br/>• BF16 · FP8 · W4A4\"]:::list\n  Q --> HF[\"<b>Hugging Face</b><br/>• Apache 2.0\"]:::list\n  Q --> MV[\"<b>Model Vault</b>\"]\n  HF --> OP[\"<b>고객 서버</b><br/>• B200 1 장 · H100 2 장\"]:::list\n  MV --> N[\"<b>North</b>\"]\n  class Q accent"
+    },
+    {
+     "title": "하드웨어가 모자라면",
+     "question": "고객 서버가 작을 때 무엇을 포기하나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>고객 GPU</b>\"] --> B{\"FP8 판이 올라가나?\"}\n  B -->|\"예\"| C[\"<b>FP8 로 서빙</b>\"]\n  B -->|\"아니오\"| D{\"W4A4 가 올라가나?\"}\n  D -->|\"예\"| E[\"<b>W4A4 로 서빙</b><br/>• 작은 품질 손실 가능\"]:::list\n  D -->|\"아니오\"| F[\"<b>Model Vault 전용 추론으로</b>\"]:::accent"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Command A+ (open-source release)",
+     "url": "https://cohere.com/blog/command-a-plus",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+    }
+   ]
+  },
+  {
+   "key": "embed-rerank-5",
+   "name": "Embed 5 · Rerank 5 — LLM 이 읽을 토큰을 검색이 고른다",
+   "short": "Embed · Rerank 5",
+   "domain": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "에이전트가 긴 문서를 여러 번 검색할수록 LLM 에 넣는 토큰이 늘고, 그 토큰이 곧 비용이다. Cohere 는 검색이 어떤 토큰을 LLM 이 읽을지 정하므로 기업의 AI 비용 · 지연 · 답 품질을 좌우하는 손잡이라고 본다. 생성 모델이 아니라 검색 모델을 따로 팔 수 있는 이유가 이것이다.",
+    "metrics": [
+     {
+      "label": "가격",
+      "value": "백만 토큰당 Embed 5 Pro $0.12 · Fast $0.08, Rerank 5 Pro $0.05 · Fast $0.02",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       },
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "label": "에이전트 효과",
+      "value": "BM25 대비 토큰 35% 감소, 정확도 46→58%",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "label": "보정 오차",
+      "value": "ECE 약 0.06(경쟁 재순위기는 약 4 배 이상)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "label": "벡터 저장",
+      "value": "1 억 청크 기준 약 819GB → 3.2GB(256 차원 binary)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "재순위 점수를 설계할 때",
+     "thought": "점수가 정렬에만 쓰여서 고객이 모델마다, 업그레이드마다 컷오프를 다시 맞춰야 했다. 점수가 확률처럼 읽히면 기준 하나로 무엇을 LLM 에 넘길지 정할 수 있다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "벡터 색인 비용을 볼 때",
+     "thought": "기업 규모에서는 벡터 색인을 운영하는 돈이 임베딩 모델 값보다 클 수 있다. 그래서 품질만큼 벡터 크기를 줄이는 손잡이를 줘야 했다.",
+     "confidence": "confirmed"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "임베딩 공간",
+      "what": "Pro 와 Fast 가 공유하는 하나의 벡터 공간."
+     },
+     {
+      "name": "관련 구간(span)",
+      "what": "Context Focus 가 문서 안에서 골라 점수를 붙인 텍스트 조각."
+     },
+     {
+      "name": "관련도 점수",
+      "what": "보정된 확률. Pro 0.50 · Fast 0.45 가 '쓸모 있을 가능성이 더 높다'의 경계."
+     }
+    ],
+    "invariants": [
+     "Pro 로 만든 색인을 Fast 질의로 검색할 수 있어야 한다(색인 재구축 없음).",
+     "한 번의 Rerank 호출이 문서 점수와 구간 점수를 함께 돌려준다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "문서를 Embed 5 Pro 로 색인한다(필요하면 1,024 차원 int8 · binary 로 줄여 저장)",
+      "why": "색인은 한 번, 품질을 우선한다."
+     },
+     {
+      "step": "질의는 Embed 5 Fast 로 임베딩해 같은 공간에서 1 차 검색",
+      "why": "요청 경로는 싸고 빨라야 한다."
+     },
+     {
+      "step": "상위 후보(예: 100 개)를 Rerank 5 로 다시 줄 세운다",
+      "why": "임베딩만으로는 추론이 필요한 관련성을 못 잡는다."
+     },
+     {
+      "step": "Context Focus 로 문서마다 관련 구간만 골라 점수를 붙인다",
+      "why": "문서 전체를 넘기면 토큰이 낭비된다."
+     },
+     {
+      "step": "보정 점수의 임계값 하나로 무엇을 LLM 에 넘길지 정한다",
+      "why": "모델 · 도메인이 바뀌어도 같은 기준."
+     },
+     {
+      "step": "자체 평가 방식 RCP-nDCG@10 으로 품질을 잰다",
+      "why": "고정된 정답 목록이 빠뜨린 관련 문서를 놓치지 않으려고."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "품질과 속도를 한 모델로 맞출까?",
+      "chosen": "Pro · Fast 두 등급이 한 임베딩 공간을 공유",
+      "alternatives": [
+       "등급마다 따로 색인"
+      ],
+      "tradeoff": "섞어 쓰면 Pro 만 쓸 때보다 1.6~2.7% 품질이 빠진다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     },
+     {
+      "question": "벡터를 얼마나 줄이게 할까?",
+      "chosen": "Matryoshka 차원(2,048~256)과 float · int8 · binary",
+      "alternatives": [
+       "2,048 차원 float 하나만"
+      ],
+      "tradeoff": "binary 는 정확도가 떨어져 1 차 검색용으로만 권한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     },
+     {
+      "question": "재순위기가 무엇을 돌려줄까?",
+      "chosen": "문서 점수 + 문서 안의 관련 구간(Context Focus)",
+      "alternatives": [
+       "문서 점수만, 압축은 별도 모델"
+      ],
+      "tradeoff": "많이 잘라낼수록 답 품질이 떨어진다 — 절반을 잘라 96%, 4 분의 3 을 잘라 87% 유지.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "question": "점수를 어떻게 해석하게 할까?",
+      "chosen": "확률로 보정(0.7 = 70%)",
+      "alternatives": [
+       "정렬용 원점수"
+      ],
+      "tradeoff": "보정을 사람 판정 두 묶음으로 검증해야 하고, 다른 분포의 데이터에서는 다시 확인해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "question": "과금 단위는?",
+      "chosen": "Rerank 도 토큰당(Pro $0.05 · Fast $0.02)",
+      "alternatives": [
+       "검색 1 회(문서 100 개까지) 단위"
+      ],
+      "tradeoff": "긴 문서를 많이 넘기면 값이 커진다. 대신 Context Focus 로 줄인 만큼 LLM 쪽 값이 준다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       },
+       {
+        "title": "Cohere Pricing",
+        "url": "https://cohere.com/pricing",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+       }
+      ]
+     },
+     {
+      "question": "품질을 무엇으로 잴까?",
+      "chosen": "자체 개발 RCP-nDCG@10",
+      "alternatives": [
+       "표준 nDCG@10"
+      ],
+      "tradeoff": "자기가 만든 지표라 다른 회사 수치와 바로 비교하기 어렵다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       },
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "Embed 5 Pro · Fast",
+      "role": "멀티모달 · 다국어 임베딩",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     },
+     {
+      "tech": "Rerank 5 Pro · Fast",
+      "role": "재순위 · 구간 선택 · 보정 점수",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Rerank 5",
+        "url": "https://cohere.com/blog/rerank-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+       }
+      ]
+     },
+     {
+      "tech": "vLLM",
+      "role": "VPC · 온프레미스 자체 서빙",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     },
+     {
+      "tech": "Weaviate · Qdrant · Pinecone · Elasticsearch 등",
+      "role": "벡터 DB 연동",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Embed 5",
+        "url": "https://cohere.com/blog/embed-5",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "north-code-vault",
+     "via": "North 의 검색 층",
+     "contract": "North 사용자는 Embed · Rerank 를 바로 쓰고, Model Vault Encrypted 에서도 돌린다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "command-a-plus",
+     "via": "RAG 의 앞단",
+     "contract": "검색이 고른 구간이 Command A+ 의 입력이 된다.",
+     "confidence": "inferred"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "검색 한 번",
+     "question": "질문 하나가 LLM 입력이 되기까지 무엇을 지나나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  Q[\"<b>질문</b>\"] --> EF[\"<b>Embed 5 Fast</b>\"]\n  IDX[\"<b>색인</b><br/>• Embed 5 Pro<br/>• int8 1,024 차원\"]:::list --> S[\"<b>1 차 검색</b>\"]\n  EF --> S\n  S --> RR[\"<b>Rerank 5</b><br/>• 보정 점수<br/>• 관련 구간\"]:::list\n  RR --> LLM[\"<b>LLM 입력</b>\"]\n  class RR accent"
+    },
+    {
+     "title": "관련 구간이 모자라면",
+     "question": "많이 잘라내 답이 틀릴 때 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>Context Focus 임계값 0.4</b>\"] --> B{\"답 품질 충분?\"}\n  B -->|\"예\"| C[\"<b>토큰 절약 유지</b>\"]\n  B -->|\"아니오\"| D[\"<b>임계값 낮추기</b>\"]:::accent\n  D -->|\"다시 측정\"| B\n  A --> E{\"점수가 경계 아래?\"}\n  E -->|\"예\"| F[\"<b>LLM 에 안 넘김</b>\"]:::quiet"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Introducing Embed 5",
+     "url": "https://cohere.com/blog/embed-5",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+    },
+    {
+     "title": "Introducing Rerank 5",
+     "url": "https://cohere.com/blog/rerank-5",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+    }
+   ]
+  },
+  {
+   "key": "north-code-vault",
+   "name": "North Code · Model Vault — 코드와 프롬프트를 회사 경계 안에 둔다",
+   "short": "North Code · Model Vault",
+   "domain": "사내 데이터를 찾고 지킨다 — 검색과 격리된 에이전트",
+   "updated_at": "2026-12-23",
+   "business": {
+    "why": "보안 규정이 엄한 기업은 사내 코드를 모델 회사 클라우드로 보낼 수 없고, 수천 대 노트북에서 에이전트를 돌리려면 정책 · 가시성 · 비용 통제가 먼저 있어야 한다. 그래서 이 기업들은 코딩 에이전트를 못 쓰고 있었다. Cohere 는 이 빈자리를 North Code(에이전트 · 거버넌스)와 Model Vault(격리 추론)로 채워 기업 계약과 GPU 시간값으로 받는다.",
+    "metrics": [
+     {
+      "label": "사내 채택",
+      "value": "몇 주 만에 기존 최다 사용 코딩 도구의 3 배 넘게 사용, 4 주 뒤에도 10 명 중 9 명이 계속 사용",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "label": "Model Vault 값",
+      "value": "GPU 시간당 L4 $3.00 ~ GB200 $12.50(H100 $6.25, 기밀 H100 $9.00)",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Cohere Pricing",
+        "url": "https://cohere.com/pricing",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+       }
+      ]
+     }
+    ]
+   },
+   "thinking": [
+    {
+     "at": "North Code 를 만들기 전",
+     "thought": "모든 대기업이 개발 전 과정에 에이전트를 원하지만, 코드가 밖으로 나가거나 통제 없이 노트북마다 에이전트가 도는 것은 받아들일 수 없다. 기능보다 통제가 먼저 팔린다고 봤다.",
+     "confidence": "confirmed"
+    },
+    {
+     "at": "모델을 고를 때",
+     "thought": "자기 모델만 쓰게 하면 고객이 떠난다. 어느 회사 모델이든 승인만 하면 쓰게 하고, 돈은 통제 층과 추론 인프라에서 받는 쪽이 낫다고 본 것으로 보인다.",
+     "confidence": "inferred"
+    }
+   ],
+   "domain_model": {
+    "entities": [
+     {
+      "name": "정책",
+      "what": "팀 · 저장소별로 쓸 수 있는 모델 · 도구 · 셸 명령 · MCP 서버와 사람 승인이 필요한 행동."
+     },
+     {
+      "name": "Vault",
+      "what": "한 고객만 쓰는 추론 인스턴스. Encrypted 는 처리 중에도 암호화."
+     },
+     {
+      "name": "감사 로그",
+      "what": "모든 모델 호출 기록. 내보낼 수 있다."
+     }
+    ],
+    "invariants": [
+     "모든 모델 호출은 중앙 거버넌스 층을 지난다(노트북 · 클라우드 샌드박스 모두).",
+     "하위 팀 · 저장소의 규칙은 상위보다 엄격해질 수만 있고 느슨해질 수 없다.",
+     "Model Vault 는 기본으로 프롬프트 · 출력을 보존하지 않는다."
+    ]
+   },
+   "implementation": {
+    "flow": [
+     {
+      "step": "IT 가 서명된 설치본 · 버전 고정으로 North Code 를 배포하고 SSO 로 권한을 묶는다",
+      "why": "노트북 수천 대를 같은 정책 아래 둔다."
+     },
+     {
+      "step": "관리자가 모델 · 도구 · 명령 · MCP 서버 정책과 사람 승인 대상을 정한다",
+      "why": "에이전트가 할 수 있는 일을 미리 좁힌다."
+     },
+     {
+      "step": "에이전트가 구현 · 리뷰 · 유지보수를 하고, 모든 모델 호출은 거버넌스 층을 지나 감사 로그에 남는다",
+      "why": "보안팀이 검증할 수 있어야 한다."
+     },
+     {
+      "step": "PR 이 열리면 Cohere 가 학습한 사이버 모델이 보안 리뷰를 먼저 돈다(cubic 기반)",
+      "why": "취약점을 운영 전에 잡는다."
+     },
+     {
+      "step": "모델은 Model Vault 전용 추론, 고객 클라우드(Bedrock · Azure · Vertex), 자체 엔드포인트 중에서 고른다",
+      "why": "데이터가 승인된 곳으로만 간다."
+     },
+     {
+      "step": "더 민감한 일은 Model Vault Encrypted(기밀 컴퓨팅, H100)로 보낸다",
+      "why": "Cohere 도 클라우드 회사도 내용을 못 본다."
+     }
+    ],
+    "decisions": [
+     {
+      "question": "에이전트를 처음부터 짤까?",
+      "chosen": "OpenCode · T3 Code 같은 오픈소스 위에 짓고 기업용으로 단단하게",
+      "alternatives": [
+       "자체 하네스를 처음부터"
+      ],
+      "tradeoff": "오픈소스의 변화를 따라가야 한다. 대신 여러 모델에서 바로 잘 돈다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "question": "어떤 모델을 쓰게 할까?",
+      "chosen": "어느 회사 모델이든 승인해 쓰게(모델 무관)",
+      "alternatives": [
+       "Cohere 모델만"
+      ],
+      "tradeoff": "자기 모델 사용량이 보장되지 않는다. 돈은 통제 층 · 추론 인프라에서 받는다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "question": "통제를 어디에 둘까?",
+      "chosen": "모든 호출이 지나는 중앙 거버넌스 층 + 계층형 정책",
+      "alternatives": [
+       "노트북마다 개별 설정"
+      ],
+      "tradeoff": "중앙 층이 멈추면 에이전트도 멈춘다. 정책을 설계 · 유지하는 관리 부담이 생긴다.",
+      "confidence": "inferred",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "question": "어디에 배포할까?",
+      "chosen": "지금은 Cohere 전용 인프라, 온프레미스는 2027 년",
+      "alternatives": [
+       "처음부터 온프레미스"
+      ],
+      "tradeoff": "가장 엄격한 고객은 2027 년까지 기다려야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "question": "격리 수준을 몇 단계로 둘까?",
+      "chosen": "단일 테넌트 Model Vault 와 기밀 컴퓨팅 Encrypted 두 단계",
+      "alternatives": [
+       "공유 API 하나"
+      ],
+      "tradeoff": "Encrypted 는 지원 모델이 적고(Command 는 아직 없음) GPU 값이 비싸다(H100 $9.00 대 $6.25).",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Leading open models, under your control, in Model Vault",
+        "url": "https://cohere.com/blog/open-source-model-vault",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+       },
+       {
+        "title": "Cohere Pricing",
+        "url": "https://cohere.com/pricing",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+       }
+      ]
+     },
+     {
+      "question": "남의 오픈 모델도 돌려 줄까?",
+      "chosen": "DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등을 Model Vault 에",
+      "alternatives": [
+       "Cohere 모델만"
+      ],
+      "tradeoff": "자기 모델과 남의 모델이 같은 매대에 놓인다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Leading open models, under your control, in Model Vault",
+        "url": "https://cohere.com/blog/open-source-model-vault",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+       }
+      ]
+     },
+     {
+      "question": "코드 리뷰를 어떻게 얻을까?",
+      "chosen": "AI 코드 리뷰 회사 cubic 인수(2026 년 11 월)",
+      "alternatives": [
+       "자체 개발"
+      ],
+      "tradeoff": "인수한 제품을 North Code 정책 · 배포 체계에 맞춰 통합해야 한다.",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     }
+    ],
+    "stack": [
+     {
+      "tech": "OpenCode · T3 Code",
+      "role": "코딩 에이전트 바탕",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "tech": "MCP",
+      "role": "관리자가 승인한 도구 연결",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+        "url": "https://cohere.com/blog/introducing-north-code",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+       }
+      ]
+     },
+     {
+      "tech": "기밀 컴퓨팅(Azure H100)",
+      "role": "처리 중 암호화 추론",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Introducing Confidential Computing on Cohere Model Vault",
+        "url": "https://cohere.com/blog/introducing-confidential-computing-on-cohere-model-vault",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Model Vault 기밀 컴퓨팅 공개 베타 — Azure 의 NVIDIA H100, 고객 쪽 검증과 종단 간 암호화. 모든 위험을 없애지는 않고 추론 중 하드웨어로 강제되는 보호 경계를 준다."
+       }
+      ]
+     },
+     {
+      "tech": "단일 테넌트 추론",
+      "role": "고객 전용 Model Vault",
+      "confidence": "confirmed",
+      "sources": [
+       {
+        "title": "Leading open models, under your control, in Model Vault",
+        "url": "https://cohere.com/blog/open-source-model-vault",
+        "publisher": "Cohere",
+        "date": "",
+        "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+       }
+      ]
+     }
+    ]
+   },
+   "connections": [
+    {
+     "to": "command-a-plus",
+     "via": "기본 모델 중 하나",
+     "contract": "Model Vault 에서 Command A+ 를 전용으로 돌린다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "embed-rerank-5",
+     "via": "검색",
+     "contract": "North 의 사내 검색에 Embed · Rerank 를 쓴다.",
+     "confidence": "confirmed"
+    },
+    {
+     "to": "command-a-merge",
+     "via": "작은 서빙 규모",
+     "contract": "GPU 두 장 규모 모델이 전용 배포의 원가를 정한다.",
+     "confidence": "inferred"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "모델 호출 한 번의 길",
+     "question": "개발자 노트북의 에이전트 요청은 어디를 지나나?",
+     "kind": "flow",
+     "code": "flowchart LR\n  DEV[\"<b>노트북 · 샌드박스 에이전트</b>\"] --> GOV[\"<b>거버넌스 층</b><br/>• 정책 검사<br/>• 예산 · 감사 로그\"]:::list\n  GOV --> MV[\"<b>Model Vault</b><br/>• 단일 테넌트\"]:::list\n  GOV --> CL[\"<b>고객 클라우드</b><br/>• Bedrock · Azure · Vertex\"]:::list\n  GOV --> ENC[\"<b>Vault Encrypted</b>\"]:::quiet\n  MV --> GOV\n  class GOV accent"
+    },
+    {
+     "title": "정책에 걸리면",
+     "question": "에이전트가 허용되지 않은 일을 하려 하면 어디로 가나?",
+     "kind": "failure",
+     "code": "flowchart TD\n  A[\"<b>에이전트 행동</b>\"] --> B{\"정책 허용?\"}\n  B -->|\"허용\"| C[\"<b>실행 · 로그</b>\"]\n  B -->|\"승인 필요\"| D[\"<b>사람 승인 대기</b>\"]:::accent\n  D -->|\"승인\"| C\n  D -->|\"거절\"| E[\"<b>차단 · 로그</b>\"]\n  B -->|\"금지\"| E\n  C --> F{\"예산 한도?\"}\n  F -->|\"초과\"| E"
+    },
+    {
+     "title": "PR 의 상태",
+     "question": "에이전트가 만든 변경은 어떤 상태를 지나 합쳐지나?",
+     "kind": "state",
+     "code": "stateDiagram-v2\n  [*] --> 작성: 에이전트 구현 · 테스트\n  작성 --> 보안리뷰: PR 열림\n  보안리뷰 --> 수정: 취약점 지적 · 수정안\n  수정 --> 보안리뷰\n  보안리뷰 --> 사람검토: 통과\n  사람검토 --> 병합: 승인\n  병합 --> [*]"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+     "url": "https://cohere.com/blog/introducing-north-code",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+    },
+    {
+     "title": "Leading open models, under your control, in Model Vault",
+     "url": "https://cohere.com/blog/open-source-model-vault",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+    },
+    {
+     "title": "Introducing Confidential Computing on Cohere Model Vault",
+     "url": "https://cohere.com/blog/introducing-confidential-computing-on-cohere-model-vault",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "Model Vault 기밀 컴퓨팅 공개 베타 — Azure 의 NVIDIA H100, 고객 쪽 검증과 종단 간 암호화. 모든 위험을 없애지는 않고 추론 중 하드웨어로 강제되는 보호 경계를 준다."
+    },
+    {
+     "title": "Cohere Pricing",
+     "url": "https://cohere.com/pricing",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+    }
+   ]
+  }
+ ],
+ "open_questions": [
+  "Cohere 의 매출 · ARR 은 이번에 연 공식 자료에서 찾지 못했다.",
+  "Command A+ 의 API 토큰 가격은 가격 페이지가 탭을 스크립트로 그려 확인하지 못했다.",
+  "North Code 의 PR 보안 리뷰를 맡는 '사이버 모델'의 이름 · 구조는 공개되지 않았다.",
+  "Command A+ 의 후처리 학습이 Command A 처럼 전문가 병합을 썼는지는 출시 글에 없다.",
+  "블로그 글 다수의 정확한 게시일을 페이지에서 읽지 못해 date 를 비워 두었다."
+ ],
+ "sources": [
+  {
+   "title": "Introducing Command A: Max performance, minimal compute",
+   "url": "https://cohere.com/blog/command-a",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+  },
+  {
+   "title": "Command A: An Enterprise-Ready Large Language Model",
+   "url": "https://arxiv.org/abs/2504.00698",
+   "publisher": "Cohere (arXiv)",
+   "date": "2025-04-01",
+   "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+  },
+  {
+   "title": "Command A+ (open-source release)",
+   "url": "https://cohere.com/blog/command-a-plus",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+  },
+  {
+   "title": "Introducing North 2",
+   "url": "https://cohere.com/blog/introducing-north-2",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "기업 에이전트 플랫폼 North 2 — 스킬 · 라이브러리 · 메모리 · 앱 · 자동화 · 커넥터. 온프레미스 · 클라우드 · 에어갭 배포, 에이전트 단위 가드레일(North Admin). LG CNS 가 한국 고객에 공급."
+  },
+  {
+   "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+   "url": "https://cohere.com/blog/introducing-north-code",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+  },
+  {
+   "title": "Leading open models, under your control, in Model Vault",
+   "url": "https://cohere.com/blog/open-source-model-vault",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+  },
+  {
+   "title": "Introducing Confidential Computing on Cohere Model Vault",
+   "url": "https://cohere.com/blog/introducing-confidential-computing-on-cohere-model-vault",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "Model Vault 기밀 컴퓨팅 공개 베타 — Azure 의 NVIDIA H100, 고객 쪽 검증과 종단 간 암호화. 모든 위험을 없애지는 않고 추론 중 하드웨어로 강제되는 보호 경계를 준다."
+  },
+  {
+   "title": "Introducing Embed 5",
+   "url": "https://cohere.com/blog/embed-5",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+  },
+  {
+   "title": "Introducing Rerank 5",
+   "url": "https://cohere.com/blog/rerank-5",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+  },
+  {
+   "title": "Cohere Pricing",
+   "url": "https://cohere.com/pricing",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+  },
+  {
+   "title": "How Does Cohere's Pricing Work?",
+   "url": "https://docs.cohere.com/docs/how-does-cohere-pricing-work",
+   "publisher": "Cohere",
+   "date": "",
+   "summary": "생성 모델은 입력 · 출력 토큰 따로, Rerank 는 검색 수, Embed 는 토큰 수로 과금. Trial 키는 무료지만 제한, Production 키는 종량제."
+  }
+ ],
+ "ai_build": {
+  "summary": "생성 · 임베딩 · 재순위 · 음성 모델은 자체 학습하지만, North Code 는 오픈소스 하네스 위에 짓고 어느 회사 모델이든 승인해 쓰게 한다 — 모델보다 통제 층이 상품이다.",
+  "agent": {
+   "type": "기업 에이전트 플랫폼(North) + 기업 코딩 에이전트(North Code) — 스킬 · 메모리 · 자동화, 모든 호출이 중앙 거버넌스 층을 지난다",
+   "loop": "요청 → 정책 검사(모델 · 도구 · 명령 · MCP) → 승인된 엔드포인트에서 추론 → 도구 실행(사람 승인 필요 시 대기) → 결과 · 감사 로그 → 반복. PR 이 열리면 보안 리뷰가 먼저 돈다",
+   "harness": "North 는 자체. North Code 는 OpenCode · T3 Code 같은 오픈소스 위에 기업용으로 단단하게 지었다",
+   "confidence": "confirmed",
+   "sources": [
+    {
+     "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+     "url": "https://cohere.com/blog/introducing-north-code",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+    },
+    {
+     "title": "Introducing North 2",
+     "url": "https://cohere.com/blog/introducing-north-2",
+     "publisher": "Cohere",
+     "date": "",
+     "summary": "기업 에이전트 플랫폼 North 2 — 스킬 · 라이브러리 · 메모리 · 앱 · 자동화 · 커넥터. 온프레미스 · 클라우드 · 에어갭 배포, 에이전트 단위 가드레일(North Admin). LG CNS 가 한국 고객에 공급."
+    }
+   ]
+  },
+  "models": [
+   {
+    "name": "Command A+",
+    "role": "통합 생성 모델(추론 · 멀티모달 · 도구 · 48 개 언어)",
+    "origin": "자체 학습(218B MoE, Apache 2.0)",
+    "kind": "own",
+    "provider": "Cohere",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Command A+ (open-source release)",
+      "url": "https://cohere.com/blog/command-a-plus",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+     }
+    ]
+   },
+   {
+    "name": "Command A · Reasoning · Vision · Translate",
+    "role": "이전 세대 생성 모델",
+    "origin": "자체 학습(전문가 병합)",
+    "kind": "own",
+    "provider": "Cohere",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Command A: An Enterprise-Ready Large Language Model",
+      "url": "https://arxiv.org/abs/2504.00698",
+      "publisher": "Cohere (arXiv)",
+      "date": "2025-04-01",
+      "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+     },
+     {
+      "title": "Command A+ (open-source release)",
+      "url": "https://cohere.com/blog/command-a-plus",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+     }
+    ]
+   },
+   {
+    "name": "Embed 5 · Rerank 5",
+    "role": "검색 · 재순위",
+    "origin": "자체",
+    "kind": "own",
+    "provider": "Cohere",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Introducing Embed 5",
+      "url": "https://cohere.com/blog/embed-5",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+     },
+     {
+      "title": "Introducing Rerank 5",
+      "url": "https://cohere.com/blog/rerank-5",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+     }
+    ]
+   },
+   {
+    "name": "이름 미공개 사이버 모델",
+    "role": "North Code 의 PR 보안 리뷰",
+    "origin": "Cohere 가 학습했다고만 밝힘",
+    "kind": "own",
+    "provider": "Cohere",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+      "url": "https://cohere.com/blog/introducing-north-code",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+     }
+    ]
+   },
+   {
+    "name": "DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등",
+    "role": "Model Vault · North Code 에서 고객이 고르는 제3자 모델",
+    "origin": "외부 오픈 모델",
+    "kind": "external",
+    "provider": "DeepSeek · Z.ai · Google · OpenAI · NVIDIA 등",
+    "confidence": "confirmed",
+    "sources": [
+     {
+      "title": "Leading open models, under your control, in Model Vault",
+      "url": "https://cohere.com/blog/open-source-model-vault",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+     },
+     {
+      "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+      "url": "https://cohere.com/blog/introducing-north-code",
+      "publisher": "Cohere",
+      "date": "",
+      "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+     }
+    ]
+   }
+  ],
+  "dev": [
+   "오픈 가중치 Command A+ 를 vLLM 으로 사내 서버에 띄운다(W4A4 면 H100 두 장)",
+   "Embed · Rerank 로 사내 문서 검색을 붙이고 재순위 점수 임계값을 정한다",
+   "OpenCode 같은 오픈소스 코딩 에이전트의 모델 호출을 프록시 하나로 모아 정책 · 예산 · 감사 로그를 건다",
+   "분야별 평가 세트를 만들어 모델 교체 · 병합 비율의 관문으로 쓴다"
+  ],
+  "process": {
+   "summary": "작은 모델로 데이터 비율을 정해 사전학습하고 → 분야별 전문가를 따로 SFT · RL 해 두 번 병합하고 → 사람 선호가 멈출 때까지 다듬고 → 사람 평가 · 안전 모드 평가로 내보낸 뒤 → North 고객 배포와 사내 사용에서 나온 평가로 다음 모델을 정한다.",
+   "kind": "모델 연구소 · 기업 플랫폼",
+   "steps": [
+    {
+     "name": "사전학습",
+     "what": "작은 모델 실험으로 데이터 비율을 정하고 H100 · JAX 로 학습, 문맥을 8K → 256K 로 단계적으로 늘림",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "name": "분야별 전문가",
+     "what": "코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등 전문가를 따로 SFT 하고 시드 평균",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "name": "두 번의 병합",
+     "what": "SFT soup → 분야별 RL → RL soup, 가중치는 휴리스틱 · 탐색으로",
+     "gate": "모든 분야 평가에서 전문가 능력을 충분히 유지",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "name": "다듬기",
+     "what": "best-of-N 지도학습 뒤 오프라인 선호 · 온라인 RL 을 번갈아",
+     "gate": "사람 선호 점수가 더 안 오를 때 종료",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "name": "평가",
+     "what": "블라인드 사람 평가, 안전 모드(과잉 거절 · 엄격 거절)와 9 개 언어 안전 평가",
+     "gate": "기업 업무 사람 평가 · 안전 평가",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      }
+     ]
+    },
+    {
+     "name": "공개 · 배포",
+     "what": "가중치 공개(Command A 는 비상업, A+ 는 Apache 2.0), API · Model Vault · North 에 동시 제공",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Command A: An Enterprise-Ready Large Language Model",
+       "url": "https://arxiv.org/abs/2504.00698",
+       "publisher": "Cohere (arXiv)",
+       "date": "2025-04-01",
+       "summary": "Command A 기술 보고서 — 슬라이딩 윈도 : 풀 어텐션 3:1, 분야별 전문가(코드 · 안전 · RAG · 수학 · 다국어 · 긴 문맥 등)를 따로 SFT · RL 하고 선형 병합(SFT soup → RL soup), 마지막에 사람 선호가 멈출 때까지 다듬는다. 병합은 싸고 평가는 비싸다."
+      },
+      {
+       "title": "Command A+ (open-source release)",
+       "url": "https://cohere.com/blog/command-a-plus",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+      }
+     ]
+    },
+    {
+     "name": "사내 사용 후 출시",
+     "what": "North Code 는 사내에서 매일 쓰고 고객 시범 뒤 출시, North 내부 평가(에이전트 QA · 데이터 분석 · 메모리)가 다음 모델 목표가 됨",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing North Code: The sovereign AI coding platform, built for enterprise control",
+       "url": "https://cohere.com/blog/introducing-north-code",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "기업용 코딩 에이전트 플랫폼 — 전용 인프라 배포(온프레미스는 2027), 모델 선택 자유, 모든 모델 호출이 중앙 거버넌스 층을 거치고 감사 로그에 남는다. PR 보안 리뷰는 Cohere 가 학습한 사이버 모델, 리뷰는 2026 년 11 월 인수한 cubic 기반. OpenCode · T3 Code 위에 지었다."
+      },
+      {
+       "title": "Command A+ (open-source release)",
+       "url": "https://cohere.com/blog/command-a-plus",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+      }
+     ]
+    }
+   ],
+   "people": "분야별로 여러 팀이 전문가 모델을 병렬로 키우고, 병합 · 평가 팀이 비율을 정한다. 사람 평가자가 출시 품질을 블라인드로 판정한다. North Code 에서는 에이전트가 구현 · 리뷰를 하고 엔지니어가 승인한다.",
+   "cadence": "North 배포 1 년이 Command A+ 로 이어졌다. 그 밖의 출시 주기는 공개 자료에 없다"
+  },
+  "money": {
+   "unit": "기업 계약(North · North Code), GPU 시간(Model Vault), API 토큰",
+   "price": [
+    {
+     "text": "Model Vault GPU 시간당 L4 $3.00 · H100 $6.25 · 기밀 H100 $9.00 · B200 $9.75 · GB200 $12.50",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Cohere Pricing",
+       "url": "https://cohere.com/pricing",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+      }
+     ]
+    },
+    {
+     "text": "Embed 5 Pro $0.12 · Fast $0.08, Rerank 5 Pro $0.05 · Fast $0.02(백만 토큰당)",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Introducing Embed 5",
+       "url": "https://cohere.com/blog/embed-5",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+      },
+      {
+       "title": "Introducing Rerank 5",
+       "url": "https://cohere.com/blog/rerank-5",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Rerank 5 Pro · Fast — 문서 안의 관련 구간만 돌려주는 Context Focus, 점수 0.7 이 '쓸모 있을 확률 70%'가 되게 보정(ECE 0.06). 검색 에이전트에서 토큰 35% 감소 · 정확도 46→58%. 가격 백만 토큰당 Pro $0.05 · Fast $0.02."
+      }
+     ]
+    },
+    {
+     "text": "North · North Code 는 기업 맞춤 가격(비공개)",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Cohere Pricing",
+       "url": "https://cohere.com/pricing",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+      }
+     ]
+    }
+   ],
+   "cost": [
+    {
+     "text": "자체 모델 학습 · 추론 GPU — 생성 · 검색 모델이 자기 것",
+     "confidence": "inferred",
+     "sources": []
+    },
+    {
+     "text": "고객 전용 단일 테넌트라 GPU 를 남과 나눠 쓰지 못한다 — 그래서 GPU 시간 단위로 받는다",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Leading open models, under your control, in Model Vault",
+       "url": "https://cohere.com/blog/open-source-model-vault",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+      },
+      {
+       "title": "Cohere Pricing",
+       "url": "https://cohere.com/pricing",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+      }
+     ]
+    },
+    {
+     "text": "고객이 고른 제3자 모델도 Cohere 가 GPU 위에서 서빙",
+     "confidence": "confirmed",
+     "sources": [
+      {
+       "title": "Leading open models, under your control, in Model Vault",
+       "url": "https://cohere.com/blog/open-source-model-vault",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Model Vault 에 제3자 오픈 모델(DeepSeek · GLM · Gemma · GPT-OSS · Nemotron 등) 추가 — 단일 테넌트 전용 추론, 기본 무보존. Model Vault Encrypted 는 기밀 컴퓨팅으로 처리 중에도 암호화해 Cohere 도 못 본다."
+      }
+     ]
+    }
+   ],
+   "margin": "Model Vault 는 토큰이 아니라 GPU 시간으로 받으므로 고객이 얼마나 쓰든 GPU 원가에 웃돈을 얹는 구조다. 모델이 작을수록 같은 일에 필요한 GPU 가 줄어 고객 부담이 줄고, Cohere 는 North 계약에서 더 받는다.",
+   "calc": [
+    {
+     "text": "Command A 를 Model Vault H100 두 장으로 한 달 내내 돌리면 ≈ $9,125($6.25 × 2 장 × 730 시간, 할인 전)",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Introducing Command A: Max performance, minimal compute",
+       "url": "https://cohere.com/blog/command-a",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "기업용 Command A 공개 — A100 · H100 두 장으로 서빙(비슷한 모델은 최대 32 장), 초당 최대 156 토큰(GPT-4o 의 1.75 배, DeepSeek-V3 의 2.4 배), 256K 문맥. 사설 배포는 API 보다 최대 50% 싸다."
+      },
+      {
+       "title": "Cohere Pricing",
+       "url": "https://cohere.com/pricing",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+      }
+     ]
+    },
+    {
+     "text": "Command A+ W4A4 를 B200 한 장으로 한 달 ≈ $7,118($9.75 × 730 시간, 할인 전)",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Command A+ (open-source release)",
+       "url": "https://cohere.com/blog/command-a-plus",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Apache 2.0 오픈 MoE — 전체 218B · 활성 25B, 128K 입력, 48 개 언어. W4A4 로 B200 한 장 또는 H100 두 장. Command A Reasoning 대비 출력 속도 최대 63% 향상, MoE 맞춤 추측 디코딩 1.5~1.6 배, 새 토크나이저로 한국어 16% 절약. North 고객 배포 1 년에서 나온 모델."
+      },
+      {
+       "title": "Cohere Pricing",
+       "url": "https://cohere.com/pricing",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "North · Compass 는 기업 맞춤 가격. Model Vault 는 GPU 시간당(L4 $3.00 ~ GB200 $12.50, 기밀 H100 $9.00, 2027 년 3 월까지 할인가). 구형 Command R+ 08-2024 입력 $2.50 · 출력 $10, Aya Expanse $0.50 · $1.50."
+      }
+     ]
+    },
+    {
+     "text": "1 억 토큰 임베딩 = Pro $12 · Fast $8",
+     "confidence": "inferred",
+     "sources": [
+      {
+       "title": "Introducing Embed 5",
+       "url": "https://cohere.com/blog/embed-5",
+       "publisher": "Cohere",
+       "date": "",
+       "summary": "Embed 5 Pro · Fast — 같은 임베딩 공간이라 Pro 로 색인하고 Fast 로 질의 가능. 128K 문맥, 100+ 언어, Matryoshka · int8 · binary. 2,048 차원 float32 8KB → 256 차원 binary 32 바이트. 가격 백만 토큰당 Pro $0.12 · Fast $0.08(이미지 $0.40)."
+      }
+     ]
+    }
+   ],
+   "build": [
+    "규제 기업 대상이면 토큰 과금보다 '전용 GPU 시간 + 플랫폼 계약'이 원가 예측이 쉽다",
+    "검색 단계에서 넘길 토큰을 줄이면 LLM 비용이 바로 준다 — 재순위 임계값부터 정한다",
+    "모델은 고객이 고르게 하고, 돈은 통제 · 감사 기능에서 받는다"
+   ]
+  }
+ }
+}

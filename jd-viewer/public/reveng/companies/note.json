@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "소셜",
   "status": "done",
-  "updated_at": "2026-09-30",
+  "updated_at": "2026-12-23",
   "domain": "note.com",
   "one_liner": "크리에이터가 글을 올리고 팔고 응원받는 일본 미디어 플랫폼 — 게스트 구매에 Amazon Pay 를 붙이고, 사이트맵으로 인덱스 시간을 1/30 로, A/B 실험을 GrowthBook 으로 옮긴다",
   "business_model": "note株式会社는 '**누구나 창작을 시작하고 이어갈 수 있게**' 를 미션으로 한다(회사 홈페이지). **note** 는 크리에이터가 글 · 이미지 · 음성 · 영상을 올리고 사용자가 그 콘텐츠를 즐기고 **응원(구매 · 팁 · 멤버십)** 하는 미디어 플랫폼이고, **note pro** 는 기업이 'note 의 거리' 에서 미디어를 쉽게 만들어 정보를 전하는 **법인용 발신 플랫폼**, **noteプレミアム** 은 개인 유료 플랜이다. 상장사로 IR 을 공개한다. 최근엔 작품 · 기업 공식 정보와 팬 감상을 모으는 **AI 컨텍스트 네트워크**, 유료 기사까지 넓힌 **영어 자동 번역**, llms.txt 대응처럼 콘텐츠를 AI 시대의 새 독자에게 닿게 하는 쪽으로 움직인다.\n\n기술 블로그는 셋을 보여 준다. **돈이 오가는 구매 흐름** — 2025 년 Amazon Pay 를 붙이며 계정 없는 게스트 구매에서 외부 결제 화면을 오가는 파라미터 보존 문제를 풀었다. **글이 독자에게 닿는 길** — 2 인 SEO 팀이 사이트맵 로직을 고쳐 공개 기사의 인덱스 시간을 약 1/30 로 줄이고 클릭 수를 약 2 배로 늘렸으며, Core Web Vitals 감시를 AI 에이전트가 돌리게 다시 지었다. **화면을 바꾸는 속도** — 배포 4 번이 필요하던 사내 A/B 라이브러리를 셀프 호스팅 GrowthBook 으로 옮겼다.",
@@ -121,7 +121,38 @@
       ],
       "features": [
         "amazon-pay-guest-checkout"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "기사 하나를 파는 결제 페이지 — PG 테스트 키로 카드 결제",
+          "게스트 구매: 메일 주소만 받고 구매 대상 기사 ID 를 URL 파라미터로",
+          "결제 진입 때 서버가 기사 ID · 금액을 다시 검사하고 서명값 생성",
+          "결제 완료 콜백에서 서명 검증 뒤 메일로 열람 링크 발송",
+          "결제 수단 × 기능(기사 · 팁 · 멤버십) 가부 표"
+        ],
+        "needs": [
+          "백엔드(Rails 또는 Node)",
+          "PG SDK (토스페이먼츠 · 네이버페이 등)",
+          "HMAC 서명",
+          "메일 발송 서비스"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "포스타입 · 네이버 프리미엄콘텐츠가 글 단건 판매 · 유료 구독을 하지만, 로그인 없이 메일만으로 사는 게스트 구매 흐름은 확인하지 못했다.",
+          "examples": [
+            "포스타입",
+            "네이버 프리미엄콘텐츠"
+          ]
+        },
+        "decide": [
+          "게스트 구매 뒤 열람 권한을 무엇으로 줄지(메일 링크 · 토큰 만료)",
+          "뒤로 가기 · 다중 탭에서 결제가 겹칠 때 처리",
+          "환불 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "좋은 글이 검색에 빨리 닿게 — 테크니컬 SEO 와 웹 성능 감시",
@@ -160,7 +191,46 @@
       ],
       "features": [
         "technical-seo-sitemap-index-speed"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/note/seo-search-traffic.webp",
+          "caption": "**검색 유입이 꾸준히 오른다** — Search Console 의 검색 트래픽 그래프. 테크니컬 SEO 개선 뒤 클릭 수가 약 2 배가 됐다",
+          "source": {
+            "title": "SEO改善でクリック数2倍、クロール時間を1/30にした話",
+            "url": "https://engineerteam.note.jp/n/n20c453cd4d8d",
+            "publisher": "note株式会社",
+            "date": "2024-11-11",
+            "summary": "키워드 대신 테크니컬 SEO — 사이트맵 생성 로직 · 크롤 버짓을 고쳐 인덱스 시간을 약 1/30 로 줄이고 검색 클릭 수를 약 2 배로 늘렸다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "공개 글이 생기면 바로 반영되는 사이트맵(최근 글 사이트맵 분리)",
+          "noindex · 중복 URL 정리로 크롤 버짓 낭비 줄이기",
+          "공개 글을 1 시간마다 기록하고 Search Console API 로 인덱스 시각 재기",
+          "떨어진 지표를 Slack 으로 알리는 감시"
+        ],
+        "needs": [
+          "Search Console API",
+          "사이트맵 생성기",
+          "Slack Webhook",
+          "배치 스케줄러"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에는 테크니컬 SEO 가이드 · 대행(seo.co.kr 등 마케팅 블로그)만 보였고, 글 플랫폼이 사이트맵 분리 · Search Console API 로 인덱스 시각을 재는 공개 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "사이트맵에 넣을 '좋은 글' 기준",
+          "인덱스 속도를 잴 표본과 주기",
+          "어떤 지표가 떨어지면 알릴지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "화면 실험을 배포 없이 — 셀프 호스팅 A/B 테스트 기반",
@@ -184,7 +254,82 @@
       ],
       "features": [
         "growthbook-ab-namespaces"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/note/growthbook-namespace-conflict.jpg",
+          "caption": "**전: 실험끼리 부딪힌다** — 같은 화면에서 '버튼을 검게' 와 '가격을 빨갛게' 를 동시에 돌리면 어느 쪽 효과인지 모른다. 네임스페이스로 사용자를 나눈다",
+          "source": {
+            "title": "noteでのGrowthBookの導入理由と使い方を紹介",
+            "url": "https://engineerteam.note.jp/n/n5e6f422289cd",
+            "publisher": "note株式会社",
+            "date": "2024-11-15",
+            "summary": "화면 A/B 테스트에 배포 4 번이 들던 사내 Ruby 라이브러리를 셀프 호스팅 GrowthBook 으로 바꾼 이유와 구조."
+          }
+        },
+        {
+          "src": "/reveng/img/note/growthbook-architecture-after.jpg",
+          "caption": "**바뀌는 곳은 한 군데** — Rails API 서버가 실험 설정을 GrowthBook 에서 가져올 뿐, 웹 서버 · Snowflake · Redash 흐름은 그대로",
+          "source": {
+            "title": "noteでのGrowthBookの導入理由と使い方を紹介",
+            "url": "https://engineerteam.note.jp/n/n5e6f422289cd",
+            "publisher": "note株式会社",
+            "date": "2024-11-15",
+            "summary": "화면 A/B 테스트에 배포 4 번이 들던 사내 Ruby 라이브러리를 셀프 호스팅 GrowthBook 으로 바꾼 이유와 구조."
+          }
+        },
+        {
+          "src": "/reveng/img/note/growthbook-features-gui.jpg",
+          "caption": "**GUI 로 실험 만들기** — Feature(실험)를 화면에서 추가하고 켜고 끈다. 배포가 필요 없다",
+          "source": {
+            "title": "noteでのGrowthBookの導入理由と使い方を紹介",
+            "url": "https://engineerteam.note.jp/n/n5e6f422289cd",
+            "publisher": "note株式会社",
+            "date": "2024-11-15",
+            "summary": "화면 A/B 테스트에 배포 4 번이 들던 사내 Ruby 라이브러리를 셀프 호스팅 GrowthBook 으로 바꾼 이유와 구조."
+          }
+        },
+        {
+          "src": "/reveng/img/note/growthbook-variation-namespace.jpg",
+          "caption": "**변형과 네임스페이스 설정** — control · treatment 비율과 네임스페이스 범위를 화면에서 정한다",
+          "source": {
+            "title": "noteでのGrowthBookの導入理由と使い方を紹介",
+            "url": "https://engineerteam.note.jp/n/n5e6f422289cd",
+            "publisher": "note株式会社",
+            "date": "2024-11-15",
+            "summary": "화면 A/B 테스트에 배포 4 번이 들던 사내 Ruby 라이브러리를 셀프 호스팅 GrowthBook 으로 바꾼 이유와 구조."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GrowthBook 을 Docker 로 셀프 호스팅",
+          "기존 A/B 할당 함수 자리에 GrowthBook SDK 를 끼우기(getFeatureValue 하나)",
+          "실험 설정을 Redis 에 캐시해 GrowthBook 이 죽어도 할당 유지",
+          "네임스페이스로 동시 실험 사용자 나누기",
+          "노출 · 클릭 로그를 데이터 웨어하우스에 쌓아 1 주 뒤 분석"
+        ],
+        "needs": [
+          "GrowthBook",
+          "Redis",
+          "데이터 웨어하우스(BigQuery 등)",
+          "프런트 SDK"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "핵클(Hackle)이 국내에서 A/B 테스트 · 기능 플래그 · 원격 구성을 SaaS 로 제공한다. 다만 GrowthBook 셀프 호스팅 방식은 브런치 도입 글 수준만 보였다.",
+          "examples": [
+            "핵클"
+          ]
+        },
+        "decide": [
+          "기존 실험 라이브러리를 언제 없앨지",
+          "분석을 GrowthBook 안에서 할지 BI 에서 할지",
+          "사내 사용자 강제 할당 규칙"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1178,6 +1323,305 @@
       "publisher": "note株式会社",
       "summary": "메일 디자인을 프런트엔드에서 관리.",
       "date": "2026-08-12"
+    },
+    {
+      "title": "noteプレミアム",
+      "url": "https://note.com/premium",
+      "publisher": "note",
+      "date": "",
+      "summary": "개인 크리에이터용 유료 플랜 note 프리미엄은 월 500엔이고 가입한 달은 무료다. 정기 구독 매거진(심사), 공동 운영 매거진, 예약 투고, 매거진 수 21개에서 1,000개로, 댓글란 켜고 끄기, 수량 한정 판매, 유료 기사 · 멤버십 판매가 상한 10만 엔 같은 기능을 준다."
+    }
+  ],
+  "ai_build": {
+    "summary": "제품의 AI 모델은 공개 자료에서 확인되지 않았고, 확인된 것은 개발 쪽이다 — 추천 팀은 Claude Code 로 PRD · 설계 문서를 쓰고, 성능 감시 도구는 OpenAI Codex 자동화가 백로그를 집어 구현해 자동 머지한다. 외부 도구 활용형.",
+    "agent": {
+      "type": "사내 개발 에이전트(Codex 자동화 · Claude Code · Cursor 의 Claude Agent) — 제품 속 에이전트는 확인되지 않았다",
+      "loop": "1시간마다 Codex 자동화가 깨어난다 → task-backlog.md 에서 의존성이 끝난 다음 태스크를 고른다 → AGENTS.md 규약과 docs/ 설계를 읽고 구현 · 테스트 → typecheck · lint · test → automerge 라벨로 PR, CI 가 통과하면 자동 머지. 성능이 나빠지면 Slack 글을 계기로 Cursor 의 Claude Agent 가 최근 릴리스를 뒤져 원인을 판정",
+      "harness": "외부 도구(OpenAI Codex 자동화, Claude Code, Cursor) 위에 자체 문서 · CI 게이트",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+          "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+          "publisher": "note株式会社",
+          "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+          "date": "2026-04-06"
+        },
+        {
+          "title": "noteのレコメンド開発を支えるAIエージェント活用",
+          "url": "https://engineerteam.note.jp/n/nd0bc1a5987f9",
+          "publisher": "note株式会社",
+          "summary": "AI Engineering Summit Tokyo 2026 발표 Q&A — 추천 개발 팀의 PRD · design doc 을 코딩 에이전트 인터뷰로(/design 명령), CLAUDE.md 는 팀 · 제품마다, 횡단 도구(디자인 시스템 · text2sql)는 플러그인 · MCP, 새 모델 나오면 지침 줄이기, 개발 프로세스 표준화 → 루프 엔지니어링.",
+          "date": "2026-06-18"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI Codex",
+        "role": "성능 감시 도구의 무인 자동 개발",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+            "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+            "publisher": "note株式会社",
+            "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+            "date": "2026-04-06"
+          }
+        ]
+      },
+      {
+        "name": "Claude Code · Cursor 의 Claude Agent",
+        "role": "PRD · 설계 문서 인터뷰 작성, 성능 악화 원인 조사",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "Anthropic · Anysphere",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "noteのレコメンド開発を支えるAIエージェント活用",
+            "url": "https://engineerteam.note.jp/n/nd0bc1a5987f9",
+            "publisher": "note株式会社",
+            "summary": "AI Engineering Summit Tokyo 2026 발표 Q&A — 추천 개발 팀의 PRD · design doc 을 코딩 에이전트 인터뷰로(/design 명령), CLAUDE.md 는 팀 · 제품마다, 횡단 도구(디자인 시스템 · text2sql)는 플러그인 · MCP, 새 모델 나오면 지침 줄이기, 개발 프로세스 표준화 → 루프 엔지니어링.",
+            "date": "2026-06-18"
+          },
+          {
+            "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+            "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+            "publisher": "note株式会社",
+            "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+            "date": "2026-04-06"
+          }
+        ]
+      },
+      {
+        "name": "제품 AI 기능의 모델(공개 안 됨)",
+        "role": "AI 컨텍스트 네트워크 · 영어 자동 번역 같은 기능",
+        "origin": "회사 소개에 기능 이름만 있고 모델 이야기는 없다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "에이전트에게 맡기기 전에 사람과 에이전트가 같이 통과하는 검사(lint · typecheck · test)와 자동 머지를 먼저 만든다",
+      "할 일은 백로그 파일에, 규약은 AGENTS.md 에, 설계는 docs/ 에 두어 에이전트가 스스로 다음 일을 고르게 한다",
+      "감시는 사람이 화면을 보는 대신 이상할 때만 Slack 으로 알리고, 원인 조사까지 에이전트가 이어 받는다",
+      "팀 공통 도구는 플러그인 · MCP 로 묶어 누구나 설치하게 하고, 새 모델이 나오면 지침을 줄인다"
+    ],
+    "money": {
+      "unit": "유료 기사 · 멤버십 · 팁 거래 수수료와 구독 — AI 는 따로 값을 받지 않는다",
+      "price": [
+        {
+          "text": "개인 크리에이터용 note 프리미엄은 월 500엔(가입한 달 무료). 유료 기사 · 멤버십의 판매가 상한을 10만 엔까지 올려 준다. AI 기능의 별도 요금은 찾지 못했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "noteプレミアム",
+              "url": "https://note.com/premium",
+              "publisher": "note",
+              "date": "",
+              "summary": "개인 크리에이터용 유료 플랜 note 프리미엄은 월 500엔이고 가입한 달은 무료다. 정기 구독 매거진(심사), 공동 운영 매거진, 예약 투고, 매거진 수 21개에서 1,000개로, 댓글란 켜고 끄기, 수량 한정 판매, 유료 기사 · 멤버십 판매가 상한 10만 엔 같은 기능을 준다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "개발 에이전트 도구 사용료(Codex · Claude Code · Cursor)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+              "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+              "publisher": "note株式会社",
+              "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+              "date": "2026-04-06"
+            },
+            {
+              "title": "noteのレコメンド開発を支えるAIエージェント活用",
+              "url": "https://engineerteam.note.jp/n/nd0bc1a5987f9",
+              "publisher": "note株式会社",
+              "summary": "AI Engineering Summit Tokyo 2026 발표 Q&A — 추천 개발 팀의 PRD · design doc 을 코딩 에이전트 인터뷰로(/design 명령), CLAUDE.md 는 팀 · 제품마다, 횡단 도구(디자인 시스템 · text2sql)는 플러그인 · MCP, 새 모델 나오면 지침 줄이기, 개발 프로세스 표준화 → 루프 엔지니어링.",
+              "date": "2026-06-18"
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 제품을 파는 값이 아니라 개발 · 운영 인건비를 줄이는 쪽에 들어간다(이 사이트의 해석).",
+      "calc": [],
+      "build": [
+        "콘텐츠 플랫폼이라면 사내 도구부터 에이전트에 맡겨 운영 인력을 줄이고, 제품 AI 는 기존 구독의 혜택으로 얹는다(이 사이트의 해석)"
+      ]
+    },
+    "process": {
+      "summary": "검사 · 자동 머지 같은 하네스를 먼저 깔고 → 에이전트용 문서를 구조화하고 → 1시간마다 에이전트가 백로그를 집어 PR → CI 가 통과하면 자동 머지 → 운영은 Slack 알림과 에이전트 조사로",
+      "kind": "앱 회사(콘텐츠 플랫폼)",
+      "steps": [
+        {
+          "name": "하네스",
+          "what": "lint · typecheck · test CI 와 자동 머지 설정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+              "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+              "publisher": "note株式会社",
+              "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+              "date": "2026-04-06"
+            }
+          ]
+        },
+        {
+          "name": "문서",
+          "what": "단계별 목표 · 종료 조건 · 데이터 모델 · 파이프라인 설계를 docs/ 에, AGENTS.md 에서 참조",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+              "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+              "publisher": "note株式会社",
+              "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+              "date": "2026-04-06"
+            }
+          ]
+        },
+        {
+          "name": "자동 개발",
+          "what": "Codex 자동화가 1시간마다 다음 태스크를 구현해 PR",
+          "gate": "CI 통과 시 자동 머지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+              "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+              "publisher": "note株式会社",
+              "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+              "date": "2026-04-06"
+            }
+          ]
+        },
+        {
+          "name": "운영",
+          "what": "매일 GitHub Actions 로 계측 · 집계 · Slack 알림, 악화 시 에이전트가 원인 판정",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Webパフォーマンス監視ツールをAIエージェントで作り直した話 ─ Slackだけで完結する運用を目指して",
+              "url": "https://engineerteam.note.jp/n/n74ba15f79e8c",
+              "publisher": "note株式会社",
+              "summary": "1 년 전 vibe coding 으로 만든 Core Web Vitals 감시 도구(Playwright 계측 → 차트 → Slack) — 사람이 봐야 가치, 일별 스냅숏뿐, 원인 조사는 사람. 하네스 엔지니어링으로 다시: 먼저 lint · typecheck · test CI 와 자동 머지, 에이전트용 문서(계획 · 종료 조건 · 데이터 모델) → Slack 중심 이상 탐지 · 원인 조사를 에이전트에.",
+              "date": "2026-04-06"
+            }
+          ]
+        },
+        {
+          "name": "요구 · 설계",
+          "what": "/design 명령으로 코딩 에이전트가 인터뷰하며 design doc 작성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "noteのレコメンド開発を支えるAIエージェント活用",
+              "url": "https://engineerteam.note.jp/n/nd0bc1a5987f9",
+              "publisher": "note株式会社",
+              "summary": "AI Engineering Summit Tokyo 2026 발표 Q&A — 추천 개발 팀의 PRD · design doc 을 코딩 에이전트 인터뷰로(/design 명령), CLAUDE.md 는 팀 · 제품마다, 횡단 도구(디자인 시스템 · text2sql)는 플러그인 · MCP, 새 모델 나오면 지침 줄이기, 개발 프로세스 표준화 → 루프 엔지니어링.",
+              "date": "2026-06-18"
+            }
+          ]
+        }
+      ],
+      "people": "사람은 백로그와 규약을 쓰고, 이 도구에서는 사람의 코드 심사 없이 CI 가 관문이다.",
+      "cadence": "자동 개발 1시간마다, 감시 매일"
+    }
+  },
+  "signature": {
+    "name": "계정 없이도 유료 기사를 사게 하는 게스트 구매 + Amazon Pay",
+    "what": "유료 기사 · 멤버십 · 팁 거래가 note 매출의 중심이라, 결제 수단을 늘리고 로그인 없이 메일만으로 사게 하는 구매 흐름이 돈에 가장 가까이 닿아 있다. 외부 결제 화면을 오가도 다른 기사로 새지 않게 상태를 URL 에 싣고 백엔드가 검증 · 서명한다.",
+    "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름",
+    "proof": [
+      {
+        "text": "Amazon Pay 도입으로 **구매 수단이 늘고 보안 면의 이점**이 있다는 회사 설명",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Amazon Pay導入のメリットと開発話",
+            "url": "https://engineerteam.note.jp/n/nf75bfc36ed4c",
+            "publisher": "note株式会社",
+            "date": "2025-02-18",
+            "summary": "2025-01 유료 기사 결제에 Amazon Pay 를 더하며, 계정 없는 게스트 구매에서 외부 결제 화면을 오가는 상태를 URL 파라미터 + 백엔드 검증 + 서명 payload 로 지킨 이야기. 구매 수단이 늘고 보안 면의 이점도 있다고 밝혔다."
+          }
+        ]
+      },
+      {
+        "text": "Amazon Pay · 게스트 구매로 구매 건수 · 거래액이 **얼마나** 늘었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "상태를 Cookie 가 아니라 URL 쿼리 파라미터에",
+        "detail": "뒤로 가기 · 여러 탭에서도 구매 대상 기사가 섞이지 않게",
+        "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름"
+      },
+      {
+        "name": "진입 때 백엔드가 파라미터 검사",
+        "detail": "조작된 파라미터로 다른 기사를 사거나 받지 못하게",
+        "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름"
+      },
+      {
+        "name": "SDK 서명 payload 로만 결제 화면에 넘김",
+        "detail": "금액 · 대상이 결제 도중 바뀌지 않게 (Amazon Pay SDK)",
+        "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름"
+      },
+      {
+        "name": "기능별 결제 가부를 QA 시트로",
+        "detail": "팁 · 멤버십은 Amazon Pay 불가 — 결제 수단 × 기능 표로 관리",
+        "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름"
+      }
+    ],
+    "point": "계정이 없으면 상태를 둘 곳이 없다 — **URL 에 싣고 서버가 믿지 않고 검사한다**는 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "유료 기사를 로그인 없이도 산다 — 결제 수단 추가와 게스트 구매 흐름",
+      "problem": "결제 수단이 적고, 계정 없는 사람은 외부 결제를 오가다 구매가 꼬일 수 있다",
+      "solution": "Amazon Pay 추가 + URL 파라미터 · 백엔드 검증 · 서명 payload 의 게스트 구매 흐름",
+      "change": "구매 수단이 늘어남(회사 설명, 수치 없음)",
+      "revenue": "유료 기사 거래액 ↑ → 거래 수수료 ↑",
+      "stream": "유료 기사 · 멤버십 · 팁 거래",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "좋은 글이 검색에 빨리 닿게 — 테크니컬 SEO 와 웹 성능 감시",
+      "problem": "공개 기사의 인덱스 시간이 10 분에서 수 시간으로 흩어져 좋은 글이 검색에 늦게 닿는다",
+      "solution": "사이트맵 생성 로직 · 크롤 버짓 최적화 · 인덱스 속도 계측",
+      "change": "인덱스 시간 약 1/30, 검색 클릭 수 약 2 배(회사 발표)",
+      "revenue": "유입 ↑ → 유료 기사 · 멤버십 구매 기회 ↑",
+      "stream": "유료 기사 · 멤버십 · 팁 거래",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "SEO改善でクリック数2倍、クロール時間を1/30にした話",
+          "url": "https://engineerteam.note.jp/n/n20c453cd4d8d",
+          "publisher": "note株式会社",
+          "date": "2024-11-11",
+          "summary": "키워드 대신 테크니컬 SEO — 사이트맵 생성 로직 · 크롤 버짓을 고쳐 인덱스 시간을 약 1/30 로 줄이고 검색 클릭 수를 약 2 배로 늘렸다."
+        }
+      ]
+    },
+    {
+      "domain": "화면 실험을 배포 없이 — 셀프 호스팅 A/B 테스트 기반",
+      "problem": "화면 실험 하나에 배포 4 번 — 실험이 느리다",
+      "solution": "셀프 호스팅 GrowthBook, 할당 API 자리만 교체, 네임스페이스 · Redis 캐시",
+      "change": "실험을 GUI 로 빨리 돌림",
+      "revenue": "구매 · 가입 화면 개선 속도 ↑",
+      "stream": "유료 기사 · 멤버십 · 팁 거래",
+      "confidence": "inferred"
     }
   ]
 }

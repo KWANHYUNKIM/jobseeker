@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "in_progress",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "xmart.co.jp",
   "one_liner": "음식점은 LINE · FAX 로 발주하고 식품 도매업자는 클라우드에서 한꺼번에 받는 수발주 서비스 '크로스오더'(이용 점포 13 만) — 팩스 주문서 서식은 LLM 대신 손으로 설계한 특징량으로 98% 가르고, 35 만 명의 발주 화면은 1 주 간격 6 단계로 Vue2 에서 React 로 옮겼다",
   "business_model": "クロスマート는 음식점과 식품 도매업자 사이의 주문을 디지털로 옮기는 **크로스오더** 를 만든다. 음식점은 늘 쓰는 **LINE**(또는 웹 · 지정 용지 FAX)으로 발주하고, 도매업자는 클라우드에서 주문을 한꺼번에 받아 기간 시스템용 CSV 로 내려받는다. FAX 는 AI-OCR 이 읽는다.\n\n돈을 내는 쪽은 도매업자로 보인다 — 음식점은 무료로 쓰고(거래처 도입률 80% 넘음), 도매업자 쪽 사이트는 무료 데모 · 견적 의뢰 창구뿐 요금을 공개하지 않는다. 도매업자용으로 수발주 외에 **판촉**(거래처 LINE 으로 추천 상품 안내 · 효과 측정)과 **청구서** 제품이 있다.\n\n이용 점포 13 만 곳 · LINE 주문 사용자 34 만 명(2026 년 1 월)이고, 판매 파트너(우치다요코 IT 솔루션즈)를 통해서도 팔린다.",
@@ -122,7 +122,72 @@
       ],
       "features": [
         "fax-form-layout-classifier"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/xmart/fax-form-classifier-architecture.webp",
+          "caption": "**전체 구조** — 원본 이미지에서 테두리선 · 문자 영역 · 교점을 떼어 특징량 넷을 만들고 분류 모델에 넣는다",
+          "source": {
+            "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+            "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+            "publisher": "クロスマート",
+            "date": "2026-05-12",
+            "summary": "행 수만 다른 FAX 주문서 서식을 손으로 설계한 특징량 넷과 가벼운 분류기로 가른다 — 한 달 공수, 라벨당 10장 수준에서 최종 약 98%."
+          }
+        },
+        {
+          "src": "/reveng/img/xmart/fax-classifier-initial.webp",
+          "caption": "**처음 모델의 정확도** — 2일 만에 약 85%. 일부 서식은 재현율이 0.4~0.8 에 머문다",
+          "source": {
+            "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+            "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+            "publisher": "クロスマート",
+            "date": "2026-05-12",
+            "summary": "행 수만 다른 FAX 주문서 서식을 손으로 설계한 특징량 넷과 가벼운 분류기로 가른다 — 한 달 공수, 라벨당 10장 수준에서 최종 약 98%."
+          }
+        },
+        {
+          "src": "/reveng/img/xmart/fax-classifier-final.webp",
+          "caption": "**최종 모델** — 라벨을 고치고 앙상블로 약 98%",
+          "source": {
+            "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+            "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+            "publisher": "クロスマート",
+            "date": "2026-05-12",
+            "summary": "행 수만 다른 FAX 주문서 서식을 손으로 설계한 특징량 넷과 가벼운 분류기로 가른다 — 한 달 공수, 라벨당 10장 수준에서 최종 약 98%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "서식별 빈 주문서를 스캔해 라벨당 10~20장 모으기",
+          "OpenCV 로 가로선 추출 → 수평 투영으로 행 수 · 행 간격 구하기",
+          "문자 영역도 같은 방식으로 특징량을 만들어 둘을 이어 붙이기",
+          "SVM → LightGBM 으로 분류, 틀린 라벨을 사람이 고치기",
+          "분류된 서식마다 칸 좌표를 정해 OCR(클로바 OCR 등)"
+        ],
+        "needs": [
+          "Python",
+          "OpenCV",
+          "scikit-learn · LightGBM",
+          "OCR API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "디어니언이 AI 발주 에이전트 '알파카'로 손으로 쓴 발주서 사진을 읽고, 토스는 '페이퍼 제로 #3'에서 팩스로 온 서류를 화면에서 처리한다. 서식을 적은 데이터로 가르는 분류 모델 자체는 공개되지 않았다.",
+          "examples": [
+            "디어니언",
+            "토스"
+          ]
+        },
+        "decide": [
+          "서식을 몇 종까지 받을지",
+          "자신 없는 분류를 사람에게 넘길 문턱값",
+          "FAX 수신을 어떻게 받을지 — 인터넷 팩스 API"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다",
@@ -146,7 +211,37 @@
       ],
       "features": [
         "order-screen-vue-to-react"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "새 화면을 React SPA 로 대표 기능 하나만 먼저",
+          "사용자 ID 해시로 노출 비율을 정하는 Feature Flag",
+          "10명 → 100명 → 1,000명 … 1주 간격으로 넓히는 표",
+          "오류 추적(Sentry)과 문의 건수를 단계마다 보기",
+          "문제가 나면 플래그 하나로 옛 화면 복귀"
+        ],
+        "needs": [
+          "React",
+          "Vite",
+          "Feature Flag(Unleash · GrowthBook)",
+          "Sentry"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "피처 플래그·단계 노출은 국내 SaaS 핵클이 제공하고, 우아한형제들은 월 천만 명이 찾는 이벤트메이커 화면을 운영 중에 새로 옮긴 과정을 공개했다. 사용자 비율을 주 단위로 넓힌 수치까지 밝힌 글은 못 봤다.",
+          "examples": [
+            "핵클",
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "단계 크기와 간격",
+          "옛 화면을 언제 지울지",
+          "같은 기능을 두 화면에 고쳐야 하는 기간의 규칙"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "모두가 같은 계정으로 들어가던 DB 에, 누가 무슨 쿼리를 했는지 남긴다",
@@ -170,7 +265,36 @@
       ],
       "features": [
         "per-person-db-audit-log"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "DB 에 사람마다 사용자 만들기(Terraform 선언)",
+          "RDS IAM 인증 켜고 15분 토큰으로 로그인",
+          "SSO 세션 태그로 자기 이름의 DB 사용자만 접속 허용(IAM 정책 조건)",
+          "감사 로그(pgaudit · MySQL audit)를 CloudWatch Logs 로",
+          "퇴사자는 명단 한 줄 지우기"
+        ],
+        "needs": [
+          "AWS IAM Identity Center",
+          "RDS / Aurora IAM 인증",
+          "Terraform",
+          "pgaudit 또는 Aurora 고급 감사"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "ISMS-P 가 DB 쿼리 감사 로그를 요구해서 국내에는 DB 접근제어 솔루션 시장이 있고, 스타트업이 QueryPie 를 3년 쓴 도입기도 있다. 이 도메인은 솔루션 대신 RDS IAM 인증·SSO 태그로 직접 짓는다는 점이 다르다.",
+          "examples": [
+            "QueryPie"
+          ]
+        },
+        "decide": [
+          "사람별 권한 등급(읽기 · 쓰기)",
+          "감사 로그 보존 기간",
+          "긴급 접속(break-glass) 계정 규칙"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1422,6 +1546,266 @@
       "publisher": "クロスマート",
       "date": "2026-09-16",
       "summary": "SRE 글. 엔지니어가 SSO → SSM Session Manager · ECS bastion 포트 포워딩으로 Aurora 에 들어가되 DB 사용자를 공유해, CloudTrail 로 누가 터널을 열었는지는 알아도 어떤 쿼리를 흘렸는지 · 누구인지는 몰랐다. ① Aurora MySQL 고급 감사로 전 쿼리를 CloudWatch Logs 로 ② DB 사용자를 사람마다 — 비밀번호 대신 RDS IAM 인증(15 분 토큰). 사칭 방지: IAM Identity Center 권한 세트의 rds-db:connect 리소스를 ${aws:PrincipalTag/DBUser} 로(Google Workspace 연동 속성 → 세션 태그 자동 주입) — 같은 역할 · 정책으로도 자기 DB 사용자에만 접속. 여러 제품 DB 의 사용자 · 권한은 Terraform 으로 선언 관리 — 공유 JSON 목록 한 줄 추가로 MySQL · PostgreSQL 에 반영, 권한은 developers 롤에 모음, terraform_data 의 triggers_replace 에 SQL 을 담아 local-exec 로 실행(plan 에 SQL 이 보인다). 사용자 추가 · 삭제는 명단 PR → GitHub Actions plan/apply 로 반영. 감사 파라미터는 server_audit_events=CONNECT,QUERY,TABLE, 로컬에서의 조작만 남기려 앱용 DB 사용자와 rdsadmin 은 제외(단 CONNECT 는 제외 사용자도 찍혀 로그 양에 따라 빼는 것도 검토) — CloudWatch Logs Insights 로 실행자별 검색."
+    },
+    {
+      "title": "クロスマート Tech Blog",
+      "url": "https://xmart-techblog.hatenablog.com/",
+      "publisher": "クロスマート",
+      "summary": "기술 블로그 목록. 개발자가 Claude Code 의 메모리 기능으로 무엇을 기억시키고 무엇을 기억시키지 않을지 다룬 글 등이 올라와 있다.",
+      "date": "2026"
+    }
+  ],
+  "ai_build": {
+    "summary": "팩스 주문서 서식 분류는 LLM 을 일부러 쓰지 않고 손으로 설계한 특징량과 가벼운 분류기를 직접 만들었다 — 자체 소형 모델형",
+    "agent": {
+      "type": "팩스 주문서 서식 분류기(OCR 앞단)",
+      "loop": "스캔 이미지 → 전처리 → 특징량 넷(행선 간격 · 문자 행 간격 · 둘의 관계 · 격자 구조) → 앙상블 분류기 → 서식별 OCR",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+          "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+          "publisher": "クロスマート Tech Blog",
+          "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+          "date": "2026-05-12"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "특징량 기반 앙상블 분류기",
+        "role": "팩스 주문서 서식 판정(약 98%)",
+        "origin": "자체 학습(SVM → 그래디언트 부스팅 트리 → 앙상블)",
+        "kind": "own",
+        "provider": "クロスマート",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+            "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+            "publisher": "クロスマート Tech Blog",
+            "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+            "date": "2026-05-12"
+          }
+        ]
+      },
+      {
+        "name": "Claude Code",
+        "role": "개발 보조(사내 개발자 도구)",
+        "origin": "외부 도구",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "クロスマート Tech Blog",
+            "url": "https://xmart-techblog.hatenablog.com/",
+            "publisher": "クロスマート",
+            "summary": "기술 블로그 목록. 개발자가 Claude Code 의 메모리 기능으로 무엇을 기억시키고 무엇을 기억시키지 않을지 다룬 글 등이 올라와 있다.",
+            "date": "2026"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "문제가 '행 수 차이'처럼 좁으면 큰 모델 대신 그 차이를 직접 재는 특징량을 설계한다",
+      "2일 안에 단순 분류기로 가능성을 보고, 모델보다 특징량을 고친다",
+      "마지막에 데이터 추가와 앙상블로 정확도를 끌어올린다"
+    ],
+    "money": {
+      "unit": "도매업자 계약 (견적제) — 음식점은 무료",
+      "price": [
+        {
+          "text": "도매업자가 크로스오더 수발주를 견적으로 계약하고 음식점 쪽은 무료다 — 요금은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "クロスマート株式会社 | 卸売業者・問屋向け受発注サービスならクロスオーダー",
+              "url": "https://xmart.co.jp/",
+              "publisher": "クロスマート",
+              "summary": "사명 '외식의 힘으로 일본을' — 음식점과 도매업자의 거래를 디지털로 일원 관리하는 플랫폼. 도매업자용은 FAX 주문을 줄이는 '크로스오더 수발주'를 중심으로 '크로스오더 판촉' · '크로스오더 청구서', 음식점용은 발주 수고를 줄이고 LINE 으로 할인 정보를 받는 크로스오더. 도매업자 쪽은 무료 데모 · 견적 의뢰 창구(요금 표기 없음)."
+            },
+            {
+              "title": "クロスオーダー｜LINEで発注",
+              "url": "https://xmart.co.jp/xorder/shop",
+              "publisher": "クロスマート",
+              "summary": "음식점용 — 모든 발주를 LINE 으로(앱 설치 · 매번 로그인 불필요), 발주하면 내용이 LINE 메시지로 와 실수가 준다, 도매업자의 할인 상품 안내 · 카탈로그도 LINE 으로. 도매업자가 준 전단의 QR 로 친구 추가 → 로그인 ID · 거래 개시 코드 입력. PC 는 메일 등록 후 로그인 코드. 이용 점포 13 만 곳 돌파, LINE 주문 사용자 34 만 명 넘음(2026 년 1 월)."
+            },
+            {
+              "title": "食品業受発注システム「クロスオーダー」 | 株式会社内田洋行ITソリューションズ",
+              "url": "https://www.uchida-it.co.jp/product/xorder/",
+              "publisher": "内田洋行ITソリューションズ(판매 파트너)",
+              "date": "2024-07-23",
+              "summary": "판매 파트너의 제품 소개 — LINE 과 FAX-OCR 로 식품 도매업자의 수발주를 종이 없이. FAX-OCR 문자 인식률 98%(AI 탑재, 지정 용지에서 발주), 거래처 음식점은 무료로 쓰고 거래처 도입률 80% 넘음(2022 년 크로스마트 조사), 거래처 LINE 으로 추천 상품 안내 · 효과 측정. 식품업 기간 시스템 '슈퍼칵테일'과 수주 CSV 로 연동."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "가벼운 분류기라 추론 비용이 작다",
+          "confidence": "inferred",
+          "sources": []
+        },
+        {
+          "text": "개발 공수 약 한 달(외주 엔지니어)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+              "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+              "publisher": "クロスマート Tech Blog",
+              "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+              "date": "2026-05-12"
+            }
+          ]
+        }
+      ],
+      "margin": "LLM 호출 비용 없이 팩스 주문을 자동 처리해 처리 건수가 늘어도 원가가 거의 늘지 않는다(사이트의 해석).",
+      "calc": [],
+      "build": []
+    },
+    "process": {
+      "summary": "일반 방법이 안 맞는 이유를 먼저 따지고 → 2일 만에 단순 분류기로 가능성을 보고 → 특징량을 더해 실용 수준을 넘기고 → 데이터와 앙상블로 마무리한다",
+      "kind": "SaaS 회사",
+      "steps": [
+        {
+          "name": "방법 선정",
+          "what": "OCR 텍스트 · 이미지 분류 모델이 이 과제에 안 맞는 이유를 정리",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+              "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+              "publisher": "クロスマート Tech Blog",
+              "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+              "date": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "name": "초기 모델",
+          "what": "1~2일차 특징량 하나 + SVM 으로 약 85%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+              "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+              "publisher": "クロスマート Tech Blog",
+              "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+              "date": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "name": "개선 모델",
+          "what": "3~4일차 특징량 추가 + 그래디언트 부스팅 트리로 약 93%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+              "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+              "publisher": "クロスマート Tech Blog",
+              "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+              "date": "2026-05-12"
+            }
+          ],
+          "gate": "실용 수준 정확도 — 본 구현 결정"
+        },
+        {
+          "name": "최종 모델",
+          "what": "특징량 넷 · 학습 데이터 추가 · 앙상블로 약 98%",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "LLM全盛の時代に、あえて特徴量設計で帳票フォーマット分類を作った話",
+              "url": "https://xmart-techblog.hatenablog.com/entry/2026/05/12/121256",
+              "publisher": "クロスマート Tech Blog",
+              "summary": "OCR 에 넣기 전 팩스 주문서의 서식(행 수만 다르다)을 가르는 분류기를, OCR 텍스트 분류나 딥러닝 · LLM 이미지 분류 대신 손으로 설계한 특징량과 가벼운 분류기로 만들었다. 2일 만에 SVM 으로 약 85%, 4영업일에 문자 행 간격을 더하고 그래디언트 부스팅 트리로 바꿔 약 93%, 행선과 문자 행의 관계 · 격자 구조 특징 · 학습 데이터 추가 · 앙상블로 약 98%. 한 달 기한 안에 실용 수준을 맞췄다.",
+              "date": "2026-05-12"
+            }
+          ]
+        }
+      ],
+      "people": "특징 설계는 사람이, 판정은 작은 모델이 한다.",
+      "cadence": "한 달 기한"
+    }
+  },
+  "signature": {
+    "name": "35만 명의 발주 화면을 사용자 단위 6단계로 갈아 끼우기 (React SPA + Feature Flag)",
+    "what": "음식점이 LINE 으로 도매업자에게 발주하는 화면을 통째로 새로 만들되, 10명 → 35만 명까지 1주 간격으로 넓히고 이상하면 플래그로 즉시 옛 화면에 돌린다. 도매업자가 돈을 내는 이유가 이 화면으로 들어오는 주문이라, 이 화면이 멈추면 제품 가치가 멈춘다.",
+    "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다",
+    "proof": [
+      {
+        "text": "**치명적 사고 없이** 교체를 끝냈고, 특정 iOS 버전에서만 나는 버그를 좁은 범위에서 잡았다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Vue2 から React へ。35万ユーザーの発注画面を止めずにフルリプレイスした話",
+            "url": "https://xmart-techblog.hatenablog.com/entry/2026/01/26/110000",
+            "publisher": "クロスマート",
+            "date": "2026-01-26",
+            "summary": "35만 명이 쓰는 음식점용 발주 화면을 Vue2 / Nuxt 에서 React SPA 로 — 사용자 단위 6단계 릴리스와 Feature Flag 즉시 복귀로 치명적 사고 없이 교체."
+          }
+        ]
+      },
+      {
+        "text": "교체로 발주 수 · 이탈 · 도매업자 계약이 **얼마나** 바뀌었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "혼자 뼈대와 \"정답 예시\" 부터",
+        "detail": "기술 선정 · 디렉터리 구성 · 대표 기능을 먼저 만들고 나서 사람을 늘린다",
+        "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다"
+      },
+      {
+        "name": "AI 규칙을 정해 기능 단위로 분담",
+        "detail": "본인은 전체 리뷰 · 조정",
+        "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다"
+      },
+      {
+        "name": "사용자 단위 6단계 릴리스",
+        "detail": "10 → 100 → 1,000 → 1만 → 5만 → 35만, 1주 간격",
+        "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다"
+      },
+      {
+        "name": "Feature Flag 즉시 복귀 · CS 와 함께 보기",
+        "detail": "문의를 보며 안내를 고친다",
+        "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다"
+      }
+    ],
+    "point": "새 화면을 만드는 것보다 **조금씩 넓히고 언제든 되돌릴 수 있게** 한 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "팩스로 오는 손글씨 주문서를, 적은 데이터 · 짧은 공수로 서식별로 가른다",
+      "problem": "디지털이 서툰 음식점은 FAX · 종이로 발주해 도매업자가 손으로 옮긴다",
+      "solution": "행 구조 특징량 + 가벼운 분류기로 서식을 가른 뒤 OCR",
+      "change": "FAX 주문도 크로스오더 안의 데이터가 된다",
+      "revenue": "FAX 거래처까지 묶어 도매업자 도입 확대",
+      "stream": "도매업자용 크로스오더 수발주",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "35 만 명이 매일 쓰는 발주 화면을, 멈추지 않고 다른 프레임워크로 갈아 끼운다",
+      "problem": "EOL 된 Vue2 / Nuxt 화면을 한 번에 바꾸면 35만 명의 발주가 멈출 수 있다",
+      "solution": "React SPA + 6단계 사용자 단위 릴리스 + 즉시 복귀 플래그",
+      "change": "치명적 사고 없이 교체 (회사 발표, 수치 없음)",
+      "revenue": "주문이 끊기지 않아 도매업자 계약 유지",
+      "stream": "도매업자용 크로스오더 수발주",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "모두가 같은 계정으로 들어가던 DB 에, 누가 무슨 쿼리를 했는지 남긴다",
+      "problem": "모두 같은 DB 계정이라 누가 어떤 쿼리를 했는지 안 남는다",
+      "solution": "사람마다 IAM 인증 DB 사용자 + 세션 태그 + Aurora 감사 로그",
+      "change": "감사 · 사고 대응에 사람 이름이 남는다",
+      "revenue": "도매업자 · 판매 파트너가 요구하는 보안 신뢰",
+      "stream": "도매업자용 크로스오더 수발주",
+      "confidence": "inferred"
     }
   ]
 }

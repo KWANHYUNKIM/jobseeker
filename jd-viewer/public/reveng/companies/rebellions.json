@@ -1,0 +1,2568 @@
+{
+  "slug": "rebellions",
+  "name": "리벨리온",
+  "name_en": "Rebellions",
+  "country": "KR",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "rebellions.ai",
+  "one_liner": "추론 전용 NPU 를 칩렛으로 만들어 서버 · 랙 · POD 째로 파는 회사 — 스위치는 패키지 안에, 서빙은 vLLM 위에 포크 없이",
+  "business_model": "성남에 본사를 둔 추론 전용 AI 반도체 회사로, 칩렛 NPU Rebel100 을 카드 · 서버(RebelServer) · 랙(RebelRack) · 팩토리(RebelPOD)로 묶어 클라우드 · 네오클라우드 · 통신사 · 정부에 판다. 서버에는 3 년 하드웨어 · 소프트웨어 지원이 포함되고, SDK(컴파일러 · 런타임 · vLLM RBLN)는 공개 문서로 배포한다. SK텔레콤의 에이닷 전화 요약 같은 실서비스를 약 1 년 돌렸다.\n\n앞서 본 Groq 는 같은 추론 칩 회사지만 칩을 자기 클라우드에 두고 토큰을 판다. Rebellions 는 반대로 하드웨어를 고객 데이터센터에 넣고, 고객이 이미 쓰는 vLLM · PyTorch · Kubernetes 를 그대로 쓰게 하는 데 공을 들인다. 데이터 주권을 원하는 국가 · 기업이 사도록 공랭 랙과 고정 구성을 내세운다.\n\n**요금** — 공개 가격표가 없고 영업 문의로 판다. 공개된 숫자는 투자뿐이다 — 2026 년 3 월 프리 IPO 4 억 달러로 누적 8.5 억 달러, 기업가치 약 23.4 억 달러.",
+  "products": [
+    "Rebel100",
+    "Rebel100s",
+    "RebelCard",
+    "RebelServer",
+    "RebelRack",
+    "RebelPOD",
+    "RBLN SDK(vLLM RBLN)",
+    "ATOM"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "NPU 서버 판매(RebelCard · RebelServer)",
+      "how": "공개 가격 없음 — 영업 문의. RebelServer 는 RebelCard 8 장 · 5U · 최대 7 kW, 3 년 하드웨어 · 소프트웨어 지원 포함.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "RebelServer",
+          "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+        }
+      ]
+    },
+    {
+      "name": "턴키 랙 · POD(RebelRack · RebelPOD)",
+      "how": "공개 가격 없음 — 검증된 고정 구성으로 판다. 랙은 카드 32 장 · 28 kW, POD 는 32 · 64 · 128 · 256 노드.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "RebelRack",
+          "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+        },
+        {
+          "title": "RebelPOD",
+          "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+        },
+        {
+          "title": "Rebellions Closes $400 Million Pre-IPO and Launches RebelRack and RebelPOD",
+          "url": "https://rebellions.ai/newsroom/rebellions-closes-400-million-pre-ipo-and-launches-rebelrack-and-rebelpod-to-accelerate-global-expansion/",
+          "publisher": "Rebellions",
+          "date": "2026-03-30",
+          "summary": "미래에셋 · 국민성장펀드 주도 4 억 달러 프리 IPO, 누적 8.5 억 달러 · 기업가치 약 23.4 억 달러. RebelRack · RebelPOD 출시, vLLM · PyTorch · Triton · Hugging Face · OpenShift 위의 클라우드 네이티브 스택."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "토큰 한 개의 값이 어디서 깎이나",
+    "question": "칩 안과 칩 밖에서 각각 무엇을 아끼나?",
+    "code": "flowchart LR\n  M[\"<b>고객 모델</b><br/>• PyTorch · HF\"]:::list --> SDK[\"<b>RBLN SDK</b><br/>• 컴파일러 · vLLM RBLN\"]:::list\n  SDK --> CHIP[\"<b>Rebel100</b><br/>• 칩렛 연결<br/>• 혼합 정밀\"]:::list\n  CHIP --> SYS[\"<b>서버 · 랙 · POD</b><br/>• 스위치 없는 위상\"]:::list\n  SYS --> PD[\"<b>분리 추론</b><br/>• 프리필 · 디코드\"]:::list\n  PD --> TOK[\"<b>토큰당 비용</b>\"]:::accent"
+  },
+  "signature": {
+    "name": "스위치를 패키지 안으로 — 칩렛 · IO 칩렛 · 랙 위상을 한 계층으로",
+    "what": "칩렛 넷을 한 다이처럼 잇고, 후속 칩에서는 IO 칩렛의 라우터가 패킷을 중계해 64 소켓 랙을 외부 스위치 없이 묶는다. 스위치 값 · 전력 · 공간이 빠지는 만큼 토큰당 비용이 내려가고, 그것이 '가장 수익성 높은 추론'이라는 회사의 판매 문구로 이어진다.",
+    "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산",
+    "proof": [
+      {
+        "text": "UCIe-A 채널당 1 TB/s · 11 ns, 칩렛 넷이 가상 단일 다이",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Rebel100",
+            "url": "https://rebellions.ai/rebellions-product/rebel100/",
+            "publisher": "Rebellions",
+            "date": "",
+            "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+          },
+          {
+            "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+            "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+            "publisher": "Rebellions Engineering",
+            "date": "2026-10-05",
+            "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+          }
+        ]
+      },
+      {
+        "text": "64 소켓을 스위치 없이(드래곤플라이 · 6D 하이퍼큐브), 스위치를 더하면 처리량 최대 +52.4%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Different Network Topologies Drive Different Tokenomics",
+            "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+            "publisher": "Rebellions Engineering",
+            "date": "2026-10-21",
+            "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+          }
+        ]
+      },
+      {
+        "text": "스위치를 뺀 구성이 실제로 토큰당 비용을 얼마나 낮추는지는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "맞춤 UCIe 프로토콜 · 멀티패스",
+        "detail": "Alphawave IP 위에 자체 스트리밍 계층",
+        "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산"
+      },
+      {
+        "name": "이더넷 위 AXI 로드 · 스토어",
+        "detail": "원격 메모리를 트랜잭션으로",
+        "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산"
+      },
+      {
+        "name": "하드웨어 동기화기",
+        "detail": "핸드셰이크 없는 칩 간 동기",
+        "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산"
+      },
+      {
+        "name": "모델에 맞춘 위상 선택",
+        "detail": "드래곤플라이 · 3D/6D 하이퍼큐브",
+        "domain": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙"
+      },
+      {
+        "name": "vLLM · llm-d 위 분리 추론",
+        "detail": "포크 없는 vLLM RBLN",
+        "domain": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙"
+      }
+    ],
+    "point": "= 연결을 칩의 일부로 만들어, 랙을 살 때 스위치를 따로 사지 않게 한다."
+  },
+  "ai_build": {
+    "summary": "LLM 을 직접 만들지 않는다 — 고객 · 협력사의 모델(SK텔레콤 A.X K1, 공개 모델들)을 자체 칩 · 컴파일러 · vLLM RBLN 위에서 돌리는 추론 인프라 회사. 모델 쪽은 4 비트 학습법 같은 연구를 대학과 함께 공개한다.",
+    "agent": {
+      "type": "에이전트 제품 없음 — 에이전트 서비스를 떠받치는 추론 서빙 인프라",
+      "loop": "요청 → 라우터 → 프리필 워커(KV 생성) → KV 전송 → 디코드 워커(토큰 생성) → 스트림. 단일 풀 배포에서는 한 vLLM 인스턴스가 둘 다",
+      "harness": "외부 오픈소스(vLLM · llm-d) + 자체 플러그인(vLLM RBLN) · 컴파일러 · 런타임",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+          "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+          "publisher": "Rebellions",
+          "date": "2026-12-01",
+          "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+        },
+        {
+          "title": "Rebellions Inference Platform",
+          "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "A.X K1",
+        "role": "RebelServer 한 대에서 다중 사용자 지도 에이전트 데모(500B 넘는 MoE)",
+        "origin": "SK텔레콤의 모델을 공동 최적화",
+        "kind": "external",
+        "provider": "SK텔레콤",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Rebellions Successfully Runs SK Telecom's Sovereign LLM 'A.X K1' on RebelServer",
+            "url": "https://rebellions.ai/newsroom/rebelserver_run_k1/",
+            "publisher": "Rebellions",
+            "date": "2026-07-24",
+            "summary": "SK텔레콤의 500B 넘는 MoE 모델 A.X K1 을 RebelServer 한 대에서 돌려 다중 사용자 지도 에이전트 데모. 에이닷 전화 요약 같은 실시간 서비스를 약 1 년 운영."
+          }
+        ]
+      },
+      {
+        "name": "공개 모델(Llama · Qwen · Gemma · EXAONE · GPT-OSS 등)",
+        "role": "SDK 튜토리얼 · vLLM 레시피의 지원 모델",
+        "origin": "남의 공개 가중치를 컴파일해 서빙",
+        "kind": "external",
+        "provider": "Meta · Alibaba · Google · LG AI연구원 · OpenAI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "RBLN SDK User Guide",
+            "url": "https://docs.rbln.ai/latest/index.html",
+            "publisher": "Rebellions",
+            "date": "2026-12",
+            "summary": "RBLN 컴파일러 · RBLN Optimum · RBLN PyTorch · RBLN vLLM 문서와 모델별 튜토리얼 · 레시피. SDK v0.12.1 이 2026 년 12 월 배포."
+          }
+        ]
+      },
+      {
+        "name": "ReQAT 4 비트 모델(R1-Qwen-14B 기반)",
+        "role": "연구 — W4A4KV4 로 BF16 정확도 재현",
+        "origin": "한양대와 공동 연구로 남의 모델을 양자화 인식 학습",
+        "kind": "tuned",
+        "provider": "Rebellions · 한양대(바탕 모델은 DeepSeek-R1 증류 Qwen)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+            "url": "https://rebellions.ai/quantization-to-4-bits/",
+            "publisher": "Rebellions",
+            "date": "2026-11-05",
+            "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "공개 모델 하나를 골라 vLLM 으로 GPU 에서 TTFT · TPOT 을 잰다",
+      "같은 모델을 4 비트로 양자화해 정확도와 처리량을 비교한다",
+      "요청 입력 길이 분포를 보고 프리필 · 디코드 분리가 이득인지 판단한다",
+      "분리하면 KV 전송 대역을 계산하고 접두사 재사용 라우팅을 붙인다"
+    ],
+    "process": {
+      "summary": "추론 전용 칩렛을 설계해 공개하고 → 대학과 저정밀 연구를 논문 · 코드로 내고 → 컴파일러 · vLLM 플러그인으로 공개 모델을 코드 변경 없이 올리고 → 모델을 사전 검증해 카탈로그에 넣고 → 고정 구성의 서버 · 랙 · POD 으로 검증해 출하하고 → 실서비스로 운영하며 지표를 쌓는다.",
+      "kind": "추론 칩 회사(하드웨어 + 오픈 소프트웨어)",
+      "steps": [
+        {
+          "name": "칩 설계 · 공개",
+          "what": "삼성 SF4X 칩렛 넷 + UCIe-A, Hot Chips 2025 에서 Rebel100 공개. 후속 Rebel100s 는 IO 칩렛 추가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+              "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+              "publisher": "Rebellions Engineering",
+              "date": "2026-10-05",
+              "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+            }
+          ]
+        },
+        {
+          "name": "저정밀 공동 연구",
+          "what": "한양대(ICML 2026 Oral, ReQAT) · 서울대(MICRO 2026, OzCore)와 연구해 코드 · 데이터까지 공개",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+              "url": "https://rebellions.ai/quantization-to-4-bits/",
+              "publisher": "Rebellions",
+              "date": "2026-11-05",
+              "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+            },
+            {
+              "title": "Does Every Number Format Need Its Own Silicon?",
+              "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+              "publisher": "Rebellions",
+              "date": "2026-12-18",
+              "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+            }
+          ]
+        },
+        {
+          "name": "소프트웨어 스택",
+          "what": "프레임워크 → 컴파일러 → 연산 라이브러리 → 런타임 → 드라이버 → 펌웨어. vLLM · llm-d 는 포크하지 않고 플러그인으로",
+          "gate": "모델 코드를 바꾸지 않고 컴파일 · 서빙되는가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rebellions Inference Platform",
+              "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+            },
+            {
+              "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+              "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+              "publisher": "Rebellions",
+              "date": "2026-12-01",
+              "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+            }
+          ]
+        },
+        {
+          "name": "모델 검증",
+          "what": "모델 동물원 · SDK 레시피에 사전 검증한 모델을 올린다. 큰 모델은 모델 회사와 함께 최적화(A.X K1)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "RBLN SDK User Guide",
+              "url": "https://docs.rbln.ai/latest/index.html",
+              "publisher": "Rebellions",
+              "date": "2026-12",
+              "summary": "RBLN 컴파일러 · RBLN Optimum · RBLN PyTorch · RBLN vLLM 문서와 모델별 튜토리얼 · 레시피. SDK v0.12.1 이 2026 년 12 월 배포."
+            },
+            {
+              "title": "Rebellions Successfully Runs SK Telecom's Sovereign LLM 'A.X K1' on RebelServer",
+              "url": "https://rebellions.ai/newsroom/rebelserver_run_k1/",
+              "publisher": "Rebellions",
+              "date": "2026-07-24",
+              "summary": "SK텔레콤의 500B 넘는 MoE 모델 A.X K1 을 RebelServer 한 대에서 돌려 다중 사용자 지도 에이전트 데모. 에이닷 전화 요약 같은 실시간 서비스를 약 1 년 운영."
+            },
+            {
+              "title": "RebelPOD",
+              "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+            }
+          ]
+        },
+        {
+          "name": "시스템 검증 · 출하",
+          "what": "RebelRack · RebelPOD 를 고정 구성으로 미리 검증해 설치부터 운영까지를 며칠로",
+          "gate": "검증된 구성",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "RebelRack",
+              "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+            },
+            {
+              "title": "RebelPOD",
+              "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+            }
+          ]
+        },
+        {
+          "name": "운영",
+          "what": "에이닷 전화 요약 같은 실시간 서비스를 약 1 년 운영, NPU 지표는 Prometheus · Grafana 로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rebellions Successfully Runs SK Telecom's Sovereign LLM 'A.X K1' on RebelServer",
+              "url": "https://rebellions.ai/newsroom/rebelserver_run_k1/",
+              "publisher": "Rebellions",
+              "date": "2026-07-24",
+              "summary": "SK텔레콤의 500B 넘는 MoE 모델 A.X K1 을 RebelServer 한 대에서 돌려 다중 사용자 지도 에이전트 데모. 에이닷 전화 요약 같은 실시간 서비스를 약 1 년 운영."
+            },
+            {
+              "title": "Rebellions Inference Platform",
+              "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+            }
+          ]
+        }
+      ],
+      "people": "엔지니어는 칩 · 컴파일러 · 서빙 플러그인과 고객 모델 최적화, 대학 협력진은 저정밀 연구. 인수한 스퀴즈비츠 팀이 모델 압축 · 최적화를 맡는다.",
+      "cadence": "SDK 는 2026 년 12 월 v0.12.1 배포"
+    },
+    "money": {
+      "unit": "하드웨어 시스템(카드 · 서버 · 랙 · POD) 판매, 영업 문의",
+      "price": [
+        {
+          "text": "공개 가격 없음 — 영업 문의",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "RebelServer",
+              "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+            },
+            {
+              "title": "RebelRack",
+              "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+            }
+          ]
+        },
+        {
+          "text": "RebelServer 에 3 년 하드웨어 · 소프트웨어 지원 포함",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "RebelServer",
+              "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "칩 · 패키지 — 삼성 SF4X 칩렛 넷, HBM3E 12 단 넷, I-CubeS 인터포저",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+              "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+              "publisher": "Rebellions Engineering",
+              "date": "2026-10-05",
+              "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+            }
+          ]
+        },
+        {
+          "text": "UCIe IP 라이선스(Qualcomm 의 Alphawave Semi)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+              "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+              "publisher": "Rebellions Engineering",
+              "date": "2026-10-05",
+              "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+            }
+          ]
+        },
+        {
+          "text": "서버 부품 — AMD EPYC 2 개 · DDR5 1.5 TB · NVMe · 400G 네트워크",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "RebelServer",
+              "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+            }
+          ]
+        },
+        {
+          "text": "소프트웨어 — 컴파일러 · 연산 라이브러리 · vLLM 플러그인 개발과 모델 검증, 스퀴즈비츠 인수",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rebellions Inference Platform",
+              "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+            },
+            {
+              "title": "Rebellions acquires AI inference optimization leader SqueezeBits",
+              "url": "https://rebellions.ai/newsroom/rebellions_squeezebits_acquisition_260630/",
+              "publisher": "Rebellions",
+              "date": "2026-06-30",
+              "summary": "모델 압축 · 추론 최적화 회사 스퀴즈비츠를 인수해 NPU · 소프트웨어 최적화 · 서빙을 한 플랫폼으로. 2024 년부터 NPU 전용 소프트웨어를 함께 개발했고, 2024 년 사피온코리아와 합병했다."
+            }
+          ]
+        }
+      ],
+      "margin": "이익률 숫자는 공개하지 않았다. 고객 쪽에서는 스위치 · 액랭 설비를 빼 자본비 · 전력을 아끼는 것이 회사가 말하는 가치이고, 회사 쪽에서는 칩 · 서버 · 랙을 묶어 시스템 단위로 파는 것이 객단가를 올리는 구조로 추정된다.",
+      "calc": [
+        {
+          "text": "RebelRack FP8 64 PFLOPS ÷ 카드 32 장 = 장당 2 PFLOPS — Rebel100 사양 FP8 2,048 TFLOPS 와 맞는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "RebelRack",
+              "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+            },
+            {
+              "title": "Rebel100",
+              "url": "https://rebellions.ai/rebellions-product/rebel100/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+            }
+          ]
+        },
+        {
+          "text": "RebelRack FP8 64 PFLOPS ÷ 28 kW ≈ kW 당 약 2.3 PFLOPS(정점 기준)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "RebelRack",
+              "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+            }
+          ]
+        },
+        {
+          "text": "RebelPOD 32 노드 NPU 랙 224 kW ÷ 32 노드 = 노드당 7 kW — RebelServer 최대 전력과 같다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "RebelPOD",
+              "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+            },
+            {
+              "title": "RebelServer",
+              "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+            }
+          ]
+        },
+        {
+          "text": "프리 IPO 4 억 달러 ÷ 누적 8.5 억 달러 ≈ 47%, 최근 6 개월 6.5 억 달러 = 누적의 약 76%",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Rebellions Closes $400 Million Pre-IPO and Launches RebelRack and RebelPOD",
+              "url": "https://rebellions.ai/newsroom/rebellions-closes-400-million-pre-ipo-and-launches-rebelrack-and-rebelpod-to-accelerate-global-expansion/",
+              "publisher": "Rebellions",
+              "date": "2026-03-30",
+              "summary": "미래에셋 · 국민성장펀드 주도 4 억 달러 프리 IPO, 누적 8.5 억 달러 · 기업가치 약 23.4 억 달러. RebelRack · RebelPOD 출시, vLLM · PyTorch · Triton · Hugging Face · OpenShift 위의 클라우드 네이티브 스택."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "작은 팀이 이 사업을 따라 할 수는 없다 — 대신 같은 칩 위에서 서빙 최적화(분리 추론 · 4 비트)를 토큰 단가로 파는 쪽이 현실적이다",
+        "값을 매기려면 랙 정가가 아니라 토큰당 원가(전력 · 감가상각 ÷ 처리량)를 먼저 재야 한다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산",
+      "problem": "추론에서 칩렛 · 칩 사이 대기와 형식마다 놀고 있는 실리콘이 토큰값을 올린다",
+      "solution": "한 다이처럼 잇는 UCIe 계층, 혼합 정밀 파이프라인, 4 비트 정확도 연구",
+      "change": "같은 전력 · 면적에서 더 많은 토큰(회사 주장)",
+      "revenue": "카드 · 서버 단가를 지킨다",
+      "stream": "NPU 서버 판매(RebelCard · RebelServer)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+          "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+          "publisher": "Rebellions Engineering",
+          "date": "2026-10-05",
+          "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+        },
+        {
+          "title": "Rebel100",
+          "url": "https://rebellions.ai/rebellions-product/rebel100/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+        },
+        {
+          "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+          "url": "https://rebellions.ai/quantization-to-4-bits/",
+          "publisher": "Rebellions",
+          "date": "2026-11-05",
+          "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+        }
+      ]
+    },
+    {
+      "domain": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙",
+      "problem": "외부 스위치 · 액랭 · 서빙 이전 비용 때문에 새 가속기 도입이 비싸다",
+      "solution": "스위치 없는 위상, 공랭 턴키 랙, vLLM · llm-d 위 분리 추론",
+      "change": "기존 데이터센터에 몇 달이 아니라 며칠 만에 설치(회사 주장)",
+      "revenue": "랙 · POD 단위 판매",
+      "stream": "턴키 랙 · POD(RebelRack · RebelPOD)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Different Network Topologies Drive Different Tokenomics",
+          "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+          "publisher": "Rebellions Engineering",
+          "date": "2026-10-21",
+          "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+        },
+        {
+          "title": "RebelRack",
+          "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+        },
+        {
+          "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+          "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+          "publisher": "Rebellions",
+          "date": "2026-12-01",
+          "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산",
+      "why": "칩렛 연결과 저정밀 연산은 둘 다 칩 한 개가 같은 전력 · 면적에서 토큰을 더 내게 하는 일이다. 하나는 데이터가 기다리는 시간을, 하나는 데이터의 크기를 줄인다. 회사 글에서도 HBM 대역 · 용량 이야기로 둘이 이어져 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "UCIe-Advanced + 맞춤 프로토콜 계층",
+          "solves": "칩렛 넷을 소프트웨어 변경 없는 한 다이로",
+          "limits": "표준 UCIe 의 상호운용 · 디버깅 한계 — 자체 스트리밍 계층 · 진단 관리자 · 멀티패스로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+              "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+              "publisher": "Rebellions Engineering",
+              "date": "2026-10-05",
+              "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+            }
+          ]
+        },
+        {
+          "tech": "혼합 정밀 엔진 + 4 비트 학습법",
+          "solves": "FP8 · FP16 을 한 파이프라인에서, 모델은 4 비트로",
+          "limits": "4 비트 정확도는 모델 학습 쪽에서 정해진다 — 대학과 ReQAT 를 연구해 공개했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Rebel100",
+              "url": "https://rebellions.ai/rebellions-product/rebel100/",
+              "publisher": "Rebellions",
+              "date": "",
+              "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+            },
+            {
+              "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+              "url": "https://rebellions.ai/quantization-to-4-bits/",
+              "publisher": "Rebellions",
+              "date": "2026-11-05",
+              "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "chiplet-interconnect",
+        "low-precision"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/rebellions/low-precision-w4a4kv4.webp",
+          "caption": "**BF16 과 4 비트 비교** — 가중치 · 활성값 · KV 캐시를 모두 16 비트에서 4 비트로 줄이면 각각 대역 · 연산 · 메모리에서 무엇이 줄어드는지",
+          "source": {
+            "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+            "url": "https://rebellions.ai/quantization-to-4-bits/",
+            "publisher": "Rebellions",
+            "date": "2026-11-05",
+            "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/rebellions/reqat-pipeline.webp",
+          "caption": "**ReQAT 학습 순서** — BF16 미세조정, RoPE 앞뒤 보정(Q-FIT), 같은 흔적으로 양자화 인식 학습 + 선택적 엔트로피 손실",
+          "source": {
+            "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+            "url": "https://rebellions.ai/quantization-to-4-bits/",
+            "publisher": "Rebellions",
+            "date": "2026-11-05",
+            "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+          }
+        },
+        {
+          "src": "/reveng/img/rebellions/ozcore-vs-fused.webp",
+          "caption": "**부동소수 행렬곱을 얻는 세 방법** — 형식별 회로가 노는 융합형, 부동소수 처리가 큰 GPU 커널, 작은 정수 회로만 붙인 OzCore",
+          "source": {
+            "title": "Does Every Number Format Need Its Own Silicon?",
+            "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+            "publisher": "Rebellions",
+            "date": "2026-12-18",
+            "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "칩은 만들지 않는다 — 공개된 OzCore 에뮬레이션 코드로 분할 수 s 별 행렬곱 오차를 재 본다",
+          "작은 추론 모델을 PTQ 로 4 비트(W4A4KV4)로 만들어 수학 문제 정확도 손실을 잰다",
+          "공개된 ReQAT 코드로 같은 모델을 양자화 인식 학습해 손실이 줄어드는지 본다",
+          "HBM 용량 · 대역으로 모델 크기 · 문맥 길이별 디코드 한계를 계산하는 계산기를 만든다"
+        ],
+        "needs": [
+          "PyTorch",
+          "ReQAT 공개 코드",
+          "OzCore 공개 아카이브(Zenodo)",
+          "GPU 1 장",
+          "AIME · GSM8K 평가셋"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "exists",
+          "note": "국내에도 추론용 NPU 회사가 있다 — 퓨리오사AI, 딥엑스. 리벨리온은 2024 년 사피온코리아와 합병했다. 칩렛 · 랙 위상 설계를 이번 자료처럼 공개한 국내 사례는 따로 견주지 않았다.",
+          "examples": [
+            "퓨리오사AI",
+            "딥엑스",
+            "사피온(합병)"
+          ]
+        },
+        "decide": [
+          "어떤 4 비트 형식(MXFP4 · NVFP4)을 쓸지",
+          "정확도 손실 허용 폭",
+          "분할 수 s 를 층마다 다르게 둘지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙",
+      "why": "분리 추론과 랙 위상은 둘 다 칩 여러 개를 어떻게 짜 서비스 전체의 토큰값을 낮추느냐의 문제다. KV 캐시가 지나는 길이 곧 랙 위상이라, 서빙 소프트웨어와 하드웨어 배치를 같은 경계에서 본다.",
+      "tech": [
+        {
+          "tech": "vLLM RBLN + llm-d",
+          "solves": "기존 vLLM 앱을 코드 변경 없이 NPU 에서, 프리필 · 디코드 분리까지",
+          "limits": "KV 전송이 새 지연 · 실패 지점 — 빠른 연결, 전송 겹치기, 접두사 재사용 라우팅으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+              "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+              "publisher": "Rebellions",
+              "date": "2026-12-01",
+              "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+            }
+          ]
+        },
+        {
+          "tech": "패키지 안 라우터 위상(드래곤플라이 · 하이퍼큐브)",
+          "solves": "외부 스위치 없는 64 소켓 랙",
+          "limits": "스위치 구성보다 처리량이 낮을 수 있다 — 필요하면 스위치를 더한 구성을 고른다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Different Network Topologies Drive Different Tokenomics",
+              "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+              "publisher": "Rebellions Engineering",
+              "date": "2026-10-21",
+              "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "pd-disaggregation",
+        "switchless-topology"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/rebellions/pd-workload.webp",
+          "caption": "**프리필과 디코드의 차이** — 입력 토큰 수, 연산 · 메모리 대역 부담, 주 지표(TTFT 와 TPOT)를 나란히 놓은 표",
+          "source": {
+            "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+            "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+            "publisher": "Rebellions",
+            "date": "2026-12-01",
+            "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+          }
+        },
+        {
+          "src": "/reveng/img/rebellions/pd-kv-transfer.webp",
+          "caption": "**KV 캐시 전송** — 프리필 워커가 만든 KV 캐시가 네트워크를 건너 디코드 워커로 가야 디코드가 시작된다",
+          "source": {
+            "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+            "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+            "publisher": "Rebellions",
+            "date": "2026-12-01",
+            "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+          }
+        },
+        {
+          "src": "/reveng/img/rebellions/r100s-topologies.webp",
+          "caption": "**Rebel100s 의 두 위상** — 그룹 안은 전부 잇고 그룹끼리 잇는 드래곤플라이, 64 칩을 6 차원 하이퍼큐브로 묶은 구조",
+          "source": {
+            "title": "Different Network Topologies Drive Different Tokenomics",
+            "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+            "publisher": "Rebellions Engineering",
+            "date": "2026-10-21",
+            "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+          }
+        },
+        {
+          "src": "/reveng/img/rebellions/topology-pareto.webp",
+          "caption": "**위상별 파레토 곡선** — 3 조 파라미터 MoE 를 돌려 위상 · 스위치 유무마다 처리량과 상호작용성을 비교",
+          "source": {
+            "title": "Different Network Topologies Drive Different Tokenomics",
+            "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+            "publisher": "Rebellions Engineering",
+            "date": "2026-10-21",
+            "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "GPU 두 장에 vLLM 인스턴스 둘을 띄우고 llm-d(또는 vLLM 의 P/D 커넥터)로 프리필 · 디코드를 나눈다",
+          "요청 입력 길이 분포를 바꿔 가며 단일 풀 대비 TTFT · TPOT 을 잰다",
+          "토큰당 KV 크기(2 × 층 × KV 헤드 × 차원 × 바이트)로 전송 대역을 계산해 링크 속도와 견준다",
+          "공유 접두사를 가진 워커로 보내는 라우팅을 붙여 전송량이 주는지 본다"
+        ],
+        "needs": [
+          "vLLM",
+          "llm-d",
+          "GPU 2 장 이상",
+          "RDMA 또는 빠른 NIC",
+          "Prometheus"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "리벨리온이 인수한 스퀴즈비츠가 국내 vLLM 생태계 행사를 함께 열어 왔다. 분리 추론을 운영 서비스에 적용한 국내 공개 사례는 이번에 찾지 않았다.",
+          "examples": [
+            "스퀴즈비츠(리벨리온 인수)"
+          ]
+        },
+        "decide": [
+          "프리필 · 디코드 비율",
+          "KV 전송을 언제 시작하고 디코드 메모리를 언제 예약할지",
+          "취소 · 실패 때 KV 를 누가 정리할지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "chiplet-interconnect",
+      "name": "칩렛 연결 — 네 조각을 한 다이처럼, 스위치는 패키지 안으로",
+      "short": "칩렛 연결",
+      "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "추론은 토큰을 내는 지연과 토큰 한 개의 값에 민감하다. 계산이 아무리 빨라도 칩렛 사이 · 칩 사이에서 데이터가 기다리면 비싼 가속기가 논다. Rebellions 는 학습 시장을 NVIDIA · AMD 에 맡기고 추론에 집중하면서, 연결 계층을 계산 · 메모리만큼 중요한 설계 대상으로 삼았다. 앞서 본 Cerebras 가 웨이퍼 한 장을 칩 하나로 써서 연결을 없앴다면, Rebellions 는 작은 칩렛을 이어 붙이되 그 이음매를 한 다이처럼 보이게 만드는 쪽을 택했다.",
+        "metrics": [
+          {
+            "label": "Rebel100 연산",
+            "value": "FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, 최대 600 W",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          },
+          {
+            "label": "메모리",
+            "value": "HBM3E 144 GB · 4.8 TB/s(칩렛마다 12 단 스택 하나)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              },
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "label": "칩렛 간 연결",
+            "value": "UCIe-A 채널당 양방향 1 TB/s · 11 ns",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          },
+          {
+            "label": "Rebel100s 스케일업",
+            "value": "IO 칩렛 둘 합계 1,600 GB/s(B200 · B300 의 1,800 GB/s 와 견줌), 소켓 간 한 홉 약 1 µs → 500 ns 목표",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 10 년의 AI 하드웨어를 돌아보며",
+          "thought": "AI 작업은 HPC 보다도 더 계산 엔진과 메모리 사이가 동기적이다. HBM 이 대역은 어느 정도 풀었지만 용량은 여전히 모자라고, 그래서 연결이 병목이 된다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "칩 사이에 데이터를 보낼 때",
+          "thought": "보낼 때마다 도착을 알리고 다시 답하는 핸드셰이크가 너무 오래 걸렸다. 데이터 끝에 동기 신호를 붙여 보내면 왕복이 필요 없다는 판단이 하드웨어 동기화기로 이어졌다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Rebel-Single 칩렛",
+            "what": "뉴럴 코어 16 개(코어마다 텐서 · 벡터 유닛, L1 SRAM 4 MB)와 L2 슬라이스 32 개를 메시로 묶은 NPU 칩렛."
+          },
+          {
+            "name": "Rebel100(Rebel Quad)",
+            "what": "칩렛 넷을 UCIe-A 로 이은 패키지. 소프트웨어는 한 다이로 본다."
+          },
+          {
+            "name": "Rebel IO 칩렛",
+            "what": "Rebel100s 에 붙는 입출력 칩렛. 이더넷 포트 넷, PCIe 6.0/CXL 3.0, 라우터, DMA."
+          },
+          {
+            "name": "소켓",
+            "what": "가속기 패키지 하나. 랙 하나에 구리 케이블로 64 소켓까지."
+          }
+        ],
+        "invariants": [
+          "칩렛 넷은 소프트웨어에게 한 다이로 보인다 — 칩렛 경계 때문에 코드를 바꾸지 않는다.",
+          "소켓 너머의 메모리 접근도 메시지가 아니라 로드 · 스토어 트랜잭션이다.",
+          "도착한 패킷은 거기서 끝나지 않고 다른 포트로 다시 나갈 수 있다 — 스위치 기능이 소켓 안에 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "칩렛 안: 뉴럴 코어 16 개가 16 TB/s 메시로 L2 슬라이스 32 개를 공유",
+            "why": "가중치 · KV 를 칩렛 안에서 최대한 다시 쓴다."
+          },
+          {
+            "step": "패키지 안: 칩렛마다 UCIe-A 포트 셋(북 · 남 · 동)으로 네 칩렛을 2D 메시로",
+            "why": "칩 전체 메시를 칩렛 경계 너머로 늘린다."
+          },
+          {
+            "step": "예측형 DMA 가 KV 데이터를 미리 가져온다",
+            "why": "32K 넘는 문맥에서 토큰 지연을 줄인다."
+          },
+          {
+            "step": "Rebel100s: 남는 UCIe 포트 둘에 IO 칩렛을 붙여 이더넷으로 소켓끼리 연결",
+            "why": "외부 스위치 없이 스케일업 메모리 영역을 만든다."
+          },
+          {
+            "step": "NPU 가 만든 AXI 로드 · 스토어를 그대로 이더넷에 실어 원격 소켓 주소 공간을 읽고 쓴다",
+            "why": "메모리 의미가 스케일업 경계를 넘어서도 유지된다."
+          },
+          {
+            "step": "데이터 뒤에 동기 신호를 붙여 보내고 받는 쪽이 의존 대상에게 바로 알린다",
+            "why": "송수신 핸드셰이크를 없앤다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "큰 칩 하나로 만들까, 칩렛으로 나눌까?",
+            "chosen": "같은 칩렛 넷을 UCIe-Advanced 로 이은 가상 단일 다이",
+            "alternatives": [
+              "큰 단일 다이",
+              "웨이퍼 한 장을 칩 하나로(Cerebras 방식)"
+            ],
+            "tradeoff": "칩렛 사이 이음매가 생겨 그 대역 · 지연 · 고장을 따로 설계해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              },
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          },
+          {
+            "question": "UCIe 를 표준 그대로 쓸까?",
+            "chosen": "자체 스트리밍 프로토콜 계층 + 프로토콜 진단 관리자 + PHY 고장 대비 멀티패스",
+            "alternatives": [
+              "표준 UCIe 스택 그대로"
+            ],
+            "tradeoff": "표준 UCIe 의 상호운용성 · 디버깅 한계를 넘는 대신, 남의 칩렛과 섞어 쓰기는 어려워지는 것으로 추정된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "UCIe 회로를 직접 만들까?",
+            "chosen": "Qualcomm 의 Alphawave Semi 부문에서 IP 라이선스",
+            "alternatives": [
+              "PHY 까지 자체 설계"
+            ],
+            "tradeoff": "물리 계층을 외부 IP 에 기댄다. 그래서 그 위의 프로토콜 계층을 자기 것으로 만든 것으로 추정된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "어느 공정으로 만드나?",
+            "chosen": "삼성 SF4X(4 nm, 성숙 공정) + 삼성 I-CubeS 실리콘 인터포저",
+            "alternatives": [
+              "가장 최신 공정"
+            ],
+            "tradeoff": "최신 공정의 밀도 · 전력 이득을 내주고 수율 · 일정의 예측 가능성을 얻은 것으로 추정된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "랙 안의 칩들을 무엇으로 묶나?",
+            "chosen": "Rebel100s 의 IO 칩렛 라우터 — 패킷을 다른 포트로 중계해 스위치를 소켓 안에 흡수",
+            "alternatives": [
+              "NVSwitch 같은 외부 스위치"
+            ],
+            "tradeoff": "소켓 간 한 홉이 약 1 µs 로 NVSwitch 추정치 500 ns 보다 길다. 소프트웨어로 500 ns 까지 줄이는 중이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              },
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "question": "원격 메모리를 어떻게 다루나?",
+            "chosen": "자체 메모리 의미 프로토콜 — AXI 로드 · 스토어를 이더넷 위로",
+            "alternatives": [
+              "메시지 전달(RDMA 메시지만)"
+            ],
+            "tradeoff": "자체 프로토콜이라 생태계의 표준 도구를 그대로 쓰기 어렵다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "칩 사이 동기화는?",
+            "chosen": "데이터 끝에 동기 신호를 붙이는 스케일업 하드웨어 동기화기",
+            "alternatives": [
+              "도착 알림 → 응답 핸드셰이크"
+            ],
+            "tradeoff": "동기화 회로를 칩에 따로 넣어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "디코드의 KV 읽기를 어떻게 빠르게 하나?",
+            "chosen": "소프트웨어가 제어하는 예측형 DMA 로 KV 를 미리 가져온다(실효 2.7 TB/s)",
+            "alternatives": [
+              "요청이 올 때 가져오는 캐시"
+            ],
+            "tradeoff": "무엇을 언제 가져올지를 컴파일러 · 런타임이 예측해야 하는 것으로 추정된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "UCIe-Advanced(맞춤 프로토콜 계층)",
+            "role": "칩렛 넷을 한 다이로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "tech": "HBM3E 12 단 × 4",
+            "role": "144 GB · 4.8 TB/s",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "tech": "삼성 SF4X · I-CubeS",
+            "role": "칩렛 공정 · 패키지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "tech": "이더넷 위 AXI 메모리 프로토콜",
+            "role": "소켓 간 로드 · 스토어",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "tech": "PCIe 5.0 x16 × 2",
+            "role": "호스트 · 장치 간 P2P",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              },
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "switchless-topology",
+          "via": "IO 칩렛의 이더넷 포트 여덟",
+          "contract": "포트를 어떻게 잇느냐가 드래곤플라이 · 하이퍼큐브 같은 랙 위상이 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "low-precision",
+          "via": "혼합 정밀 엔진",
+          "contract": "칩이 FP8 · FP16 을 한 파이프라인에서 돌리고, 모델 쪽 저정밀 연구가 그 위에서 토큰값을 낮춘다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "pd-disaggregation",
+          "via": "칩 사이 대역",
+          "contract": "프리필이 만든 KV 캐시를 디코드로 옮기는 길이 이 연결 계층이다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "연결의 세 층",
+          "question": "데이터는 어디서 어디로 건너가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  NC[\"<b>칩렛 안</b><br/>• 코어 16 개<br/>• L2 메시 16 TB/s\"]:::list --> UC[\"<b>패키지 안</b><br/>• UCIe-A 1 TB/s<br/>• 11 ns\"]:::list\n  UC --> IO[\"<b>소켓 사이</b><br/>• IO 칩렛 라우터<br/>• 1,600 GB/s\"]:::list\n  IO --> RK[\"<b>랙 64 소켓</b><br/>• 구리 케이블\"]:::list\n  RK -.->|\"4 랙 넘으면\"| OP[\"<b>광 케이블 · 스위치</b>\"]:::quiet\n  class IO accent"
+        },
+        {
+          "title": "원격 쓰기 한 번의 상태",
+          "question": "핸드셰이크 없이 어떻게 끝났다고 아나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 전송: AXI 스토어를 이더넷에\n  전송 --> 중계: 중간 소켓이 다른 포트로\n  중계 --> 도착\n  전송 --> 도착: 한 홉\n  도착 --> 동기: 뒤에 붙은 동기 신호\n  동기 --> [*]: 의존 대상에 바로 알림"
+        },
+        {
+          "title": "UCIe 링크가 고장 날 때",
+          "question": "칩렛 이음매가 깨지면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  TX[\"<b>칩렛 간 전송</b>\"] --> PHY{\"PHY 고장?\"}\n  PHY -->|\"예\"| MP[\"<b>멀티패스로 우회</b>\"]:::accent\n  PHY -->|\"아니오\"| OK[\"<b>정상 전달</b>\"]\n  MP --> DG[\"<b>진단 관리자 기록</b>\"]\n  DG --> OK"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+          "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+          "publisher": "Rebellions Engineering",
+          "date": "2026-10-05",
+          "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+        },
+        {
+          "title": "Rebel100",
+          "url": "https://rebellions.ai/rebellions-product/rebel100/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+        }
+      ]
+    },
+    {
+      "key": "low-precision",
+      "name": "저정밀 연산 — 4 비트는 답이 맞을 때만 토큰값을 낮춘다",
+      "short": "저정밀 연산",
+      "domain": "칩 안에서 아낀다 — 칩렛 연결과 저정밀 연산",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "디코드는 토큰마다 가중치와 KV 캐시를 전부 읽으므로, 비트 수를 줄이면 대역 · 메모리 · 계산이 함께 준다. 그런데 4 비트 형식은 모델이 그 정밀도에서 맞는 답을 낼 때만 돈이 된다. 하드웨어 사양은 이미 4 비트를 말하는데 모델이 못 따라와서 효율이 사양서에만 남는 일이 많았다. Rebellions 는 칩 회사이면서 모델 쪽 연구를 대학과 함께 했다.",
+        "metrics": [
+          {
+            "label": "ReQAT(W4A4KV4, 14B 추론 모델)",
+            "value": "AIME-120 65.94 — BF16 미세조정 65.46 과 같은 수준",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "label": "처리량(B200 GPU 측정)",
+            "value": "출력 8K 토큰에서 BF16 대비 3.05 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "label": "OzCore(28 nm 합성)",
+            "value": "융합형 대비 TOPS/mm² 1.91 배 · TOPS/W 1.40 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Does Every Number Format Need Its Own Silicon?",
+                "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+                "publisher": "Rebellions",
+                "date": "2026-12-18",
+                "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+              }
+            ]
+          },
+          {
+            "label": "Rebel100 혼합 정밀",
+            "value": "ATOM 대비 연산 밀도 2.8 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "4 비트 추론 모델이 틀릴 때",
+          "thought": "처음엔 미세조정 예산이 모자란 줄 알았다. 그런데 학습을 1 에폭에서 5 에폭으로 늘려도 정확도 손실이 11~15 점에 머물렀다. 그래서 추론 흔적의 어느 토큰에서 오류가 나는지를 보러 갔다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "포맷 목록을 정할 때",
+          "thought": "칩의 포맷 목록은 출시 몇 년 전에 굳는데, 그 칩이 돌릴 모델은 그때 정해지지 않는다. 정밀도를 하드웨어가 정해야 하는지부터 물었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "W4A4KV4",
+            "what": "가중치 · 활성값 · KV 캐시를 모두 4 비트로 두는 설정."
+          },
+          {
+            "name": "낮은 엔트로피 토큰",
+            "what": "모델이 거의 확신하는 자리(숫자 · 변수 · 연산자). 추론 흔적의 약 80%."
+          },
+          {
+            "name": "분할 수 s",
+            "what": "OzCore 에서 부동소수 행렬곱 하나를 몇 개의 INT8 행렬곱으로 나눌지. 정밀도를 정한다."
+          }
+        ],
+        "invariants": [
+          "저정밀로 바꾼 모델은 고객이 받아들일 정확도를 지켜야 한다 — 그렇지 않으면 효율은 사양서에만 남는다.",
+          "OzCore 에서 정밀도는 하드웨어 블록이 아니라 실행 시 s 로 정한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "칩: FP8 과 FP16 을 따로 된 블록 없이 한 혼합 정밀 파이프라인에서",
+            "why": "형식마다 커널을 다시 컴파일하지 않는다."
+          },
+          {
+            "step": "모델: BF16 으로 먼저 미세조정(1 단계)",
+            "why": "같은 흔적을 먼저 익혀 둬야 2 단계 기울기가 약한 자리로 간다."
+          },
+          {
+            "step": "RoPE 앞뒤 변환을 층마다 보정(Q-FIT)",
+            "why": "KV 캐시 4 비트에서 키의 이상치를 줄인다."
+          },
+          {
+            "step": "같은 흔적으로 양자화 인식 학습 + 확신 자리만 엔트로피 최소화(TAQ + SEM)",
+            "why": "확신하던 자리에서 샘플링 오류가 늘어나는 것을 막는다."
+          },
+          {
+            "step": "연구: 부동소수 행렬곱을 INT8 행렬곱 s 개로(OzCore)",
+            "why": "형식마다 실리콘을 따로 두지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "칩이 여러 정밀도를 어떻게 다루나?",
+            "chosen": "FP8 · FP16 을 한 혼합 정밀 파이프라인에서(Rebel100)",
+            "alternatives": [
+              "형식마다 따로 된 연산 블록"
+            ],
+            "tradeoff": "사양에 적힌 연산 형식은 FP16 · FP8 둘이다. 4 비트 가중치는 저장 형식으로 쓰는 것으로 추정된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              },
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "question": "모델 쪽 정확도에 칩 회사가 관여할까?",
+            "chosen": "대학(한양대)과 저정밀 학습을 공동 연구",
+            "alternatives": [
+              "하드웨어만 만들고 모델은 고객 몫"
+            ],
+            "tradeoff": "대부분은 상류(모델 학습 · 양자화)에서 일어나 회사가 통제할 수 없다. 연구 인력을 그쪽에 써야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "question": "4 비트 정확도 손실의 원인을 어디서 찾나?",
+            "chosen": "다음 토큰 분포의 엔트로피로 흔적을 나눠 본다",
+            "alternatives": [
+              "미세조정 예산 늘리기"
+            ],
+            "tradeoff": "예산을 다섯 배로 늘려도 손실이 그대로여서 버렸다. 분석에 150 만 개 넘는 토큰을 모아야 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "question": "어떤 학습법을 쓰나?",
+            "chosen": "ReQAT — 흔적 정렬 QAT + 선택적 엔트로피 최소화 + Q-FIT 초기화",
+            "alternatives": [
+              "학습 후 양자화(PTQ)",
+              "표준 QAT",
+              "양자화 인식 증류(QAD)"
+            ],
+            "tradeoff": "BF16 미세조정 단계가 먼저 필요하다. Q-FIT 가 RoPE 융합을 꺼서 기본 NVFP4 대비 4~5% 느려진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "question": "정밀도를 하드웨어에서 정할까?",
+            "chosen": "OzCore — INT8 배열 하나 + 작은 정수 전처리 · CRT 경로, 정밀도는 s 로",
+            "alternatives": [
+              "FP16 · BF16 · FP8 · INT8 융합 MAC",
+              "Ozaki Scheme II GPU 커널 그대로"
+            ],
+            "tradeoff": "더해진 정수 회로가 코어의 27.9% 다. 정밀도를 올리면 처리량이 1/s 로 준다. 28 nm 합성 결과이고 제품 칩은 아니다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Does Every Number Format Need Its Own Silicon?",
+                "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+                "publisher": "Rebellions",
+                "date": "2026-12-18",
+                "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+              }
+            ]
+          },
+          {
+            "question": "연구 결과를 어떻게 내놓나?",
+            "chosen": "논문(ICML Oral · MICRO)과 코드 · 학습 방법 · 하드웨어 소스를 공개",
+            "alternatives": [
+              "사내 비공개"
+            ],
+            "tradeoff": "경쟁사도 같은 방법을 쓸 수 있다. 대신 저정밀 모델 생태계가 커지는 것이 칩 수요로 이어진다고 본 것으로 추정된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              },
+              {
+                "title": "Does Every Number Format Need Its Own Silicon?",
+                "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+                "publisher": "Rebellions",
+                "date": "2026-12-18",
+                "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+              }
+            ]
+          },
+          {
+            "question": "실험을 어느 장비에서 했나?",
+            "chosen": "대학 협력사의 NVIDIA B200 GPU",
+            "alternatives": [
+              "Rebellions NPU"
+            ],
+            "tradeoff": "공개된 3.05 배 처리량은 Rebellions 칩의 수치가 아니다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "혼합 정밀 엔진(FP8 · FP16)",
+            "role": "Rebel100 연산",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebel100",
+                "url": "https://rebellions.ai/rebellions-product/rebel100/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+              }
+            ]
+          },
+          {
+            "tech": "MXFP4 · NVFP4",
+            "role": "4 비트 미세 스케일 형식",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "tech": "ReQAT(TAQ · SEM · Q-FIT)",
+            "role": "W4A4KV4 학습법(연구)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+                "url": "https://rebellions.ai/quantization-to-4-bits/",
+                "publisher": "Rebellions",
+                "date": "2026-11-05",
+                "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+              }
+            ]
+          },
+          {
+            "tech": "OzCore(Ozaki Scheme II 기반)",
+            "role": "INT8 배열로 부동소수 행렬곱(연구)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Does Every Number Format Need Its Own Silicon?",
+                "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+                "publisher": "Rebellions",
+                "date": "2026-12-18",
+                "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "chiplet-interconnect",
+          "via": "HBM 대역 · 용량",
+          "contract": "비트 수가 줄면 같은 144 GB 에 더 큰 모델 · 더 긴 KV 가 들어간다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "switchless-topology",
+          "via": "FP4 가중치",
+          "contract": "3 조 파라미터 MoE 를 FP4 로 1,566 GB 에 담아 최소 16 NPU 로 위상 시험을 했다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "4 비트 학습의 세 단계",
+          "question": "어떤 순서로 정확도를 되찾나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  B[\"<b>BF16 미세조정</b>\"] --> Q[\"<b>Q-FIT</b><br/>• RoPE 앞 스케일<br/>• RoPE 뒤 이동\"]:::list\n  Q --> T[\"<b>흔적 정렬 QAT</b><br/>• 같은 흔적<br/>• SEM 손실\"]:::list\n  T --> O[\"<b>W4A4KV4 모델</b>\"]:::accent"
+        },
+        {
+          "title": "행렬곱 하나의 정밀도",
+          "question": "OzCore 는 정밀도를 언제 정하나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 전처리: 정수로 스케일 · 나머지\n  전처리 --> INT8곱: s 개 모듈러\n  INT8곱 --> 재구성: CRT\n  재구성 --> [*]: FP32 결과\n  [*] --> INT8곱: INT8 입력은 바로"
+        },
+        {
+          "title": "4 비트에서 추론이 무너질 때",
+          "question": "어디서 틀리기 시작하나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>PTQ 로 4 비트</b>\"] --> F[\"<b>분포가 평평해짐</b>\"]\n  F --> L{\"확신 자리?\"}\n  L -->|\"예\"| E[\"<b>숫자 · 연산자 오류</b><br/>• 샘플링에서 증폭<br/>• 뒤 풀이 전부 무효\"]:::list\n  L -->|\"아니오\"| W[\"<b>표현만 바뀜</b>\"]\n  E -->|\"SEM 으로 다시 날카롭게\"| P\n  class E accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+          "url": "https://rebellions.ai/quantization-to-4-bits/",
+          "publisher": "Rebellions",
+          "date": "2026-11-05",
+          "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+        },
+        {
+          "title": "Does Every Number Format Need Its Own Silicon?",
+          "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+          "publisher": "Rebellions",
+          "date": "2026-12-18",
+          "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+        },
+        {
+          "title": "Rebel100",
+          "url": "https://rebellions.ai/rebellions-product/rebel100/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+        }
+      ]
+    },
+    {
+      "key": "pd-disaggregation",
+      "name": "프리필 · 디코드 분리 — 12.7 GB 를 옮겨야 첫 토큰이 나온다",
+      "short": "분리 추론",
+      "domain": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "실서비스는 첫 토큰까지의 시간(TTFT), 토큰 간 시간(TPOT), 꼬리 지연을 동시에 지켜야 하고, 그 와중에 비싼 가속기를 놀리지 않아야 한다. 칩 하나가 얼마나 빠르냐가 아니라 칩 여럿을 어떻게 짜 서비스 전체를 돌리느냐가 고객이 사는 이유가 됐다. 앞서 본 NVIDIA 가 Dynamo 라는 자기 서빙 층으로 프리필 · 디코드를 나눴다면, Rebellions 는 자기 프레임워크를 만들지 않고 vLLM · llm-d 에 NPU 를 끼워 넣었다.",
+        "metrics": [
+          {
+            "label": "토큰당 KV 캐시",
+            "value": "약 254 KB(MiniMax M2.7, 62 층 · KV 헤드 8 · 차원 128 · BF16)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "label": "5 만 토큰 요청의 KV",
+            "value": "약 12.7 GB — 800 Gb/s 에서 0.13 초, 100 Gb/s 에서 1 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "label": "초당 긴 요청 2 건",
+            "value": "KV 트래픽 약 25 GB/s(약 200 Gb/s)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "label": "공통 접두사 80%",
+            "value": "옮길 KV 12.7 GB → 약 2.5 GB",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "서빙 스택을 고를 때",
+          "thought": "가장 쉬운 길은 우리 가속기에 맞춘 서빙 프레임워크를 새로 만드는 것이었다. 하지만 새 가속기를 쓰려고 애플리케이션 · API · 오케스트레이션을 다시 짜야 한다면 그 이전 비용이 하드웨어 이득을 넘는다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "분리를 권할지 말지",
+          "thought": "분리는 지연과 확장을 주지만 운영의 단순함을 가져간다. 입력이 길고 동시 접속이 많은 서비스가 아니면 공용 풀 하나가 더 낫다고 스스로 선을 그었다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "프리필 워커",
+            "what": "프롬프트 전체를 한 번에 처리해 KV 캐시를 만든다. 연산 한계."
+          },
+          {
+            "name": "디코드 워커",
+            "what": "토큰을 하나씩 만든다. 매 단계 가중치와 KV 를 읽는 메모리 대역 한계."
+          },
+          {
+            "name": "KV 캐시",
+            "what": "층 · 헤드마다의 키와 값. 분리하면 네트워크를 건너야 하는 분산 상태가 된다."
+          },
+          {
+            "name": "라우터",
+            "what": "요청마다 프리필 · 디코드 워커를 고른다. 공유 접두사를 가진 워커로 보낼수록 이득."
+          }
+        ],
+        "invariants": [
+          "디코드는 그 요청의 KV 캐시가 도착하기 전에 시작할 수 없다.",
+          "KV 전송 시간 중 숨기지 못한 부분은 그대로 TTFT 에 더해진다.",
+          "프리필 · 디코드 비율이 트래픽과 어긋나면 한 풀은 놀고 다른 풀은 넘친다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "라우터가 요청에 프리필 워커와 디코드 워커를 짝짓는다",
+            "why": "두 단계를 다른 자원에 맡긴다."
+          },
+          {
+            "step": "프리필 워커가 프롬프트를 처리해 KV 캐시를 만든다",
+            "why": "TTFT 를 줄이는 병렬 설정을 쓴다."
+          },
+          {
+            "step": "KV 캐시를 네트워크로 디코드 워커에 넘긴다",
+            "why": "분리가 새로 더하는 유일한 단계이자 가장 어려운 단계."
+          },
+          {
+            "step": "디코드 워커가 TPOT · 동시 처리량에 맞춘 설정으로 토큰을 만든다",
+            "why": "각 풀을 따로 키운다."
+          },
+          {
+            "step": "디코드 트래픽이 늘면 디코드 풀만, 긴 문맥이 늘면 프리필 풀만 늘린다",
+            "why": "전체를 과잉 준비하지 않는다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "두 단계를 어떻게 함께 돌리나?",
+            "chosen": "프리필 · 디코드를 따로 크기 잡은 두 풀로 분리",
+            "alternatives": [
+              "한 풀에서 같이",
+              "청크 프리필(긴 프롬프트를 쪼개 디코드와 섞기)"
+            ],
+            "tradeoff": "시스템이 둘이 된다 — 풀마다 용량 계획 · 확장 조건 · 감시가 따로고, 성능 문제가 어느 풀인지 그 사이인지 찾기 어려워진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "question": "서빙 프레임워크를 만들까?",
+            "chosen": "vLLM · llm-d 위에 포크 없이 — vLLM RBLN 으로 vLLM 앱이 코드 변경 없이 NPU 에서",
+            "alternatives": [
+              "NPU 전용 서빙 프레임워크"
+            ],
+            "tradeoff": "상류 프로젝트의 설계와 속도에 맞춰야 하는 것으로 추정된다. 대신 고객이 이미 아는 도구로 운영한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              },
+              {
+                "title": "Rebellions Inference Platform",
+                "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+              }
+            ]
+          },
+          {
+            "question": "KV 전송 길은 얼마나 빨라야 하나?",
+            "chosen": "800 Gb/s 급 연결 — 12.7 GB 를 0.13 초에",
+            "alternatives": [
+              "100 Gb/s 일반 네트워크(약 1 초)"
+            ],
+            "tradeoff": "네트워크 비용이 커진다. 느린 길이면 전송만으로 TTFT 목표의 큰 몫을 먹는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "question": "전송 시간을 어떻게 줄이나?",
+            "chosen": "전송을 다른 일과 겹치고(2 부에서 다룸), 공유 접두사를 가진 워커로 보내 고유한 나머지만 옮긴다",
+            "alternatives": [
+              "매번 KV 전체 전송",
+              "단순 라운드로빈"
+            ],
+            "tradeoff": "라우팅이 또 하나의 조율 대상이 된다. 라운드로빈이면 접두사 캐시 이득 대부분이 사라진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "question": "언제 분리를 권하나?",
+            "chosen": "입력이 긴 요청(코딩 · RAG · 문서 분석) + 높은 동시성 + 운영 역량이 있을 때만",
+            "alternatives": [
+              "모든 배포에 분리"
+            ],
+            "tradeoff": "두 배포 방식을 다 지원해야 한다. 짧은 채팅에서는 이득이 거의 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "question": "프리필 · 디코드 비율은?",
+            "chosen": "트래픽 구성에 맞춰 계속 조율(3 부에서 측정)",
+            "alternatives": [
+              "한 번 정한 고정 비율"
+            ],
+            "tradeoff": "트래픽이 바뀔 때마다 다시 맞춰야 하는 상시 작업이 된다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "vLLM RBLN",
+            "role": "vLLM 앱을 NPU 에서 그대로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              },
+              {
+                "title": "Rebellions Inference Platform",
+                "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+              }
+            ]
+          },
+          {
+            "tech": "llm-d",
+            "role": "분리 추론 오케스트레이션",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+                "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+                "publisher": "Rebellions",
+                "date": "2026-12-01",
+                "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+              }
+            ]
+          },
+          {
+            "tech": "RBLN 컴파일러 · 런타임",
+            "role": "모델을 NPU 명령 스트림으로, 실행 스케줄링",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebellions Inference Platform",
+                "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+              }
+            ]
+          },
+          {
+            "tech": "Kubernetes · NPU Operator · DRA 드라이버",
+            "role": "다중 테넌트 배치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebellions Inference Platform",
+                "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "switchless-topology",
+          "via": "KV 전송 경로",
+          "contract": "KV 캐시가 지나는 길이 랙 위상이다. 홉 수와 대역이 TTFT 에 바로 더해진다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "chiplet-interconnect",
+          "via": "IO 칩렛 · 400G 포트",
+          "contract": "워커 사이 KV 이동은 칩 밖 연결 계층이 맡는다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "vLLM 상류 프로젝트",
+          "via": "포크 없는 플러그인",
+          "contract": "NPU 지원을 vLLM · llm-d 의 표준 확장 지점으로 붙인다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "분리 추론의 요청 흐름",
+          "question": "요청 하나가 두 풀을 어떻게 지나나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant R as 라우터\n  participant P as 프리필 워커\n  participant D as 디코드 워커\n  R->>D: 요청 배정\n  D->>P: 원격 프리필 호출\n  P->>P: 프롬프트 처리 · KV 생성\n  P->>D: KV 캐시 전송(12.7 GB)\n  D->>R: 토큰 스트림"
+        },
+        {
+          "title": "요청 하나의 상태",
+          "question": "디코드는 언제 시작할 수 있나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 배정: 라우터\n  배정 --> 프리필\n  프리필 --> 전송중: KV 생성 끝\n  전송중 --> 디코드: KV 도착\n  디코드 --> [*]: 마지막 토큰\n  전송중 --> 정리: 취소 · 워커 실패"
+        },
+        {
+          "title": "KV 전송이 막힐 때",
+          "question": "분리의 이득은 어디서 사라지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  KV[\"<b>KV 전송</b>\"] --> NET{\"길이 혼잡?\"}\n  NET -->|\"예\"| Q[\"<b>전송 대기열</b><br/>• TTFT 증가<br/>• 분리 이득 소멸\"]:::list\n  NET -->|\"아니오\"| DEC[\"<b>디코드 시작</b>\"]\n  KV --> DROP{\"캐시 유실?\"}\n  DROP -->|\"예\"| RE[\"<b>새 실패 모드</b><br/>• 누가 정리하나\"]:::list\n  Q -->|\"접두사 재사용 · 겹치기\"| KV\n  class Q accent"
+        }
+      ],
+      "research": {
+        "papers": [
+          {
+            "title": "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving",
+            "authors": "",
+            "year": "2024",
+            "venue": "OSDI 2024",
+            "url": "https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin",
+            "takeaway": "프리필 · 디코드를 다른 장치에 두면 서로의 간섭이 사라지고 단계마다 지연 목표를 따로 맞출 수 있다는 근거로 인용했다.",
+            "confidence": "confirmed"
+          },
+          {
+            "title": "Splitwise: Efficient Generative LLM Inference Using Phase Splitting",
+            "authors": "",
+            "year": "2024",
+            "venue": "ISCA 2024",
+            "url": "https://arxiv.org/abs/2311.18677",
+            "takeaway": "단계마다 맞는 하드웨어를 쓰면 처리량을 올리고 비용을 낮춘다는 근거로 인용했다.",
+            "confidence": "confirmed"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+          "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+          "publisher": "Rebellions",
+          "date": "2026-12-01",
+          "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+        }
+      ]
+    },
+    {
+      "key": "switchless-topology",
+      "name": "스위치 없는 랙 — 위상을 모델에 맞춰 고른다",
+      "short": "랙 위상",
+      "domain": "칩 밖에서 아낀다 — 분리 추론과 스위치 없는 랙",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "추론 클러스터에서 가장 느린 부품이 전체 속도를 정한다(암달의 법칙). 비싼 가속기를 사 놓고 연결이 막히면 투자 대비 수익이 안 나온다. NVSwitch 로 묶은 랙은 전대전 위상 하나뿐이고 스위치를 따로 사야 한다. Rebellions 는 HPC 가 쓰던 위상을 패키지 안 라우터로 구현해 스위치 없는 64 소켓 랙을 내세운다. 앞서 본 Groq 가 칩을 자기 클라우드에 두고 토큰을 판다면, Rebellions 는 이 랙을 통째로 고객 데이터센터에 판다.",
+        "metrics": [
+          {
+            "label": "스위치를 더했을 때(64 소켓)",
+            "value": "처리량 최대 +52.4%, 상호작용성 최대 +47.6%(스위치 없는 드래곤플라이 대비)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "label": "시험 모델",
+            "value": "3 조 파라미터 MoE · MLA, FP4 가중치 1,566 GB → 최소 10.9 개, 데이터 병렬 최소 16 NPU",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "label": "RebelRack",
+            "value": "RebelCard 32 장 · FP8 64 PFLOPS · HBM 4.61 TB · 공랭 28 kW",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "RebelRack",
+                "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+              }
+            ]
+          },
+          {
+            "label": "RebelPOD 32 노드",
+            "value": "RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "RebelPOD",
+                "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "NVIDIA 랙과 견줄 때",
+          "thought": "NVSwitch 는 대역도 크고 지연도 짧지만 위상이 하나뿐이다. 모델마다 통신 모양이 다른데 한 모양에 모델을 맞추는 대신 모델에 위상을 맞출 수 있어야 한다고 봤다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "스위치를 뺄지 말지",
+          "thought": "스위치를 넣으면 처리량이 더 나온다는 것을 스스로 잰 결과로 보였다. 그래서 '스위치 없이도 된다'를 강요하지 않고, 자본비 · 전력 · 공간을 아낄지 처리량을 더 낼지를 고객이 고르게 한 것으로 추정된다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "드래곤플라이",
+            "what": "8 소켓 그룹 안은 전부 연결(포트 7), 남은 포트 하나로 8 그룹을 이어 64 소켓. 한두 홉."
+          },
+          {
+            "name": "3D 하이퍼큐브 + 스위치",
+            "what": "큐브당 8 소켓 × 8 큐브. 한 홉에서 세 홉, 스위치로 더 확장."
+          },
+          {
+            "name": "6D 하이퍼큐브(헥서랙트)",
+            "what": "64 소켓 단일 구조. 이분 대역이 3D 의 8 배, 최대 여섯 홉."
+          },
+          {
+            "name": "RebelRack / RebelPOD",
+            "what": "검증된 고정 구성의 랙과, 랙을 묶은 32 · 64 · 128 · 256 노드 팩토리."
+          }
+        ],
+        "invariants": [
+          "64 소켓까지는 외부 스위치 없이 한 시스템 이미지로 묶을 수 있다.",
+          "64 소켓을 넘어 확장하려면 이더넷 스위치가 필요하다.",
+          "같은 소프트웨어 스택이 서버 · 랙 · POD 에서 그대로 돈다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "Rebel100s 한 소켓의 이더넷 포트 여덟을 어떻게 쓸지 정한다",
+            "why": "포트 배치가 곧 위상이다."
+          },
+          {
+            "step": "모델 구조(MoE · MLA)와 병렬화(텐서 · 데이터 · 전문가)에 맞는 위상을 고른다",
+            "why": "홉 수의 차이와 모델 구조가 함께 성능을 정한다."
+          },
+          {
+            "step": "위상마다 병렬화 조합을 바꿔 가며 처리량 · 상호작용성 파레토 곡선을 그린다",
+            "why": "한 숫자가 아니라 지점의 집합으로 비교한다."
+          },
+          {
+            "step": "구리 케이블로 랙 하나 64 소켓, 넘으면 광 케이블과 스위치",
+            "why": "구리의 실용 한계."
+          },
+          {
+            "step": "검증된 구성의 RebelRack · RebelPOD 으로 출하",
+            "why": "설치부터 운영까지 몇 달을 며칠로."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "가속기끼리 어떤 위상으로 묶나?",
+            "chosen": "패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브 중 선택",
+            "alternatives": [
+              "NVSwitch 식 전대전 하나"
+            ],
+            "tradeoff": "소켓 사이 홉 수가 위상마다 달라 지연이 고르지 않다. 어떤 모델에 어떤 위상이 맞는지 고객과 함께 골라야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "question": "스위치를 넣을까?",
+            "chosen": "64 소켓까지는 스위치 없이도, 처리량이 더 필요하면 스위치를 더한 구성도",
+            "alternatives": [
+              "무조건 스위치 없는 구성"
+            ],
+            "tradeoff": "스위치 없는 드래곤플라이는 스위치를 더한 구성보다 처리량이 최대 52.4% 낮다. 대신 자본비 · 전력 · 공간을 아낀다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "question": "대역과 홉 수 중 무엇을 고르나?",
+            "chosen": "고객 작업에 따라 — 6D 하이퍼큐브는 이분 대역 8 배, 드래곤플라이는 한두 홉",
+            "alternatives": [
+              "한 위상으로 통일"
+            ],
+            "tradeoff": "6D 는 최대 여섯 홉까지 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "question": "한 랙에 몇 소켓까지 묶나?",
+            "chosen": "구리 케이블로 64 소켓",
+            "alternatives": [
+              "처음부터 광 연결로 256 소켓"
+            ],
+            "tradeoff": "1 세대 라우터는 256 소켓까지 되지만 네 랙을 넘으려면 광 케이블이 필요해 지금은 64 소켓 단일 랙만 지원한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "question": "무엇을 파나?",
+            "chosen": "칩 · 카드 · 서버에 더해 검증된 고정 구성의 RebelRack · RebelPOD 턴키",
+            "alternatives": [
+              "칩 · 카드만 팔고 통합은 고객 · OEM 몫"
+            ],
+            "tradeoff": "고정 구성이라 고객 맞춤 폭이 줄어든다. 여러 랙 구성 선택지로 일부 메운다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "RebelRack",
+                "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+              },
+              {
+                "title": "RebelPOD",
+                "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+              },
+              {
+                "title": "Rebellions Closes $400 Million Pre-IPO and Launches RebelRack and RebelPOD",
+                "url": "https://rebellions.ai/newsroom/rebellions-closes-400-million-pre-ipo-and-launches-rebelrack-and-rebelpod-to-accelerate-global-expansion/",
+                "publisher": "Rebellions",
+                "date": "2026-03-30",
+                "summary": "미래에셋 · 국민성장펀드 주도 4 억 달러 프리 IPO, 누적 8.5 억 달러 · 기업가치 약 23.4 억 달러. RebelRack · RebelPOD 출시, vLLM · PyTorch · Triton · Hugging Face · OpenShift 위의 클라우드 네이티브 스택."
+              }
+            ]
+          },
+          {
+            "question": "냉각은?",
+            "chosen": "공랭(랙 28 kW) — 기존 데이터센터에 그대로",
+            "alternatives": [
+              "액랭으로 밀도 올리기"
+            ],
+            "tradeoff": "랙당 전력 밀도를 액랭 수준까지 올리지 못하는 것으로 추정된다.",
+            "confidence": "inferred",
+            "sources": [
+              {
+                "title": "RebelRack",
+                "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+              }
+            ]
+          },
+          {
+            "question": "스케일아웃은 무엇으로?",
+            "chosen": "400 Gb/s RDMA 둘을 묶은 가상 800 Gb/s 이더넷 포트",
+            "alternatives": [
+              "전용 인터커넥트"
+            ],
+            "tradeoff": "64 소켓을 넘으면 결국 이더넷 스위치를 산다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Rebel IO 칩렛 라우터",
+            "role": "패킷 중계 · 스위치 흡수",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              },
+              {
+                "title": "Different Network Topologies Drive Different Tokenomics",
+                "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-21",
+                "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+              }
+            ]
+          },
+          {
+            "tech": "이더넷(112 Gb/s SerDes × 8 = 포트당)",
+            "role": "스케일업 · 스케일아웃",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+                "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+                "publisher": "Rebellions Engineering",
+                "date": "2026-10-05",
+                "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+              }
+            ]
+          },
+          {
+            "tech": "RebelServer · RebelRack · RebelPOD",
+            "role": "턴키 시스템",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "RebelServer",
+                "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+              },
+              {
+                "title": "RebelRack",
+                "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+              },
+              {
+                "title": "RebelPOD",
+                "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+              }
+            ]
+          },
+          {
+            "tech": "Prometheus · Grafana 지표 내보내기",
+            "role": "NPU 사용률 · 전력 · 온도",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Rebellions Inference Platform",
+                "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+                "publisher": "Rebellions",
+                "date": "",
+                "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "chiplet-interconnect",
+          "via": "IO 칩렛 포트",
+          "contract": "칩 쪽에서 정한 포트 수 · 대역 · 홉 지연이 랙 위상의 재료다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "pd-disaggregation",
+          "via": "워커 배치",
+          "contract": "프리필 · 디코드 풀을 어느 소켓에 둘지가 KV 전송 홉 수를 정한다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "low-precision",
+          "via": "FP4 가중치",
+          "contract": "4 비트로 줄인 가중치가 필요한 소켓 수를 정하고, 그것이 데이터 병렬 최소 단위가 된다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "64 소켓을 잇는 세 가지 길",
+          "question": "포트 여덟을 어떻게 쓰나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  S[\"<b>Rebel100s 소켓</b><br/>• 이더넷 포트 8\"]:::list --> DF[\"<b>드래곤플라이</b><br/>• 그룹 내 7 · 그룹 간 1<br/>• 1~2 홉\"]:::list\n  S --> H3[\"<b>3D 하이퍼큐브</b><br/>• + 스위치<br/>• 1~3 홉\"]:::list\n  S --> H6[\"<b>6D 하이퍼큐브</b><br/>• 이분 대역 8 배<br/>• 최대 6 홉\"]:::list\n  DF --> M[\"<b>모델 · 병렬화에 맞춰 선택</b>\"]:::accent\n  H3 --> M\n  H6 --> M"
+        },
+        {
+          "title": "배포 단위의 크기",
+          "question": "카드 한 장에서 팩토리까지 무엇이 같나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 카드: RebelCard\n  카드 --> 서버: 8 장 · 5U\n  서버 --> 랙: 4 대 · 32 장\n  랙 --> POD: 32~256 노드\n  POD --> [*]: 같은 소프트웨어 스택"
+        },
+        {
+          "title": "랙을 넘어설 때",
+          "question": "스위치 없는 구조는 어디서 끝나나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>소켓 수 증가</b>\"] --> C{\"64 소켓 넘나?\"}\n  C -->|\"아니오\"| SW0[\"<b>스위치 없이</b>\"]\n  C -->|\"예\"| OPT[\"<b>광 케이블 · 이더넷 스위치</b><br/>• 비용 · 전력 증가\"]:::list\n  SW0 --> T{\"처리량 부족?\"}\n  T -->|\"예\"| ADD[\"<b>스위치 추가</b><br/>• 최대 +52.4%\"]:::list\n  T -->|\"아니오\"| OK[\"<b>자본비 · 전력 절약</b>\"]\n  class OPT accent"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Different Network Topologies Drive Different Tokenomics",
+          "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+          "publisher": "Rebellions Engineering",
+          "date": "2026-10-21",
+          "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+        },
+        {
+          "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+          "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+          "publisher": "Rebellions Engineering",
+          "date": "2026-10-05",
+          "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+        },
+        {
+          "title": "RebelRack",
+          "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+        },
+        {
+          "title": "RebelPOD",
+          "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+          "publisher": "Rebellions",
+          "date": "",
+          "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "공개 가격 · 매출이 없어 서버 · 랙 한 대의 값과 토큰당 비용을 확인하지 못했다.",
+    "RebelServer 페이지는 '서버당 최대 2 PFLOPS FP8(카드 8 장)'이라 적었지만 랙 · 칩 사양으로는 카드 한 장이 2 PFLOPS 다 — 페이지 문구가 카드 기준인지 확인하지 못했다.",
+    "Rebel100s(IO 칩렛 탑재)의 출하 시점과 지금 팔리는 랙이 Rebel100 인지 Rebel100s 인지 명확하지 않다.",
+    "분리 추론 연재 2 · 3 부(KV 전송 구현 · 실측)는 아직 나오지 않았다.",
+    "저정밀 연구의 처리량 수치는 NVIDIA B200 에서 잰 것이라 Rebellions NPU 위의 효과는 공개되지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Rebellions Closes $400 Million Pre-IPO and Launches RebelRack and RebelPOD",
+      "url": "https://rebellions.ai/newsroom/rebellions-closes-400-million-pre-ipo-and-launches-rebelrack-and-rebelpod-to-accelerate-global-expansion/",
+      "publisher": "Rebellions",
+      "date": "2026-03-30",
+      "summary": "미래에셋 · 국민성장펀드 주도 4 억 달러 프리 IPO, 누적 8.5 억 달러 · 기업가치 약 23.4 억 달러. RebelRack · RebelPOD 출시, vLLM · PyTorch · Triton · Hugging Face · OpenShift 위의 클라우드 네이티브 스택."
+    },
+    {
+      "title": "Rebellions acquires AI inference optimization leader SqueezeBits",
+      "url": "https://rebellions.ai/newsroom/rebellions_squeezebits_acquisition_260630/",
+      "publisher": "Rebellions",
+      "date": "2026-06-30",
+      "summary": "모델 압축 · 추론 최적화 회사 스퀴즈비츠를 인수해 NPU · 소프트웨어 최적화 · 서빙을 한 플랫폼으로. 2024 년부터 NPU 전용 소프트웨어를 함께 개발했고, 2024 년 사피온코리아와 합병했다."
+    },
+    {
+      "title": "Rebellions Successfully Runs SK Telecom's Sovereign LLM 'A.X K1' on RebelServer",
+      "url": "https://rebellions.ai/newsroom/rebelserver_run_k1/",
+      "publisher": "Rebellions",
+      "date": "2026-07-24",
+      "summary": "SK텔레콤의 500B 넘는 MoE 모델 A.X K1 을 RebelServer 한 대에서 돌려 다중 사용자 지도 에이전트 데모. 에이닷 전화 요약 같은 실시간 서비스를 약 1 년 운영."
+    },
+    {
+      "title": "Rebel100",
+      "url": "https://rebellions.ai/rebellions-product/rebel100/",
+      "publisher": "Rebellions",
+      "date": "",
+      "summary": "4 동종 칩렛 SoC — FP16 1,024 TFLOPS · FP8 2,048 TFLOPS, HBM3E 144 GB · 4.8 TB/s, UCIe-A 채널당 1 TB/s · 11 ns, 최대 600 W. FP8 · FP16 을 한 혼합 정밀 파이프라인에서, 예측형 DMA 로 KV 를 미리 가져와 실효 2.7 TB/s."
+    },
+    {
+      "title": "Rebellions Inference Platform",
+      "url": "https://rebellions.ai/rebellions-product/rebellions-inference-platform/",
+      "publisher": "Rebellions",
+      "date": "",
+      "summary": "프레임워크 · 컴파일러 · 연산 라이브러리 · 런타임 · 드라이버 · 펌웨어 · NPU 일곱 층. PyTorch · Hugging Face 모델을 한 번 컴파일해 vLLM 으로 서빙, Kubernetes 장치 플러그인 · NPU Operator · Prometheus 지표."
+    },
+    {
+      "title": "RebelServer",
+      "url": "https://rebellions.ai/rebellions-product/rebelserver/",
+      "publisher": "Rebellions",
+      "date": "",
+      "summary": "5U 서버에 RebelCard 8 장, AMD EPYC 2 개, KV 캐시용 NVMe, 400G 4 포트. 최대 7 kW(실사용 4~6 kW), 3 년 하드웨어 · 소프트웨어 지원 포함."
+    },
+    {
+      "title": "RebelRack",
+      "url": "https://rebellions.ai/rebellions-product/rebelrack/",
+      "publisher": "Rebellions",
+      "date": "",
+      "summary": "RebelServer 4 대(RebelCard 32 장) NPU 랙 + 관리 랙. FP8 64 PFLOPS, HBM 4.61 TB, 공랭 28 kW. 검증된 구성으로 설치부터 운영까지 몇 달을 며칠로."
+    },
+    {
+      "title": "RebelPOD",
+      "url": "https://rebellions.ai/rebellions-product/rebelpod/",
+      "publisher": "Rebellions",
+      "date": "",
+      "summary": "RebelRack 을 묶은 고정 구성 AI 팩토리 — 32 · 64 · 128 · 256 노드. 32 노드는 RebelCard 256 장 · FP8 512 PFLOPS · NPU 랙 224 kW, 공랭."
+    },
+    {
+      "title": "Hierarchies Of Interconnects Are As Important As Compute And Memory",
+      "url": "https://rebellions.ai/rebel100-chiplet-interconnects/",
+      "publisher": "Rebellions Engineering",
+      "date": "2026-10-05",
+      "summary": "Rebel100 은 삼성 SF4X 로 만든 NPU 칩렛 넷을 UCIe-Advanced(자체 스트리밍 프로토콜 · 진단 · 멀티패스)로 묶은 가상 단일 다이. 후속 Rebel100s 는 IO 칩렛 둘에 라우터를 넣어 외부 스위치 없이 최대 64 소켓(구리)을 잇고, 이더넷 위로 AXI 로드 · 스토어를 실어 나르며, 하드웨어 동기화기로 핸드셰이크를 없앤다."
+    },
+    {
+      "title": "Different Network Topologies Drive Different Tokenomics",
+      "url": "https://rebellions.ai/different-network-topologies-drive-different-tokenomics/",
+      "publisher": "Rebellions Engineering",
+      "date": "2026-10-21",
+      "summary": "NVSwitch 의 전대전(all-to-all) 하나 대신 패키지 안 라우터로 드래곤플라이 · 3D · 6D 하이퍼큐브를 고른다. 3 조 파라미터 MoE(FP4 가중치 1,566 GB)로 위상별 처리량 · 상호작용성을 쟀고, 스위치를 더하면 처리량 최대 +52.4%."
+    },
+    {
+      "title": "Splitting Inference for Production Scale, Part 1: Why Prefill and Decode Belong Apart",
+      "url": "https://rebellions.ai/splitting-inference-for-production-scale-part-1/",
+      "publisher": "Rebellions",
+      "date": "2026-12-01",
+      "summary": "프리필(연산 한계)과 디코드(메모리 대역 한계)를 다른 풀로 나누는 이유와 대가. vLLM · llm-d 위에 포크 없이 올렸다. 5 만 토큰 요청의 KV 캐시 12.7 GB 를 옮겨야 디코드가 시작된다."
+    },
+    {
+      "title": "Can We Quantize Everything to 4 Bits: Weights, Activations, and the KV Cache?",
+      "url": "https://rebellions.ai/quantization-to-4-bits/",
+      "publisher": "Rebellions",
+      "date": "2026-11-05",
+      "summary": "한양대와 함께 ICML 2026(Oral)에 낸 ReQAT — 14B 추론 모델을 가중치 · 활성값 · KV 캐시 모두 4 비트로 돌려 BF16 정확도에 맞췄다(AIME-120 65.94 vs 65.46). 코드 공개."
+    },
+    {
+      "title": "Does Every Number Format Need Its Own Silicon?",
+      "url": "https://rebellions.ai/does-every-number-format-need-its-own-silicon/",
+      "publisher": "Rebellions",
+      "date": "2026-12-18",
+      "summary": "서울대와 함께 MICRO 2026 에 낸 OzCore — 부동소수 행렬곱을 여러 INT8 행렬곱으로 계산해 정밀도를 소프트웨어(분할 수 s)로 정한다. 28 nm 합성에서 3 코어가 BF16 정확도를 융합형 대비 1.91 배 면적 효율로."
+    },
+    {
+      "title": "RBLN SDK User Guide",
+      "url": "https://docs.rbln.ai/latest/index.html",
+      "publisher": "Rebellions",
+      "date": "2026-12",
+      "summary": "RBLN 컴파일러 · RBLN Optimum · RBLN PyTorch · RBLN vLLM 문서와 모델별 튜토리얼 · 레시피. SDK v0.12.1 이 2026 년 12 월 배포."
+    }
+  ]
+}

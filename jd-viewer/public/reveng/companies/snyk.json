@@ -5,7 +5,7 @@
   "country": "EU",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "snyk.io",
   "one_liner": "개발자가 쓰는 자리에서 보안 취약점을 찾아 고쳐 주는 회사 — 찾는 것보다 고치는 것이 어렵다",
   "business_model": "개발자 도구의 자리에서 보안 취약점을 찾아 주고 구독료를 받는다. 제품이 여섯인데 코드 정적 분석과 오픈소스 의존성 검사, 컨테이너와 인프라 코드, 동적 웹 분석, 그리고 AI 코드용 도구다. 2026년 2월 기준 ARR 이 약 3억 2,600만 달러이고 고객이 약 5,000곳, 개발자가 250만 명 이상이며 코드 정적 분석 하나가 ARR 1억 달러를 넘었다.\n\n**이 회사의 기술 이야기에서 축은 찾기가 아니라 고치기다.** 스캐너는 이미 시장에 많고, 문제를 목록으로 돌려주는 것과 그 문제를 실제로 없애는 코드를 써 주는 것은 다른 일이다(이 정리는 재구성이다). 그 둘 사이에 이 회사가 놓은 것이 자기 데이터베이스다. 전문가가 쓴 실제 수정 3만 5천 건 이상이 거기 있다.\n\nAI 를 어디까지 믿느냐는 물음에서 이 회사의 자리가 다르다. 이 엔진의 Wiz 는 넣었다가 결정론적 로직을 빼냈고 Cygames 는 AI 끼리 비판하게 했으며 Block 은 표본 수로 재는데, **여기서는 AI 가 고치는 대상이 보안 취약점 자체다**(이 대비는 재구성이다). 같은 보안 축의 Wiz 와도 갈리는데 저쪽은 클라우드 자원에서 시작하고 여기는 개발자의 코드에서 시작한다.",
@@ -147,7 +147,37 @@
       ],
       "features": [
         "intelligence-at-inference-not-training"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "Semgrep 같은 오픈소스 스캐너로 한 언어(예: Python)의 취약점을 찾는다",
+          "CWE 별로 실제 수정 diff 를 수십 건씩 모은 작은 사례 DB(오픈소스 보안 패치 커밋)",
+          "취약점 CWE 로 사례 3~5개를 골라 프롬프트에 넣고 LLM 에 수정을 시킨다",
+          "수정본을 다시 스캔 + 기존 테스트 실행, 실패하면 이유를 붙여 한 번 더",
+          "통과한 것만 PR 제안으로 낸다"
+        ],
+        "needs": [
+          "Semgrep",
+          "LLM API",
+          "Python",
+          "GitHub API",
+          "CVE/OSV 패치 데이터"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "스패로우(Sparrow Enterprise)가 시큐어코딩 · 취약점 분석을 판다. 취약점을 찾는 데서 나아가 수정 diff를 만들어 파는 국내 제품은 찾지 못했다.",
+          "examples": [
+            "스패로우"
+          ]
+        },
+        "decide": [
+          "사례를 무엇으로 고를지(CWE 만, 코드 유사도까지) — 글에 공개 안 됨",
+          "어떤 CWE 부터 다룰지",
+          "재시도 횟수와 비용 상한"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "기계가 고친 것을 믿어도 되는지 잰다",
@@ -223,7 +253,45 @@
       ],
       "features": [
         "two-gates-one-try-tests-hidden"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/snyk/fix-bench-per-language.png",
+          "caption": "**언어별 통과율** — 같은 Opus 4.6 에 Snyk 데이터를 붙이자 JavaScript · Java · Python 모두 올랐고 Python 이 가장 크게 뛰었다",
+          "source": {
+            "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+            "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+            "publisher": "Snyk Blog",
+            "date": "2026",
+            "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "취약 함수 + 보안 테스트 + 기능 테스트를 한 표본으로 묶은 30~50개 세트",
+          "모델에는 테스트를 숨기고 코드와 취약점 설명만 준다",
+          "첫 시도만 채점 — 두 테스트를 다 넘어야 통과",
+          "같은 모델을 사례 DB 있이/없이 돌려 차이를 표로"
+        ],
+        "needs": [
+          "pytest",
+          "Docker 샌드박스",
+          "LLM API"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "셀렉트스타의 한국어 AI 평가는 있지만, 보안 테스트와 기능 테스트로 기계가 고친 코드를 채점하는 국내 벤치마크는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "표본 수와 반복 횟수 — 작은 차이는 잡음이다",
+          "단일 파일 범위를 넘을지",
+          "표본이 학습 데이터에 섞였는지 확인하는 법"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1300,6 +1368,279 @@
       "publisher": "Sacra",
       "date": "2026",
       "summary": "2026년 2월 기준 ARR 약 3억 2,600만 달러, 고객 약 5,000곳, 개발자 250만 명 이상. Snyk Code(SAST)만 ARR 1억 달러를 넘었다."
+    },
+    {
+      "title": "Snyk Plans & Pricing",
+      "url": "https://snyk.io/plans/",
+      "publisher": "Snyk",
+      "date": "2026-12-23",
+      "summary": "소규모 팀은 정액, 엔터프라이즈는 크레딧을 사서 아무 기능에나 쓰는 플랫폼 구독. 1 크레딧 = 1달러이고 엔터프라이즈 단가는 영업 문의."
+    }
+  ],
+  "ai_build": {
+    "summary": "Agent Fix 는 StarCoder 기반으로 파인튜닝하던 자체 모델을 버리고 상용 프론티어 모델에 자사 수정 사례를 실시간으로 넣는 쪽으로 옮겼다 — 모델은 빌리고 데이터가 자기 것이다.",
+    "agent": {
+      "type": "취약점 자동 수정 에이전트(Snyk Agent Fix)",
+      "loop": "스캔 → 취약점(CWE) → 그 CWE 의 실제 수정 사례를 동적 few-shot 으로 주입 → 상용 LLM 이 수정 생성 → 보안 재스캔 · LLM 기능 평가 · 골든 테스트",
+      "harness": "자체",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "New Agentic Architecture for Snyk Agent Fix",
+          "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+          "publisher": "Snyk Blog",
+          "date": "2026-04-27",
+          "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "StarCoder 기반 이전 Agent Fix",
+        "role": "예전 수정 생성",
+        "origin": "오픈 모델을 언어 · 규칙마다 파인튜닝",
+        "kind": "tuned",
+        "provider": "BigCode(StarCoder) · Snyk",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "New Agentic Architecture for Snyk Agent Fix",
+            "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+            "publisher": "Snyk Blog",
+            "date": "2026-04-27",
+            "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+          },
+          {
+            "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+            "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+            "publisher": "Snyk Blog",
+            "date": "2026",
+            "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+          }
+        ]
+      },
+      {
+        "name": "Claude Opus 4.6 · Sonnet 4.6",
+        "role": "수정 생성 — Snyk 인텔리전스를 붙여 잰 모델",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+            "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+            "publisher": "Snyk Blog",
+            "date": "2026",
+            "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+          }
+        ]
+      },
+      {
+        "name": "Gemini 3.1 Pro",
+        "role": "벤치마크 비교 대상",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+            "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+            "publisher": "Snyk Blog",
+            "date": "2026",
+            "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델을 학습시키지 말고 전문가가 쓴 실제 수정 사례를 CWE 별로 모아 검색해 넣는다",
+      "같은 모델을 데이터 있이 / 없이 재서 데이터의 몫을 따로 보인다",
+      "수정이 맞는지는 보안 재스캔과 기능 테스트 두 관문으로 본다"
+    ],
+    "process": {
+      "summary": "수정을 만들고 → 취약점이 사라졌는지 재스캔하고(Pass@1 · Pass@5) → 기능이 같은지 LLM 으로 평가하고 → 실제 취약 코드 골든 테스트로 확인한다",
+      "kind": "보안 플랫폼",
+      "steps": [
+        {
+          "name": "보안 확인",
+          "what": "첫 시도 또는 다섯 번 안에 취약점이 사라졌는지 다시 스캔",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "New Agentic Architecture for Snyk Agent Fix",
+              "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+              "publisher": "Snyk Blog",
+              "date": "2026-04-27",
+              "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+            }
+          ]
+        },
+        {
+          "name": "기능 확인",
+          "what": "LLM 기반 평가로 원래 코드와 기능이 같은지 본다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "New Agentic Architecture for Snyk Agent Fix",
+              "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+              "publisher": "Snyk Blog",
+              "date": "2026-04-27",
+              "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+            }
+          ]
+        },
+        {
+          "name": "골든 테스트",
+          "what": "수백 개의 실제 취약 코드에서 FAIL 이 PASS 로, 기능은 PASS 그대로인지",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "New Agentic Architecture for Snyk Agent Fix",
+              "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+              "publisher": "Snyk Blog",
+              "date": "2026-04-27",
+              "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+            }
+          ],
+          "gate": "두 관문을 다 통과해야 수정으로 센다"
+        }
+      ],
+      "people": "수정 사례 데이터베이스는 보안 전문가가 쓴 것이고 모델은 그것을 근거로 고친다",
+      "cadence": ""
+    },
+    "money": {
+      "unit": "플랫폼 구독 — 소규모 팀은 정액, 엔터프라이즈는 크레딧",
+      "price": [
+        {
+          "text": "엔터프라이즈는 크레딧을 사서 아무 기능에나 쓴다 — 1 크레딧 = 1달러, 구매 단가는 영업 문의",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Snyk Plans & Pricing",
+              "url": "https://snyk.io/plans/",
+              "publisher": "Snyk",
+              "date": "2026-12-23",
+              "summary": "소규모 팀은 정액, 엔터프라이즈는 크레딧을 사서 아무 기능에나 쓰는 플랫폼 구독. 1 크레딧 = 1달러이고 엔터프라이즈 단가는 영업 문의."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "상용 프론티어 모델 호출 — 모델 제공사에 내는 값",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "New Agentic Architecture for Snyk Agent Fix",
+              "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+              "publisher": "Snyk Blog",
+              "date": "2026-04-27",
+              "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+            }
+          ]
+        },
+        {
+          "text": "전문가가 쓴 실제 수정 3만 5천 건 이상을 모으고 유지하는 일",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "New Agentic Architecture for Snyk Agent Fix",
+              "url": "https://snyk.io/blog/snyk-agent-fix-agentic-architecture/",
+              "publisher": "Snyk Blog",
+              "date": "2026-04-27",
+              "summary": "언어·규칙마다 수천 개의 수동 학습 표본과 긴 파인튜닝이 필요하던 정적 미세조정을 버리고, 추론 시점에 관련 있는 실제 수정 사례를 넣어 주는 동적 few-shot 으로 옮겼다. 전문가가 쓴 수정 3만 5천 건 이상을 근거로 쓰고, 생성한 수정이 스캔을 통과하지 못하면 오류를 되먹여 다시 만든다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델은 누구나 부를 수 있으니 남는 몫은 데이터가 만든다 — 같은 Opus 4.6 이 74.6% 에서 85.4% 로 오른 차이가 그 값이다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "85.4 − 74.6 = 10.8점, 회사 표기로는 14.48% 더 많은 표본을 고쳤다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+              "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+              "publisher": "Snyk Blog",
+              "date": "2026",
+              "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "모델 원가는 제공사 가격을 따라가므로 크레딧 단위로 팔아 사용량과 원가를 묶는다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "수정 데이터베이스를 추론 시점에 넣는 자동 수정 (Snyk Agent Fix)",
+    "what": "스캐너가 찾은 취약점마다 그 CWE 가 예전에 실제로 어떻게 고쳐졌는지(전문가 수정 3만 5천 건 이상)를 프롬프트에 넣어 프론티어 LLM 이 수정 코드를 쓰게 하고, 자기 스캐너로 다시 검사해 안전한 것만 낸다. 이 회사가 파는 것이 찾기보다 고치기라 구독료에 가장 가까이 닿아 있다(재구성).",
+    "domain": "취약점을 찾는 것이 아니라 고치는 것을 판다",
+    "proof": [
+      {
+        "text": "같은 프론티어 모델의 **보안 + 기능 수정 통과율을 14% 넘게** 올린다는 회사 벤치마크 — 데이터 없이 72.4~74.6%, 붙이면 82.5~85.4%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Benchmarking Secure-and-Functional Remediation and How Snyk Agent Fix Lifts Frontier-Model Fix Rates by over 14%",
+            "url": "https://snyk.io/blog/snyk-agent-fix-remediation-benchmark/",
+            "publisher": "Snyk Blog",
+            "date": "2026",
+            "summary": "약 150개 실제 코드 표본마다 취약점 하나와 보안 테스트·기능 테스트를 짝지어, 모델이 두 테스트를 한 번에 통과시키는지를 잰다. 테스트는 모델에게 보여 주지 않는다. Opus 4.6 단독 74.6% → Snyk 인텔리전스 결합 85.4%."
+          }
+        ]
+      },
+      {
+        "text": "자동 수정이 고객 전환 · 갱신 · 매출을 **얼마나** 늘렸는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "정적 파인튜닝을 버리고 동적 few-shot",
+        "detail": "언어 · 규칙을 더할 때 모델을 다시 학습하지 않는다",
+        "domain": "취약점을 찾는 것이 아니라 고치는 것을 판다"
+      },
+      {
+        "name": "전문가 수정 데이터베이스(3.5만 건 이상)",
+        "detail": "모델이 흉내 낼 대상이 실제 수정이다 — 남이 가질 수 없는 해자",
+        "domain": "취약점을 찾는 것이 아니라 고치는 것을 판다"
+      },
+      {
+        "name": "재스캔 + 안전 필터 + 실패 이유를 되먹이는 재시도",
+        "detail": "안전하지 않은 수정은 고객에게 보내지 않는다",
+        "domain": "취약점을 찾는 것이 아니라 고치는 것을 판다"
+      },
+      {
+        "name": "보안 · 기능 짝 테스트를 숨기고 첫 시도만 채점",
+        "detail": "데이터 있이/없이 같은 모델을 재서 데이터의 몫을 가른다",
+        "domain": "기계가 고친 것을 믿어도 되는지 잰다"
+      }
+    ],
+    "point": "모델은 누구나 부른다. **추론 시점에 넣는 자기 수정 데이터**와 그것을 증명하는 벤치마크를 같이 낸 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "취약점을 찾는 것이 아니라 고치는 것을 판다",
+      "problem": "스캐너가 취약점 목록만 돌려주면 개발자가 고치지 않고 쌓인다",
+      "solution": "수정 데이터베이스를 넣은 LLM 이 수정 코드를 쓰고 재스캔으로 걸러 낸다",
+      "change": "찾은 취약점이 실제로 없어진다",
+      "revenue": "고치기까지 해 줘야 개발자가 계속 쓴다 — 구독 유지 · 확대",
+      "stream": "개발자 보안 플랫폼 구독",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "기계가 고친 것을 믿어도 되는지 잰다",
+      "problem": "기계가 쓴 보안 수정이 돌아가는지 · 안전한지 믿기 어렵다",
+      "solution": "보안 + 기능 짝 테스트를 숨기고 첫 시도만 채점하는 벤치마크, 데이터 있이/없이 비교",
+      "change": "데이터의 몫(약 10점)을 숫자로 보인다",
+      "revenue": "자기 데이터가 해자임을 고객에게 증명",
+      "stream": "자기 데이터베이스가 해자다",
+      "confidence": "inferred"
     }
   ]
 }

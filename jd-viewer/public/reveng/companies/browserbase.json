@@ -1,0 +1,2436 @@
+{
+  "slug": "browserbase",
+  "name": "브라우저베이스",
+  "name_en": "Browserbase",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "browserbase.com",
+  "one_liner": "에이전트에게 클라우드 브라우저를 시간 단위로 빌려준다 — Chromium 을 포크해 2 주마다 다시 얹고, 반복 작업에서는 LLM 을 덜 부르게 만들어 토큰을 시장가에 되판다",
+  "business_model": "AI 에이전트와 자동화 코드가 쓰는 클라우드 헤드리스 브라우저를 판다. 월 요금제가 동시 브라우저 수와 포함 사용량을 정하고, 넘친 만큼은 브라우저 시간 · 검색 · 페치 · 프록시 용량으로 더 받는다. 그 위에 오픈소스 Stagehand 를 직접 만들고, Model Gateway 로 OpenAI · Anthropic · Gemini 토큰을 마크업 없이 시장가로 대신 청구한다.\n\n앞서 본 Vercel 이 에이전트가 코드를 돌리는 자리를 판다면, Browserbase 는 에이전트가 남의 웹사이트를 여는 자리를 판다. 브라우저 시간이 ms 단위로 과금되므로 세션을 빨리 끝내는 기술(리전 분산, CDP 왕복 줄이기, 캐시)은 고객에게는 비용 절감이지만 회사 매출에는 반대로 작용할 수 있다. 회사는 우선순위를 보안 · 안정성 · 성능 순으로 밝혔다.\n\n**요금** — 무료 $0(동시 3 · 브라우저 1 시간), Developer 월 $20(동시 25 · 100 시간, 이후 시간당 $0.12, 프록시 1GB 후 $12/GB), Startup 월 $99(동시 100 · 500 시간, 이후 시간당 $0.10, 프록시 5GB 후 $10/GB), Scale 맞춤. Large 브라우저는 시간당 $0.24/$0.20, X-Large 는 $0.48/$0.40. Search 1,000 회 포함 후 기본 $5/1천 회, Fetch 는 $1/1천 회(Startup $0.5), 프록시 · 추출을 붙이면 $4~7/1천 회. Model Gateway 토큰은 시장가다.",
+  "products": [
+    "Browsers(클라우드 헤드리스 브라우저)",
+    "Stagehand(오픈소스 브라우저 자동화 SDK)",
+    "Model Gateway · Model Router",
+    "Search · Fetch API",
+    "Functions(Runtime)",
+    "Identity(Verified · 캡차 해결)",
+    "Session Inspector · 녹화"
+  ],
+  "revenue_total": "",
+  "revenue_streams": [
+    {
+      "name": "브라우저 시간 · 요금제",
+      "how": "월 $0 · $20 · $99 · 맞춤. 포함 시간을 넘으면 시간당 $0.12(Developer) · $0.10(Startup), ms 단위 과금. 큰 브라우저는 2 배 · 4 배.",
+      "amount": "월 $20~$99 + 시간당 $0.10~0.12",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Browserbase Pricing",
+          "url": "https://www.browserbase.com/pricing",
+          "publisher": "Browserbase",
+          "date": "",
+          "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+        }
+      ]
+    },
+    {
+      "name": "Model Gateway 토큰",
+      "how": "Browserbase 키로 OpenAI · Anthropic · Gemini 를 쓰고 토큰을 시장가로 마크업 없이 청구. 무료 요금제는 $5 어치 포함.",
+      "amount": "시장가(마크업 없음)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Browserbase Pricing",
+          "url": "https://www.browserbase.com/pricing",
+          "publisher": "Browserbase",
+          "date": "",
+          "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+        },
+        {
+          "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+          "url": "https://www.browserbase.com/blog/model-gateway",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-04-06",
+          "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+        }
+      ]
+    },
+    {
+      "name": "Search · Fetch · 프록시 사용량",
+      "how": "Search $5/1천 회(기본), Fetch $1/1천 회 · Startup $0.5/1천 회, 프록시 $12/GB · $10/GB.",
+      "amount": "$0.5~$12/1천 회 · $10~12/GB",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Browserbase Pricing",
+          "url": "https://www.browserbase.com/pricing",
+          "publisher": "Browserbase",
+          "date": "",
+          "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "에이전트의 지시 하나가 웹 동작이 되기까지",
+    "question": "Browserbase 는 어디서 모델을 부르고 어디서 브라우저를 돌리나?",
+    "code": "flowchart LR\n  AG[\"<b>고객 에이전트 코드</b>\"] --> SH[\"<b>Stagehand</b><br/>• act · extract · observe\"]:::list\n  subgraph S1[\"Stagehand · 모델\"]\n    SH --> CA{\"액션 캐시 적중?\"}\n    CA -->|\"미스\"| MR[\"<b>Model Router</b><br/>• lite · default · power\"]:::list\n    MR --> GW[\"<b>Model Gateway</b>\"]\n  end\n  subgraph S2[\"브라우저 인프라\"]\n    BR[\"<b>Chromium 포크</b>\"]:::accent\n    RC[\"<b>세션 녹화</b>\"]\n  end\n  CA -->|\"적중 · 셀렉터\"| BR\n  GW -->|\"동작\"| BR\n  BR -->|\"CDP 스크린캐스트\"| RC"
+  },
+  "signature": {
+    "name": "에이전트용으로 고친 Chromium — 밖에서 보면 그냥 Chrome",
+    "what": "고객이 브라우저 시간을 사는 이유는 에이전트가 사이트에서 막히지 않고 오래 살아 있는 세션을 쓰기 위해서다. 자동화 흔적을 소스 수준에서 지우고 장기 세션을 가능하게 한 포크가 그 바탕이고, 이를 Google 의 2 주 주기와 매달 수백 건의 CVE 에 맞춰 올리는 패치 파이프라인이 유지 비용을 감당한다.",
+    "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라",
+    "proof": [
+      {
+        "text": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 Google 정식 배포 전에 테스트까지 끝낸다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+            "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+            "publisher": "Browserbase 블로그",
+            "date": "2026-11-17",
+            "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+          }
+        ]
+      },
+      {
+        "text": "Microsoft 가 Fara-7B 학습 · 평가 · 배포에 독점 파트너로 썼다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Evaluating computer use models with Microsoft",
+            "url": "https://www.browserbase.com/blog/training-computer-use-models-in-the-real-world-with-microsoft",
+            "publisher": "Browserbase 블로그",
+            "date": "2025-11-24",
+            "summary": "Microsoft 가 Fara-7B 학습 · 평가 · 배포에 Browserbase 를 독점 파트너로 썼다. WebVoyager 595 과제를 사람 검수로 독립 평가."
+          }
+        ]
+      },
+      {
+        "text": "포크가 매출에 준 효과를 숫자로는 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Blink · headless 층 은닉 패치",
+        "detail": "navigator.webdriver false, HeadlessChrome → Chrome",
+        "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라"
+      },
+      {
+        "name": "리눅스 장기 세션",
+        "detail": "창이 없어도 브라우저 프로세스 유지",
+        "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라"
+      },
+      {
+        "name": "에이전트 패치 루프 + 세 층 테스트",
+        "detail": "이름 붙인 패치 · 의도 문서 · 회귀 테스트, Claude 를 쓴 코딩 에이전트",
+        "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라"
+      },
+      {
+        "name": "고정 작업공간 빌드 캐시",
+        "detail": "GN · Siso 빌드에서 3,586 단계 재빌드 제거",
+        "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라"
+      },
+      {
+        "name": "멀티 리전",
+        "detail": "CDP 왕복을 고객 가까이 — 프랑크푸르트 152ms → 3ms",
+        "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라"
+      }
+    ],
+    "point": "= 브라우저를 사는 대신 직접 고쳐 쓰고, 그 고친 것을 따라잡는 일을 에이전트에게 맡긴다."
+  },
+  "money_chain": [
+    {
+      "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라",
+      "problem": "보통 헤드리스 브라우저는 자동화 표시가 나고 창이 닫히면 죽으며, 재생은 실제와 달랐다",
+      "solution": "Chromium 포크 · 빠른 업그레이드 파이프라인 · 화면 녹화",
+      "change": "막히지 않고 오래 사는 세션, 믿을 수 있는 디버깅",
+      "revenue": "브라우저 시간 사용 ↑ · 요금제 유지",
+      "stream": "브라우저 시간 · 요금제",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Why we forked Chromium",
+          "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+          "publisher": "Browserbase 블로그",
+          "date": "2025-11-19",
+          "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+        },
+        {
+          "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+          "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+          "publisher": "Browserbase 블로그",
+          "date": "2026-11-17",
+          "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+        },
+        {
+          "title": "This week we fixed the worst part of Browserbase",
+          "url": "https://www.browserbase.com/blog/session-recordings",
+          "publisher": "Browserbase 블로그",
+          "date": "2026-01-15",
+          "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+        }
+      ]
+    },
+    {
+      "domain": "LLM 을 덜 부르는 자동화 — Stagehand 캐시와 Model Router",
+      "problem": "반복 작업마다 최신 대형 모델 값을 낸다",
+      "solution": "액션 캐시로 모델을 건너뛰고, 미스일 때는 지난 성공 기록으로 싼 모델을 고른다",
+      "change": "같은 일의 토큰 · 시간 감소, 모델 키 관리 불필요",
+      "revenue": "Model Gateway 경로로 고객을 묶음",
+      "stream": "Model Gateway 토큰",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "We built caching into Stagehand. Here's how it works",
+          "url": "https://www.browserbase.com/blog/stagehand-caching",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-02-24",
+          "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+        },
+        {
+          "title": "How we optimized Model Router to cut browser workflow costs",
+          "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-12-10",
+          "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+        },
+        {
+          "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+          "url": "https://www.browserbase.com/blog/model-gateway",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-04-06",
+          "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라",
+      "why": "포크한 브라우저와 그 브라우저를 관찰하는 녹화는 둘 다 CDP 계약 위에 있다. 녹화를 따로 관측성 도메인으로 떼려 했으나, 회사 글이 녹화를 '브라우저 안에서 코드를 덜 돌리는' 브라우저 설계 문제로 다뤄 같은 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "Chromium 포크(소스 패치)",
+          "solves": "자동화 흔적 제거와 장기 세션 — JS 덮어쓰기로는 닿지 않는 층까지",
+          "limits": "2 주마다 나오는 새 버전에 패치를 다시 얹어야 한다. 코딩 에이전트 루프와 세 층 테스트로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Why we forked Chromium",
+              "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+              "publisher": "Browserbase 블로그",
+              "date": "2025-11-19",
+              "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+            },
+            {
+              "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+              "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-11-17",
+              "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+            }
+          ]
+        },
+        {
+          "tech": "멀티 리전(AWS 여러 리전)",
+          "solves": "순차로 쌓이는 CDP 왕복 지연",
+          "limits": "사용자가 가까운 리전을 직접 지정해야 하고, 사이트 쪽 거리는 줄이지 못한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Becoming multi-region",
+              "url": "https://www.browserbase.com/blog/becoming-multi-region",
+              "publisher": "Browserbase 블로그",
+              "date": "2024-12-06",
+              "summary": "처음엔 AWS us-west-1 하나였다. CDP 명령이 순차로 왕복하며 지연이 쌓여, 한 달 만에 여러 리전으로 넓혔다. 프랑크푸르트 152ms → 3ms 등, 작업 완료 2 배 이상 빨라짐."
+            }
+          ]
+        },
+        {
+          "tech": "CDP 스크린캐스트 + HLS",
+          "solves": "화면 그대로의 녹화, 길이와 무관한 인코딩 시간",
+          "limits": "저장량이 크다. 앞 30 초만 미리 인코딩해 비용을 줄이고 버퍼링을 감수한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "This week we fixed the worst part of Browserbase",
+              "url": "https://www.browserbase.com/blog/session-recordings",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-01-15",
+              "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+            }
+          ]
+        },
+        {
+          "tech": "Go 핫패스 WebSocket · CDP 프록시",
+          "solves": "몰려오는 CDP 이벤트의 꼬리 지연",
+          "limits": "프록시 홉 자체가 지연이라 불필요한 응용 계층 프록시를 걷어내야 했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Benchmarks are marathons, here's how we 5x'd our browser performance",
+              "url": "https://www.browserbase.com/blog/benchmarks-are-marathons",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-04-30",
+              "summary": "우선순위는 보안 > 안정성 > 성능. 1 억 세션 넘게 돌린 교훈 — 왕복 지연이 가장 중요, 연결 시점이 아니라 생성 시점에 설정하고 일찍 실패, 프록시 홉 제거, 핫패스는 Go."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "chromium-fork-pipeline",
+        "session-recording"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/browserbase/chromium-patch-board.webp",
+          "caption": "**손으로 옮기던 시절의 패치 보드** — 132 → 134 업그레이드 때 고칠 파일(chrome_switches.cc, navigator.cc 등)을 칸반으로 하나씩 옮기던 모습",
+          "source": {
+            "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+            "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+            "publisher": "Browserbase 블로그",
+            "date": "2026-11-17",
+            "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/session-inspector.webp",
+          "caption": "**세션 인스펙터** — 세션 ID · 상태 · 리전 · 프록시 사용량 아래 녹화 재생 화면과 타임라인, Console · Network · Events · Stagehand 탭",
+          "source": {
+            "title": "Session Inspector",
+            "url": "https://docs.browserbase.com/features/session-inspector",
+            "publisher": "Browserbase Docs",
+            "date": "",
+            "summary": "세션 상세 화면 — 녹화 재생, 페이지 · 탭, Console · Network · Events(CDP) · Stagehand 탭."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/session-events.webp",
+          "caption": "**CDP 이벤트 보기** — 페이지 목록 옆에 Runtime.evaluate · callFunctionOn 같은 CDP 호출과 응답이 줄지어 보인다",
+          "source": {
+            "title": "Session Inspector",
+            "url": "https://docs.browserbase.com/features/session-inspector",
+            "publisher": "Browserbase Docs",
+            "date": "",
+            "summary": "세션 상세 화면 — 녹화 재생, 페이지 · 탭, Console · Network · Events(CDP) · Stagehand 탭."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Docker 안에 공식 Chromium 을 띄우고 CDP WebSocket 을 밖으로 연결",
+          "세션 생성 API — 생성 시점에 설정을 끝내고 실패는 생성에서 낸다",
+          "CDP Page.startScreencast 로 프레임을 받아 객체 저장소에 쌓기",
+          "10 초 단위로 ffmpeg 인코딩해 HLS 로 재생",
+          "세션 종료 · 회수 타이머(창 없이 살아 있는 브라우저는 반드시 회수)"
+        ],
+        "needs": [
+          "Chromium · Playwright 또는 Puppeteer",
+          "CDP",
+          "ffmpeg · HLS 플레이어(hls.js)",
+          "S3 호환 저장소",
+          "Go 또는 Node WebSocket 프록시"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "AI 브라우저 어사이드(와이콤비네이터 투자)가 있지만 사람이 쓰는 브라우저이고, 에이전트용 Chromium 세션 인프라를 API 로 파는 국내 서비스는 못 봤다.",
+          "examples": [
+            "어사이드"
+          ]
+        },
+        "decide": [
+          "포크 없이 갈지(은닉은 포기), 포크한다면 몇 개 패치로 시작할지",
+          "프레임 캡처 조건과 세그먼트 길이",
+          "세션 최대 수명과 회수 정책",
+          "리전 몇 곳에서 시작할지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "LLM 을 덜 부르는 자동화 — Stagehand 캐시와 Model Router",
+      "why": "액션 캐시와 Model Router 는 둘 다 '같은 일을 두 번째에는 싸게'라는 한 문제를 풀고, Model Gateway 의 관리 경로에서만 함께 돈다. 캐시가 미스일 때 라우터가 이어받으므로 한 경계로 둔다.",
+      "tech": [
+        {
+          "tech": "서버 측 액션 캐시(sha256 키 + DOM 지문)",
+          "solves": "반복 동작에서 LLM 호출 생략",
+          "limits": "매번 다르게 그려지는 페이지와 의미만 바뀐 DOM 은 못 잡는다. 미스로 돌려 정확도를 지킨다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "We built caching into Stagehand. Here's how it works",
+              "url": "https://www.browserbase.com/blog/stagehand-caching",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2026-02-24",
+              "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+            }
+          ]
+        },
+        {
+          "tech": "기록 기반 Model Router",
+          "solves": "미스 호출 중 증명된 흐름을 싼 모델로",
+          "limits": "기록이 쌓이기 전(약 3 일)에는 라우팅이 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we optimized Model Router to cut browser workflow costs",
+              "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2026-12-10",
+              "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+            }
+          ]
+        },
+        {
+          "tech": "CDP 직접 드라이버(Stagehand v3)",
+          "solves": "iframe · shadow DOM 에서 왕복 감소, 모델 문맥을 CDP 에서 바로",
+          "limits": "Playwright 의 자동 대기 같은 편의를 직접 다시 만들어야 한다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Launching Stagehand v3, the best automation framework",
+              "url": "https://www.browserbase.com/blog/stagehand-v3",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2025-10-29",
+              "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "stagehand-action-cache",
+        "model-router"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/browserbase/model-router-flow.webp",
+          "caption": "**Model Router 의 등급 이동** — default 에서 시작해 3 회 이상 90% 성공이면 lite, 연속 2 회 실패면 power 한 번, lite 에서 떨어지면 default 로 영구 복귀",
+          "source": {
+            "title": "How we optimized Model Router to cut browser workflow costs",
+            "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-12-10",
+            "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/router-proven.webp",
+          "caption": "**증명된 워크플로는 거의 안 틀린다** — lite 로 옮긴 묶음은 99.8% 성공, 새 · 준비 중 · 혼합 · 실패 묶음은 default 에 남는다",
+          "source": {
+            "title": "How we optimized Model Router to cut browser workflow costs",
+            "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-12-10",
+            "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/router-warmup.webp",
+          "caption": "**기록이 차는 데 약 3 일** — lite 로 옮길 수 있는 호출 비율이 첫 3 일 동안 오르고 이후 act 79% · extract 75% 언저리",
+          "source": {
+            "title": "How we optimized Model Router to cut browser workflow costs",
+            "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-12-10",
+            "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/stagehand-tab.webp",
+          "caption": "**세션 인스펙터의 Stagehand 탭** — navigate · observe · act 호출이 시간 · 입력 · 출력과 함께 기록된다",
+          "source": {
+            "title": "Session Inspector",
+            "url": "https://docs.browserbase.com/features/session-inspector",
+            "publisher": "Browserbase Docs",
+            "date": "",
+            "summary": "세션 상세 화면 — 녹화 재생, 페이지 · 탭, Console · Network · Events(CDP) · Stagehand 탭."
+          }
+        },
+        {
+          "src": "/reveng/img/browserbase/gateway-model-compare.webp",
+          "caption": "**모델별 정확도 · 과제당 비용 · 속도 비교** — 같은 브라우저 과제에서 모델마다 값이 크게 다르다는 것을 보여 주는 회사 그래프",
+          "source": {
+            "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+            "url": "https://www.browserbase.com/blog/model-gateway",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-04-06",
+            "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Playwright 위에 'LLM 에게 셀렉터를 받아 실행'하는 act 하나",
+          "성공한 셀렉터를 (URL 정규화 + DOM 해시) 키로 저장, 지문이 다르면 미스",
+          "값만 다른 입력은 변수 자리로 분리",
+          "워크플로 키별 실행 · 성공 횟수를 Redis 에 쌓고, 3 회 · 90% 이상이면 싼 모델로",
+          "실패 시 기본 모델로 복귀"
+        ],
+        "needs": [
+          "Playwright · CDP",
+          "OpenAI · Anthropic · Gemini API",
+          "Redis 또는 SQLite",
+          "sha256"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "브라우저 자동화의 LLM 호출을 셀렉터 캐시·모델 라우터로 줄이는 국내 제품·사례는 질의를 바꿔도 보이지 않았다(피클·뮤즈 같은 실행형 비서는 소비자 앱이다).",
+          "examples": []
+        },
+        "decide": [
+          "DOM 지문을 무엇으로 만들지(전체 해시 · 접근성 트리 일부)",
+          "캐시 유효 기간",
+          "lite 진입 문턱과 이동 평균 창 크기",
+          "lite · default · power 에 어느 모델을 둘지"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "chromium-fork-pipeline",
+      "name": "Chromium 포크 — 4천만 줄 위에 1.8만 줄을 2주마다 다시 얹는다",
+      "short": "Chromium 포크",
+      "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트용 브라우저가 밖에서 보기에 보통 Chrome 과 달라 보이면 사이트가 막는다. 그런데 JS 로 겉을 덮는 방식은 손이 닿지 않는 자리가 많아 Chromium 소스 자체를 고쳤다. 그 대가로 Google 이 2 주마다 내는 새 버전과 매달 수백 건의 CVE 를 따라가야 하는 일이 생겼고, 이 속도가 곧 고객 세션의 안전이다.",
+        "metrics": [
+          {
+            "label": "포크 패치 규모",
+            "value": "1.8 만 줄 이상(보안 · 성능 · 은닉)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "label": "Chromium 크기",
+            "value": "4,000 만 줄 이상, 월 CVE 400~500 건",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "label": "업그레이드 소요",
+            "value": "예전 약 1 주 → Google 정식 배포 전에 테스트 끝남",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "label": "빌드 시간",
+            "value": "노트북 3~4 일 → 전용 빌드 머신 약 1 시간(2025 년 글), 패치 후 빌드 약 6 시간이던 것을 캐시로 단축",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we forked Chromium",
+                "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+                "publisher": "Browserbase 블로그",
+                "date": "2025-11-19",
+                "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+              },
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "포크를 할지 정할 때",
+          "thought": "JavaScript 수준에서 덮어쓰면 빠르지만, navigator.userAgent 하나도 네트워크 헤더 · JS 바인딩 · 워커에서 따로 만들어진다. 한 군데라도 어긋나면 오히려 자동화라는 표시가 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "2024 년 손으로 패치를 옮기던 때",
+          "thought": "어느 파일을 고칠지는 금방 찾지만 어떻게, 왜 고쳤는지는 남아 있지 않았다. 패치 목록이 Notion 에 있었고 한 번 옮기는 데 한 주가 들었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "에이전트에게 업그레이드를 맡기기 전",
+          "thought": "에이전트가 패치를 다시 만들어도 브라우저가 맞게 움직이는지는 따로 증명해야 한다. 그래서 패치 이름과 의도 문서, 회귀 테스트를 먼저 갖춰야 맡길 수 있다고 판단한 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "패치(named patch)",
+            "what": "보안 · 성능 · 은닉 중 하나로 분류되고 의도가 문서로 붙은 소스 변경."
+          },
+          {
+            "name": "업스트림 태그",
+            "what": "Google 이 매기는 Chromium 버전 태그. 코드 변경 태그와 버전만 바뀐 태그를 구분한다."
+          },
+          {
+            "name": "빌드 산출물",
+            "what": "패치를 얹어 컴파일한 브라우저 바이너리와 그것을 담은 이미지."
+          },
+          {
+            "name": "캐너리 배포",
+            "what": "일부 머신에만 먼저 올린 후보 버전."
+          }
+        ],
+        "invariants": [
+          "밖에서 보이는 정체(UA · navigator · CDP 보고)는 어느 경로로 물어도 같은 값이어야 한다.",
+          "패치 테스트 · 바이너리 테스트 · 실제 인프라 설정의 애플리케이션 검증을 모두 통과해야 배포한다.",
+          "버전을 되돌릴 때 옛 실행 파일만 다시 놓으면 안 된다 — 새 버전이 사용자 데이터 형식을 이미 바꿨을 수 있다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "업스트림 태그 · 조상 · 파일 차이를 감시",
+            "why": "버전만 바뀐 태그가 뒤따르면 그 버전을 빌드할 때라는 신호다."
+          },
+          {
+            "step": "배경 에이전트가 거절된 패치를 보고 동작이 옮겨 간 자리를 찾아 diff 를 다시 만든다",
+            "why": "사람이 하던 한 주짜리 대조 작업을 반복 루프로."
+          },
+          {
+            "step": "패치 시리즈를 다시 적용하고 고정 작업공간에서 빌드",
+            "why": "경로가 같아야 이전 빌드 결과를 재사용한다."
+          },
+          {
+            "step": "패치 · 바이너리 · 애플리케이션 세 층 테스트",
+            "why": "로컬 불변식과 실제 운영 동작은 다른 테스트로만 잡힌다."
+          },
+          {
+            "step": "이미지로 묶어 ECR 에 올리고 캐너리 → 전체 배포",
+            "why": "일부 머신에서 먼저 지켜본다."
+          },
+          {
+            "step": "Playwright · CDP Browser.getVersion 으로 실제 접속한 세션의 버전 확인",
+            "why": "빌더에서 뜨는 바이너리가 운영 런타임에서는 라이브러리가 없어 다르게 뜰 수 있다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "자동화 흔적을 어디서 지우나?",
+            "chosen": "Chromium 소스를 포크해 Blink · headless 층에서 고친다",
+            "alternatives": [
+              "JavaScript 수준에서 속성을 덮어쓰기(처음 쓰던 방식)"
+            ],
+            "tradeoff": "Google 의 출시 주기를 영원히 따라가야 하는 유지 비용이 생겼다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we forked Chromium",
+                "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+                "publisher": "Browserbase 블로그",
+                "date": "2025-11-19",
+                "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+              }
+            ]
+          },
+          {
+            "question": "navigator.webdriver 를 어떻게 처리하나?",
+            "chosen": "소스에서 항상 false 를 돌려주게 패치",
+            "alternatives": [
+              "실행 플래그를 바꿔 자동화 상태를 끄기"
+            ],
+            "tradeoff": "잘못 고치면 기능 탐지나 CDP 호환이 깨질 수 있어, 바인딩 생성기를 따라 영향 범위를 확인해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we forked Chromium",
+                "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+                "publisher": "Browserbase 블로그",
+                "date": "2025-11-19",
+                "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+              }
+            ]
+          },
+          {
+            "question": "헤드리스 브라우저를 오래 살려 둘까?",
+            "chosen": "리눅스에서도 창이 없어도 브라우저 프로세스를 유지(kBrowserAliveWithNoWindows)",
+            "alternatives": [
+              "기본값대로 창이 닫히면 종료하는 짧은 세션"
+            ],
+            "tradeoff": "끝내라는 명시 신호 전까지 자원을 쥐고 있으므로, 세션 종료와 회수를 플랫폼이 책임져야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Why we forked Chromium",
+                "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+                "publisher": "Browserbase 블로그",
+                "date": "2025-11-19",
+                "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+              }
+            ]
+          },
+          {
+            "question": "업그레이드마다 패치를 누가 옮기나?",
+            "chosen": "이름 붙인 패치 · 의도 문서 · 회귀 테스트를 갖춘 환경에서 코딩 에이전트가 루프로",
+            "alternatives": [
+              "Notion 목록을 보고 사람이 손으로 옮기기(2024 년)"
+            ],
+            "tradeoff": "에이전트가 일할 환경(스킬 · CI 가드레일)을 만들고 계속 손봐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "question": "빌드 캐시를 어떻게 살리나?",
+            "chosen": "모든 버전에 같은 작업공간 경로를 쓴다",
+            "alternatives": [
+              "버전마다 캐시 디렉터리를 따로 두기"
+            ],
+            "tradeoff": "전환할 때 한 번은 전체를 다시 빌드해야 했고, 디렉터리 이름만으로 무엇이 들었는지 알 수 없게 됐다. 예전 방식은 절대 경로 때문에 3,586 개 빌드 단계를 매번 다시 했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "question": "링크 시간을 줄이려 함수 배치 알고리즘을 바꿀까?",
+            "chosen": "cdsort 를 유지",
+            "alternatives": [
+              "hfsort 로 바꿔 링크 약 54 초 단축(실험 후 철회)"
+            ],
+            "tradeoff": "빌드는 느린 채로 두었다. hfsort 는 브라우저 시작을 3.33% 늦췄다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "question": "테스트를 어디까지 두나?",
+            "chosen": "패치 · 바이너리 · 애플리케이션 검증을 따로 유지",
+            "alternatives": [
+              "Chromium 자체 테스트와 단위 테스트만"
+            ],
+            "tradeoff": "검증 단계가 늘어난다. 그러나 157 버전의 HTTPS-First 기본값은 루프백 주소 예외 때문에 단위 테스트를 통과하고 실제 설정에서만 깨졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Chromium 포크",
+            "role": "브라우저 본체 — 보안 · 성능 · 은닉 패치",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              },
+              {
+                "title": "Why we forked Chromium",
+                "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+                "publisher": "Browserbase 블로그",
+                "date": "2025-11-19",
+                "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+              }
+            ]
+          },
+          {
+            "tech": "GN · Ninja · Siso",
+            "role": "빌드 그래프 생성과 실행",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "tech": "ThinLTO",
+            "role": "링크 단계 최적화",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "tech": "코딩 에이전트(Claude 언급)",
+            "role": "거절된 패치 재생성 · 테스트 수집",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          },
+          {
+            "tech": "Amazon ECR · 캐너리 배포",
+            "role": "이미지 배포와 점진 롤아웃",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+                "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-11-17",
+                "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "session-recording",
+          "via": "같은 브라우저 바이너리",
+          "contract": "녹화는 브라우저 안에 코드를 넣지 않고 CDP 스크린캐스트만 받아 간다. 포크가 바뀌어도 녹화 경로는 CDP 계약만 지키면 된다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "stagehand-action-cache",
+          "via": "CDP",
+          "contract": "Stagehand v3 는 이 브라우저의 CDP 에 직접 붙는다. 뒤로 가기 뒤 수명주기 이벤트를 다시 알리는 패치처럼, 자동화 클라이언트가 멈추지 않게 하는 패치가 그 계약을 지키는 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "업스트림 태그에서 전체 배포까지",
+          "question": "새 Chromium 이 나오면 무엇이 순서대로 도나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>업스트림 태그 감시</b><br/>• 버전만 바뀐 태그 = 빌드 신호\"]:::list --> A[\"<b>에이전트 패치 루프</b><br/>• 거절 패치 확인<br/>• diff 재생성<br/>• 시리즈 재적용\"]:::list\n  A --> BLD[\"<b>고정 작업공간 빌드</b>\"]\n  BLD --> TS[\"<b>세 층 테스트</b><br/>• 패치<br/>• 바이너리<br/>• 애플리케이션\"]:::list\n  TS -->|\"실패\"| A\n  TS --> C[\"<b>캐너리</b>\"]:::accent\n  C --> ALL[\"<b>전체 배포</b>\"]"
+        },
+        {
+          "title": "후보 버전이 거치는 상태",
+          "question": "한 버전은 언제 운영에 들어가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 감지\n  감지 --> 패치적용\n  패치적용 --> 빌드\n  빌드 --> 검증\n  검증 --> 패치적용: <b>회귀 발견</b>\n  검증 --> 캐너리\n  캐너리 --> 전체배포\n  캐너리 --> 보류: 이상 징후\n  전체배포 --> [*]"
+        },
+        {
+          "title": "테스트는 통과했는데 운영에서 깨질 때",
+          "question": "단위 테스트가 놓친 회귀는 어디서 잡히나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  U[\"<b>단위 · 바이너리 테스트 통과</b>\"] --> APP{\"실제 설정으로<br/>애플리케이션 검증\"}\n  APP -->|\"HTTP 사이트가 HTTPS 로 재시도되어 실패\"| FIX[\"<b>재현 테스트 추가</b><br/>• 공개 호스트명:80 → 로컬<br/>• 443 은 연결 거부\"]:::list\n  FIX --> P[\"<b>패치 수정</b>\"]:::accent\n  P --> U\n  APP -->|\"통과\"| CAN[\"<b>캐너리</b>\"]\n  CAN -->|\"되돌릴 때\"| RB[\"<b>옛 실행 파일만으론 안 됨</b><br/>• 사용자 데이터 형식이 바뀌었을 수 있음\"]:::list"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+          "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+          "publisher": "Browserbase 블로그",
+          "date": "2026-11-17",
+          "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+        },
+        {
+          "title": "Why we forked Chromium",
+          "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+          "publisher": "Browserbase 블로그",
+          "date": "2025-11-19",
+          "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+        }
+      ]
+    },
+    {
+      "key": "session-recording",
+      "name": "세션 녹화 — DOM 을 다시 그리지 않고 화면을 찍는다",
+      "short": "세션 녹화",
+      "domain": "에이전트가 쓰는 브라우저 — Chromium 포크와 세션 인프라",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "에이전트가 남의 사이트에서 무엇을 했는지 개발자가 보는 유일한 창이 녹화다. 그런데 DOM 재구성 방식의 재생은 iframe · canvas · shadow DOM 에서 빠지거나 틀린 화면을 보여 줘, 회사 스스로 제품에서 가장 약한 기능이라고 불렀다. 디버깅을 못 믿으면 브라우저 시간을 사는 이유도 약해진다.",
+        "metrics": [
+          {
+            "label": "실제로 재생되는 세션",
+            "value": "약 8%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "label": "동시 녹화 탭",
+            "value": "최대 10 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "label": "세그먼트 길이",
+            "value": "10 초 단위 HLS fMP4(H.264)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "rrweb 를 고를 때",
+          "thought": "DOM 변화를 기록하면 저장이 싸고 영상 인코딩이 없다. 웹다운 방식이라 우아해 보였다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "다시 만들기로 했을 때",
+          "thought": "재생이 처음엔 맞아 보이다가 실제와 다르게 흘러가는 것이 가장 나빴다. 며칠 뒤 다시 보면 오늘의 날씨 위젯이 뜨는 식이라 원인을 찾는 도구로 쓸 수 없었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "비용을 따질 때",
+          "thought": "모든 세션을 인코딩하면 보지도 않는 영상에 돈을 쓴다. 그렇다고 요청 때 처음부터 인코딩하면 긴 세션은 한참 기다려야 한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "프레임",
+            "what": "CDP 스크린캐스트가 화면이 바뀔 때마다 찍는 PNG, 밀리초 아래 시각 기록."
+          },
+          {
+            "name": "세그먼트",
+            "what": "10 초 분량 프레임을 인코딩한 fMP4 조각."
+          },
+          {
+            "name": "다중 변형 플레이리스트",
+            "what": "탭 하나를 HLS 변형 하나로 표현한 재생 목록 — 같은 시간축을 공유한다."
+          }
+        ],
+        "invariants": [
+          "녹화 코드는 고객 페이지 안에서 돌지 않는다(뮤테이션 관찰자를 주입하지 않는다).",
+          "모든 탭은 같은 전역 시간축 위에 있다.",
+          "세그먼트 URL 은 짧은 수명의 서명 토큰으로만 열린다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "CDP 스크린캐스트로 화면이 바뀔 때만 PNG 를 찍는다",
+            "why": "고정 프레임률은 정지 화면에도 비용을 쓴다."
+          },
+          {
+            "step": "프레임을 브라우저 밖 객체 저장소로 바로 내보낸다",
+            "why": "브라우저 CPU 는 고객 자동화 몫이다."
+          },
+          {
+            "step": "10 초마다 세그먼트 경계 메시지를 보낸다",
+            "why": "인코딩 일감을 쪼갤 기준."
+          },
+          {
+            "step": "인코더 워커가 세그먼트별로 H.264 fMP4 를 병렬 인코딩",
+            "why": "세션이 6 분이든 6 시간이든 재생 준비 시간이 비슷해진다."
+          },
+          {
+            "step": "세그먼트의 시작 시각 필드를 바이트 단위로 고쳐 쓴다",
+            "why": "ffmpeg 는 모든 조각을 0 초에서 시작하는 것으로 만든다."
+          },
+          {
+            "step": "HLS 플레이리스트를 동적으로 만들고 CDN 엣지에서 서명 검증",
+            "why": "녹화는 민감한 자료다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇을 기록하나?",
+            "chosen": "렌더링된 화면(CDP 스크린캐스트)",
+            "alternatives": [
+              "rrweb 로 DOM 변화를 기록하고 재구성(기존 방식)"
+            ],
+            "tradeoff": "저장량이 커지고 영상 인코딩 비용이 생긴다. 페이지 구조를 의미 단위로 다시 볼 수는 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "question": "프레임 형식은?",
+            "chosen": "PNG",
+            "alternatives": [
+              "JPEG"
+            ],
+            "tradeoff": "파일이 크다. JPEG 는 손실 압축에 CPU 를 써서 브라우저 일을 뺏고 이후 영상 압축도 나빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "question": "어디서 인코딩하나?",
+            "chosen": "브라우저 밖 워커에서 비동기로",
+            "alternatives": [
+              "WebRTC 등 브라우저 안 실시간 압축"
+            ],
+            "tradeoff": "녹화가 바로 나오지 않고 저장 · 워커 파이프라인을 따로 운영해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "question": "긴 세션을 어떻게 빨리 재생 가능하게 하나?",
+            "chosen": "10 초 세그먼트 병렬 인코딩 + 타이밍 필드 직접 수정",
+            "alternatives": [
+              "세션 전체를 한 번에 순차 인코딩"
+            ],
+            "tradeoff": "ffmpeg 옵션으로 해결되지 않아 fMP4 바이트를 직접 고치는 코드를 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "question": "여러 탭을 어떻게 보여 주나?",
+            "chosen": "탭마다 스트림, HLS 다중 변형 플레이리스트로 묶기",
+            "alternatives": [
+              "모든 탭을 한 화면으로 평평하게 합치기"
+            ],
+            "tradeoff": "원래 화질 단계용인 변형을 탭 용도로 바꿔 써서 일반 플레이어 동작과 어긋날 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "question": "전부 미리 인코딩할까?",
+            "chosen": "앞 30 초만 미리, 나머지는 누가 볼 때",
+            "alternatives": [
+              "모든 세션 전체 즉시 인코딩"
+            ],
+            "tradeoff": "보지 않은 구간으로 건너뛰면 잠깐 버퍼링이 생긴다. 회사는 디버깅 용도로는 감수할 만하다고 봤다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "CDP 스크린캐스트",
+            "role": "화면 변화 때 프레임 캡처",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "tech": "객체 저장소 · 인코더 워커",
+            "role": "프레임 수집과 병렬 인코딩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "tech": "ffmpeg(H.264 · fMP4)",
+            "role": "세그먼트 인코딩",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          },
+          {
+            "tech": "HLS · CDN 서명 URL",
+            "role": "재생 전달과 세그먼트별 인가",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "This week we fixed the worst part of Browserbase",
+                "url": "https://www.browserbase.com/blog/session-recordings",
+                "publisher": "Browserbase 블로그",
+                "date": "2026-01-15",
+                "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "chromium-fork-pipeline",
+          "via": "CDP",
+          "contract": "브라우저는 페이지만 그리고, 녹화는 CDP 로 결과만 받아 간다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "stagehand-action-cache",
+          "via": "세션 인스펙터",
+          "contract": "같은 세션 화면에 Stagehand 탭이 붙어 act · observe 호출과 녹화를 함께 본다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "프레임에서 재생까지",
+          "question": "녹화는 브라우저 밖 어디서 영상이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  BR[\"<b>브라우저</b><br/>• CDP 스크린캐스트<br/>• 바뀔 때만 PNG\"]:::list --> OS[\"<b>객체 저장소</b>\"]\n  BR -->|\"10 초마다 경계\"| Q[\"<b>세그먼트 메시지</b>\"]\n  Q --> W[\"<b>인코더 워커</b><br/>• 병렬 H.264<br/>• 시작 시각 바이트 수정\"]:::list\n  OS --> W\n  W --> HLS[\"<b>HLS 플레이리스트</b><br/>• 탭 = 변형\"]:::accent\n  HLS --> CDN[\"<b>CDN 엣지</b><br/>• 세그먼트 서명 검증\"]:::list"
+        },
+        {
+          "title": "세그먼트가 거치는 상태",
+          "question": "한 조각은 언제 볼 수 있게 되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 프레임수집\n  프레임수집 --> 대기: 앞 30초 이후\n  프레임수집 --> 인코딩: 앞 30초\n  대기 --> 인코딩: <b>누군가 재생</b>\n  인코딩 --> 시각보정\n  시각보정 --> 재생가능\n  재생가능 --> [*]"
+        },
+        {
+          "title": "재생이 실제와 어긋나던 경로와 지금의 실패 경로",
+          "question": "옛 방식은 어디서 거짓말했고, 지금은 무엇이 늦어지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  OLD[\"<b>rrweb DOM 재구성</b>\"] --> X1[\"<b>중첩 iframe · canvas · shadow DOM 누락</b>\"]\n  OLD --> X2[\"<b>다시 볼 때 오늘의 데이터가 뜸</b>\"]\n  X1 & X2 --> NEW[\"<b>화면 녹화로 교체</b>\"]:::accent\n  NEW --> J{\"아직 인코딩 안 된 구간으로 이동?\"}\n  J -->|\"예\"| BUF[\"<b>그 구간만 즉시 인코딩</b><br/>• 잠깐 버퍼링\"]:::list\n  J -->|\"아니오\"| PLAY[\"<b>바로 재생</b>\"]\n  T[\"<b>서명 토큰 만료</b>\"]:::quiet --> DENY[\"<b>세그먼트 거부</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "This week we fixed the worst part of Browserbase",
+          "url": "https://www.browserbase.com/blog/session-recordings",
+          "publisher": "Browserbase 블로그",
+          "date": "2026-01-15",
+          "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+        },
+        {
+          "title": "Session Inspector",
+          "url": "https://docs.browserbase.com/features/session-inspector",
+          "publisher": "Browserbase Docs",
+          "date": "",
+          "summary": "세션 상세 화면 — 녹화 재생, 페이지 · 탭, Console · Network · Events(CDP) · Stagehand 탭."
+        }
+      ]
+    },
+    {
+      "key": "stagehand-action-cache",
+      "name": "액션 캐시 — LLM 은 한 번만 부르고 그다음은 셀렉터로",
+      "short": "액션 캐시",
+      "domain": "LLM 을 덜 부르는 자동화 — Stagehand 캐시와 Model Router",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Stagehand 는 셀렉터 대신 자연어로 동작을 시켜 깨지기 쉬운 스크립트 문제를 풀었다. 그 대신 같은 양식을 수천 번 채울 때마다 LLM 이 화면을 다시 해석해 지연 · 토큰 · 비결정성을 매번 낸다. 운영 작업 대부분이 같은 흐름의 반복이라, 한 번 푼 동작을 재사용하는 것이 비용과 속도를 함께 줄이는 길이었다.",
+        "metrics": [
+          {
+            "label": "두 번째 실행 속도",
+            "value": "최대 약 80% 빨라짐(첫 실행 저장 → 둘째 실행 캐시)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "label": "캐시 유효 기간",
+            "value": "48 시간, 프로젝트 범위",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "label": "v3 속도",
+            "value": "iframe · shadow DOM 동작 평균 44% 빨라짐",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Launching Stagehand v3, the best automation framework",
+                "url": "https://www.browserbase.com/blog/stagehand-v3",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2025-10-29",
+                "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+              }
+            ]
+          },
+          {
+            "label": "v2 다운로드",
+            "value": "주간 50 만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Launching Stagehand v3, the best automation framework",
+                "url": "https://www.browserbase.com/blog/stagehand-v3",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2025-10-29",
+                "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "캐시를 설계할 때",
+          "thought": "에이전트 개선은 모두 더 사람처럼 생각하게 만드는 쪽이었는데, 반복 업무에서 이기는 수는 거꾸로 생각을 아예 건너뛰는 것이었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "검증 기준을 정할 때",
+          "thought": "페이지가 바뀌었는지 알아채는 것보다 어느 변화가 중요한지 가르는 것이 어렵다. 처음에는 적중률보다 정확도를 고르자 — 틀린 클릭은 느린 클릭보다 나쁘다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "Playwright 를 걷어낼 때",
+          "thought": "테스트용 자동 대기와 동작 가능성 검사가 자동화 처리량에는 부담이었고, 모델에 줄 접근성 트리 · DOM 스냅샷을 CDP 에서 바로 받기 어려웠다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "원자 동작",
+            "what": "act · extract · observe 한 번 — 클릭 하나, 입력 하나, 필드 추출 하나."
+          },
+          {
+            "name": "캐시 키",
+            "what": "메서드 · 정규화 URL · DOM 해시 · 프로젝트 · 메서드별 필드를 정규 문자열로 만든 뒤 sha256."
+          },
+          {
+            "name": "캐시 항목",
+            "what": "성공한 동작의 셀렉터와 동작 설정 · 프롬프트. 비밀번호 · API 키는 담지 않는다."
+          },
+          {
+            "name": "변수",
+            "what": "%email% 처럼 값만 바뀌는 자리 — 같은 셀렉터를 다른 값에 재사용."
+          }
+        ],
+        "invariants": [
+          "캐시 적중이라도 현재 페이지 지문이 기준을 넘어야만 실행한다.",
+          "검증에 실패하면 억지로 적용하지 않고 캐시 미스로 처리한다.",
+          "민감 정보는 캐시에 남기지 않는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "요청을 정규화(URL · 동작 설정 · 변수)",
+            "why": "같은 일을 같은 키로."
+          },
+          {
+            "step": "정규 문자열을 sha256 으로 해시해 프로젝트 범위에서 후보 조회",
+            "why": "입력이 크고 구조적이어도 조회는 빠르고 일정하게."
+          },
+          {
+            "step": "후보마다 현재 DOM 스냅샷 지문을 기록 당시와 수동 비교",
+            "why": "셀렉터가 아직 같은 대상을 가리키는지 확인."
+          },
+          {
+            "step": "기준 통과 → 저장한 셀렉터로 SDK 가 직접 실행",
+            "why": "모델 시간과 비용을 건너뛴다."
+          },
+          {
+            "step": "기준 미달 → LLM 으로 정상 실행 후 새 항목 저장",
+            "why": "바뀐 페이지를 다음 실행의 기준으로."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇을 캐시하나?",
+            "chosen": "원자 동작 하나의 셀렉터",
+            "alternatives": [
+              "에이전트 실행 전체(궤적)를 캐시",
+              "프롬프트 수준 캐시만 쓰기"
+            ],
+            "tradeoff": "여러 단계를 한꺼번에 건너뛰지는 못하고, 단계마다 페이지 검증을 다시 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              },
+              {
+                "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+                "url": "https://www.browserbase.com/blog/model-gateway",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-04-06",
+                "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+              }
+            ]
+          },
+          {
+            "question": "캐시를 어디에 두나?",
+            "chosen": "Browserbase 서버, 프로젝트 ID 범위",
+            "alternatives": [
+              "SDK 가 도는 고객 머신의 로컬 캐시"
+            ],
+            "tradeoff": "Browserbase API 경로를 타야 쓸 수 있고, 다른 프로젝트끼리는 재사용하지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "키에 무엇을 넣나?",
+            "chosen": "동작 의미를 바꾸는 필드만 + 중첩 객체는 다시 해시(schema_sha256)",
+            "alternatives": [
+              "요청 전체를 그대로 키로"
+            ],
+            "tradeoff": "넣을 필드를 잘못 고르면 다른 동작이 같은 키를 갖거나 같은 동작이 매번 미스가 난다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "페이지가 바뀌었으면?",
+            "chosen": "캐시 미스로 돌리고 새로 저장",
+            "alternatives": [
+              "가장 비슷한 항목을 억지로 적용"
+            ],
+            "tradeoff": "적중률이 낮아진다. 대신 틀린 클릭이 나지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "값만 다른 양식 입력은?",
+            "chosen": "변수(%email%)로 셀렉터를 공유",
+            "alternatives": [
+              "값이 다르면 다른 키"
+            ],
+            "tradeoff": "개발자가 지시문을 변수 형태로 바꿔 써야 이득을 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "항목을 얼마나 오래 두나?",
+            "chosen": "48 시간",
+            "alternatives": [
+              "무기한 보관"
+            ],
+            "tradeoff": "자주 돌지 않는 흐름은 매번 첫 실행 비용을 다시 낸다. 회사는 단순함과 안전을 위해서라고 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "question": "브라우저와 어떻게 말하나?",
+            "chosen": "Playwright 를 걷어내고 CDP 에 직접 붙는 모듈식 드라이버(v3)",
+            "alternatives": [
+              "Playwright 위에 얹기(v2)"
+            ],
+            "tradeoff": "Playwright 스크립트에 바로 끼워 쓰던 쉬운 진입로 대신 드라이버 계층을 직접 유지한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Launching Stagehand v3, the best automation framework",
+                "url": "https://www.browserbase.com/blog/stagehand-v3",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2025-10-29",
+                "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Stagehand(act · extract · observe)",
+            "role": "자연어 브라우저 동작 SDK",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Launching Stagehand v3, the best automation framework",
+                "url": "https://www.browserbase.com/blog/stagehand-v3",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2025-10-29",
+                "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+              }
+            ]
+          },
+          {
+            "tech": "CDP 직접 드라이버",
+            "role": "Puppeteer · Playwright · Bun 등과 함께 쓰는 하부 계층",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Launching Stagehand v3, the best automation framework",
+                "url": "https://www.browserbase.com/blog/stagehand-v3",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2025-10-29",
+                "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+              }
+            ]
+          },
+          {
+            "tech": "sha256 캐시 키 · DOM 지문",
+            "role": "적중 판단과 안전 검증",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          },
+          {
+            "tech": "Browserbase 서버 측 캐시",
+            "role": "프로젝트 범위 저장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "We built caching into Stagehand. Here's how it works",
+                "url": "https://www.browserbase.com/blog/stagehand-caching",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-02-24",
+                "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "model-router",
+          "via": "Model Gateway 관리 경로",
+          "contract": "캐시가 미스일 때만 모델을 부르고, 그때 어느 모델을 쓸지는 Model Router 가 정한다. 둘 다 Browserbase 키로 도는 관리 경로에서만 동작한다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "chromium-fork-pipeline",
+          "via": "CDP",
+          "contract": "DOM 스냅샷 · 접근성 트리를 CDP 로 받아 문맥을 만든다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "캐시 적중과 미스",
+          "question": "LLM 을 건너뛰는 조건은 무엇인가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  RQ[\"<b>act 요청</b>\"] --> N[\"<b>정규화 · sha256 키</b>\"]\n  N --> L{\"프로젝트 범위 후보?\"}\n  L -->|\"있음\"| V{\"DOM 지문 기준 통과?\"}\n  V -->|\"예\"| EX[\"<b>저장 셀렉터로 실행</b><br/>• LLM 호출 없음\"]:::accent\n  V -->|\"아니오\"| LLM[\"<b>LLM 으로 실행</b>\"]\n  L -->|\"없음\"| LLM\n  LLM --> W[\"<b>새 항목 저장</b>\"]"
+        },
+        {
+          "title": "캐시 항목의 상태",
+          "question": "한 항목은 언제 쓰이고 언제 대체되나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 저장: 첫 실행 성공\n  저장 --> 적중: 지문 일치\n  적중 --> 저장\n  저장 --> 대체: <b>페이지 변화</b>\n  대체 --> 저장\n  저장 --> 만료: 48시간\n  만료 --> [*]"
+        },
+        {
+          "title": "캐시가 안 듣는 페이지",
+          "question": "어떤 경우 반복해도 매번 LLM 을 부르나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>반복 작업</b>\"] --> A{\"페이지가 매번 크게 다르게 렌더링?\"}\n  A -->|\"예\"| M[\"<b>캐시 미스</b>\"]:::accent\n  P --> B{\"URL 이 무작위 · 과도한 파라미터?\"}\n  B -->|\"예\"| M\n  P --> C[\"<b>DOM 은 같은데 의미가 바뀜</b><br/>• 수동 비교로 잡기 어려움\"]:::list\n  M --> LLM[\"<b>LLM 실행 후 새 항목</b>\"]\n  LLM -->|\"다음 실행\"| P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "We built caching into Stagehand. Here's how it works",
+          "url": "https://www.browserbase.com/blog/stagehand-caching",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-02-24",
+          "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+        },
+        {
+          "title": "Launching Stagehand v3, the best automation framework",
+          "url": "https://www.browserbase.com/blog/stagehand-v3",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2025-10-29",
+          "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+        }
+      ]
+    },
+    {
+      "key": "model-router",
+      "name": "Model Router — 지난 실행이 다음 모델을 고른다",
+      "short": "Model Router",
+      "domain": "LLM 을 덜 부르는 자동화 — Stagehand 캐시와 Model Router",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "캐시가 미스나도 같은 사이트의 같은 지시가 반복되는 경우가 대부분이다. 그 n 번째 실행까지 최신 대형 모델 값을 내면 토큰 원가가 커진다. Model Gateway 로 토큰을 시장가에 되파는 구조에서는 더 싼 모델로 옮겨 주는 것이 고객 비용을 줄이는 직접적인 방법이다.",
+        "metrics": [
+          {
+            "label": "반복 호출 비율",
+            "value": "Model Router 호출의 88% 가 같은 사이트의 이미 본 지시",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "label": "lite 로 옮긴 비율",
+            "value": "act 77% · extract 75%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "label": "옮긴 호출의 성공률",
+            "value": "99.8%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "label": "판정 지연",
+            "value": "p99 약 4ms(상한 25ms)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "label": "첫 라우터 정확도",
+            "value": "89.0% → 73.5% 로 하락(입력 난이도 기반)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "첫 라우터를 만들었을 때",
+          "thought": "지시가 짧으면 쉽고 길면 어렵다고 가정했다. 하지만 '두 번째로 싼 항공편 클릭'은 짧아도 어렵고, 단계별로 긴 지시는 오히려 쉽다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "표본 크기를 정할 때",
+          "thought": "세 번 성공은 작은 표본이다. 그래도 과거 트래픽에서 90% 이상 성공한 워크플로가 다음 호출에도 약 98% 성공했고, 틀려도 한 번만 틀리고 돌아오면 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "사이트 개편을 생각할 때",
+          "thought": "누적 평균이면 수천 번의 옛 성공에 개편이 묻힌다. 최근 결과에 무게를 둬야 몇십 번 안에 드러난다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "워크플로",
+            "what": "프로젝트 · 기본 동작(act/extract/observe) · 정규화한 지시 · 도메인(추출이면 출력 스키마까지)이 같은 호출 묶음."
+          },
+          {
+            "name": "실행 기록",
+            "what": "실행 횟수 · 성공률 · 빈 결과 비율 · 연속 실패 수를 담은 짧은 캐시 레코드."
+          },
+          {
+            "name": "모델 등급",
+            "what": "lite(싸고 작음) · default(기본) · power(크고 긴 추론)."
+          }
+        ],
+        "invariants": [
+          "새 워크플로는 기록이 없으므로 default 에서 시작한다.",
+          "lite 에서 실패해 성공률이 90% 밑으로 떨어지면 default 로 돌아가 다시 lite 로 가지 않는다.",
+          "판정에 LLM 호출을 쓰지 않는다 — 캐시 읽기 한 번."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "지시 정규화 — 소문자, 큰따옴표 안은 X, 숫자는 N",
+            "why": "'3 번째 결과의 장바구니 클릭'과 '12 번째 결과의 바로 구매 클릭'을 같은 워크플로로."
+          },
+          {
+            "step": "워크플로 기록을 캐시에서 읽는다",
+            "why": "판정이 빠르고 결정적이다."
+          },
+          {
+            "step": "3 회 이상 · 90% 이상이면 lite, 아니면 default",
+            "why": "증명된 흐름만 싼 모델로."
+          },
+          {
+            "step": "연속 2 회 실패면 power 로 한 번",
+            "why": "막힌 곳만 비싼 모델."
+          },
+          {
+            "step": "결과로 성공률 갱신 — 50 회까지는 평균, 이후 1/50 씩",
+            "why": "사이트 개편이 빨리 드러나게."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "무엇으로 난이도를 판단하나?",
+            "chosen": "같은 워크플로의 지난 성공 기록",
+            "alternatives": [
+              "지시 길이 · 단계 수 · 조건문 · 스키마 크기로 추정(첫 라우터)",
+              "LLM 분류기"
+            ],
+            "tradeoff": "기록이 쌓이기 전에는 라우팅이 안 된다. 운영 트래픽에서 기록이 차는 데 약 3 일 걸렸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "같은 워크플로를 어떻게 묶나?",
+            "chosen": "프로젝트 · 동작 · 정규화 지시 · 도메인(추출은 스키마까지)",
+            "alternatives": [
+              "지시 원문 그대로 비교"
+            ],
+            "tradeoff": "숫자 · 따옴표만 다른 지시도 묶이므로, 의미가 실제로 다른 경우가 섞일 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "lite 로 옮기는 문턱은?",
+            "chosen": "3 회 이상 · 성공률 90% 이상",
+            "alternatives": [
+              "더 긴 관찰 기간"
+            ],
+            "tradeoff": "작은 표본이라 가끔 틀린다. 대신 워크플로마다 lite 실패는 최대 한 번이다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "실패가 이어지면?",
+            "chosen": "연속 2 회 실패 시 power 모델로 한 번",
+            "alternatives": [
+              "처음부터 power 로 고정"
+            ],
+            "tradeoff": "막힌 호출에서는 비용이 오른다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "lite 에서 실패하면?",
+            "chosen": "default 로 돌아가 영구히 머문다",
+            "alternatives": [
+              "다시 기록을 쌓아 lite 재진입"
+            ],
+            "tradeoff": "나중에 안정된 워크플로도 싼 모델 혜택을 다시 받지 못한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "성공률을 어떻게 셈하나?",
+            "chosen": "처음 50 회 평균, 그다음은 매 결과가 1/50 씩 움직이는 이동 평균",
+            "alternatives": [
+              "누적 평균"
+            ],
+            "tradeoff": "오래된 성공이 빨리 잊혀 일시적 실패에 민감해진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "question": "성공률이 아주 낮으면?",
+            "chosen": "30% 미만이면 default 에 둔다",
+            "alternatives": [
+              "power 로 계속 올리기"
+            ],
+            "tradeoff": "원래 안 되는 흐름에 비싼 모델 돈을 쓰지 않는 대신, 그 흐름은 개선되지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Model Router",
+            "role": "워크플로 기록 기반 모델 선택",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "tech": "Model Gateway",
+            "role": "OpenAI · Anthropic · Gemini 를 Browserbase 키 하나로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+                "url": "https://www.browserbase.com/blog/model-gateway",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-04-06",
+                "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+              }
+            ]
+          },
+          {
+            "tech": "캐시 레코드",
+            "role": "워크플로별 실행 기록 저장",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          },
+          {
+            "tech": "stagehand.dev/evals",
+            "role": "모델별 정확도 · 비용 · 속도 비교",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How we optimized Model Router to cut browser workflow costs",
+                "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+                "publisher": "Browserbase 블로그(Stagehand)",
+                "date": "2026-12-10",
+                "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "stagehand-action-cache",
+          "via": "Stagehand API",
+          "contract": "액션 캐시가 미스일 때 호출이 Router 로 온다. model 을 생략하면 Router 가 고른다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "Model Gateway(OpenAI · Anthropic · Gemini)",
+          "via": "상류 API",
+          "contract": "고른 모델 등급으로 상류 제공사에 요청하고, 재시도 · 백오프 · 속도 제한을 Browserbase 가 처리한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "워크플로별 모델 선택",
+          "question": "한 워크플로는 언제 싼 모델로 가나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  C[\"<b>Stagehand 호출</b><br/>• model 생략\"]:::list --> N[\"<b>정규화 → 워크플로 키</b>\"]\n  N --> R[\"<b>기록 읽기</b><br/>• 횟수 · 성공률 · 연속 실패\"]:::list\n  R -->|\"3회↑ · 90%↑\"| LT[\"<b>lite</b>\"]:::accent\n  R -->|\"새 · 90% 미만\"| DF[\"<b>default</b>\"]\n  R -->|\"연속 2회 실패\"| PW[\"<b>power 1회</b>\"]\n  LT & DF & PW --> UP[\"<b>성공률 갱신</b>\"]\n  UP -->|\"다음 호출\"| R"
+        },
+        {
+          "title": "워크플로가 거치는 등급",
+          "question": "워크플로의 모델 등급은 어떻게 오가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> default\n  default --> lite: 3회 이상 · 90% 이상\n  default --> power: 연속 2회 실패\n  power --> default: 다음 호출\n  lite --> default고정: <b>실패로 90% 미만</b>\n  default고정 --> [*]"
+        },
+        {
+          "title": "라우팅이 틀릴 때",
+          "question": "싼 모델이 실패하거나 사이트가 바뀌면?",
+          "kind": "failure",
+          "code": "flowchart TD\n  LT[\"<b>lite 실행</b>\"] --> F{\"실패?\"}\n  F -->|\"성공률 90% 밑\"| BACK[\"<b>default 로 영구 복귀</b>\"]:::accent\n  F -->|\"아직 90% 이상\"| LT\n  RD[\"<b>사이트 개편</b>\"] --> EMA[\"<b>이동 평균이 수십 회 안에 하락</b>\"]\n  EMA --> BACK\n  LOW[\"<b>성공률 30% 미만</b>\"]:::quiet --> STAY[\"<b>default 유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "How we optimized Model Router to cut browser workflow costs",
+          "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-12-10",
+          "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+        },
+        {
+          "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+          "url": "https://www.browserbase.com/blog/model-gateway",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-04-06",
+          "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Model Router 의 lite · default · power 에 어느 모델이 들어가는지 공개하지 않았다.",
+    "포크 패치 중 은닉 패치의 전체 목록은 일부러 밝히지 않았다(세 가지 예만 공개).",
+    "총매출 · 고객 수 · 브라우저 시간 총량 같은 사업 숫자는 이번에 찾지 못했다.",
+    "녹화 재구축 이후 저장 비용이 얼마나 늘었는지는 밝히지 않았다.",
+    "캐시 적중 판정의 '안전 기준' 수치는 공개되지 않았다."
+  ],
+  "sources": [
+    {
+      "title": "Browserbase Pricing",
+      "url": "https://www.browserbase.com/pricing",
+      "publisher": "Browserbase",
+      "date": "",
+      "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+    },
+    {
+      "title": "Why we forked Chromium",
+      "url": "https://www.browserbase.com/blog/chromium-fork-for-ai-automation",
+      "publisher": "Browserbase 블로그",
+      "date": "2025-11-19",
+      "summary": "JS 수준 덮어쓰기로는 부족해 Chromium 을 포크했다. navigator.webdriver 를 항상 false, HeadlessChrome → Chrome, 리눅스에서 창 없이도 살아 있는 장기 세션. 전용 빌드 머신은 약 1 시간."
+    },
+    {
+      "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+      "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+      "publisher": "Browserbase 블로그",
+      "date": "2026-11-17",
+      "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+    },
+    {
+      "title": "Becoming multi-region",
+      "url": "https://www.browserbase.com/blog/becoming-multi-region",
+      "publisher": "Browserbase 블로그",
+      "date": "2024-12-06",
+      "summary": "처음엔 AWS us-west-1 하나였다. CDP 명령이 순차로 왕복하며 지연이 쌓여, 한 달 만에 여러 리전으로 넓혔다. 프랑크푸르트 152ms → 3ms 등, 작업 완료 2 배 이상 빨라짐."
+    },
+    {
+      "title": "This week we fixed the worst part of Browserbase",
+      "url": "https://www.browserbase.com/blog/session-recordings",
+      "publisher": "Browserbase 블로그",
+      "date": "2026-01-15",
+      "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+    },
+    {
+      "title": "Benchmarks are marathons, here's how we 5x'd our browser performance",
+      "url": "https://www.browserbase.com/blog/benchmarks-are-marathons",
+      "publisher": "Browserbase 블로그",
+      "date": "2026-04-30",
+      "summary": "우선순위는 보안 > 안정성 > 성능. 1 억 세션 넘게 돌린 교훈 — 왕복 지연이 가장 중요, 연결 시점이 아니라 생성 시점에 설정하고 일찍 실패, 프록시 홉 제거, 핫패스는 Go."
+    },
+    {
+      "title": "We built caching into Stagehand. Here's how it works",
+      "url": "https://www.browserbase.com/blog/stagehand-caching",
+      "publisher": "Browserbase 블로그(Stagehand)",
+      "date": "2026-02-24",
+      "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+    },
+    {
+      "title": "Launching Stagehand v3, the best automation framework",
+      "url": "https://www.browserbase.com/blog/stagehand-v3",
+      "publisher": "Browserbase 블로그(Stagehand)",
+      "date": "2025-10-29",
+      "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+    },
+    {
+      "title": "How we optimized Model Router to cut browser workflow costs",
+      "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+      "publisher": "Browserbase 블로그(Stagehand)",
+      "date": "2026-12-10",
+      "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+    },
+    {
+      "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+      "url": "https://www.browserbase.com/blog/model-gateway",
+      "publisher": "Browserbase 블로그(Stagehand)",
+      "date": "2026-04-06",
+      "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+    },
+    {
+      "title": "How we build internal agents at Browserbase",
+      "url": "https://www.browserbase.com/blog/internal-agents",
+      "publisher": "Browserbase 블로그",
+      "date": "2026-04-16",
+      "summary": "Slack 의 사내 에이전트 bb — OpenCode 루프 하나에 스킬(마크다운)과 권한을 작업마다 불러온다. 일회용 샌드박스, 비밀은 프록시가 쥔다. 기능 요청 수집 100%, 세션 조사 30~60 분 → 메시지 한 통, 엔지니어는 PR 을 쓰기보다 리뷰한다."
+    },
+    {
+      "title": "Evaluating computer use models with Microsoft",
+      "url": "https://www.browserbase.com/blog/training-computer-use-models-in-the-real-world-with-microsoft",
+      "publisher": "Browserbase 블로그",
+      "date": "2025-11-24",
+      "summary": "Microsoft 가 Fara-7B 학습 · 평가 · 배포에 Browserbase 를 독점 파트너로 썼다. WebVoyager 595 과제를 사람 검수로 독립 평가."
+    },
+    {
+      "title": "How to build frontier RL browser tasks - Browserbase x Hud",
+      "url": "https://www.browserbase.com/blog/browserbase-hud-frontier-evals",
+      "publisher": "Browserbase 블로그",
+      "date": "2026-09-22",
+      "summary": "HUD 와 함께 연구소용 강화학습 브라우저 환경 · 평가를 돌린다. 과제 = 프롬프트 + 환경 + 채점기, 보상 해킹 검토, Web Bot Auth 로 서명한 Verified 모드."
+    },
+    {
+      "title": "Session Inspector",
+      "url": "https://docs.browserbase.com/features/session-inspector",
+      "publisher": "Browserbase Docs",
+      "date": "",
+      "summary": "세션 상세 화면 — 녹화 재생, 페이지 · 탭, Console · Network · Events(CDP) · Stagehand 탭."
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 만들지 않는다 — OpenAI · Anthropic · Gemini 를 Model Gateway 로 빌려 쓰고, 캐시와 기록 기반 라우터로 덜 부르는 쪽을 직접 만든다. 외부 모델형.",
+    "agent": {
+      "type": "브라우저 자동화 SDK(Stagehand)와 모델 무관 Agent 모드 — 에이전트를 파는 것이 아니라 에이전트의 손을 판다",
+      "loop": "자연어 지시 → 액션 캐시 확인 → (미스면) Model Router 가 고른 모델이 DOM · 접근성 문맥으로 동작 결정 → CDP 로 실행 → 결과로 캐시 · 기록 갱신",
+      "harness": "자체(Stagehand, 오픈소스). 사내 에이전트 bb 는 OpenCode 런타임 위에 스킬 · 권한 계층을 얹었다.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Launching Stagehand v3, the best automation framework",
+          "url": "https://www.browserbase.com/blog/stagehand-v3",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2025-10-29",
+          "summary": "Playwright 의존을 걷어내고 CDP 에 직접 붙는 모듈식 드라이버로 다시 썼다. iframe · shadow DOM 에서 평균 44% 빨라짐, 요소 · 동작 자동 캐시, 모델 무관 Agent 모드. v2 는 주간 50 만 다운로드."
+        },
+        {
+          "title": "We built caching into Stagehand. Here's how it works",
+          "url": "https://www.browserbase.com/blog/stagehand-caching",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-02-24",
+          "summary": "성공한 원자 동작의 셀렉터를 서버에 캐시 — 메서드 · 정규화 URL · DOM 해시 · 프로젝트를 sha256 키로. 페이지가 달라졌으면 캐시 미스로 LLM 을 다시 부른다. 프로젝트 범위, 48 시간 유효, 두 번째 실행 최대 약 80% 빨라짐."
+        },
+        {
+          "title": "How we optimized Model Router to cut browser workflow costs",
+          "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+          "publisher": "Browserbase 블로그(Stagehand)",
+          "date": "2026-12-10",
+          "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+        },
+        {
+          "title": "How we build internal agents at Browserbase",
+          "url": "https://www.browserbase.com/blog/internal-agents",
+          "publisher": "Browserbase 블로그",
+          "date": "2026-04-16",
+          "summary": "Slack 의 사내 에이전트 bb — OpenCode 루프 하나에 스킬(마크다운)과 권한을 작업마다 불러온다. 일회용 샌드박스, 비밀은 프록시가 쥔다. 기능 요청 수집 100%, 세션 조사 30~60 분 → 메시지 한 통, 엔지니어는 PR 을 쓰기보다 리뷰한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI 모델(GPT 계열)",
+        "role": "Stagehand 동작 · 추출 판단(고객이 고르거나 Router 가 고름)",
+        "origin": "외부 모델 — Model Gateway 로 중계",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+            "url": "https://www.browserbase.com/blog/model-gateway",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-04-06",
+            "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+          }
+        ]
+      },
+      {
+        "name": "Anthropic Claude",
+        "role": "Stagehand 동작 판단, 사내 Chromium 패치 에이전트",
+        "origin": "외부 모델 — Model Gateway 로 중계, 패치 글에서 Claude 를 언급",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+            "url": "https://www.browserbase.com/blog/model-gateway",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-04-06",
+            "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+          },
+          {
+            "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+            "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+            "publisher": "Browserbase 블로그",
+            "date": "2026-11-17",
+            "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+          }
+        ]
+      },
+      {
+        "name": "Google Gemini",
+        "role": "Stagehand 동작 판단",
+        "origin": "외부 모델 — Model Gateway 로 중계",
+        "kind": "external",
+        "provider": "Google",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+            "url": "https://www.browserbase.com/blog/model-gateway",
+            "publisher": "Browserbase 블로그(Stagehand)",
+            "date": "2026-04-06",
+            "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+          }
+        ]
+      },
+      {
+        "name": "Router 의 lite · default · power 모델",
+        "role": "기본 동작별 등급 모델",
+        "origin": "어떤 모델인지 공개하지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      },
+      {
+        "name": "사내 에이전트 bb 의 모델",
+        "role": "Slack 에서 PR · 세션 조사 · 데이터 조회",
+        "origin": "OpenCode 런타임은 밝혔으나 모델은 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "Playwright 로 원격 브라우저 하나를 붙이고 LLM 에게 셀렉터를 받는 act 를 만든다",
+      "성공한 동작을 페이지 지문과 함께 저장해 두 번째부터 모델을 건너뛴다",
+      "제공사 키를 서버가 쥐는 게이트웨이로 모델을 바꾸기 쉽게 한다",
+      "워크플로별 성공 기록으로 싼 모델 전환을 자동화한다",
+      "브라우저는 은닉이 필요해질 때 포크를 검토한다 — 처음부터 포크하지 않는다"
+    ],
+    "process": {
+      "summary": "업스트림 Chromium 태그를 감시하고 → 코딩 에이전트가 패치를 다시 얹고 → 세 층 테스트와 캐너리로 내보내며 → 모델은 공개 평가로 비교하고 → 사내 일은 Slack 의 에이전트 bb 가 PR 까지 만든다.",
+      "kind": "인프라 회사(모델은 외부)",
+      "steps": [
+        {
+          "name": "업스트림 감시",
+          "what": "Chromium 태그 · 조상 · 파일 차이를 보는 사내 도구로 빌드할 버전을 미리 잡는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+              "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-11-17",
+              "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+            }
+          ]
+        },
+        {
+          "name": "에이전트 패치 루프",
+          "what": "배경 에이전트가 거절된 패치를 보고 diff 를 다시 만들고 테스트를 모은다. 스킬과 CI 가드레일이 울타리다",
+          "gate": "CI 가드레일",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+              "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-11-17",
+              "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+            }
+          ]
+        },
+        {
+          "name": "세 층 검증과 캐너리",
+          "what": "패치 · 바이너리 · 애플리케이션 테스트 후 일부 머신에 먼저 올리고 지켜본 뒤 전체 배포",
+          "gate": "애플리케이션 검증 · 캐너리",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+              "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-11-17",
+              "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+            }
+          ]
+        },
+        {
+          "name": "모델 평가",
+          "what": "자체 브라우저 벤치마크(stagehand.dev/evals)로 모델별 정확도 · 비용 · 속도를 재고, 외부 모델(Fara-7B)은 사람 검수로 독립 평가",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we optimized Model Router to cut browser workflow costs",
+              "url": "https://www.browserbase.com/blog/how-we-optimized-model-router-to-cut-browser-workflow-costs",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2026-12-10",
+              "summary": "입력 난이도로 고르던 첫 라우터는 정확도 89.0% → 73.5%로 떨어졌다. 같은 워크플로의 지난 성공률로 lite · default · power 를 고른다. 호출 88% 가 반복, act 77% · extract 75% 가 lite 로 이동, 판정 p99 약 4ms."
+            },
+            {
+              "title": "Evaluating computer use models with Microsoft",
+              "url": "https://www.browserbase.com/blog/training-computer-use-models-in-the-real-world-with-microsoft",
+              "publisher": "Browserbase 블로그",
+              "date": "2025-11-24",
+              "summary": "Microsoft 가 Fara-7B 학습 · 평가 · 배포에 Browserbase 를 독점 파트너로 썼다. WebVoyager 595 과제를 사람 검수로 독립 평가."
+            }
+          ]
+        },
+        {
+          "name": "사내 에이전트 개발",
+          "what": "Slack 의 bb 가 Linear 티켓 → 브랜치 → 코드 → PR 스킬로 PR 을 쓰고, 엔지니어는 리뷰한다",
+          "gate": "사람 리뷰",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we build internal agents at Browserbase",
+              "url": "https://www.browserbase.com/blog/internal-agents",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-04-16",
+              "summary": "Slack 의 사내 에이전트 bb — OpenCode 루프 하나에 스킬(마크다운)과 권한을 작업마다 불러온다. 일회용 샌드박스, 비밀은 프록시가 쥔다. 기능 요청 수집 100%, 세션 조사 30~60 분 → 메시지 한 통, 엔지니어는 PR 을 쓰기보다 리뷰한다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 의도와 리뷰, 에이전트는 패치 재생성 · PR · 세션 조사. 사람은 Slack 채널의 에이전트를 관리하는 역할로 옮겨 간다고 회사가 썼다.",
+      "cadence": "Chromium 주요 버전 2 주마다 — Google 정식 배포 전에 테스트 완료"
+    },
+    "money": {
+      "unit": "브라우저 시간(ms 단위) + 요금제 + 토큰 시장가",
+      "price": [
+        {
+          "text": "Developer 월 $20 · Startup 월 $99, 초과 브라우저 시간당 $0.12 · $0.10",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Browserbase Pricing",
+              "url": "https://www.browserbase.com/pricing",
+              "publisher": "Browserbase",
+              "date": "",
+              "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+            }
+          ]
+        },
+        {
+          "text": "Model Gateway 토큰은 시장가, 마크업 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+              "url": "https://www.browserbase.com/blog/model-gateway",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2026-04-06",
+              "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "브라우저를 돌리는 컴퓨트 — 여러 AWS 리전",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Becoming multi-region",
+              "url": "https://www.browserbase.com/blog/becoming-multi-region",
+              "publisher": "Browserbase 블로그",
+              "date": "2024-12-06",
+              "summary": "처음엔 AWS us-west-1 하나였다. CDP 명령이 순차로 왕복하며 지연이 쌓여, 한 달 만에 여러 리전으로 넓혔다. 프랑크푸르트 152ms → 3ms 등, 작업 완료 2 배 이상 빨라짐."
+            }
+          ]
+        },
+        {
+          "text": "모델 토큰 — 상류 제공사에 Browserbase 가 대신 내고 같은 값으로 청구",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introducing Model Gateway: use Stagehand without managing model keys",
+              "url": "https://www.browserbase.com/blog/model-gateway",
+              "publisher": "Browserbase 블로그(Stagehand)",
+              "date": "2026-04-06",
+              "summary": "Browserbase API 키 하나로 OpenAI · Anthropic · Gemini 모델을 쓴다. 상류 비용을 대신 내고 토큰을 시장가로 마크업 없이 청구, 재시도 · 백오프 · 속도 제한도 대신 처리."
+            }
+          ]
+        },
+        {
+          "text": "녹화 인코딩 · 저장 — 보는 세션 약 8% 에 맞춰 늦게 인코딩",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "This week we fixed the worst part of Browserbase",
+              "url": "https://www.browserbase.com/blog/session-recordings",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-01-15",
+              "summary": "rrweb 로 DOM 변화를 기록하던 세션 재생을 버리고 CDP 스크린캐스트 PNG → 10 초 단위 HLS fMP4 병렬 인코딩으로 다시 만들었다. 재생되는 세션은 약 8%, 앞 30 초만 미리 인코딩."
+            }
+          ]
+        },
+        {
+          "text": "Chromium 포크 유지 — 빌드 머신과 패치 인력",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "How we use agents to patch, build, and deploy 40M lines of Chromium code in < 1 day",
+              "url": "https://www.browserbase.com/blog/how-we-deploy-custom-chromium",
+              "publisher": "Browserbase 블로그",
+              "date": "2026-11-17",
+              "summary": "1.8 만 줄 넘는 보안 · 성능 · 은닉 패치를 가진 Chromium 포크를 코딩 에이전트로 올린다. 이름 붙인 패치 · 의도 문서 · 회귀 테스트, 6 시간 빌드를 고정 작업공간으로 줄이고, 캐너리 배포 후 전체 배포."
+            }
+          ]
+        }
+      ],
+      "margin": "토큰은 시장가 그대로라 그 자체로 남기지 않는 것으로 보인다. 돈은 브라우저 시간과 요금제에서 나고, 토큰 중계는 고객이 Browserbase 키 하나에 머물게 하는 장치다. 캐시 · 라우터는 고객 토큰을 줄여 주지만 회사 원가를 줄이는 장치는 아니다.",
+      "calc": [
+        {
+          "text": "Developer 포함 100 시간을 다 쓰면 포함분 단가는 시간당 $0.20($20 ÷ 100), Startup 은 $0.198($99 ÷ 500)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Browserbase Pricing",
+              "url": "https://www.browserbase.com/pricing",
+              "publisher": "Browserbase",
+              "date": "",
+              "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+            }
+          ]
+        },
+        {
+          "text": "회사가 말한 '100 시간 ≈ 페이지 작업 3,000 건'이면 초과 요금 기준 작업 1 건 ≈ $0.004($0.12 × 100 ÷ 3,000)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Browserbase Pricing",
+              "url": "https://www.browserbase.com/pricing",
+              "publisher": "Browserbase",
+              "date": "",
+              "summary": "무료 $0 · Developer $20 · Startup $99 · Scale 맞춤. 브라우저 시간 $0.12/$0.10(ms 단위 과금), Search $5/1k, Fetch $1/1k~$0.5/1k, 프록시 $12/GB·$10/GB, Model Gateway 토큰은 시장가."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "사이드 프로젝트라면 시간당 과금보다 세션 수 과금이 단순하다(사이트의 해석)",
+        "모델 비용은 마크업 없이 넘기고 브라우저 시간에서 남기는 구조가 고객 설득이 쉽다(사이트의 해석)"
+      ]
+    }
+  }
+}

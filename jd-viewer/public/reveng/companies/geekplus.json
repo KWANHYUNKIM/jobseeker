@@ -6,7 +6,7 @@
   "category": "SaaS",
   "status": "in_progress",
   "hold_reason": "수익원 '자동화 로봇 판매 · 도입 · 보수(EVE)' 와 '풀필먼트(LaaS 센터)' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-27 — Zenn Publication RSS 20편: 모두 소프트웨어 사업부(skylaa)의 배치 · 설계 · AI 개발 · 행사 글, 로봇 제어 · 창고 운영 · LaaS 센터 시스템 글 없음 / Zenn 검색 API 'EVE ロボット'·'ギークプラス 倉庫'·'LaaS 物流'·'フルフィルメント ロボット' — 이 회사 글은 소프트웨어 사업부 입사기 한 편뿐). 블로그가 소프트웨어 사업부의 것이라는 구조적 이유다. 완주 기준 셋째를 못 채워 in_progress 로 두고 더 파지 않는다. 로봇 · 풀필먼트 쪽 시스템 글(또는 두 사업의 공개 발표 자료)이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "geekplus.jp",
   "one_liner": "물류 로봇(EVE) 판매·보수와 풀필먼트를 하던 회사가 만든 제조업용 오픈 SCM 'skylaa' — 창고 간 데이터를 들이는 Java 배치를 상시 EC2 에서 Lambda 로 옮겨 비용 99% 를 덜고, 계획 데이터는 '흐름' 하나만 저장하고 AI 에이전트의 테넌트 경계는 프롬프트가 아니라 서버가 쥔다",
   "business_model": "**2017년 설립**, 물류 AMR 세계 1위 베이징 Geek+ 와 일본 자본의 합작이다. 회사가 적는 사업은 셋 — ① **자동화 로봇 판매**(자동 반송 로봇 EVE 의 판매 · 도입 · 24시간 365일 보수, 국내 판매 4,000대 남짓, 도요타 · 아스쿨 등) ② **소프트웨어**(2025-08 제조업용 오픈 SCM **skylaa** — ERP · OMS · WMS 데이터를 기존 시스템을 바꾸지 않고 최단 40 영업일에 모아 수요 예측 · 발주 · 배송 계획을 자동화) ③ **풀필먼트**(사가미하라 · 조소 · 고가의 LaaS 센터).\n\n**기술 블로그는 소프트웨어 사업부(skylaa)의 글**이다 — 로봇과 풀필먼트의 시스템 글은 아직 보지 못했다. **매출 · 사업별 비중 · skylaa 요금은 공개 자료에 없다.**",
@@ -160,7 +160,62 @@
       ],
       "features": [
         "java-batch-ecs-to-lambda"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/geekplus/batch-before-ecs.png",
+          "caption": "**전: ECS on EC2 상시 배치** — 이미지 다운로드 · JVM 기동을 피하려 늘 떠 있던 Java 배치 구성",
+          "source": {
+            "title": "200MB超えのJavaバッチを中身はほぼ変えず ECS から Lambda に移してコスト 1/4 & 処理時間 1/6 になった話",
+            "url": "https://zenn.dev/geekplus/articles/9238a967bf0509",
+            "publisher": "ギークプラス",
+            "date": "2025-12-23",
+            "summary": "200MB 넘는 Java 배치를 거의 그대로 ECS 에서 Lambda(SnapStart) + Step Functions 로 옮겨 비용 1/4 · 처리 시간 1/6."
+          }
+        },
+        {
+          "src": "/reveng/img/geekplus/batch-before-after-lambda.webp",
+          "caption": "**전후 비교** — 같은 배치를 Lambda(SnapStart) + Step Functions 로 옮긴 구성, 시간당 비용 약 1/4 로 추산",
+          "source": {
+            "title": "200MB超えのJavaバッチを中身はほぼ変えず ECS から Lambda に移してコスト 1/4 & 処理時間 1/6 になった話",
+            "url": "https://zenn.dev/geekplus/articles/9238a967bf0509",
+            "publisher": "ギークプラス",
+            "date": "2025-12-23",
+            "summary": "200MB 넘는 Java 배치를 거의 그대로 ECS 에서 Lambda(SnapStart) + Step Functions 로 옮겨 비용 1/4 · 처리 시간 1/6."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "CSV/SFTP 로 오는 마스터 · 입출하 파일 하나를 S3 에 받기",
+          "S3 이벤트 → Step Functions 로 파일 크기 확인",
+          "작은 파일은 Lambda(Java SnapStart 또는 Python)로 변환 · 적재",
+          "큰 파일은 Fargate 작업으로",
+          "결과 파일을 고객 시스템 형식으로 내보내기"
+        ],
+        "needs": [
+          "AWS Lambda",
+          "SnapStart",
+          "Step Functions",
+          "ECS Fargate",
+          "AWS CDK",
+          "PostgreSQL"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "파스토(FASSTO)는 자동 재고 관리·주문 연동을 내세운 국내 풀필먼트지만, 화주 파일(CSV·SFTP)을 크기별로 서버리스/컨테이너에 나눠 싸게 변환하는 연동 파이프라인을 공개한 국내 사례는 확인하지 못했다.",
+          "examples": [
+            "파스토"
+          ]
+        },
+        "decide": [
+          "크기 분기 기준",
+          "실패 재시도 · 중복 적재 방지",
+          "연동 고객별 형식 매핑 관리"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "계획 데이터의 사실과 경계를 서버가 쥔다",
@@ -199,7 +254,38 @@
       ],
       "features": [
         "single-flow-and-tenant-boundary"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "발주 · 전송을 판별 가능 유니온 타입 트리로 정의(TypeScript)",
+          "트리만 DB 에 저장(JSONB)",
+          "발주 리스트 · 전송 리스트를 순수 함수로 계산",
+          "AI 에이전트 도구는 orgId 를 인자로 받지 않고 서버 컨텍스트에서 주입",
+          "필요할 때만 PostgreSQL RLS 추가"
+        ],
+        "needs": [
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL",
+          "LLM 도구 호출(MCP 등)"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "멀티테넌시 SaaS 전환(두올테크 ECS 사례·티맥스티베로 멀티테넌시 전략)과 구매·발주 AI 자동화(에이아이지먼트 '플린', 니즈 AI 자동발주)는 국내에도 있다. 다만 발주 트리를 서버가 쥐고 AI 에이전트 도구에 조직 범위를 서버 컨텍스트로 주입하는 경계 설계를 공개한 국내 사례는 보지 못했다.",
+          "examples": [
+            "에이아이지먼트",
+            "니즈",
+            "두올테크"
+          ]
+        },
+        "decide": [
+          "트리 노드 종류(출하 등) 확장 규칙",
+          "에이전트에 열어 줄 도구 범위",
+          "RLS 도입 시점"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1037,6 +1123,92 @@
     "**'흐름' 트리를 DB 에 어떤 형태로 저장하는지**(JSON 한 덩어리? 인접 리스트?) 글은 '실제로는 DB 에서 가져오는 상정'이라고만 적는다.",
     "**아직 안 읽은 것** — `incident-investigation-agent-20260724`(지식으로 똑똑해지는 장애 조사 에이전트) · `sre-how-make-cuj-20260501`(이벤트 스토밍과 CUJ) · `bba23d37db4f2d`(OR-Tools 트럭 적재 최적화) · `7e21847491cad6`(AI 에이전트와 배치 결합 테스트) · `082b64671836c0`(QuickSight 임베딩으로 사용자별 대시보드) · `dbc5a11aa7ef17`(11주 MVP)."
   ],
+  "ai_build": {
+    "summary": "skylaa 의 데이터 조회 에이전트는 외부 LLM 을 부르고(제공사 비공개) 수요 예측은 통계·AI 모델 24개를 자동으로 견줘 고른다 — 테넌트 경계는 프롬프트가 아니라 서버가 쥔다.",
+    "agent": {
+      "type": "멀티테넌트 업무 SaaS 데이터 조회 에이전트",
+      "loop": "사용자 자연어 질문 → 외부 LLM 이 도구와 구조화 인자를 고른다 → 백엔드가 요청 문맥에서 조직 ID 를 꺼내 강제로 주입·검증한다 → 테넌트 범위 쿼리 실행 → 결과를 AI 에 돌려 답을 조립",
+      "harness": "자체 — 기존 API 서버 안에 구현. 고정 도구·범용 도구·SQL + RLS 세 안을 견줬다",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "マルチテナントSaaSにAIエージェントを組み込むとき、テナント分離をどう設計するか",
+          "url": "https://zenn.dev/geekplus/articles/e9ea7d8e183eb5",
+          "publisher": "ギークプラス",
+          "date": "2026-04-17",
+          "summary": "멀티테넌트 업무 SaaS 에 자연어로 데이터를 찾는 AI 에이전트를 넣을 때, 도구가 `orgId` 를 인자로 받으면 시스템 프롬프트에 조직 ID 를 넣어도 사용자 입력('조직 ID 20 으로 다뤄라')에 끌려 **남의 테넌트를 읽을 위험을 0 으로 못 만든다** — 테넌트 경계는 **프롬프트가 아니라 프로그램이** 강제한다. 기존 API 서버 안의 에이전트 + 외부 LLM 전제로 세 안을 견줬다. **A**: AI 는 형이 있는 도구만 고르고 백엔드가 requestContext 에서 orgId 를 풀어 넣는다 — 가장 안전 · 명시적이지만 **도구 카탈로그가 계속 늘어난다.** **B**: 소수의 범용 도구에 구조화된 인자를 만들게 하고 백엔드가 스키마 검증 · 테넌트 조건 강제 주입 · 쿼리로 컴파일 — join 은 **미리 join 한 뷰**로 숨긴다. 대가는 검증 · 변환 로직과 AI 조정 비용. 'AI 가 SQL 을 쓰고 끝에 WHERE organization_id 를 붙이는' 안은 UNION · CTE · 서브쿼리 · JOIN · HAVING 에서 깨져 버렸다. **C**: AI 가 SQL 을 쓰고 **PostgreSQL RLS**(SET LOCAL app.current_org_id, 읽기 전용 트랜잭션)가 최종 강제 — 표현력 최고, 앱 층 실수도 DB 가 막지만 롤 · 정책 · 마이그레이션 추종 등 **DB 운영이 무겁고**, 같은 테넌트 안 무거운 쿼리는 타임아웃 · 행 수 제한이 따로 필요. 권고 순서: **A 에서 시작 → 필요하면 B → 정말 자유 SQL 이 필요하면 C**. 먼저 'AI 에게 어떤 조회를 허락할지'가 보여야 한다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "외부 LLM(이름 비공개)",
+        "role": "질문 해석과 도구 선택",
+        "origin": "외부 LLM 을 부르는 구성을 전제로 했다고만 적었다",
+        "kind": "external",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "マルチテナントSaaSにAIエージェントを組み込むとき、テナント分離をどう設計するか",
+            "url": "https://zenn.dev/geekplus/articles/e9ea7d8e183eb5",
+            "publisher": "ギークプラス",
+            "date": "2026-04-17",
+            "summary": "멀티테넌트 업무 SaaS 에 자연어로 데이터를 찾는 AI 에이전트를 넣을 때, 도구가 `orgId` 를 인자로 받으면 시스템 프롬프트에 조직 ID 를 넣어도 사용자 입력('조직 ID 20 으로 다뤄라')에 끌려 **남의 테넌트를 읽을 위험을 0 으로 못 만든다** — 테넌트 경계는 **프롬프트가 아니라 프로그램이** 강제한다. 기존 API 서버 안의 에이전트 + 외부 LLM 전제로 세 안을 견줬다. **A**: AI 는 형이 있는 도구만 고르고 백엔드가 requestContext 에서 orgId 를 풀어 넣는다 — 가장 안전 · 명시적이지만 **도구 카탈로그가 계속 늘어난다.** **B**: 소수의 범용 도구에 구조화된 인자를 만들게 하고 백엔드가 스키마 검증 · 테넌트 조건 강제 주입 · 쿼리로 컴파일 — join 은 **미리 join 한 뷰**로 숨긴다. 대가는 검증 · 변환 로직과 AI 조정 비용. 'AI 가 SQL 을 쓰고 끝에 WHERE organization_id 를 붙이는' 안은 UNION · CTE · 서브쿼리 · JOIN · HAVING 에서 깨져 버렸다. **C**: AI 가 SQL 을 쓰고 **PostgreSQL RLS**(SET LOCAL app.current_org_id, 읽기 전용 트랜잭션)가 최종 강제 — 표현력 최고, 앱 층 실수도 DB 가 막지만 롤 · 정책 · 마이그레이션 추종 등 **DB 운영이 무겁고**, 같은 테넌트 안 무거운 쿼리는 타임아웃 · 행 수 제한이 따로 필요. 권고 순서: **A 에서 시작 → 필요하면 B → 정말 자유 SQL 이 필요하면 C**. 먼저 'AI 에게 어떤 조회를 허락할지'가 보여야 한다."
+          }
+        ]
+      },
+      {
+        "name": "수요 예측 모델 24개",
+        "role": "수요 예측(통계·AI 모델을 자동 비교·선정)",
+        "origin": "모델 종류와 출처는 공개되지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "ソフトウェア（skylaa）| ギークプラス",
+            "url": "https://service.geekplus.jp/service/skylaa",
+            "publisher": "ギークプラス",
+            "summary": "**최단 40 영업일**에 SCM 업무의 디지털화 기반을 세운다 — 무거운 개수·교체 없이 ERP · WMS · OMS 에 흩어진 데이터를 모아 실시간으로 보고, 배송 · 재고 계획의 Excel 계산 · 대조를 자동화한다. Sales Planning · **Demand Planning(통계 · AI 24개 수요 예측 모델을 자동 비교 · 선정)** · Supply Chain Planning(제약을 고려한 재고 · 발주 계획, 적재 효율을 반영한 배송 계획). 도입은 **히어링 → 환경 구축 · 트라이얼(PoC) → 검증 · 개선.** 요금은 없다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "도구가 조직 ID 를 인자로 받게 하지 않는다 — 경계는 서버가 요청 문맥에서 넣는다",
+      "AI 에게 SQL 을 쓰게 하려면 DB 의 행 수준 보안(RLS)을 경계로 둔다"
+    ],
+    "money": {
+      "unit": "skylaa 도입 계약(요금 비공개)",
+      "price": [
+        {
+          "text": "최단 40 영업일에 SCM 디지털화 기반을 세운다. 히어링 → 환경 구축 → PoC → 검증 순으로 도입하고 요금은 공개하지 않는다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "ソフトウェア（skylaa）| ギークプラス",
+              "url": "https://service.geekplus.jp/service/skylaa",
+              "publisher": "ギークプラス",
+              "summary": "**최단 40 영업일**에 SCM 업무의 디지털화 기반을 세운다 — 무거운 개수·교체 없이 ERP · WMS · OMS 에 흩어진 데이터를 모아 실시간으로 보고, 배송 · 재고 계획의 Excel 계산 · 대조를 자동화한다. Sales Planning · **Demand Planning(통계 · AI 24개 수요 예측 모델을 자동 비교 · 선정)** · Supply Chain Planning(제약을 고려한 재고 · 발주 계획, 적재 효율을 반영한 배송 계획). 도입은 **히어링 → 환경 구축 · 트라이얼(PoC) → 검증 · 개선.** 요금은 없다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "외부 LLM 호출 비용",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "로봇·풀필먼트 고객에게 계획 소프트웨어를 얹어 파는 구조로 읽힌다. 과금 구조는 확인하지 못했다.",
+      "calc": [],
+      "build": [
+        "도입 컨설팅(PoC)과 구독을 묶어 받는다"
+      ]
+    }
+  },
   "sources": [
     {
       "title": "企業情報 | 株式会社ギークプラス（Geek+）",
@@ -1077,6 +1249,86 @@
       "publisher": "ギークプラス",
       "date": "2026-07-10",
       "summary": "skylaa 의 백엔드 설계(TSKaigi 발표). 같은 사실을 여러 표에 따로 두면 어긋난다 — '메이커 발주 리스트' · '매장 전송 리스트' · '전체 흐름'을 각각 저장하면 수량을 고칠 때 한 곳만 고쳐 **어느 것이 정인지 모르게** 된다. 그래서 **'흐름' 하나만 저장**하고 리스트는 **계산으로** 낸다(React 의 '파생 state 는 계산한다'와 같은 발상). 흐름은 **발주(외부 → 창고) · 전송(내부 이동)** 을 **판별 가능 유니온**으로 가진 **이동의 트리**, 리스트는 kind 로 노드를 모으는 **순수 함수** 하나. 수량을 고치면 트리 한 노드만 바뀌고 모든 리스트가 같이 바뀐다 — **구조상 어긋날 수 없다.** 외부 도매 '출하'도 유니온에 한 종류 더하면 된다. 날씨 · 계절로 수량 수정이 잦은 상품에서 특히 효과가 있다."
+    }
+  ],
+  "signature": {
+    "name": "기존 시스템을 바꾸지 않고 창고 · 주문 데이터를 싸게 들여오고 내보낸다 (Java 배치의 Lambda 이사)",
+    "what": "skylaa 는 고객의 ERP · OMS · WMS 를 그대로 둔 채 잇는 것이 팔 거리다. 그 입출력 배치가 상시 EC2 에 떠 있어 놀 때도 돈이 나갔는데, 코드는 거의 그대로 두고 Lambda SnapStart + Step Functions 로 옮겨 비용과 처리 시간을 함께 줄였다. 소프트웨어 매출의 원가와 도입 속도에 바로 닿는다.",
+    "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다",
+    "proof": [
+      {
+        "text": "배치 이사로 **비용 1/4 · 처리 시간 1/6** (글 제목의 회사 발표)",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "200MB超えのJavaバッチを中身はほぼ変えず ECS から Lambda に移してコスト 1/4 & 処理時間 1/6 になった話",
+            "url": "https://zenn.dev/geekplus/articles/9238a967bf0509",
+            "publisher": "ギークプラス",
+            "date": "2025-12-23",
+            "summary": "200MB 넘는 Java 배치를 거의 그대로 ECS 에서 Lambda(SnapStart) + Step Functions 로 옮겨 비용 1/4 · 처리 시간 1/6."
+          }
+        ]
+      },
+      {
+        "text": "기존 시스템을 바꾸지 않고 **최단 40 영업일**에 도입한다는 회사 발표",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "オープンSCMソリューション「skylaa」提供開始",
+            "url": "https://www.geekplus.jp/news/skylaa/",
+            "publisher": "ギークプラス",
+            "date": "2025-08-21",
+            "summary": "오픈 SCM skylaa 제공 시작 — 기존 ERP · OMS · WMS 를 바꾸지 않고 최단 40 영업일에 데이터를 모아 계획을 자동화."
+          }
+        ]
+      },
+      {
+        "text": "skylaa 매출 · 도입 고객 수는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "Java 배치를 Lambda + SnapStart 로",
+        "detail": "JVM 기동 비용을 스냅숏으로 없앤다",
+        "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다"
+      },
+      {
+        "name": "Step Functions 에서 파일 크기로 분기",
+        "detail": "큰 파일은 ECS on Fargate 로 보내 15분 제한을 피한다",
+        "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다"
+      },
+      {
+        "name": "배치를 한 함수에 모으고 Spring Cloud Function + 전략 패턴",
+        "detail": "스냅숏 재사용률을 올린다",
+        "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다"
+      },
+      {
+        "name": "RDS Proxy 는 CDK 플래그로 대기",
+        "detail": "병렬 폭주 때만 켠다",
+        "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다"
+      }
+    ],
+    "point": "코드를 다시 쓰지 않고 **실행 바닥만 갈아** 원가를 줄였다."
+  },
+  "money_chain": [
+    {
+      "domain": "흩어진 창고·주문 데이터를 싸게 들여오고 내보낸다",
+      "problem": "입출력 배치가 상시 EC2 에 떠 놀 때도 비용이 나간다",
+      "solution": "Lambda SnapStart + Step Functions 분기로 이사",
+      "change": "비용 1/4 · 처리 시간 1/6 (회사 발표)",
+      "revenue": "원가 ↓ · 도입 속도 ↑",
+      "stream": "소프트웨어(skylaa · 오픈 SCM)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "계획 데이터의 사실과 경계를 서버가 쥔다",
+      "problem": "여러 시선의 리스트를 따로 저장하면 수량이 어긋나고, AI 에이전트가 다른 테넌트를 읽을 위험",
+      "solution": "흐름 하나만 저장하고 리스트는 계산 + 테넌트 경계를 서버가 강제",
+      "change": "정합성 · 테넌트 분리가 구조로 보장",
+      "revenue": "엔터프라이즈 신뢰 → 계약",
+      "stream": "소프트웨어(skylaa · 오픈 SCM)",
+      "confidence": "inferred"
     }
   ]
 }

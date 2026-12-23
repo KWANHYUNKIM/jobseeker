@@ -6,7 +6,7 @@
   "category": "소셜",
   "status": "in_progress",
   "hold_reason": "수익원 '관공서 대상' 에 이을 기술 자료를 두 번 찾아 두 번 다 못 찾았다(2026-09-26 — tech.connehito.com 2023~2026 사이트맵 102편 제목에 자치체·관공서·행정·프리컨·모자 수첩 글 없음 / note.com/connehito_blog 최신 글도 조직·서비스 소개뿐). 완주 기준 셋째(수익원마다 기능)를 못 채워 in_progress 로 두고 더 파지 않는다. 관공서 대상 개발 글이 나오면 지우고 다시 판다.",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "connehito.com",
   "one_liner": "임신·출산·육아 커뮤니티 앱 마마리 — 타사 연계 기능의 약관 동의는 플래그 대신 버전과 이력을 쌓고, 메인 API 는 카나리아로 ARM 에 옮겨 비용을 줄인다",
   "business_model": "임신·출산·육아 브랜드 **마마리(ママリ)** 의 커뮤니티 앱과 정보 미디어를 운영한다. 마마리에 모이는 사용자 목소리와 데이터로 **기업의 프로모션·과제 해결**을 돕고, **관공서**에는 라이프 디자인·양립 지원 등의 세미나·홍보·개발을 지원한다. 2026년에는 기업 판촉비를 육아 세대에 직접 돌려주는 **레시트 투고형 서비스**를 베타로 냈다. 과금 방식·매출은 1차 자료로 확인하지 못했다.\n\n사용자는 개인이지만 돈은 주로 **기업·관공서**에서 온다고 보이며, 그 연결(타사 연계·판촉 환원)이 약관·동의 같은 **법적 증적**을 요구한다(이 사이트의 해석).",
@@ -83,7 +83,48 @@
       ],
       "features": [
         "terms-consent-append-only"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/connehito/terms-tables.webp",
+          "caption": "**동의 확인 흐름** — 활성 약관 1 건과 사용자의 최신 동의를 가져와, 미동의이거나 버전이 낡았으면 약관 화면 → 동의 → term_agreements 에 INSERT",
+          "source": {
+            "title": "利用規約まわりの「履歴を積む」データ設計",
+            "url": "https://tech.connehito.com/entry/2026/06/17/115912",
+            "publisher": "コネヒト開発者ブログ",
+            "date": "2026-06-17",
+            "summary": "마마리 새 기능 **레시트 에일**(대상 상품 영수증을 올리면 코인 환원, 타사 사업 연계라 **새 이용 약관 동의** 필요)의 약관 설계. 동의 플래그 하나로는 나중에 곤란 — **버전 관리**(개정 때마다 재동의), **동의 증적**(누가·언제·어느 버전), **과거 약관 내용 보존**. 두 테이블 — `terms`(version·본문 참조·`active_key`: 활성 행만 1, 나머지 NULL 인 **UNIQUE 플래그** → 활성은 늘 하나; 갱신도 **INSERT** 하고 플래그만 바꿔 끼움)와 `term_agreements`(user_id·version·agreed_at·app_version·user_agent, **append-only**). 동의 판정은 **활성 version 과 사용자가 마지막으로 동의한 version 비교** — 다르면 약관 화면, 동의하면 새 행 INSERT. 약관 본문은 **리포지토리의 md 파일**(git 으로 초안 단계 변경 이력까지) — DB 는 활성·동의 증적, 본문은 git. git 이력은 squash·force-push 로 **다시 쓰일 수 있고** 배포와도 독립이라 **증적의 주역으로 삼지 않는다** — 내용을 지우지 않고 남기는 보관소일 뿐; 그 전제를 지키려고 '내용을 바꾸면 반드시 version 을 올린다' 는 운용을 깨지 않는다. 개정 절차는 사고가 나기 쉬워 **리포지토리의 `TERMS_REVISION.md`** 에 문서화(버전 번호 정하는 법·법무 리뷰·반영 절차) — 코드 가까이 두면 관련 구현을 바꿀 때 알아채기 쉽고, AI 에이전트에 '이 문서도 고쳐 줘' 라고 맡기기 쉽다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "terms 테이블(version · 본문 경로 · active_key UNIQUE NULL 허용)",
+          "term_agreements 테이블(user_id · term_version · agreed_at · app_version · user_agent), UPDATE · DELETE 금지",
+          "기능 진입 시 활성 버전과 마지막 동의 버전 비교 API",
+          "약관 본문을 md 로 리포지토리에 두고 버전 태그로 연결",
+          "개정 배포: 새 행 INSERT → active_key 바꿔 끼우기를 한 트랜잭션으로"
+        ],
+        "needs": [
+          "PostgreSQL 또는 MySQL",
+          "백엔드(Laravel · Rails 등)",
+          "git"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "GeekNews 의 Show GN 에 올라온 MyIAM 이 로그인·회원가입·약관 동의를 대신 처리하는 SaaS 다. 약관 버전별 동의 이력을 append-only 로 쌓는 설계를 공개한 국내 회사 사례는 찾지 못했다.",
+          "examples": [
+            "MyIAM"
+          ]
+        },
+        "decide": [
+          "필수 · 선택 약관을 한 테이블에 둘지 나눌지",
+          "동의 철회를 어떻게 기록할지",
+          "증적 보존 기간(개인정보보호법 기준)"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "메인 API 를 ARM 으로 옮겨 비용을 줄인다",
@@ -107,7 +148,35 @@
       ],
       "features": [
         "graviton-canary-migration"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "네이티브 확장(imagick 등) 목록을 뽑아 arm64 빌드 되는지 확인",
+          "docker buildx 로 amd64 · arm64 멀티아키 이미지",
+          "dev 에서 ARM 태스크로 띄워 몽키 테스트",
+          "운영은 일부 태스크만 ARM 으로 카나리아 → 지표 보고 전체 전환",
+          "끝나면 ARM 네이티브 CI 러너로 빌드 시간 줄이기"
+        ],
+        "needs": [
+          "Docker buildx",
+          "AWS ECS(Fargate)",
+          "GitHub Actions arm64 러너",
+          "CloudWatch"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "메인 API 를 Graviton(ARM)으로 옮긴 국내 회사 공개 사례는 검색어를 세 번 바꿔도 보이지 않았다(AWS 코리아 블로그의 Graviton5 출시 소식뿐).",
+          "examples": []
+        },
+        "decide": [
+          "카나리아 비율과 되돌릴 기준 지표",
+          "EC2 launch type 배치를 그대로 둘지 Fargate 로 옮길지",
+          "절감액을 어떻게 잴지(Cost Explorer 태그)"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -776,6 +845,219 @@
       "publisher": "コネヒト開発者ブログ",
       "date": "2026-07-02",
       "summary": "마마리 **메인 API** 의 ECS(Fargate + EC2)를 x86_64 에서 **ARM64(Graviton)** 로 — AWS 공칭 Fargate **x86 대비 약 20% 저렴**. 가장 크게 줄일 수 있는 서비스를 골랐고 월 **최소 수만 엔** 절감 예측. webapp·batch-fargate 는 쉬웠지만 **batch-ec2**(EC2 launch type, t3 → **t4g**, ECS-optimized arm64 AMI)는 왜 EC2 인지 이력 파악과 기능 장애 판단이 어려웠다; 네이티브 확장(imagick 등)을 코드로 찾아 '빌드만 되면 문제없다' 로 결론. 과도기엔 **QEMU + buildx 멀티아키**(약 17분) — 모든 워크로드가 arm64 로 옮긴 뒤 **ARM 네이티브 러너 + arm-only 빌드**(약 3분). 이행은 **dev → 본번 카나리아 → 본번 전체**, 카나리아 전용 CloudWatch 알람(5xx·응답 지연), 무정지·즉시 롤백. 효과 측정은 이제부터. 카나리아 전용 CloudWatch 알람(5xx·응답 지연)과 **전용 로그 그룹** — 통상 베이스라인과 갈라 'arm 카나리아에서만 일어나는 이상' 을 바로 잡으려고. dev 에서 몽키 테스트 → 카나리아 **약 하루** → 본번. **주의점**: ARM **Spot 용량 고갈**(dev 가 FARGATE_SPOT 만이라 CD 실패 → on-demand FARGATE 를 더하고 base 로 최소 태스크), 사이드카(Datadog Agent 등)의 **arm64 태그** 확인, Alpine(musl)+pecl imagick 같은 네이티브 확장은 arm 러너에서 실제 빌드·기동까지, **순서 의존** — ① 이미지 arm 대응 → ② 용량(EC2/Fargate) arm 화 → ③ arm-only 화. 효과 측정은 ALB 응답 시간·ECS CPU·Mem 을 같은 요일·트래픽대로 정규화해 직전 7일 x86 베이스라인과 비교, 비용은 실청구 전후·Spot/on-demand 비율로."
+    },
+    {
+      "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+      "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+      "publisher": "コネヒト開発者ブログ",
+      "date": "2026-09-08",
+      "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "약관 버전과 동의를 덮어쓰지 않고 쌓는 설계 — 레시트 에일의 법적 증적",
+    "what": "기업 판촉비를 육아 세대에 돌려주는 레시트 에일은 타사 사업과 연계해 새 약관 동의가 필요했다. 약관은 INSERT 로만 버전을 쌓고(활성은 UNIQUE 플래그 하나), 동의는 append-only 로 누가 · 언제 · 어느 버전에 동의했는지 남긴다. 법인 대상 판촉 사업을 열 수 있게 한 기반이라 이 회사의 공개 기술 중 돈에 가장 가까이 닿아 있다.",
+    "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다",
+    "proof": [
+      {
+        "text": "기업 판촉비를 육아 세대에 직접 환원하는 **레시트 투고형 서비스(레시트 에일)** 를 2026-05 베타로 냈다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "コネヒト株式会社",
+            "url": "https://connehito.com/",
+            "publisher": "コネヒト株式会社",
+            "date": "2026-09-26",
+            "summary": "가족을 둘러싼 과제에 개인·법인·관공서 대상으로 사업. **개인** — 임신·출산·육아 브랜드 **ママリ(마마리)** 의 커뮤니티 앱·정보 미디어. **법인** — 마마리에 모이는 사용자 목소리·데이터로 온·오프라인 프로모션과 기업 과제 솔루션(예: 마마리 입소문 대상). **관공서** — 라이프 디자인·프리컨셉션 케어·양립 지원 등 세미나·홍보·개발 지원. 2026-05 기업 판촉비를 육아 세대에 직접 환원하는 **레시트 투고형 서비스(레시트 에일)** 베타."
+          }
+        ]
+      },
+      {
+        "text": "레시트 에일의 참여 기업 수 · 매출 · 이용자 수는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "terms 는 INSERT 만, 활성은 UNIQUE active_key",
+        "detail": "활성 행만 1 · 나머지 NULL 로 두어 활성 약관이 늘 하나",
+        "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다"
+      },
+      {
+        "name": "term_agreements 는 append-only",
+        "detail": "동의할 때마다 version · app_version · user_agent 를 새 행으로",
+        "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다"
+      },
+      {
+        "name": "마지막 동의 버전과 활성 버전 비교",
+        "detail": "다르면 약관 모달을 띄워 재동의",
+        "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다"
+      },
+      {
+        "name": "약관 본문은 리포지토리의 md",
+        "detail": "본문 이력은 git, 증적은 DB 가 진다",
+        "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다"
+      }
+    ],
+    "point": "동의 플래그 하나 대신 **버전 · 증적 · 본문 보존을 처음부터 이력으로** 쌓은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "약관 동의를 덮어쓰지 않고 이력으로 쌓는다",
+      "problem": "타사 연계 기능이라 새 약관 동의와 그 증적이 필요하다",
+      "solution": "약관 버전 INSERT + 동의 append-only + 본문 md",
+      "change": "개정 때 재동의 · 누가 언제 어느 버전에 동의했는지 증명 가능",
+      "revenue": "기업 판촉 환원 서비스를 열 수 있다",
+      "stream": "법인 대상(프로모션 · 솔루션)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "메인 API 를 ARM 으로 옮겨 비용을 줄인다",
+      "problem": "메인 API 의 ECS 비용이 크다",
+      "solution": "Fargate · EC2 배치를 ARM64(Graviton)로 카나리아 이행",
+      "change": "공칭 약 20% 저렴 · CI 빌드 약 17 분 → 약 3 분(실제 절감은 측정 전)",
+      "revenue": "비용 절감 → 이익률",
+      "stream": "법인 대상(프로모션 · 솔루션)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "육아 앱 마마리 안의 AI 기능은 공개 자료로 확인되지 않고, AI 는 Claude Code 스킬로 사내 인프라 작업을 넘기는 데 쓴다 — 제품 AI 는 비공개, 개발 · 운영에 외부 에이전트를 쓴 형",
+    "agent": {
+      "type": "사내 인프라 변경 보조 에이전트(DNS 변경 PR 작성 스킬)",
+      "loop": "의뢰자가 목적을 말함 → Claude Code 스킬이 레코드 규칙(CNAME 공존 · SPF 조회 수 · TXT 길이 · TTL · RFC)을 점검하고 Terraform 변경 PR 작성 → CI 의 terraform plan 차이 → 사람 리뷰 · 승인",
+      "harness": "외부 코딩 에이전트(Claude Code) 위에 자체 스킬(SKILL.md)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+          "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+          "publisher": "コネヒト開発者ブログ",
+          "date": "2026-09-08",
+          "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code",
+        "role": "DNS 변경 점검 · PR 작성, 약관 개정 문서 갱신 보조",
+        "origin": "외부 코딩 에이전트",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+            "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+            "publisher": "コネヒト開発者ブログ",
+            "date": "2026-09-08",
+            "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+          }
+        ]
+      },
+      {
+        "name": "마마리 앱의 AI 모델",
+        "role": "공개 자료에 없음",
+        "origin": "커뮤니티 · 미디어 앱에 AI 모델을 쓰는지 공개 자료로 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "특정 사람만 아는 작업 지식을 스킬 문서에 넣어, 읽으면 노하우 · 돌리면 작업이 되게 한다",
+      "AI 는 PR 을 내는 데까지만 하고 적용은 CI 의 plan 차이와 사람 승인으로 막는다",
+      "AI 가 낸 점검표는 자기 신고로 보고 기계 검증(plan)으로 답을 맞춘다"
+    ],
+    "process": {
+      "summary": "의뢰자가 목적 정리 → 스킬이 점검 · PR 작성 → terraform plan 차이 → 사람 리뷰 · 승인 → 적용",
+      "kind": "앱 회사(소수 인프라 팀)",
+      "steps": [
+        {
+          "name": "PR 작성",
+          "what": "의뢰자가 Claude Code 스킬로 DNS 변경 PR 과 점검표를 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+              "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+              "publisher": "コネヒト開発者ブログ",
+              "date": "2026-09-08",
+              "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+            }
+          ]
+        },
+        {
+          "name": "기계 검증",
+          "what": "CI 가 terraform plan 차이를 PR 코멘트로 붙인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+              "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+              "publisher": "コネヒト開発者ブログ",
+              "date": "2026-09-08",
+              "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+            }
+          ]
+        },
+        {
+          "name": "사람 승인",
+          "what": "인프라 엔지니어가 차이를 확인하고 승인한다",
+          "gate": "사람이 브레이크를 밟을 수 있는 구조",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+              "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+              "publisher": "コネヒト開発者ブログ",
+              "date": "2026-09-08",
+              "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+            }
+          ]
+        }
+      ],
+      "people": "준비와 검증은 AI 에 맡기고 판단은 사람이 한다. 인프라 담당은 의뢰를 받아 손을 움직이는 사람에서 승인하는 사람으로 바뀌었다."
+    },
+    "money": {
+      "unit": "기업 프로모션 · 관공서 지원(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "기업 프로모션 · 과제 해결과 관공서 세미나 · 홍보 지원을 팔지만 과금 방식 · 매출은 공개 자료에서 확인하지 못했다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "コネヒト株式会社",
+              "url": "https://connehito.com/",
+              "publisher": "コネヒト株式会社",
+              "date": "2026-09-26",
+              "summary": "가족을 둘러싼 과제에 개인·법인·관공서 대상으로 사업. **개인** — 임신·출산·육아 브랜드 **ママリ(마마리)** 의 커뮤니티 앱·정보 미디어. **법인** — 마마리에 모이는 사용자 목소리·데이터로 온·오프라인 프로모션과 기업 과제 솔루션(예: 마마리 입소문 대상). **관공서** — 라이프 디자인·프리컨셉션 케어·양립 지원 등 세미나·홍보·개발 지원. 2026-05 기업 판촉비를 육아 세대에 직접 환원하는 **레시트 투고형 서비스(레시트 에일)** 베타."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "코딩 에이전트 사용료(금액 비공개)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "DNSレコード変更をClaude CodeのSkillにして、依頼ベースから脱却した話",
+              "url": "https://tech.connehito.com/entry/2026/09/08/144441",
+              "publisher": "コネヒト開発者ブログ",
+              "date": "2026-09-08",
+              "summary": "인프라 엔지니어에게 의뢰하던 Route 53 · Terraform DNS 변경을 Claude Code 스킬로 묶어 누구나 안전하게 변경 PR 을 내게 했다. 스킬은 PR 을 내는 데까지만 하고, AI 의 자기 점검표는 믿지 않고 terraform plan 과 사람 리뷰로 답을 맞춘다. 인프라 담당의 역할이 손을 움직이는 사람에서 차이를 보고 승인하는 사람으로 바뀌었다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 인프라 의뢰 대기 · 끼어들기를 줄이는 원가 쪽에만 쓰였다.",
+      "calc": [],
+      "build": [
+        "AI 기능을 값으로 받지 않고, 적은 인프라 인원으로 운영하는 데 쓴다(사이트의 해석)"
+      ]
+    }
+  }
 }

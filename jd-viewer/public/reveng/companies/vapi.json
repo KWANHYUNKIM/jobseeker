@@ -1,0 +1,2458 @@
+{
+  "slug": "vapi",
+  "name": "바피",
+  "name_en": "Vapi",
+  "country": "US",
+  "category": "SaaS",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "vapi.ai",
+  "one_liner": "모델을 만들지 않는 음성 에이전트 플랫폼 — 남의 인식 · LLM · 음성을 원가로 끼워 주고, 그것들을 한 통화로 지휘하는 값으로 분당 $0.05 를 받는다",
+  "business_model": "Vapi 는 음성 모델을 직접 만들지 않는다. 인식기 · LLM · 음성 세 부품을 Deepgram · OpenAI · ElevenLabs · Cartesia 같은 제공사에서 고르게 하고, 그 부품을 한 통화로 엮는 오케스트레이션(턴 판단 · 끼어들기 · 넘겨주기 · 전화 · 관찰)에 분당 호스팅비를 받는다. 제공사 비용은 마크업 없이 그대로 넘긴다고 밝혔다. 그 위에 지원 · SLA · 한도를 더하는 Success Package 를 판다.\n\n앞서 본 Cartesia · ElevenLabs 가 자기 음성 모델을 깔고 에이전트를 얹었다면, Vapi 는 정반대 자리에서 출발했다. 모델이 없으니 특정 모델에 묶이지 않고, 대신 어떤 모델 조합이 나은지 고르고 시험하고 비교하게 하는 도구가 상품이 된다. Cartesia 의 Ink-2 도 Vapi 에서 쓸 수 있는 부품 중 하나다. 매출은 공개하지 않았다.\n\n**요금** — 사용량만: 호스팅 분당 $0.05(선불) + 인식 · 모델 · 음성 · 전화 원가, 가입 시 $5 크레딧. Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 추가 월 $10, 조직 추가 월 $20, 채팅은 턴당 $0.005. 회사 계산기 기준 월 1,000 분은 호스팅 $50 + Deepgram $10 + OpenAI $8~$45 + ElevenLabs $15~$24 = $82~$129.",
+  "products": [
+    "Assistants(음성 에이전트)",
+    "Squads(다중 어시스턴트)",
+    "Model Intelligence(부품 프리셋 · 지표)",
+    "Simulations · Evals",
+    "Versioning · Traffic splitting",
+    "GPT-Live 연동(베타)",
+    "Agent Loop(대기 명단)"
+  ],
+  "revenue_streams": [
+    {
+      "name": "호스팅 분 요금",
+      "how": "통화 1 분에 $0.05(선불). 인식 · 모델 · 음성 · 전화는 제공사 값 그대로 함께 청구, 마크업 없음. 채팅 턴당 $0.005.",
+      "amount": "분당 $0.05",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Vapi Pricing",
+          "url": "https://vapi.ai/pricing",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+        },
+        {
+          "title": "How voice agent component costs work (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+        },
+        {
+          "title": "Pricing and Success Packages (Vapi docs)",
+          "url": "https://docs.vapi.ai/billing/pricing-and-success-packages.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "모든 구독은 사용량 과금으로 시작 — 분당 호스팅 + 모델 · 음성 · 인식 · 전화. Success Package 는 지원 · SLA · 한도를 더할 뿐 과금 방식은 그대로. 채팅은 턴당 $0.005."
+        }
+      ]
+    },
+    {
+      "name": "Success Package",
+      "how": "Core 월 $29(SLA 2 영업일), Pro 호스팅비의 10% · 월 최소 $999(전용 Slack · 99% 가동 SLA), Premier 맞춤(담당 팀 · 99.9%).",
+      "amount": "월 $29 · 최소 $999 · 맞춤",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Vapi Pricing",
+          "url": "https://vapi.ai/pricing",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+        },
+        {
+          "title": "Pricing and Success Packages (Vapi docs)",
+          "url": "https://docs.vapi.ai/billing/pricing-and-success-packages.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "모든 구독은 사용량 과금으로 시작 — 분당 호스팅 + 모델 · 음성 · 인식 · 전화. Success Package 는 지원 · SLA · 한도를 더할 뿐 과금 방식은 그대로. 채팅은 턴당 $0.005."
+        }
+      ]
+    },
+    {
+      "name": "추가 기능(Add-ons)",
+      "how": "HIPAA 월 $2,000, 동시 통화 회선 월 $10, 조직 월 $20.",
+      "amount": "월 $10~$2,000",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Vapi Pricing",
+          "url": "https://vapi.ai/pricing",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "Vapi 가 쥐는 것과 빌리는 것",
+    "question": "모델이 없는 회사는 어디서 돈을 받나?",
+    "code": "flowchart LR\n  C[\"<b>발신자</b>\"] --> T[\"<b>인식기</b><br/>Deepgram · Assembly 등\"]:::quiet\n  T --> O[\"<b>Vapi 오케스트레이션</b><br/>• 말 시작 · 멈춤<br/>• 넘겨주기<br/>• 지연 기록\"]:::list\n  O --> M[\"<b>LLM</b><br/>OpenAI 등 · 고객 서버\"]:::quiet\n  M --> O\n  O --> V[\"<b>음성</b><br/>ElevenLabs · Cartesia 등\"]:::quiet\n  V --> C\n  O --> OPS[\"<b>지표 · 시뮬레이션 · 트래픽</b>\"]:::list\n  OPS -->|\"고침\"| O\n  class O accent"
+  },
+  "signature": {
+    "name": "모델 없이 파는 오케스트레이션 — 원가 그대로의 부품, 분당 호스팅",
+    "what": "Vapi 는 인식 · LLM · 음성을 제공사 값 그대로 넘기고, 턴 판단 · 넘김 · 지표 · 시험 · 분할로 그 조합을 한 통화로 굴리는 값으로 분당 $0.05 를 받는다. 부품을 무엇으로 바꾸든 통화 분은 Vapi 를 지나고, 회사는 그 결과로 통화 10 억 건을 내세운다.",
+    "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영",
+    "proof": [
+      {
+        "text": "통화 10 억 건, 에이전트 250 만 개, 개발자 100 만 명 이상",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Vapi (homepage)",
+            "url": "https://vapi.ai",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+          }
+        ]
+      },
+      {
+        "text": "제공사 비용은 마크업 없이, 호스팅 분당 $0.05",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Vapi Pricing",
+            "url": "https://vapi.ai/pricing",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+          },
+          {
+            "title": "How voice agent component costs work (Vapi docs)",
+            "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+          }
+        ]
+      },
+      {
+        "text": "매출 · 호스팅 분 총량은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "바꿔 끼우는 엔드포인팅",
+        "detail": "LiveKit · 인식기 내장 · 고객 서버",
+        "domain": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나"
+      },
+      {
+        "name": "Squads 넘김",
+        "detail": "프롬프트 쪼개기",
+        "domain": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나"
+      },
+      {
+        "name": "실통화 부품 지표",
+        "detail": "지연 중앙값 · 비용 추정",
+        "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영"
+      },
+      {
+        "name": "시뮬레이션 + 해시 버킷 분할",
+        "detail": "게시 전 시험, 게시 뒤 카나리",
+        "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영"
+      }
+    ],
+    "point": "= 모델을 가진 회사가 목소리로 경쟁할 때, 모델이 없는 회사는 '고르고 고치는 일'로 분을 번다."
+  },
+  "money_chain": [
+    {
+      "domain": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나",
+      "problem": "남의 부품을 이어 붙이면 턴이 어긋나고, 긴 프롬프트는 느리고 틀린다",
+      "solution": "바꿔 끼우는 엔드포인팅 · 말 시작/멈춤 계획 · Squads 넘김",
+      "change": "조합을 바꿔도 통화가 자연스럽게 이어진다(평균 500ms 미만)",
+      "revenue": "통화 분",
+      "stream": "호스팅 분 요금",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Speech configuration (Vapi docs)",
+          "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+        },
+        {
+          "title": "Introduction to Squads (Vapi docs)",
+          "url": "https://docs.vapi.ai/squads.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+        },
+        {
+          "title": "Vapi (homepage)",
+          "url": "https://vapi.ai",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+        }
+      ]
+    },
+    {
+      "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영",
+      "problem": "어떤 조합이 나은지, 고친 버전이 안전한지 알 수 없다",
+      "solution": "실통화 지표 · 프리셋, AI 테스터 시뮬레이션, 해시 버킷 분할",
+      "change": "고객이 계속 고쳐 쓰며 통화량을 키운다 — 시험 통화도 분으로 잡힌다",
+      "revenue": "통화 분 · 패키지",
+      "stream": "Success Package",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "Model Intelligence (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/overview.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "인식기 · 모델 · 음성을 고르게 돕는 기능 — Balanced · High Intelligence · Ultra Fast · Cost Saver 프리셋과 매주 갱신되는 지연 · 비용 · 품질 지표. 하나만 바꿔도 Customized."
+        },
+        {
+          "title": "Simulation pricing (Vapi docs)",
+          "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+        },
+        {
+          "title": "Traffic splitting (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+        },
+        {
+          "title": "Vapi Pricing",
+          "url": "https://vapi.ai/pricing",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나",
+      "why": "턴 판단과 어시스턴트 넘김은 둘 다 '한 통화 안에서 부품을 어떻게 지휘하나'의 문제라 한 경계로 묶었다. 부품을 고르고 바꾸고 시험하는 일은 통화 밖, 설계 · 운영 시점의 결정이라 다음 경계로 뺐다.",
+      "tech": [
+        {
+          "tech": "바꿔 끼우는 엔드포인팅",
+          "solves": "인식기 · 언어에 맞는 턴 끝 판단",
+          "limits": "판단기마다 동작이 달라 고객이 조합별로 튜닝해야 한다 — 기본값 사다리와 프리셋으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Speech configuration (Vapi docs)",
+              "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+            }
+          ]
+        },
+        {
+          "tech": "Start · Stop Speaking Plan",
+          "solves": "말 시작과 끼어들기 멈춤을 따로 조절",
+          "limits": "값이 많아 잘못 잡으면 끊거나 침묵한다 — 시뮬레이션으로 재확인.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Speech configuration (Vapi docs)",
+              "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+            }
+          ]
+        },
+        {
+          "tech": "Squads + handoff",
+          "solves": "긴 프롬프트의 환각 · 비용 · 지연",
+          "limits": "넘김이 안 걸리거나 맥락이 끊긴다 — 메시지 · 변수 분리 전달과 거절 규칙.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Introduction to Squads (Vapi docs)",
+              "url": "https://docs.vapi.ai/squads.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+            },
+            {
+              "title": "Pass context and variables (Vapi docs)",
+              "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "speaking-plans",
+        "squads-handoff"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vapi/core-pipeline.webp",
+          "caption": "**세 부품** — 인식기(음성 → 글), 모델(글 → 답), 음성(답 → 소리). Vapi 는 이 셋을 아무 제공사로 바꿔 끼우고 그 사이를 지휘한다",
+          "source": {
+            "title": "Core Models (Vapi docs)",
+            "url": "https://docs.vapi.ai/quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+          }
+        },
+        {
+          "src": "/reveng/img/vapi/start-speaking-plan.webp",
+          "caption": "**말 시작 계획 설정** — 대기 0.4 초, 스마트 엔드포인팅에서 LiveKit 선택, 아직 말하는 중일 확률을 대기 시간으로 바꾸는 식을 직접 입력",
+          "source": {
+            "title": "Speech configuration (Vapi docs)",
+            "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Twilio 번호 하나를 WebSocket 으로 받아 STT · LLM · TTS API 를 잇는다",
+          "말이 끝난 뒤 대기 초와 '멈추기 전 단어 수'를 설정값으로 둔다",
+          "영어면 오픈 턴 감지 모델 확률을 대기 ms 로 바꾸는 식 하나를 넣는다",
+          "어시스턴트 둘(접수 · 예약)과 넘김 함수 하나, 넘길 때 변수만 따로 전달",
+          "턴마다 인식 · 판단 · 첫 토큰 · 첫 오디오 시간을 기록"
+        ],
+        "needs": [
+          "Twilio",
+          "STT · LLM · TTS API",
+          "LiveKit 턴 감지 같은 오픈 모델",
+          "작은 서버"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "네이버클라우드 AICC 와 에이전트원 · 피클 같은 AI 전화 상담이 있다. 여러 제공사 부품을 바꿔 끼우는 개발자용 오케스트레이션 플랫폼은 공개 자료에서 확인하지 못했다.",
+          "examples": [
+            "네이버클라우드 AICC",
+            "에이전트원",
+            "피클"
+          ]
+        },
+        "decide": [
+          "기본 판단기 사다리",
+          "맞장구 단어 목록 · 수",
+          "넘길 때 이력을 얼마나"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영",
+      "why": "부품 지표 · 비용 추정과 시뮬레이션 · 트래픽 분할은 모두 '무엇을 쓸지 고르고 고친 것을 안전하게 내보내는' 운영 도구다. 모델이 없는 Vapi 에게는 이 경계가 곧 상품이라, 통화 안의 지휘와 나눠 따로 세웠다.",
+      "tech": [
+        {
+          "tech": "실통화 중앙값 지표",
+          "solves": "제공사 발표 대신 같은 잣대로 부품 비교",
+          "limits": "중앙값 합이라 개별 통화와 다르고 엔드포인팅 · 전송이 빠진다 — 문서에 따로 밝힌다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Performance metrics and methodology (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+            }
+          ]
+        },
+        {
+          "tech": "AI 테스터 시뮬레이션",
+          "solves": "게시 전 흐름 · 넘김 · 음성 시험",
+          "limits": "즉흥 대화라 결과가 흔들리고 통화 두 건 값이 든다 — 채팅 모드 · 반복으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Simulations overview (Vapi docs)",
+              "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+            },
+            {
+              "title": "Simulation pricing (Vapi docs)",
+              "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+            }
+          ]
+        },
+        {
+          "tech": "해시 버킷 분할",
+          "solves": "저장 없이 같은 발신자를 같은 버전에",
+          "limits": "순서를 바꾸면 대량 재배정, 공용 회선은 한 사람 — 신원 소스 지정으로 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Traffic splitting (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "model-intelligence",
+        "simulations-traffic"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/vapi/sim-scenario.webp",
+          "caption": "**시뮬레이션 시나리오** — '다음 월요일 오후 2 시 예약'이라는 의도를 AI 테스터에게 주고, 기본 성격 Skeptical Sam 과 짝지운다",
+          "source": {
+            "title": "Simulations quickstart (Vapi docs)",
+            "url": "https://docs.vapi.ai/observability/simulations-quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "예약 어시스턴트 Riley 에 '다음 월요일 2 시 예약' 시나리오와 기본 성격 Skeptical Sam 을 붙여 스위트를 만들고 돌려 성공 기준과 대화록을 확인한다."
+          }
+        },
+        {
+          "src": "/reveng/img/vapi/sim-result.webp",
+          "caption": "**시뮬레이션 결과** — 왼쪽은 성공 기준 통과 여부, 오른쪽은 의심 많은 AI 테스터와 예약 어시스턴트의 대화록",
+          "source": {
+            "title": "Simulations quickstart (Vapi docs)",
+            "url": "https://docs.vapi.ai/observability/simulations-quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "예약 어시스턴트 Riley 에 '다음 월요일 2 시 예약' 시나리오와 기본 성격 Skeptical Sam 을 붙여 스위트를 만들고 돌려 성공 기준과 대화록을 확인한다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "제공사별 분당 단가 표를 두고, 프롬프트 토큰 수로 LLM 분당 값을 추정",
+          "내 통화 로그에서 부품별 지연 중앙값을 매주 계산",
+          "LLM 둘을 서로 통화시키는 테스터(의도 · 성격)와 성공 기준 채점",
+          "설정을 버전으로 저장하고 발신 번호 해시로 버전을 고르는 분할",
+          "버전별 통화 수 · 비용 · 지연 · 종료 사유 표"
+        ],
+        "needs": [
+          "통화 로그 DB",
+          "LLM API(테스터 · 채점)",
+          "해시 함수"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "partial",
+          "note": "TWC '클라우드게이트 AI 콜봇', 메이크봇, 콜게이트 같은 콜봇 플랫폼이 있지만 대부분 고객센터를 통째로 구축해 주는 방식이다. 부품별 지연 · 단가 지표와 버전 분할 배포를 개발자에게 내주는 형태는 못 봤다.",
+          "examples": [
+            "TWC 클라우드게이트",
+            "메이크봇",
+            "콜게이트"
+          ]
+        },
+        "decide": [
+          "버킷 수와 신원 소스",
+          "시뮬레이션 반복 횟수",
+          "표시할 지연 범위(엔드포인팅 포함 여부)"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "speaking-plans",
+      "name": "말 시작 · 멈춤 계획 — 남의 부품 사이에서 턴을 잡는다",
+      "short": "Speaking Plan",
+      "domain": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "Vapi 는 인식도 합성도 자기 것이 아니다. 그래서 통화가 사람처럼 느껴지는지를 Vapi 가 직접 좌우할 수 있는 자리는 부품 사이, 즉 언제 말을 시작하고 언제 멈추는지다. 앞서 본 Cartesia 는 이 판단을 자기 인식 모델 Ink-2 안에 넣었는데, Vapi 는 판단기 자체를 여러 개(LiveKit · Vapi · 인식기 내장 · 고객 서버) 중에서 고르게 했다.",
+        "metrics": [
+          {
+            "label": "기본 대기",
+            "value": "말이 끝난 뒤 0.4 초",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "label": "끼어들기 감지",
+            "value": "음성 0.2 초, 재개 대기 1 초(기본)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "label": "평균 지연",
+            "value": "500ms 미만",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vapi (homepage)",
+                "url": "https://vapi.ai",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+              }
+            ]
+          },
+          {
+            "label": "목표 음성→음성",
+            "value": "500~700ms",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Core Models (Vapi docs)",
+                "url": "https://docs.vapi.ai/quickstart.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "모델 없이 턴을 잡아야 할 때",
+          "thought": "인식기마다 턴 끝 판단을 내장한 것(Deepgram Flux · Assembly)도 있고 아닌 것도 있다. 하나에 맞추면 나머지 부품을 쓰는 고객이 버려지므로, 판단기를 바꿔 끼우는 자리로 만들고 기본값 사다리(인식기 내장 → 영어면 LiveKit → Vapi 표준)를 둔 것으로 보인다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "지연 숫자를 보여 줄 때",
+          "thought": "부품 지연 중앙값을 더한 값에는 엔드포인팅 · 전송이 빠진다고 문서에 직접 적었다. 고객이 가장 낮은 숫자만 보고 고르지 않게, 체감 지연은 턴 판단에서도 생긴다는 점을 따로 설명한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Start Speaking Plan",
+            "what": "말이 끝난 뒤 언제 시작할지 — 대기 초, 스마트 엔드포인팅, 글자 기반 규칙."
+          },
+          {
+            "name": "Stop Speaking Plan",
+            "what": "상대가 말하면 언제 멈출지 — 단어 수, 음성 지속 초, 재개 대기."
+          },
+          {
+            "name": "턴 지연 기록",
+            "what": "turnLatencies — 인식 · 엔드포인팅 · 모델 · 음성 · 전체."
+          }
+        ],
+        "invariants": [
+          "말 시작과 멈춤은 서로 다른 계획으로 따로 조절한다.",
+          "재지 못한 단계는 unmeasured 에 이름을 남겨 진짜 0 과 구분한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "인식기가 글자를 돌려주면 엔드포인팅이 턴 끝을 판단한다",
+            "why": "말 중간 숨 고르기에서 끊지 않게."
+          },
+          {
+            "step": "LiveKit 이면 '아직 말하는 중일 확률'을 waitFunction 식으로 대기 ms 로 바꾼다",
+            "why": "확신이 낮을수록 더 기다린다."
+          },
+          {
+            "step": "숫자 · 구두점에 따라 대기를 달리한다(onPunctuationSeconds · onNoPunctuationSeconds)",
+            "why": "계좌번호를 부르는 도중 끼어들지 않게."
+          },
+          {
+            "step": "모델 응답을 음성으로 보내는 동안 상대 음성이 numWords · voiceSeconds 를 넘으면 멈춘다",
+            "why": "맞장구('네')에는 안 멈추고 진짜 끼어들기에는 멈춘다."
+          },
+          {
+            "step": "턴마다 다섯 단계 지연을 기록한다",
+            "why": "어디서 느린지 나눠 본다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "턴 끝 판단기를 하나로 정할까?",
+            "chosen": "LiveKit · Vapi · 인식기 내장(Deepgram Flux · Assembly) · 고객 서버 중 선택, 끄면 사다리로 기본값",
+            "alternatives": [
+              "Vapi 판단기 하나만"
+            ],
+            "tradeoff": "고객이 조합마다 다른 동작을 이해해야 한다. LiveKit 은 영어에서만 권한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "question": "기다림을 고정 초로 할까?",
+            "chosen": "LiveKit 확률을 식(waitFunction)으로 대기 ms 로 바꾸게",
+            "alternatives": [
+              "고정 대기 초"
+            ],
+            "tradeoff": "식을 잘못 쓰면 8 초 넘게 기다리는 어시스턴트가 된다. 대시보드는 Aggressive 프리셋으로 시작한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "question": "말 시작과 멈춤을 한 설정으로?",
+            "chosen": "Start · Stop Speaking Plan 둘로 나눔",
+            "alternatives": [
+              "턴 감도 하나"
+            ],
+            "tradeoff": "조절할 값이 늘어 튜닝 부담이 고객에게 간다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "question": "맞장구에도 멈출까?",
+            "chosen": "멈추기 전 단어 수(numWords)를 정하게 — 0 이면 즉시",
+            "alternatives": [
+              "소리가 나면 무조건 멈춤"
+            ],
+            "tradeoff": "2~3 단어로 올리면 짧은 진짜 끼어들기도 늦게 잡힌다. 띄어쓰기 없는 언어는 더 늦게 걸릴 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "question": "판단을 고객이 직접 할 수 있게?",
+            "chosen": "custom-endpointing-model — 새 자막마다 대화 이력을 고객 서버로 보내고 0~15 초 대기를 받는다",
+            "alternatives": [
+              "Vapi 내부 판단만"
+            ],
+            "tradeoff": "턴마다 고객 서버 왕복이 생기고, 그 서버가 느리면 통화가 느려진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "question": "지연을 어떻게 보여 주나?",
+            "chosen": "실통화 중앙값을 부품별로, 턴마다 다섯 단계 기록 + unmeasured",
+            "alternatives": [
+              "제공사 발표 수치"
+            ],
+            "tradeoff": "표시 합계에는 엔드포인팅 · 전송이 빠져 체감과 다르다고 문서에 따로 밝혀야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice-to-voice latency works (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+              },
+              {
+                "title": "Performance metrics and methodology (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "LiveKit 턴 감지",
+            "role": "영어 대화 끝 확률",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "tech": "Deepgram Flux · AssemblyAI",
+            "role": "인식기 내장 턴 감지",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Speech configuration (Vapi docs)",
+                "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+              }
+            ]
+          },
+          {
+            "tech": "turnLatencies",
+            "role": "턴별 지연 기록",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice-to-voice latency works (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "squads-handoff",
+          "via": "한 통화 안의 어시스턴트",
+          "contract": "넘겨받은 어시스턴트도 같은 턴 규칙 위에서 말한다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "model-intelligence",
+          "via": "지연 지표",
+          "contract": "턴 기록이 부품 지연 중앙값과 트래픽 탭 지연의 원천.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "말을 시작하기까지",
+          "question": "자막이 들어온 뒤 Vapi 는 무엇을 보고 기다리나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>인식기 자막</b>\"] --> EP{\"판단기\"}\n  EP -->|\"LiveKit\"| W[\"<b>waitFunction</b><br/>• 확률 → 대기 ms\"]:::list\n  EP -->|\"인식기 내장\"| F[\"<b>Flux · Assembly 턴 끝</b>\"]\n  EP -->|\"custom\"| S[\"<b>고객 서버</b><br/>• 0~15 초\"]:::list\n  W --> L[\"<b>LLM 호출</b>\"]:::accent\n  F --> L\n  S --> L\n  T -->|\"새 자막\"| EP"
+        },
+        {
+          "title": "어시스턴트가 말하는 동안",
+          "question": "끼어들기는 어떤 상태를 거치나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 듣기\n  듣기 --> 말하기: 턴 끝 판단\n  말하기 --> 멈춤: numWords · voiceSeconds 초과\n  말하기 --> 듣기: 응답 끝\n  멈춤 --> 듣기: backoffSeconds 후\n  멈춤 --> 말하기: 맞장구였음"
+        },
+        {
+          "title": "턴 판단이 틀릴 때",
+          "question": "너무 빨리 · 너무 늦게 판단하면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  P[\"<b>발신자 잠시 멈춤</b>\"] --> Q{\"판단\"}\n  Q -->|\"너무 빨리\"| I[\"<b>말을 끊음</b><br/>• 계좌번호 중간\"]:::list\n  Q -->|\"너무 늦게\"| D[\"<b>침묵</b><br/>• 대기 수 초\"]:::list\n  I --> FIX[\"<b>대기 · 식 · numWords 조절</b>\"]:::accent\n  D --> FIX\n  FIX -->|\"시뮬레이션으로 재확인\"| P"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Speech configuration (Vapi docs)",
+          "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+        },
+        {
+          "title": "How voice-to-voice latency works (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+        },
+        {
+          "title": "Performance metrics and methodology (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+        },
+        {
+          "title": "Core Models (Vapi docs)",
+          "url": "https://docs.vapi.ai/quickstart.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+        },
+        {
+          "title": "Vapi (homepage)",
+          "url": "https://vapi.ai",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+        }
+      ]
+    },
+    {
+      "key": "squads-handoff",
+      "name": "Squads — 긴 프롬프트 하나 대신 넘겨주는 여럿",
+      "short": "Squads",
+      "domain": "부품을 한 통화로 — 언제 말하고 누구에게 넘기나",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "한 어시스턴트에 상담 · 예약 · 결제 지시를 다 넣으면 프롬프트가 길어져 환각이 늘고, 요청마다 토큰이 늘고, 처리 시간이 길어진다고 Vapi 는 적었다. Vapi 는 모델 토큰을 원가로 넘기므로 비용 절감은 고객 몫이지만, 지연과 정확도는 Vapi 통화 품질로 돌아온다. 앞서 본 ElevenLabs 가 업무 절차를 필요할 때만 불러와 프롬프트를 줄였다면, Vapi 는 아예 어시스턴트를 쪼개 통화 중에 넘긴다.",
+        "metrics": [
+          {
+            "label": "넘길 이력 선택",
+            "value": "all · lastN · 사용자/어시스턴트만 · 이전 어시스턴트 · 없음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pass context and variables (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "프롬프트가 커질 때",
+          "thought": "지시가 많아지면 서로 부딪치고 모델이 초점을 잃는다는 문제를 회사가 직접 꼽았다. 쪼개면 정확해지지만 넘기는 순간 맥락이 끊길 수 있어, 메시지와 변수를 따로 넘기는 설계로 그 틈을 메운 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "Squad",
+            "what": "어시스턴트 멤버 목록. 첫 멤버가 통화를 시작한다."
+          },
+          {
+            "name": "Handoff 도구",
+            "what": "다른 어시스턴트 · 스쿼드로 넘기는 함수. 목적지 · 설명 · 조건."
+          },
+          {
+            "name": "변수 가방",
+            "what": "통화 중 모은 값. 메시지 이력과 따로 다음 어시스턴트로 간다."
+          }
+        ],
+        "invariants": [
+          "넘겨받는 어시스턴트는 언제나 자기 시스템 프롬프트로 시작한다.",
+          "메시지 이력을 넘기지 않아도 이미 모은 변수는 남는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "첫 멤버가 통화를 받는다",
+            "why": "입구 역할."
+          },
+          {
+            "step": "모델이 handoff 함수를 부른다(목적지 설명을 보고 고름, 또는 웹훅이 실행 중에 결정)",
+            "why": "넘길 때를 모델이 판단."
+          },
+          {
+            "step": "거절 규칙(정규식 · Liquid 조건)을 검사한다",
+            "why": "아직 넘기면 안 되는 상태를 막는다."
+          },
+          {
+            "step": "contextEngineeringPlan 대로 이력을 거르고 변수를 넘긴다",
+            "why": "필요한 맥락만, 민감 정보는 덜."
+          },
+          {
+            "step": "단계별 안내 멘트를 말하고 다음 어시스턴트가 이어 받는다",
+            "why": "발신자는 한 통화로 느낀다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "긴 프롬프트 하나로 갈까?",
+            "chosen": "전문 어시스턴트 여럿으로 쪼개 통화 중 넘김",
+            "alternatives": [
+              "모든 지시를 한 어시스턴트에"
+            ],
+            "tradeoff": "넘김이 안 걸리거나 잘못 걸리는 실패가 새로 생긴다 — 문서도 시스템 프롬프트부터 점검하라고 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introduction to Squads (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+              },
+              {
+                "title": "Squads (Vapi docs index)",
+                "url": "https://docs.vapi.ai/documentation/squads/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "스쿼드 문서 목록 — 넘김 목적지, 맥락 · 변수 전달, 단계별 멘트와 정규식 · Liquid 조건으로 넘김 거절, 넘김이 안 걸릴 때 시스템 프롬프트부터 점검."
+              }
+            ]
+          },
+          {
+            "question": "넘길 때를 누가 정하나?",
+            "chosen": "모델이 handoff 함수를 부른다, 목적지가 여럿이면 설명을 보고 고르거나 웹훅으로 결정",
+            "alternatives": [
+              "규칙 기반 흐름도"
+            ],
+            "tradeoff": "모델이 함수를 안 부르면 넘김이 일어나지 않는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Handoff tool (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "통화를 다른 어시스턴트 · 스쿼드로 넘기는 도구 — 목적지 여럿 중 모델이 고르거나 웹훅으로 실행 중에 결정, 넘길 대화 이력 · 변수, 단계별 안내 멘트, 상태 조건으로 넘김 거절."
+              }
+            ]
+          },
+          {
+            "question": "이전 대화를 다 넘길까?",
+            "chosen": "기본은 전부, 목적지마다 lastN · 사용자/어시스턴트만 · 없음을 고름",
+            "alternatives": [
+              "항상 전부",
+              "항상 요약"
+            ],
+            "tradeoff": "줄이면 다음 어시스턴트가 맥락을 놓칠 수 있고, 전부 넘기면 토큰과 지연이 다시 는다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pass context and variables (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+              }
+            ]
+          },
+          {
+            "question": "값은 이력에 섞어 넘길까?",
+            "chosen": "메시지와 변수를 따로 — 넘김 인자 · 도구 결과 · 추출로",
+            "alternatives": [
+              "대화 이력 안에만"
+            ],
+            "tradeoff": "이력을 지워도 변수는 남으므로 민감 정보는 수집 · 추출 단계에서 따로 막아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pass context and variables (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+              }
+            ]
+          },
+          {
+            "question": "저장된 어시스턴트를 스쿼드마다 고칠까?",
+            "chosen": "overrides 로 덮어쓰기(음성 통일, 이 스쿼드에서만 쓰는 handoff 도구 추가)",
+            "alternatives": [
+              "스쿼드마다 복사본"
+            ],
+            "tradeoff": "설정 우선순위(멤버 · 스쿼드 · 통화)를 이해해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introduction to Squads (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+              }
+            ]
+          },
+          {
+            "question": "잘못된 넘김을 막을까?",
+            "chosen": "상태 조건(정규식 · Liquid · 묶음 조건)으로 넘김 거절",
+            "alternatives": [
+              "모델 판단에 맡김"
+            ],
+            "tradeoff": "조건을 너무 좁히면 필요한 넘김도 막힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Squads (Vapi docs index)",
+                "url": "https://docs.vapi.ai/documentation/squads/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "스쿼드 문서 목록 — 넘김 목적지, 맥락 · 변수 전달, 단계별 멘트와 정규식 · Liquid 조건으로 넘김 거절, 넘김이 안 걸릴 때 시스템 프롬프트부터 점검."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Squads API",
+            "role": "멤버 · 넘김 구성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Introduction to Squads (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+              }
+            ]
+          },
+          {
+            "tech": "handoff 도구",
+            "role": "통화 중 어시스턴트 전환",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Handoff tool (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "통화를 다른 어시스턴트 · 스쿼드로 넘기는 도구 — 목적지 여럿 중 모델이 고르거나 웹훅으로 실행 중에 결정, 넘길 대화 이력 · 변수, 단계별 안내 멘트, 상태 조건으로 넘김 거절."
+              }
+            ]
+          },
+          {
+            "tech": "contextEngineeringPlan",
+            "role": "넘길 이력 선택",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Pass context and variables (Vapi docs)",
+                "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "speaking-plans",
+          "via": "한 통화",
+          "contract": "멤버가 바뀌어도 통화와 턴 규칙은 이어진다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "simulations-traffic",
+          "via": "스쿼드 시험 · 버전",
+          "contract": "시뮬레이션은 스쿼드도 대상으로 돌리고, 스쿼드 버전은 멤버를 어시스턴트 버전에 고정할 수 있다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "넘겨주기 한 번",
+          "question": "어시스턴트가 바뀔 때 무엇이 건너가나?",
+          "kind": "flow",
+          "code": "sequenceDiagram\n  participant C as 발신자\n  participant A as 접수 어시스턴트\n  participant V as Vapi\n  participant B as 예약 어시스턴트\n  C->>A: 예약하고 싶어요\n  A->>V: handoff 함수 호출\n  V->>V: 거절 규칙 검사\n  V->>B: 걸러진 이력 + 변수\n  V->>C: 안내 멘트\n  B->>C: 이어서 응답"
+        },
+        {
+          "title": "넘김이 어긋날 때",
+          "question": "handoff 가 안 걸리거나 막히면 어디로 가나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  N[\"<b>넘겨야 할 상황</b>\"] --> Q{\"모델이 함수를 불렀나?\"}\n  Q -->|\"아니오\"| P[\"<b>시스템 프롬프트 점검</b>\"]:::accent\n  Q -->|\"예\"| R{\"거절 조건?\"}\n  R -->|\"걸림\"| S[\"<b>현재 어시스턴트 유지</b><br/>• 거절 멘트\"]:::list\n  R -->|\"통과\"| OK[\"<b>다음 어시스턴트</b>\"]\n  P -->|\"고친 뒤 시뮬레이션\"| N"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Introduction to Squads (Vapi docs)",
+          "url": "https://docs.vapi.ai/squads.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+        },
+        {
+          "title": "Handoff tool (Vapi docs)",
+          "url": "https://docs.vapi.ai/squads/handoff.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "통화를 다른 어시스턴트 · 스쿼드로 넘기는 도구 — 목적지 여럿 중 모델이 고르거나 웹훅으로 실행 중에 결정, 넘길 대화 이력 · 변수, 단계별 안내 멘트, 상태 조건으로 넘김 거절."
+        },
+        {
+          "title": "Pass context and variables (Vapi docs)",
+          "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+        },
+        {
+          "title": "Squads (Vapi docs index)",
+          "url": "https://docs.vapi.ai/documentation/squads/llms.txt",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "스쿼드 문서 목록 — 넘김 목적지, 맥락 · 변수 전달, 단계별 멘트와 정규식 · Liquid 조건으로 넘김 거절, 넘김이 안 걸릴 때 시스템 프롬프트부터 점검."
+        }
+      ]
+    },
+    {
+      "key": "model-intelligence",
+      "name": "Model Intelligence — 원가 그대로 넘기고 고르는 눈을 판다",
+      "short": "Model Intelligence",
+      "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "제공사 비용을 마크업 없이 넘기면 Vapi 는 부품 값에서 이익을 남기지 않는다. 대신 고객이 어떤 조합이 빠르고 싸고 똑똑한지 헤매지 않게 하는 것이 플랫폼의 값이 된다. 회사가 직접 만든 사람다움 지표(Vapi Humanness Index)까지 얹어, 부품 회사들(앞서 본 Cartesia · ElevenLabs)의 자체 발표 수치 대신 자기 실통화 숫자로 비교하게 한다.",
+        "metrics": [
+          {
+            "label": "호스팅",
+            "value": "분당 $0.05, 제공사 비용은 마크업 없음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vapi Pricing",
+                "url": "https://vapi.ai/pricing",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+              },
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          },
+          {
+            "label": "프리셋",
+            "value": "Balanced · High Intelligence · Ultra Fast · Cost Saver",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Intelligence (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/overview.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식기 · 모델 · 음성을 고르게 돕는 기능 — Balanced · High Intelligence · Ultra Fast · Cost Saver 프리셋과 매주 갱신되는 지연 · 비용 · 품질 지표. 하나만 바꿔도 Customized."
+              }
+            ]
+          },
+          {
+            "label": "지표 갱신",
+            "value": "매주",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Intelligence (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/overview.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식기 · 모델 · 음성을 고르게 돕는 기능 — Balanced · High Intelligence · Ultra Fast · Cost Saver 프리셋과 매주 갱신되는 지연 · 비용 · 품질 지표. 하나만 바꿔도 Customized."
+              }
+            ]
+          },
+          {
+            "label": "LLM 추정 가정",
+            "value": "턴당 요청 5 회 · 캐시 50% · 분당 출력 150 토큰",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "비용 추정 방식을 정할 때",
+          "thought": "같은 LLM 이라도 프롬프트와 도구 정의 길이에 따라 분당 값이 크게 달라진다. 그래서 모델 이름별 고정 값 대신 그 어시스턴트의 실제 프롬프트로 계산하기로 했고, 긴 통화에선 실제가 더 비싸다는 한계를 문서에 함께 적었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "수익 구조를 정할 때",
+          "thought": "부품 값에 웃돈을 얹으면 고객은 제공사와 직접 계약할 이유가 생긴다. 원가를 그대로 보여 주고 분당 호스팅만 받으면 부품을 바꿔도 Vapi 몫은 그대로 남는다는 계산으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "프리셋",
+            "what": "인식기 · 모델 · 음성을 한 목표로 묶은 조합."
+          },
+          {
+            "name": "성능 지표",
+            "what": "부품마다 지연 · 비용 · 품질."
+          },
+          {
+            "name": "Customized",
+            "what": "프리셋에서 부품 하나라도 바꾼 상태."
+          }
+        ],
+        "invariants": [
+          "지연은 Vapi 실통화 중앙값이다.",
+          "비용은 비교용 추정이지 청구 견적이 아니다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "새 어시스턴트는 Balanced 프리셋으로 시작한다",
+            "why": "모르면 무난한 조합부터."
+          },
+          {
+            "step": "부품 목록마다 지연 · 비용 · 품질을 함께 보여 준다",
+            "why": "감이 아니라 숫자로 비교."
+          },
+          {
+            "step": "LLM 비용은 그 어시스턴트의 프롬프트 · 도구 정의로 분당 추정한다",
+            "why": "같은 모델도 설정에 따라 값이 다르다."
+          },
+          {
+            "step": "부품 하나를 바꾸면 Customized 로 표시하고 나머지는 그대로 둔다",
+            "why": "프리셋은 잠금이 아니라 출발점."
+          },
+          {
+            "step": "통화가 끝나면 Call Cost 탭에서 실제 비용을 본다",
+            "why": "추정과 실제를 맞춰 본다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "부품 값에 웃돈을 붙일까?",
+            "chosen": "제공사 비용은 마크업 없이, 분당 호스팅 $0.05 만",
+            "alternatives": [
+              "부품 값에 마진",
+              "통합 분당 단가"
+            ],
+            "tradeoff": "부품이 싸져도 Vapi 매출은 늘지 않는다 — 통화 분과 패키지에 기댄다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vapi Pricing",
+                "url": "https://vapi.ai/pricing",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+              },
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          },
+          {
+            "question": "고객이 조합을 처음부터 고르게 할까?",
+            "chosen": "목표별 프리셋 네 개, 기본 Balanced",
+            "alternatives": [
+              "빈 설정에서 직접 고르기"
+            ],
+            "tradeoff": "프리셋 안의 구체적 부품 선택은 Vapi 판단이고, 고객 사례에 안 맞을 수 있다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Presets (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/presets.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "새 어시스턴트 기본은 Balanced. High Intelligence 는 느리고 비싸며, Ultra Fast · Cost Saver 는 작은 모델이라 복잡한 추론 · 도구에 약하다. 프리셋은 잠금이 아니라 출발점."
+              }
+            ]
+          },
+          {
+            "question": "지연은 누구 숫자로?",
+            "chosen": "Vapi 실통화 중앙값, 매주 갱신",
+            "alternatives": [
+              "제공사 발표 수치",
+              "실험실 측정"
+            ],
+            "tradeoff": "중앙값의 합이라 개별 통화와 다르고 엔드포인팅 · 전송이 빠진다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Performance metrics and methodology (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+              },
+              {
+                "title": "How voice-to-voice latency works (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+              }
+            ]
+          },
+          {
+            "question": "품질은 무엇으로?",
+            "chosen": "WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 사람다움은 자체 Humanness Index",
+            "alternatives": [
+              "한 가지 종합 점수"
+            ],
+            "tradeoff": "출처가 셋이라 서로 견줄 수 없고, 사람다움은 자기 지표다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Performance metrics and methodology (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+              }
+            ]
+          },
+          {
+            "question": "LLM 비용을 어떻게 추정하나?",
+            "chosen": "실제 프롬프트 · 도구 정의 × 턴당 5 요청, 캐시 50%, 출력 분당 150 토큰",
+            "alternatives": [
+              "모델별 고정 분당 값"
+            ],
+            "tradeoff": "긴 통화는 대화 이력이 매번 다시 가 실제가 더 비싸다. 큰 프롬프트는 캐시가 더 맞아 실제가 더 싸다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          },
+          {
+            "question": "인식 비용은 몇 채널로?",
+            "chosen": "발신자와 어시스턴트 2 채널 모두 받아쓰기",
+            "alternatives": [
+              "발신자만"
+            ],
+            "tradeoff": "인식 비용이 두 배로 잡힌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Model Presets",
+            "role": "목표별 부품 조합",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Model Presets (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/presets.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "새 어시스턴트 기본은 Balanced. High Intelligence 는 느리고 비싸며, Ultra Fast · Cost Saver 는 작은 모델이라 복잡한 추론 · 도구에 약하다. 프리셋은 잠금이 아니라 출발점."
+              }
+            ]
+          },
+          {
+            "tech": "Vapi Humanness Index",
+            "role": "음성 사람다움 비교",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Performance metrics and methodology (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+              }
+            ]
+          },
+          {
+            "tech": "Call Cost 탭",
+            "role": "통화별 실제 비용",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "How voice agent component costs work (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "speaking-plans",
+          "via": "지연 원천",
+          "contract": "턴 기록에서 부품 지연 중앙값을 만든다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "simulations-traffic",
+          "via": "조합 비교",
+          "contract": "고른 조합을 시뮬레이션과 트래픽 분할로 실통화 검증.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "한 분의 값은 어떻게 쌓이나",
+          "question": "고객이 내는 분당 값에서 Vapi 몫은 어디인가?",
+          "kind": "flow",
+          "code": "flowchart LR\n  T[\"<b>인식</b><br/>• 분 × 2 채널\"]:::list --> SUM[\"<b>분당 총액</b>\"]\n  M[\"<b>LLM</b><br/>• 프롬프트 · 도구 토큰\"]:::list --> SUM\n  V[\"<b>음성</b><br/>• 글자\"]:::list --> SUM\n  H[\"<b>Vapi 호스팅</b><br/>• 분당 $0.05\"]:::list --> SUM\n  class H accent"
+        },
+        {
+          "title": "추정과 청구가 어긋날 때",
+          "question": "비용 추정은 어디서 틀리나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  E[\"<b>분당 추정</b>\"] --> Q{\"통화 모양\"}\n  Q -->|\"긴 통화\"| HI[\"<b>실제가 더 비쌈</b><br/>• 이력이 매번 다시 감\"]:::list\n  Q -->|\"큰 고정 프롬프트\"| LO[\"<b>실제가 더 쌈</b><br/>• 캐시 적중 50% 초과\"]:::list\n  HI --> FIX[\"<b>프롬프트 줄이기 · Cost Saver · 통화 짧게</b>\"]:::accent\n  LO --> FIX"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Model Intelligence (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/overview.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "인식기 · 모델 · 음성을 고르게 돕는 기능 — Balanced · High Intelligence · Ultra Fast · Cost Saver 프리셋과 매주 갱신되는 지연 · 비용 · 품질 지표. 하나만 바꿔도 Customized."
+        },
+        {
+          "title": "Model Presets (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/presets.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "새 어시스턴트 기본은 Balanced. High Intelligence 는 느리고 비싸며, Ultra Fast · Cost Saver 는 작은 모델이라 복잡한 추론 · 도구에 약하다. 프리셋은 잠금이 아니라 출발점."
+        },
+        {
+          "title": "Performance metrics and methodology (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+        },
+        {
+          "title": "How voice agent component costs work (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+        },
+        {
+          "title": "Vapi Pricing",
+          "url": "https://vapi.ai/pricing",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+        },
+        {
+          "title": "How voice-to-voice latency works (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+        }
+      ]
+    },
+    {
+      "key": "simulations-traffic",
+      "name": "시뮬레이션과 트래픽 분할 — AI 가 먼저 전화 걸고, 실통화는 버킷으로 나눈다",
+      "short": "시뮬레이션 · 트래픽",
+      "domain": "고르고, 시험하고, 나눠 내보낸다 — 부품 지표와 버전 운영",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "프롬프트를 한 줄 고쳐도 모든 발신자가 듣는 것이 바뀐다. Vapi 는 게시 전에 AI 테스터가 실제로 통화해 보게 하고, 게시 뒤에는 실통화를 버전별로 나눠 비교하게 했다. 시뮬레이션은 별도 요금 없이 통화 두 건 값으로 받으므로, 고객이 자주 시험할수록 호스팅 분도 쌓인다. 앞서 본 Cartesia 도 버전 · A/B 를 뒀지만, Vapi 는 해시 버킷으로 저장 없이 같은 발신자를 같은 버전에 묶고 그 방식을 문서로 공개했다.",
+        "metrics": [
+          {
+            "label": "시뮬레이션 한 번",
+            "value": "$0.0565(테스터 $0.0272 · 대상 $0.0274 · 채점 $0.0019)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Simulation pricing (Vapi docs)",
+                "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+              }
+            ]
+          },
+          {
+            "label": "분할 단위",
+            "value": "최대 5 버전, 0.001%, 버킷 10 만 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Traffic splitting (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+              }
+            ]
+          },
+          {
+            "label": "규모",
+            "value": "통화 10 억 건, 에이전트 250 만 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Vapi (homepage)",
+                "url": "https://vapi.ai",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "실통화를 나눌 때",
+          "thought": "발신자와 버전의 짝을 저장하면 만료 · 초기화를 관리해야 한다. 발신자 신원을 어시스턴트 ID 와 해시해 버킷을 계산하면 저장할 것이 없고, 비율을 올릴 때 뒤 버전 쪽으로만 사람이 옮겨 간다는 점을 문서에 표로 풀었다.",
+          "confidence": "confirmed"
+        },
+        {
+          "at": "테스트를 설계할 때",
+          "thought": "정해진 대본은 실제 통화의 망설임 · 의심을 못 담는다. 의도와 성격을 가진 AI 테스터가 즉흥으로 대화하게 하되 성공 기준은 구조화 출력으로 고정해 채점을 반복 가능하게 만든 것으로 보인다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "시뮬레이션 스위트",
+            "what": "시나리오 × 성격 묶음. 어시스턴트 · 스쿼드 여럿에 돌린다."
+          },
+          {
+            "name": "시나리오",
+            "what": "테스터의 의도와 성공 기준(구조화 출력 · 지연 한도)."
+          },
+          {
+            "name": "성격(personality)",
+            "what": "테스터의 모델 · 인식기 · 음성 · 말투."
+          },
+          {
+            "name": "트래픽 분할",
+            "what": "게시 버전별 새 통화 비율."
+          }
+        ],
+        "invariants": [
+          "비율은 늘 정확히 100% 다.",
+          "진행 중 통화는 버전을 바꾸지 않는다.",
+          "같은 신원은 분할이 그대로면 같은 버킷 · 같은 버전이다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "초안을 고치고 시나리오 · 성격으로 스위트를 만든다(프롬프트 · 도구로 초안 자동 생성도)",
+            "why": "게시 전에 깨진 흐름을 잡는다."
+          },
+          {
+            "step": "채팅 모드로 빠르게 돌리고, 음성 · 끼어들기 · 지연은 음성 모드로 확인한다",
+            "why": "싼 것부터."
+          },
+          {
+            "step": "게시하면 새 버전이 생기고, 분할에서 작은 비율(예: 10%)을 준다",
+            "why": "카나리."
+          },
+          {
+            "step": "발신자 신원 해시로 버킷을 정해 같은 사람은 같은 버전으로",
+            "why": "경험 · 결과가 섞이지 않게."
+          },
+          {
+            "step": "Traffic 탭에서 버전별 통화 · 비용 · 지연 · 종료 사유를 보고 올리거나 뺀다",
+            "why": "실통화로 결정, 즉시 되돌림."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "대본 재생으로 시험할까?",
+            "chosen": "AI 테스터가 시나리오 의도 · 성격대로 즉흥 대화, 성공 기준으로 채점",
+            "alternatives": [
+              "고정 대본 재생",
+              "사람 QA 전화"
+            ],
+            "tradeoff": "대화가 매번 달라 결과가 흔들린다 — 반복(iterations)을 돌려야 하고 그만큼 돈이 든다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Simulations overview (Vapi docs)",
+                "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+              },
+              {
+                "title": "Simulation pricing (Vapi docs)",
+                "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+              }
+            ]
+          },
+          {
+            "question": "시험 요금을 따로 받을까?",
+            "chosen": "별도 요금 없이 테스터 통화 + 대상 통화 + 채점 토큰",
+            "alternatives": [
+              "시뮬레이션 건당 요금"
+            ],
+            "tradeoff": "음성 시뮬레이션 하나가 통화 두 건 값이라 큰 스위트는 비싸다. 채점은 고객 키가 있어도 Vapi 키로 청구.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Simulation pricing (Vapi docs)",
+                "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+              }
+            ]
+          },
+          {
+            "question": "게시를 한 번에 전체로?",
+            "chosen": "게시 버전에 실통화를 비율로 나눔 — 카나리 · 50/50 · 0% 대기",
+            "alternatives": [
+              "게시 즉시 100%"
+            ],
+            "tradeoff": "한동안 두 버전을 함께 운영하고 지켜봐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Traffic splitting (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+              }
+            ]
+          },
+          {
+            "question": "같은 발신자를 같은 버전에 묶는 법?",
+            "chosen": "신원 + 어시스턴트 ID 해시 → 10 만 버킷, 버전이 연속 구간을 소유 — 저장 없음",
+            "alternatives": [
+              "발신자-버전 짝을 DB 에 저장"
+            ],
+            "tradeoff": "버전 순서를 바꾸면 버킷이 재배정돼 많은 사람이 한꺼번에 옮겨 간다. 공용 회선은 한 사람처럼 묶인다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Traffic splitting (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+              }
+            ]
+          },
+          {
+            "question": "신원이 없는 통화는?",
+            "chosen": "웹 · 번호 비공개는 통화마다 무작위, 대신 SIP 헤더나 변수로 신원을 지정할 수 있게",
+            "alternatives": [
+              "모두 무작위"
+            ],
+            "tradeoff": "신원 소스를 고객이 넘겨야 하고, 대소문자 · 공백만 다른 ID 는 같은 사람으로 본다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Traffic splitting (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+              }
+            ]
+          },
+          {
+            "question": "비교를 고객이 직접 리포트로?",
+            "chosen": "Traffic 탭에서 버전별 흐름 · 비율 · 비용 · 지연 · 종료 사유를 나란히",
+            "alternatives": [
+              "통화 로그 내보내기"
+            ],
+            "tradeoff": "버전당 수십 건으로는 판단이 어렵다고 문서가 경고한다 — 표본이 쌓일 때까지 기다려야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Compare versions on the Traffic tab (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-tab.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "버전별로 실제 받은 통화의 흐름 · 일별 통화 · 설정 대비 실제 비율 · 길이 · 분당 비용 · 지연 · 종료 사유를 나란히. 버전당 수십 건보다 수백 건이 낫다."
+              }
+            ]
+          },
+          {
+            "question": "인바운드에서 버전을 고를 수 있게?",
+            "chosen": "인바운드는 현재 버전(또는 분할)만, 아웃바운드 · 웹은 assistantVersion 지정 가능",
+            "alternatives": [
+              "모든 통화에서 버전 지정"
+            ],
+            "tradeoff": "인바운드로 특정 후보만 시험하려면 분할을 써야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Versioning (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "초안(사용자별) → 게시하면 새 현재 버전 → 이력 → 복원. 인바운드는 현재 게시 버전만, 아웃바운드 · 웹은 assistantVersion 으로 특정 버전 지정 가능."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "Simulations(AI 테스터)",
+            "role": "게시 전 대화 시험",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Simulations overview (Vapi docs)",
+                "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+              }
+            ]
+          },
+          {
+            "tech": "해시 버킷 트래픽 분할",
+            "role": "버전별 실통화 배분",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Traffic splitting (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+              }
+            ]
+          },
+          {
+            "tech": "Traffic 탭 · 지표 API",
+            "role": "버전 비교",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Compare versions on the Traffic tab (Vapi docs)",
+                "url": "https://docs.vapi.ai/assistants/versioning/traffic-tab.md",
+                "publisher": "Vapi",
+                "date": "",
+                "summary": "버전별로 실제 받은 통화의 흐름 · 일별 통화 · 설정 대비 실제 비율 · 길이 · 분당 비용 · 지연 · 종료 사유를 나란히. 버전당 수십 건보다 수백 건이 낫다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "squads-handoff",
+          "via": "시험 대상",
+          "contract": "스위트는 어시스턴트와 스쿼드 모두에 돈다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "model-intelligence",
+          "via": "조합 변경",
+          "contract": "부품을 바꾼 버전을 분할로 실통화 비교.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "speaking-plans",
+          "via": "지연 한도",
+          "contract": "시뮬레이션 지연 한도는 턴 지연 기록을 쓰고 unmeasured 턴은 뺀다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "고친 어시스턴트가 실통화에 오르기까지",
+          "question": "초안은 어떤 관문을 지나나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  D[\"<b>초안</b>\"] --> SC[\"<b>채팅 시뮬레이션</b>\"]\n  SC --> SV[\"<b>음성 시뮬레이션</b><br/>• 끼어들기 · 지연\"]:::list\n  SV --> P[\"<b>게시</b>\"]\n  P --> C[\"<b>카나리 10%</b>\"]:::accent\n  C --> Q{\"Traffic 탭\"}\n  Q -->|\"건강\"| F[\"<b>100%</b>\"]\n  Q -->|\"이상\"| R[\"<b>0% 로 되돌림</b>\"]\n  R -->|\"다시 고침\"| D\n  SC -->|\"실패\"| D"
+        },
+        {
+          "title": "버킷 배정",
+          "question": "같은 발신자는 왜 같은 버전을 듣나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 신원확인\n  신원확인 --> 해시: 번호 · SIP 사용자 · 변수\n  신원확인 --> 무작위: 신원 없음\n  해시 --> 버킷: 어시스턴트 ID 와 함께\n  버킷 --> 버전: 구간 소유자\n  무작위 --> 버전\n  버전 --> [*]"
+        },
+        {
+          "title": "분할과 시험이 깨지는 자리",
+          "question": "어디서 결과가 오염되나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>버전 순서 변경</b>\"] --> M[\"<b>버킷 재배정</b><br/>• 많은 발신자 이동\"]:::list\n  B[\"<b>공용 회선</b>\"] --> S[\"<b>여럿이 한 버전</b>\"]\n  S --> ID[\"<b>SIP 헤더 · 변수로 신원</b>\"]:::accent\n  C[\"<b>크레딧 소진</b>\"] --> F[\"<b>남은 시뮬레이션 실패</b><br/>• 자동 충전 안 됨\"]:::list\n  M --> K[\"<b>순서 고정 유지</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Simulations overview (Vapi docs)",
+          "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+        },
+        {
+          "title": "Simulation pricing (Vapi docs)",
+          "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+        },
+        {
+          "title": "Simulations quickstart (Vapi docs)",
+          "url": "https://docs.vapi.ai/observability/simulations-quickstart.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "예약 어시스턴트 Riley 에 '다음 월요일 2 시 예약' 시나리오와 기본 성격 Skeptical Sam 을 붙여 스위트를 만들고 돌려 성공 기준과 대화록을 확인한다."
+        },
+        {
+          "title": "Traffic splitting (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+        },
+        {
+          "title": "Compare versions on the Traffic tab (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/versioning/traffic-tab.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "버전별로 실제 받은 통화의 흐름 · 일별 통화 · 설정 대비 실제 비율 · 길이 · 분당 비용 · 지연 · 종료 사유를 나란히. 버전당 수십 건보다 수백 건이 낫다."
+        },
+        {
+          "title": "Versioning (Vapi docs)",
+          "url": "https://docs.vapi.ai/assistants/versioning/llms.txt",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "초안(사용자별) → 게시하면 새 현재 버전 → 이력 → 복원. 인바운드는 현재 게시 버전만, 아웃바운드 · 웹은 assistantVersion 으로 특정 버전 지정 가능."
+        },
+        {
+          "title": "Vapi (homepage)",
+          "url": "https://vapi.ai",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "매출 · ARR 은 공개되지 않았다.",
+    "Vapi Voices V2 뒤의 TTS 모델이 자체인지 외부 것인지 밝히지 않았다.",
+    "Vapi 표준 엔드포인팅이 학습 모델인지 규칙인지 공개 자료에 없다.",
+    "Agent Loop 는 대기 명단 단계라 실제 동작은 확인하지 못했다.",
+    "Vapi 블로그 목록은 자바스크립트 렌더링이라 이번에 글을 읽지 못했고, 문서와 가격 페이지만 근거로 썼다."
+  ],
+  "sources": [
+    {
+      "title": "Vapi (homepage)",
+      "url": "https://vapi.ai",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "개발자용 음성 에이전트 플랫폼 — 통화 10 억 건, 에이전트 250 만 개 이상, 개발자 100 만 명 이상, 평균 지연 500ms 미만, 기업 가동률 99.9%. Amazon Ring 은 2 주 만에 인바운드 100% 를 Vapi 로."
+    },
+    {
+      "title": "Vapi Pricing",
+      "url": "https://vapi.ai/pricing",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+    },
+    {
+      "title": "Pricing and Success Packages (Vapi docs)",
+      "url": "https://docs.vapi.ai/billing/pricing-and-success-packages.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "모든 구독은 사용량 과금으로 시작 — 분당 호스팅 + 모델 · 음성 · 인식 · 전화. Success Package 는 지원 · SLA · 한도를 더할 뿐 과금 방식은 그대로. 채팅은 턴당 $0.005."
+    },
+    {
+      "title": "Core Models (Vapi docs)",
+      "url": "https://docs.vapi.ai/quickstart.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+    },
+    {
+      "title": "Speech configuration (Vapi docs)",
+      "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+    },
+    {
+      "title": "How voice-to-voice latency works (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-latency.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "음성→음성 지연은 전송 · 인식 · 엔드포인팅 · 모델 첫 토큰 · 첫 오디오 다섯 단계. 턴마다 turnLatencies 를 남기고, 재지 못한 단계는 unmeasured 로 표시해 진짜 0 과 구분한다."
+    },
+    {
+      "title": "Introduction to Squads (Vapi docs)",
+      "url": "https://docs.vapi.ai/squads.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+    },
+    {
+      "title": "Handoff tool (Vapi docs)",
+      "url": "https://docs.vapi.ai/squads/handoff.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "통화를 다른 어시스턴트 · 스쿼드로 넘기는 도구 — 목적지 여럿 중 모델이 고르거나 웹훅으로 실행 중에 결정, 넘길 대화 이력 · 변수, 단계별 안내 멘트, 상태 조건으로 넘김 거절."
+    },
+    {
+      "title": "Pass context and variables (Vapi docs)",
+      "url": "https://docs.vapi.ai/squads/handoff/context-and-variables.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "넘겨받는 쪽이 볼 이전 메시지를 contextEngineeringPlan 으로 고른다(all 기본 · lastN · 사용자/어시스턴트만 · 없음). 메시지와 변수는 따로 간다 — 메시지를 안 넘겨도 변수는 남는다."
+    },
+    {
+      "title": "Squads (Vapi docs index)",
+      "url": "https://docs.vapi.ai/documentation/squads/llms.txt",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "스쿼드 문서 목록 — 넘김 목적지, 맥락 · 변수 전달, 단계별 멘트와 정규식 · Liquid 조건으로 넘김 거절, 넘김이 안 걸릴 때 시스템 프롬프트부터 점검."
+    },
+    {
+      "title": "Model Intelligence (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/model-intelligence/overview.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "인식기 · 모델 · 음성을 고르게 돕는 기능 — Balanced · High Intelligence · Ultra Fast · Cost Saver 프리셋과 매주 갱신되는 지연 · 비용 · 품질 지표. 하나만 바꿔도 Customized."
+    },
+    {
+      "title": "Model Presets (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/model-intelligence/presets.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "새 어시스턴트 기본은 Balanced. High Intelligence 는 느리고 비싸며, Ultra Fast · Cost Saver 는 작은 모델이라 복잡한 추론 · 도구에 약하다. 프리셋은 잠금이 아니라 출발점."
+    },
+    {
+      "title": "Performance metrics and methodology (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/model-intelligence/metrics-methodology.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "지연은 Vapi 실통화 중앙값, 비용은 계산 추정, WER 은 Daily 벤치마크, 지능은 Artificial Analysis, 목소리 사람다움은 Vapi Humanness Index."
+    },
+    {
+      "title": "How voice agent component costs work (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+    },
+    {
+      "title": "Versioning (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/versioning/llms.txt",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "초안(사용자별) → 게시하면 새 현재 버전 → 이력 → 복원. 인바운드는 현재 게시 버전만, 아웃바운드 · 웹은 assistantVersion 으로 특정 버전 지정 가능."
+    },
+    {
+      "title": "Traffic splitting (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+    },
+    {
+      "title": "Compare versions on the Traffic tab (Vapi docs)",
+      "url": "https://docs.vapi.ai/assistants/versioning/traffic-tab.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "버전별로 실제 받은 통화의 흐름 · 일별 통화 · 설정 대비 실제 비율 · 길이 · 분당 비용 · 지연 · 종료 사유를 나란히. 버전당 수십 건보다 수백 건이 낫다."
+    },
+    {
+      "title": "Simulations overview (Vapi docs)",
+      "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+    },
+    {
+      "title": "Simulation pricing (Vapi docs)",
+      "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+    },
+    {
+      "title": "Simulations quickstart (Vapi docs)",
+      "url": "https://docs.vapi.ai/observability/simulations-quickstart.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "예약 어시스턴트 Riley 에 '다음 월요일 2 시 예약' 시나리오와 기본 성격 Skeptical Sam 을 붙여 스위트를 만들고 돌려 성공 기준과 대화록을 확인한다."
+    },
+    {
+      "title": "GPT-Live (Vapi docs)",
+      "url": "https://docs.vapi.ai/gpt-live/overview.md",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "OpenAI 음성 모델 GPT-Live(듣고 직접 말함)를 말하는 쪽으로, 별도 추론 모델을 일하는 쪽으로 짝지어 도구가 도는 동안에도 대화가 이어지게. 베타, 스쿼드 · 지식 베이스 미지원."
+    },
+    {
+      "title": "Vapi Voices (Vapi docs)",
+      "url": "https://docs.vapi.ai/providers/voice/vapi-voices/llms.txt",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "Vapi 가 골라 둔 소수의 음성. V2 는 뒤의 TTS 모델을 바꿔 더 사람 같고 싸며 40 개 이상 언어 자동 감지, 어시스턴트별 선택. 어떤 모델인지는 밝히지 않았다."
+    },
+    {
+      "title": "Agent Loop",
+      "url": "https://vapi.ai/agent-loop",
+      "publisher": "Vapi",
+      "date": "",
+      "summary": "대기 명단 단계 — 목표를 주면 에이전트를 만들고, 모든 통화를 목표로 채점하고, 놓친 곳을 찾아 고침을 쓰고, 시험해 실통화에 내보내기를 반복한다."
+    }
+  ],
+  "ai_build": {
+    "summary": "인식 · LLM · 음성은 모두 고객이 고르는 외부 제공사이고, Vapi 는 그 사이의 턴 판단 · 넘김 · 시험을 쥔 오케스트레이터다 — 직접 학습했다고 밝힌 모델은 없다(Vapi Voices 뒤 모델은 비공개).",
+    "agent": {
+      "type": "전화 · 웹 음성 에이전트 플랫폼(Assistants · Squads)",
+      "loop": "인식기 자막 → 엔드포인팅(LiveKit · 인식기 내장 · 고객 서버) → LLM(도구 · 넘김) → 음성 합성, 상대가 말하면 Stop Speaking Plan 으로 멈춤. GPT-Live 는 말하는 모델과 일하는 추론 모델을 짝지음",
+      "harness": "자체 오케스트레이션",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Core Models (Vapi docs)",
+          "url": "https://docs.vapi.ai/quickstart.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+        },
+        {
+          "title": "Speech configuration (Vapi docs)",
+          "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+        },
+        {
+          "title": "Introduction to Squads (Vapi docs)",
+          "url": "https://docs.vapi.ai/squads.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "긴 프롬프트 하나 대신 전문 어시스턴트 여럿이 통화 중 넘겨준다 — 환각 · 비용 · 지연을 줄이려고. 첫 멤버가 통화를 시작, 저장된 어시스턴트는 overrides 로 바꾼다."
+        },
+        {
+          "title": "GPT-Live (Vapi docs)",
+          "url": "https://docs.vapi.ai/gpt-live/overview.md",
+          "publisher": "Vapi",
+          "date": "",
+          "summary": "OpenAI 음성 모델 GPT-Live(듣고 직접 말함)를 말하는 쪽으로, 별도 추론 모델을 일하는 쪽으로 짝지어 도구가 도는 동안에도 대화가 이어지게. 베타, 스쿼드 · 지식 베이스 미지원."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Deepgram · AssemblyAI 등 인식기",
+        "role": "음성 → 글, 일부는 턴 끝 판단",
+        "origin": "외부 제공사(고객 선택)",
+        "kind": "external",
+        "provider": "Deepgram · AssemblyAI 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Speech configuration (Vapi docs)",
+            "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+          },
+          {
+            "title": "Core Models (Vapi docs)",
+            "url": "https://docs.vapi.ai/quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+          }
+        ]
+      },
+      {
+        "name": "OpenAI · Groq 등 LLM, 고객 서버",
+        "role": "응답 · 도구 · 넘김 판단",
+        "origin": "외부 제공사 또는 고객 엔드포인트",
+        "kind": "external",
+        "provider": "OpenAI 등 · 고객",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Core Models (Vapi docs)",
+            "url": "https://docs.vapi.ai/quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+          }
+        ]
+      },
+      {
+        "name": "ElevenLabs · Cartesia 등 음성",
+        "role": "글 → 소리",
+        "origin": "외부 제공사(고객 선택)",
+        "kind": "external",
+        "provider": "ElevenLabs · Cartesia 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Core Models (Vapi docs)",
+            "url": "https://docs.vapi.ai/quickstart.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "Vapi 는 인식기 · 모델 · 음성 세 모듈 위의 오케스트레이션 층 — 각각 OpenAI · Groq · Deepgram · ElevenLabs · Cartesia 등 아무 제공사로 바꿀 수 있고, 자기 서버를 LLM 으로 붙일 수도. 음성→음성 목표 500~700ms."
+          },
+          {
+            "title": "Vapi Pricing",
+            "url": "https://vapi.ai/pricing",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+          }
+        ]
+      },
+      {
+        "name": "LiveKit 턴 감지",
+        "role": "영어 턴 끝 확률",
+        "origin": "외부(LiveKit)",
+        "kind": "external",
+        "provider": "LiveKit",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Speech configuration (Vapi docs)",
+            "url": "https://docs.vapi.ai/customization/speech-configuration.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "말을 시작할 때(startSpeakingPlan: 대기 0.4 초 기본, 스마트 엔드포인팅 LiveKit · Vapi · 인식기 자체 · 고객 서버)와 멈출 때(stopSpeakingPlan: 단어 수 · 음성 0.2 초 · 재개 대기 1 초)를 따로 정한다."
+          }
+        ]
+      },
+      {
+        "name": "GPT-Live",
+        "role": "듣고 직접 말하는 음성 모델(베타)",
+        "origin": "OpenAI 음성 모델",
+        "kind": "external",
+        "provider": "OpenAI",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "GPT-Live (Vapi docs)",
+            "url": "https://docs.vapi.ai/gpt-live/overview.md",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "OpenAI 음성 모델 GPT-Live(듣고 직접 말함)를 말하는 쪽으로, 별도 추론 모델을 일하는 쪽으로 짝지어 도구가 도는 동안에도 대화가 이어지게. 베타, 스쿼드 · 지식 베이스 미지원."
+          }
+        ]
+      },
+      {
+        "name": "Vapi Voices V2",
+        "role": "Vapi 가 골라 둔 음성",
+        "origin": "뒤의 TTS 모델을 밝히지 않음",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "Vapi Voices (Vapi docs)",
+            "url": "https://docs.vapi.ai/providers/voice/vapi-voices/llms.txt",
+            "publisher": "Vapi",
+            "date": "",
+            "summary": "Vapi 가 골라 둔 소수의 음성. V2 는 뒤의 TTS 모델을 바꿔 더 사람 같고 싸며 40 개 이상 언어 자동 감지, 어시스턴트별 선택. 어떤 모델인지는 밝히지 않았다."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "STT · LLM · TTS 를 각각 인터페이스 뒤에 두고 제공사를 바꿔 끼울 수 있게",
+      "턴 끝 판단을 바꿔 끼우는 자리로 만들고 말 시작 · 멈춤 값을 분리",
+      "긴 프롬프트는 어시스턴트로 쪼개고 넘김 함수로 연결",
+      "턴마다 단계별 지연을 기록해 부품을 숫자로 비교",
+      "LLM 두 개를 통화시키는 시뮬레이션으로 게시 전 시험, 게시 뒤엔 해시 분할"
+    ],
+    "process": {
+      "summary": "초안을 고치고 → AI 테스터 시뮬레이션(채팅 → 음성)으로 시험하고 → 게시해 실통화 일부에 카나리로 올리고 → Traffic 탭으로 비교해 올리거나 되돌리며 → 이 고리를 Agent Loop 로 자동화하려 한다.",
+      "kind": "플랫폼(오케스트레이션)",
+      "steps": [
+        {
+          "name": "초안",
+          "what": "사용자별 초안에서 어시스턴트 · 도구를 고친다. 실통화에 영향 없음",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Versioning (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/versioning/llms.txt",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "초안(사용자별) → 게시하면 새 현재 버전 → 이력 → 복원. 인바운드는 현재 게시 버전만, 아웃바운드 · 웹은 assistantVersion 으로 특정 버전 지정 가능."
+            }
+          ]
+        },
+        {
+          "name": "시뮬레이션",
+          "what": "시나리오 · 성격을 가진 AI 테스터가 어시스턴트 · 스쿼드와 통화하고 성공 기준 · 지연 한도로 채점",
+          "gate": "성공 기준 통과",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Simulations overview (Vapi docs)",
+              "url": "https://docs.vapi.ai/observability/simulations-overview.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "AI 테스터가 시나리오(의도 · 성공 기준)와 성격(모델 · 인식 · 음성)대로 어시스턴트 · 스쿼드와 실제로 대화하고 채점한다. 음성 모드는 전체 파이프라인, 채팅 모드는 빠르고 싸다."
+            }
+          ]
+        },
+        {
+          "name": "게시",
+          "what": "초안을 게시하면 새 현재 버전, 이전 버전은 이력으로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Versioning (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/versioning/llms.txt",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "초안(사용자별) → 게시하면 새 현재 버전 → 이력 → 복원. 인바운드는 현재 게시 버전만, 아웃바운드 · 웹은 assistantVersion 으로 특정 버전 지정 가능."
+            }
+          ]
+        },
+        {
+          "name": "카나리 분할",
+          "what": "새 버전에 실통화 일부(예: 10%), 발신자 해시 버킷으로 고정",
+          "gate": "Traffic 탭 비교",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Traffic splitting (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/versioning/traffic-splitting/llms.txt",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "게시된 버전에 실통화를 비율로 — 카나리 · 50/50 실험 · 0% 대기. 새 통화에만 적용, 최대 5 버전, 0.001% 단위. 발신자 신원을 어시스턴트 ID 와 해시해 10 만 버킷 중 하나로 — 저장 없이 같은 버전."
+            },
+            {
+              "title": "Compare versions on the Traffic tab (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/versioning/traffic-tab.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "버전별로 실제 받은 통화의 흐름 · 일별 통화 · 설정 대비 실제 비율 · 길이 · 분당 비용 · 지연 · 종료 사유를 나란히. 버전당 수십 건보다 수백 건이 낫다."
+            }
+          ]
+        },
+        {
+          "name": "자동 개선(예정)",
+          "what": "목표로 모든 통화를 채점 → 놓친 곳 찾기 → 고침 초안 → 시험 → 실통화 배포를 반복",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agent Loop",
+              "url": "https://vapi.ai/agent-loop",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "대기 명단 단계 — 목표를 주면 에이전트를 만들고, 모든 통화를 목표로 채점하고, 놓친 곳을 찾아 고침을 쓰고, 시험해 실통화에 내보내기를 반복한다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 목표 · 프롬프트 · 성공 기준을 정하고 분할 비율을 결정한다. AI 테스터가 대신 전화를 걸고 채점 모델이 판정하며, Agent Loop 는 고침까지 맡기려 한다.",
+      "cadence": "공개하지 않았다"
+    },
+    "money": {
+      "unit": "통화 분(호스팅) + 부품 원가, 채팅은 턴, 선택 패키지 · 추가 기능",
+      "price": [
+        {
+          "text": "호스팅 분당 $0.05, 인식 · 모델 · 음성 · 전화는 제공사 값 그대로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            },
+            {
+              "title": "How voice agent component costs work (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+            }
+          ]
+        },
+        {
+          "text": "Core 월 $29 · Pro 호스팅비 10%(월 최소 $999) · Premier 맞춤",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            }
+          ]
+        },
+        {
+          "text": "HIPAA 월 $2,000, 동시 통화 회선 월 $10, 조직 월 $20, 채팅 턴당 $0.005",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            },
+            {
+              "title": "Pricing and Success Packages (Vapi docs)",
+              "url": "https://docs.vapi.ai/billing/pricing-and-success-packages.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "모든 구독은 사용량 과금으로 시작 — 분당 호스팅 + 모델 · 음성 · 인식 · 전화. Success Package 는 지원 · SLA · 한도를 더할 뿐 과금 방식은 그대로. 채팅은 턴당 $0.005."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "부품 원가(인식 · LLM · 음성)는 마크업 없이 고객에게 넘어간다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            },
+            {
+              "title": "How voice agent component costs work (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+            }
+          ]
+        },
+        {
+          "text": "오케스트레이션 서버 · 실시간 스트리밍 · 전화 연결 운영",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "How voice agent component costs work (Vapi docs)",
+              "url": "https://docs.vapi.ai/assistants/model-intelligence/understanding-cost.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "인식은 분(통화 양쪽 2 채널), 모델은 토큰, 음성은 글자, 호스팅은 분. LLM 비용은 실제 프롬프트 · 도구 정의로 추정 — 턴당 요청 5 회, 캐시 적중 50%, 분당 출력 150 토큰 가정. 제공사 비용은 마크업 없음."
+            }
+          ]
+        },
+        {
+          "text": "시뮬레이션 채점 토큰 — Vapi 키로 쓰고 고객에게 원가 청구",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Simulation pricing (Vapi docs)",
+              "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+            }
+          ]
+        }
+      ],
+      "margin": "Vapi 몫은 분당 $0.05 와 패키지뿐이다. 부품 원가를 그대로 넘기므로 제공사 값이 오르내려도 Vapi 마진은 흔들리지 않지만, 고객 청구서에서 Vapi 몫이 차지하는 비율은 부품 조합에 따라 크게 달라진다. 모델을 직접 돌리지 않으니 GPU 원가가 없는 대신 부품 값을 깎아 줄 여지도 없다.",
+      "calc": [
+        {
+          "text": "월 1,000 분 = 호스팅 $50 → 회사 예시 총액 $82~$129 중 Vapi 몫은 약 39%($50 ÷ $129)~61%($50 ÷ $82)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            }
+          ]
+        },
+        {
+          "text": "Pro 최소 $999 = 호스팅비의 10% → 호스팅 $9,990 ÷ $0.05 ≈ 월 19.98 만 분부터 최소액을 넘는다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Vapi Pricing",
+              "url": "https://vapi.ai/pricing",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "호스팅 분당 $0.05(선불), 모델 · 음성 · 인식은 원가 그대로(마크업 없음). Core 월 $29, Pro 는 호스팅비의 10%(월 최소 $999), Premier 맞춤. HIPAA 월 $2,000, 동시 통화 회선 $10, 조직 $20. 1,000 분 예시 $82~$129."
+            }
+          ]
+        },
+        {
+          "text": "음성 시뮬레이션 1 회 $0.0565 × 월 100 회 ≈ $5.65(회사 예시 그대로)",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Simulation pricing (Vapi docs)",
+              "url": "https://docs.vapi.ai/observability/simulations-pricing.md",
+              "publisher": "Vapi",
+              "date": "",
+              "summary": "시뮬레이션 자체 요금은 없고 테스터 통화 · 대상 통화 · 채점 토큰을 낸다. 통과한 음성 시뮬레이션 한 번 $0.0565 예시, 월 100 회면 약 $5.65. 채점은 늘 Vapi 키로."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "부품 원가는 그대로 보여 주고 플랫폼 값은 분당으로 따로 — 고객이 제공사와 직접 계약할 유인을 줄인다",
+        "시험 통화도 일반 통화처럼 받되 채팅 모드를 싸게 두어 자주 돌리게",
+        "규모가 커지면 분당 값 대신 '호스팅비의 %' 패키지로 지원 · SLA 를 판다"
+      ]
+    }
+  }
+}

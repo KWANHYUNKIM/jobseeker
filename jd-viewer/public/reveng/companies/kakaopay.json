@@ -5,7 +5,7 @@
   "country": "KR",
   "category": "핀테크",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "kakaopay.com",
   "one_liner": "'모름'을 1급 상태로 두고 사람의 대사까지 설계에 넣는 결제 회사 — 레거시를 바꿀 때는 처리량 20%를 내주고 안전을 산다",
   "business_model": "한 앱에 **거래 축과 금융 상품 축**이 함께 있다. **송금·결제·멤버십**(생활), **자산관리·청구서 납부**(관리), **투자·대출·보험·금융 제휴**(금융)가 서비스 목록에 나란히 있고 표어는 **'마음 놓고 금융하다'** 다.\n\n**결제가 여러 서비스에 걸치면 '모름'이 생긴다** — 이 회사 기술 글의 축이 거기 있다. 응답을 못 받았을 때 상대가 성공했는지 실패했는지 알 수 없는 상태를 **1급으로 두고**, 멱등 API 와 재시도, 그리고 **사람의 대사와 배치 대사**까지 설계에 넣는다.\n\n**회사 소개·법인 정보 페이지를 찾지 못했다** — 사이트가 자바스크립트로만 그려져 대표·주소·사업자등록번호를 확인할 수 없었다. **매출·직원 수·창업 연도도 확인하지 못했다.**\n\n기술 블로그는 **글이 162편**으로 두껍다. 다만 첫 화면에는 다섯 편만 보인다.",
@@ -142,7 +142,60 @@
       ],
       "features": [
         "unknown-is-a-state"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kakaopay/msa-payment-calls.webp",
+          "caption": "**결제 하나에 여러 서비스** — 페이머니 · 상품권 · 포인트 · 카드 서비스가 각자 DB 를 갖고 함께 움직인다",
+          "source": {
+            "title": "MSA 환경에서의 트랜잭션 처리",
+            "url": "https://tech.kakaopay.com/post/msa-transaction/",
+            "publisher": "카카오페이",
+            "date": "",
+            "summary": "여러 서비스에 걸친 결제에서 **가장 무서운 것이 '실패'가 아니라 '모름'** 이라고 못 박는 글이다. 요청이 타임아웃되거나 응답을 못 받으면 부른 쪽은 **상대가 성공했는지 실패했는지 아예 도달하지 않았는지** 알 수 없다 — **'결제가 실패했는지 성공했는지 알 수 없을 때'** 가 가장 심각하다고 적는다. 분산 트랜잭션의 기존 선택지로 **사가(Saga)** 를 언급하지만 **2PC 나 아웃박스와 정면으로 견주지는 않고**, 패턴 간 비용·성능도 수치로 대지 않는다. 자기 답은 **동기 REST 오케스트레이션에 방어 장치 둘**을 붙이는 것이다. **제공자 쪽은 멱등 API** — 거래마다 고유한 **`tx_key`** 를 받아 **같은 요청이 다시 와도 같은 응답**을 돌려준다. **요청자 쪽은 재시도와 상태 추적** — 결과를 **성공·실패·모름(Unknown)** 셋으로 가르고, **한 번 재시도한 뒤에도 안 되면 Unknown 으로 표시**한다. **자기 설계가 끝까지 못 가는 자리도 인정한다** — **보상 트랜잭션마저 타임아웃되면 다시 '모름'이 생기는 무한 회귀**가 있다. 그래서 Unknown 은 **수동 대사(對査)나 고객의 재시도**로 넘기고, **배치 대사 작업**이 남은 불일치를 정리한다. **정량은 없다** — 성능 수치도, 지연 예산도, 실패율도, 거래량이나 SLA 기준도 적지 않는다. **복잡한 분산 트랜잭션 조율을 들이지 않는 단순함**을 고르고 **사람의 개입을 최후 수단으로 받아들인** 설계다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaopay/msa-unknown.webp",
+          "caption": "**요청자와 제공자** — 주문 서버가 결제 서버를 부르고 응답을 못 받으면 '모름'이 생긴다",
+          "source": {
+            "title": "MSA 환경에서의 트랜잭션 처리",
+            "url": "https://tech.kakaopay.com/post/msa-transaction/",
+            "publisher": "카카오페이",
+            "date": "",
+            "summary": "여러 서비스에 걸친 결제에서 **가장 무서운 것이 '실패'가 아니라 '모름'** 이라고 못 박는 글이다. 요청이 타임아웃되거나 응답을 못 받으면 부른 쪽은 **상대가 성공했는지 실패했는지 아예 도달하지 않았는지** 알 수 없다 — **'결제가 실패했는지 성공했는지 알 수 없을 때'** 가 가장 심각하다고 적는다. 분산 트랜잭션의 기존 선택지로 **사가(Saga)** 를 언급하지만 **2PC 나 아웃박스와 정면으로 견주지는 않고**, 패턴 간 비용·성능도 수치로 대지 않는다. 자기 답은 **동기 REST 오케스트레이션에 방어 장치 둘**을 붙이는 것이다. **제공자 쪽은 멱등 API** — 거래마다 고유한 **`tx_key`** 를 받아 **같은 요청이 다시 와도 같은 응답**을 돌려준다. **요청자 쪽은 재시도와 상태 추적** — 결과를 **성공·실패·모름(Unknown)** 셋으로 가르고, **한 번 재시도한 뒤에도 안 되면 Unknown 으로 표시**한다. **자기 설계가 끝까지 못 가는 자리도 인정한다** — **보상 트랜잭션마저 타임아웃되면 다시 '모름'이 생기는 무한 회귀**가 있다. 그래서 Unknown 은 **수동 대사(對査)나 고객의 재시도**로 넘기고, **배치 대사 작업**이 남은 불일치를 정리한다. **정량은 없다** — 성능 수치도, 지연 예산도, 실패율도, 거래량이나 SLA 기준도 적지 않는다. **복잡한 분산 트랜잭션 조율을 들이지 않는 단순함**을 고르고 **사람의 개입을 최후 수단으로 받아들인** 설계다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "결제 요청 테이블에 tx_key 유니크 키 · 상태(성공 · 실패 · 모름)",
+          "제공자 API 는 같은 tx_key 에 저장된 응답을 그대로 반환",
+          "요청자는 타임아웃 시 한 번 재시도, 그래도 안 되면 '모름' 기록",
+          "야간 배치로 PG 거래 내역과 대사해 '모름'을 확정",
+          "남은 건은 운영자 화면에서 수동 처리"
+        ],
+        "needs": [
+          "Spring Boot 또는 Node.js",
+          "PostgreSQL",
+          "PG SDK(테스트 키)",
+          "배치 스케줄러"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이 자신이 한국 결제 서비스다 — 같은 것이 이미 한국에 있다. 다른 국내 결제사와의 비교 검색은 웹 검색이 막혀(설정된 검색 경로가 모두 봇 차단 · 한도로 실패) 하지 못했다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "tx_key 보관 기간 — 글에 없음",
+          "보상 트랜잭션도 타임아웃될 때의 규칙",
+          "고객에게 '처리 중'을 어떻게 보여줄지"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "운영을 멈추지 않고 레거시를 바꿔치운다",
@@ -207,7 +260,58 @@
       ],
       "features": [
         "hide-with-aspect-or-show-with-lambda"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/kakaopay/aop-before-after.webp",
+          "caption": "**전 · 후: AOP Shadow** — 옛 서버 호출은 그대로 두고 AOP 가 새 서버도 불러 결과를 견준다",
+          "source": {
+            "title": "안전하게 레거시 코드 옮겨 보기 (AOP Shadow 비교)",
+            "url": "https://tech.kakaopay.com/post/kakaopayins-legacy-improvement-with-aop/",
+            "publisher": "카카오페이",
+            "date": "",
+            "summary": "**운영 환경에서 레거시를 걷어내는 방법**을 다룬다. 답은 **AOP 로 옛 로직과 새 로직을 나란히 돌려 결과를 견주는 Shadow 비교**다 — 새 코드가 옛 코드와 같은 답을 내는지 **운영 트래픽으로** 확인한 뒤에 바꾼다. **물린 것을 이름 대어 적는다.** 통합 테스트 코드와 회귀 테스트 스크립트를 고민했지만 **'해당 기능이 너무 뒷단에서 호출되어 케이스 전체를 파악하기 어려운 점'** 때문에 접었다. 모듈 전면 교체 대신 **'레거시 로직에 대해 점진적으로 신규 서버로 이관할 수 있음'** 을 골랐다. **비교가 생각보다 어렵다는 것도 적는다** — **BigDecimal 은 `100.0` 과 `100.000` 이 다른 객체로 인식**되어 정규화가 필요했고, **컬렉션은 순서 등이 문제가 될 여지**가 있었다. **값을 벤치마크로 다 낸다** — 최대 처리량이 **100%에서 80%로(20% 감소)**, 기준 부하에서 평균 응답이 **190ms → 233ms**, 정점에서 **P99 가 548ms → 1,305ms 로 두 배**, CPU 는 전 구간에서 상승, 힙은 **744~1,366MB → 855~1,369MB**, 스레드 수는 **433 → 444**(기준)·**469 → 493**(정점). **처리량 20%를 내주고 안전한 교체를 사는 거래**가 이 글의 뼈대다."
+          }
+        },
+        {
+          "src": "/reveng/img/kakaopay/aop-bench-graph.webp",
+          "caption": "**대가를 숫자로** — CPU · 평균 응답 · P99 · DB 대기를 AOP 적용 전후로 비교한 벤치마크",
+          "source": {
+            "title": "안전하게 레거시 코드 옮겨 보기 (AOP Shadow 비교)",
+            "url": "https://tech.kakaopay.com/post/kakaopayins-legacy-improvement-with-aop/",
+            "publisher": "카카오페이",
+            "date": "",
+            "summary": "**운영 환경에서 레거시를 걷어내는 방법**을 다룬다. 답은 **AOP 로 옛 로직과 새 로직을 나란히 돌려 결과를 견주는 Shadow 비교**다 — 새 코드가 옛 코드와 같은 답을 내는지 **운영 트래픽으로** 확인한 뒤에 바꾼다. **물린 것을 이름 대어 적는다.** 통합 테스트 코드와 회귀 테스트 스크립트를 고민했지만 **'해당 기능이 너무 뒷단에서 호출되어 케이스 전체를 파악하기 어려운 점'** 때문에 접었다. 모듈 전면 교체 대신 **'레거시 로직에 대해 점진적으로 신규 서버로 이관할 수 있음'** 을 골랐다. **비교가 생각보다 어렵다는 것도 적는다** — **BigDecimal 은 `100.0` 과 `100.000` 이 다른 객체로 인식**되어 정규화가 필요했고, **컬렉션은 순서 등이 문제가 될 여지**가 있었다. **값을 벤치마크로 다 낸다** — 최대 처리량이 **100%에서 80%로(20% 감소)**, 기준 부하에서 평균 응답이 **190ms → 233ms**, 정점에서 **P99 가 548ms → 1,305ms 로 두 배**, CPU 는 전 구간에서 상승, 힙은 **744~1,366MB → 855~1,369MB**, 스레드 수는 **433 → 444**(기준)·**469 → 493**(정점). **처리량 20%를 내주고 안전한 교체를 사는 거래**가 이 글의 뼈대다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "옛 함수 호출을 감싸는 AOP(또는 데코레이터) 하나",
+          "옛 결과는 그대로 돌려주고 새 로직은 비동기로 같이 실행",
+          "두 결과 비교 · 불일치만 로그로",
+          "샘플링 비율로 부하 조절",
+          "불일치 0 이 일정 기간 이어지면 새 로직으로 전환"
+        ],
+        "needs": [
+          "Spring AOP 또는 Python 데코레이터",
+          "로그 수집(ELK 등)"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "카카오페이 자신이 한국 결제 서비스다 — 같은 것이 이미 한국에 있다. 다른 국내 결제사와의 비교 검색은 웹 검색이 막혀(설정된 검색 경로가 모두 봇 차단 · 한도로 실패) 하지 못했다.",
+          "examples": [
+            "카카오페이"
+          ]
+        },
+        "decide": [
+          "샘플링 비율과 감수할 성능 손해",
+          "전환 기준(불일치 0 기간)",
+          "쓰기 작업은 Shadow 로 돌리지 않는 규칙"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1177,6 +1281,286 @@
       "url": "https://tech.kakaopay.com/post/overcome-spring-aop-with-kotlin/",
       "publisher": "카카오페이",
       "summary": "**AOP 를 쓰지 않기로 한** 글이다. 스프링 AOP 의 문제를 셋 든다. **번거롭다** — 애너테이션 클래스와 Advice 클래스를 정의하고 낯선 포인트컷 표현식을 써야 해서 **'AOP 코드를 작성하다 보면 생각보다 번거롭게 느껴질 때가 있습니다.'** **자기 호출에서 깨진다** — 프록시 기반이라 클래스 안에서 자기 메서드를 부르면 프록시를 안 탄다: **'내부 함수 호출이 this를 참조하고 있기 때문에 프록시를 거치지 않게 되는 데에 있습니다.'** **런타임에야 안다** — 포인트컷 표현식과 SpEL 키는 컴파일 때 검증되지 않아, `@Cacheable(key = \"#x + '::' + #y\")` 의 파라미터 이름이 어긋나도 **'컴파일 예외는 발생하지 않고, 결국 이를 인지하는 순간은 런타임 예외가 발생할 때일 것입니다.'** 자기 답은 **코틀린의 후행 람다로 감싸는 함수 합성**이다 — `fun <T> loggingStopWatch(function: () -> T): T { ... }` 를 만들어 `fun signUp() = loggingStopWatch { /* 비즈니스 로직 */ }` 처럼 쓴다. **얻는 것** — 애너테이션과 Advice 클래스의 상용구가 **함수 정의 하나**로 줄고, **자기 호출도 람다 안에서는 그대로 통하며**, SpEL 문자열이 없어 **컴파일 시점 타입 안전**을 얻고, **한 메서드 안에서 트랜잭션 범위를 여럿 넘길 수 있으며**, 스프링 빈 초기화가 빌드 때 검증된다. **내주는 것** — 스프링의 선언적 `@Transactional` 을 버리고 **`Tx.run { saveUserData() }` 처럼 명시적으로 감싸야** 하고, 자기 호출도 **람다를 명시적으로 넘기는** 방식이 되며, **개발자가 잊지 않고 감싸는 규율**이 필요하다. **애너테이션은 가만있어도 걸리지만 람다는 사람이 써야 한다** — 그 규율이 이 방식의 값이다."
+    },
+    {
+      "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+      "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+      "publisher": "카카오페이 기술 블로그",
+      "date": "2026-11-26",
+      "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+    },
+    {
+      "title": "AI 플랫폼 GPU 도입부터 Kubeflow까지 도입기",
+      "url": "https://tech.kakaopay.com/post/ai-platform/",
+      "publisher": "카카오페이 기술 블로그",
+      "date": "2025-11-12",
+      "summary": "반복 수작업이 많던 모델 서빙을 Kubeflow 기반 AI 플랫폼으로 바꾼 기록. 데이터 사이언티스트가 학습해 MLflow 에 등록하면 ML 엔지니어가 코드로 배포한다. 학습용 H200 GPU, 한 GPU 를 쪼개는 MIG, KServe·Knative 로 자원 효율을 높였고 GPT·Gemma 같은 모델의 구조에 맞춰 MIG 인스턴스를 고른다."
+    },
+    {
+      "title": "거래내역에 감성과 지능을 더하다: 이미지 캘린더와 자연어 검색으로 만드는 특별한 금융 경험",
+      "url": "https://tech.kakaopay.com/post/transaction-summary-and-search-with-ai/",
+      "publisher": "카카오페이 기술 블로그",
+      "date": "2025-05-15",
+      "summary": "제2회 사내 해커톤 2등 팀의 시제품. 거래 메모로 그림일기 캘린더를 만들고(Nova Canvas, LLM 이 이미지 프롬프트를 생성) 거래내역을 자연어로 검색한다(Claude 3.5 기반 Text2SQL·tool calling, AWS Bedrock)."
+    }
+  ],
+  "signature": {
+    "name": "'모름'을 1급 상태로 두는 결제 (성공 · 실패 · 모름 + 멱등 tx_key)",
+    "what": "여러 서비스에 걸친 결제에서 타임아웃을 실패로 뭉뚱그리지 않고 '모름'으로 따로 둔다. 제공자는 tx_key 로 멱등, 요청자는 한 번 재시도, 남은 것은 배치 · 사람 대사로 정리한다. 결제가 틀리지 않아야 결제 · 송금 거래가 계속되므로 돈에 가장 가깝다.",
+    "domain": "모르는 상태를 1급으로 다룬다",
+    "proof": [
+      {
+        "text": "이 설계로 결제 오류 · 손실이 얼마나 줄었는지는 **공개하지 않았다**",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "결과를 성공 · 실패 · 모름 셋으로",
+        "detail": "모름을 실패로 처리하면 실제로 성공한 거래를 잘못 되돌린다",
+        "domain": "모르는 상태를 1급으로 다룬다"
+      },
+      {
+        "name": "tx_key 기반 멱등 API",
+        "detail": "같은 키로 다시 오면 같은 응답 — 재시도가 중복 결제를 만들지 않는다",
+        "domain": "모르는 상태를 1급으로 다룬다"
+      },
+      {
+        "name": "한 번만 재시도, 그다음은 대사",
+        "detail": "배치 대사 · 수동 대사로 최종 일관성",
+        "domain": "모르는 상태를 1급으로 다룬다"
+      },
+      {
+        "name": "분산 트랜잭션 대신 동기 REST 오케스트레이션",
+        "detail": "복잡한 조율을 들이지 않는 단순함"
+      }
+    ],
+    "point": "완벽한 분산 트랜잭션이 아니라 **모르는 상태를 인정하고 끝까지 정리하는 절차**가 핵심이다."
+  },
+  "ai_build": {
+    "summary": "사내 코드 리뷰 에이전트 jorgit 은 Claude(Haiku · Sonnet · Opus)를 역할별로 빌려 쓰고, 자체 모델은 H200 GPU 와 Kubeflow 로 직접 학습 · 서빙한다 — 혼합형.",
+    "agent": {
+      "type": "사내 멀티 에이전트 AI 코드 리뷰어(jorgit)",
+      "loop": "PR → Pre Checker 가 리뷰가 필요 없는 요청을 거름 → 변경 파일 미리 주입 → Analyst 가 파일을 읽고 문제 분석 → Verifier 가 비싼 모델로 상호 검증 → Leader 가 의견을 모아 리뷰를 올림",
+      "harness": "자체(역할 기반 멀티 에이전트, 역할별 도구 제한 · Verifier 도구 호출 횟수 제한)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+          "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+          "publisher": "카카오페이 기술 블로그",
+          "date": "2026-11-26",
+          "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Haiku · Sonnet · Opus",
+        "role": "jorgit 의 역할별 모델 — Leader 는 싼 모델, Verifier 는 추론이 강한 비싼 모델",
+        "origin": "외부 모델(작성일 기준, 상황에 따라 바꿔 운영)",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+            "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+            "publisher": "카카오페이 기술 블로그",
+            "date": "2026-11-26",
+            "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+          }
+        ]
+      },
+      {
+        "name": "사내 학습 모델(이름 비공개)",
+        "role": "서비스용 AI 모델 — 데이터 사이언티스트가 학습해 MLflow 에 등록, KServe 로 서빙",
+        "origin": "자체 학습(H200 GPU · Kubeflow 플랫폼)",
+        "kind": "own",
+        "provider": "카카오페이",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AI 플랫폼 GPU 도입부터 Kubeflow까지 도입기",
+            "url": "https://tech.kakaopay.com/post/ai-platform/",
+            "publisher": "카카오페이 기술 블로그",
+            "date": "2025-11-12",
+            "summary": "반복 수작업이 많던 모델 서빙을 Kubeflow 기반 AI 플랫폼으로 바꾼 기록. 데이터 사이언티스트가 학습해 MLflow 에 등록하면 ML 엔지니어가 코드로 배포한다. 학습용 H200 GPU, 한 GPU 를 쪼개는 MIG, KServe·Knative 로 자원 효율을 높였고 GPT·Gemma 같은 모델의 구조에 맞춰 MIG 인스턴스를 고른다."
+          }
+        ]
+      },
+      {
+        "name": "Claude 3.5 · Nova Canvas",
+        "role": "해커톤 시제품 — 거래내역 자연어 검색(Text2SQL) · 그림일기 이미지",
+        "origin": "외부 모델(AWS Bedrock). 출시 제품이 아니라 해커톤 결과물",
+        "kind": "external",
+        "provider": "Anthropic · Amazon",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "거래내역에 감성과 지능을 더하다: 이미지 캘린더와 자연어 검색으로 만드는 특별한 금융 경험",
+            "url": "https://tech.kakaopay.com/post/transaction-summary-and-search-with-ai/",
+            "publisher": "카카오페이 기술 블로그",
+            "date": "2025-05-15",
+            "summary": "제2회 사내 해커톤 2등 팀의 시제품. 거래 메모로 그림일기 캘린더를 만들고(Nova Canvas, LLM 이 이미지 프롬프트를 생성) 거래내역을 자연어로 검색한다(Claude 3.5 기반 Text2SQL·tool calling, AWS Bedrock)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "리뷰가 필요 없는 PR 은 모델을 부르기 전에 거른다",
+      "변경 파일을 미리 넣어 에이전트가 하나씩 조회하며 쌓는 토큰을 줄인다",
+      "역할마다 모델 등급을 나누고 비싼 검증자는 도구와 호출 횟수를 묶는다",
+      "자체 모델은 학습 · 등록 · 서빙을 한 플랫폼(Kubeflow · MLflow · KServe)으로 표준화하고 GPU 는 MIG 로 쪼개 쓴다"
+    ],
+    "process": {
+      "summary": "PR 거르기 → 맥락 미리 주입 → 분석 → 상호 검증 → 취합 · 게시 → 사람 리뷰",
+      "kind": "앱 회사",
+      "steps": [
+        {
+          "name": "Pre Checker",
+          "what": "닫힌 PR · Draft PR · 이미 본 커밋을 걸러 비싼 모델에 필요한 것만 보낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ],
+          "gate": "리뷰가 필요한 요청인가"
+        },
+        {
+          "name": "Analyst",
+          "what": "수정 코드를 충분히 조회해 문제를 판단한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ]
+        },
+        {
+          "name": "Verifier",
+          "what": "비싼 모델로 분석 결과를 상호 검증한다. 도구 호출 횟수를 물리적으로 제한한다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ],
+          "gate": "상호 검증"
+        },
+        {
+          "name": "Leader",
+          "what": "싼 모델로 의견을 모아 요약해 올린다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ]
+        }
+      ],
+      "people": "AI 가 동료 리뷰를 기다리는 병목을 줄이고, 사람 리뷰는 그 뒤에 남는다(사람 몫의 범위는 이 사이트의 해석)"
+    },
+    "money": {
+      "unit": "AI 기능을 따로 받지 않는다 — 결제 · 송금 · 금융 상품",
+      "price": [
+        {
+          "text": "결제 · 송금과 금융 상품(투자 · 대출 · 보험) 중개. AI 기능 자체의 과금은 공개되지 않았다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "카카오페이 — 서비스 목록(사이트맵)",
+              "url": "https://www.kakaopay.com/",
+              "publisher": "카카오페이",
+              "summary": "사이트가 자바스크립트로만 그려져 **회사 소개·법인 정보 페이지를 찾지 못했다** — 대표·주소·사업자등록번호를 확인할 수 없었다. 다만 서비스 사이트맵에서 **파는 것의 목록**은 확인된다. **생활** — 송금(`money_transfer`) · 결제(`payment`) · 멤버십(`membership`). **관리** — 자산관리(`pfm`) · 청구서 납부(`bill_payment`). **금융** — 투자(`investment`) · 대출(`loan`) · 보험(`insurance`) · 금융 제휴(`financial_alliance`). 표어는 **'마음 놓고 금융하다'** 다. **송금·결제라는 거래 축과 투자·대출·보험이라는 금융 상품 축이 한 앱에 함께 있다.**"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Claude API 토큰 비용 — 역할별 모델 등급과 사전 주입으로 줄였다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ]
+        },
+        {
+          "text": "학습용 H200 GPU 와 서빙 인프라",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "AI 플랫폼 GPU 도입부터 Kubeflow까지 도입기",
+              "url": "https://tech.kakaopay.com/post/ai-platform/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2025-11-12",
+              "summary": "반복 수작업이 많던 모델 서빙을 Kubeflow 기반 AI 플랫폼으로 바꾼 기록. 데이터 사이언티스트가 학습해 MLflow 에 등록하면 ML 엔지니어가 코드로 배포한다. 학습용 H200 GPU, 한 GPU 를 쪼개는 MIG, KServe·Knative 로 자원 효율을 높였고 GPT·Gemma 같은 모델의 구조에 맞춰 MIG 인스턴스를 고른다."
+            }
+          ]
+        }
+      ],
+      "margin": "사내 리뷰 에이전트는 비용 절감 도구이고, 자체 모델은 금융 서비스 안의 기능으로 쓰여 따로 매출을 내지 않는다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "변경 파일 40개짜리 PR 에서 누적 입력 토큰이 순차 조회 2,860K 대 사전 주입 130K — 약 22배 차이(회사 글의 계산)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Agentic AI, 멀티 에이전트로 신뢰와 비용 효율을 설계하다",
+              "url": "https://tech.kakaopay.com/post/multi-agent-ai-code-reviewer-jorgit/",
+              "publisher": "카카오페이 기술 블로그",
+              "date": "2026-11-26",
+              "summary": "사내 AI 코드 리뷰어 jorgit 의 설계. Pre Checker 가 닫힌 PR·Draft PR·이미 본 커밋을 먼저 거르고, Analyst 가 파일을 읽어 문제를 찾고, Verifier 가 비싼 모델로 상호 검증하며, Leader 가 싼 모델로 의견을 모아 올린다. 작성일 기준 Claude 모델(Haiku·Sonnet·Opus 순으로 비쌈)을 역할별로 나눠 쓰고, 변경 파일을 미리 넣어 누적 입력 토큰을 줄였다(파일 40개면 2,860K → 130K)."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "비싼 모델은 검증 한 자리에만 두고 나머지는 싼 모델로 돌려 비용 상한을 정한다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "모르는 상태를 1급으로 다룬다",
+      "problem": "타임아웃 때 상대가 성공했는지 실패했는지 모른다",
+      "solution": "성공 · 실패 · 모름 3분 + tx_key 멱등 + 재시도 + 배치 대사",
+      "change": "중복 결제 · 잘못된 취소 방지",
+      "revenue": "결제 신뢰 유지 → 거래액 유지",
+      "stream": "결제·송금",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "운영을 멈추지 않고 레거시를 바꿔치운다",
+      "problem": "레거시를 새 서버로 옮길 때 같은 답을 내는지 시험으로 다 못 덮는다",
+      "solution": "AOP Shadow 비교로 운영 트래픽에서 신구 결과 대조",
+      "change": "처리량 20% · 정점 P99 두 배를 내주고 안전한 점진 이관",
+      "revenue": "보험 등 금융 상품 서비스 중단 없이 개선",
+      "stream": "금융 상품(투자·대출·보험)",
+      "confidence": "inferred"
     }
   ]
 }

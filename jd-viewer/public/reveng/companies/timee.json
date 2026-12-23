@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "커머스",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "timee.co.jp",
   "one_liner": "하루 단위 틈새 일자리를 잇는 매칭 서비스 — 한 벌의 Rails 모놀리스가 커지는 속도를, 테스트는 머지 큐로, 스키마 변경은 롱 트랜잭션 추적으로 받아 낸다",
   "business_model": "**유료 직업소개 사업**이다. '일하고 싶은 시간' 과 '일해 줬으면 하는 시간' 을 잇는 **스키마(틈새) 아르바이트** 앱 '타이미' 를 전국에 편다. 구인 광고 매체가 아니라, 매칭된 일은 클라이언트와 워커의 **하루 단위 직접 고용**이다.\n\n돈은 **매칭**에서 번다. 2025년 10월기 매출 **342.89억 엔(+27.6%)**, 영업이익 **67.47억 엔** — 흑자로 크고 있다. 물류·소매 업계가 주요 고객이고, 2026년에는 **개호·복지**로 넓힌다.\n\n기술 쪽에서 반복되는 주제는 **한 덩어리 앱이 성장 속도를 견디게 하는 일**이다. 백엔드가 **거대한 Rails 모듈러 모놀리스**라 테스트는 매달 2,000개씩 늘고, 구인 작성이 늘면 DB Reader 가 달아오르고, 인기 테이블의 스키마 변경은 낮에 통과하지 않는다.",
@@ -79,7 +79,57 @@
       ],
       "features": [
         "pr-speed-queue-safety"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/timee/test-suites-growth.webp",
+          "caption": "**테스트 수가 계속 는다** — Datadog 의 테스트 스위트 수 추이. 5월 초 약 3만 1천 개에서 7월 중순 약 3만 6천 개로",
+          "source": {
+            "title": "テストが増えすぎてもう限界だったので、PRで全テストを回すのをやめた話",
+            "url": "https://tech.timee.co.jp/entry/2026/08/07/164910",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-08-07",
+            "summary": "백엔드는 **모듈러 모놀리스**(여러 인터페이스를 Rails 앱 하나로). 이미 self-hosted runner, GitHub Actions **35 병렬**, split-test 실행 시간 기반 균등 분할, 잡 내 스텝 병렬화를 했지만 **매달 테스트가 2,000개씩** 늘어 병렬 수를 늘리면 CI 비용도 는다. 그래서 **Datadog Test Impact Analysis(TIA)** — 테스트별 커버리지로 변경과 관련된 테스트만 고른다. **GitHub Flow + 머지 큐**를 활용해 역할을 나눴다: PR 에서는 TIA 로 **관련 테스트만**(빠른 피드백), 머지 큐(merge_group)에서는 **전 테스트 + 커버리지 수집**(통과해야 main 에 들어가고 main 에 들어가야 릴리스된다) — 'PR 은 속도, 머지 큐는 안전'. 커버리지를 머지 직전 커밋에서 매번 모으니 늘 최신이고, 따로 돌던 Coverage Build 워크플로를 없앴다. 선정 단위는 **테스트 파일 단위(suite 모드)**. **세부**: 선정은 `ddtest plan` 으로 **실행 전에** 하고 분할은 계속 **split-test** 에 맡긴다 — gem 의 환경 변수 스킵은 35 노드로 나눈 **뒤** 각 노드 안에서 스킵해 어떤 노드는 30초, 어떤 노드는 5분으로 벌어지고, ddtest 자체 분할은 split-test 보다 편차가 컸다. split-test 가 파일 목록을 못 받아 **심볼릭 링크 임시 디렉터리**로 glob 을 제한하고, 대상이 0 인 노드는 **빈 JUnit 리포트**를 낸다. **suite 모드**(파일 단위): test 모드는 **3만 5천 테스트 판정에 약 2분**이라 spec_helper 변경처럼 전체에 걸린 PR 은 2분 걸려 '전부 실행' 이 되지만 suite 는 **약 5초**. ddtest 가 **HEAD 커밋 diff 만** 봐 여러 커밋 PR 의 앞 변경을 놓치므로 **merge-base 를 부모로 한 커밋을 만들어** PR 전체를 한 diff 로 보인다. 커버리지 수집을 켜면 스킵도 같이 켜져 **커버리지에 구멍**이 나므로 `DD_TIA_FORCE_RUN_ALL` 일 때 모든 테스트에 `datadog_itr_unskippable` 메타데이터를 붙인다. PR 쪽은 커버리지 수집·스킵을 끄고 오버헤드를 없앤다. **성과**: PR CI 가 전 테스트 **약 10분** → 작은 변경은 **1~2분**."
+          }
+        },
+        {
+          "src": "/reveng/img/timee/ci-time-after-tia.webp",
+          "caption": "**\"여기서 도입\"** — Test Impact Analysis 를 켠 시점부터 rspec 잡 시간이 내려간다",
+          "source": {
+            "title": "テストが増えすぎてもう限界だったので、PRで全テストを回すのをやめた話",
+            "url": "https://tech.timee.co.jp/entry/2026/08/07/164910",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-08-07",
+            "summary": "백엔드는 **모듈러 모놀리스**(여러 인터페이스를 Rails 앱 하나로). 이미 self-hosted runner, GitHub Actions **35 병렬**, split-test 실행 시간 기반 균등 분할, 잡 내 스텝 병렬화를 했지만 **매달 테스트가 2,000개씩** 늘어 병렬 수를 늘리면 CI 비용도 는다. 그래서 **Datadog Test Impact Analysis(TIA)** — 테스트별 커버리지로 변경과 관련된 테스트만 고른다. **GitHub Flow + 머지 큐**를 활용해 역할을 나눴다: PR 에서는 TIA 로 **관련 테스트만**(빠른 피드백), 머지 큐(merge_group)에서는 **전 테스트 + 커버리지 수집**(통과해야 main 에 들어가고 main 에 들어가야 릴리스된다) — 'PR 은 속도, 머지 큐는 안전'. 커버리지를 머지 직전 커밋에서 매번 모으니 늘 최신이고, 따로 돌던 Coverage Build 워크플로를 없앴다. 선정 단위는 **테스트 파일 단위(suite 모드)**. **세부**: 선정은 `ddtest plan` 으로 **실행 전에** 하고 분할은 계속 **split-test** 에 맡긴다 — gem 의 환경 변수 스킵은 35 노드로 나눈 **뒤** 각 노드 안에서 스킵해 어떤 노드는 30초, 어떤 노드는 5분으로 벌어지고, ddtest 자체 분할은 split-test 보다 편차가 컸다. split-test 가 파일 목록을 못 받아 **심볼릭 링크 임시 디렉터리**로 glob 을 제한하고, 대상이 0 인 노드는 **빈 JUnit 리포트**를 낸다. **suite 모드**(파일 단위): test 모드는 **3만 5천 테스트 판정에 약 2분**이라 spec_helper 변경처럼 전체에 걸린 PR 은 2분 걸려 '전부 실행' 이 되지만 suite 는 **약 5초**. ddtest 가 **HEAD 커밋 diff 만** 봐 여러 커밋 PR 의 앞 변경을 놓치므로 **merge-base 를 부모로 한 커밋을 만들어** PR 전체를 한 diff 로 보인다. 커버리지 수집을 켜면 스킵도 같이 켜져 **커버리지에 구멍**이 나므로 `DD_TIA_FORCE_RUN_ALL` 일 때 모든 테스트에 `datadog_itr_unskippable` 메타데이터를 붙인다. PR 쪽은 커버리지 수집·스킵을 끄고 오버헤드를 없앤다. **성과**: PR CI 가 전 테스트 **약 10분** → 작은 변경은 **1~2분**."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "테스트 실행 시간을 기록해 파일별로 병렬 분할",
+          "커버리지에서 '소스 파일 → 테스트' 대응표를 만든다",
+          "PR 에서는 바뀐 파일에 닿는 테스트만 실행",
+          "머지 큐(또는 main 푸시)에서는 전부 돌리고 대응표를 갱신"
+        ],
+        "needs": [
+          "GitHub Actions",
+          "GitHub 머지 큐",
+          "SimpleCov 등 커버리지 도구",
+          "RSpec"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "바뀐 파일에 닿는 테스트만 고르는 CI(테스트 영향 분석)를 국내 회사가 공개한 사례는 검색어 세 가지로 찾지 못했다. 병렬 분할 같은 일반 가이드 글만 보였다.",
+          "examples": []
+        },
+        "decide": [
+          "대응표가 낡았을 때 전부 돌릴 기준",
+          "설정 · 마이그레이션 파일이 바뀌면 어떻게 할지",
+          "러너 로그를 어디에 남길지 — 회사는 Loki + Prometheus 로 정했다"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "낮에도 스키마를 바꾸는 DB 운영",
@@ -110,7 +160,57 @@
       ],
       "features": [
         "long-tx-autofix-loop"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/timee/long-transaction-dashboard.webp",
+          "caption": "**롱 트랜잭션(MDL) 대시보드** — 인기 테이블별 MDL 보유 시간, 알림 목록, 수정 PR 의 열림 · 머지 현황을 한 장에",
+          "source": {
+            "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+            "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-07-09",
+            "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+          }
+        },
+        {
+          "src": "/reveng/img/timee/reader-queries-cpu.webp",
+          "caption": "**Reader 가 달아오른 날** — 쿼리 시간과 CPU 사용률이 같은 날 함께 치솟는다",
+          "source": {
+            "title": "成長サービスのDB負荷に向き合う、Platform Team と Stream-aligned Teamで取り組む性能改善",
+            "url": "https://tech.timee.co.jp/entry/2026/07/01/180000",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-07-01",
+            "summary": "주 1회 '관측회' 에서 **Aurora MySQL Reader CPU** 가 어느 시점부터 크게 오른 것을 발견 — 언제 장애가 나도 이상하지 않은 수준, **단순 리버트로 안 풀렸다.** 원인 가설은 어떤 기능의 **작성 건수 증가 + 쿼리 구조의 무게.** 부하에 기여한 쿼리를 **구인 작성·갱신 시** 것과 **매시 정기 배치** 것으로 갈랐다. **Datadog Notebook** 으로 '무슨 일이 일어나고 있나·얼마나 급한가·누구에게 무엇을 상담할까·임시 대응으로 버틸 수 있나' 를 관계자가 판단할 수 있게 늘어놓고, **DBM(Query Signature)·APM** 으로 무거운 쿼리와 호출원을 특정해 Platform 팀과 Stream-aligned 팀이 함께 고쳤다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "Rails Query Logs 로 쿼리마다 controller#action 주석",
+          "performance_schema 에서 오래 열린 트랜잭션 · MDL 대기를 주기 수집",
+          "임계값을 넘으면 발행원과 함께 알림",
+          "원인 코드 목록을 이슈로 만들어 팀에 배정(자동 수정은 나중)"
+        ],
+        "needs": [
+          "Rails",
+          "MySQL 8 (performance_schema)",
+          "Datadog DBM 또는 Prometheus + mysqld_exporter",
+          "Slack"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "none",
+          "note": "무중단 스키마 변경 일반 가이드(MySQL·PostgreSQL)와 Bytebase 소개 글은 있으나, 쿼리 발행원 주석 · MDL 대기 감시까지 공개한 국내 회사 사례는 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "'롱'의 기준 초",
+          "어느 테이블을 인기 테이블로 볼지",
+          "자동 수정 PR 을 누가 검토할지"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -866,6 +966,272 @@
       "publisher": "Timee Product Team Blog",
       "date": "2026-07-01",
       "summary": "주 1회 '관측회' 에서 **Aurora MySQL Reader CPU** 가 어느 시점부터 크게 오른 것을 발견 — 언제 장애가 나도 이상하지 않은 수준, **단순 리버트로 안 풀렸다.** 원인 가설은 어떤 기능의 **작성 건수 증가 + 쿼리 구조의 무게.** 부하에 기여한 쿼리를 **구인 작성·갱신 시** 것과 **매시 정기 배치** 것으로 갈랐다. **Datadog Notebook** 으로 '무슨 일이 일어나고 있나·얼마나 급한가·누구에게 무엇을 상담할까·임시 대응으로 버틸 수 있나' 를 관계자가 판단할 수 있게 늘어놓고, **DBM(Query Signature)·APM** 으로 무거운 쿼리와 호출원을 특정해 Platform 팀과 Stream-aligned 팀이 함께 고쳤다."
+    }
+  ],
+  "ai_build": {
+    "summary": "매칭 서비스 안의 AI 모델은 공개 자료로 확인되지 않고, 운영에서는 Datadog 경보가 Devin 을 띄워 수정 PR 을 내게 한다 — 제품 AI 는 비공개, 개발 · 운영에 외부 에이전트를 쓴 형",
+    "agent": {
+      "type": "운영 자동 수정 에이전트(롱 트랜잭션 수정 PR)",
+      "loop": "Datadog Agent 가 MDL 을 쥔 트랜잭션 시간을 테이블별로 수집 → Monitor 가 임계값(처음 100초) 초과 감지 → Workflow Automation 이 맥락 정리 → GitHub Actions 로 Devin 세션 기동 → 수정 PR → 코드에 밝은 사람 자동 배정 + AI 사전 리뷰 → 사람 최종 판단",
+      "harness": "외부 에이전트(Devin)를 자체 경보 · 워크플로 배선으로 묶음",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+          "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+          "publisher": "Timee Product Team Blog",
+          "date": "2026-07-09",
+          "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Devin",
+        "role": "롱 트랜잭션 원인 조사 · 수정 PR 작성",
+        "origin": "외부 자율 코딩 에이전트",
+        "kind": "external",
+        "provider": "Cognition",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+            "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-07-09",
+            "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+          }
+        ]
+      },
+      {
+        "name": "AI 사전 리뷰(도구 이름 비공개)",
+        "role": "수정 PR 사전 리뷰",
+        "origin": "어떤 도구 · 모델인지 밝히지 않았다",
+        "kind": "unknown",
+        "provider": "비공개",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+            "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+            "publisher": "Timee Product Team Blog",
+            "date": "2026-07-09",
+            "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+          }
+        ]
+      },
+      {
+        "name": "매칭 서비스의 AI 모델",
+        "role": "공개 자료에 없음",
+        "origin": "매칭에 AI 모델을 쓰는지 공개 자료로 확인하지 못했다",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "쿼리 발행원을 SQL 주석으로 남겨 경보가 어느 파일을 고칠지 알게 한다",
+      "같은 발행원에 에이전트 세션이 겹쳐 뜨지 않게 태그로 확인한다 — 처음엔 이것이 없어 하룻밤에 수백 달러가 들었다고 적는다",
+      "수정 방식은 패턴 모음으로 묶어 에이전트가 최소 변경만 하게 한다",
+      "리뷰어 배정은 프롬프트가 아니라 스크립트로 정하고, 기준에 못 미치는 PR 은 닫는다"
+    ],
+    "process": {
+      "summary": "준비(쿼리 발행원 기록) → 관측 → 검지 → Devin 수정 → 리뷰어 자동 배정 · AI 사전 리뷰 → 사람 최종 판단",
+      "kind": "앱 회사(Rails 모놀리스)",
+      "steps": [
+        {
+          "name": "준비",
+          "what": "ActiveRecord Query Logs 로 쿼리 발행원을 SQL 주석에 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        },
+        {
+          "name": "관측",
+          "what": "Datadog Agent 가 테이블별 최장 롱 트랜잭션 시간을 커스텀 지표로 보낸다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        },
+        {
+          "name": "검지",
+          "what": "발행원별로 임계값 초과를 Monitor 가 잡는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        },
+        {
+          "name": "수정",
+          "what": "Workflow Automation → GitHub Actions → Devin 세션이 원인 조사와 수정 PR 을 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        },
+        {
+          "name": "리뷰",
+          "what": "수정 대상 코드에 밝은 사람을 자동 배정하고 AI 가 사전 리뷰",
+          "gate": "사람의 최종 판단",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        }
+      ],
+      "people": "검지부터 리뷰까지 자동으로 돌리고 사람은 최종 판단만 한다."
+    },
+    "money": {
+      "unit": "매칭 성사 기준 유료 직업소개(AI 는 따로 팔지 않는다)",
+      "price": [
+        {
+          "text": "2025년 10월기 매출 342.89억 엔, 영업이익 67.47억 엔. 수수료율은 결산 단신 요약에 없다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "2025年10月期 決算短信〔日本基準〕(連結)",
+              "url": "https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20251211/20251211518050.pdf",
+              "publisher": "株式会社タイミー",
+              "date": "2025-12-11",
+              "summary": "**유료 직업소개 사업**으로 '일하고 싶은 시간' 과 '일해 줬으면 하는 시간' 을 잇는 **스키마(틈새) 아르바이트** 서비스 '타이미' 를 전국에 편다. 구인 매체와 달리 매칭된 일은 클라이언트와 워커의 **1일 단위 직접 고용**이다. 2025년 10월기(2024-11~2025-10) **매출 342.89억 엔(+27.6%)**, 영업이익 **67.47억 엔**, 당기순이익 53.10억 엔(연결). 2026년 10월기는 매출 성장 지속과 영업이익 성장 가속, 등록 워커 활성화용 리타게팅, **물류업계 수용 부담 경감 프로젝트**, 매칭의 새 업계로 **개호·복지** 진출을 적는다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "Devin 세션 사용료 — 중복 실행 방지가 없던 초기에 하룻밤 수백 달러가 들었다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "日中でも安心して ALTER TABLE を流したい ─ Datadog + Devin によるロングトランザクション削減",
+              "url": "https://tech.timee.co.jp/entry/2026/07/09/100000",
+              "publisher": "Timee Product Team Blog",
+              "date": "2026-07-09",
+              "summary": "백엔드는 **거대한 Rails 모놀리스**. 접근이 몰리는 **인기 테이블**의 DB 마이그레이션이 **낮에 통과하지 않는** 문제가 두고 볼 수 없는 수준이 됐다 — 원인은 **롱 트랜잭션**(메타데이터 락, MDL). `query_log_tags`(컨트롤러·Sidekiq 워커·rake 태스크)로 쿼리 발행원을 주석으로 달고, 테이블마다 MDL 을 쥔 트랜잭션의 최장 초를 기록해 **어디서 온 트랜잭션이 몇 초 도는지** 보이게 한 뒤, **Datadog + Devin** 으로 수정을 자동화하는 흐름을 짰다. **메커니즘**: Aurora MySQL 8.0 에서 DML 은 공유 MDL 을 잡고, 하나라도 길게 도는 트랜잭션이 있으면 ALTER TABLE 의 배타 MDL 이 막혀 타임아웃한다 — 인기 테이블일수록 낮에 못 건드려 **'컬럼을 다른 테이블로 빼기'·'컬럼·인덱스 삭제 포기'** 처럼 설계가 비틀렸다. 그동안은 strong_migrations 의 락 재시도로 **성공 확률만 올렸다.** 머지 전 검출은 트랜잭션 길이가 레코드 양에 달려 현실적이지 않아 **릴리스 뒤 빨리 검출**하기로. 다섯 단계 — ①Query Logs 로 발행원 주석 ②ECS 의 Datadog Agent 가 `performance_schema`·`information_schema` 를 주기적으로 조회해 테이블별 MDL 보유 최장 초를 커스텀 메트릭으로 ③발행원(query_source)별 Monitor(발행원 불명·비정기 배치 제외), 처음 **100초** ④Workflow Automation → GitHub Actions → **Devin** 이 수정 PR(같은 발행원 세션 중복 방지 — 없던 초기에 **하룻밤 수백 달러**), 반복되는 **수정 패턴 문서**를 레포에 두고 참조 ⑤리뷰어를 **스크립트로**(코드 오너 → 최근 1년 최다 커미터와 그 팀 → 특정 팀; 프롬프트로는 잘못 배정) + AI 사전 리뷰(병목을 정말 치는가·최소 변경인가·동작을 지키는가, 못 미치면 PR 닫음). **'대응하지 않음' 도 존중** — 트랜잭션 축소는 데이터 정합성과 맞바꾸는 일이라, `long-transaction-wontfix` 라벨이면 커밋을 버리고 발행원을 **Ignore List** 에 넣는다(같은 발행원의 새 롱 트랜잭션도 안 잡히는 **단순함을 택한 절충**). 임계값을 **50초**까지 내렸고 인기 테이블에 따라 MDL 보유 시간이 **절반 이하**가 됐다. 목표는 박멸이 아니라 **완화**."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 는 운영 원가 쪽이다 — 사람이 롱 트랜잭션을 찾아 고치던 시간을 줄이고 낮에도 스키마 변경을 흘리게 한다.",
+      "calc": [
+        {
+          "text": "영업이익률은 67.47 ÷ 342.89 ≈ 19.7% 다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "2025年10月期 決算短信〔日本基準〕(連結)",
+              "url": "https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20251211/20251211518050.pdf",
+              "publisher": "株式会社タイミー",
+              "date": "2025-12-11",
+              "summary": "**유료 직업소개 사업**으로 '일하고 싶은 시간' 과 '일해 줬으면 하는 시간' 을 잇는 **스키마(틈새) 아르바이트** 서비스 '타이미' 를 전국에 편다. 구인 매체와 달리 매칭된 일은 클라이언트와 워커의 **1일 단위 직접 고용**이다. 2025년 10월기(2024-11~2025-10) **매출 342.89억 엔(+27.6%)**, 영업이익 **67.47억 엔**, 당기순이익 53.10억 엔(연결). 2026년 10월기는 매출 성장 지속과 영업이익 성장 가속, 등록 워커 활성화용 리타게팅, **물류업계 수용 부담 경감 프로젝트**, 매칭의 새 업계로 **개호·복지** 진출을 적는다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "에이전트 세션은 경보 한 건당 한 번만 띄워 비용 상한을 둔다 — 회사가 실제로 넣은 장치다"
+      ]
+    }
+  },
+  "signature": {
+    "name": "낮에도 스키마를 바꾸게 하는 롱 트랜잭션 감시 고리 (query_log_tags + Datadog DBM + Devin)",
+    "what": "모든 쿼리에 발행원(컨트롤러 · 워커 · rake)을 SQL 주석으로 달고, Datadog DBM 으로 MDL 을 오래 쥔 트랜잭션 · Reader 를 달구는 쿼리를 찾아 코드 위치로 되돌린다. 찾은 것은 Devin 이 수정 PR 까지 낸다. 구인 작성이 늘수록 한 Aurora 를 함께 쓰는 거대 Rails 앱이 버텨야 매칭(=매출)이 멈추지 않으니, 이 회사의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "낮에도 스키마를 바꾸는 DB 운영",
+    "proof": [
+      {
+        "text": "매칭 사업 매출 **342.89억 엔(+27.6%)**, 영업이익 67.47억 엔 — 성장 속도를 DB 가 받아내야 하는 배경",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "2025年10月期 決算短信〔日本基準〕(連結)",
+            "url": "https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20251211/20251211518050.pdf",
+            "publisher": "株式会社タイミー",
+            "date": "2025-12-11",
+            "summary": "**유료 직업소개 사업**으로 '일하고 싶은 시간' 과 '일해 줬으면 하는 시간' 을 잇는 **스키마(틈새) 아르바이트** 서비스 '타이미' 를 전국에 편다. 구인 매체와 달리 매칭된 일은 클라이언트와 워커의 **1일 단위 직접 고용**이다. 2025년 10월기(2024-11~2025-10) **매출 342.89억 엔(+27.6%)**, 영업이익 **67.47억 엔**, 당기순이익 53.10억 엔(연결). 2026년 10월기는 매출 성장 지속과 영업이익 성장 가속, 등록 워커 활성화용 리타게팅, **물류업계 수용 부담 경감 프로젝트**, 매칭의 새 업계로 **개호·복지** 진출을 적는다."
+          }
+        ]
+      },
+      {
+        "text": "롱 트랜잭션을 줄여 장애 · 매칭 손실이 얼마나 줄었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "모든 쿼리에 발행원 주석",
+        "detail": "Rails Query Logs (query_log_tags)",
+        "domain": "낮에도 스키마를 바꾸는 DB 운영"
+      },
+      {
+        "name": "performance_schema 를 주기 수집해 MDL 보유 시간 · Query Signature 별 부하를 본다",
+        "detail": "ECS 위 Datadog Agent · DBM",
+        "domain": "낮에도 스키마를 바꾸는 DB 운영"
+      },
+      {
+        "name": "알림 → 원인 코드 위치 → Devin 이 수정 PR",
+        "detail": "검출에서 수정까지 도는 고리",
+        "domain": "낮에도 스키마를 바꾸는 DB 운영"
+      },
+      {
+        "name": "CI 는 PR 에서 관련 테스트만, 머지 큐에서 전부",
+        "detail": "Datadog Test Impact Analysis + GitHub 머지 큐",
+        "domain": "PR 마다 전부 돌리지 않는 CI"
+      }
+    ],
+    "point": "롱 트랜잭션을 **박멸하지 않고 줄여 가는 고리**를 만든 것이 요지다. 찾는 사람과 고치는 팀이 달라도 돌아간다."
+  },
+  "money_chain": [
+    {
+      "domain": "PR 마다 전부 돌리지 않는 CI",
+      "problem": "테스트가 매달 2,000개씩 늘어 PR 마다 전부 돌리면 느리고, 병렬을 늘리면 CI 비용이 비례해 는다",
+      "solution": "PR 에서는 Test Impact Analysis 로 관련 테스트만, 머지 큐에서 전 테스트 + 커버리지 수집",
+      "change": "PR 피드백이 빨라지고 CI 비용 증가를 누른다",
+      "revenue": "기능 출시 속도 ↑ → 매칭 개선을 빨리 낸다",
+      "stream": "스키마 아르바이트 매칭(유료 직업소개)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "낮에도 스키마를 바꾸는 DB 운영",
+      "problem": "인기 테이블 마이그레이션이 롱 트랜잭션 때문에 낮에 안 통하고, 구인 작성이 늘자 Reader CPU 가 장애 직전까지 올랐다",
+      "solution": "발행원 주석 + Datadog DBM/APM 으로 원인 쿼리 · 트랜잭션을 특정하고 Devin 으로 수정 PR",
+      "change": "낮에도 ALTER TABLE 을 흘릴 수 있게, Reader 부하 원인을 바로 찾는다",
+      "revenue": "매칭 서비스가 성장 중에도 멈추지 않음 → 매칭 수수료 유지",
+      "stream": "스키마 아르바이트 매칭(유료 직업소개)",
+      "confidence": "inferred"
     }
   ]
 }

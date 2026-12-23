@@ -5,7 +5,7 @@
   "country": "JP",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-27",
+  "updated_at": "2026-12-23",
   "domain": "dress-code.com",
   "one_liner": "인사·IT·총무를 한 '업무 OS' 로 묶는 Workforce Management SaaS DRESS CODE — 보안 체크 시트와 감사가 묻는 '이력' 에 답하려 CRUD 를 불변 이벤트 누적으로 옮기며 RDB·DynamoDB 이중 쓰기의 유령·유실을 Transactional Outbox 로 막고, Prisma 의 16KB 넘는 SQL 이 핀 고정을 일으켜 다중화가 안 되던 RDS Proxy 는 실측으로 걷어 냈다",
   "business_model": "기업에 인사(HR Force)·정보 시스템(IT Force)·총무(GA Force)를 한 플랫폼으로 파는 B2B SaaS — 부서마다 따로 최적화된 업무를 전체 최적으로 바꾸는 '컴파운드 제품'. 2025년 4월 출시, 5개국, 215사 이상. 글로벌 대상이라 나라·지역마다 다른 노무 법제와 운용을 받는다. 요금은 공개 자료에 없다.",
@@ -79,7 +79,49 @@
       ],
       "features": [
         "crud-to-event-outbox"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/dress-code/outbox-overview.webp",
+          "caption": "**전: CRUD + 이중 쓰기** — RDB 가 롤백돼도 DynamoDB 에 이벤트만 남는 유령 이벤트 → Outbox 를 같은 트랜잭션에 넣고 별도 worker 가 배달",
+          "source": {
+            "title": "RDB と DynamoDB の二重書き込みで起きる整合性問題と Transactional Outbox",
+            "url": "https://zenn.dev/dress_code/articles/1646ef6e35df62",
+            "publisher": "Dress Code Tech Blog (Zenn)",
+            "date": "2026-07-13",
+            "summary": "CRUD 로 도는 서비스를 Event Sourcing 으로 옮기는 첫걸음 — 제품 전체의 방침은 'SSoT 는 상태가 아니라 불변 이벤트(사실)의 누적'. 변경 이력과 Domain Event 의 차이 · Pure Event Sourcing 과의 차이 · Event 를 처음부터 DynamoDB 에 두는 이유 · RDB 와 DynamoDB 의 이중 쓰기가 낳는 Phantom Event(유령 이벤트)와 Event 유실 → 트랜잭션을 공유할 수 없는 다른 저장소로 확실히 보내는 Transactional Outbox."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "기존 CRUD 테이블 옆에 outbox 테이블(aggregate_id · version · payload)",
+          "쓰기 핸들러에서 업무 데이터 갱신과 outbox 삽입을 한 트랜잭션으로",
+          "별도 worker 가 outbox 를 폴링해 이벤트 저장소(DynamoDB 또는 다른 테이블)로 보내고 표시",
+          "aggregate 별 변경 이력 조회 화면 · CSV 내보내기"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "Prisma 또는 다른 ORM",
+          "DynamoDB(선택)",
+          "worker 프로세스"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "배달의민족은 업무 데이터와 Outbox 를 한 트랜잭션으로 묶고 Debezium 으로 Kafka 에 보내는 전략을 쓴다(우아한형제들 기술블로그를 정리한 글). 이벤트를 쌓아 변경 이력 자체로 남기는 이벤트 저장소까지는 아니다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "이벤트 스키마 · 이름 규칙",
+          "폴링 주기와 재시도",
+          "중복 배달 처리(version)",
+          "이력 보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "DB 연결을 모으는 프록시를 넣었다가 실측으로 걷어 낸다",
@@ -103,7 +145,34 @@
       ],
       "features": [
         "rds-proxy-removal"
-      ]
+      ],
+      "shots": [],
+      "rebuild": {
+        "mvp": [
+          "ORM 드라이버 층에 SQL 바이트 수 · 연결 수 계측",
+          "Proxy 앞뒤로 핀 고정 지표(CloudWatch) 비교",
+          "연결 압박이 없으면 DB 직결로 되돌리고 앱 쪽 pool 설정",
+          "스파이크 부하 시험으로 확인"
+        ],
+        "needs": [
+          "Aurora PostgreSQL",
+          "RDS Proxy",
+          "Prisma",
+          "CloudWatch"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "none",
+          "note": "RDS Proxy 를 넣었다가 핀 고정 지표를 보고 걷어 낸 국내 회사 글은 찾지 못했다. RDS Proxy 구축 가이드 같은 개인 글만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "pool 크기 · 대기 시간",
+          "되돌릴 기준 지표",
+          "Secrets 의 host 전환 절차"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -798,6 +867,280 @@
       "publisher": "Dress Code Tech Blog (Zenn)",
       "date": "2026-08-17",
       "summary": "앱용 Aurora PostgreSQL 에 RDS Proxy 를 넣어 몇 달 운용한 끝에 걷어 냈다. Prisma 가 만드는 16KB 넘는 SQL 텍스트가 세션 핀 고정을 일으킨다(AWS 전 엔진 공통 하드 제한, 설정으로 못 피함) — 전체 클라이언트 세션의 약 2할이 핀 고정돼 연결 다중화가 거의 작동하지 않았다. 16KB 회피 시도 · 다중화와 연결 압박 · Prisma 메이저 업데이트 · 철거 · 결과 · 배운 것."
+    },
+    {
+      "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+      "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+      "publisher": "Dress Code",
+      "date": "2026-11-04",
+      "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+    },
+    {
+      "title": "意思決定が、加速するAI開発のボトルネックにならないために",
+      "url": "https://zenn.dev/dress_code/articles/f859802b98b60f",
+      "publisher": "Dress Code",
+      "date": "2026-09-14",
+      "summary": "주로 Claude Code(Opus)를 쓰며 설계 벽치기와 구현을 맡기고 작은 수정은 AI 만으로 끝내기도 한다. 생성은 빨라졌지만 읽고 결정하는 사람의 손은 그대로라 병목이 된다고 적고, 출력 형식 스킬·1문1답 진행·외부 증거로만 완료 판정·분석과 구현의 인스턴스 분리·OpenSpec 증분 사양 등을 대책으로 든다."
     }
-  ]
+  ],
+  "signature": {
+    "name": "변경 이력을 불변 이벤트로 쌓는 Event Sourcing + Transactional Outbox",
+    "what": "인사 · IT · 총무 데이터의 '누가 언제 무엇을 바꿨나'를 상태 덮어쓰기가 아니라 불변 이벤트로 남긴다. B2B SaaS 를 팔 때 보안 체크 시트 · 제3자 인증 · 도입 뒤 문의가 모두 그 이력을 묻기 때문에, 구독을 따내고 지키는 데 가장 가까이 닿는다. RDB 와 DynamoDB 이중 쓰기의 유령 이벤트는 같은 트랜잭션의 outbox 행으로 막는다.",
+    "domain": "변경 이력을 상태가 아니라 쌓인 사실로 남긴다",
+    "proof": [
+      {
+        "text": "회사가 이벤트 소싱을 택한 이유로 **보안 체크 시트 · 제3자 인증 · 도입 뒤 문의 대응**을 직접 든다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "BtoB SaaSでイベントソーシングを採用する意義",
+            "url": "https://zenn.dev/dress_code/articles/event-sourcing-btob-saas",
+            "publisher": "Dress Code Tech Blog (Zenn)",
+            "date": "2026-07-31",
+            "summary": "B2B SaaS 를 팔 때의 벽 — 보안 체크 시트 · 제3자 인증·보증 · 도입 뒤 문의 — 에서 고객이 원하는 건 '이력'. 이력만이라면 감사 테이블로도 되지만 이벤트 소싱은 상태 대신 변화를 저장한다. 같은 이력을 '수비'(문의 때 변경 경위 추적)와 '공격'(남은 사실을 후발 제품에 활용)에 쓴다 · 의의는 있지만 쉽지 않다(채택하지 않는 편이 나은 경우)."
+          }
+        ]
+      },
+      {
+        "text": "이 이력 덕분에 수주 · 해지율이 **얼마나** 바뀌었는지는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "한 트랜잭션에 version 증가 · outbox 삽입 · Projection 갱신",
+        "detail": "롤백되면 outbox 행도 사라져 유령 이벤트가 안 생긴다 (Aurora PostgreSQL)",
+        "domain": "변경 이력을 상태가 아니라 쌓인 사실로 남긴다"
+      },
+      {
+        "name": "독립 drainer 가 outbox 를 DynamoDB 로 at-least-once 배달",
+        "detail": "이벤트 저장소는 처음부터 DynamoDB",
+        "domain": "변경 이력을 상태가 아니라 쌓인 사실로 남긴다"
+      },
+      {
+        "name": "version 은 RDB 에서 매긴다",
+        "detail": "중복 배달은 version 으로 걸러 낸다",
+        "domain": "변경 이력을 상태가 아니라 쌓인 사실로 남긴다"
+      },
+      {
+        "name": "넣은 인프라도 실측으로 걷어 낸다",
+        "detail": "SQL 바이트 수를 재 보니 RDS Proxy 가 핀 고정으로 다중화를 못 했다",
+        "domain": "DB 연결을 모으는 프록시를 넣었다가 실측으로 걷어 낸다"
+      }
+    ],
+    "point": "CRUD 서비스를 갈아엎지 않고 **이벤트만 잃지 않게 싣는 것**부터 시작했다는 점이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "변경 이력을 상태가 아니라 쌓인 사실로 남긴다",
+      "problem": "고객사 보안 심사 · 인증 · 문의가 '누가 언제 무엇을 바꿨나'를 묻는데 CRUD 는 현재 상태만 남긴다",
+      "solution": "Domain Event 를 Transactional Outbox 로 잃지 않고 DynamoDB 에 쌓는다",
+      "change": "변경 이력을 근거로 답한다 · 후발 제품이 같은 이력을 쓴다",
+      "revenue": "보안 심사 통과 → 구독 수주 · 유지",
+      "stream": "DRESS CODE 구독(HR·IT·GA Force)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "DB 연결을 모으는 프록시를 넣었다가 실측으로 걷어 낸다",
+      "problem": "RDS Proxy 를 넣었는데 Prisma 의 긴 SQL 로 핀 고정이 생겨 다중화가 안 된다",
+      "solution": "실측 뒤 Proxy 를 걷고 Aurora 직결 + pg.Pool 설정",
+      "change": "불필요한 Proxy 비용 · 복잡도 제거",
+      "revenue": "인프라 비용 ↓ (수익 직결 아님)",
+      "stream": "DRESS CODE 구독(HR·IT·GA Force)",
+      "confidence": "inferred"
+    }
+  ],
+  "ai_build": {
+    "summary": "제품 안 AI 기능은 공개 자료에서 확인하지 못했다 — 확인된 것은 사내 개발에 Claude Code(Opus)를 쓰고 설계안을 다른 에이전트에게 비교시키는 방식이다.",
+    "agent": {
+      "type": "사내 개발용 코딩 에이전트 + 설계 비교 관문",
+      "loop": "완료 조건 고정 → 최소안 포함 3안 이상 → 증분 세기 → 실격 조건 확인 → 다른 에이전트가 순서를 뒤집어 두 번 순위 → 사람이 결정과 기각 이유를 남긴다",
+      "harness": "Claude Code 위에 스킬 · CLAUDE.md 로 얹은 자체 절차",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+          "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+          "publisher": "Dress Code",
+          "date": "2026-11-04",
+          "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+        },
+        {
+          "title": "意思決定が、加速するAI開発のボトルネックにならないために",
+          "url": "https://zenn.dev/dress_code/articles/f859802b98b60f",
+          "publisher": "Dress Code",
+          "date": "2026-09-14",
+          "summary": "주로 Claude Code(Opus)를 쓰며 설계 벽치기와 구현을 맡기고 작은 수정은 AI 만으로 끝내기도 한다. 생성은 빨라졌지만 읽고 결정하는 사람의 손은 그대로라 병목이 된다고 적고, 출력 형식 스킬·1문1답 진행·외부 증거로만 완료 판정·분석과 구현의 인스턴스 분리·OpenSpec 증분 사양 등을 대책으로 든다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "Claude Code(Opus)",
+        "role": "설계 벽치기 · 구현",
+        "origin": "외부 모델",
+        "kind": "external",
+        "provider": "Anthropic",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "意思決定が、加速するAI開発のボトルネックにならないために",
+            "url": "https://zenn.dev/dress_code/articles/f859802b98b60f",
+            "publisher": "Dress Code",
+            "date": "2026-09-14",
+            "summary": "주로 Claude Code(Opus)를 쓰며 설계 벽치기와 구현을 맡기고 작은 수정은 AI 만으로 끝내기도 한다. 생성은 빨라졌지만 읽고 결정하는 사람의 손은 그대로라 병목이 된다고 적고, 출력 형식 스킬·1문1답 진행·외부 증거로만 완료 판정·분석과 구현의 인스턴스 분리·OpenSpec 증분 사양 등을 대책으로 든다."
+          }
+        ]
+      },
+      {
+        "name": "제품 안 AI 기능",
+        "role": "확인 못 함",
+        "origin": "공개 안 됨",
+        "kind": "unknown",
+        "provider": "공개 안 됨",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "dev": [
+      "안을 만든 에이전트와 평가하는 에이전트를 나누고 추천 문구를 지운 채 순위만 매기게 한다",
+      "증분(모델 · 테이블 · 화면 · API · 설정 · 상태 · 공통 기능)을 숫자로 센다",
+      "완료는 테스트 종료 코드 같은 외부 증거로만 판정한다"
+    ],
+    "money": {
+      "unit": "업무 OS 구독(요금 비공개) — AI 를 따로 팔지 않는다",
+      "price": [
+        {
+          "text": "구독 요금은 공개 페이지에서 확인하지 못했다.",
+          "confidence": "unknown",
+          "sources": []
+        }
+      ],
+      "cost": [
+        {
+          "text": "사내 에이전트 사용료 — 예산 제약이 있다고만 적는다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "意思決定が、加速するAI開発のボトルネックにならないために",
+              "url": "https://zenn.dev/dress_code/articles/f859802b98b60f",
+              "publisher": "Dress Code",
+              "date": "2026-09-14",
+              "summary": "주로 Claude Code(Opus)를 쓰며 설계 벽치기와 구현을 맡기고 작은 수정은 AI 만으로 끝내기도 한다. 생성은 빨라졌지만 읽고 결정하는 사람의 손은 그대로라 병목이 된다고 적고, 출력 형식 스킬·1문1답 진행·외부 증거로만 완료 판정·분석과 구현의 인스턴스 분리·OpenSpec 증분 사양 등을 대책으로 든다."
+            }
+          ]
+        },
+        {
+          "text": "읽고 결정하는 사람의 시간",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "意思決定が、加速するAI開発のボトルネックにならないために",
+              "url": "https://zenn.dev/dress_code/articles/f859802b98b60f",
+              "publisher": "Dress Code",
+              "date": "2026-09-14",
+              "summary": "주로 Claude Code(Opus)를 쓰며 설계 벽치기와 구현을 맡기고 작은 수정은 AI 만으로 끝내기도 한다. 생성은 빨라졌지만 읽고 결정하는 사람의 손은 그대로라 병목이 된다고 적고, 출력 형식 스킬·1문1답 진행·외부 증거로만 완료 판정·분석과 구현의 인스턴스 분리·OpenSpec 증분 사양 등을 대책으로 든다."
+            }
+          ]
+        }
+      ],
+      "margin": "AI 로 만드는 값이 싸져도 만든 것은 읽는 사람 · 쓰는 사람 · 고치는 사람이 계속 떠안으므로, 덜 만드는 것이 곧 원가 절감이다.",
+      "calc": [],
+      "build": [
+        "AI 기능을 팔기 전에 개발 원가부터 줄인다 — 설계 관문으로 증분을 막는다"
+      ]
+    },
+    "process": {
+      "summary": "완료 조건 고정 → 최소안 포함 3안 → 증분 세기 → 실격 조건 → 다른 에이전트가 두 번 순위 → 사람이 결정",
+      "kind": "B2B SaaS(개발에 AI)",
+      "steps": [
+        {
+          "name": "완료 조건 고정",
+          "what": "요구에서 완료 조건을 원문으로 만든다(요약이면 사람에게 확인)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        },
+        {
+          "name": "안 내기",
+          "what": "새 모델 · 화면 · API 를 더하지 않는 최소안을 반드시 포함해 3안 이상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        },
+        {
+          "name": "증분 세기",
+          "what": "카테고리별로 늘어나는 것을 세고 근거 파일 경로를 붙인다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        },
+        {
+          "name": "실격 조건",
+          "what": "팀이 실제로 내린 판단에서 출처 붙은 실격 조건을 만든다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        },
+        {
+          "name": "비교 평가",
+          "what": "안을 만들지 않은 에이전트가 순서를 바꿔 두 번 순위를 매긴다",
+          "gate": "두 번의 1위가 같아야 추천, 다르면 사람에게",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        },
+        {
+          "name": "사람의 결정",
+          "what": "결정과 기각 이유를 남긴다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "「足さない案」を AI に比べさせる設計ゲートの作り方と回し方",
+              "url": "https://zenn.dev/dress_code/articles/193d3a753af2bf",
+              "publisher": "Dress Code",
+              "date": "2026-11-04",
+              "summary": "설계안을 덜 만드는 쪽으로 기울이는 관문. 완료 조건을 고정하고 최소안을 포함해 3안 이상을 내고, 모델·테이블·화면·API·설정·상태·공통 기능의 증분을 센 뒤, 과거 판단에서 만든 실격 조건을 확인한다. 안을 만들지 않은 다른 에이전트가 안의 순서를 뒤집어 두 번 순위를 매기고, 1위가 같으면 추천, 다르면 사람에게 넘긴다. 과거 4건으로 시험해 일치 1건, 부분 일치 3건."
+            }
+          ]
+        }
+      ],
+      "people": "안 내기와 평가는 서로 다른 에이전트, 최종 결정은 사람."
+    }
+  }
 }

@@ -1,0 +1,2406 @@
+{
+  "slug": "physical-intelligence",
+  "name": "피지컬 인텔리전스",
+  "name_en": "Physical Intelligence",
+  "country": "US",
+  "category": "기타",
+  "status": "done",
+  "updated_at": "2026-12-23",
+  "domain": "pi.website",
+  "one_liner": "어떤 로봇이든 움직이는 기반 모델 — VLM 에 흐름 정합 행동 전문가를 붙이고(π0~π0.7), 멈추지 않는 청크 실행과 교정 · RL 로 처리량을 올려 Pi API 로 낸다",
+  "business_model": "Physical Intelligence 는 로봇을 만들지 않고 로봇을 움직이는 모델을 만든다. 처음에는 연구를 공개하고(openpi) 로봇을 실제로 배치하는 회사들과 협업해 모델을 다듬었다. 2026 년 10 월에는 Pi API 베타를 열어, 고객이 데이터를 올리면 회사 인프라에서 π 모델을 미세조정하고 호스팅 추론으로 쓰게 했다. 회사는 이를 '물리 지능 계층'이라고 부른다 — 앱 개발자가 언어 모델 API 를 부르듯 로봇 회사가 π 를 부르게 하겠다는 것이다.\n\n앞서 본 OpenAI 가 글로 된 지능을 API 로 판다면, 이 회사는 같은 길을 로봇 팔에서 걷기 시작했다. 앞서 본 NVIDIA 가 모델을 공짜로 풀고 GPU 로 번다면, 이 회사는 파트너의 현장 데이터를 다음 모델의 사전학습에 넣어 모델 자체를 해자로 삼는다(해자 해석은 추정).\n\n**요금** — 공개된 가격이 없다. Pi API 는 베타로 참가 신청을 받으며, 미세조정 · 호스팅 추론의 과금 단위와 금액을 밝히지 않았다. openpi 의 π0 · π0-FAST · π0.5 가중치와 코드는 무료로 공개돼 있다.",
+  "products": [
+    "π0 · π0-FAST · π0.5(openpi 공개)",
+    "π0.6 · π*0.6",
+    "π0.7",
+    "Pi API(베타)",
+    "FAST 토크나이저"
+  ],
+  "revenue_streams": [
+    {
+      "name": "Pi API(베타)",
+      "how": "데이터 업로드 → 관리형 미세조정 → 호스팅 게이트웨이 추론. 가격 · 과금 단위는 공개하지 않았다.",
+      "amount": "가격 비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    },
+    {
+      "name": "로봇 배치 회사와의 협업",
+      "how": "Weave · Ultra · Actor · Almond 같은 회사가 π 모델로 현장 자율을 만든다. 계약 조건과 금액은 공개하지 않았다.",
+      "amount": "비공개",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "The Physical Intelligence Layer",
+          "url": "https://www.pi.website/blog/partner",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-02-24",
+          "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+        },
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    }
+  ],
+  "domain_map": {
+    "title": "모델에서 현장까지",
+    "question": "기반 모델은 어떻게 현장 로봇의 처리량이 되고 다시 모델로 돌아오나?",
+    "code": "flowchart LR\n  subgraph M[\"로봇 기반 모델\"]\n    VLM[\"<b>VLM 뼈대</b>\"]\n    AE[\"<b>행동 전문가</b><br/>• 흐름 정합<br/>• FAST · KI\"]:::list\n  end\n  subgraph F[\"현장에서 버티기\"]\n    RTC[\"<b>실시간 청킹</b>\"]\n    RL[\"<b>Recap · RLT</b>\"]:::accent\n  end\n  VLM --> AE\n  AE --> RTC\n  RTC --> RL\n  RL -->|\"파트너 데이터\"| VLM\n  API[\"<b>Pi API</b>\"]:::quiet --> RTC"
+  },
+  "signature": {
+    "name": "로봇 여러 종을 한 모델로 — 공동학습한 VLA 를 현장 데이터로 계속 키운다",
+    "what": "웹 지식을 가진 VLM 에 연속 행동을 내는 행동 전문가를 붙이고, 여러 로봇 · 환경 · 웹 데이터를 섞어 처음 보는 집과 새 로봇까지 일반화한다. 파트너가 쓸수록 현장 데이터가 다음 모델로 들어가 자율 비율 · 처리량이 오르고, 이것이 Pi API 라는 판매 경로로 이어진다.",
+    "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다",
+    "proof": [
+      {
+        "text": "Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 자율 96.4%",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "The Physical Intelligence Layer",
+            "url": "https://www.pi.website/blog/partner",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2026-02-24",
+            "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+          }
+        ]
+      },
+      {
+        "text": "약 100 개 학습 환경으로 시험 환경 직접 학습 기준선에 근접",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "π0.5: a VLA with Open-World Generalization",
+            "url": "https://www.physicalintelligence.company/blog/pi05",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-04-22",
+            "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+          }
+        ]
+      },
+      {
+        "text": "Pi API 베타로 최신 모델의 미세조정 · 호스팅 추론을 연다",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Frontier Models for Every Robot",
+            "url": "https://www.pi.website/blog/api-beta",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2026-10-13",
+            "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+          }
+        ]
+      },
+      {
+        "text": "매출 · 고객 수 · API 가격은 공개하지 않았다",
+        "confidence": "unknown",
+        "sources": []
+      }
+    ],
+    "recipe": [
+      {
+        "name": "VLM + 흐름 정합 행동 전문가",
+        "detail": "π0 구조, 초당 50 회 제어",
+        "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다"
+      },
+      {
+        "name": "행동 압축 토큰과 기울기 차단",
+        "detail": "FAST(DCT + BPE) · 지식 격리",
+        "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다"
+      },
+      {
+        "name": "멈추지 않는 청크 이음",
+        "detail": "실시간 청킹(인페인팅)",
+        "domain": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다"
+      },
+      {
+        "name": "교정 · 가치 함수 · 어드밴티지 조건화",
+        "detail": "Recap, 정밀 단계는 RL 토큰",
+        "domain": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다"
+      }
+    ],
+    "point": "= 로봇 하나하나를 프로그래밍하는 대신, 모든 로봇의 경험을 한 모델에 모은다."
+  },
+  "ai_build": {
+    "summary": "모델은 전부 직접 학습한다(π0~π0.7) — 출발점인 3B VLM 이 누구 것인지는 연 자료에서 확인하지 못했고, 대화형 에이전트가 아니라 로봇 제어 정책이다.",
+    "agent": {
+      "type": "로봇 제어 정책(VLA) — 대화 에이전트가 아니라 카메라 · 지시를 받아 관절 행동을 낸다",
+      "loop": "관찰(이미지 · 로봇 상태 · 지시) → 고수준 하위 과제 문장 → 50 스텝(1 초) 행동 청크 → 실행하면서 다음 청크 추론(실시간 청킹)",
+      "harness": "자체 — 추론은 원격 GPU 에서, Pi API 는 호스팅 게이트웨이로 제공",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "π0.5: a VLA with Open-World Generalization",
+          "url": "https://www.physicalintelligence.company/blog/pi05",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-04-22",
+          "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+        },
+        {
+          "title": "Real-Time Action Chunking with Large Models",
+          "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-06-09",
+          "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+        },
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "π0",
+        "role": "첫 범용 로봇 정책(흐름 정합)",
+        "origin": "자체 학습 — 사전학습 VLM 에서 출발",
+        "kind": "own",
+        "provider": "Physical Intelligence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "π0: Our First Generalist Policy",
+            "url": "https://www.physicalintelligence.company/blog/pi0",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2024-10-31",
+            "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+          }
+        ]
+      },
+      {
+        "name": "π0-FAST",
+        "role": "자기회귀 VLA(FAST 토큰)",
+        "origin": "자체 학습, π0 와 같은 뼈대 · 데이터",
+        "kind": "own",
+        "provider": "Physical Intelligence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "FAST: Efficient Robot Action Tokenization",
+            "url": "https://www.physicalintelligence.company/research/fast",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-01-16",
+            "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+          }
+        ]
+      },
+      {
+        "name": "π0.5(+KI)",
+        "role": "새 집 일반화, 고수준 · 저수준 한 모델",
+        "origin": "자체 학습, 지식 격리 레시피",
+        "kind": "own",
+        "provider": "Physical Intelligence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "π0.5: a VLA with Open-World Generalization",
+            "url": "https://www.physicalintelligence.company/blog/pi05",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-04-22",
+            "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+          },
+          {
+            "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+            "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-05-28",
+            "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+          }
+        ]
+      },
+      {
+        "name": "π0.6 · π*0.6",
+        "role": "더 큰 뼈대, Recap RL 로 처리량 향상",
+        "origin": "자체 학습(π*0.6 은 오프라인 RL 사전학습)",
+        "kind": "own",
+        "provider": "Physical Intelligence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "π*0.6: a VLA that Learns from Experience",
+            "url": "https://www.physicalintelligence.company/blog/pistar06",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-11-17",
+            "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+          }
+        ]
+      },
+      {
+        "name": "π0.7",
+        "role": "조종 가능한 범용 모델, 조합형 일반화",
+        "origin": "자체 학습, 다양한 프롬프트 조건",
+        "kind": "own",
+        "provider": "Physical Intelligence",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "π0.7: a Steerable Model with Emergent Capabilities",
+            "url": "https://www.pi.website/blog/pi07",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2026-04-16",
+            "summary": "프롬프트에 무엇을 할지뿐 아니라 어떻게 할지(메타데이터 · 제어 방식 · 시각 하위 목표)를 담아 여러 데이터원을 한 틀로 묶고, 조합형 일반화의 첫 징후를 보였다."
+          }
+        ]
+      },
+      {
+        "name": "사전학습 VLM(3B)",
+        "role": "π0 의 출발 뼈대",
+        "origin": "웹 규모로 사전학습된 3B VLM — 연 자료에 제공사 이름이 없다",
+        "kind": "unknown",
+        "provider": "확인하지 못함",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "title": "π0: Our First Generalist Policy",
+            "url": "https://www.physicalintelligence.company/blog/pi0",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2024-10-31",
+            "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "openpi 의 π0.5 기본 체크포인트를 받아 RTX 4090 급 GPU 에서 추론부터 돌린다",
+      "저가 로봇 팔로 한 과제 원격 조종 시연을 10~20 시간 모은다",
+      "LoRA 로 미세조정하고 성공률 · 시간당 처리량을 같이 잰다",
+      "실행 중 사람이 넘겨받은 구간을 따로 저장해 교정 데이터로 다시 학습한다",
+      "추론을 원격 GPU 로 옮기면 청크를 비동기로 이어 붙이는 실행기를 만든다"
+    ],
+    "process": {
+      "summary": "여러 로봇 원격 조종 데이터를 모으고 → 웹 · 로봇 데이터를 공동학습해 사전학습하고 → 과제별 시연으로 후학습하고 → 처음 보는 환경에서 성공률 · 지시 따르기 · 처리량으로 평가하고 → 교정과 RL 로 현장 경험을 다시 넣고 → openpi 공개 · 파트너 배치 · Pi API 로 낸다.",
+      "kind": "로봇 기반 모델 연구소",
+      "steps": [
+        {
+          "name": "데이터 수집",
+          "what": "로봇 8 종 이상에서 원격 조종 시연, 오픈 데이터 · 사람 영상 · 자율 에피소드도 함께",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0: Our First Generalist Policy",
+              "url": "https://www.physicalintelligence.company/blog/pi0",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2024-10-31",
+              "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+            },
+            {
+              "title": "π0.7: a Steerable Model with Emergent Capabilities",
+              "url": "https://www.pi.website/blog/pi07",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-04-16",
+              "summary": "프롬프트에 무엇을 할지뿐 아니라 어떻게 할지(메타데이터 · 제어 방식 · 시각 하위 목표)를 담아 여러 데이터원을 한 틀로 묶고, 조합형 일반화의 첫 징후를 보였다."
+            }
+          ]
+        },
+        {
+          "name": "사전학습",
+          "what": "웹 데이터 · 여러 환경 · 다른 로봇 데이터를 공동학습, FAST 토큰과 기울기 차단(KI). π*0.6 은 오프라인 RL 로",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0.5: a VLA with Open-World Generalization",
+              "url": "https://www.physicalintelligence.company/blog/pi05",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-04-22",
+              "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+            },
+            {
+              "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+              "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-05-28",
+              "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+            },
+            {
+              "title": "π*0.6: a VLA that Learns from Experience",
+              "url": "https://www.physicalintelligence.company/blog/pistar06",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-11-17",
+              "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+            }
+          ]
+        },
+        {
+          "name": "과제별 후학습",
+          "what": "고품질 시연으로 빨래 · 상자 접기 같은 어려운 과제를 가르친다",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0: Our First Generalist Policy",
+              "url": "https://www.physicalintelligence.company/blog/pi0",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2024-10-31",
+              "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+            }
+          ]
+        },
+        {
+          "name": "평가",
+          "what": "학습에 없던 집 · 물건에서 성공률과 지시 따르기 비율, 하위 단계 기준 처리량. 데이터원을 하나씩 뺀 비교로 혼합을 정한다",
+          "gate": "처음 보는 환경에서 잴 것",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0.5: a VLA with Open-World Generalization",
+              "url": "https://www.physicalintelligence.company/blog/pi05",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-04-22",
+              "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+            },
+            {
+              "title": "Real-Time Action Chunking with Large Models",
+              "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-06-09",
+              "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+            }
+          ]
+        },
+        {
+          "name": "경험 학습",
+          "what": "전문가 교정과 가치 함수 기반 RL(Recap), 정밀 단계는 RL 토큰 온라인 RL",
+          "gate": "시간당 처리량 · 성공률 향상",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π*0.6: a VLA that Learns from Experience",
+              "url": "https://www.physicalintelligence.company/blog/pistar06",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-11-17",
+              "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+            },
+            {
+              "title": "Precise Manipulation with Efficient Online RL",
+              "url": "https://www.pi.website/research/rlt",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-03-19",
+              "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+            }
+          ]
+        },
+        {
+          "name": "배포",
+          "what": "openpi 가중치 공개, 파트너 현장 배치, Pi API 베타(미세조정 · 호스팅 추론)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Open Sourcing π0",
+              "url": "https://www.physicalintelligence.company/blog/openpi",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-02-04",
+              "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+            },
+            {
+              "title": "The Physical Intelligence Layer",
+              "url": "https://www.pi.website/blog/partner",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-02-24",
+              "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+            },
+            {
+              "title": "Frontier Models for Every Robot",
+              "url": "https://www.pi.website/blog/api-beta",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-10-13",
+              "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+            }
+          ]
+        }
+      ],
+      "people": "사람은 원격 조종으로 시연하고, 실수할 때 넘겨받아 교정하고, 말로 하위 과제를 코칭한다. 모델은 행동을 내고 가치 함수가 어느 행동이 좋았는지 매긴다. 출시를 막는 안전 기준은 공개 자료에서 찾지 못했다.",
+      "cadence": "π0(2024-10) → π0.5(2025-04) → π*0.6(2025-11) → π0.7(2026-04) — 대략 반년마다 모델 세대가 바뀌었다."
+    },
+    "money": {
+      "unit": "Pi API 베타 — 미세조정 · 호스팅 추론(과금 단위 비공개)",
+      "price": [
+        {
+          "text": "Pi API 가격은 공개하지 않았다(베타 참가 신청제)",
+          "confidence": "unknown",
+          "sources": [
+            {
+              "title": "Frontier Models for Every Robot",
+              "url": "https://www.pi.website/blog/api-beta",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-10-13",
+              "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+            }
+          ]
+        },
+        {
+          "text": "openpi 가중치 · 코드는 무료",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Open Sourcing π0",
+              "url": "https://www.physicalintelligence.company/blog/openpi",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-02-04",
+              "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+            },
+            {
+              "title": "openpi (GitHub)",
+              "url": "https://github.com/Physical-Intelligence/openpi",
+              "publisher": "Physical Intelligence (GitHub)",
+              "date": "",
+              "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "원격 조종 시연 · 교정 데이터 수집(사람과 로봇)",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π*0.6: a VLA that Learns from Experience",
+              "url": "https://www.physicalintelligence.company/blog/pistar06",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-11-17",
+              "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+            }
+          ]
+        },
+        {
+          "text": "모델 학습 GPU 와 고객 미세조정 · 호스팅 추론 GPU",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Frontier Models for Every Robot",
+              "url": "https://www.pi.website/blog/api-beta",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-10-13",
+              "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+            }
+          ]
+        },
+        {
+          "text": "여러 종의 실험 로봇 운용",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "π0: Our First Generalist Policy",
+              "url": "https://www.physicalintelligence.company/blog/pi0",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2024-10-31",
+              "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+            }
+          ]
+        }
+      ],
+      "margin": "공개된 숫자가 없다. 파트너가 쓸수록 데이터가 사전학습으로 들어가 다음 모델이 나아지는 구조라, 데이터 수집 비용 일부를 고객 현장이 대신 지는 셈이다(추정).",
+      "calc": [],
+      "build": [
+        "로봇 모델 API 를 판다면 추론 호출보다 미세조정 회차 · 로봇 대수 단위가 원가(GPU · 데이터 검수)와 맞는다",
+        "현장 네트워크가 불안하면 클라우드 추론 대신 엣지 추론 옵션을 따로 값 매긴다",
+        "고객 데이터를 공용 모델 학습에 쓸지 여부를 요금제로 나눈다"
+      ]
+    }
+  },
+  "money_chain": [
+    {
+      "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다",
+      "problem": "로봇마다 새로 프로그래밍해야 하고, 새 장소 · 새 물건에서 무너진다",
+      "solution": "웹 · 여러 로봇 데이터를 공동학습한 VLA 와 빠른 학습 레시피(FAST · KI)",
+      "change": "새 로봇 · 과제를 적은 데이터로 미세조정한다",
+      "revenue": "API 미세조정 · 파트너 협업",
+      "stream": "Pi API(베타)",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "π0.5: a VLA with Open-World Generalization",
+          "url": "https://www.physicalintelligence.company/blog/pi05",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-04-22",
+          "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+        },
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    },
+    {
+      "domain": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다",
+      "problem": "따라 하기만 배운 로봇은 느리고 매번 성공하지 못해 현장에 못 들어간다",
+      "solution": "실시간 청킹 · 교정 · 가치 함수 RL",
+      "change": "자율 비율 · 시간당 처리량이 오른다",
+      "revenue": "현장 배치 확대",
+      "stream": "로봇 배치 회사와의 협업",
+      "confidence": "inferred",
+      "sources": [
+        {
+          "title": "π*0.6: a VLA that Learns from Experience",
+          "url": "https://www.physicalintelligence.company/blog/pistar06",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-11-17",
+          "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+        },
+        {
+          "title": "The Physical Intelligence Layer",
+          "url": "https://www.pi.website/blog/partner",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-02-24",
+          "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+        }
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "name": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다",
+      "why": "π0 의 흐름 정합 구조와 FAST · 지식 격리는 모두 'VLM 에 행동 출력을 어떻게 붙일까'라는 한 질문에 대한 답이라 한 경계에 둔다. 회사도 KI 글에서 1 세대(토큰) · 2 세대(행동 전문가) VLA 를 한 줄로 설명한다. 실행 · 개선은 모델이 나온 뒤의 문제라 따로 뗐다.",
+      "tech": [
+        {
+          "tech": "흐름 정합 행동 전문가",
+          "solves": "초당 50 회 정교한 연속 행동",
+          "limits": "학습이 느리고 VLM 지식을 흔든다 — FAST 토큰 학습과 기울기 차단으로 메웠다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0: Our First Generalist Policy",
+              "url": "https://www.physicalintelligence.company/blog/pi0",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2024-10-31",
+              "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+            },
+            {
+              "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+              "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-05-28",
+              "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+            }
+          ]
+        },
+        {
+          "tech": "DCT + BPE 행동 토큰(FAST)",
+          "solves": "행동을 언어처럼 다음 토큰 예측으로 학습, 5 배 빠름",
+          "limits": "자기회귀 추론이 느리다 — 실행은 흐름 경로로 돌린다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "FAST: Efficient Robot Action Tokenization",
+              "url": "https://www.physicalintelligence.company/research/fast",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-01-16",
+              "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+            },
+            {
+              "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+              "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-05-28",
+              "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+            }
+          ]
+        },
+        {
+          "tech": "이질적 데이터 공동학습",
+          "solves": "처음 보는 집 · 물건 일반화",
+          "limits": "혼합 비율을 실험으로 찾아야 한다 — 데이터원을 하나씩 뺀 비교로 정했다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π0.5: a VLA with Open-World Generalization",
+              "url": "https://www.physicalintelligence.company/blog/pi05",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-04-22",
+              "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "pi0-flow",
+        "fast-ki"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/physical-intelligence/pi0-og.webp",
+          "caption": "**π0 소개 그림** — 위쪽에 학습에 쓴 여러 로봇(고정형 팔 · 양팔 · 이동형)을 나란히 그린 표지",
+          "source": {
+            "title": "π0: Our First Generalist Policy",
+            "url": "https://www.physicalintelligence.company/blog/pi0",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2024-10-31",
+            "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+          }
+        },
+        {
+          "src": "/reveng/img/physical-intelligence/pi0-robots.png",
+          "caption": "**π 데이터의 로봇 중 하나** — 두 팔 구성의 산업용 협동 로봇을 그린 삽화",
+          "source": {
+            "title": "π0: Our First Generalist Policy",
+            "url": "https://www.physicalintelligence.company/blog/pi0",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2024-10-31",
+            "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "openpi 에서 π0.5 기본 체크포인트를 받는다(사전학습은 하지 않는다)",
+          "저가 로봇 팔 한 대로 한 과제 원격 조종 시연을 모은다",
+          "LoRA 미세조정(22.5GB 이상 GPU)으로 그 과제를 가르친다",
+          "학습에 없던 물건 · 배치로 성공률과 지시 따르기를 잰다"
+        ],
+        "needs": [
+          "openpi(JAX · PyTorch)",
+          "RTX 4090 급 GPU",
+          "ALOHA · DROID 계열 또는 저가 로봇 팔",
+          "원격 조종 장치"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "찾은 범위에서 리얼월드(RLWRLD)가 로봇 기반 모델을 만든다. 여러 로봇에 걸친 공개 가중치와 API 까지 낸 곳은 찾지 못했다.",
+          "examples": [
+            "리얼월드(RLWRLD)"
+          ]
+        },
+        "decide": [
+          "어떤 로봇 · 과제부터 데이터를 모을지",
+          "행동 청크 길이와 제어 주기",
+          "웹 데이터를 섞을지"
+        ],
+        "confidence": "inferred"
+      }
+    },
+    {
+      "name": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다",
+      "why": "실시간 청킹과 Recap 은 다른 기법이지만 둘 다 '이미 나온 모델이 현장에서 느리고 자주 틀리는' 문제를 푼다. 회사도 두 글에서 같은 처리량 지표로 효과를 잰다. 모델 구조는 앞 경계에 두었다.",
+      "tech": [
+        {
+          "tech": "인페인팅 기반 청크 이음(RTC)",
+          "solves": "추론 지연이 있어도 멈추지 않는 실행",
+          "limits": "고정 구간에서는 새 정보에 반응하지 못하고, 흐름 · 확산 모델에만 쓴다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Real-Time Action Chunking with Large Models",
+              "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-06-09",
+              "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+            }
+          ]
+        },
+        {
+          "tech": "가치 함수 · 어드밴티지 조건화(Recap)",
+          "solves": "실패 경험에서 좋은 행동을 골라 배움",
+          "limits": "로봇 가동과 교정 인력이 든다 — 정밀 단계는 작은 RL 정책(RLT)으로 몇 시간 만에 메운다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "π*0.6: a VLA that Learns from Experience",
+              "url": "https://www.physicalintelligence.company/blog/pistar06",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2025-11-17",
+              "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+            },
+            {
+              "title": "Precise Manipulation with Efficient Online RL",
+              "url": "https://www.pi.website/research/rlt",
+              "publisher": "Physical Intelligence 블로그",
+              "date": "2026-03-19",
+              "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+            }
+          ]
+        }
+      ],
+      "features": [
+        "rtc-chunking",
+        "recap-rl"
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/physical-intelligence/pistar06-og.webp",
+          "caption": "**π*0.6 표지** — 우유를 붓는 에스프레소 과제 장면, 경험으로 배운 모델의 대표 과제",
+          "source": {
+            "title": "π*0.6: a VLA that Learns from Experience",
+            "url": "https://www.physicalintelligence.company/blog/pistar06",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2025-11-17",
+            "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/physical-intelligence/pi0-hero.jpg",
+          "caption": "**건조기에서 빨래 꺼내기** — 후학습한 모델이 1 배속 자율로 움직이는 장면을 건조기 안에서 본 모습",
+          "source": {
+            "title": "π0: Our First Generalist Policy",
+            "url": "https://www.physicalintelligence.company/blog/pi0",
+            "publisher": "Physical Intelligence 블로그",
+            "date": "2024-10-31",
+            "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "정책 추론을 별도 스레드로 돌리고 실행 중인 청크를 끊지 않는 실행기를 만든다",
+          "새 청크의 앞 d 스텝을 이전 청크 값으로 고정해 잇는다(인페인팅은 나중에)",
+          "실행 중 사람이 조종을 넘겨받으면 그 구간을 교정 데이터로 저장한다",
+          "완료까지 남은 단계를 예측하는 작은 가치 모델을 학습해 데이터에 점수를 단다",
+          "오프라인 RL 사전학습과 대규모 함대 운용은 뺀다"
+        ],
+        "needs": [
+          "openpi",
+          "ROS 2 또는 자체 제어 루프",
+          "원격 조종 장치",
+          "PyTorch"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "찾은 범위에서 VLA 의 실시간 청크 실행 · 현장 RL 을 공개한 국내 사례는 없었다.",
+          "examples": []
+        },
+        "decide": [
+          "추론 지연 d 를 어떻게 잴지",
+          "언제 사람이 넘겨받을지",
+          "처리량의 하위 단계 정의"
+        ],
+        "confidence": "inferred"
+      }
+    }
+  ],
+  "features": [
+    {
+      "key": "pi0-flow",
+      "name": "π0 — 언어 모델에 연속 행동을 내는 '운동 피질'을 붙인다",
+      "short": "π0 · π0.5",
+      "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "지금의 로봇은 한 공장 한 동작만 하는 전문가라 새 일을 시킬 때마다 사람이 다시 프로그래밍해야 한다. 여러 로봇 · 여러 일을 한 모델로 배우면 새 로봇 · 새 과제에는 적은 데이터만 있으면 된다. 앞서 본 NVIDIA 의 Nemotron 이 글로 된 에이전트의 바탕이라면, π 모델은 로봇 팔의 바탕을 노린다.",
+        "metrics": [
+          {
+            "label": "자체 데이터",
+            "value": "서로 다른 로봇 8 종의 정교한 조작 과제 + 오픈 데이터(OXE)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "label": "제어 주기",
+            "value": "최대 초당 50 회",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "label": "기본 체크포인트 학습량",
+            "value": "로봇 데이터 1 만 시간 이상",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "openpi (GitHub)",
+                "url": "https://github.com/Physical-Intelligence/openpi",
+                "publisher": "Physical Intelligence (GitHub)",
+                "date": "",
+                "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+              }
+            ]
+          },
+          {
+            "label": "미세조정 데이터",
+            "value": "과제에 따라 1~20 시간",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              }
+            ]
+          },
+          {
+            "label": "새 집 일반화",
+            "value": "학습 환경 약 100 곳에서 시험 환경 직접 학습 기준선에 근접",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0.5: a VLA with Open-World Generalization",
+                "url": "https://www.physicalintelligence.company/blog/pi05",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-04-22",
+                "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "뼈대를 고를 때",
+          "thought": "웹에서 배운 VLM 은 사물 이름과 상식을 이미 안다. 문제는 그 모델이 글자 토큰만 낸다는 것이었다. 관절 각도를 숫자 토큰으로 말하게 하면 빨래 개기처럼 빠르고 정교한 동작이 안 나온다는 것을 앞선 연구에서 알고 있었다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "새 집에 들여보낼 때",
+          "thought": "로봇 데이터만으로는 처음 보는 집의 처음 보는 물건을 못 알아본다. 웹 데이터 · 다른 로봇 데이터 · 말로 하는 지시를 어떤 비율로 섞어야 하는지가 핵심 질문이 됐다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "VLA",
+            "what": "시각 · 언어 입력에서 로봇 행동을 내는 모델(VLM 뼈대 + 행동 전문가)."
+          },
+          {
+            "name": "행동 청크",
+            "what": "한 번에 내는 연속 관절 행동 묶음. π0.5 는 50 스텝(1 초)."
+          },
+          {
+            "name": "고수준 행동",
+            "what": "'베개를 집어라' 같은 하위 과제 문장. 같은 모델이 글로 낸다."
+          },
+          {
+            "name": "학습 혼합",
+            "what": "웹 데이터 · 여러 환경 · 다른 로봇 · 말 지시 데이터의 비율."
+          }
+        ],
+        "invariants": [
+          "행동은 숫자 토큰이 아니라 연속값으로 낸다(흐름 정합 경로).",
+          "고수준 판단과 저수준 제어를 같은 모델이 한다(π0.5)."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "웹 규모로 사전학습된 3B VLM 에서 출발한다",
+            "why": "사물 · 언어 이해를 물려받는다."
+          },
+          {
+            "step": "로봇 8 종 자체 데이터와 OXE 를 섞어 VLA 로 학습한다",
+            "why": "여러 몸(embodiment)에서 물리 상호작용을 배운다."
+          },
+          {
+            "step": "흐름 정합 행동 전문가가 연속 행동 청크를 낸다",
+            "why": "초당 50 회 정교한 제어."
+          },
+          {
+            "step": "어려운 과제는 고품질 데이터로 후학습한다(빨래 · 상자 접기)",
+            "why": "사전학습은 넓게, 후학습은 잘하게."
+          },
+          {
+            "step": "π0.5 는 먼저 고수준 하위 과제를 글로 내고, 이어 1 초 분량 행동 청크를 낸다",
+            "why": "같은 모델이 '무엇을'과 '어떻게'를 차례로."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "처음부터 학습할까, 이미 있는 VLM 에서 출발할까?",
+            "chosen": "3B 크기의 사전학습 VLM 에서 출발",
+            "alternatives": [
+              "로봇 데이터만으로 처음부터",
+              "더 큰 VLM"
+            ],
+            "tradeoff": "VLM 은 글자 토큰만 내도록 학습돼 있어 연속 행동을 낼 새 모듈을 붙여야 했다. 모델 크기도 실시간 제어 때문에 작게 잡았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "question": "행동을 어떻게 출력할까?",
+            "chosen": "흐름 정합(확산의 한 변형) 행동 전문가",
+            "alternatives": [
+              "관절 각을 구간 토큰으로(RT-2 · OpenVLA 방식)"
+            ],
+            "tradeoff": "확산 계열은 학습이 오래 걸리고, 나중에 밝혀지듯 행동 전문가의 기울기가 VLM 의 웹 지식을 갉아먹었다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              },
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              },
+              {
+                "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+                "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-05-28",
+                "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+              }
+            ]
+          },
+          {
+            "question": "어떤 로봇 데이터로 학습할까?",
+            "chosen": "로봇 8 종 자체 데이터 + 오픈 데이터를 한 혼합으로",
+            "alternatives": [
+              "로봇 한 종의 대량 데이터"
+            ],
+            "tradeoff": "로봇마다 팔 수 · 행동 공간이 달라 한 모델에 섞는 처리가 필요하고, 남의 로봇(ALOHA · DROID)에서는 잘 안 될 수 있다고 회사가 직접 경고했다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              },
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              }
+            ]
+          },
+          {
+            "question": "사전학습 모델을 그대로 쓸까?",
+            "chosen": "쉬운 과제는 지시로 바로, 어려운 과제는 고품질 데이터로 후학습",
+            "alternatives": [
+              "과제마다 처음부터"
+            ],
+            "tradeoff": "어려운 과제마다 후학습 데이터를 따로 모아야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "question": "새 집으로 일반화하려면 무엇을 섞을까?",
+            "chosen": "웹 데이터 · 여러 환경 · 다른 로봇 · 말 지시를 함께 공동학습(π0.5)",
+            "alternatives": [
+              "로봇 시연만"
+            ],
+            "tradeoff": "혼합 비율을 실험으로 찾아야 한다. 웹 데이터를 빼면 처음 보는 물건에서 크게 떨어지고, 다른 로봇 데이터를 빼면 모든 조건에서 떨어졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0.5: a VLA with Open-World Generalization",
+                "url": "https://www.physicalintelligence.company/blog/pi05",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-04-22",
+                "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+              }
+            ]
+          },
+          {
+            "question": "고수준 계획을 따로 둘까?",
+            "chosen": "같은 모델이 하위 과제 문장을 먼저 내고 행동을 낸다",
+            "alternatives": [
+              "계획용 모델을 따로(Hi Robot 처럼 두 단계)"
+            ],
+            "tradeoff": "글자를 자기회귀로 내는 단계가 한 번 더 들어간다(지연 증가는 추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0.5: a VLA with Open-World Generalization",
+                "url": "https://www.physicalintelligence.company/blog/pi05",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-04-22",
+                "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+              }
+            ]
+          },
+          {
+            "question": "모델을 공개할까?",
+            "chosen": "π0 · π0-FAST · π0.5 가중치와 코드를 openpi 로 공개",
+            "alternatives": [
+              "비공개"
+            ],
+            "tradeoff": "자사 로봇에 맞춘 모델이라 다른 로봇에서는 될 수도 안 될 수도 있다는 실험 단계 공개였다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              },
+              {
+                "title": "openpi (GitHub)",
+                "url": "https://github.com/Physical-Intelligence/openpi",
+                "publisher": "Physical Intelligence (GitHub)",
+                "date": "",
+                "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "사전학습 VLM(3B)",
+            "role": "웹 지식을 가진 뼈대",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "tech": "흐름 정합 행동 전문가",
+            "role": "연속 행동 청크 생성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              }
+            ]
+          },
+          {
+            "tech": "Open X-Embodiment · DROID · ALOHA",
+            "role": "공개 로봇 데이터 · 플랫폼",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π0: Our First Generalist Policy",
+                "url": "https://www.physicalintelligence.company/blog/pi0",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2024-10-31",
+                "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+              },
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              }
+            ]
+          },
+          {
+            "tech": "JAX · PyTorch(openpi)",
+            "role": "학습 · 추론 코드",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "openpi (GitHub)",
+                "url": "https://github.com/Physical-Intelligence/openpi",
+                "publisher": "Physical Intelligence (GitHub)",
+                "date": "",
+                "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fast-ki",
+          "via": "같은 뼈대의 행동 표현",
+          "contract": "π0 의 흐름 정합 경로에 FAST 토큰 학습과 기울기 차단을 더해 π0.5 + KI 가 된다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "rtc-chunking",
+          "via": "행동 청크 실행",
+          "contract": "모델이 낸 청크를 로봇이 멈추지 않고 이어 실행하게 한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "π0 의 학습 혼합과 출력",
+          "question": "무엇을 먹여 무엇을 내게 하나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  W[\"<b>웹 사전학습 VLM</b>\"] --> M[\"<b>π0 VLA</b>\"]:::accent\n  O[\"<b>Open X-Embodiment</b>\"] --> M\n  P[\"<b>π 데이터</b><br/>• 로봇 8 종<br/>• 정교한 과제\"]:::list --> M\n  M -->|\"지시만\"| Z[\"<b>바로 수행</b>\"]\n  M -->|\"고품질 데이터\"| F[\"<b>후학습</b><br/>• 빨래 · 상자\"]:::list"
+        },
+        {
+          "title": "π0.5 한 번의 판단",
+          "question": "같은 모델이 고수준과 저수준을 어떻게 오가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 관찰\n  관찰 --> 하위과제문장: 자기회귀 토큰\n  하위과제문장 --> 행동청크: 흐름 정합 50 스텝\n  행동청크 --> 관찰: 1 초 뒤\n  하위과제문장 --> [*]: 과제 완료"
+        },
+        {
+          "title": "처음 보는 집에서 틀릴 때",
+          "question": "일반화가 깨지면 무엇으로 메우나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>새 집 · 새 물건</b>\"] --> B{\"물건을 알아보나?\"}\n  B -->|\"아니오\"| WD[\"<b>웹 데이터 공동학습</b>\"]:::accent\n  B -->|\"예\"| C{\"동작이 되나?\"}\n  C -->|\"아니오\"| CE[\"<b>다른 로봇 · 환경 데이터</b>\"]\n  C -->|\"예\"| OK[\"<b>수행</b>\"]\n  WD -->|\"다시 학습\"| A\n  CE -->|\"다시 학습\"| A\n  H[\"<b>사람이 말로 코칭</b>\"]:::quiet -.-> C"
+        }
+      ],
+      "sources": [
+        {
+          "title": "π0: Our First Generalist Policy",
+          "url": "https://www.physicalintelligence.company/blog/pi0",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2024-10-31",
+          "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+        },
+        {
+          "title": "π0.5: a VLA with Open-World Generalization",
+          "url": "https://www.physicalintelligence.company/blog/pi05",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-04-22",
+          "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+        },
+        {
+          "title": "Open Sourcing π0",
+          "url": "https://www.physicalintelligence.company/blog/openpi",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-02-04",
+          "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+        },
+        {
+          "title": "openpi (GitHub)",
+          "url": "https://github.com/Physical-Intelligence/openpi",
+          "publisher": "Physical Intelligence (GitHub)",
+          "date": "",
+          "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+        }
+      ]
+    },
+    {
+      "key": "fast-ki",
+      "name": "FAST 와 지식 격리 — 행동을 JPEG 처럼 압축해 빨리 배우고, 웹 지식은 지킨다",
+      "short": "FAST · KI",
+      "domain": "로봇 기반 모델 — 웹 지식을 지키며 손을 붙인다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "로봇 기반 모델을 만드는 비용의 큰 몫은 학습 시간이다. 흐름 정합은 정교하지만 학습이 느리고, 행동 토큰은 빠르지만 정교하지 않았다. 학습을 다섯 배 빠르게 하면서 언어 이해를 잃지 않는 방법이 있어야 모델을 자주 새로 낼 수 있다.",
+        "metrics": [
+          {
+            "label": "학습 속도",
+            "value": "π0-FAST 는 π0 보다 5 배 빠르게 학습, 비슷한 성능",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "label": "압축",
+            "value": "청크당 30~60 토큰, 이전 방식보다 10 배 압축",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "label": "범용 토크나이저",
+            "value": "실제 로봇 행동 시퀀스 100 만 개로 학습해 공개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "label": "추론 비용",
+            "value": "π0-FAST 가 π0 의 4~5 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              }
+            ]
+          },
+          {
+            "label": "π0.5 + KI 구성",
+            "value": "VLM 뼈대 3B + 행동 전문가 300M",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+                "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-05-28",
+                "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "구간 토큰이 안 될 때",
+          "thought": "관절 각을 그대로 구간으로 자르면 초당 50 스텝처럼 촘촘한 행동에서 이웃 토큰이 거의 같아 다음 토큰 맞히기가 너무 쉬워진다. 학습 신호가 사라진다는 문제를 신호 압축으로 풀 수 있다고 봤다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "행동 전문가를 붙였더니",
+          "thought": "행동 전문가를 붙이자 로봇이 '숟가락을 그릇에'라는 말을 무시하고 쓰레기를 집었다. 언어를 잘 보던 뼈대가 행동 기울기에 흔들린다는 의심이 기울기 차단으로 이어졌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "FAST 토큰",
+            "what": "행동 청크를 DCT 주파수 계수로 바꿔 양자화하고 BPE 로 묶은 이산 토큰."
+          },
+          {
+            "name": "행동 전문가",
+            "what": "VLM 표현을 참조해 연속 행동을 내는 300M 모듈."
+          },
+          {
+            "name": "기울기 차단(stop gradient)",
+            "what": "행동 전문가의 손실이 VLM 뼈대로 흘러가지 않게 막는 경계."
+          }
+        ],
+        "invariants": [
+          "행동 전문가의 기울기는 VLM 뼈대를 바꾸지 않는다(KI).",
+          "저주파 성분을 먼저 놓는다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "행동 청크를 정규화하고 차원마다 DCT 로 주파수 성분으로 바꾼다",
+            "why": "부드러운 동작은 저주파 몇 개에 몰린다."
+          },
+          {
+            "step": "양자화해 희소 행렬로 만들고 저주파부터 펼친다",
+            "why": "중요한 성분을 앞에."
+          },
+          {
+            "step": "BPE 로 묶어 30~60 개 토큰으로 줄인다",
+            "why": "LLM 토크나이저처럼 자주 나오는 조합을 한 토큰으로."
+          },
+          {
+            "step": "KI 에서는 VLM 뼈대가 FAST 토큰을 맞히며 표현을 배우고, 행동 전문가는 기울기를 차단한 채 연속 행동을 배운다",
+            "why": "빠른 학습과 웹 지식 보존을 함께."
+          },
+          {
+            "step": "실행할 때는 흐름 정합 행동 전문가로 행동을 낸다",
+            "why": "자기회귀 디코딩의 느린 추론을 피한다."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "행동을 어떻게 토큰으로 만들까?",
+            "chosen": "DCT 압축 + BPE(FAST)",
+            "alternatives": [
+              "관절 각 구간 토큰",
+              "토큰 없이 흐름 정합만"
+            ],
+            "tradeoff": "자기회귀로 토큰을 하나씩 풀어야 해 추론이 흐름 정합보다 훨씬 느리다(π0-FAST 는 4~5 배 비용).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              },
+              {
+                "title": "Open Sourcing π0",
+                "url": "https://www.physicalintelligence.company/blog/openpi",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-02-04",
+                "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+              }
+            ]
+          },
+          {
+            "question": "토큰 순서를 어떻게 할까?",
+            "chosen": "모든 차원의 저주파 성분을 먼저, 고주파를 뒤에",
+            "alternatives": [
+              "시간 순서대로"
+            ],
+            "tradeoff": "뒤쪽 고주파 토큰을 틀리면 미세한 떨림이 생길 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "question": "토크나이저를 로봇마다 만들까?",
+            "chosen": "100 만 개 실제 행동 시퀀스로 학습한 범용 FAST 를 공개",
+            "alternatives": [
+              "데이터셋마다 따로 학습"
+            ],
+            "tradeoff": "범용판이 특이한 로봇 행동 공간에는 덜 맞을 수 있다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "question": "행동 전문가의 기울기를 뼈대에 흘릴까?",
+            "chosen": "차단 — 뼈대는 FAST 토큰 예측으로만 표현을 배운다(지식 격리)",
+            "alternatives": [
+              "끝까지 함께 미세조정"
+            ],
+            "tradeoff": "손실이 두 갈래가 되고 학습 레시피가 복잡해진다. 뼈대가 행동 전문가에 맞춰 적응하지 못한다는 제약도 생긴다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+                "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-05-28",
+                "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+              }
+            ]
+          },
+          {
+            "question": "실행 때 어느 경로로 행동을 낼까?",
+            "chosen": "흐름 정합 행동 전문가(빠름) — FAST 경로는 학습 신호용",
+            "alternatives": [
+              "FAST 자기회귀로 실행"
+            ],
+            "tradeoff": "두 출력 경로를 한 모델에 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+                "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-05-28",
+                "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+              }
+            ]
+          },
+          {
+            "question": "공개판에는 무엇을 넣을까?",
+            "chosen": "openpi 의 π0.5 는 흐름 정합 헤드만 학습 · 추론 지원",
+            "alternatives": [
+              "두 헤드 모두 지원"
+            ],
+            "tradeoff": "공개 코드로는 회사 내부 KI 레시피 전체를 재현할 수 없다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "openpi (GitHub)",
+                "url": "https://github.com/Physical-Intelligence/openpi",
+                "publisher": "Physical Intelligence (GitHub)",
+                "date": "",
+                "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "DCT(이산 코사인 변환)",
+            "role": "행동 청크 압축(JPEG · MP3 와 같은 기법)",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "tech": "BPE",
+            "role": "압축 계수를 토큰으로 묶기",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          },
+          {
+            "tech": "stop gradient",
+            "role": "VLM 뼈대 보호",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+                "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-05-28",
+                "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+              }
+            ]
+          },
+          {
+            "tech": "Hugging Face(physical-intelligence/fast)",
+            "role": "토크나이저 배포",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "FAST: Efficient Robot Action Tokenization",
+                "url": "https://www.physicalintelligence.company/research/fast",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-01-16",
+                "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "pi0-flow",
+          "via": "같은 뼈대",
+          "contract": "π0 와 같은 백본 · 데이터에 표현 학습 목표만 바꾼다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "recap-rl",
+          "via": "π0.5 → π0.6 → π*0.6",
+          "contract": "KI 로 다듬은 π0.5 를 더 큰 뼈대의 π0.6 이 잇고, 그 위에 RL 을 얹는다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "FAST 토크나이저",
+          "question": "행동 청크는 어떻게 30~60 개 토큰이 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  A[\"<b>행동 청크</b>\"] --> D[\"<b>DCT</b><br/>• 주파수 성분\"]:::list\n  D --> Q[\"<b>양자화</b><br/>• 희소 행렬\"]:::list\n  Q --> O[\"<b>저주파 먼저 펼침</b>\"]\n  O --> B[\"<b>BPE</b>\"]:::accent\n  B --> T[\"<b>30~60 토큰</b>\"]"
+        },
+        {
+          "title": "지식 격리 학습",
+          "question": "기울기는 어디까지 흐르나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 입력\n  입력 --> VLM뼈대\n  VLM뼈대 --> FAST토큰예측: 뼈대 학습\n  VLM뼈대 --> 행동전문가: 표현 참조\n  행동전문가 --> 연속행동: 흐름 정합 손실\n  연속행동 --> [*]\n  note right of 행동전문가: 기울기는 뼈대로 가지 않는다"
+        },
+        {
+          "title": "행동 전문가가 지식을 망칠 때",
+          "question": "기울기를 그대로 흘리면 무엇이 깨지나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>행동 전문가 추가</b>\"] --> B{\"기울기를 뼈대로 흘리나?\"}\n  B -->|\"예\"| X[\"<b>언어 무시</b><br/>• 숟가락 대신 쓰레기\"]:::list\n  B -->|\"아니오\"| K[\"<b>지식 격리</b>\"]:::accent\n  X -->|\"레시피 수정\"| K\n  K --> F[\"<b>FAST 로 뼈대 학습</b>\"]\n  F --> OK[\"<b>빠른 학습 · 빠른 추론</b>\"]"
+        }
+      ],
+      "sources": [
+        {
+          "title": "FAST: Efficient Robot Action Tokenization",
+          "url": "https://www.physicalintelligence.company/research/fast",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-01-16",
+          "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+        },
+        {
+          "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+          "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-05-28",
+          "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+        },
+        {
+          "title": "Open Sourcing π0",
+          "url": "https://www.physicalintelligence.company/blog/openpi",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-02-04",
+          "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+        },
+        {
+          "title": "openpi (GitHub)",
+          "url": "https://github.com/Physical-Intelligence/openpi",
+          "publisher": "Physical Intelligence (GitHub)",
+          "date": "",
+          "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+        }
+      ]
+    },
+    {
+      "key": "rtc-chunking",
+      "name": "실시간 청킹 — 다음 동작을 생각하는 동안 팔은 멈추지 않는다",
+      "short": "실시간 청킹",
+      "domain": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "챗봇이 느리면 사용자가 짜증 내고 끝나지만, 로봇이 느리면 뜨거운 커피를 쏟는다. 모델이 커지고 추론을 클라우드로 옮길수록 지연은 늘어난다. 지연이 늘어도 동작이 끊기지 않아야 큰 모델을 현장에 쓸 수 있고, 나중에 Pi API 처럼 클라우드 추론을 팔 수 있다.",
+        "metrics": [
+          {
+            "label": "원격 추론 지연 예",
+            "value": "모바일 139ms(모델 97ms · 네트워크 21ms), 고정형 108ms",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "label": "지연 내성",
+            "value": "인위적 +200ms 까지 처리량이 그대로",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "label": "정밀 과제",
+            "value": "추론 지연 300ms 넘는 조건에서 성냥 켜기 · 이더넷 케이블 꽂기 성공",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "멈췄다 가는 로봇을 보며",
+          "thought": "π0 · π0.5 는 청크를 다 실행하고 멈춘 채 다음 추론을 기다렸다. 안전하지만 학습 데이터에 없는 멈춤이 생기고, 느리고, 더 큰 모델을 쓰기 어렵게 만든다는 것이 걸렸다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "부드럽게 평균 내 보니",
+          "thought": "앞 청크와 새 청크를 평균 내면(temporal ensembling) 두 전략의 중간값이 나와 어느 쪽도 아닌 위험한 동작이 된다. 이어 붙이기는 평균이 아니라 '빈 곳 채우기'여야 한다고 봤다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "행동 청크",
+            "what": "한 번 추론으로 낸 앞으로의 행동 묶음."
+          },
+          {
+            "name": "추론 지연 d",
+            "what": "관찰을 받고 새 청크가 나오기까지 지나가는 제어 스텝 수."
+          },
+          {
+            "name": "겹침 구간",
+            "what": "새 청크와 아직 실행 중인 이전 청크가 겹치는 스텝."
+          }
+        ],
+        "invariants": [
+          "새 청크의 앞 d 스텝은 이전 청크 값으로 고정한다 — 그 시간은 이미 지나간다.",
+          "청크를 바꿀 때 행동이 끊기지 않아야 한다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "로봇이 이전 청크를 실행하는 동안 새 관찰로 다음 청크 추론을 시작한다",
+            "why": "생각하는 동안 멈추지 않는다."
+          },
+          {
+            "step": "지연 d 만큼의 앞부분은 이전 청크 행동으로 고정한다",
+            "why": "새 청크가 나올 때면 이미 실행됐다."
+          },
+          {
+            "step": "나머지 겹침 구간은 부분 어텐션으로 이전 청크에 약하게 맞춘다",
+            "why": "일관성과 새 정보 반응의 균형."
+          },
+          {
+            "step": "흐름 정합 모델의 인페인팅으로 나머지를 채운다",
+            "why": "학습을 바꾸지 않고 추론 단계에서만."
+          },
+          {
+            "step": "청크를 이어 받아 실행한다",
+            "why": "끊김 없이."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "동기 실행을 계속할까?",
+            "chosen": "비동기 — 실행하며 다음 청크를 추론",
+            "alternatives": [
+              "청크 끝에서 멈추고 추론(π0 · π0.5 의 방식)"
+            ],
+            "tradeoff": "새 청크가 실행 중 궤적과 어긋날 수 있어 맞추는 알고리즘이 필요해졌다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "question": "어긋난 두 청크를 어떻게 이을까?",
+            "chosen": "앞부분 고정 + 인페인팅(이미지 빈 곳 채우기처럼)",
+            "alternatives": [
+              "시간 앙상블(평균)",
+              "단순 스무딩"
+            ],
+            "tradeoff": "고정 구간에서는 새 정보에 반응하지 못한다. 평균 방식은 +100ms 이상에서 아예 작동하지 않았다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "question": "학습을 바꿀까?",
+            "chosen": "바꾸지 않는다 — 흐름 · 확산 VLA 의 추론 단계에만 적용",
+            "alternatives": [
+              "실시간용으로 재학습"
+            ],
+            "tradeoff": "자기회귀 토큰 방식(π0-FAST)에는 그대로 쓸 수 없다(대상을 흐름 · 확산 모델로 한정했다).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "question": "추론을 어디서 돌릴까?",
+            "chosen": "네트워크 너머 원격 GPU(실험 기준)",
+            "alternatives": [
+              "로봇 탑재 엣지 GPU"
+            ],
+            "tradeoff": "네트워크 지연과 연결 상태에 기댄다 — Pi API 초기 배치에서도 일부 현장의 연결이 과제였다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              },
+              {
+                "title": "Frontier Models for Every Robot",
+                "url": "https://www.pi.website/blog/api-beta",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-10-13",
+                "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+              }
+            ]
+          },
+          {
+            "question": "속도를 무엇으로 잴까?",
+            "chosen": "처리량 = 성공한 하위 단계 비율 ÷ 에피소드 시간",
+            "alternatives": [
+              "성공률만",
+              "걸린 시간만"
+            ],
+            "tradeoff": "하위 단계를 과제마다 정의해야 해 과제 간 비교가 어렵다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "흐름 정합 인페인팅 · 부분 어텐션",
+            "role": "청크 이음",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          },
+          {
+            "tech": "원격 추론(유선 네트워크)",
+            "role": "실험 구성",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Real-Time Action Chunking with Large Models",
+                "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-06-09",
+                "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "pi0-flow",
+          "via": "추론 단계",
+          "contract": "π0 · π0.5 가 낸 청크를 학습 변경 없이 실시간으로 잇는다.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "recap-rl",
+          "via": "처리량 지표",
+          "contract": "같은 '시간당 성공' 기준으로 RL 의 효과를 잰다.",
+          "confidence": "inferred"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "생각하며 움직이기",
+          "question": "새 청크는 이전 청크의 어디에 이어지나?",
+          "kind": "sequence",
+          "code": "sequenceDiagram\n  participant R as 로봇\n  participant M as VLA\n  R->>M: 관찰(시점 t)\n  R->>R: 이전 청크 계속 실행\n  M->>M: 앞 d 스텝 고정 · <b>인페인팅</b>\n  M-->>R: 새 청크(t+d 부터)\n  R->>R: 끊김 없이 전환"
+        },
+        {
+          "title": "청크 한 개의 구간",
+          "question": "한 청크의 스텝은 어떤 처지에 놓이나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 고정구간: 지연 d 스텝\n  고정구간 --> 겹침구간: 이전 청크에 약하게 맞춤\n  겹침구간 --> 새구간: 자유 생성\n  새구간 --> [*]: 다음 청크가 덮음"
+        },
+        {
+          "title": "지연이 커질 때",
+          "question": "청크 전환이 깨지면 무엇이 일어나나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>추론 지연 증가</b>\"] --> B{\"이음 방식\"}\n  B -->|\"동기\"| S[\"<b>멈춤 · 처리량 하락</b>\"]\n  B -->|\"평균\"| TE[\"<b>급가속 · 실패</b>\"]\n  B -->|\"RTC\"| R[\"<b>앞부분 고정 · 인페인팅</b>\"]:::accent\n  R --> OK[\"<b>+200ms 까지 처리량 유지</b>\"]\n  N[\"<b>네트워크 끊김</b>\"]:::quiet -.-> A"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Real-Time Action Chunking with Large Models",
+          "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-06-09",
+          "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+        },
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    },
+    {
+      "key": "recap-rl",
+      "name": "Recap — 시연 · 교정 · 연습으로 처리량을 두 배로",
+      "short": "Recap · RLT",
+      "domain": "현장에서 버티기 — 멈추지 않고 움직이며 경험으로 배운다",
+      "updated_at": "2026-12-23",
+      "business": {
+        "why": "따라 하기만 배운 로봇은 절반쯤은 쉽게 성공하지만 매번 성공하기는 어렵다. 공장 · 매장에 들어가려면 성공률과 시간당 처리량이 사람 수준에 가까워야 한다. 그래서 로봇이 자기 실수에서 배우는 길이 있어야 돈을 받는 배치가 된다. 파트너 회사들은 모델 세대가 올라갈 때마다 자율 비율 · 처리량이 올랐다고 밝혔다.",
+        "metrics": [
+          {
+            "label": "에스프레소 과제",
+            "value": "현장 경험을 넣자 처리량 · 성공률이 두 배 넘게",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "label": "연속 가동",
+            "value": "오전 5:30~오후 11:30 에스프레소, 새 집에서 처음 보는 세탁물 50 종, 공장에서 상자 59 개",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "label": "Weave(세탁)",
+            "value": "Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Physical Intelligence Layer",
+                "url": "https://www.pi.website/blog/partner",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-02-24",
+                "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+              }
+            ]
+          },
+          {
+            "label": "Ultra(주문 포장)",
+            "value": "한 교대 내내 자율 96.4%",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Physical Intelligence Layer",
+                "url": "https://www.pi.website/blog/partner",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-02-24",
+                "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+              }
+            ]
+          },
+          {
+            "label": "RLT 정밀 단계",
+            "value": "몇 시간 데이터로 속도 최대 3 배",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Precise Manipulation with Efficient Online RL",
+                "url": "https://www.pi.website/research/rlt",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-03-19",
+                "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+              }
+            ]
+          }
+        ]
+      },
+      "thinking": [
+        {
+          "at": "따라 하기의 한계",
+          "thought": "작은 실수가 학습 데이터에 없던 상황을 만들고 그 상황에서 더 큰 실수가 나는 누적 오차는 잘 알려진 문제였다. 정작 막힌 곳은 '실패한 경험에서 무엇을 정답으로 삼을지'였다 — 그대로 따라 하면 같은 실수를 배운다.",
+          "confidence": "inferred"
+        },
+        {
+          "at": "공을 누구에게 돌릴지",
+          "thought": "포터필터 끼우기에 실패해도 잘못은 끼우는 순간이 아니라 처음 잡은 각도에 있을 수 있다. 끝 결과만 보고는 어느 동작이 문제였는지 모른다는 것이 가치 함수로 이어졌다.",
+          "confidence": "inferred"
+        }
+      ],
+      "domain_model": {
+        "entities": [
+          {
+            "name": "시연",
+            "what": "사람이 원격 조종으로 보여 준 행동."
+          },
+          {
+            "name": "교정",
+            "what": "정책이 실수할 때 전문가가 조종을 넘겨받아 고친 구간."
+          },
+          {
+            "name": "가치 함수",
+            "what": "지금 상황에서 완료까지 남은 단계 수를 예측하는 모델."
+          },
+          {
+            "name": "어드밴티지",
+            "what": "행동 전후 가치의 변화. 정책 입력에 조건으로 들어간다."
+          }
+        ],
+        "invariants": [
+          "좋은 행동 · 나쁜 행동 데이터를 모두 학습에 쓰고, 어느 쪽인지는 어드밴티지로 알려 준다.",
+          "실행할 때는 높은 어드밴티지 행동을 하라고 조건을 건다."
+        ]
+      },
+      "implementation": {
+        "flow": [
+          {
+            "step": "π*0.6 을 오프라인 RL 로 사전학습한다(π0.6 · π0.5 는 지도학습)",
+            "why": "처음부터 가치 정보를 담는다."
+          },
+          {
+            "step": "과제별 시연으로 미세조정한다",
+            "why": "기본 기술을 가르친다."
+          },
+          {
+            "step": "로봇에서 돌리며 실수할 때 전문가가 넘겨받아 교정한다",
+            "why": "정책이 실제로 빠지는 상황의 정답을 얻는다."
+          },
+          {
+            "step": "가치 함수를 학습해 각 행동의 어드밴티지를 매긴다",
+            "why": "어느 동작이 결과를 만들었는지 가린다."
+          },
+          {
+            "step": "어드밴티지에 조건화한 정책을 다시 학습하고, 실행 때 높은 어드밴티지를 요청한다",
+            "why": "모든 데이터를 쓰면서 좋은 행동을 고른다."
+          },
+          {
+            "step": "정밀 단계는 RL 토큰 위의 작은 actor · critic 을 로봇에서 실시간 학습한다(RLT, 2026)",
+            "why": "큰 모델 전체를 다시 학습하지 않고 몇 시간 만에."
+          }
+        ],
+        "decisions": [
+          {
+            "question": "시연만으로 갈까?",
+            "chosen": "시연 + 전문가 교정 + 자율 경험 RL 을 묶은 Recap",
+            "alternatives": [
+              "시연 데이터만 늘리기"
+            ],
+            "tradeoff": "로봇을 계속 돌리며 데이터를 모으고, 원격 조종 전문가가 지켜봐야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "question": "교정을 어떻게 받을까?",
+            "chosen": "가장 좋은 현재 정책을 돌리다 실수하면 사람이 조종을 넘겨받는다",
+            "alternatives": [
+              "처음부터 새 시연"
+            ],
+            "tradeoff": "교정의 질이 사람이 끼어드는 시점과 솜씨에 묶인다 — 미세한 속도 · 일관성은 교정으로 못 가르친다고 회사가 밝혔다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "question": "결과에서 공을 어떻게 나눌까?",
+            "chosen": "완료까지 남은 단계 수를 예측하는 가치 함수",
+            "alternatives": [
+              "에피소드 끝 보상만"
+            ],
+            "tradeoff": "VLA 와 별도로 가치 함수를 학습 · 유지해야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "question": "가치로 정책을 어떻게 고칠까?",
+            "chosen": "어드밴티지를 입력 조건으로 넣고 모든 데이터를 학습",
+            "alternatives": [
+              "좋은 에피소드만 골라 학습",
+              "정책 경사로 직접 갱신"
+            ],
+            "tradeoff": "실행 시 조건을 걸어야 하고, 어드밴티지 추정이 틀리면 나쁜 행동을 좋다고 배운다(추정).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "question": "정밀한 마지막 1mm 는 어떻게 고칠까?",
+            "chosen": "VLA 가 RL 토큰을 내고 작은 actor · critic 이 VLA 행동을 '고쳐 쓰도록' 로봇에서 학습(RLT)",
+            "alternatives": [
+              "VLA 전체를 다시 RL"
+            ],
+            "tradeoff": "좁은 단계만 좋아지고, 작은 정책이 VLA 행동에서 너무 멀어지지 않게 규제를 걸어야 한다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Precise Manipulation with Efficient Online RL",
+                "url": "https://www.pi.website/research/rlt",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-03-19",
+                "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+              }
+            ]
+          },
+          {
+            "question": "고객 데이터는 어떻게 쓸까?",
+            "chosen": "파트너 데이터를 사전학습에 넣어 다음 모델을 만든다",
+            "alternatives": [
+              "파트너별 미세조정만"
+            ],
+            "tradeoff": "파트너 데이터가 π 의 학습 자산이 되는 계약 구조가 필요하다(조건은 비공개).",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "The Physical Intelligence Layer",
+                "url": "https://www.pi.website/blog/partner",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-02-24",
+                "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+              }
+            ]
+          },
+          {
+            "question": "고객이 개선 루프를 직접 돌리게 할까?",
+            "chosen": "Pi API — 데이터 업로드 · 관리형 미세조정 · 호스팅 추론 · 평가 데이터로 다음 회차",
+            "alternatives": [
+              "π 가 파트너마다 직접 맞춰 줌"
+            ],
+            "tradeoff": "추론이 클라우드에 있어 현장 네트워크에 기댄다.",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Frontier Models for Every Robot",
+                "url": "https://www.pi.website/blog/api-beta",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-10-13",
+                "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+              }
+            ]
+          }
+        ],
+        "stack": [
+          {
+            "tech": "오프라인 RL 사전학습",
+            "role": "π*0.6 의 첫 단계",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "tech": "가치 함수 · 어드밴티지 조건화",
+            "role": "Recap 의 정책 추출",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "tech": "RL 토큰 · off-policy actor-critic",
+            "role": "정밀 단계 온라인 RL",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Precise Manipulation with Efficient Online RL",
+                "url": "https://www.pi.website/research/rlt",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-03-19",
+                "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+              }
+            ]
+          },
+          {
+            "tech": "원격 조종(teleoperation)",
+            "role": "시연 · 교정 수집",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "π*0.6: a VLA that Learns from Experience",
+                "url": "https://www.physicalintelligence.company/blog/pistar06",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2025-11-17",
+                "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+              }
+            ]
+          },
+          {
+            "tech": "Pi API(호스팅 미세조정 · 추론)",
+            "role": "고객 개선 루프",
+            "confidence": "confirmed",
+            "sources": [
+              {
+                "title": "Frontier Models for Every Robot",
+                "url": "https://www.pi.website/blog/api-beta",
+                "publisher": "Physical Intelligence 블로그",
+                "date": "2026-10-13",
+                "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+              }
+            ]
+          }
+        ]
+      },
+      "connections": [
+        {
+          "to": "fast-ki",
+          "via": "모델 세대",
+          "contract": "π0.5(KI) → π0.6(더 큰 뼈대) 위에 Recap 을 얹어 π*0.6.",
+          "confidence": "confirmed"
+        },
+        {
+          "to": "rtc-chunking",
+          "via": "현장 실행",
+          "contract": "개선된 정책도 같은 청크 실행 위에서 돈다.",
+          "confidence": "inferred"
+        },
+        {
+          "to": "Pi API",
+          "via": "호스팅 미세조정 · 추론",
+          "contract": "고객이 데이터를 올리고 미세조정 모델을 게이트웨이로 호출한다.",
+          "confidence": "confirmed"
+        }
+      ],
+      "diagrams": [
+        {
+          "title": "Recap 의 세 단계",
+          "question": "시연 · 교정 · 연습은 어떻게 한 루프가 되나?",
+          "kind": "flow",
+          "code": "flowchart LR\n  P[\"<b>오프라인 RL 사전학습</b>\"] --> D[\"<b>시연 미세조정</b>\"]\n  D --> R[\"<b>로봇에서 실행</b>\"]\n  R -->|\"실수\"| C[\"<b>전문가 교정</b>\"]\n  R --> V[\"<b>가치 함수</b><br/>• 남은 단계 예측\"]:::list\n  C --> A[\"<b>어드밴티지 조건화 학습</b>\"]:::accent\n  V --> A\n  A -->|\"반복\"| R"
+        },
+        {
+          "title": "한 에피소드의 데이터",
+          "question": "실행 기록은 어떤 꼬리표를 달고 학습으로 가나?",
+          "kind": "state",
+          "code": "stateDiagram-v2\n  [*] --> 자율실행\n  자율실행 --> 교정: 사람 개입\n  교정 --> 자율실행: 넘겨줌\n  자율실행 --> 완료\n  완료 --> 가치매김: 가치 함수\n  가치매김 --> 학습데이터: 어드밴티지 꼬리표\n  학습데이터 --> [*]"
+        },
+        {
+          "title": "따라 하기만 하면 무너지는 곳",
+          "question": "작은 실수는 어떻게 커지고, 어디서 끊나?",
+          "kind": "failure",
+          "code": "flowchart TD\n  A[\"<b>작은 실수</b><br/>• 잡기 각도\"]:::list --> B[\"<b>학습에 없던 상황</b>\"]\n  B --> C[\"<b>더 큰 실수</b>\"]\n  C -->|\"누적\"| B\n  C --> D{\"사람이 보고 있나?\"}\n  D -->|\"예\"| E[\"<b>교정 데이터</b>\"]\n  D -->|\"아니오\"| F[\"<b>실패 에피소드</b>\"]\n  E --> G[\"<b>가치 함수가 원인 동작을 짚음</b>\"]:::accent\n  F --> G"
+        }
+      ],
+      "sources": [
+        {
+          "title": "π*0.6: a VLA that Learns from Experience",
+          "url": "https://www.physicalintelligence.company/blog/pistar06",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2025-11-17",
+          "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+        },
+        {
+          "title": "Precise Manipulation with Efficient Online RL",
+          "url": "https://www.pi.website/research/rlt",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-03-19",
+          "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+        },
+        {
+          "title": "The Physical Intelligence Layer",
+          "url": "https://www.pi.website/blog/partner",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-02-24",
+          "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+        },
+        {
+          "title": "Frontier Models for Every Robot",
+          "url": "https://www.pi.website/blog/api-beta",
+          "publisher": "Physical Intelligence 블로그",
+          "date": "2026-10-13",
+          "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "π0 의 출발점인 3B VLM 의 제공사는 연 자료(블로그 · openpi README)에서 확인하지 못했다.",
+    "Pi API 의 가격 · 과금 단위와 파트너 계약 조건은 공개되지 않았다.",
+    "매출 · 투자 · 고객 수 같은 회사 수치는 회사 블로그에서 찾지 못했다.",
+    "출시 전 안전 평가 · 배포 기준이 있는지는 공개 자료에서 찾지 못했다.",
+    "π0.7 · MEM(장단기 기억) 글은 일부만 읽었다(MEM 은 보관본이 비어 있었다).",
+    "회사 사이트가 자동 접근을 막아(429) 모든 글을 web.archive.org 보관본으로 읽었다."
+  ],
+  "sources": [
+    {
+      "title": "π0: Our First Generalist Policy",
+      "url": "https://www.physicalintelligence.company/blog/pi0",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2024-10-31",
+      "summary": "3B VLM 에서 출발해 흐름 정합(flow matching) 행동 전문가를 붙인 첫 범용 로봇 정책. 오픈 데이터 + 로봇 8 종의 자체 데이터로 학습, 최대 초당 50 회 제어, 어려운 과제는 고품질 데이터로 후학습."
+    },
+    {
+      "title": "FAST: Efficient Robot Action Tokenization",
+      "url": "https://www.physicalintelligence.company/research/fast",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-01-16",
+      "summary": "행동 청크를 DCT 로 압축하고 BPE 로 묶는 토크나이저 — 청크당 30~60 토큰(10 배 압축), 흐름 정합만큼 정교하면서 학습 5 배 빠름. 100 만 개 행동 시퀀스로 학습한 범용판 공개."
+    },
+    {
+      "title": "Open Sourcing π0",
+      "url": "https://www.physicalintelligence.company/blog/openpi",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-02-04",
+      "summary": "π0 · π0-FAST 가중치와 코드를 openpi 로 공개. 1~20 시간 데이터로 미세조정 가능했다고 밝힘. π0-FAST 는 언어 따르기가 조금 낫지만 추론 비용이 4~5 배."
+    },
+    {
+      "title": "openpi (GitHub)",
+      "url": "https://github.com/Physical-Intelligence/openpi",
+      "publisher": "Physical Intelligence (GitHub)",
+      "date": "",
+      "summary": "π0 · π0-FAST · π0.5 기본 체크포인트(로봇 데이터 1 만 시간 이상으로 사전학습)와 미세조정 예제. 추론 8GB 이상, LoRA 미세조정 22.5GB 이상, 전체 미세조정 70GB 이상 GPU."
+    },
+    {
+      "title": "π0.5: a VLA with Open-World Generalization",
+      "url": "https://www.physicalintelligence.company/blog/pi05",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-04-22",
+      "summary": "이질적 데이터 공동학습(웹 데이터 · 여러 환경 · 다른 로봇 · 말로 하는 지시)으로 처음 보는 집을 치운다. 같은 모델이 고수준 하위 과제를 글로 낸 뒤 50 스텝(1 초) 행동 청크를 낸다. 약 100 개 환경에서 시험 환경 직접 학습 기준선에 근접."
+    },
+    {
+      "title": "VLAs that Train Fast, Run Fast, and Generalize Better (Knowledge Insulation)",
+      "url": "https://www.physicalintelligence.company/research/knowledge_insulation",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-05-28",
+      "summary": "행동 전문가의 기울기가 VLM 뼈대의 웹 지식을 망가뜨린다는 분석과 해법 — 기울기를 끊고, 뼈대는 FAST 토큰으로 표현을 배우며 300M 행동 전문가는 연속 행동을 낸다(π0.5 + KI)."
+    },
+    {
+      "title": "Real-Time Action Chunking with Large Models",
+      "url": "https://www.physicalintelligence.company/research/real_time_chunking",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-06-09",
+      "summary": "다음 청크를 추론하는 동안 이전 청크를 계속 실행하되, 이미 실행될 앞부분을 고정하고 나머지를 인페인팅으로 채운다. 학습 변경 없이 흐름 · 확산 VLA 에 적용, +200ms 지연에도 처리량 유지."
+    },
+    {
+      "title": "π*0.6: a VLA that Learns from Experience",
+      "url": "https://www.physicalintelligence.company/blog/pistar06",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2025-11-17",
+      "summary": "Recap — 시연 · 전문가 교정 · 자율 경험 RL 을 묶는다. 가치 함수(완료까지 남은 단계)로 공을 돌리고, 정책을 어드밴티지에 조건화한다. 에스프레소 과제에서 처리량 · 성공률이 두 배 넘게 올랐다."
+    },
+    {
+      "title": "The Physical Intelligence Layer",
+      "url": "https://www.pi.website/blog/partner",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2026-02-24",
+      "summary": "로봇 배치 회사 Weave(세탁물 개기) · Ultra(주문 포장)가 π0.6 을 현장에 썼다. Weave 데이터를 사전학습에 넣자 잡기 실패 42% · 개입 50% 감소, Ultra 는 한 교대 내내 자율 96.4%."
+    },
+    {
+      "title": "Precise Manipulation with Efficient Online RL",
+      "url": "https://www.pi.website/research/rlt",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2026-03-19",
+      "summary": "VLA 가 내부 표현을 요약한 RL 토큰을 내고, 작은 actor · critic 이 그 위에서 로봇에서 실시간으로 학습한다. 몇 시간 데이터로 정밀 단계 속도를 최대 3 배."
+    },
+    {
+      "title": "π0.7: a Steerable Model with Emergent Capabilities",
+      "url": "https://www.pi.website/blog/pi07",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2026-04-16",
+      "summary": "프롬프트에 무엇을 할지뿐 아니라 어떻게 할지(메타데이터 · 제어 방식 · 시각 하위 목표)를 담아 여러 데이터원을 한 틀로 묶고, 조합형 일반화의 첫 징후를 보였다."
+    },
+    {
+      "title": "Frontier Models for Every Robot",
+      "url": "https://www.pi.website/blog/api-beta",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "2026-10-13",
+      "summary": "Pi API 베타 — 데이터를 올리고 관리형 인프라에서 미세조정하고 호스팅 게이트웨이로 추론한다. 대부분의 초기 배치가 클라우드 추론으로 돌았고 일부는 네트워크 연결이 과제였다."
+    },
+    {
+      "title": "Physical Intelligence (π) – Blog",
+      "url": "https://www.pi.website/blog",
+      "publisher": "Physical Intelligence 블로그",
+      "date": "",
+      "summary": "π0(2024-10)부터 π0.7(2026-04) · Pi API 베타(2026-10)까지의 연구 · 제품 글 목록. 사이트 주소가 physicalintelligence.company 에서 pi.website 로 옮겨졌다."
+    }
+  ]
+}

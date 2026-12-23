@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "turso.tech",
   "one_liner": "테스트 스위트를 물려받을 수 없어서 데이터베이스를 통째로 다시 썼다 — 그리고 이번엔 재현을 설계에 넣었다",
   "business_model": "SQLite 호환 분산 데이터베이스를 관리형으로 판다. 2021년 설립, 시드 700만 달러, 직원 19명(2026년 5월). 매출 수치는 공개 자료에서 확인되지 않는다. 프리미엄 모델이고 무료 등급에 데이터베이스 500개, 유료는 월 29달러부터다. 애플리케이션 사용자 가까이에 복제본을 두어 지연을 낮추는 엣지 데이터베이스다.\n\n**직원 19명인 회사가 데이터베이스를 통째로 다시 쓴다**(재구성). 그 결정의 이유가 사업이 아니라 SQLite 의 테스트 스위트가 독점이라는 데 있다. 남의 테스트를 못 쓰면 남의 코드도 못 고친다(재구성).\n\n도메인 둘을 제품(관리형 서비스·오픈소스 엔진)으로 자르지 않고 **다시 쓰면서 무엇을 넣었느냐**로 잘랐다. 하나는 검증을 설계에 넣은 이야기이고 다른 하나는 인터페이스를 바꾼 이야기인데, 둘 다 포크를 접고 새로 짓기로 한 하나의 결정에서 갈라져 나온다. 제품으로 가르면 그 뿌리가 안 보인다(재구성).",
@@ -109,7 +109,34 @@
       ],
       "features": [
         "deterministic-simulation"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "작은 키-값 저장 엔진(또는 SQLite 래퍼) 하나",
+          "시드로 만든 난수로 읽기 · 쓰기 · 삭제 작업열 생성",
+          "작업마다 기대값과 비교하는 단언",
+          "파일 I/O 를 가짜 디스크로 바꿔 오류 · 지연 주입",
+          "실패한 시드를 저장해 CI 에서 다시 돌리기"
+        ],
+        "needs": [
+          "Rust 또는 Go",
+          "결정론적 난수(seeded RNG)",
+          "가짜 I/O 계층",
+          "CI"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "결정론적 시뮬레이션 테스트를 데이터베이스에 적용한 국내 사례는 검색어 세 가지로 찾지 못했다. Turso 소개 · 사용기 블로그만 있다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 비결정 요소(시간 · 스레드 · I/O)를 가로챌지",
+          "작업열 길이",
+          "실패 시 최소 재현 줄이기(shrinking) 방법"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "동기 인터페이스를 비동기로 연다",
@@ -178,7 +205,33 @@
       ],
       "features": [
         "async-step"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "질의 하나를 step 단위로 나누는 실행기",
+          "데이터가 없으면 \"기다림\"을 돌려주는 async step",
+          "원격(HTTP) 페이지 읽기 백엔드",
+          "동기 API 를 async 위에 얇게 감싼 호환층",
+          "긴 집계 질의에서 다른 요청이 막히지 않는지 측정"
+        ],
+        "needs": [
+          "Rust async(tokio)",
+          "SQLite 파일 형식 지식",
+          "HTTP 클라이언트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "none",
+          "note": "국산 DB(알티베이스 등)는 있으나 SQLite 계열을 비동기 step 실행기로 연 국내 제품은 찾지 못했다.",
+          "examples": []
+        },
+        "decide": [
+          "어느 지점에서 제어를 돌려줄지(페이지 읽기 단위)",
+          "동기 호환층 유지 여부",
+          "취소 처리"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -1192,6 +1245,195 @@
       "publisher": "Tracxn",
       "date": "2026",
       "summary": "2021년에 세워진 오픈소스 엣지 데이터베이스 회사로 SQLite 의 개발 경험을 사용자 가까이 가져간다. 시드로 700만 달러를 모았고 업사이드 파트너십과 블룸버그 캐피털을 비롯해 25곳이 투자했다. 관리형 분산 SQLite 호환 데이터베이스 서비스로 애플리케이션 사용자 가까이에 복제본을 두어 지연을 낮춘다. 무료 등급으로 데이터베이스 500개를 주고 유료는 월 29달러부터인 프리미엄 모델이다. 2026년 5월 기준 직원 19명이다. 2026년 매출 수치는 공개 자료에서 확인되지 않는다."
+    },
+    {
+      "title": "Turso Database Pricing",
+      "url": "https://turso.tech/pricing",
+      "publisher": "Turso",
+      "date": "",
+      "summary": "무료로 시작한다. Free 0달러(DB 100개, 저장 5GB, 월 읽기 5억 행 · 쓰기 1천만 행), Developer 월 4.99달러(연간, DB 무제한, 9GB), Scaler 월 24.92달러(연간, 24GB), Pro 월 416.58달러(연간, 50GB, 월 읽기 2,500억 행), Enterprise 맞춤. 넘는 사용은 저장 GB · 읽기 10억 행 · 쓰기 100만 행 · 동기화 GB 단위로 과금한다. 놀고 있는 DB 는 저장값만 낸다."
+    },
+    {
+      "title": "Turso — Vector search",
+      "url": "https://turso.tech/vector",
+      "publisher": "Turso",
+      "date": "",
+      "summary": "AI 앱용으로 벡터를 SQL 의 한 열로 다룬다고 내세운다. 확장 없이 임베딩을 열로 넣고, 행을 넣으면 색인이 저절로 갱신되며, SQL 함수로 근사 최근접 검색 · 색인 없는 정확 검색을 한다. 별도 벡터 DB 없이 SQLite 만으로 RAG 를 한다는 주장. 임베딩을 만드는 모델은 제공하지 않는다."
+    },
+    {
+      "title": "Turso is joining Supabase to give every agent its own database",
+      "url": "https://turso.tech/blog/turso-is-joining-supabase",
+      "publisher": "Turso",
+      "date": "2026-10-02",
+      "summary": "Supabase 가 Turso 를 인수한다. 플랫폼은 계속 돌고 Turso Database 는 오픈소스로 남는다. 에이전트마다 따로 쓰는 가벼운 DB 가 수백만 개 필요하다는 것이 근거이고, Superhuman · Sauna.ai · Mastra 가 쓴다고 밝혔다."
+    },
+    {
+      "title": "What we learned running Cognee's agent memory on Turso",
+      "url": "https://turso.tech/blog/what-we-learned-running-cognees-agent-memory-on-turso",
+      "publisher": "Turso",
+      "date": "2026-12-07",
+      "summary": "Cognee 의 에이전트 기억을 Turso 에 올리는 예제. LLM 과 임베딩은 사용자가 .env 에 정한다(예: openai/gpt-5-mini, openai/text-embedding-3-small)."
+    }
+  ],
+  "ai_build": {
+    "summary": "AI 모델은 만들지도 빌리지도 않고, 에이전트마다 하나씩 쓰는 가벼운 DB 와 벡터 검색을 판다 — 2026년 10월 Supabase 에 인수됐고 모델은 고객 몫이다",
+    "agent": {
+      "type": "AI 에이전트가 아니다 — AI 앱용 벡터 검색이 들어간 데이터베이스",
+      "loop": "고객 앱이 자기 모델로 임베딩을 만든다 → 벡터 열에 행으로 넣는다(색인 자동 갱신) → SQL 함수로 근사 최근접 · 정확 검색 → 관계 데이터와 같은 질의에서 거르고 잇는다",
+      "harness": "해당 없음 — SQL 데이터베이스",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Turso — Vector search",
+          "url": "https://turso.tech/vector",
+          "publisher": "Turso",
+          "date": "",
+          "summary": "AI 앱용으로 벡터를 SQL 의 한 열로 다룬다고 내세운다. 확장 없이 임베딩을 열로 넣고, 행을 넣으면 색인이 저절로 갱신되며, SQL 함수로 근사 최근접 검색 · 색인 없는 정확 검색을 한다. 별도 벡터 DB 없이 SQLite 만으로 RAG 를 한다는 주장. 임베딩을 만드는 모델은 제공하지 않는다."
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "임베딩 · LLM(고객이 가져옴)",
+        "role": "벡터 생성",
+        "origin": "고객 앱이 고른 모델로 벡터를 만든다. 회사 예제는 Cognee 에서 openai/gpt-5-mini 와 openai/text-embedding-3-small 을 쓰지만 이것도 사용자 설정이다",
+        "kind": "unknown",
+        "provider": "고객이 고름",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "What we learned running Cognee's agent memory on Turso",
+            "url": "https://turso.tech/blog/what-we-learned-running-cognees-agent-memory-on-turso",
+            "publisher": "Turso",
+            "date": "2026-12-07",
+            "summary": "Cognee 의 에이전트 기억을 Turso 에 올리는 예제. LLM 과 임베딩은 사용자가 .env 에 정한다(예: openai/gpt-5-mini, openai/text-embedding-3-small)."
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "벡터 DB 를 따로 두지 말고 같은 테이블의 열로 넣어 동기화 · 어긋남을 없앤다",
+      "파일 하나짜리 DB 라 기기 · 서버 어디서나 같은 질의로 RAG 를 돌린다",
+      "에이전트 하나 · 작업 하나 · 사용자 하나마다 DB 를 바로 띄울 수 있게 단가를 낮추는 것(디스크 없는 S3 위 WAL 구조)이 AI 시장에서 파는 핵심이다"
+    ],
+    "money": {
+      "unit": "요금제 + 저장 · 읽은 행 · 쓴 행 · 동기화 사용량",
+      "price": [
+        {
+          "text": "Free 0달러(DB 100개 · 5GB), Developer 월 4.99달러 · Scaler 월 24.92달러 · Pro 월 416.58달러(모두 연간 결제 기준), Enterprise 맞춤. 벡터 검색은 별도 요금 줄이 없다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Turso Database Pricing",
+              "url": "https://turso.tech/pricing",
+              "publisher": "Turso",
+              "date": "",
+              "summary": "무료로 시작한다. Free 0달러(DB 100개, 저장 5GB, 월 읽기 5억 행 · 쓰기 1천만 행), Developer 월 4.99달러(연간, DB 무제한, 9GB), Scaler 월 24.92달러(연간, 24GB), Pro 월 416.58달러(연간, 50GB, 월 읽기 2,500억 행), Enterprise 맞춤. 넘는 사용은 저장 GB · 읽기 10억 행 · 쓰기 100만 행 · 동기화 GB 단위로 과금한다. 놀고 있는 DB 는 저장값만 낸다."
+            }
+          ]
+        },
+        {
+          "text": "2026년 10월 2일 Supabase 가 인수를 발표했다 — 플랫폼은 계속 돌고 Turso Database 는 오픈소스로 남는다. 인수 금액은 공개되지 않았다.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Turso is joining Supabase to give every agent its own database",
+              "url": "https://turso.tech/blog/turso-is-joining-supabase",
+              "publisher": "Turso",
+              "date": "2026-10-02",
+              "summary": "Supabase 가 Turso 를 인수한다. 플랫폼은 계속 돌고 Turso Database 는 오픈소스로 남는다. 에이전트마다 따로 쓰는 가벼운 DB 가 수백만 개 필요하다는 것이 근거이고, Superhuman · Sauna.ai · Mastra 가 쓴다고 밝혔다."
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "저장 · 행 읽기 · 동기화 인프라 — 벡터 색인도 저장 · 읽기로 잡힌다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Turso Database Pricing",
+              "url": "https://turso.tech/pricing",
+              "publisher": "Turso",
+              "date": "",
+              "summary": "무료로 시작한다. Free 0달러(DB 100개, 저장 5GB, 월 읽기 5억 행 · 쓰기 1천만 행), Developer 월 4.99달러(연간, DB 무제한, 9GB), Scaler 월 24.92달러(연간, 24GB), Pro 월 416.58달러(연간, 50GB, 월 읽기 2,500억 행), Enterprise 맞춤. 넘는 사용은 저장 GB · 읽기 10억 행 · 쓰기 100만 행 · 동기화 GB 단위로 과금한다. 놀고 있는 DB 는 저장값만 낸다."
+            }
+          ]
+        }
+      ],
+      "margin": "모델 원가가 없다. AI 앱이 벡터를 더 많이 넣고 읽을수록 저장 · 읽기 사용량이 늘어 그대로 매출이 된다(이 사이트의 해석).",
+      "calc": [
+        {
+          "text": "Developer 포함분(월 읽기 25억 행)을 넘어 50억 행을 읽으면 초과 25억 행 × 10억 행당 1달러 = 2.5달러가 더 붙는다.",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Turso Database Pricing",
+              "url": "https://turso.tech/pricing",
+              "publisher": "Turso",
+              "date": "",
+              "summary": "무료로 시작한다. Free 0달러(DB 100개, 저장 5GB, 월 읽기 5억 행 · 쓰기 1천만 행), Developer 월 4.99달러(연간, DB 무제한, 9GB), Scaler 월 24.92달러(연간, 24GB), Pro 월 416.58달러(연간, 50GB, 월 읽기 2,500억 행), Enterprise 맞춤. 넘는 사용은 저장 GB · 읽기 10억 행 · 쓰기 100만 행 · 동기화 GB 단위로 과금한다. 놀고 있는 DB 는 저장값만 낸다."
+            }
+          ]
+        }
+      ],
+      "build": [
+        "데이터베이스라면 AI 기능을 따로 팔지 말고 벡터를 기본 열 종류로 넣어 기존 사용량 과금에 태운다(이 사이트의 해석)"
+      ]
+    }
+  },
+  "signature": {
+    "name": "시드를 주면 같은 버그가 다시 난다 — 결정론적 시뮬레이션 테스트(DST)",
+    "what": "SQLite 의 테스트 스위트가 독점이라 남의 코드를 자신 있게 고칠 수 없었다. 그래서 러스트로 다시 쓰면서 무작위 설정 · 상호작용 계획을 시드 하나로 재현하는 시뮬레이터를 구조에 넣었다. 데이터베이스를 파는 회사가 파는 것은 \"데이터가 안 깨진다\"는 믿음이고, 그 근거를 만드는 기술이 이것이다.",
+    "domain": "재현을 설계로 만든다",
+    "proof": [
+      {
+        "text": "관리형 서비스 매출 · 고객 수와의 연결은 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "무작위 설정부터",
+        "detail": "읽기 · 쓰기 · 삭제 비율, 페이지 크기, 리더 · 라이터 수를 흔든다",
+        "domain": "재현을 설계로 만든다"
+      },
+      {
+        "name": "SQL 질의 + 단언의 상호작용 계획",
+        "detail": "기본 1000~5000 단계를 시드로 만든다",
+        "domain": "재현을 설계로 만든다"
+      },
+      {
+        "name": "같은 시드 = 같은 사건 순서",
+        "detail": "버그를 언제나 다시 낸다 (FoundationDB 가 개척한 기법)",
+        "domain": "재현을 설계로 만든다"
+      },
+      {
+        "name": "러스트 메모리 안전 + 클린룸 재구현",
+        "detail": "같은 SQL 방언 · 파일 형식 · C API 는 지킨다",
+        "domain": "동기 인터페이스를 비동기로 연다"
+      }
+    ],
+    "point": "다시 지은 것은 코드가 아니라 **\"고쳤다\"고 말할 근거**다."
+  },
+  "money_chain": [
+    {
+      "domain": "재현을 설계로 만든다",
+      "problem": "SQLite 테스트 스위트가 독점이라 엔진을 자신 있게 바꿀 수 없다",
+      "solution": "러스트 재작성 + 결정론적 시뮬레이션 테스트",
+      "change": "버그를 시드로 재현 · 수년치 사건 순서를 시험 (사업 수치 없음)",
+      "revenue": "믿을 수 있는 엔진 → 관리형 서비스 가입",
+      "stream": "관리형 분산 데이터베이스 (프리미엄)",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "동기 인터페이스를 비동기로 연다",
+      "problem": "동기 sqlite3_step 은 원격 · 느린 질의에서 호출자를 막는다",
+      "solution": "핵심 API 를 완전 비동기로 — 데이터가 없으면 제어를 돌려준다",
+      "change": "HTTP · S3 뒤의 분산 배포에 맞는 엔진 (수치 없음)",
+      "revenue": "엣지 복제 관리형 DB 의 기반 · 오픈소스 유입",
+      "stream": "관리형 분산 데이터베이스 (프리미엄)",
+      "confidence": "inferred"
     }
   ]
 }

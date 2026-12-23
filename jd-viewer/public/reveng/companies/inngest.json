@@ -5,7 +5,7 @@
   "country": "US",
   "category": "SaaS",
   "status": "done",
-  "updated_at": "2026-09-26",
+  "updated_at": "2026-12-23",
   "domain": "inngest.com",
   "one_liner": "중단된 실행을 이어 붙여 주는 큐 — 함수 하나하나에 자기 큐를 주는 쪽에 건다",
   "business_model": "지속 실행을 파는데 **과금 단위가 그 제품의 성질을 그대로 드러낸다** — 실행 하나는 함수 실행 한 번에 **그 안의 각 단계를 더한 것**이다. 코드를 `step.run()` 으로 잘게 나눌수록 중단에서 이어 붙일 자리가 늘고 청구서도 늘어난다(재구성).\n\n요금은 셋이다. 하비는 무료로 월 실행 5만 건에 동시 단계 5개, 프로는 월 99달러부터로 실행 100만 건이 포함되고 2,000만 건까지 종량이며 동시 단계는 25개 추가마다 25달러다. 엔터프라이즈는 맞춤이고 추적 보관 90일과 SAML·RBAC·감사 추적이 붙는다. 오픈소스로 자체 호스팅할 수도 있다.\n\n**동시 단계에 값을 매기는 것이 이 회사의 자리를 보여 준다.** 파는 것이 계산이 아니라 **동시에 얼마나 밀어 넣을 수 있느냐**이고, 그것을 공정하게 나누는 일이 곧 제품이다 — 이 엔진의 Temporal 과 같은 축에서 다르게 답한 자리다(재구성).",
@@ -97,7 +97,35 @@
       ],
       "features": [
         "step-memoization"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "이벤트를 받아 HTTP 로 사용자 함수를 부르는 서버",
+          "SDK 의 step.run(name, fn) — 이름 해시로 저장된 결과 조회",
+          "없으면 실행 후 결과를 DB 에 저장하고 함수를 다시 부름",
+          "실패 시 지수 백오프 재시도",
+          "실행 · 단계 수를 세어 사용량 화면"
+        ],
+        "needs": [
+          "TypeScript",
+          "PostgreSQL",
+          "Node.js HTTP 서버"
+        ],
+        "difficulty": "중",
+        "korea": {
+          "status": "partial",
+          "note": "국내에는 Temporal 도입기 · Saga 구현 같은 개인 기술블로그 글이 있고, 쿠팡은 SCM 워크플로 low-code 플랫폼을 공개했다. 이벤트로 함수를 부르고 step 결과를 저장해 이어 붙이는 durable execution 을 SaaS 로 파는 국내 제품은 찾지 못했다.",
+          "examples": [
+            "쿠팡"
+          ]
+        },
+        "decide": [
+          "같은 이름 단계가 반복될 때의 카운터 규칙",
+          "단계 결과 크기 상한",
+          "실행 · 단계 과금 단위"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "함수마다 자기 큐를 준다",
@@ -151,7 +179,34 @@
       ],
       "features": [
         "fair-queue-and-constraints"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "함수(테넌트)마다 Redis 정렬 집합 큐",
+          "일이 있는 큐를 오래된 순으로 올리는 발견 큐",
+          "워커가 후보를 몇 개 집어 가중 무작위로 섞기",
+          "동시성 한도를 큐 밖 카운터로 획득 · 반납 · 리스 만료"
+        ],
+        "needs": [
+          "Go",
+          "Redis",
+          "Lua 스크립트"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "멀티테넌트 '시끄러운 이웃' 문제를 다룬 국내 글(개인 블로그)과, 우아한형제들의 입점신청 자동승인 주기를 10분에서 10초로 줄인 큐 처리 글은 있다. 함수(테넌트)마다 큐를 두고 가중 무작위로 공정하게 꺼내는 설계의 공개 사례는 찾지 못했다.",
+          "examples": [
+            "우아한형제들"
+          ]
+        },
+        "decide": [
+          "가중치(지연 · 용량 · 유료 여부)",
+          "리스 만료 시간",
+          "무료 · 유료 사이 공정성 정책"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "큐의 바닥을 갈아 끼운다",
@@ -205,7 +260,81 @@
       ],
       "features": [
         "valkey-to-fdb"
-      ]
+      ],
+      "shots": [
+        {
+          "src": "/reveng/img/inngest/fdb-before-after.png",
+          "caption": "**전: 메모리 위 Valkey — 후: FoundationDB** — 공유 Valkey 는 OOM 하나가 모두를 죽이고 영속성이 약하다. FoundationDB 는 디스크 기반 · 트랜잭션 · 수평 확장",
+          "source": {
+            "title": "Giving Inngest's Queue a Bigger Brain: FoundationDB, Part 1",
+            "url": "https://www.inngest.com/blog/migration-to-foundationdb-part-1",
+            "publisher": "Inngest",
+            "date": "2026-08-24",
+            "summary": "큐의 바닥을 Valkey 에서 FoundationDB 로 옮기는 이야기의 1부. Valkey 가 천장이 된 이유를 셋으로 적는다. 메모리가 바닥나면 그 테넌트만이 아니라 클러스터 전체가 죽는다. 실행 스레드가 하나라 계정·함수·큐 항목 가운데 일부만 훑어보고 처리할 수 있어 공정한 분배가 어렵다. 그리고 영속성이 복제 구성에 달려 있어 정전이나 노드 장애에서 데이터를 잃을 위험이 있다. 두 해 동안 데이터베이스를 바꾸지 않고 시도한 것들도 적는다 — 동적 처리 리스를 둔 수평 샤드 확장, 제약 강제를 별도 서비스로 빼기, 키별 다중 버전 공정성 장치 만들기. 그런데 같은 벽에 되풀이해 부딪혔다: 보장을 하나 더할 때마다 이미 메모리와 단일 스레드에 묶인 데이터베이스에 연산이 더 붙었다. FoundationDB 에서 얻는 것으로 넷을 든다 — 디스크에 커밋하므로 트랜잭션이 커밋되면 진짜로 영속적이고, 다중 스레드라 하드웨어를 더해 수평으로 늘릴 수 있으며, 데이터가 디스크에 있어 메모리 천장이 사라지고, 읽기와 쓰기 경로가 분리돼 관측용 읽기가 중요한 쓰기를 방해하지 않는다. 이 1부에는 구체적인 성능 수치나 규모 비교가 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/inngest/fdb-cluster-partitioning.png",
+          "caption": "**요금 등급별 물리 클러스터** — 메타데이터 · 라우팅 서비스가 계정을 Free · Self-serve · Enterprise 클러스터의 논리 샤드에 나눠 배정한다",
+          "source": {
+            "title": "Giving Inngest's Queue a Bigger Brain: FoundationDB, Part 1",
+            "url": "https://www.inngest.com/blog/migration-to-foundationdb-part-1",
+            "publisher": "Inngest",
+            "date": "2026-08-24",
+            "summary": "큐의 바닥을 Valkey 에서 FoundationDB 로 옮기는 이야기의 1부. Valkey 가 천장이 된 이유를 셋으로 적는다. 메모리가 바닥나면 그 테넌트만이 아니라 클러스터 전체가 죽는다. 실행 스레드가 하나라 계정·함수·큐 항목 가운데 일부만 훑어보고 처리할 수 있어 공정한 분배가 어렵다. 그리고 영속성이 복제 구성에 달려 있어 정전이나 노드 장애에서 데이터를 잃을 위험이 있다. 두 해 동안 데이터베이스를 바꾸지 않고 시도한 것들도 적는다 — 동적 처리 리스를 둔 수평 샤드 확장, 제약 강제를 별도 서비스로 빼기, 키별 다중 버전 공정성 장치 만들기. 그런데 같은 벽에 되풀이해 부딪혔다: 보장을 하나 더할 때마다 이미 메모리와 단일 스레드에 묶인 데이터베이스에 연산이 더 붙었다. FoundationDB 에서 얻는 것으로 넷을 든다 — 디스크에 커밋하므로 트랜잭션이 커밋되면 진짜로 영속적이고, 다중 스레드라 하드웨어를 더해 수평으로 늘릴 수 있으며, 데이터가 디스크에 있어 메모리 천장이 사라지고, 읽기와 쓰기 경로가 분리돼 관측용 읽기가 중요한 쓰기를 방해하지 않는다. 이 1부에는 구체적인 성능 수치나 규모 비교가 없다."
+          }
+        },
+        {
+          "src": "/reveng/img/inngest/state-proxy-rollout.webp",
+          "caption": "**상태 프록시 단계적 출시** — 관측 대시보드에서 프록시를 거치는 요청이 점점 늘어나는 모습",
+          "source": {
+            "title": "How We Cut Redis Read Operations by 67% with a Stateful Caching Proxy",
+            "url": "https://www.inngest.com/blog/redis-stateful-caching",
+            "publisher": "Inngest",
+            "date": "2026-03-10",
+            "summary": "샤딩된 레디스 클러스터가 실행 중인 함수의 상태를 들고 있는데 읽기 압력이 심해진 이야기. 이 시스템에서 I/O 타임아웃이 나 신뢰성에 영향을 줬고 그것을 방어적 재시도로 버티고 있었다. 샤드를 더 붙이는 것은 프로비저닝 지연과 슬롯 재분배 부담, 상당한 인프라 값 때문에 감당하기 어려워졌다. 답은 클라이언트 서비스와 레디스 사이에 gRPC 프록시를 두는 것이다 — 상태 저장소와 직접 말하는 것은 이 프록시뿐이고, 실행 상태 안의 불변 경계를 이용해 두 층으로 캐시한다. 캐시 일관성은 복잡한 무효화 대신 **불변성**으로 푼다: 실행을 일으킨 이벤트와 각 단계의 입력·출력은 한 번 쓰이고 바뀌지 않으므로 무효화 없이 마음껏 캐시할 수 있다. 반대로 바뀌는 것(실행 스택과 실행 메타데이터)은 캐시를 건너뛰고 레디스로 곧장 간다 — 변하는 상태를 캐시하지 않음으로써 일관성 문제 자체를 없앤다. 라우팅은 실행 ID 기반 일관 해싱이라 같은 실행의 요청이 늘 같은 프록시 노드로 가 적중률이 높아진다. 구현은 헤드리스 쿠버네티스 서비스와 gRPC 의 ringhash 로드밸런서를 써서 분산 캐시의 복잡함을 피했다. 결과 — 레디스 읽기 연산이 초당 약 42,000에서 약 14,000으로 67% 줄었고 네트워크 부담도 크게 줄었다. 프록시가 추상을 만들어 준 덕에 다른 서비스를 건드리지 않고 데이터베이스를 옮길 수 있게 됐다고 적는다. 대가와 세부도 있다 — 실행 스택은 최대 1,000단계로 제한돼 있어 캐시하지 않고 그때그때 가져와도 값이 싸다고 판단했고, 섀도 모드 검증이 부담을 더했지만 안전한 출시를 가능하게 했으며, 저장 엔진으로는 할당 효율과 가비지 컬렉션의 예측 가능성 때문에 Badger 대신 PebbleDB 를 골랐다."
+          }
+        },
+        {
+          "src": "/reveng/img/inngest/redis-read-ops.webp",
+          "caption": "**레디스 읽기 연산 전 · 후** — 프록시 출시 뒤 읽기 연산이 줄었다(회사 발표 67%)",
+          "source": {
+            "title": "How We Cut Redis Read Operations by 67% with a Stateful Caching Proxy",
+            "url": "https://www.inngest.com/blog/redis-stateful-caching",
+            "publisher": "Inngest",
+            "date": "2026-03-10",
+            "summary": "샤딩된 레디스 클러스터가 실행 중인 함수의 상태를 들고 있는데 읽기 압력이 심해진 이야기. 이 시스템에서 I/O 타임아웃이 나 신뢰성에 영향을 줬고 그것을 방어적 재시도로 버티고 있었다. 샤드를 더 붙이는 것은 프로비저닝 지연과 슬롯 재분배 부담, 상당한 인프라 값 때문에 감당하기 어려워졌다. 답은 클라이언트 서비스와 레디스 사이에 gRPC 프록시를 두는 것이다 — 상태 저장소와 직접 말하는 것은 이 프록시뿐이고, 실행 상태 안의 불변 경계를 이용해 두 층으로 캐시한다. 캐시 일관성은 복잡한 무효화 대신 **불변성**으로 푼다: 실행을 일으킨 이벤트와 각 단계의 입력·출력은 한 번 쓰이고 바뀌지 않으므로 무효화 없이 마음껏 캐시할 수 있다. 반대로 바뀌는 것(실행 스택과 실행 메타데이터)은 캐시를 건너뛰고 레디스로 곧장 간다 — 변하는 상태를 캐시하지 않음으로써 일관성 문제 자체를 없앤다. 라우팅은 실행 ID 기반 일관 해싱이라 같은 실행의 요청이 늘 같은 프록시 노드로 가 적중률이 높아진다. 구현은 헤드리스 쿠버네티스 서비스와 gRPC 의 ringhash 로드밸런서를 써서 분산 캐시의 복잡함을 피했다. 결과 — 레디스 읽기 연산이 초당 약 42,000에서 약 14,000으로 67% 줄었고 네트워크 부담도 크게 줄었다. 프록시가 추상을 만들어 준 덕에 다른 서비스를 건드리지 않고 데이터베이스를 옮길 수 있게 됐다고 적는다. 대가와 세부도 있다 — 실행 스택은 최대 1,000단계로 제한돼 있어 캐시하지 않고 그때그때 가져와도 값이 싸다고 판단했고, 섀도 모드 검증이 부담을 더했지만 안전한 출시를 가능하게 했으며, 저장 엔진으로는 할당 효율과 가비지 컬렉션의 예측 가능성 때문에 Badger 대신 PebbleDB 를 골랐다."
+          }
+        }
+      ],
+      "rebuild": {
+        "mvp": [
+          "상태를 불변 · 가변으로 나눠 스키마 정리",
+          "저장소 앞 gRPC 프록시 + 불변 데이터만 캐시",
+          "실행 ID 로 일관 해싱",
+          "섀도 모드로 새 저장소에 함께 쓰며 비교"
+        ],
+        "needs": [
+          "Go",
+          "gRPC",
+          "Redis 또는 Valkey",
+          "FoundationDB (나중에)"
+        ],
+        "difficulty": "상",
+        "korea": {
+          "status": "partial",
+          "note": "카카오가 '옮기는 것보다 증명이 어렵다' 에서 클레임 검색 색인을 CDC 로 바꾸며 누락 · 값 · 지연 세 축으로 새 경로를 대조 검증했다. 섀도 비교로 저장소를 갈아 끼운다는 점은 같고, 대상이 큐 상태 저장소가 아니라 검색 색인이다.",
+          "examples": [
+            "카카오"
+          ]
+        },
+        "decide": [
+          "언제 저장소를 바꿀지의 기준",
+          "캐시 무효화 범위",
+          "이전 중 이중 쓰기 기간"
+        ],
+        "confidence": "inferred"
+      }
     },
     {
       "name": "관리용 쓰기 하나가 플랫폼 전체를 막지 못하게 한다",
@@ -244,7 +373,35 @@
       ],
       "features": [
         "deletion-that-stopped-the-platform"
-      ]
+      ],
+      "rebuild": {
+        "mvp": [
+          "계정 삭제를 소프트 삭제(플래그)로",
+          "하드 삭제는 큐에 넣어 배치 · 속도 제한",
+          "실행 경로와 관리 경로의 DB 풀 분리",
+          "긴 잠금 쿼리 시간 제한 · 킬 스위치"
+        ],
+        "needs": [
+          "PostgreSQL",
+          "PgBouncer",
+          "작업 큐"
+        ],
+        "difficulty": "하",
+        "korea": {
+          "status": "exists",
+          "note": "우아한형제들의 'DocumentDB 롤링 컬렉션 적용기' 는 TTL 삭제가 writer 쓰기를 수 초씩 막은 장애를, 지우지 않고 컬렉션째 버리는 방식으로 풀었다. 당근도 Aurora 인덱스 DDL 이 Reader 버퍼풀을 비운 사례를 공유했다.",
+          "examples": [
+            "우아한형제들",
+            "당근"
+          ]
+        },
+        "decide": [
+          "CASCADE 를 남길지",
+          "풀 크기 배분",
+          "소프트 삭제 데이터 보존 기간"
+        ],
+        "confidence": "inferred"
+      }
     }
   ],
   "features": [
@@ -2055,6 +2212,244 @@
       "publisher": "Inngest",
       "date": "2026-09-18",
       "summary": "계정 하나의 삭제가 주 Postgres 를 막아 **PgBouncer 를 고갈시킨** 장애 보고서다. Postgres 는 계정·워크스페이스 같은 **고객 설정**을 담고, 서비스들이 권한·등급·어느 인프라에서 돌릴지를 주기적으로 조회하며, **모든 서비스가 같은 PgBouncer 풀**을 쓴다. 15:39 Vercel Marketplace 연동이 설치 삭제를 받아 계정을 정리하기 시작했다. 이 경로는 다른 모든 곳의 **소프트 삭제 원칙과 달리 하드 삭제**로 만들어졌다 — **재설치를 막는 흔적을 남기지 않으려고.** 트랜잭션 안에서 사용자를 지우고 계정 행에 진짜 `DELETE` 를 내는데, 수십 개 테이블이 대부분 **`ON DELETE CASCADE`** 로 물려 있어 **한 트랜잭션이 스키마의 큰 부분에 잠금**을 건다. **재시도가 느린 트랜잭션을 장애로 바꿨다** — 15:41~15:56 같은 계정에 삭제가 거듭 들어와 **빨리 실패하지 않고 첫 트랜잭션 뒤에 줄을 섰다.** 잠금을 기다리는 쿼리는 연결을 놓지 않아 **클라이언트 연결이 평소의 약 14배**가 됐고, 16:18 PgBouncer 두 대가 새 연결을 거부했다 — **삭제와 무관한 서비스까지** 멈췄다(실행 스케줄링, 이벤트 수신 확인, Connect 게이트웨이, Constraint API, 기동 때 DB 를 못 붙어 크래시 루프). 16:26 PgBouncer 를 재시작했지만 **막는 트랜잭션이 살아 있어 풀이 다시 찼다.** 16:39 삭제들을 취소해 16:42 풀렸다. **킬 스위치**를 준비해 17:54 병합했는데, 17:45 부터 같은 경합이 다시 시작돼 **이미 경합 중인 시스템에 배포**됐고 두 번째 파도는 더 넓었다(executor·batches·pauses 등 크래시 루프, 큐 샤드 두 개 정지). 원인을 넷으로 적는다 — 삭제의 **범위에 상한이 없고**, 재시도가 **흡수되지 않고 증폭**됐으며(트랜잭션 수준 멱등성·직렬화 없음), **잠금 대기가 풀 용량을 먹고**, **PgBouncer 는 DB 와 함께 회복되지 않는다**(두 번째에는 DB 가 플랫폼보다 약 10분 먼저 정상으로 돌아왔다). 조치: 마켓플레이스 삭제 킬 스위치(요청은 **결정적 ID 를 가진 내부 이벤트로 기록**해 잃지 않음), **소프트 삭제로 전환**하되 재설치를 막는 소수의 고유 레코드만 은퇴, 꼭 필요한 하드 삭제는 **요청 경로 밖에서 배치·속도 제한·중복 제거**로, 사고 중 조치는 **조용한 시스템에** 배포, PgBouncer 에 **여유와 격리**, 잠금·대기 시간 경보. 받은 이벤트는 내구 저장돼 **지연됐을 뿐 잃지 않았다.**"
+    },
+    {
+      "title": "AgentKit — Overview",
+      "url": "https://agentkit.inngest.com/overview",
+      "publisher": "Inngest",
+      "summary": "단일 모델 호출부터 도구를 쓰는 다중 에이전트까지 짓는 프레임워크. OpenAI · Anthropic · Gemini 와 OpenAI 호환 모델을 지원하고 MCP 를 도구로 쓴다. 에이전트들을 네트워크로 묶고 라우터가 다음 에이전트를 고르며 상태를 공유한다.",
+      "date": "2026"
+    },
+    {
+      "title": "AI Inference — Inngest Docs",
+      "url": "https://www.inngest.com/docs/features/inngest-functions/steps-workflows/step-ai-orchestration",
+      "publisher": "Inngest Docs",
+      "summary": "step.ai.wrap() 은 OpenAI · Anthropic · Vercel AI SDK 호출을 단계로 감싸 프롬프트 · 토큰을 관찰하게 하고, step.ai.infer() 는 추론 요청을 Inngest 인프라로 넘겨 그동안 함수를 멈춘다. 서버리스에서는 모델 응답을 기다리는 동안 함수 실행 비용을 내지 않아 비용을 아낀다고 적는다.",
+      "date": "2026"
+    }
+  ],
+  "ai_build": {
+    "summary": "모델은 만들지 않고, 남의 모델 호출을 내구성 있는 단계로 감싸는 실행 기반과 에이전트 프레임워크를 판다 — 에이전트에게 바탕을 파는 형",
+    "agent": {
+      "type": "에이전트 프레임워크(AgentKit)와 내구 실행 위의 AI 단계",
+      "loop": "이벤트 → 함수 → step.ai.infer 로 모델 호출을 Inngest 에 넘기고 함수는 멈춤 → 응답이 오면 이어서 → 라우터가 다음 에이전트 · 도구 선택 → 상태 저장",
+      "harness": "자체(AgentKit · step.ai)",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "AgentKit — Overview",
+          "url": "https://agentkit.inngest.com/overview",
+          "publisher": "Inngest",
+          "summary": "단일 모델 호출부터 도구를 쓰는 다중 에이전트까지 짓는 프레임워크. OpenAI · Anthropic · Gemini 와 OpenAI 호환 모델을 지원하고 MCP 를 도구로 쓴다. 에이전트들을 네트워크로 묶고 라우터가 다음 에이전트를 고르며 상태를 공유한다.",
+          "date": "2026"
+        },
+        {
+          "title": "AI Inference — Inngest Docs",
+          "url": "https://www.inngest.com/docs/features/inngest-functions/steps-workflows/step-ai-orchestration",
+          "publisher": "Inngest Docs",
+          "summary": "step.ai.wrap() 은 OpenAI · Anthropic · Vercel AI SDK 호출을 단계로 감싸 프롬프트 · 토큰을 관찰하게 하고, step.ai.infer() 는 추론 요청을 Inngest 인프라로 넘겨 그동안 함수를 멈춘다. 서버리스에서는 모델 응답을 기다리는 동안 함수 실행 비용을 내지 않아 비용을 아낀다고 적는다.",
+          "date": "2026"
+        }
+      ]
+    },
+    "models": [
+      {
+        "name": "OpenAI · Anthropic · Gemini 및 OpenAI 호환 모델",
+        "role": "고객 에이전트의 추론",
+        "origin": "외부 모델(고객이 고른다)",
+        "kind": "external",
+        "provider": "OpenAI · Anthropic · Google 등",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "AgentKit — Overview",
+            "url": "https://agentkit.inngest.com/overview",
+            "publisher": "Inngest",
+            "summary": "단일 모델 호출부터 도구를 쓰는 다중 에이전트까지 짓는 프레임워크. OpenAI · Anthropic · Gemini 와 OpenAI 호환 모델을 지원하고 MCP 를 도구로 쓴다. 에이전트들을 네트워크로 묶고 라우터가 다음 에이전트를 고르며 상태를 공유한다.",
+            "date": "2026"
+          },
+          {
+            "title": "AI Inference — Inngest Docs",
+            "url": "https://www.inngest.com/docs/features/inngest-functions/steps-workflows/step-ai-orchestration",
+            "publisher": "Inngest Docs",
+            "summary": "step.ai.wrap() 은 OpenAI · Anthropic · Vercel AI SDK 호출을 단계로 감싸 프롬프트 · 토큰을 관찰하게 하고, step.ai.infer() 는 추론 요청을 Inngest 인프라로 넘겨 그동안 함수를 멈춘다. 서버리스에서는 모델 응답을 기다리는 동안 함수 실행 비용을 내지 않아 비용을 아낀다고 적는다.",
+            "date": "2026"
+          }
+        ]
+      }
+    ],
+    "dev": [
+      "모델 호출 하나하나를 재시도 · 기록되는 단계로 만든다",
+      "모델 응답을 기다리는 동안은 고객 함수를 멈춰 연산 비용을 없앤다",
+      "여러 에이전트는 라우터와 공유 상태로 묶는다"
+    ],
+    "money": {
+      "unit": "실행 건수 + 동시 단계 + 샌드박스 연산 초",
+      "price": [
+        {
+          "text": "무료(실행 월 5만 건) · 월 99달러(100만 건, 그 뒤 100만 건당 50달러) · 월 499달러(1,000만 건, 그 뒤 100만 건당 25달러) · 문의.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inngest — Pricing",
+              "url": "https://www.inngest.com/pricing",
+              "publisher": "Inngest",
+              "summary": "기본 요금 0달러 · 월 99달러 · 월 499달러 · 문의. 실행(함수 실행 한 번 또는 단계 실행 한 번)은 월 5만 · 100만(그 뒤 100만 건당 50달러) · 1,000만(그 뒤 100만 건당 25달러) 포함. 동시 단계는 5 · 100(25개마다 25달러) · 500 포함. 샌드박스 · 연산은 vCPU 초당 0.000011달러, 메모리 GB 초당 0.000003달러.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "text": "동시 단계는 프로에서 100개 포함, 25개마다 25달러. 샌드박스는 vCPU 초당 0.000011달러 · 메모리 GB 초당 0.000003달러.",
+          "confidence": "confirmed",
+          "sources": [
+            {
+              "title": "Inngest — Pricing",
+              "url": "https://www.inngest.com/pricing",
+              "publisher": "Inngest",
+              "summary": "기본 요금 0달러 · 월 99달러 · 월 499달러 · 문의. 실행(함수 실행 한 번 또는 단계 실행 한 번)은 월 5만 · 100만(그 뒤 100만 건당 50달러) · 1,000만(그 뒤 100만 건당 25달러) 포함. 동시 단계는 5 · 100(25개마다 25달러) · 500 포함. 샌드박스 · 연산은 vCPU 초당 0.000011달러, 메모리 GB 초당 0.000003달러.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "cost": [
+        {
+          "text": "모델 토큰은 고객이 제공사에 낸다",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "AI Inference — Inngest Docs",
+              "url": "https://www.inngest.com/docs/features/inngest-functions/steps-workflows/step-ai-orchestration",
+              "publisher": "Inngest Docs",
+              "summary": "step.ai.wrap() 은 OpenAI · Anthropic · Vercel AI SDK 호출을 단계로 감싸 프롬프트 · 토큰을 관찰하게 하고, step.ai.infer() 는 추론 요청을 Inngest 인프라로 넘겨 그동안 함수를 멈춘다. 서버리스에서는 모델 응답을 기다리는 동안 함수 실행 비용을 내지 않아 비용을 아낀다고 적는다.",
+              "date": "2026"
+            }
+          ]
+        },
+        {
+          "text": "요청을 대신 들고 기다리는 인프라와 상태 저장",
+          "confidence": "inferred",
+          "sources": []
+        }
+      ],
+      "margin": "AI 호출 하나가 실행 한 건이 되므로 에이전트가 단계를 많이 밟을수록 실행 매출이 는다(사이트의 해석).",
+      "calc": [
+        {
+          "text": "1 vCPU · 1 GB 샌드박스를 한 시간 돌리면 0.0504달러다((0.000011 + 0.000003) × 3,600).",
+          "confidence": "inferred",
+          "sources": [
+            {
+              "title": "Inngest — Pricing",
+              "url": "https://www.inngest.com/pricing",
+              "publisher": "Inngest",
+              "summary": "기본 요금 0달러 · 월 99달러 · 월 499달러 · 문의. 실행(함수 실행 한 번 또는 단계 실행 한 번)은 월 5만 · 100만(그 뒤 100만 건당 50달러) · 1,000만(그 뒤 100만 건당 25달러) 포함. 동시 단계는 5 · 100(25개마다 25달러) · 500 포함. 샌드박스 · 연산은 vCPU 초당 0.000011달러, 메모리 GB 초당 0.000003달러.",
+              "date": "2026"
+            }
+          ]
+        }
+      ],
+      "build": []
+    }
+  },
+  "signature": {
+    "name": "끝난 단계는 다시 돌지 않는 step.run() 기억(memoization)",
+    "what": "사용자가 코드를 step.run() 으로 나누면 SDK 가 단계 이름을 해시해 결과를 저장하고, 재시도 때 끝난 단계는 저장된 값을 돌려준다. 과금 단위인 실행이 함수 실행 + 각 단계이므로 이 구조가 곧 청구서이고, Inngest 의 기술 가운데 돈에 가장 가까이 닿아 있다.",
+    "domain": "중단된 자리에서 이어 붙인다",
+    "proof": [
+      {
+        "text": "요금표가 **실행 = 함수 실행 + 각 단계**로 센다 — 프로는 월 99달러부터 100만 건 포함, 2,000만 건까지 종량",
+        "confidence": "confirmed",
+        "sources": [
+          {
+            "title": "Inngest — Pricing",
+            "url": "https://www.inngest.com/pricing",
+            "publisher": "Inngest",
+            "summary": "지속 실행 워크플로 플랫폼이라고 소개한다 — 조율·재시도·동시성·스로틀링·관측을 맡고, 개발자는 SDK 로 코드를 step.run() 에 감싼다. 오픈소스로 자체 호스팅하거나 관리형 클라우드로 쓴다. 요금은 셋이다. 하비는 무료로 월 실행 5만 건, 동시 단계 5개, 스팬 데이터 500MB, 이벤트 수집 50만 건, 큐 깊이 10만, 실시간 연결 50개, 기본 추적·지표·알림까지다. 프로는 월 99달러부터로 실행 100만 건이 포함되고 2,000만 건까지 단계별 요율로 종량 과금하며, 동시 단계 100개 이상(25개 추가마다 25달러), 스팬 데이터 5GB, 이벤트 500만 건 이상, 큐 깊이 100만 이상, 실시간 연결 1,000개, 추적 보관 7일과 세밀한 관측이 붙는다. 엔터프라이즈는 맞춤이고 추적 보관 90일, SAML·RBAC, 감사 추적, 전담 슬랙 지원을 더한다. 과금의 단위를 명시한다 — 실행 하나는 함수 실행 한 번에 그 안의 각 단계를 더한 것이다."
+          }
+        ]
+      },
+      {
+        "text": "단계 기록이 매출 · 고객 수에 준 효과는 공개하지 않았다",
+        "confidence": "unknown"
+      }
+    ],
+    "recipe": [
+      {
+        "name": "단계 이름 + 카운터 해시로 단계 식별",
+        "detail": "결정론을 요구하지 않고 결과를 기억한다",
+        "domain": "중단된 자리에서 이어 붙인다"
+      },
+      {
+        "name": "각 단계를 별개의 HTTP 요청으로 실행하고 결과를 상태 저장소에",
+        "domain": "중단된 자리에서 이어 붙인다"
+      },
+      {
+        "name": "함수마다 큐 + 가중 무작위로 집는 발견 큐",
+        "detail": "시끄러운 이웃이 다른 고객을 막지 않게",
+        "domain": "함수마다 자기 큐를 준다"
+      },
+      {
+        "name": "동시성 · 스로틀을 큐 밖 제약 API 로 — 획득 · 연장 · 반납",
+        "domain": "함수마다 자기 큐를 준다"
+      },
+      {
+        "name": "불변 상태만 캐시하는 프록시 → FoundationDB 이전",
+        "domain": "큐의 바닥을 갈아 끼운다"
+      }
+    ],
+    "point": "**쪼갤수록 안전하고 쪼갤수록 과금된다.** 신뢰성 기능과 과금 단위를 같은 단계(step)로 묶은 것이 핵심이다."
+  },
+  "money_chain": [
+    {
+      "domain": "중단된 자리에서 이어 붙인다",
+      "problem": "오래 걸리는 일이 중간에 끊기면 처음부터 다시 돌아 이메일을 두 번 보낸다",
+      "solution": "step.run() 단계 결과 기억 · 단계 단위 재개",
+      "change": "끊겨도 끝난 자리부터 이어 감",
+      "revenue": "실행(함수 + 단계) 수만큼 과금",
+      "stream": "실행 단위 구독과 종량제",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Inngest — Pricing",
+          "url": "https://www.inngest.com/pricing",
+          "publisher": "Inngest",
+          "summary": "지속 실행 워크플로 플랫폼이라고 소개한다 — 조율·재시도·동시성·스로틀링·관측을 맡고, 개발자는 SDK 로 코드를 step.run() 에 감싼다. 오픈소스로 자체 호스팅하거나 관리형 클라우드로 쓴다. 요금은 셋이다. 하비는 무료로 월 실행 5만 건, 동시 단계 5개, 스팬 데이터 500MB, 이벤트 수집 50만 건, 큐 깊이 10만, 실시간 연결 50개, 기본 추적·지표·알림까지다. 프로는 월 99달러부터로 실행 100만 건이 포함되고 2,000만 건까지 단계별 요율로 종량 과금하며, 동시 단계 100개 이상(25개 추가마다 25달러), 스팬 데이터 5GB, 이벤트 500만 건 이상, 큐 깊이 100만 이상, 실시간 연결 1,000개, 추적 보관 7일과 세밀한 관측이 붙는다. 엔터프라이즈는 맞춤이고 추적 보관 90일, SAML·RBAC, 감사 추적, 전담 슬랙 지원을 더한다. 과금의 단위를 명시한다 — 실행 하나는 함수 실행 한 번에 그 안의 각 단계를 더한 것이다."
+        },
+        {
+          "title": "How Inngest Functions Execute",
+          "url": "https://www.inngest.com/docs/learn/how-functions-are-executed",
+          "publisher": "Inngest",
+          "summary": "실행 모델을 설명한 문서. 함수는 한 번에 끝까지 도는 것이 아니라 단계별로 조금씩 실행된다 — **각 단계가 별개의 HTTP 요청으로 실행된다**. 한 단계가 끝나면 그 결과가 Inngest 로 돌아가 관리형 상태 저장소에 남고, 다음 실행에서는 함수가 이벤트 페이로드와 앞선 실행의 상태를 JSON 으로 함께 받아 다시 돈다. 이미 끝난 단계는 코드를 실행하지 않고 SDK 가 저장된 결과를 step.run 의 반환값으로 밀어 넣는다. 단계의 식별은 해시로 한다 — 단계 이름을 해시해 상태 식별자로 쓰고, 다음 실행에서 그 해시로 결과를 찾는다. 단계는 설정에 따라 순차로도 병렬로도 돌 수 있다. 버전이 바뀌었을 때의 결정론 처리는 별도 문서로 넘긴다. Temporal 과의 대비를 적는다 — 저쪽은 개발자가 엄격한 결정론 규칙을 배우고 지켜야 하는데 여기는 표준 언어 기능을 그대로 쓰고 별도 런타임 규칙이 없다. 상태 크기·단계 수·타임아웃 같은 한계는 이 문서에 없다."
+        }
+      ]
+    },
+    {
+      "domain": "함수마다 자기 큐를 준다",
+      "problem": "공유 큐에서는 한 고객이 5,000건을 넣으면 다른 고객이 기다린다",
+      "solution": "함수마다 큐 + 가중 무작위 집기 + 제약 API",
+      "change": "고객마다 공정한 처리 · 동시성 한도 보장",
+      "revenue": "동시 단계 한도를 팔 수 있다",
+      "stream": "동시성 판매",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "큐의 바닥을 갈아 끼운다",
+      "problem": "Valkey 가 메모리 · 단일 스레드 · 영속성의 천장에 닿았다",
+      "solution": "상태 프록시 캐시로 버티다 FoundationDB 로 이전",
+      "change": "레디스 읽기 67% 감소 · OOM 이 클러스터 전체를 죽이지 않음",
+      "revenue": "장애 · 인프라 비용 ↓, 더 큰 고객 수용",
+      "stream": "실행 단위 구독과 종량제",
+      "confidence": "inferred"
+    },
+    {
+      "domain": "관리용 쓰기 하나가 플랫폼 전체를 막지 못하게 한다",
+      "problem": "계정 하나의 삭제가 공유 PgBouncer 풀을 채워 모든 고객의 실행을 멈췄다",
+      "solution": "소프트 삭제 + 요청 밖 배치 하드 삭제 · 킬 스위치",
+      "change": "관리용 쓰기가 실행 경로를 막지 않음",
+      "revenue": "장애로 인한 이탈 방지",
+      "stream": "실행 단위 구독과 종량제",
+      "confidence": "inferred"
     }
   ]
 }
